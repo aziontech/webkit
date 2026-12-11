@@ -1,6 +1,6 @@
 # Severity Tag
 
-> Use SeverityTag only for a level on the critical → info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
+> Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
 
 - Import: `import SeverityTag from '@aziontech/ui/severity-tag'`
 - Category: content · Surface: app · Structure: monolithic
@@ -19,16 +19,16 @@
 
 ## Don’t
 
-- The value is an outcome or a status with no order (allowed, blocked, healthy) → use `tag`.
-- The value is a count or a one-word indicator on an icon or avatar → use `badge`.
-- The user can select or remove the value (a severity filter) → use `chip`.
+- The value is an outcome or a status with no order (allowed, blocked, healthy): use `tag`.
+- The value is a count or a one-word indicator on an icon or avatar: use `badge`.
+- The user can select or remove the value (a severity filter): use `chip`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tag](tag.md) — a toned status or category label; use it for outcomes and states, not for an ordered level.
-- [badge](badge.md) — a dense count or short-label indicator.
-- [chip](chip.md) — an interactive or removable token, for severity filters.
+- [tag](tag.md): a toned status or category label; use it for outcomes and states, not for an ordered level.
+- [badge](badge.md): a dense count or short-label indicator.
+- [chip](chip.md): an interactive or removable token, for severity filters.
 
 ## Props
 

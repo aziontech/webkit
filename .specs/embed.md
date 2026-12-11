@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: f984d4940b7ffa91ba5092a096ec1842e3fbfdba6c07d9a83006f9d72e41490a
+checksum: 061a7e0d3bbeba7995488a48a00265826c301511369cebc38423d2f999e64a06
 created: 2026-09-22
 last_updated: 2026-11-24
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-11-24
 
 ## Purpose
 
-A responsive `iframe` for third-party content — a demo, a player, a status page, a form — that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional.
+A responsive `iframe` for third-party content (a demo, a player, a status page, a form) that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional.
 
 ## When to use
 
@@ -24,15 +24,15 @@ A responsive `iframe` for third-party content — a demo, a player, a status pag
 
 ## When NOT to use
 
-- For a screenshot or a clip hosted by us inside documentation → use `doc-frame`, which frames stills and clips and opens them full screen.
-- For an image → use a plain `img` inside `registration-frame`; an `iframe` for a picture costs a document load.
-- For content we own and could render directly — an embed is a last resort, not a layout tool.
+- For a screenshot or a clip hosted by us inside documentation: use `doc-frame`, which frames stills and clips and opens them full screen.
+- For an image: use a plain `img` inside `registration-frame`; an `iframe` for a picture costs a document load.
+- For content we own and could render directly: an embed is a last resort, not a layout tool.
 
 ## Related
 
-- `doc-frame` — the documentation frame for stills and clips, not third-party documents.
-- `registration-frame` — the frame drawn around the embedded document by whatever assembles the page; the embed draws none of its own.
-- `media-split` — when the embed is one half of a copy-and-media band.
+- `doc-frame`: the documentation frame for stills and clips, not third-party documents.
+- `registration-frame`: the frame drawn around the embedded document by whatever assembles the page; the embed draws none of its own.
+- `media-split`: when the embed is one half of a copy-and-media band.
 
 ## Best practices
 
@@ -40,7 +40,7 @@ A responsive `iframe` for third-party content — a demo, a player, a status pag
 
 - Always write a `title` that says what the embedded thing is. It is the frame's accessible name, and a screen-reader user meets it before the content.
 - Pick the `ratio` that matches the source. A `video` ratio around a square form leaves bands of empty frame.
-- Prefer `loading="lazy"` behaviour for anything below the fold — it is the default here, and an embed is usually the heaviest thing on a marketing page.
+- Prefer `loading="lazy"` behaviour for anything below the fold: it is the default here, and an embed is usually the heaviest thing on a marketing page.
 - Do not embed something essential. A blocked or failed third-party frame leaves a hole the page cannot fill.
 
 ## Usage
@@ -104,19 +104,19 @@ _none_
 
 - Visible focus: the embedded document manages focus inside itself; the frame adds no focusable element of its own.
 - Keyboard map: `Tab` moves into the embedded document, which owns its own keyboard model. The frame intercepts nothing.
-- ARIA: `title` is required and renders as the `iframe`'s `title` attribute — an `iframe` without one is announced as an unnamed frame, which is why the prop is not optional here.
+- ARIA: `title` is required and renders as the `iframe`'s `title` attribute, an `iframe` without one is announced as an unnamed frame, which is why the prop is not optional here.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the embedded document carries its own contrast; the frame contributes only its border.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the frame is static.
-- Touch target ≥40×40 px — not applicable; any control belongs to the embedded document.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the frame is static.
+- Touch target ≥40×40 px, not applicable; any control belongs to the embedded document.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
 - The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.
 
 ## Examples
 
 - Default
-- Ratios — composite story rendering every `ratio` value one under the other
-- Markdown — the Default content as a `<Embed>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
-- Page JSON — the Default embed as an `Embed` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Ratios: composite story rendering every `ratio` value one under the other
+- Markdown: the Default content as a `<Embed>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Page JSON: the Default embed as an `Embed` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

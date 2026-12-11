@@ -136,5 +136,5 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `account/account-change-plan-drawer` — the upgrade drawer that hosts this card.
-- `state/state-form-validation` — how the card form's client and server errors render.
+- `account/account-change-plan-drawer`: the upgrade drawer that hosts this card.
+- `state/state-form-validation`: how the card form's client and server errors render.

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ArtifactPreview from './artifact-preview.vue'
 
-const base = { title: 'cache-rules.json', description: 'Cache settings', meta: '1 KB · JSON' }
+const base = { title: 'cache-rules.json', description: 'Cache settings', meta: '1 KB, JSON' }
 
 describe('ArtifactPreview', () => {
   it('renders the fallback data-testid and lets a consumer override it', () => {
@@ -31,7 +31,7 @@ describe('ArtifactPreview', () => {
     const { getByRole } = render(ArtifactPreview, { props: base })
     const article = getByRole('article', { name: 'cache-rules.json' })
     expect(article).toHaveTextContent('Cache settings')
-    expect(article).toHaveTextContent('1 KB · JSON')
+    expect(article).toHaveTextContent('Cache settings, 1 KB, JSON')
   })
 
   it('shows only the actions it is given', () => {

@@ -7,7 +7,7 @@
   },
   {
    "name": "EditTeam",
-   "summary": "The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.",
+   "summary": "The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, its bands as flush `Card`s of `SettingsRow` and member `Item` rows, and a floating `SaveBar` with Discard and Save that appears only once something changed.",
    "file": "blocks/account/account-team-permissions/variants/edit-team.vue"
   },
   {

@@ -69,17 +69,17 @@
   "A resource detail page whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`)."
  ],
  "avoidWhen": [
-  "The heading of one band inside a page → use `subheader`.",
-  "A settings band with a Hint and a card of rows → use `settings-group`.",
-  "A documentation page heading → use `doc-page-header`."
+  "The heading of one band inside a page: use `subheader`.",
+  "A settings band with a Hint and a card of rows: use `settings-group`.",
+  "A documentation page heading: use `doc-page-header`."
  ],
  "related": [
-  "`subheader` — the h2 band heading inside a page.",
-  "`page-tabs` — the second-level navigation strip that sits above a detail page's header; a header-local tab row goes in the `tabs` slot.",
-  "`breadcrumb` — the usual content of the `breadcrumbs` slot.",
-  "`tag` — the usual content of the `meta` slot (a status, an environment, a version).",
-  "`console-layout` — `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.",
-  "`button` — the usual content of the `actions` slot (`size=\"medium\"`; the create action primary, the others outlined)."
+  "`subheader`: the h2 band heading inside a page.",
+  "`page-tabs`: the second-level navigation strip that sits above a detail page's header; a header-local tab row goes in the `tabs` slot.",
+  "`breadcrumb`: the usual content of the `breadcrumbs` slot.",
+  "`tag`: the usual content of the `meta` slot (a status, an environment, a version).",
+  "`console-layout`: `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.",
+  "`button`: the usual content of the `actions` slot (`size=\"medium\"`; the create action primary, the others outlined)."
  ],
  "bestPractices": [
   "One PageHeader per page; it renders the page's only h1.",

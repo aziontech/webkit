@@ -4,6 +4,7 @@
 
 <template>
   <AccountBilling
+    tab="invoices"
     :default-query="{
       tokens: [{ propertyKey: 'status', operator: '=', value: 'Overdue' }],
       operation: 'and'

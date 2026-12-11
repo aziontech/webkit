@@ -14,7 +14,13 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
-  import { buildToken, resourceTabs as tabs } from '../sample'
+  import {
+    buildCommandDefaults,
+    buildSettingsSample,
+    buildToken,
+    resourceTabs as tabs
+  } from '../sample'
+  import BuildCommandRow from './build-command-row.vue'
   import ResourceBuildRepository from './resource-build-repository.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
@@ -36,13 +42,7 @@
   const activeTab = ref('build')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 
-  const buildDefaults = { buildCommand: 'platform build', deployCommand: 'platform deploy --local' }
-
-  const settings = reactive({
-    ...buildDefaults,
-    productionBranch: 'main',
-    previewBranch: 'develop'
-  })
+  const settings = reactive({ ...buildSettingsSample })
   const saving = ref(false)
   const baseline = ref(JSON.stringify(settings))
   const dirty = computed(() => JSON.stringify(settings) !== baseline.value)
@@ -79,9 +79,7 @@
       <section class="min-h-0 flex-1">
         <div class="flex min-h-full flex-col">
           <div class="flex min-w-0 flex-col">
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 title="Build"
                 :description="
@@ -148,41 +146,21 @@
                               </div>
                             </SettingsRow>
 
-                            <SettingsRow
+                            <BuildCommandRow
+                              v-model="settings.buildCommand"
+                              v-model:override="settings.buildCommandOverride"
                               title="Build command"
-                              description="The command that builds the resource."
-                              stackable
-                            >
-                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                                <Input
-                                  v-model="settings.buildCommand"
-                                  size="large"
-                                  :disabled="saving"
-                                  class="w-full"
-                                  aria-label="Build command"
-                                  monospace
-                                  :spellcheck="false"
-                                />
-                              </div>
-                            </SettingsRow>
+                              hint="The command that builds the resource."
+                              :default-command="buildCommandDefaults.buildCommand"
+                            />
 
-                            <SettingsRow
+                            <BuildCommandRow
+                              v-model="settings.deployCommand"
+                              v-model:override="settings.deployCommandOverride"
                               title="Deploy command"
-                              description="The command that deploys the build."
-                              stackable
-                            >
-                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                                <Input
-                                  v-model="settings.deployCommand"
-                                  size="large"
-                                  :disabled="saving"
-                                  class="w-full"
-                                  aria-label="Deploy command"
-                                  monospace
-                                  :spellcheck="false"
-                                />
-                              </div>
-                            </SettingsRow>
+                              hint="The command that deploys the build."
+                              :default-command="buildCommandDefaults.deployCommand"
+                            />
                           </Item.List>
                         </fieldset>
                       </template>

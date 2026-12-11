@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: 8f578a2c83ffa263eab5c9e547e54c31cbdaddd86ae93a6b0d8c42287a1cc23b
+checksum: 340c7c52a4836b47a2bd0956c64dfde548ad9327d869aa8cd1d665acc5115d88
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Dialog — Component Spec
@@ -25,13 +25,13 @@ Modal surface above the page, built on the shared Panel shell. `Dialog.Content` 
 
 ## When NOT to use
 
-- The content is a side panel or a long form that should slide from an edge, over the screen that owns it → use `drawer` (nothing inside a drawer navigates; a destination of its own is a page).
-- It is small contextual content anchored to a trigger (a menu, info bubble, picker) → use a popover / `dropdown-menu`.
+- The content is a side panel or a long form that should slide from an edge, over the screen that owns it: use `drawer` (nothing inside a drawer navigates; a destination of its own is a page).
+- It is small contextual content anchored to a trigger (a menu, info bubble, picker): use a popover / `dropdown-menu`.
 
 ## Related
 
-- `drawer` — edge-anchored panel for secondary tasks / long content.
-- `dropdown-menu` — trigger-anchored menu for actions/options.
+- `drawer`: edge-anchored panel for secondary tasks / long content.
+- `dropdown-menu`: trigger-anchored menu for actions/options.
 
 ## Best practices
 
@@ -93,12 +93,12 @@ Tree-shaking: `@aziontech/ui/dialog-root` is the root alone (nothing attached), 
 
 ## Sub-components
 
-- `index.ts` — the compound: the root with every part attached by `Object.assign` (`Dialog.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`), plus the shared Panel regions as `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`, each importable on its own as `@aziontech/ui/dialog-header`, `dialog-body` and `dialog-footer` (the same `panel-header`, `panel-body` and `panel-footer` files). It adds no component of its own. Exported at `@aziontech/ui/dialog`; the root alone is `@aziontech/ui/dialog-root`. The parts stay in the root folder (flat).
-- `dialog-close.vue` — Public sub-component `dialog-close`: the close (X) `IconButton`. `Dialog.Content` puts one at the end of its `PanelHeader` while `closable` is true, so a consumer places it by hand only in a custom header with `:closable="false"`. It always closes the dialog.
-- `dialog-content.vue` — Public sub-component `dialog-content`: the modal itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay (`aria-hidden`, `dialog-content__backdrop` test id; a click on it closes the dialog when `dismissible`) and the `role="dialog"` panel, traps focus, scroll-locks the page and restores focus on close.
-- `dialog-description.vue` — Public sub-component `dialog-description`.
-- `dialog-title.vue` — Public sub-component `dialog-title`.
-- `dialog-trigger.vue` — Public sub-component `dialog-trigger`. As-child trigger: a non-interactive inline wrapper (no `role`, no `tabindex`) that opens the dialog on the bubbling `click` and gives `aria-haspopup="dialog"` and `aria-expanded` to the slotted control, which is the one tab stop and the element focus returns to on close. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"`, opening on `Enter` / `Space`; for these and for native elements this is in the server HTML too.
+- `index.ts`: the compound: the root with every part attached by `Object.assign` (`Dialog.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`), plus the shared Panel regions as `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`, each importable on its own as `@aziontech/ui/dialog-header`, `dialog-body` and `dialog-footer` (the same `panel-header`, `panel-body` and `panel-footer` files). It adds no component of its own. Exported at `@aziontech/ui/dialog`; the root alone is `@aziontech/ui/dialog-root`. The parts stay in the root folder (flat).
+- `dialog-close.vue`: Public sub-component `dialog-close`: the close (X) `IconButton`. `Dialog.Content` puts one at the end of its `PanelHeader` while `closable` is true, so a consumer places it by hand only in a custom header with `:closable="false"`. It always closes the dialog.
+- `dialog-content.vue`: Public sub-component `dialog-content`: the modal itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay (`aria-hidden`, `dialog-content__backdrop` test id; a click on it closes the dialog when `dismissible`) and the `role="dialog"` panel, traps focus, scroll-locks the page and restores focus on close.
+- `dialog-description.vue`: Public sub-component `dialog-description`.
+- `dialog-title.vue`: Public sub-component `dialog-title`.
+- `dialog-trigger.vue`: Public sub-component `dialog-trigger`. As-child trigger: a non-interactive inline wrapper (no `role`, no `tabindex`) that opens the dialog on the bubbling `click` and gives `aria-haspopup="dialog"` and `aria-expanded` to the slotted control, which is the one tab stop and the element focus returns to on close. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"`, opening on `Enter` / `Space`; for these and for native elements this is in the server HTML too.
 
 - Test ids: each part falls back to its own name (`dialog-trigger`, `dialog-content`, `dialog-title`, `dialog-description`, `dialog-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a `data-testid` passed to the part wins; the root's `data-testid` does not rename the parts. The inner overlay and shell of `dialog-content` are `dialog-content__backdrop`, `__portal` and `__panel-shell`. The close button `Dialog.Content` adds while `closable` belongs to the root: `dialog__close`, or `<root test id>__close`.
 
@@ -154,7 +154,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 | overlay open / close           | `animate-fade-in` / `animate-fade-out`                                                                                                                                                                                                               | `animate['fade-in']` / `animate['fade-out']`                                                                | `motion-reduce:animate-none`                                            |
 | below `md`                     | the panel enters as a bottom sheet with the drawer's timing: `transition-[translate] max-md:duration-slow-02 max-md:ease-expressive-entrance`, closing `max-md:data-[state=closed]:duration-slow-01 max-md:data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none`                                         |
 
-No element sets an inline `transition` or `animation` (an inline style beats the `motion-reduce:` class, see `styling.md`); the panel stays mounted until its exit has run. The panel width is `data-size` on the motion wrapper (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `--container-xl`, `large` `--container-2xl`), not a JS class map.
+No element sets an inline `transition` or `animation` (an inline style beats the `motion-reduce:` class, see `styling.md`); the panel stays mounted until its exit has run. The panel width is `data-size` on the motion wrapper (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `--container-xl`, `large` `--container-2xl`, `xlarge` `--container-4xl`), not a JS class map.
 
 ## Tokens
 
@@ -189,9 +189,9 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 ## Examples
 
 - Default
-- Sizes — the `size` axis (`small` | `medium` | `large`), one composite story.
-- ScrollContent — body taller than the dialog, centered above the page. Justified beyond the canonical set because the scrolling body is documented behaviour of this component.
-- ScrollContentMobile — the same body below `md`, where the dialog is a bottom sheet with a different cap and position (`max-md:` classes), not merely a narrower canvas. Both scroll stories open from the trigger: a dialog that mounts open would cover the autodocs page.
+- Sizes: the `size` axis (`small` | `medium` | `large` | `xlarge`), one composite story. `xlarge` is the fourth step for a dialog that holds a table (a picker over several columns).
+- ScrollContent: body taller than the dialog, centered above the page. Justified beyond the canonical set because the scrolling body is documented behaviour of this component.
+- ScrollContentMobile: the same body below `md`, where the dialog is a bottom sheet with a different cap and position (`max-md:` classes), not merely a narrower canvas. Both scroll stories open from the trigger: a dialog that mounts open would cover the autodocs page.
 
 ## Constraints — DO NOT
 

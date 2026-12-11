@@ -1301,9 +1301,14 @@ describe('DropdownMenu', () => {
       await openFromTrigger(container)
       const boxes = Array.from(document.body.querySelectorAll('[role="menuitemcheckbox"]'))
       const radios = Array.from(document.body.querySelectorAll('[role="menuitemradio"]'))
-      expect(boxes).toHaveLength(3)
+      expect(boxes).toHaveLength(4)
       expect(radios).toHaveLength(2)
-      expect(boxes.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false'])
+      expect(boxes.map((el) => el.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'true',
+        'false',
+        'false'
+      ])
       expect(radios.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'false'])
       expect(boxes[0].hasAttribute('aria-current')).toBe(false)
       await expectNoA11yViolations(getPanel() as HTMLElement)
@@ -1325,6 +1330,28 @@ describe('DropdownMenu', () => {
       await userEvent.keyboard('{Enter}')
       await waitFor(() => expect(compact.getAttribute('aria-checked')).toBe('true'))
       expect(getPanel()).not.toBeNull()
+    })
+
+    it('draws a switch item as a menuitemcheckbox with a switch and no indicator, and keeps the panel open', async () => {
+      const { container } = render(CheckableOptions)
+      await openFromTrigger(container)
+      const row = within(getPanel() as HTMLElement)
+        .getByText('Auto-refresh')
+        .closest('[role="menuitemcheckbox"]') as HTMLElement
+      expect(row.dataset['type']).toBe('switch')
+      expect(row.querySelector('[data-testid="dropdown-menu-item__indicator"]')).toBeNull()
+      const track = row.querySelector('[data-testid="dropdown-menu-item__switch"]') as HTMLElement
+      expect(track.getAttribute('aria-hidden')).toBe('true')
+      expect(track.hasAttribute('data-checked')).toBe(false)
+      expect(row).toHaveAccessibleName('Auto-refresh')
+      await userEvent.click(row)
+      await waitFor(() => expect(row.getAttribute('aria-checked')).toBe('true'))
+      expect(track.hasAttribute('data-checked')).toBe(true)
+      expect(getPanel()).not.toBeNull()
+      row.focus()
+      await userEvent.keyboard(' ')
+      await waitFor(() => expect(row.getAttribute('aria-checked')).toBe('false'))
+      await expectNoA11yViolations(getPanel() as HTMLElement)
     })
 
     it('arrow keys move across checkable items like any other item', async () => {

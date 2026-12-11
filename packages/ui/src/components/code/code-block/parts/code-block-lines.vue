@@ -192,7 +192,7 @@
     v-else
     v-bind="$attrs"
     dir="ltr"
-    class="grid w-full grid-cols-2"
+    class="grid w-full grid-cols-2 group-data-[fill]/code-block:flex-1"
     :data-testid="`${testId}__split`"
   >
     <div

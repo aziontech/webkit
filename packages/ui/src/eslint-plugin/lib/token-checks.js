@@ -51,6 +51,18 @@ const TOKEN_CHECKS = [
       'Raw font-family. Font family is part of the generated typography class (ask the Azion UI MCP: list_tokens); do not override.'
   },
   {
+    id: 'font-weight-raw',
+    wide: true,
+    regex:
+      /(?<![\w-])(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(?![\w-])|font-\[(?:weight:|\d)|font-\((?:weight|number):|\[font-weight:(?!inherit\]))/g,
+    message:
+      'Raw font-weight. The weight is part of the generated typography class (text-title-sm is ' +
+      '500, text-body-sm 400; ask the Azion UI MCP: list_tokens); do not add font-medium, ' +
+      'font-semibold, font-normal or a font-[…] weight next to it. To drop the browser bold of a ' +
+      'th, strong or b, give it a typography class or [font-weight:inherit] ' +
+      '(contributing/rules/styling.md).'
+  },
+  {
     id: 'legacy-color-util',
     regex:
       /(?<![\w-])(?:text-color|surface-(?:0|50|100|200|300|400|500|600|700|800|900|ground|section|card|overlay|border|hover))\b/g,
@@ -125,7 +137,7 @@ const TOKEN_CHECKS = [
     id: 'rtl-double-flip',
     wide: true,
     regex:
-      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-down|caret)-(?:left|right)|arrow-(?:left|right)-to-line|log-in|log-out|reply|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
+      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-down|caret)-(?:left|right)|arrow-(?:left|right)-to-line|panel-left-(?:close|open)|log-in|log-out|reply|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
     message:
       'rtl:rotate-180 on a directional icon. `@aziontech/ui/styles` already mirrors every ' +
       'directional `az-*` glyph under RTL with `scale: -1 1`; adding a rotation composes with ' +

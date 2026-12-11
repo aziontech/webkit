@@ -67,6 +67,7 @@ export interface DataTableColumnView {
   cellClass: string | undefined
   stackedField: boolean
   principal: boolean
+  divided: boolean
 }
 
 /** The grip column of a reorderable table. */

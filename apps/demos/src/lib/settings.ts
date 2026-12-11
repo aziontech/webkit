@@ -15,7 +15,9 @@ export const settings = reactive({
   theme: 'system' as Theme,
   locale: 'en',
   dir: 'ltr' as Direction,
-  shortcuts: true
+  shortcuts: true,
+  reduceMotion: Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
+  agentSetup: true
 })
 
 export const catalogs = shallowRef<Record<string, Catalog>>({})
@@ -57,6 +59,8 @@ function apply() {
   if (!root) return
   root.dataset.theme = resolvedTheme.value
   root.lang = settings.locale
+  if (settings.reduceMotion) root.dataset.motion = 'reduce'
+  else delete root.dataset.motion
 }
 
 export function restoreSettings() {
@@ -65,10 +69,14 @@ export function restoreSettings() {
   const locale = params.get('lang') ?? read('locale')
   const dir = params.get('dir') ?? read('dir')
   const shortcuts = params.get('shortcuts') ?? read('shortcuts')
+  const motion = params.get('motion') ?? read('motion')
+  const agentSetup = read('agent-setup')
   if (theme === 'dark' || theme === 'light' || theme === 'system') settings.theme = theme
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
   if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
+  if (motion === 'reduce' || motion === 'full') settings.reduceMotion = motion === 'reduce'
+  if (agentSetup === 'off') settings.agentSetup = false
   apply()
   watch(
     () => ({ ...settings, resolved: resolvedTheme.value }),
@@ -77,6 +85,8 @@ export function restoreSettings() {
       write('locale', value.locale)
       write('dir', value.dir)
       write('shortcuts', value.shortcuts ? 'on' : 'off')
+      write('motion', value.reduceMotion ? 'reduce' : 'full')
+      write('agent-setup', value.agentSetup ? 'on' : 'off')
       loadCatalog(value.locale)
       apply()
     }

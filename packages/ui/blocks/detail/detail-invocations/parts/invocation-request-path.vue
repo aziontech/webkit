@@ -1,8 +1,9 @@
 <script setup lang="ts">
   import FlowDiagram from '@aziontech/ui/flow-diagram'
   import IconButton from '@aziontech/ui/icon-button'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
 
   /** One resource on the request path. */
@@ -77,10 +78,9 @@
                 />
                 <span class="truncate text-label-sm text-(--text-muted)">{{ node.eyebrow }}</span>
                 <span class="ms-auto flex shrink-0">
-                  <Tag
+                  <StatusIndicator
                     :severity="node.severity"
                     :label="node.label"
-                    size="small"
                   />
                 </span>
               </div>

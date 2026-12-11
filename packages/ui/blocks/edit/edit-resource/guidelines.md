@@ -31,13 +31,13 @@ A small `PageHeader` titled Settings with one sentence about what these settings
 
 One `form` with a `fieldset` and a visually hidden legend; while saving, every field turns read-only. Each `SettingsGroup` has a title, a `hint` and an `anchor` for deep links, over a flush `Card :padded="false"` with an `Item.List` of `SettingsRow`s. Text values are large `Input`s; an empty Name flags on Save with a required `FieldError` and takes focus; on and off values are `Switch`es in compact rows. Sections run in a fixed order: General first, optional groups in the middle, Status or Danger zone last. Every state with a save bar runs through it (`useSettingsDraft` builds on `useLeaveGuard`, so a dirty form also asks before any route change once the app has called `installLeaveGuard(router)`; pass `persist: (values) => api.save(values)` and a rejection keeps the edits and raises a permanent error toast with Retry, while left out a sample save runs), and `SettingsSaveBar` renders the leave dialog when it is handed the guard, so no copy hand-rolls its own dirty check. See `skills/azion-ui-form`.
 
-### D. Locked settings — `Tooltip`, `Switch`, `Link` (optional)
+### D. Locked settings — `Tooltip`, `Switch`, `Tag` (optional)
 
-A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a `readonly` `Switch` (never `disabled`, which leaves the tab order and hides the reason from keyboard, touch and screen-reader users) inside a `Tooltip` that says why, which opens on focus and long-press too, and a small `Link` beside the switch, in the control cell, to where it can be changed, e.g. Contact sales, opening in a new tab and named for the module ("Contact sales about WebSocket Proxy"). Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the locked switch is left with no way to turn it on.
+A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a `readonly` `Switch` (never `disabled`, which leaves the tab order and hides the reason from keyboard, touch and screen-reader users) inside a `Tooltip` that says why, which opens on focus and long-press too. A module that depends on sales (a subscription module) says so with an **Upgrade to Pro** `Tag` beside its title, never a Contact sales link: in the row's `title` slot, the title then an `accent` `small` `Tag` labelled `Upgrade to Pro`. Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the locked switch is left with no way to turn it on.
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Retry.
+Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region; `test/standards/save-bar-placement.test.mjs` holds it) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Retry.
 
 ### F. Conditional fields — `SettingsRow`, `Input`, `FieldError` (optional)
 
@@ -129,6 +129,7 @@ Then delete `sample.ts` and its import.
 - Say when the record changed elsewhere as soon as it is known, and ask before Save overwrites it.
 - Keep the edits on screen after a reload with an Undo, so a stale form never loses work silently.
 - Ask for the resource name before a delete, through `ConfirmDialog` `confirmation-phrase`.
+- In the Domains section, show each certificate as a small `OutcomeIcon` beside its name: the `success` check when the domain has one, the `neutral` dash and "No certificate" when it has none, the way `detail/detail-domains-card` does.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
@@ -144,6 +145,7 @@ Then delete `sample.ts` and its import.
 - Don't overwrite a record that changed elsewhere without the overwrite confirmation.
 - Don't put Delete in the save bar, the page heading or a menu of the form; it lives in the Danger zone.
 - Don't enable the delete confirm button before the typed name matches.
+- Don't show a certificate as a `Tag`, or a missing one as `danger`; a domain waiting for a certificate is not a failure.
 
 ## Copy
 
@@ -151,7 +153,7 @@ Then delete `sample.ts` and its import.
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
 - **Save bar:** state what changed and when it applies, e.g. "Project settings changed." with the hint "Saving publishes them on the next deployment."; buttons "Discard" and "Save".
-- **Locked reason:** one sentence with the way out, e.g. "Contact sales to activate this module."
+- **Locked reason:** one sentence with the way out, e.g. "Upgrade to Pro to activate this module."
 - **Server error on a section:** what happened, then what was kept, e.g. "The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here."; the field reason is one line, e.g. "The endpoint did not answer within 10 seconds."
 - **Leave dialog:** "Unsaved changes", "This page has changes you haven't saved. If you leave now, they're discarded." (with Save: "Save them before you leave, or discard them and continue."); buttons "Keep editing", "Discard changes", "Save changes". These are the built-in `unsavedChanges` messages in en, pt-BR and es.
 - **Changed elsewhere:** "Changed elsewhere." + "This project was saved by someone else after you opened it. …"; button "Reload"; dialog "Overwrite changes made elsewhere?" with "Go back" and "Overwrite and save"; after a reload "Edits discarded." with "Undo".
@@ -203,12 +205,12 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
-- `create/create-page` — the create page that shares this field list.
-- `detail/detail-domains-card` — the Domains section body in DeployableSettings.
-- `edit/edit-delete-dialog` — the dialog behind the Danger zone action.
-- `settings/settings-form` — account settings that end with the same save band.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
-- `state/state-form-validation` (SectionRejected) — the section-scoped server error DataStream and the changed-elsewhere notice follow.
-- `dashboard/dashboard-analytics` (Metrics) — where the records a stream sends are counted.
-- `useUnsavedChanges` — the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
+- `create/create-page`: the create page that shares this field list.
+- `detail/detail-domains-card`: the Domains section body in DeployableSettings.
+- `edit/edit-delete-dialog`: the dialog behind the Danger zone action.
+- `settings/settings-form`: account settings that end with the same save band.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.
+- `state/state-form-validation` (SectionRejected): the section-scoped server error DataStream and the changed-elsewhere notice follow.
+- `dashboard/dashboard-analytics` (Metrics): where the records a stream sends are counted.
+- `useUnsavedChanges`: the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.

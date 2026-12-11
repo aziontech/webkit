@@ -5,19 +5,19 @@
 <template>
   <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <Tag
-      label="Inactive"
+      label="Staging"
       severity="neutral"
     />
     <Tag
-      label="Admin"
+      label="Beta"
       severity="info"
     />
     <Tag
-      label="Active"
+      label="Allowed"
       severity="success"
     />
     <Tag
-      label="Pending"
+      label="Rate limited"
       severity="warning"
     />
     <Tag

@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 2367239c7d5128accf67a94907bcfc20d22e2a642acd9b15dd60fcf408238ebb
+checksum: 630d1dc99dfe05b737232f6176fffeb8e9327aadaf3590043d780ebe02883f1d
 created: 2026-09-23
 last_updated: 2026-11-18
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-11-18
 
 ## Purpose
 
-The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container — it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.
+The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container: it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.
 
 ## When to use
 
@@ -23,23 +23,23 @@ The one decorative surface every band in the system is painted on: a full-bleed,
 
 ## When NOT to use
 
-- To draw the rules between real content cells → use `registration-frame`, whose rules are structural.
-- For the ruled divider between sections → use `spacer`, which composes this layer's `lines` variant and owns that treatment.
-- For a meaningful image or diagram → use `illustration`.
+- To draw the rules between real content cells: use `registration-frame`, whose rules are structural.
+- For the ruled divider between sections: use `spacer`, which composes this layer's `lines` variant and owns that treatment.
+- For a meaningful image or diagram: use `illustration`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it, inside the positioned ancestor.
 
 ## Related
 
-- `hero` — the band whose `background` slot this is composed into.
-- `registration-frame` — structural rules and corner marks, not decoration.
-- `spacer` — the hatched rhythm band between sections.
-- `hero` — the marketing band that paints this texture behind its own copy.
+- `hero`: the band whose `background` slot this is composed into.
+- `registration-frame`: structural rules and corner marks, not decoration.
+- `spacer`: the hatched rhythm band between sections.
+- `hero`: the marketing band that paints this texture behind its own copy.
 
 ## Best practices
 
 - Give the layer a positioned ancestor (`relative`) that also clips it; it fills that box and nothing else.
 - Keep the texture behind copy, never over it. `dots` is the quiet default; `lines` is quieter still and reads as ruled paper; `dither` and `pixelate` are loud enough to need their ink dropped or their dense end steered away from the words.
-- Do not stack two layers at different pitches — that reads as a moiré, not as a texture.
+- Do not stack two layers at different pitches: that reads as a moiré, not as a texture.
 - Quiet a texture with `--texture-ink` rather than with `opacity`, so the ground keeps showing through at full strength.
 - Leave it out when the band already sits inside a `registration-frame`; rules plus texture is usually one layer too many.
 
@@ -86,7 +86,7 @@ The one decorative surface every band in the system is painted on: a full-bleed,
 - Visual states: `default`
 - `data-variant`, `data-size` and `data-fade` mirror their props and drive which texture paints, at what pitch, and how it fades out
 - `variant="none"` paints nothing, so a band can switch its texture off without unmounting the layer
-- `fade="none"` leaves the layer unmasked; every other value masks it so the ink reaches zero before the layer's own edge; `top` and `bottom` are a single fade — full ink at the leading edge, zero at `--texture-fade-end`; `left` and `right` fade out toward the named edge in the same way, full ink at the opposite edge, which is how a band keeps its texture behind the media and clears it under the copy. Setting `--texture-fade-lead: transparent` adds a second ramp in from zero at the leading edge, so the layer also clears whatever overlaps that edge; `hero` sets it on its backdrop because its opening band sits under the site header, and no other band needs it
+- `fade="none"` leaves the layer unmasked; every other value masks it so the ink reaches zero before the layer's own edge; `top` and `bottom` are a single fade: full ink at the leading edge, zero at `--texture-fade-end`; `left` and `right` fade out toward the named edge in the same way, full ink at the opposite edge, which is how a band keeps its texture behind the media and clears it under the copy. Setting `--texture-fade-lead: transparent` adds a second ramp in from zero at the leading edge, so the layer also clears whatever overlaps that edge; `hero` sets it on its backdrop because its opening band sits under the site header, and no other band needs it
 - Custom properties tune a texture in place, set from the consumer's class: `--texture-ink` (every variant), `--texture-fade-start` / `--texture-fade-end` (where the fade holds full ink and where it reaches zero), `--texture-fade-lead` (the ink at the leading edge of `top` / `bottom`; `black` by default, `transparent` for the double fade), `--texture-from` / `--texture-to` / `--texture-direction` (the `dither` ramp's density span and axis), `--texture-pool-x` (where both `pixelate` light pools sit on the x axis), `--texture-pool-a` / `--texture-pool-b` (each pool's own `x y` position, so the two can sit on opposite edges; either falls back to `--texture-pool-x`), `--texture-wave-gain` (multiplies the ink of both `pixelate` waves, 1 by default, capped at full ink, so a band can make the motion read over the pools), `--texture-wave-pace` (scales how far both waves drift, 1 by default; 2 doubles the distance, and so the speed, without changing the animation's duration token)
 
 - A texture is a backdrop for text only (RV-T2-1). Never draw a chart, diagram, map, stat or page-JSON content scene on it; the root carries `data-slot="texture"` and hides itself (`display: none`) when its parent holds a `[data-plain-ground]` that is not inside an opaque `[data-opaque]` window. The texture-backdrop check (write time and CI) and the visual texture-backdrop spec enforce it.
@@ -98,7 +98,7 @@ The one decorative surface every band in the system is painted on: a full-bleed,
 | pixelate wave, leading  | `animate-texture-wave-a` | `motion-reduce:animate-none` |
 | pixelate wave, trailing | `animate-texture-wave-b` | `motion-reduce:animate-none` |
 
-Both waves drift once on mount, easing to a stop within 4.8 seconds (WCAG 2.2.2 Pause, Stop, Hide), and hold where they land. Reduced motion keeps both crests — they are part of the picture, not only of the animation — and never moves them.
+Both waves drift once on mount, easing to a stop within 4.8 seconds (WCAG 2.2.2 Pause, Stop, Hide), and hold where they land. Reduced motion keeps both crests (they are part of the picture, not only of the animation) and never moves them.
 
 ## Tokens
 
@@ -119,19 +119,19 @@ Both waves drift once on mount, easing to a stop within 4.8 seconds (WCAG 2.2.2 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the layer is decorative and holds no interactive control.
+- Visible focus: not applicable: the layer is decorative and holds no interactive control.
 - Keyboard map: none; the layer is `pointer-events-none` and is never in the tab order.
 - ARIA: the root carries `aria-hidden="true"`, so no texture is announced and the layer adds no role.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the ink is mixed down from `var(--text-default)` to a surface step, deliberately below text contrast — content above the layer keeps its own colours and its own contrast against the page canvas.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the ink is mixed down from `var(--text-default)` to a surface step, deliberately below text contrast, content above the layer keeps its own colours and its own contrast against the page canvas.
 - `motion-reduce:animate-none` on both pixelate waves; every other variant is static.
 - Pause, Stop, Hide (WCAG 2.2.2): the pixelate waves run once and stop by themselves within 5 seconds, so the layer needs no pause control.
-- Touch target ≥40×40 px — not applicable, no interactive target.
+- Touch target ≥40×40 px, not applicable, no interactive target.
 
 ## Examples
 
 - Default
-- Variants — composite story rendering every `variant` value side by side
-- Sizes — composite story rendering every `size` value side by side
+- Variants: composite story rendering every `variant` value side by side
+- Sizes: composite story rendering every `size` value side by side
 
 ## Constraints — DO NOT
 

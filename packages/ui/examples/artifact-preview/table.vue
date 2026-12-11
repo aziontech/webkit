@@ -14,7 +14,7 @@
     <ArtifactPreview
       title="cache-hits-by-country.csv"
       description="Last 7 days"
-      meta="48 KB · 212 rows"
+      meta="48 KB, 212 rows"
       icon="az az-table"
       download-href="data:text/csv;charset=utf-8,country,requests,hit"
     >

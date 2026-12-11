@@ -17,22 +17,22 @@
 - Inside a dialog or drawer, use only `PanelHeader`, `PanelBody` and `PanelFooter`. The overlay already renders the `Panel` root, so a second `Panel` inside it nests two shells.
 - Put long content in `PanelBody`. It is the only region that scrolls; the header and footer stay in place.
 - `PanelBody` is the dominant block. Its copy defaults to `.text-body-sm` (14px) in `var(--text-default)`, its padding (`var(--spacing-lg)`) is larger than the header and footer block padding (`var(--spacing-md)`), and it is at least `min-h-24` tall, so a one-line body still reads taller than the header and footer bands. The extra height falls after the text. Children with their own text class keep it.
-- `size` caps the max width (`small`, `medium`, `large` map to the `--container-sm` / `--container-xl` / `--container-2xl` tokens). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
+- `size` caps the max width (`small`, `medium`, `large`, `xlarge` map to the `--container-sm` / `--container-xl` / `--container-2xl` / `--container-4xl` tokens; `xlarge` is the fourth step for a dialog that holds a table). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
 - `Panel` has no open state, no dismissal and no focus management. Don't use it alone as a modal.
 
 ## Don’t
 
-- The surface has to open over the page and trap focus → use `dialog`.
-- The surface slides in from a screen edge → use `drawer`.
-- Rich content anchored to a trigger that leaves the page interactive → use `popover`.
-- A card in the page layout, with header, content and footer slots → use `card`.
+- The surface has to open over the page and trap focus: use `dialog`.
+- The surface slides in from a screen edge: use `drawer`.
+- Rich content anchored to a trigger that leaves the page interactive: use `popover`.
+- A card in the page layout, with header, content and footer slots: use `card`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [dialog](dialog.md) — renders a `Panel` inside `DialogContent`; compose the `Panel*` regions directly in it.
-- [drawer](drawer.md) — renders a `Panel` inside `DrawerContent`; there `PanelBody` scrolls through a `ScrollArea`.
-- [card](card.md) — in-page card with header, content and footer slots. `Panel` is the elevated overlay shell, with a large shadow and max-width presets.
+- [dialog](dialog.md): renders a `Panel` inside `DialogContent`; compose the `Panel*` regions directly in it.
+- [drawer](drawer.md): renders a `Panel` inside `DrawerContent`; there `PanelBody` scrolls through a `ScrollArea`.
+- [card](card.md): in-page card with header, content and footer slots. `Panel` is the elevated overlay shell, with a large shadow and max-width presets.
 
 ## Props
 
@@ -55,10 +55,10 @@
 
 ## Sub-components
 
-- `index.ts` — the compound: `Panel` with `Panel.Header`, `Panel.Body` and `Panel.Footer` attached by `Object.assign`, exported at `@aziontech/ui/panel`; the root alone is `@aziontech/ui/panel-root`.
-- `panel-body.vue` — Public sub-component `panel-body`. Inside a drawer it wraps its content in a `ScrollArea` (`panel-body`) around the padded region (`panel-body__content`).
-- `panel-footer.vue` — Public sub-component `panel-footer`.
-- `panel-header.vue` — Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
+- `index.ts`: the compound: `Panel` with `Panel.Header`, `Panel.Body` and `Panel.Footer` attached by `Object.assign`, exported at `@aziontech/ui/panel`; the root alone is `@aziontech/ui/panel-root`.
+- `panel-body.vue`: Public sub-component `panel-body`. Inside a drawer it wraps its content in a `ScrollArea` (`panel-body`) around the padded region (`panel-body__content`).
+- `panel-footer.vue`: Public sub-component `panel-footer`.
+- `panel-header.vue`: Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
 - Test ids: each region falls back to its own name (`panel-header`, `panel-body`, `panel-footer`) and a `data-testid` passed to the region wins; the shell's `data-testid` does not rename the regions.
 
 **Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type (`composables/use-panel-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.
@@ -67,7 +67,7 @@
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- `data-width` on the root carries the resolved width: `small` | `medium` | `large`, the same with `-md` when `sizeAtMd` is set, or `fluid` when the internal `data-fluid` attribute is passed (Drawer). Tailwind `data-[width=…]:` variants map it to the container tokens; there is no JS class map.
+- `data-width` on the root carries the resolved width: `small` | `medium` | `large` | `xlarge`, the same with `-md` when `sizeAtMd` is set, or `fluid` when the internal `data-fluid` attribute is passed (Drawer). Tailwind `data-[width=…]:` variants map it to the container tokens; there is no JS class map.
 - Responsive: `PanelBody` is the `@container/panel`, so the content of a dialog or a drawer lays out for the panel width. Below `sm` the `PanelFooter` wraps, stretches its direct children to equal widths (`max-sm:*:flex-1`) and pads the bottom by `env(safe-area-inset-bottom)`. A footer the consumer stacks as a column (`flex-col`) keeps every child at its own height (`max-sm:[&.flex-col]:*:flex-none`), so stacked buttons never collapse below their drawn height. Stacked actions keep DOM order, with the primary action last, at the bottom nearest the thumb, so the screen order is the focus order in every Dialog, Drawer and ConfirmDialog footer.
 
 ## Accessibility

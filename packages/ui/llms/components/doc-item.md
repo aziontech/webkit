@@ -1,6 +1,6 @@
 # Doc Item
 
-> One row of the documentation's related-content list: a leading glyph in a framed 32px tile, the row's name, and the sentence that says what the thing is. When it has an `href` the title becomes an anchor stretched over the whole row — one tab stop, the full row as the hit area — closed by a trailing chevron, or a diagonal arrow when the destination leaves the documentation. The shell keeps `role="listitem"`, so a set of rows inside an `ItemList` is a real list to assistive technology.
+> One row of the documentation's related-content list: a leading glyph in a framed 32px tile, the row's name, and the sentence that says what the thing is. When it has an `href` the title becomes an anchor stretched over the whole row (one tab stop, the full row as the hit area) closed by a trailing chevron, or a diagonal arrow when the destination leaves the documentation. The shell keeps `role="listitem"`, so a set of rows inside an `ItemList` is a real list to assistive technology.
 
 - Import: `import DocItem from '@aziontech/ui/doc-item'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -8,27 +8,27 @@
 
 ## When to use
 
-- The "Related products" band a page ends on — peer destinations where each entry needs a sentence to be understood.
+- The "Related products" band a page ends on: peer destinations where each entry needs a sentence to be understood.
 - A one-column list of concepts or next steps, read at the page's own measure, with or without links.
 
 ## Do
 
 - Keep the title to a noun phrase and let the sentence carry the verb; inline code in the sentence renders as the chip.
-- Give every row of one list the same shape — all with glyphs or none, all linked or none — so the column reads as one object.
+- Give every row of one list the same shape (all with glyphs or none, all linked or none) so the column reads as one object.
 - Compose rows inside a `RegistrationFrame` (with a solid surface) holding an `ItemList`: the frame draws the single box and the list draws full-width dividers, and the `role="list"` parent is what makes each row's `role="listitem"` valid.
 
 ## Don’t
 
-- For a grid of scannable entries whose titles carry most of the meaning — use `DocCard` inside a `DocCardGroup`; a card claims a tile, a row claims one line.
-- For an application resource list — compose `Item` and its parts directly; this row is documentation chrome.
-- For a single call to action at the end of a page — that is a button, not a row.
+- For a grid of scannable entries whose titles carry most of the meaning: use `DocCard` inside a `DocCardGroup`; a card claims a tile, a row claims one line.
+- For an application resource list: compose `Item` and its parts directly; this row is documentation chrome.
+- For a single call to action at the end of a page: that is a button, not a row.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocCard` — the cell counterpart. A card claims a whole tile; this claims one line.
-- `Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` — the Azion UI anatomy this row composes.
-- `RegistrationFrame` + `ItemList` — the documented group pattern: the page draws one framed surface holding an `ItemList`, and the list rules between the rows. There is no `DocItemGroup` in the package; the group is this composition.
+- `DocCard`: the cell counterpart. A card claims a whole tile; this claims one line.
+- `Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions`: the Azion UI anatomy this row composes.
+- `RegistrationFrame` + `ItemList`: the documented group pattern: the page draws one framed surface holding an `ItemList`, and the list rules between the rows. There is no `DocItemGroup` in the package; the group is this composition.
 
 ## Props
 
@@ -52,17 +52,17 @@
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` — the last two exist only when the row is a link, and both are driven off the single title anchor via the shell's `has-[a:hover]` / `has-[a:focus-visible]` variants; a row with no `href` is inert
+- Visual states: `default`, `hover` and `focus-visible`, the last two exist only when the row is a link, and both are driven off the single title anchor via the shell's `has-[a:hover]` / `has-[a:focus-visible]` variants; a row with no `href` is inert
 - The anchor appears on data, not on a mode prop: the title wraps in an anchor when `href` is set, and the trailing glyph region renders only then
 - An external destination (absolute URL, `mailto:`, or explicit `target="_blank"`) swaps the chevron for the diagonal arrow and, for `target="_blank"`, adds `rel="noreferrer"`
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the row's edge)
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
 - Below `sm` an internal link drops its chevron column (the whole row is already the link), so the text gets the row width; an external link keeps its new-tab arrow.
 
 ## Accessibility
 
 - Visible focus: the shell draws `has-[a:focus-visible]:ring-2` with `var(--ring-color)`, inset, so the whole row lights when its one anchor is focused; the anchor itself suppresses its own outline.
-- Keyboard map: `Tab` reaches a linked row's title anchor — one stop per row; `Enter` follows it. A row with no `href` is not focusable and not announced as interactive.
+- Keyboard map: `Tab` reaches a linked row's title anchor, one stop per row; `Enter` follows it. A row with no `href` is not focusable and not announced as interactive.
 - ARIA: `role="listitem"` lives on the shell, never on the anchor (axe `aria-allowed-role` forbids it there), so rows inside an `ItemList` with `role="list"` form a valid list. The anchor wraps only the title text, so the accessible name is the row's name with no duplicated `aria-label`; the stretched after-pseudo makes the whole row the pointer hit area without changing the accessible structure. Both glyphs are decorative (`aria-hidden`).
 - A row that leaves the documentation carries `rel="noreferrer"` on `target="_blank"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).

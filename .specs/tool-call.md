@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: cf376692f524cbee84277e320f81d71b30fd177fb39760957a399b1978772731
+checksum: 9c791488467410d46267578797f1c6d14e6d74963f74597600ca0a0816f90991
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-03
 ---
 
 # ToolCall — Component Spec
@@ -27,22 +27,22 @@ input and output in a collapsible panel. It is the record of what the agent did;
 
 ## When NOT to use
 
-- Asking the reader to allow a call → `tool-approval` (then a `tool-call` records it).
-- The model's reasoning → `reasoning`.
-- A long-running job outside a chat → `progress` / `status-indicator` on the resource.
+- Asking the reader to allow a call: `tool-approval` (then a `tool-call` records it).
+- The model's reasoning: `reasoning`.
+- A long-running job outside a chat: `progress` / `status-indicator` on the resource.
 
 ## Related
 
-- `tool-approval` — the authorization step before a sensitive call.
-- `status-indicator` — the status the row shows.
-- `code-block`, `key-value-list` — what goes in the input and output slots.
+- `tool-approval`: the authorization step before a sensitive call.
+- `status-indicator`: the status the row shows.
+- `code-block`, `key-value-list`: what goes in the input and output slots.
 
 ## Best practices
 
 - Name the tool exactly as it is (`list_workloads`) and describe it in plain words (`Listing your workloads`).
 - Collapse details by default; open them on error so the reader sees why.
 - Redact secrets from inputs and outputs.
-- Map an SDK's states: arguments arriving → `streaming`; executing → `running`; awaiting approval → `pending`; result → `success`; failure → `error`; stopped by the reader (outcome cancelled) → `canceled`; approval refused (outcome denied) → `denied`.
+- Map an SDK's states: arguments arriving: `streaming`; executing: `running`; awaiting approval: `pending`; result: `success`; failure: `error`; stopped by the reader (outcome cancelled): `canceled`; approval refused (outcome denied): `denied`.
 
 ## Usage
 
@@ -64,6 +64,7 @@ input and output in a collapsible panel. It is the record of what the agent did;
           { label: 'JSON', value: 'in', code: '{ &quot;limit&quot;: 10 }', language: 'json' }
         ]"
         :show-line-numbers="false"
+        show-label
       />
     </template>
   </ToolCall>
@@ -95,10 +96,10 @@ _No events._
 
 ## Slots
 
-| Slot     | Scope | Notes                                                                 |
-| -------- | ----- | --------------------------------------------------------------------- |
-| `input`  | —     | The parameters the tool is called with (`CodeBlock`, `KeyValueList`). |
-| `output` | —     | What the tool returned, or the error it failed with.                  |
+| Slot     | Scope | Notes                                                                                                                       |
+| -------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| `input`  | —     | The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`). |
+| `output` | —     | What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text.                        |
 
 ## States
 
@@ -108,18 +109,19 @@ _No events._
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
-| --------------------------- | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
-| body open / close           | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
-| running / streaming spinner | `Spinner` inside `StatusIndicator`                                              | component             | handled by `Spinner`            |
+| Trigger                     | Animation / Transition                                                                                                                                                                                                                                                                                                                                        | Token                                               | Reduced-motion fallback         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| details open/close          | Vue `Transition` on the details panel: `grid-rows-[0fr] opacity-0` ↔ `grid-rows-[1fr] opacity-100`; enter `transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance`, leave `duration-fast-02 ease-productive-exit`; the gap above the panel is its own `var(--spacing-2xs)` margin inside the clipping wrapper, so it grows with it | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                                                               | `fast-02`                                           | `motion-reduce:transition-none` |
+| running / streaming spinner | `Spinner` inside `StatusIndicator`                                                                                                                                                                                                                                                                                                                            | component                                           | handled by `Spinner`            |
 
 ## Tokens
 
 | Region        | Token                                                                                                                                                |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | frame         | none: a quiet row in the assistant column, at least 40 px tall; details hang under a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)` |
-| title         | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`                                                                                   |
+| title         | `.text-body-sm`, `var(--text-muted)` > hover `var(--text-default)`                                                                                   |
+| wrench glyph  | `az az-wrench` at the title's size (`.text-body-sm` on the row), `var(--text-muted)`                                                                 |
 | name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)`, `var(--text-muted)`                                |
 | section label | `.text-label-sm`, `var(--text-muted)`                                                                                                                |
 | padding       | `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                             |

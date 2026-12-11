@@ -69,6 +69,8 @@ export const monacoOptions = (
   readOnly: readonly,
   domReadOnly: readonly,
   lineNumbers: lineNumbers ? (pad ? padLineNumber : 'on') : 'off',
+  lineNumbersMinChars: 4,
+  lineDecorationsWidth: 2,
   minimap: { enabled: false },
   renderFinalNewline: 'on' as const,
   automaticLayout: true,

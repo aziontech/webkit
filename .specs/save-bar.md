@@ -3,7 +3,7 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 24da65db5540a3e0d18285e83a48a83993f32a57cab436b4eb54119fe76b3143
+checksum: c164401745c1e68d8315537363d572f15387db72cbe0c2bf70f0db41aac620a1
 spec_version: 11
 template: 2
 created: 2026-11-10
@@ -25,15 +25,15 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 
 ## When NOT to use
 
-- A card that saves on its own → put the actions in the card footer.
-- A drawer or dialog form → use the `PanelFooter` of `drawer` or `dialog`.
-- A one-off confirmation → use `confirm-dialog`.
+- A card that saves on its own: put the actions in the card footer.
+- A drawer or dialog form: use the `PanelFooter` of `drawer` or `dialog`.
+- A one-off confirmation: use `confirm-dialog`.
 
 ## Related
 
-- `button` — the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
-- `settings-group` — the bands the bar saves.
-- `confirm-dialog` — the guard shown when someone leaves with unsaved changes.
+- `button`: the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
+- `settings-group`: the bands the bar saves.
+- `confirm-dialog`: the guard shown when someone leaves with unsaved changes.
 
 ## Best practices
 
@@ -125,7 +125,7 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 
 ## Motion & Animations
 
-_none_ — the consumer wraps the bar in a `Transition` when it appears with the dirty state.
+_none_: the consumer wraps the bar in a `Transition` when it appears with the dirty state.
 
 ## Tokens
 
@@ -183,11 +183,11 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Examples
 
-- Floating — the dirty-state bar over a scroll region.
-- Docked — the bar on its own row; justified because `variant` changes the layout.
-- Plain — the form footer; justified because `variant` changes the surface and width.
-- Fade — the wizard step footer with Back in `leading`; justified because `variant` changes the surface and keeps one row.
-- Centered — the create page footer, Cancel and Create in a raised card centred under the form; justified because `variant` changes the surface, the width and the placement.
+- Floating: the dirty-state bar over a scroll region.
+- Docked: the bar on its own row; justified because `variant` changes the layout.
+- Plain: the form footer; justified because `variant` changes the surface and width.
+- Fade: the wizard step footer with Back in `leading`; justified because `variant` changes the surface and keeps one row.
+- Centered: the create page footer, Cancel and Create in a raised card centred under the form; justified because `variant` changes the surface, the width and the placement.
 
 ## Constraints — DO NOT
 

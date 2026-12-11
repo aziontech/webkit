@@ -118,7 +118,7 @@
                 size="small"
               />
               <span class="text-body-xs text-(--text-muted)">
-                {{ visibilityLabels[row.visibility] }} · {{ usesOf(row.usageCount) }}
+                {{ visibilityLabels[row.visibility] }}, {{ usesOf(row.usageCount) }}
               </span>
             </div>
           </div>

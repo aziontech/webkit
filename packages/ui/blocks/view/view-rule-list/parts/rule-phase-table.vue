@@ -3,7 +3,9 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -18,7 +20,7 @@
   export interface RulePhaseGroup extends RuleListPhaseOption {
     /** How many rules the phase has. */
     total: number
-    /** The rules the search keeps. */
+    /** The rules the filter keeps. */
     items: RuleListRule[]
   }
 
@@ -35,8 +37,8 @@
     readonly: boolean
     /** The narrow layout. */
     narrow: boolean
-    /** The search text. */
-    search: string
+    /** A filter narrows the list. */
+    filtered: boolean
     /** Moving rules within their phase. */
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
@@ -48,7 +50,7 @@
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
     'set-active': [rule: RuleListRule, value: boolean]
-    'clear-search': []
+    'clear-filters': []
   }>()
 
   const loadingRows = computed<RuleListRule[]>(() =>
@@ -113,13 +115,12 @@
           class="min-w-0 truncate text-body-sm"
           >{{ row.name }}</span
         >
-        <Button
+        <TableCellLink
           v-else
-          variant="link"
           :label="row.name"
+          clickable
           data-rule-name
-          :aria-label="`Edit ${row.name}`"
-          class="min-w-0"
+          class="min-w-0 max-w-fit"
           @click="(event: MouseEvent) => emit('edit', event, row)"
         />
         <Tag
@@ -135,11 +136,10 @@
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">
-        <Tag
+        <StatusIndicator
           v-if="readonly"
           :label="row.active ? 'Active' : 'Inactive'"
           :severity="row.active ? 'success' : 'neutral'"
-          size="small"
         />
         <Field
           v-else
@@ -171,15 +171,16 @@
       <EmptyState
         :heading-level="3"
         size="small"
-        icon="az az-search"
-        :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"
+        icon="az az-filter-off"
+        :title="`No ${group.label.toLowerCase()} rule matches these filters`"
+        description="Nothing matches these filters."
       >
         <template #actions>
           <Button
-            label="Clear search"
+            label="Clear filters"
             variant="outline"
             size="small"
-            @click="emit('clear-search')"
+            @click="emit('clear-filters')"
           />
         </template>
       </EmptyState>

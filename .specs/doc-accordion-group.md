@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: c335a86e2b2739a36295cd9b8455bbd3354fc1f814ef38ff84920f11ab398e9c
+checksum: b77b7b53590f3204599e9b83f87df78ba8376c34d21126ddb0d9b4ad10127621
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,15 +24,15 @@ The FAQ and "expand for detail" block of a documentation page. Each `DocAccordio
 
 ## When NOT to use
 
-- For steps the reader must follow in order — use `DocSteps`.
-- For alternative paths through the same instruction — use `Tabs`.
-- Inside an application screen — use `Accordion` directly.
+- For steps the reader must follow in order: use `DocSteps`.
+- For alternative paths through the same instruction: use `Tabs`.
+- Inside an application screen: use `Accordion` directly.
 
 ## Related
 
-- `DocAccordion` — the entry it holds.
-- `Accordion` — the design-system surface it renders on.
-- `Faq` — the marketing FAQ band.
+- `DocAccordion`: the entry it holds.
+- `Accordion`: the design-system surface it renders on.
+- `Faq`: the marketing FAQ band.
 
 ## Best practices
 
@@ -128,9 +128,9 @@ The panel height transition comes from `Accordion` and is off under reduced moti
 
 ## Examples
 
-- Default — three questions, the first open.
-- Multiple — `type="multiple"` with two entries open.
-- Markdown — the same group authored as `<AccordionGroup>` / `<Accordion title>` in a Markdown page and rendered by `DocMarkdown`.
+- Default: three questions, the first open.
+- Multiple: `type="multiple"` with two entries open.
+- Markdown: the same group authored as `<AccordionGroup>` / `<Accordion title>` in a Markdown page and rendered by `DocMarkdown`.
 
 ## Constraints — DO NOT
 

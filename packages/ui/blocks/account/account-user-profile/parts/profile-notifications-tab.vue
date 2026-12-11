@@ -1,7 +1,7 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
@@ -103,12 +103,12 @@
           <SettingsRow title="Watched resources">
             <template #description>
               Applications, Functions and firewalls you watch.
-              <Link
-                href="#watched-resources"
+              <Button
+                variant="link"
                 inline
-                @click.prevent="emit('view-watched', $event)"
-                >See the {{ form.watchedResourcesCount }} you watch</Link
-              >
+                :label="`See the ${form.watchedResourcesCount} you watch`"
+                @click="(event: MouseEvent) => emit('view-watched', event)"
+              />
             </template>
             <ProfileSelect
               :model-value="form.watchedResourcesChannel"

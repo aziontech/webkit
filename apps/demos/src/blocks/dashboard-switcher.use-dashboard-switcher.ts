@@ -1,0 +1,91 @@
+import { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+import { useLocale } from '@aziontech/ui/use-locale'
+import { computed, type ComputedRef, type Ref } from 'vue'
+
+import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
+
+/** One formatter per figure format. */
+export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
+
+/** One period of the period Select. */
+export interface DashboardSwitcherPeriodInfo {
+  /** The period key. */
+  value: DashboardSwitcherPeriod
+  /** The label in the Select. */
+  label: string
+  /** The comparison shown under each figure delta. */
+  comparison: string
+}
+
+export interface UseDashboardSwitcherOptions {
+  /** The period the platform views read. */
+  period: Ref<DashboardSwitcherPeriod>
+}
+
+export interface UseDashboardSwitcherReturn {
+  /** The quarters a view with its own period offers. */
+  quarters: ToggleGroupOption[]
+  /** The options of the period Select. */
+  periodOptions: { value: DashboardSwitcherPeriod; label: string }[]
+  /** The selected period. */
+  periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
+  /** One formatter per figure format. */
+  formatters: DashboardSwitcherFormatters
+}
+
+const periods: DashboardSwitcherPeriodInfo[] = [
+  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
+  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
+  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
+  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
+]
+
+const quarters: ToggleGroupOption[] = [
+  { label: 'Q2 2026', value: 'q2' },
+  { label: 'Q3 2026', value: 'q3' },
+  { label: 'Q4 2026', value: 'q4' }
+]
+
+const periodOptions = periods.map((entry) => ({ value: entry.value, label: entry.label }))
+
+export function useDashboardSwitcher(
+  options: UseDashboardSwitcherOptions
+): UseDashboardSwitcherReturn {
+  const { period } = options
+
+  const periodInfo = computed(
+    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
+  )
+
+  const { formatNumber } = useLocale()
+  const fixed = (value: number, digits: number) =>
+    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+  const formatCount = (value: number) =>
+    formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
+
+  const formatters: DashboardSwitcherFormatters = {
+    count: formatCount,
+    bytes: (value) => {
+      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+      let scaled = value
+      let unit = 0
+      while (scaled >= 1000 && unit < units.length - 1) {
+        scaled /= 1000
+        unit += 1
+      }
+      return `${fixed(scaled, scaled >= 100 ? 0 : 1)} ${units[unit]}`
+    },
+    ms: (value) => `${Math.round(value)} ms`,
+    percent: (value) => `${fixed(value, value < 1 ? 2 : 1)}%`,
+    usd: (value) =>
+      formatNumber(value, {
+        style: 'currency',
+        currency: 'USD',
+        notation: 'compact',
+        maximumFractionDigits: 1
+      })
+  }
+
+  return { quarters, periodOptions, periodInfo, formatters }
+}

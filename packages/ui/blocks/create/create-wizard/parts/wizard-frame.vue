@@ -34,7 +34,7 @@
     homeHref?: string
     /** Replaces the built-in message of the leave dialog. */
     leaveDescription?: string
-    /** The unsaved-changes guard; Back, Cancel and Escape ask before leaving a changed draft. */
+    /** The unsaved-changes guard; the header Back and Escape ask before leaving a changed draft. */
     guard: Pick<
       UseUnsavedChangesReturn<unknown>,
       'confirmLeave' | 'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
@@ -92,7 +92,11 @@
     element: wizardRoot,
     when: () => !props.loading,
     handler: () =>
-      [...(wizardRoot()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].pop()?.click()
+      wizardRoot()
+        ?.querySelector<HTMLButtonElement>(
+          '[data-testid$="__footer"] button[data-variant="primary"]'
+        )
+        ?.click()
   })
 
   onMounted(focusFirstField)
@@ -129,29 +133,24 @@
       </AppHeader.End>
     </AppHeader>
 
-    <main class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1 overflow-auto">
-      <div
-        class="layout-form-create layout-boundary-inline flex flex-col gap-(--layout-section-gap) py-(--layout-section-gap)"
+    <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+      <Wizard
+        ref="wizardEl"
+        v-model="stepIndex"
+        :aria-label="title"
+        :submit-label="submitLabel"
+        :loading="loading"
+        @next="(event: MouseEvent, position: number) => emit('next', event, position)"
+        @submit="(event: MouseEvent) => emit('submit', event)"
       >
-        <PageHeader
-          :title="title"
-          :description="description"
-          size="small"
-        />
-
-        <Wizard
-          ref="wizardEl"
-          v-model="stepIndex"
-          :aria-label="title"
-          :submit-label="submitLabel"
-          :loading="loading"
-          @next="(event: MouseEvent, position: number) => emit('next', event, position)"
-          @submit="(event: MouseEvent) => emit('submit', event)"
-          @cancel="onCancel"
-        >
-          <slot />
-        </Wizard>
-      </div>
+        <template #header>
+          <PageHeader
+            :title="title"
+            :description="description"
+          />
+        </template>
+        <slot />
+      </Wizard>
     </main>
     <DiscardDialog
       :guard="guard"

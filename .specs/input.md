@@ -3,17 +3,17 @@ name: input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 14
-checksum: 209c7222b51ac0c00a8d41e1ac90b2dc9c9d810dff9a54a2e986cc558f9c0eca
+spec_version: 15
+checksum: afa1b1f7187dc04fde96a98f0991aea612b5c1dd3842b18607bcc5028efcdee4
 created: 2026-05-22
-last_updated: 2026-12-05
+last_updated: 2026-12-07
 ---
 
 # Input Text — Component Spec
 
 ## Purpose
 
-Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only — labels, helper text, and error messages live in the wrapping form-field layer.
+Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only: labels, helper text, and error messages live in the wrapping form-field layer.
 
 Aligned with Figma frame `562:6774` (Azion UI / Input).
 
@@ -24,15 +24,15 @@ Aligned with Figma frame `562:6774` (Azion UI / Input).
 
 ## When NOT to use
 
-- The value spans multiple lines → use `textarea`.
-- The value is strictly numeric → use `number-input`.
-- The user must choose from a fixed set → use `select` / `multi-select`.
+- The value spans multiple lines: use `textarea`.
+- The value is strictly numeric: use `number-input`.
+- The user must choose from a fixed set: use `select` / `multi-select`.
 
 ## Related
 
-- `textarea` — multi-line free text.
-- `number-input` — numeric input with stepper semantics.
-- `field` — wraps this input with label, description and error; the input reads its id, `aria-describedby` and state from it.
+- `textarea`: multi-line free text.
+- `number-input`: numeric input with stepper semantics.
+- `field`: wraps this input with label, description and error; the input reads its id, `aria-describedby` and state from it.
 
 ## Best practices
 
@@ -109,7 +109,7 @@ _none_
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `filled`, `disabled`, `readonly`, `invalid`
-- Password managers: the `<input>` carries `data-1p-ignore`, `data-lpignore`, `data-bwignore` and `data-form-type="other"` unless it is a credential or identity field — `autocomplete` set to any token but `off`. `type="email"` alone does not count: a profile or settings address is not a sign-in, so a login or contact field states `autocomplete` (`username`, `email`). A read-only field always carries them. This keeps 1Password, LastPass, Bitwarden and Dashlane from offering a sign-in on ordinary fields (names, IDs, searches) while login fields stay fillable. A consumer attr (e.g. `data-1p-ignore="false"`) wins.
+- Password managers: the `<input>` carries `data-1p-ignore`, `data-lpignore`, `data-bwignore` and `data-form-type="other"` unless it is a credential or identity field, `autocomplete` set to any token but `off`. `type="email"` alone does not count: a profile or settings address is not a sign-in, so a login or contact field states `autocomplete` (`username`, `email`). A read-only field always carries them. This keeps 1Password, LastPass, Bitwarden and Dashlane from offering a sign-in on ordinary fields (names, IDs, searches) while login fields stay fillable. A consumer attr (e.g. `data-1p-ignore="false"`) wins.
 - `data-readonly` mirrors the `readonly` prop: a read-only field keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-default)` border, as the design sample draws it; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` (readable and copyable, unlike `disabled`) and the field stays focusable. Why the value cannot change is said by the field's description, not by a different chrome.
 - `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-slot="input"` marks the root, so an `InputGroup` that holds the field drops its border and radius and the group's own frame is the only line around it
@@ -118,7 +118,7 @@ _none_
 - `data-invalid` mirrors the `invalid` prop
 - `data-required` mirrors the `required` prop; it draws no border of its own: the Required marker on the wrapping `Field.Label` says a field is required, and a missing value is shown as `invalid` after a failed submit
 - `data-leading` / `data-trailing` mirror slot presence (driven by `$slots.leading` / `$slots.trailing`), read at render time: an icon slot passed behind a `v-if` adds or removes its icon box when the condition changes, never leaving an empty box behind
-- `filled` is detected via the native `:not(:placeholder-shown)` selector — no JS state
+- `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
 
 ## Motion & Animations
 
@@ -143,6 +143,7 @@ _none_
 | ring (focus)                         | `var(--ring-color)`                                                                                                 |
 | ring offset (focus)                  | `var(--input-ring-offset, var(--bg-canvas))` — host-tunable via the inherited `--input-ring-offset` custom property |
 | spacing (horizontal padding)         | `var(--spacing-sm)`                                                                                                 |
+| icon size (adornment slots)          | `.text-label-sm`, `.text-body-md` on a coarse pointer: the glyph matches the field text                             |
 | spacing (gap between icon and input) | `var(--spacing-xs)`                                                                                                 |
 | shape                                | `var(--shape-control)`                                                                                              |
 
@@ -154,7 +155,7 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2`, with the offset color resolving `var(--input-ring-offset, var(--bg-canvas))` — applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots. A host that places the field on a surface other than the canvas (a raised popover, a drawer) declares `--input-ring-offset` on any ancestor; custom properties inherit, so one declaration retunes the ring gap of every field inside it (this is how `date-picker`'s fields panel matches its raised popover).
+- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2`, with the offset color resolving `var(--input-ring-offset, var(--bg-canvas))`, applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots. A host that places the field on a surface other than the canvas (a raised popover, a drawer) declares `--input-ring-offset` on any ancestor; custom properties inherit, so one declaration retunes the ring gap of every field inside it (this is how `date-picker`'s fields panel matches its raised popover).
 - Keyboard map: `Tab` focuses the input; standard text-editing keys apply.
 - Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
 - ARIA: `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; icon slots are `aria-hidden="true"` (decorative).
@@ -176,14 +177,14 @@ _none_
 ## Examples
 
 - Default
-- Sizes — composite story rendering all three sizes side by side (canonical composite example).
-- Icons — composite story showing the `leading` slot, the `trailing` slot, and both combined. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft`, `hasIconRight`/`iconRight` in Figma) in a single browsable view.
-- Filled — justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default story.
-- Invalid — justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
-- Email — justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same; `url` differs only in the phone keyboard.
-- MaxLength — justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
+- Sizes: composite story rendering all three sizes side by side (canonical composite example).
+- Icons: composite story showing the `leading` slot, the `trailing` slot, and both combined. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft`, `hasIconRight`/`iconRight` in Figma) in a single browsable view.
+- Filled: justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default story.
+- Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
+- Email: justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same; `url` differs only in the phone keyboard.
+- MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
 - Disabled
-- Readonly — justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other stories; shown with `monospace` as a copyable CLI command beside a read-only ID.
+- Readonly: justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other stories; shown with `monospace` as a copyable CLI command beside a read-only ID.
 
 ## Constraints — DO NOT
 

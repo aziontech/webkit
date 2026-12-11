@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- A number with a change against a period and a trend → use `stat-tile`.
-- A value over time → use `chart` (line or area).
-- Progress of a task toward done → use `progress`.
-- Several readings to compare with each other → use `bar-list` or `chart` with horizontal bars; dials side by side compare badly.
+- A number with a change against a period and a trend: use `stat-tile`.
+- A value over time: use `chart` (line or area).
+- Progress of a task toward done: use `progress`.
+- Several readings to compare with each other: use `bar-list` or `chart` with horizontal bars; dials side by side compare badly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [stat-tile](stat-tile.md) — one figure with a delta and a sparkline, for a KPI row.
-- [chart-card](chart-card.md) — the box a dashboard gauge sits in; the gauge takes its accessible name from the card title.
-- [progress](progress.md) — completion of a task, not a reading.
+- [stat-tile](stat-tile.md): one figure with a delta and a sparkline, for a KPI row.
+- [chart-card](chart-card.md): the box a dashboard gauge sits in; the gauge takes its accessible name from the card title.
+- [progress](progress.md): completion of a task, not a reading.
 
 ## Props
 
@@ -82,7 +82,7 @@
 
 - The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`). `aria-valuenow` is clamped to `min`…`max`, as ARIA range roles require, while `aria-valuetext` and the visible figure carry the real reading (an over-quota `130%`).
 - Named by `ariaLabel`, else by `label`, else by the enclosing ChartCard title (`aria-labelledby`); described by the range (`Range 0 to 100`).
-- The SVG is `aria-hidden`; the meaning never rests on color alone — the band name is read and shown with the value.
+- The SVG is `aria-hidden`; the meaning never rests on color alone: the band name is read and shown with the value.
 - The meter is not focusable: it has no interaction (the value is reachable as text).
 - Arc colors clear 3:1 on the surface in both themes (status and series tokens, pinned by the theme chart role test).
 - `motion-reduce:transition-none` on every transition.

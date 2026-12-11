@@ -1,11 +1,11 @@
 # StateAsyncSubmit (`state/state-async-submit`)
 
-> The async counterpart of the server rejection in the SectionRejected state of the `state/state-form-validation` block: a deploy that runs for about half a minute, so the user walks away before it ends. The page heading carries the run status as a `Tag`: the page shows an `EmptyState` whose Deploy starts the run while idle, the deployment logs card while it runs, a danger `Alert` with Edit and Redeploy over the stopped logs when it fails, and a success `Alert` with Edit, Redeploy and Open service once it is live. Progress and the outcome also ride a toast wherever the user is: the app's one toast region (ToastPlugin, or one Toaster near the app root) shows it, never a Toaster in the page body; the Running frame shows the progress toast, and the failure (permanent) and success toasts carry Edit and Redeploy. Built from `PageHeader`, `Tag`, `Button`, `EmptyState`, `Alert`, and the deployment logs card of `detail/detail-deployment-logs` (`Card`, `StatusIndicator`, `LogViewer` with its `LogViewer.Steps` steps and progress bar, and `ToggleGroup` for the Phased or Complete log switch on failure). A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The async counterpart of the server rejection in the SectionRejected state of the `state/state-form-validation` block: a deploy that runs for about half a minute, so the user walks away before it ends. The page heading carries the run status as a `StatusIndicator`: the page shows an `EmptyState` whose Deploy starts the run while idle, the deployment logs card while it runs, a danger `Alert` with Edit and Redeploy over the stopped logs when it fails, and a success `Alert` with Edit, Redeploy and Open service once it is live. Progress and the outcome also ride a toast wherever the user is: the app's one toast region (ToastPlugin, or one Toaster near the app root) shows it, never a Toaster in the page body; the Running frame shows the progress toast, and the failure (permanent) and success toasts carry Edit and Redeploy. Built from `PageHeader`, `StatusIndicator`, `Button`, `EmptyState`, `Alert`, and the deployment logs card of `detail/detail-deployment-logs` (`Card`, `StatusIndicator`, `LogViewer` with its `LogViewer.Steps` steps and progress bar, and `ToggleGroup` for the Phased or Complete log switch on failure). A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/state/state-async-submit/state-async-submit.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-async-submit")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-form`
 
 ## Asked as
@@ -42,11 +42,11 @@ The run and its toasts live in the package run store, `@aziontech/ui/use-async-r
 
 ### B. Page heading — `PageHeader` (required)
 
-The default size, the page title and one sentence on what the run does. Its `#meta` slot carries the run status as a `Tag` beside the title, at its own width on every screen, so the state of the run is readable from the heading in every state.
+The default size, the page title and one sentence on what the run does. Its `#meta` slot carries the run status as a `StatusIndicator` beside the title, at its own width on every screen, so the state of the run is readable from the heading in every state.
 
-### C. Run status — `Tag` (required)
+### C. Run status — `StatusIndicator` (required)
 
-In the heading: `Idle` (`secondary`), `Deploying` (`info`), `Failed` (`danger`), `Deployed` (`success`). One to two words, never a sentence.
+In the heading: `Idle` (`neutral`), `Deploying` (`info`, with `loading`, so its dot turns to a spinner), `Failed` (`danger`), `Deployed` (`success`). One to two words, never a sentence.
 
 ### D. Nothing running — `EmptyState` (idle only)
 
@@ -58,7 +58,7 @@ Under the heading, with a scale-in entrance: `severity="danger"` with the `error
 
 ### F. Deployment logs — `Card`, `StatusIndicator`, `LogViewer`, `ToggleGroup` (running and error only)
 
-A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop. While the run is in flight the header carries a loading `StatusIndicator` (Building), the logs header counts the finished steps and names the running one, and a progress bar runs along the bottom edge. After a failure the header carries a `ToggleGroup` for the Phased or Complete view, the logs header a danger `Tag` naming the failed step, the failed step opens, and the skipped steps say where the run stopped.
+A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop. While the run is in flight the header carries a loading `StatusIndicator` (Building), the logs header counts the finished steps and names the running one, and a progress bar runs along the bottom edge. After a failure the header carries a `ToggleGroup` for the Phased or Complete view, the logs header a danger `StatusIndicator` naming the failed step, the failed step opens, and the skipped steps say where the run stopped.
 
 ## Data
 
@@ -126,7 +126,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 - On the page that started the run, show the outcome inline instead of a toast, with the same two actions the toast would carry: a danger `Alert` with the reason, **Edit** and **Redeploy** over the stopped logs, or a success `Alert` naming the new address with **Edit**, **Redeploy** and **Open service**.
 - Disable Deploy and the controls that would change the run while it is in progress, with Deploy in `loading`.
 - Use one toast id per run, so the progress toast turns into the outcome toast in place, and a Redeploy turns it back into progress.
-- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `Tag` and the outcome `Alert`, and the toast reports wherever the user is.
+- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `StatusIndicator` and the outcome `Alert`, and the toast reports wherever the user is.
 
 ## Don't
 
@@ -139,7 +139,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 ## Copy
 
 - **Page heading:** names the action and the resource, sentence case: `Deploy web-app`. Lead: the static purpose only, `Builds acme/web-app and publishes it to production.`; the timing and that the user may leave are said once, in the empty state, and the running and outcome states carry their own lines.
-- **Status tag:** one or two words: `Idle`, `Deploying`, `Failed`, `Deployed`.
+- **Status:** one or two words in a `StatusIndicator`: `Idle`, `Deploying`, `Failed`, `Deployed`.
 - **Empty state:** title states the fact, description says what to do: `No deployment running` / `Start one above. It takes about half a minute.`
 - **Progress toast:** present progressive with the single-character ellipsis, names the item: `Deploying web-app…`; description names the source and that the user may leave: `acme/web-app. It keeps running if you leave.`
 - **Failure toast:** what failed and why, then the ways out: `web-app wasn't deployed.` / `The routing rules were refused.` Actions: `Edit`, `Redeploy`.
@@ -150,7 +150,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ## Accessibility
 
-- The run status is text in the heading's `Tag`, not color alone.
+- The run status is text in the heading's `StatusIndicator`, not color alone.
 - Toasts are announced by the app's `Toaster`, politely except the failure toast (`danger`), which interrupts; the progress toast must not steal focus.
 - The failure toast's actions and close button are reachable by keyboard, and it stays until closed.
 - The logs card (Running and Error) streams into a `LogViewer`; do not announce every log line.
@@ -165,10 +165,10 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ## Related
 
-- `state/state-form-validation` — the synchronous counterpart: field, section and toast placement for a save that answers right away.
-- `detail/detail-deployment-logs` — the deployment logs card (`LogViewer.Steps`) the Running and Error states reuse, and the full logs of a run the page Edit or a failure leads into.
-- `create/create-deploy-success` — the confirmation page after a deploy completes.
-- `shell/shell-console` — the layout this body renders in, which the user moves through while the run reports back.
+- `state/state-form-validation`: the synchronous counterpart: field, section and toast placement for a save that answers right away.
+- `detail/detail-deployment-logs`: the deployment logs card (`LogViewer.Steps`) the Running and Error states reuse, and the full logs of a run the page Edit or a failure leads into.
+- `create/create-deploy-success`: the confirmation page after a deploy completes.
+- `shell/shell-console`: the layout this body renders in, which the user moves through while the run reports back.
 
 ## Variants
 
@@ -188,7 +188,8 @@ Each variant is the same screen in another state: `get_block("state/state-async-
   import EmptyState from '@aziontech/ui/empty-state'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import PageHeader from '@aziontech/ui/page-header'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
 
   import DeploymentLogsCard from './parts/deployment-logs-card.vue'
   import { REPO, useStateAsyncSubmit } from './use-state-async-submit'
@@ -258,17 +259,17 @@ Each variant is the same screen in another state: `get_block("state/state-async-
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column-focused flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column-focused flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Deploy web-app"
         description="Builds acme/web-app and publishes it to production."
       >
         <template #meta>
-          <Tag
+          <StatusIndicator
             :label="statusTag.label"
             :severity="statusTag.severity"
-            size="medium"
+            :loading="status === 'running'"
             data-testid="state-async-submit__status"
           />
         </template>
@@ -356,10 +357,11 @@ Each variant is the same screen in another state: `get_block("state/state-async-
 
       <div
         v-if="status === 'idle'"
-        class="layout-section-start"
+        class="layout-section-start flex flex-1 flex-col"
       >
         <EmptyState
           bordered
+          class="flex-1"
           icon="az az-cloud-upload"
           title="No deployment running"
           description="Deploy web-app to build it and publish it to production. It takes about half a minute, and you can leave this page while it runs."
@@ -565,7 +567,7 @@ export const sampleFailedSteps: AsyncSubmitStep[] = [
         id: '2',
         time: '13:47:56',
         type: 'text',
-        message: '214 modules transformed · dist/assets 1.2 MB'
+        message: '214 modules transformed, dist/assets 1.2 MB'
       },
       {
         id: '3',
@@ -697,7 +699,6 @@ export const sampleDeployment: AsyncSubmitDeployment = {
   import Card from '@aziontech/ui/card'
   import LogViewer, { type LogViewerStepsView } from '@aziontech/ui/log-viewer'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref, watch } from 'vue'
 
@@ -776,7 +777,7 @@ export const sampleDeployment: AsyncSubmitDeployment = {
                 >{{ runningStep.title }}</span
               >
             </template>
-            <Tag
+            <StatusIndicator
               v-else
               :label="`Failed: ${failedTitle}`"
               severity="danger"
@@ -784,10 +785,9 @@ export const sampleDeployment: AsyncSubmitDeployment = {
           </div>
         </template>
         <template #step-meta="{ step }">
-          <Tag
+          <StatusIndicator
             v-if="stepTag(step.id)"
             v-bind="stepTag(step.id)"
-            size="small"
           />
         </template>
         <template

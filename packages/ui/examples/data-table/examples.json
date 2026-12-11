@@ -38,6 +38,16 @@
       "file": "resizable-columns.vue"
     },
     {
+      "name": "MovableColumns",
+      "summary": "Columns that set `movable` draw a grip in their header: drag it, or focus it and press Arrow Left or Arrow Right, to move the column among its neighbours. `@column-move` hands back the new order, which the example passes back through `columns`. The frozen Name column never moves.",
+      "file": "movable-columns.vue"
+    },
+    {
+      "name": "ColumnLines",
+      "summary": "Every column sets `divided`, so a line rules each column from the header to the last row; the last cell of a row draws none. `useCollection` sets it from the `columnLines` preference, the Column lines switch of a list page's View settings.",
+      "file": "column-lines.vue"
+    },
+    {
       "name": "StickyColumn",
       "summary": "Extra columns (Protocol, Domains, Origins, Created) push the rows past the surface. The **Name** column is pinned to the start edge (`frozen: \"start\"`) and the **actions** menu to the end edge (`frozen: \"end\"`): both stay put while the middle columns scroll horizontally underneath, with a CSS-only edge fade dissolving the scrolling content under each pinned column.",
       "file": "sticky-column.vue"

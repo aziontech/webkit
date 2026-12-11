@@ -1,11 +1,14 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, h, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import Item from '../../content/item/item.vue'
   import ItemActions from '../../content/item/item-actions.vue'
   import ItemContent from '../../content/item/item-content.vue'
   import ItemDescription from '../../content/item/item-description.vue'
   import ItemTitle from '../../content/item/item-title.vue'
+  import Tag from '../../content/tag/tag.vue'
 
   /** Where the control sits: `field` in a right cell capped at the 3xs container, `compact` hard right at its natural width, `stacked` under the copy at the full measure. */
   export type SettingsRowVariant = 'field' | 'compact' | 'stacked'
@@ -60,6 +63,7 @@
   })
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ field: en.field })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'settings-row')
 
@@ -112,13 +116,14 @@
         >
           <ItemTitle :data-testid="`${testId}__title`">
             <slot name="title">{{ title }}</slot>
-            <span
+            <Tag
               v-if="required"
-              :data-testid="`${testId}__required`"
+              :label="t('field.required')"
+              severity="neutral"
+              size="small"
               aria-hidden="true"
-              class="text-label-sm text-(--text-default)"
-              >*</span
-            >
+              :data-testid="`${testId}__required`"
+            />
             <Hint
               v-if="hint"
               :content="hint"

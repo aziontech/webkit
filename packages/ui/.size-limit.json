@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "97.3 KB",
+    "limit": "98.55 KB",
     "entryOnly": true
   },
   {
@@ -108,7 +108,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "66.75 KB"
+    "limit": "68.6 KB"
   },
   {
     "name": "data-table-pagination",
@@ -160,7 +160,7 @@
   {
     "name": "use-collection",
     "path": "src/composables/use-collection/index.ts",
-    "limit": "6.65 KB"
+    "limit": "6.85 KB"
   },
   {
     "name": "use-color-mode",
@@ -211,7 +211,7 @@
   {
     "name": "doc-prose",
     "path": "src/components/docs/doc-prose/doc-prose.vue",
-    "limit": "5.05 KB"
+    "limit": "5.1 KB"
   },
   {
     "name": "doc-call-to-action",
@@ -272,7 +272,7 @@
   {
     "name": "doc-code-group",
     "path": "src/components/docs/doc-code-group/doc-code-group.vue",
-    "limit": "31.65 KB",
+    "limit": "31.85 KB",
     "entryOnly": true
   },
   {
@@ -597,7 +597,7 @@
   {
     "name": "feature-tiles-section",
     "path": "src/components/section/feature-tiles-section/feature-tiles-section.vue",
-    "limit": "6.6 KB",
+    "limit": "7.5 KB",
     "entryOnly": true
   },
   {
@@ -609,8 +609,13 @@
   {
     "name": "network-section",
     "path": "src/components/section/network-section/network-section.vue",
-    "limit": "28.6 KB",
+    "limit": "29.8 KB",
     "entryOnly": true
+  },
+  {
+    "name": "network-section-globe-stage",
+    "path": "src/components/section/network-section/parts/network-section-globe-stage.vue",
+    "limit": "15 KB"
   },
   {
     "name": "stats-section",
@@ -1075,7 +1080,7 @@
   {
     "name": "field",
     "path": "src/components/input/field/index.ts",
-    "limit": "4.75 KB",
+    "limit": "5.45 KB",
     "entryOnly": true
   },
   {
@@ -1086,7 +1091,7 @@
   {
     "name": "field-label",
     "path": "src/components/input/field/field-label/field-label.vue",
-    "limit": "2.6 KB",
+    "limit": "3.3 KB",
     "entryOnly": true
   },
   {
@@ -1155,13 +1160,18 @@
   {
     "name": "settings-row",
     "path": "src/components/layout/settings-row/settings-row.vue",
-    "limit": "12.7 KB",
+    "limit": "14.5 KB",
     "entryOnly": true
   },
   {
     "name": "save-bar",
     "path": "src/components/layout/save-bar/save-bar.vue",
     "limit": "5.45 KB"
+  },
+  {
+    "name": "selection-bar",
+    "path": "src/components/data/selection-bar/selection-bar.vue",
+    "limit": "6 KB"
   },
   {
     "name": "page-tabs",
@@ -1224,7 +1234,7 @@
   {
     "name": "code-block",
     "path": "src/components/code/code-block/code-block.vue",
-    "limit": "31.2 KB",
+    "limit": "32.3 KB",
     "entryOnly": true
   },
   {
@@ -1253,13 +1263,13 @@
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "13.5 KB",
+    "limit": "19 KB",
     "entryOnly": true
   },
   {
     "name": "response-loading",
     "path": "src/components/ai/response-loading/response-loading.vue",
-    "limit": "2.7 KB"
+    "limit": "2.8 KB"
   },
   {
     "name": "artifact-canvas",
@@ -1368,23 +1378,23 @@
   {
     "name": "agent-activity",
     "path": "src/components/ai/agent-activity/agent-activity.vue",
-    "limit": "3.75 KB"
+    "limit": "4.1 KB"
   },
   {
     "name": "reasoning",
     "path": "src/components/ai/reasoning/reasoning.vue",
-    "limit": "5.4 KB"
+    "limit": "5.5 KB"
   },
   {
     "name": "sources",
     "path": "src/components/ai/sources/sources.vue",
-    "limit": "4.85 KB",
+    "limit": "5.05 KB",
     "entryOnly": true
   },
   {
     "name": "streaming-response",
     "path": "src/components/ai/streaming-response/streaming-response.vue",
-    "limit": "29.5 KB",
+    "limit": "33.25 KB",
     "entryOnly": true
   },
   {
@@ -1427,12 +1437,12 @@
   {
     "name": "tool-call",
     "path": "src/components/ai/tool-call/tool-call.vue",
-    "limit": "3.7 KB"
+    "limit": "3.75 KB"
   },
   {
     "name": "attribute-editor",
     "path": "src/components/input/attribute-editor/attribute-editor.vue",
-    "limit": "22.45 KB",
+    "limit": "23.2 KB",
     "entryOnly": true
   },
   {
@@ -1482,6 +1492,11 @@
     "name": "use-router-links",
     "path": "src/composables/use-router-links/index.ts",
     "limit": "0.6 KB"
+  },
+  {
+    "name": "use-enter-from",
+    "path": "src/composables/use-enter-from/index.ts",
+    "limit": "0.4 KB"
   },
   {
     "name": "use-bottom-bar-inset",
@@ -1681,7 +1696,7 @@
   {
     "name": "tag",
     "path": "src/components/content/tag/tag.vue",
-    "limit": "1.15 KB"
+    "limit": "1.35 KB"
   },
   {
     "name": "avatar",
@@ -1831,7 +1846,7 @@
   {
     "name": "table",
     "path": "src/components/data/table/index.ts",
-    "limit": "10.9 KB",
+    "limit": "11.65 KB",
     "entryOnly": true
   },
   {
@@ -1862,12 +1877,12 @@
   {
     "name": "table-head-cell",
     "path": "src/components/data/table/table-head-cell/table-head-cell.vue",
-    "limit": "5.75 KB"
+    "limit": "6.45 KB"
   },
   {
     "name": "table-cell",
     "path": "src/components/data/table/table-cell/table-cell.vue",
-    "limit": "1.21 KB"
+    "limit": "1.45 KB"
   },
   {
     "name": "table-sort-button",
@@ -2152,6 +2167,16 @@
     "limit": "2.5 KB"
   },
   {
+    "name": "color-swatch-picker",
+    "path": "src/components/input/color-swatch-picker/color-swatch-picker.vue",
+    "limit": "4.5 KB"
+  },
+  {
+    "name": "theme-picker",
+    "path": "src/components/input/theme-picker/theme-picker.vue",
+    "limit": "5.9 KB"
+  },
+  {
     "name": "theme-switcher",
     "path": "src/components/input/theme-switcher/theme-switcher.vue",
     "limit": "19.15 KB"
@@ -2298,7 +2323,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "97.9 KB",
+    "limit": "99.1 KB",
     "entryOnly": true
   },
   {
@@ -2355,12 +2380,12 @@
   {
     "name": "sidebar",
     "path": "src/components/layout/sidebar/index.ts",
-    "limit": "28.6 KB"
+    "limit": "29.65 KB"
   },
   {
     "name": "sidebar-root",
     "path": "src/components/layout/sidebar/sidebar.vue",
-    "limit": "28.35 KB"
+    "limit": "29.4 KB"
   },
   {
     "name": "sidebar-header",

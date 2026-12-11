@@ -1,6 +1,6 @@
 # Spark Chart
 
-> A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height. It shows the shape of a recent history next to a number — in a stat tile, a table row or a marquee card — where a full `chart` would be too much.
+> A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height. It shows the shape of a recent history next to a number (in a stat tile, a table row or a marquee card) where a full `chart` would be too much.
 
 - Import: `import SparkChart from '@aziontech/ui/spark-chart'`
 - Category: chart · Surface: app · Structure: monolithic
@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- The reader needs exact values, a time axis or several series → use `chart`.
-- A ranking across categories → use `bar-list`.
-- Up/down status over discrete periods → use `tracker`.
+- The reader needs exact values, a time axis or several series: use `chart`.
+- A ranking across categories: use `bar-list`.
+- Up/down status over discrete periods: use `tracker`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [stat-tile](stat-tile.md) — the KPI tile that renders its sparkline with SparkChart.
-- [chart](chart.md) — the full history with axes, tooltip and legend.
-- [tracker](tracker.md) — a strip of status blocks rather than a measured shape.
+- [stat-tile](stat-tile.md): the KPI tile that renders its sparkline with SparkChart.
+- [chart](chart.md): the full history with axes, tooltip and legend.
+- [tracker](tracker.md): a strip of status blocks rather than a measured shape.
 
 ## Props
 
@@ -45,7 +45,7 @@
 
 ## States
 
-- Visual states: `default`, `empty` (no finite value — renders nothing at its reserved height)
+- Visual states: `default`, `empty` (no finite value, renders nothing at its reserved height)
 - `data-type`: `area` | `line` | `bar`
 - `data-size`: `small` | `medium` | `large`
 - Lines and area edges are linear segments with round joins and caps; 2px stroke; the area fill fades from the hue to transparent. Bars have a 1px rounded data end and a 1px gap between them.

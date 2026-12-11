@@ -22,17 +22,21 @@ Title `Manage resources` and one sentence on what the hierarchy decides. The pag
 
 ### B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
 
-A `role="group"` row named `Resource actions`: Create group (outlined), a divider, then Move, Labels and Delete. The three bulk actions are disabled until something is selected and act on every selected row, at any depth. At the end, Refresh (spins while the table reloads) and a transparent `Hide details` / `Show details` that toggles the details panel (`aria-expanded`, `aria-controls`). The row wraps on narrow screens.
+A `role="group"` row named `Resource actions`: Create group (outlined). At the end, Refresh (spins while the table reloads) and, while something is selected, a transparent `Hide details` / `Show details` that toggles the inspector (`aria-expanded`, `aria-controls`). Move, Labels and Delete live in the inspector, so the row never shows actions disabled for want of a selection. The row wraps on narrow screens.
 
-### C. Resource tree — `Input`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
+### C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
 
-A search `Input` named `Search resources` over name, ID, type and labels sits above the tree. A match keeps its ancestors (so a workspace shows under its group and organization) and opens every branch while the search is on; clearing it restores the branches the person had open. No match shows a small `EmptyState` (`No matching resources`) with Clear search in the card. Then a flush `Card` holding `DataTable` (tree rows, not paginated: a page of top-level rows would count organizations while every open row shows), with `:get-sub-rows="(row) => row.children"`, `v-model:open-keys` (the first organization and its first group open) and `v-model:selected-keys`. The table turns into a treegrid: chevrons in the Name column, one indent step per level, and `aria-level` and `aria-expanded` on rows. Name: a square `Avatar` for organizations and groups, the type glyph for workspaces, and a check for the current workspace. ID as `TableCellId` with copy for workspaces. Type as a `Tag` with icon and severity (Organization accent, Group info, Workspace neutral). Last accessed (`TableCellTime` over a `Date` or an ISO string), Status (`TableCellStatus`: Active, Pending, Suspended), Charges right-aligned in tabular figures with a help tooltip on the header (an empty charge is a muted dash through `data-empty`, never a class ternary), Labels as `TableCellTags` with `+N`, and `TableCellActions` (View details, Move, Edit labels, then Delete on its own). A dash stands in for any empty value. The `TableFooter` counts every resource in the tree, open branches or not (`11 resources`), never the top-level rows alone. Below the card, a `Link` to Resources pending deletion. While the resources fail to load, the danger `Alert` with Retry stands alone: no details panel and no pending-deletion link, since there is nothing to select.
+A `PropertyFilter` named `Filter resources` sits above the tree: free text over name, ID, type and labels, and the Name, ID, Type and Label properties, as on every list. A match keeps its ancestors (so a workspace shows under its group and organization) and opens every branch while a filter is on; clearing it restores the branches the person had open. No match shows a small `EmptyState` (`No matching resources`) with Clear filters in the card. Then a flush `Card` holding `DataTable` (tree rows, not paginated: a page of top-level rows would count organizations while every open row shows), with `:get-sub-rows="(row) => row.children"`, `v-model:open-keys` (the first organization and its first group open) and `v-model:selected-keys`. The table turns into a treegrid: chevrons in the Name column, one indent step per level, and `aria-level` and `aria-expanded` on rows. Name: each level has its own mark (`parts/hierarchy-resource-mark.vue`): an organization draws `Avatar pattern="marble"` seeded by its name in the `colors` picked at onboarding, the mark it has everywhere else in the console; a group a square `Avatar` with its initials; a workspace the folder glyph. The current workspace carries a neutral `Current` tag. A row click (or Enter on a row that does not expand) selects that row alone and opens the inspector. ID as `TableCellId` with copy for workspaces. Type as a neutral `Tag` with the level's glyph: the marks already tell the levels apart, so the tags add no colour. Last accessed (`TableCellTime` over a `Date` or an ISO string), Status (`TableCellStatus`: Active, Pending, Suspended), Charges right-aligned in tabular figures with a help tooltip on the header (an empty charge is a muted dash through `data-empty`, never a class ternary), Labels as `TableCellTags` with `+N`, and `TableCellActions` (View details, Move, Edit labels, then Delete on its own). A dash stands in for any empty value. The `TableFooter` counts every resource in the tree, open branches or not (`11 resources`), never the top-level rows alone. Below the card, a `Link` to Resources pending deletion. While the resources fail to load, the danger `Alert` with Retry stands alone: no details panel and no pending-deletion link, since there is nothing to select.
 
 The data stays flat (`parentId`) and the page builds the tree for the table, so a move only changes one field.
 
-### D. Details panel — `Card`, `Tabs`, `KeyValueList`, `EmptyState`, `Tag` (required)
+### D. Inspector — `Card`, `CopyText`, `KeyValueList`, `StatusIndicator`, `Tag`, `IconButton`, `Button`, `Avatar` (conditional)
 
-An `aside` beside the table from `2xl` and under it below that: next to the panel, the nine columns of the tree do not fit under 1536 px. Its heading says what is selected (`No resource selected`, `1 resource selected`, `3 resources selected`) and is polite live. Tabs: Permissions lists the role bindings of the one selected resource as split `KeyValueList` (role, member count); Labels shows its labels and an Edit labels button, or a small `No labels` `EmptyState`. With none or several selected, a small `EmptyState` (`Select a resource`, `Several resources selected`) says what to do.
+An `aside` that opens with the first selection: beside the table from `xl` (sticky at the top of the page body), under it below that. While it is open the table drops ID, Last accessed and Labels, which the inspector shows for the selected resource, so the tree keeps Name, Type, Status and Charges at full width. Close (`Close details`) hides it and keeps the selection; `Show details` brings it back.
+
+- **One resource.** Header: its mark, its name as the polite live heading, `Current` on the current workspace, Close, and its path (`Acme Inc. › Retail and marketplace`). Then its ID as `CopyText` and a split `KeyValueList`: for a workspace Status, Last accessed and Month to date; for an organization or a group the workspaces inside it and their month-to-date charges, summed at any depth; Labels for every level. Then `Who has access`, with `Manage access` to the team permissions page: every role binding set on the resource or on one of its ancestors, with its member count and where it is set (`Inherited from Acme Inc.`, `Set on this workspace`) next to that resource's mark. When the parent is a group that sets bindings, one line says what a move out of it removes (`Moving Checkout out of Retail and marketplace removes Editor access for 5 members.`).
+- **Several.** The heading counts them (`2 resources selected`), one sentence says what moves with them, and the list names the first six with their marks, then `and N more`.
+- The footer holds Move, Edit labels (`Labels` for several) and Delete, which act on the selection.
 
 ### E. Move — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Select` (required)
 
@@ -58,14 +62,14 @@ With the sample, every action ends in a success toast. With your `resources` the
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
 
 | Prop           | Type                                 | What it does                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none.                                                                                                                |
-| `currentId`    | `string`                             | The workspace the person is in, marked with a check.                                                                                                                                                                                 |
-| `roleBindings` | `AccountHierarchyRoleBinding[]`      | The role bindings of the one selected resource, in the Permissions tab.                                                                                                                                                              |
-| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings when it holds one id.                                                                                                                                                           |
+| `currentId`    | `string`                             | The workspace the person is in, marked with a Current tag.                                                                                                                                                                           |
+| `roleBindings` | `AccountHierarchyRoleBinding[]`      | Role bindings, each with the `sourceId` of the resource it is set on; the inspector lists the ones that reach the selected resource and names where each is set. A binding without `sourceId` counts as set on the selection.        |
+| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings of that resource and its ancestors when it holds one id.                                                                                                                        |
 | `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.                                                                                                                             |
 | `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
@@ -125,33 +129,33 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Title:** `Manage resources`. **Create:** `Create workspace`, `Create group` (the entity keeps its capital, as in `Create team`).
-- **Search:** `Search resources`; no match `No matching resources`, `No resource matches “…”.`, `Clear search`.
-- **Bulk:** `Move`, `Labels`, `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
-- **Panel:** `No resource selected`, `1 resource selected`; empty states `Select a resource`, `Several resources selected`, `No labels`; `Select a resource to see its role bindings and labels.`; `Select a single resource to see its role bindings.`; `This resource has no labels.`
+- **Filter:** `Filter resources`; no match `No matching resources`, `No resource matches these filters.`, `Clear filters`.
+- **Inspector:** the resource's name, or `2 resources selected`; `Close details`, `Hide details`, `Show details`; `Who has access`, `Manage access`, `Inherited from Acme Inc.`, `Set on this workspace`, `No role bindings reach this group.`; `Moving Checkout out of Retail and marketplace removes Editor access for 5 members.`; for several `Move, label or delete them together. Everything inside a selected organization or group goes with it.` and `and 3 more`.
+- **Actions:** `Move`, `Edit labels` (`Labels` for several), `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
 - **Toasts:** `2 resources moved to Digital services.`; `3 resources scheduled for deletion.` with `They stay in Resources pending deletion for 30 days.`; `Labels updated on 1 resource.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
 
 - The table is a `treegrid` labelled by the Resources heading. Rows carry `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` when they have children, and `aria-selected` when selected.
-- One row is in the tab order. Arrow Up and Arrow Down move between rows, Home and End go to the first and last, Arrow Right opens a row or moves into it, Arrow Left closes it or goes to its parent (mirrored right to left), Enter toggles it, Space selects it, and Delete or Backspace opens the delete dialog for it (with what it holds); after the delete, focus lands on the next row. Tab reaches the checkbox, ID copy and row menu of the focused row.
+- One row is in the tab order. Arrow Up and Arrow Down move between rows, Home and End go to the first and last, Arrow Right opens a row or moves into it, Arrow Left closes it or goes to its parent (mirrored right to left), Enter opens or closes a row with children and opens the inspector on a leaf, Space selects it, and Delete or Backspace opens the delete dialog for it (with what it holds); after the delete, focus lands on the next row. Tab reaches the checkbox, ID copy and row menu of the focused row.
 - The chevron is pointer-only and hidden from assistive technology; the row's `aria-expanded` is the state.
-- The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar); disabled bulk buttons stay visible so the actions are discoverable.
-- The details heading is a polite live region, so a change of selection is announced.
+- The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar).
+- The inspector heading is a polite live region, so a change of selection is announced. Its role bindings are a list named `Role bindings`, and each says where it is set in words, never by its mark alone.
 - Dialogs trap focus and return it to the button that opened them.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels dialogs, the same as Move and Save labels; Save labels takes it only once a label is chosen. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
 - Default: two organizations, three groups and six workspaces (`resources`); the first organization and its first group open, nothing selected, and every action wired.
-- Selected: one workspace selected (`selectedKeys`); bulk actions enabled and the details panel filled.
+- Selected: one workspace selected (`selectedKeys`); the inspector beside the table with its role bindings and where each is set.
 - Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
 - Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
 
 ## Related
 
-- `account/account-team-permissions` — what a role binding grants.
-- `account/account-users` — who the members of a binding are.
-- `view/view-table` — the flat list page this one extends with tree rows.
-- `view/view-file-browser` — moving objects between folders with the same Move dialog pattern.
+- `account/account-team-permissions`: what a role binding grants.
+- `account/account-users`: who the members of a binding are.
+- `view/view-table`: the flat list page this one extends with tree rows.
+- `view/view-file-browser`: moving objects between folders with the same Move dialog pattern.

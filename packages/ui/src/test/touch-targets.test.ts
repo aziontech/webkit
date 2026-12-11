@@ -407,7 +407,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       expect(hitSpan(top, 'y')).toBeGreaterThanOrEqual(44)
     })
 
-    it('the Sources pill answers a tap across 44px', async () => {
+    it('the Sources toggle answers a tap across 44px', async () => {
       await touch()
       const view = await mount(SourcesDefault)
       const pill = view.container.querySelector<HTMLElement>('[data-testid="sources__trigger"]')!

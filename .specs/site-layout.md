@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 1ea0be5d373843752b8b51311010eb5154a06648195b38011aafda08b22eaf43
+checksum: 7598c3ad63452ee00f49d1923b89a93148ee459f7757dc5f3900bdc699e71e44
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -24,16 +24,16 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 ## When NOT to use
 
-- The signed-in console → `ConsoleLayout`. Documentation → `DocLayout`.
-- A one-off landing page with no site navigation (a campaign form) → render the sections on their own.
+- The signed-in console: `ConsoleLayout`. Documentation: `DocLayout`.
+- A one-off landing page with no site navigation (a campaign form): render the sections on their own.
 
 ## Related
 
-- `SiteHeaderSection` — the bar and its mega-menus; `navigation` is bound onto it.
-- `SiteFooterSection` — the footer; `footer` is bound onto it. In `variant="site"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.
-- `Container`, `Spacer` — the frame the page's sections stack in, inside the slot.
-- `Command` — the search palette the bar's search button opens.
-- `shell/shell-site` — the block that shows this layout with the azion.com navigation and footer.
+- `SiteHeaderSection`: the bar and its mega-menus; `navigation` is bound onto it.
+- `SiteFooterSection`: the footer; `footer` is bound onto it. In `variant="site"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.
+- `Container`, `Spacer`: the frame the page's sections stack in, inside the slot.
+- `Command`: the search palette the bar's search button opens.
+- `shell/shell-site`: the block that shows this layout with the azion.com navigation and footer.
 
 ## Best practices
 
@@ -121,7 +121,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
-- Keyboard map: `Tab` runs skip link → bar → page → footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
+- Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
 - Visible focus and contrast: owned by the composed components; the canvas tokens keep text ≥ 4.5:1 in light and dark.
 
 ## Internationalization
@@ -156,8 +156,8 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 ## Examples
 
-- Default — the layout with the azion.com navigation and footer and a framed page of sections.
-- Nav overlay — justification: `navOverlay` changes the layout (the bar floats over the first band), which no other example shows.
+- Default: the layout with the azion.com navigation and footer and a framed page of sections.
+- Nav overlay: justification: `navOverlay` changes the layout (the bar floats over the first band), which no other example shows.
 
 ## Constraints — DO NOT
 

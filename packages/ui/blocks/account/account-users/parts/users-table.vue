@@ -75,6 +75,8 @@
         <template #cell-name="{ row }">
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
             <Avatar
+              :src="row.avatar"
+              :alt="displayName(row)"
               :label="displayName(row)"
               size="small"
               variant="square"

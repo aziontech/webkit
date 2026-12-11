@@ -1,19 +1,24 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import { sampleNavigation } from '../../../../blocks/shell/shell-console/sample'
 import ConsoleShell from '../../../../blocks/shell/shell-console/shell-console.vue'
 import AccountSwitch from '../../../../blocks/shell/shell-console/variants/account-switch.vue'
 import AccountSwitchError from '../../../../blocks/shell/shell-console/variants/account-switch-error.vue'
 import DetailPage from '../../../../blocks/shell/shell-console/variants/detail-page.vue'
 import Notifications from '../../../../blocks/shell/shell-console/variants/notifications.vue'
 import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.vue'
+import PlanUsageRail from '../../../../blocks/shell/shell-console/variants/plan-usage-rail.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 const dialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
@@ -29,6 +34,19 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
     (button) => button.textContent?.trim() === text
   ) as HTMLButtonElement
+describe('shell/shell-console account placement (SHELL-AC-1)', () => {
+  it('keeps the signed-in account at the foot of the icon bar and out of the header', async () => {
+    const view = at(ConsoleShell, 1280)
+    const header = within(view.getByTestId('console-layout__header'))
+    expect(header.queryByRole('button', { name: /account menu/i })).toBeNull()
+    expect(header.queryByText('Daniel Park')).toBeNull()
+    expect(header.queryByText('DP')).toBeNull()
+    const account = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(account.getByRole('button', { name: /account menu/i }))
+    await waitFor(() => expect(within(document.body).getByText('Your profile')).toBeTruthy())
+  })
+})
+
 describe('shell/shell-console#AccountSwitch placement', () => {
   it('puts the switcher in the rail under the wordmark on a wide layout', () => {
     const view = at(AccountSwitch, 1280)
@@ -212,14 +230,12 @@ describe('shell/shell-console profile', () => {
 })
 
 describe('shell/shell-console account menu keyboard', () => {
-  it('reaches every entry with the arrow keys: the theme radios and Upgrade are menu items', async () => {
+  it('reaches every action with the arrow keys: Upgrade and Log out are menu items', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
     const view = render(ConsoleShell, { container: host })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
-    const menu = await waitFor(() => within(document.body).getByRole('menu'))
-    expect(menu.querySelectorAll('button:not([role^="menuitem"])')).toHaveLength(0)
     const names: string[] = []
     await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitem'))
     for (let step = 0; step < 12; step += 1) {
@@ -228,13 +244,91 @@ describe('shell/shell-console account menu keyboard', () => {
       names.push(name)
       await fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowDown' })
     }
-    expect(names).toEqual(
-      expect.arrayContaining(['System', 'Dark', 'Light', 'Upgrade to Pro', 'Log out'])
-    )
-    const dark = within(menu).getByRole('menuitemradio', { name: 'Dark' })
+    expect(names).toEqual(expect.arrayContaining(['Upgrade to Pro', 'Log out']))
+    expect(names).not.toContain('Theme')
+  })
+
+  it('switches the theme from the ThemeSwitcher only and keeps the menu open', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    host.style.width = '1280px'
+    const view = render(ConsoleShell, { container: host })
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    const menu = await waitFor(() => within(document.body).getByRole('menu'))
+    expect(within(menu).queryByRole('menuitem', { name: /Theme/ })).toBeNull()
+    const switcher = within(menu).getByRole('radiogroup', { name: 'Theme' })
+    const dark = within(switcher).getByRole('radio', { name: 'Dark' })
     await fireEvent.click(dark)
     await waitFor(() => expect(dark.getAttribute('aria-checked')).toBe('true'))
-    await fireEvent.click(within(menu).getByRole('menuitemradio', { name: 'System' }))
+    expect(within(document.body).queryByRole('menu')).not.toBeNull()
+    expect(view.emitted('account-select')).toBeUndefined()
+    await fireEvent.click(within(switcher).getByRole('radio', { name: 'System' }))
+  })
+})
+
+describe('shell/shell-console organization row', () => {
+  const openAccountMenu = async (props: Record<string, unknown> = {}) => {
+    const host = document.body.appendChild(document.createElement('div'))
+    host.style.width = '1280px'
+    const view = render(ConsoleShell, { container: host, props })
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    await waitFor(() => within(document.body).getByRole('menuitem', { name: 'Your profile' }))
+    return view
+  }
+
+  it('adds the organization after the account group and keeps the profile items in order', async () => {
+    await openAccountMenu()
+    const names = within(document.body)
+      .getAllByRole('menuitem')
+      .map((item) => item.textContent?.replace(/\s+/g, ' ').trim())
+    expect(names.slice(0, 4)).toEqual([
+      'Your profile',
+      'Account settings',
+      'Personal tokens',
+      expect.stringContaining('Acme Inc. · Storefront EU')
+    ])
+    const trigger = within(document.body).getByRole('menuitem', { name: /Acme Inc\./ })
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
+    expect(trigger.closest('[role="group"]')?.textContent).toContain('Organization')
+    await waitFor(() => expect(trigger.querySelector('[data-pattern="marble"]')).toBeTruthy())
+  })
+
+  it('opens the organizations sub-menu and forwards the chosen value', async () => {
+    const view = await openAccountMenu()
+    const trigger = within(document.body).getByRole('menuitem', { name: /Acme Inc\./ })
+    await fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'))
+    const sub = document.getElementById(trigger.getAttribute('aria-controls') ?? '') as HTMLElement
+    const current = within(sub).getByRole('menuitemradio', { name: /Acme Inc\./ })
+    expect(current.getAttribute('aria-checked')).toBe('true')
+    for (const name of ['Switch account', 'Manage resources', 'Create organization']) {
+      expect(within(sub).getByRole('menuitem', { name })).toBeTruthy()
+    }
+    await fireEvent.click(within(sub).getByRole('menuitem', { name: /Acme Labs/ }))
+    const calls = view.emitted('account-select') as [Event, string][]
+    expect(calls.at(-1)?.[1]).toBe('organization:3001')
+  })
+
+  it('hides the row when the hierarchy is empty', async () => {
+    await openAccountMenu({ hierarchy: [] })
+    expect(within(document.body).queryByRole('menuitem', { name: /Acme Inc\./ })).toBeNull()
+    expect(document.body.textContent).not.toContain('Organization')
+  })
+
+  it('AccountSwitch: Switch account in the sub-menu opens the account dialog', async () => {
+    const view = at(AccountSwitch, 1280)
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    const trigger = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: /Acme Inc\./ })
+    )
+    await fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+    const switchItem = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: 'Switch account' })
+    )
+    await fireEvent.click(switchItem)
+    await waitFor(() => expect(dialog()?.textContent).toContain('Switch account'))
   })
 })
 
@@ -319,5 +413,276 @@ describe('shell/shell-console#PageHelp', () => {
 
     await fireEvent.click(info)
     expect(await view.findByRole('complementary', { name: 'Help: Applications' })).toBeTruthy()
+  })
+})
+
+describe('shell/shell-console plan usage', () => {
+  it('puts Plan usage in the icon bar while the sidebar is open, never in the sidebar', () => {
+    const view = at(ConsoleShell, 1280)
+    const bar = within(view.getByTestId('console-layout__activity'))
+    const item = bar.getByRole('link', { name: 'Plan usage: 2 products near the limit' })
+
+    expect(item.getAttribute('href')).toBe('/settings/usage')
+    expect(bar.getByTestId('sidebar-limits__dot')).toBeTruthy()
+    expect(view.getByTestId('console-layout__navigation').dataset.state).toBe('open')
+    expect(view.getByTestId('console-layout__navigation__secondary').contains(item)).toBe(false)
+    expect(view.queryByTestId('sidebar-limits__list')).toBeNull()
+  })
+
+  it('opens every limit in a popover on hover, the most used first', async () => {
+    const view = at(ConsoleShell, 1280)
+
+    view
+      .getByTestId('sidebar-limits')
+      .closest('[data-testid="hover-card-trigger"]')
+      ?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    const popover = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[data-testid="sidebar-limits__list"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    const items = within(popover).getAllByRole('listitem')
+
+    expect(items).toHaveLength(6)
+    expect(items[0]?.textContent).toContain('Object Storage')
+    expect(items[0]?.textContent).toContain('88% used, near the limit')
+  })
+
+  it('emits upgrade from Upgrade plan in the popover', async () => {
+    const onUpgrade = vi.fn()
+    const view = render(
+      defineComponent({
+        render: () => h('div', { style: { width: '1280px' } }, [h(ConsoleShell, { onUpgrade })])
+      })
+    )
+
+    view
+      .getByTestId('sidebar-limits')
+      .closest('[data-testid="hover-card-trigger"]')
+      ?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    const upgrade = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[data-testid="sidebar-limits__upgrade"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    await fireEvent.click(upgrade)
+    expect(onUpgrade.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('takes the limits and the usage route as data, and drops the item when there are none', () => {
+    const one = render(ConsoleShell, {
+      props: {
+        limits: [{ id: 'requests', label: 'Requests', used: 2, included: 10, unit: 'M' }],
+        usageHref: '/billing/usage'
+      }
+    })
+    expect(one.getByTestId('sidebar-limits').getAttribute('href')).toBe('/billing/usage')
+    expect(one.queryByTestId('sidebar-limits__near-count')).toBeNull()
+    cleanup()
+
+    const none = render(ConsoleShell, { props: { limits: [], agentPrompt: '' } })
+    expect(none.queryByTestId('sidebar-limits')).toBeNull()
+    expect(none.queryByTestId('console-layout__navigation__secondary')).toBeNull()
+  })
+
+  it('renders nothing in the compact drawer', async () => {
+    const view = at(ConsoleShell, 480)
+
+    await waitFor(() => expect(view.queryByTestId('sidebar-limits')).toBeNull())
+  })
+})
+
+describe('shell/shell-console agent setup', () => {
+  const wide = (props: Record<string, unknown> = {}) =>
+    render(
+      defineComponent({
+        render: () => h('div', { style: { width: '1280px' } }, [h(ConsoleShell, props)])
+      })
+    )
+  const pillOf = (view: ReturnType<typeof wide>) => view.getByTestId('sidebar-agent-setup')
+
+  it('puts the outline pill in the sidebar, Plan usage in the icon bar, and copies the prompt', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const onAgentPromptCopy = vi.fn()
+    const view = wide({ agentPrompt: 'Set up the Azion CLI.', onAgentPromptCopy })
+    const pill = view.getByRole('button', { name: 'Set up your coding agent' })
+    const bar = view.getByTestId('console-layout__activity')
+
+    expect(pill.dataset.variant).toBe('outline')
+    expect(bar.contains(view.getByTestId('sidebar-limits'))).toBe(true)
+    expect(bar.contains(pill)).toBe(false)
+    expect(view.getByTestId('console-layout__navigation__secondary').contains(pill)).toBe(true)
+
+    await fireEvent.click(pill)
+    await waitFor(() => expect(pillOf(view).dataset.state).toBe('copied'))
+
+    expect(writeText).toHaveBeenCalledWith('Set up the Azion CLI.')
+    expect(onAgentPromptCopy).toHaveBeenCalledTimes(1)
+    expect(onAgentPromptCopy.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(onAgentPromptCopy.mock.calls[0]?.[1]).toBe('Set up the Azion CLI.')
+    expect(view.getByRole('button', { name: 'Prompt copied' })).toBe(pillOf(view))
+  })
+
+  it('says the copy failed when the browser refuses it, and emits nothing', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('denied'))
+    vi.spyOn(document, 'execCommand').mockReturnValue(false)
+    const onAgentPromptCopy = vi.fn()
+    const view = wide({ onAgentPromptCopy })
+
+    await fireEvent.click(view.getByRole('button', { name: 'Set up your coding agent' }))
+    await waitFor(() => expect(pillOf(view).dataset.state).toBe('failed'))
+
+    expect(view.getByRole('button', { name: 'Could not copy' })).toBe(pillOf(view))
+    expect(onAgentPromptCopy).not.toHaveBeenCalled()
+  })
+
+  it('drops the pill without a prompt and keeps Plan usage', () => {
+    const view = render(ConsoleShell, { props: { agentPrompt: '' } })
+
+    expect(view.queryByTestId('sidebar-agent-setup')).toBeNull()
+    expect(view.getByTestId('sidebar-limits')).toBeTruthy()
+  })
+
+  it('keeps the pill when there are no limits', () => {
+    const view = render(ConsoleShell, { props: { limits: [] } })
+
+    expect(view.getByTestId('sidebar-agent-setup')).toBeTruthy()
+    expect(view.queryByTestId('sidebar-limits')).toBeNull()
+  })
+
+  it('dismisses the pill from the X, emits update:agentSetup and moves focus to Plan usage', async () => {
+    const onUpdateAgentSetup = vi.fn()
+    const view = wide({ 'onUpdate:agentSetup': onUpdateAgentSetup })
+    const dismiss = view.getByRole('button', { name: 'Dismiss agent setup' })
+
+    expect(dismiss.closest('[data-testid="sidebar-agent-setup"]')).toBeNull()
+
+    await fireEvent.click(dismiss)
+
+    await waitFor(() => expect(view.queryByTestId('sidebar-agent-setup')).toBeNull())
+    expect(onUpdateAgentSetup).toHaveBeenCalledWith(false)
+    expect(view.getByTestId('sidebar-limits').contains(document.activeElement)).toBe(true)
+  })
+
+  it('hides the pill while agentSetup is false', () => {
+    const view = wide({ agentSetup: false })
+
+    expect(view.queryByTestId('sidebar-agent-setup')).toBeNull()
+    expect(view.getByTestId('sidebar-limits')).toBeTruthy()
+  })
+
+  it('renders nothing in the compact drawer', async () => {
+    const view = at(ConsoleShell, 480)
+
+    await waitFor(() => expect(view.queryByTestId('sidebar-agent-setup')).toBeNull())
+  })
+
+  it('dismisses the pill from the X, emits update:agentSetup and moves focus to Plan usage', async () => {
+    const onUpdateAgentSetup = vi.fn()
+    const view = wide({ 'onUpdate:agentSetup': onUpdateAgentSetup })
+    const dismiss = view.getByRole('button', { name: 'Dismiss agent setup' })
+
+    expect(dismiss.closest('[data-testid="sidebar-agent-setup"]')).toBeNull()
+
+    await fireEvent.click(dismiss)
+
+    await waitFor(() => expect(view.queryByTestId('sidebar-agent-setup')).toBeNull())
+    expect(onUpdateAgentSetup).toHaveBeenCalledWith(false)
+    expect(view.getByTestId('sidebar-limits').contains(document.activeElement)).toBe(true)
+  })
+
+  it('hides the pill while agentSetup is false', () => {
+    const view = wide({ agentSetup: false })
+
+    expect(view.queryByTestId('sidebar-agent-setup')).toBeNull()
+    expect(view.getByTestId('sidebar-limits')).toBeTruthy()
+  })
+
+  it('PlanUsageRail: becomes one copy button above the Plan usage item', () => {
+    const view = at(PlanUsageRail, 1280)
+    const bar = within(view.getByTestId('console-layout__activity'))
+    const copy = bar.getByRole('button', { name: 'Copy the coding agent setup prompt' })
+    const gauge = bar.getByRole('link', { name: 'Plan usage: 2 products near the limit' })
+
+    expect(bar.queryByTestId('sidebar-agent-setup')).toBeNull()
+    expect(copy.compareDocumentPosition(gauge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('has no accessibility violations', async () => {
+    const view = at(ConsoleShell, 1280)
+
+    await expectNoA11yViolations(view.getByTestId('console-layout__navigation__secondary'))
+  })
+})
+
+describe('shell/shell-console#PlanUsageRail', () => {
+  it('collapses to the activity bar: one Plan usage item with the summary', () => {
+    const view = at(PlanUsageRail, 1280)
+    const bar = within(view.getByTestId('console-layout__activity'))
+
+    expect(view.getByTestId('console-layout__navigation').hasAttribute('inert')).toBe(true)
+    expect(view.getByTestId('console-layout__navigation').dataset.state).toBe('closed')
+    expect(bar.getByRole('link', { name: 'Plan usage: 2 products near the limit' })).toBeTruthy()
+    expect(bar.getByTestId('sidebar-limits__dot')).toBeTruthy()
+  })
+
+  it('shows every limit in a hover card on the Plan usage item', async () => {
+    const view = at(PlanUsageRail, 1280)
+    const trigger = within(view.getByTestId('console-layout__activity'))
+      .getByRole('link', { name: /^Plan usage/ })
+      .closest('[data-testid="hover-card-trigger"]')
+
+    trigger?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+
+    const card = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[data-testid="sidebar-limits__popover"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    expect(within(card).getAllByTestId('sidebar-limits__item').length).toBeGreaterThan(3)
+    expect(within(card).getByRole('button', { name: 'Upgrade plan' })).toBeTruthy()
+  })
+
+  it('leads to the usage page from the Plan usage item, keeping the sidebar closed', () => {
+    const view = at(PlanUsageRail, 1280)
+
+    const bar = within(view.getByTestId('console-layout__activity'))
+
+    expect(bar.getByRole('link', { name: /^Plan usage/ }).getAttribute('href')).toBe(
+      '/settings/usage'
+    )
+    expect(view.getByTestId('console-layout__navigation').dataset.state).toBe('closed')
+  })
+
+  it('has no axe violations', async () => {
+    const { container } = at(PlanUsageRail, 1280)
+
+    await expectNoA11yViolations(container)
+  })
+})
+
+describe('shell/shell-console#navigation', () => {
+  it('gives every row of the tree an icon, so the icon rail keeps them all', () => {
+    const rows = sampleNavigation.flatMap((group) =>
+      group.items.flatMap((item) => [item, ...(item.groups ?? []).flatMap((level) => level.items)])
+    )
+
+    expect(rows.filter((row) => !row.icon).map((row) => row.id)).toEqual([])
+    expect(sampleNavigation.filter((group) => !group.id || !group.icon)).toEqual([])
+  })
+
+  it('gives every group a button in the activity bar and opens the chats from AI', async () => {
+    const view = at(ConsoleShell, 1280)
+    const panel = () => within(view.getByTestId('console-layout__activity-panel'))
+
+    for (const group of sampleNavigation)
+      expect(view.getByTestId(`console-layout__activity-${group.id}`)).toBeTruthy()
+    expect(panel().getByRole('link', { name: 'Applications' })).toBeTruthy()
+
+    await fireEvent.click(view.getByTestId('console-layout__activity-ai'))
+
+    await waitFor(() => expect(panel().getByText('Purge the cache after a deploy')).toBeTruthy())
+    expect(panel().queryByRole('link', { name: 'Applications' })).toBeNull()
+    await expectNoA11yViolations(view.container)
   })
 })

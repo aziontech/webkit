@@ -167,8 +167,8 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Related
 
-- `view/view-table` — the list this block stands in for once the first item exists, and the home of the no-match state.
-- `create/create-hub` — every create entry point across resource kinds.
-- `create/create-deploy-template` — where the Catalog template promo leads.
-- `state/state-project-intake` — the drop target and upload overlay an empty page can also render.
-- `state/state-page-skeleton` — the skeleton painted before the page knows whether the list is empty.
+- `view/view-table`: the list this block stands in for once the first item exists, and the home of the no-match state.
+- `create/create-hub`: every create entry point across resource kinds.
+- `create/create-deploy-template`: where the Catalog template promo leads.
+- `state/state-project-intake`: the drop target and upload overlay an empty page can also render.
+- `state/state-page-skeleton`: the skeleton painted before the page knows whether the list is empty.

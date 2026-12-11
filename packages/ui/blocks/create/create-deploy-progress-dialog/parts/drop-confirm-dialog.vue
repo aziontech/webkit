@@ -43,7 +43,7 @@
   const shownFiles = sampleDroppedFiles.slice(0, FILE_LIMIT)
   const hiddenFileCount = sampleDroppedFiles.length - shownFiles.length
 
-  const manifest = `${sampleDroppedFiles.length} files · ${formatSize(
+  const manifest = `${sampleDroppedFiles.length} files, ${formatSize(
     sampleDroppedFiles.reduce((total, file) => total + file.size, 0)
   )}`
 

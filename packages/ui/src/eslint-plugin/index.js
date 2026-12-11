@@ -7,6 +7,7 @@ import noDroppedChildren from './rules/no-dropped-children.js'
 import noGapAfterClosingSection from './rules/no-gap-after-closing-section.js'
 import noHardcodedColor from './rules/no-hardcoded-color.js'
 import noHardcodedMotion from './rules/no-hardcoded-motion.js'
+import noLinkButtonWithHref from './rules/no-link-button-with-href.js'
 import noLinkInSentence from './rules/no-link-in-sentence.js'
 import noOutputInCommand from './rules/no-output-in-command.js'
 import noPageNavigationMenu from './rules/no-page-navigation-menu.js'
@@ -62,6 +63,7 @@ const rules = {
   'no-dropped-children': noDroppedChildren,
   'no-viewport-height-calc': noViewportHeightCalc,
   'no-link-in-sentence': noLinkInSentence,
+  'no-link-button-with-href': noLinkButtonWithHref,
   'require-readonly-composable-return': requireReadonlyComposableReturn,
   'require-composable-scope-cleanup': requireComposableScopeCleanup,
   'no-polymorphic-as-prop': noPolymorphicAsProp,
@@ -130,6 +132,7 @@ const RECOMMENDED = {
   'no-dropped-children': 'error',
   'no-viewport-height-calc': 'error',
   'no-link-in-sentence': 'error',
+  'no-link-button-with-href': 'error',
   'require-readonly-composable-return': 'error',
   'require-composable-scope-cleanup': 'error',
   'no-polymorphic-as-prop': 'error',

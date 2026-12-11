@@ -28,6 +28,11 @@
     'select-range': [span: ChartRange | null]
   }>()
 
+  defineSlots<{
+    /** Controls before the numbers, such as the fields panel toggle. */
+    leading?(): unknown
+  }>()
+
   const { formatNumber } = useLocale()
 </script>
 
@@ -36,6 +41,7 @@
     class="flex shrink-0 flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
   >
     <div class="flex flex-wrap items-end gap-(--spacing-md)">
+      <slot name="leading" />
       <dl class="flex flex-wrap items-end gap-(--spacing-xl)">
         <div class="flex flex-col">
           <dt class="text-label-sm text-(--text-muted)">Events</dt>

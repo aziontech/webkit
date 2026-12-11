@@ -32,7 +32,7 @@
     <div class="flex min-w-0 flex-col">
       <SettingsGroup
         label="Deployment Settings"
-        hint="Which shared configuration each of this resource’s environments publishes with, linked automatically by deployment policy."
+        hint="The shared configuration each environment of this resource deploys with, linked automatically by its deployment policy."
         anchor="deployment-settings"
       >
         <div class="flex min-w-0 flex-col gap-(--spacing-md)">

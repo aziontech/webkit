@@ -17,6 +17,7 @@
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { tablePreferences } from '../lib/table-preferences'
   import {
     sampleNow,
     samplePlaceholders,
@@ -177,11 +178,13 @@
     filtering: { fields: ['title', 'body', 'folder'] },
     propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     sorting: { defaultState: [{ id: 'usageCount', desc: true }] },
-    pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] }
+    pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] },
+    preferences: tablePreferences('canned-responses-table')
   })
 
   const loadFailed = computed(() => props.error !== '')
   const firstUse = computed(() => !props.loading && !loadFailed.value && status.value === 'empty')
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const editing = computed(() =>
@@ -234,9 +237,12 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           title="Canned responses"
           description="Saved replies agents insert into a ticket, with the requester's details filled in."
@@ -255,7 +261,7 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <header
             v-if="!loadFailed && !firstUse"
             class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -294,10 +300,12 @@
             key="card-empty"
             v-else-if="firstUse"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-reply"
                 title="No canned responses yet"
                 description="Save the replies your team sends again and again. An agent inserts one into a ticket in two clicks, with the requester's name and the ticket number filled in."
@@ -318,6 +326,8 @@
           <ResponsesTable
             key="card-table"
             v-else
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"

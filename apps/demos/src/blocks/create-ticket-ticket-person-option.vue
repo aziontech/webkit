@@ -8,24 +8,24 @@
     detail?: string
     /** Whether the person is reachable now; empty when unknown or for a team. */
     presence?: AvatarPresence | ''
-    /** Draws a square mark, for a team rather than a person. */
-    team?: boolean
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   withDefaults(defineProps<TicketPersonOptionProps>(), {
     detail: '',
     presence: '',
-    team: false
+    avatar: ''
   })
 </script>
 
 <template>
   <span class="flex min-w-0 items-center gap-(--spacing-xs)">
     <Avatar
+      :src="avatar"
       :label="name"
       :alt="name"
       :presence="presence"
-      :variant="team ? 'square' : 'circle'"
       size="small"
     />
     <span class="flex min-w-0 flex-col">

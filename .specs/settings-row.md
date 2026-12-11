@@ -3,10 +3,10 @@ name: settings-row
 category: layout
 structure: monolithic
 status: implemented
-checksum: 18370650a3bf4566eb28670517b35bc29e2831a995c8f0d5319f25ec222906f0
+checksum: 098873612c6adec0b7e4427522848a34edd61da94805e3d8696f068c6888029e
 spec_version: 10
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-12-09
 ---
 
 # SettingsRow — Component Spec
@@ -22,15 +22,15 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 
 ## When NOT to use
 
-- A stand-alone form field with a visible label above it → use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
-- A read-only list of label and value pairs → use `key-value-list`.
-- A navigable list row → use `item` directly.
+- A stand-alone form field with a visible label above it: use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
+- A read-only list of label and value pairs: use `key-value-list`.
+- A navigable list row: use `item` directly.
 
 ## Related
 
-- `settings-group` — the band the card of rows sits in.
-- `item` — the row primitive it renders; place rows in an `Item.List` inside the card.
-- `field-error` — the required or invalid message under the control.
+- `settings-group`: the band the card of rows sits in.
+- `item`: the row primitive it renders; place rows in an `Item.List` inside the card.
+- `field-error`: the required or invalid message under the control.
 
 ## Best practices
 
@@ -116,7 +116,7 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 
 ## States
 
-- Visual states: `default`, `hinted` (a `Hint` glyph after the title when `hint` is set), `required` (after the title, the same marker a required `Field.Label` renders: a lone `*` hidden from assistive tech)
+- Visual states: `default`, `hinted` (a `Hint` glyph after the title when `hint` is set), `required` (after the title, the same marker a required `Field.Label` renders: a neutral small `Tag` reading "Required", hidden from assistive tech)
 - `data-row-variant` mirrors `variant` and `data-depth` mirrors `depth` on the root; `data-stackable` is set when `stackable` is on
 - Alignment: the copy and the control align to the top of the row, so a title stays level with the first line of a tall control.
 - Responsive: the row is the `@container/settings-row`. The description wraps in full at every width, filling the measure it has (`text-wrap: wrap`, not the balanced wrap of `Item.Description`, which broke a two-line description near half the row on a phone; not `pretty` either, which Safari also draws as short lines and Firefox does not support); it is never clamped or cut with an ellipsis. From `@md` of the row up, a `field` control keeps the end cell, capped at the 3xs container; below `@md` (a phone) it moves under the copy at full width. With `stackable` the move happens below `@lg` instead. A `compact` control stays at the end side at every width; a `stacked` control is always under the copy.
@@ -145,16 +145,16 @@ _none_
 - Keyboard map: `Tab` reaches the control; the row is not interactive.
 - ARIA: the row is an `Item` (a `listitem` inside `Item.List`); the control carries `aria-label` equal to the title, and a message is linked with `aria-describedby`.
 - No truncation: the description shows its full text to every user at every width (WCAG 1.4.10 Reflow). `hint` holds the longer explanation: its glyph is a focusable button described by the hint text (read on focus), reachable with `Tab`, that opens the note on click, `Enter` or `Space` (see `hint`).
-- Contrast ≥4.5:1 for the title and the muted description. The required `*` is `var(--text-default)`, like the `Field.Label` asterisk (the logo orange is never a text colour); it is `aria-hidden`, so a screen reader learns it from the control in the slot, which sets its own `required`.
+- Contrast ≥4.5:1 for the title and the muted description. The Required `Tag` is the neutral one, like the `Field.Label` marker; it is `aria-hidden`, so a screen reader learns it from the control in the slot, which sets its own `required`.
 
 ## Examples
 
-- SettingsCard — field and stacked rows.
-- CompactRows — switches and a button; justified because `compact` changes where the control sits.
-- WithMessage — a field with its required message; justified because the message placement is part of the contract.
-- Nested — `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
-- WithHint — a row whose one-sentence description is backed by a longer `hint` beside the title; justified because the Hint glyph is a distinct rendered state.
-- Stackable — a drawer-width card whose Origin URL row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
+- SettingsCard: field and stacked rows.
+- CompactRows: switches and a button; justified because `compact` changes where the control sits.
+- WithMessage: a field with its required message; justified because the message placement is part of the contract.
+- Nested: `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
+- WithHint: a row whose one-sentence description is backed by a longer `hint` beside the title; justified because the Hint glyph is a distinct rendered state.
+- Stackable: a drawer-width card whose Origin URL row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
 
 ## Constraints — DO NOT
 

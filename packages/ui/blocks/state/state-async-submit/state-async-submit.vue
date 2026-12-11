@@ -4,7 +4,8 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import PageHeader from '@aziontech/ui/page-header'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
 
   import DeploymentLogsCard from './parts/deployment-logs-card.vue'
   import { REPO, useStateAsyncSubmit } from './use-state-async-submit'
@@ -74,17 +75,17 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column-focused flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column-focused flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Deploy web-app"
         description="Builds acme/web-app and publishes it to production."
       >
         <template #meta>
-          <Tag
+          <StatusIndicator
             :label="statusTag.label"
             :severity="statusTag.severity"
-            size="medium"
+            :loading="status === 'running'"
             data-testid="state-async-submit__status"
           />
         </template>
@@ -172,10 +173,11 @@
 
       <div
         v-if="status === 'idle'"
-        class="layout-section-start"
+        class="layout-section-start flex flex-1 flex-col"
       >
         <EmptyState
           bordered
+          class="flex-1"
           icon="az az-cloud-upload"
           title="No deployment running"
           description="Deploy web-app to build it and publish it to production. It takes about half a minute, and you can leave this page while it runs."

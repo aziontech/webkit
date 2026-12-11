@@ -16,6 +16,8 @@
     name: string
     /** Email shown under the name in the menu. */
     email: string
+    /** Photo URL; replaces the initials. */
+    src?: string
   }
 
   /** One crumb of the trail beside the brand. */
@@ -115,6 +117,7 @@
           <DropdownMenu.Trigger>
             <AppHeaderAccount
               :name="account.name"
+              :src="account.src"
               aria-label="Account menu"
             />
           </DropdownMenu.Trigger>

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 85eafa3719c964ef52677432131814ae2df4c9789a01ca0728d3d48b3ad35553
+checksum: 51c5552c3439d6a1fce104e4740d74673d26892d34b7b16240442160b42f397f
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -22,16 +22,16 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 
 ## When NOT to use
 
-- To show the prompt text itself → use `DocPrompt`.
-- As a generic two-column banner → use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
-- On an article page → put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
+- To show the prompt text itself: use `DocPrompt`.
+- As a generic two-column banner: use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
+- On an article page: put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
 
 ## Related
 
-- `CopyPromptButton` — the left column's action.
-- `DocHero` — the masthead above it on a docs home.
-- `DocCardGroup` — the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.
-- `Texture` — the `dither` halftone behind the guided action.
+- `CopyPromptButton`: the left column's action.
+- `DocHero`: the masthead above it on a docs home.
+- `DocCardGroup`: the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.
+- `Texture`: the `dither` halftone behind the guided action.
 
 ## Best practices
 
@@ -143,9 +143,9 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 
 ## Examples
 
-- Default — the reference card from the catalog strings and a prompt.
-- Narrow — the same card in a phone-width container, stacked.
-- Markdown — an `<AgentCard prompt="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Default: the reference card from the catalog strings and a prompt.
+- Narrow: the same card in a phone-width container, stacked.
+- Markdown: an `<AgentCard prompt="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

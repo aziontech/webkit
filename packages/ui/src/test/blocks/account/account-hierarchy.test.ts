@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/vue'
+import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -20,11 +20,14 @@ const row = (id: string): HTMLElement =>
 const checkboxOf = (id: string): HTMLElement =>
   row(id).querySelector<HTMLElement>('[role="checkbox"], input[type="checkbox"]') as HTMLElement
 describe('account/account-hierarchy', () => {
-  it('drops the details toggle when the resources fail to load', () => {
+  it('offers the details toggle only for a selection in a list that loaded', async () => {
     const view = render(ManageResources, { props: { error: 'The API answered 503.' } })
     expect(view.queryByRole('button', { name: /details/ })).toBeNull()
+    view.unmount()
     const loaded = render(ManageResources)
-    expect(loaded.getByRole('button', { name: 'Hide details' })).toBeTruthy()
+    expect(loaded.queryByRole('button', { name: /details/ })).toBeNull()
+    await userEvent.click(checkboxOf('ws-30422'))
+    await waitFor(() => expect(loaded.getByRole('button', { name: 'Hide details' })).toBeTruthy())
   })
 
   it('shows the hierarchy as a treegrid with the first branch open', () => {
@@ -42,23 +45,34 @@ describe('account/account-hierarchy', () => {
     expect(row('org-1001').getAttribute('aria-expanded')).toBe('true')
     expect(row('grp-2102').getAttribute('aria-expanded')).toBe('false')
     expect(row('ws-30418').getAttribute('aria-level')).toBe('3')
-    expect(view.getByRole('button', { name: 'Move' })).toBeDisabled()
-    expect(view.getByRole('heading', { name: 'No resource selected' })).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Move' })).toBeNull()
+    expect(view.getByRole('columnheader', { name: 'ID' })).toBeTruthy()
+  })
+
+  it('marks organizations with their onboarding mark, groups with initials and workspaces with a folder', async () => {
+    render(ManageResources)
+    await waitFor(() =>
+      expect(row('org-1001').querySelector('[data-testid="avatar__pattern"]')).not.toBeNull()
+    )
+    expect(row('grp-2101').querySelector('[data-testid="avatar__pattern"]')).toBeNull()
+    expect(row('grp-2101').textContent).toContain('RA')
+    expect(row('ws-30422').querySelector('.az-folder')).not.toBeNull()
+    expect(row('ws-30418').textContent).toContain('Current')
   })
 
   it('finds a nested resource by name and keeps its ancestors open', async () => {
     const view = render(ManageResources)
     expect(view.getByRole('link', { name: 'Create workspace' })).toBeTruthy()
-    await userEvent.type(view.getByRole('textbox', { name: 'Search resources' }), 'media')
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter resources' }), 'media{Enter}')
     await waitFor(() => expect(rowNames()).toEqual(['org-1001', 'grp-2102', 'ws-30455']))
   })
 
-  it('shows an EmptyState with Clear search when no resource matches', async () => {
+  it('shows an EmptyState with Clear filters when no resource matches', async () => {
     const view = render(ManageResources)
-    await userEvent.type(view.getByRole('textbox', { name: 'Search resources' }), 'zzz')
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter resources' }), 'zzz{Enter}')
     await waitFor(() => expect(view.getByText('No matching resources')).toBeTruthy())
     expect(view.queryByRole('treegrid')).toBeNull()
-    await userEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    await userEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.getByRole('treegrid', { name: 'Resources' })).toBeTruthy())
   })
 
@@ -84,21 +98,49 @@ describe('account/account-hierarchy', () => {
     await waitFor(() => expect(document.activeElement).toBe(row('ws-30455')))
   })
 
-  it('fills the details panel for one selected resource and enables the bulk actions', async () => {
+  it('inspects one selected resource with the bindings that reach it and where each is set', async () => {
     const view = render(ManageResources)
     await userEvent.click(checkboxOf('ws-30422'))
-    await waitFor(() =>
-      expect(view.getByRole('heading', { name: '1 resource selected' })).toBeTruthy()
+    await waitFor(() => expect(view.getByRole('heading', { name: 'Checkout' })).toBeTruthy())
+    const bindings = view.getByLabelText('Role bindings').textContent ?? ''
+    expect(bindings).toContain('Inherited from Acme Inc.')
+    expect(bindings).toContain('Inherited from Retail and marketplace')
+    expect(bindings).not.toContain('Viewer')
+    expect(view.container.textContent).toContain(
+      'Moving Checkout out of Retail and marketplace removes Editor access for 5 members.'
     )
-    expect(view.getByRole('button', { name: 'Move' })).toBeEnabled()
-    expect(view.getByLabelText('Role bindings').textContent).toContain('Owner')
+    expect(view.queryByRole('columnheader', { name: 'ID' })).toBeNull()
     await userEvent.click(checkboxOf('ws-30437'))
     await waitFor(() =>
       expect(view.getByRole('heading', { name: '2 resources selected' })).toBeTruthy()
     )
-    expect(view.getByText('Select a single resource to see its role bindings.')).toBeTruthy()
+    expect(view.getByLabelText('Selected resources').textContent).toContain('Loyalty program')
     await userEvent.click(view.getByRole('button', { name: 'Clear selection' }))
-    await waitFor(() => expect(view.getByRole('button', { name: 'Move' })).toBeDisabled())
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Move' })).toBeNull())
+    expect(view.getByRole('columnheader', { name: 'ID' })).toBeTruthy()
+  })
+
+  it('sums an organization over the workspaces inside it and lists only the bindings set on it', async () => {
+    const view = render(ManageResources)
+    await userEvent.click(checkboxOf('org-1001'))
+    await waitFor(() => expect(view.getByRole('heading', { name: 'Acme Inc.' })).toBeTruthy())
+    const about = view.getByLabelText('About this organization').textContent ?? ''
+    expect(about).toContain('5')
+    expect(about).toContain('$5,849.25')
+    const bindings = view.getByLabelText('Role bindings').textContent ?? ''
+    expect(bindings).toContain('Set on this organization')
+    expect(bindings).not.toContain('Editor')
+  })
+
+  it('opens the inspector on a row click and closes it without dropping the selection', async () => {
+    const view = render(ManageResources)
+    await userEvent.click(within(row('ws-30437')).getByText('Loyalty program'))
+    await waitFor(() => expect(view.getByRole('heading', { name: 'Loyalty program' })).toBeTruthy())
+    expect(row('ws-30437').getAttribute('aria-selected')).toBe('true')
+    await userEvent.click(view.getByRole('button', { name: 'Close details' }))
+    await waitFor(() => expect(view.getByRole('button', { name: 'Show details' })).toBeTruthy())
+    expect(view.getByRole('columnheader', { name: 'ID' })).toBeTruthy()
+    expect(row('ws-30437').getAttribute('aria-selected')).toBe('true')
   })
 
   it('moves the selection under a new parent and never offers a resource as its own parent', async () => {
@@ -116,7 +158,7 @@ describe('account/account-hierarchy', () => {
     await userEvent.click(dialog.querySelector<HTMLElement>('[role="combobox"]') as HTMLElement)
     const options = await view.findAllByRole('option')
     const labels = options.map((option) => option.textContent?.trim())
-    expect(labels).not.toContain('Retail and marketplace · Group')
+    expect(labels).not.toContain('Retail and marketplace, Group')
     await userEvent.click(
       options.find((o) => o.textContent?.includes('Acme Partners')) as HTMLElement
     )
@@ -183,9 +225,9 @@ describe('account/account-hierarchy', () => {
     expect(view.emitted('refresh')).toHaveLength(1)
   })
 
-  it('starts the Selected variant with the details panel filled', () => {
+  it('starts the Selected variant with the inspector filled', () => {
     const view = render(Selected)
-    expect(view.getByRole('heading', { name: '1 resource selected' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'Storefront' })).toBeTruthy()
     expect(row('ws-30418').getAttribute('aria-selected')).toBe('true')
   })
 
@@ -197,7 +239,7 @@ describe('account/account-hierarchy', () => {
 
   it('drops the details panel and the pending-deletion link while the list is in error', () => {
     const view = render(ManageResources, { props: { error: 'The API answered 503.' } })
-    expect(view.queryByRole('heading', { name: 'No resource selected' })).toBeNull()
+    expect(view.queryByRole('button', { name: /details/ })).toBeNull()
     expect(view.queryByRole('link', { name: 'Resources pending deletion' })).toBeNull()
   })
 

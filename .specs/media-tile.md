@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 39ace47935eefdc57b681d0da8a8a363bcd53e35757bcc59ac7d8596d3d3af01
+checksum: 2c5c4f4f753b70f4005af4d4acab4f1f069e46b9591ea2df856336e1536caa6d
 created: 2026-09-25
 last_updated: 2026-11-15
 ---
@@ -13,42 +13,42 @@ last_updated: 2026-11-15
 
 ## Purpose
 
-One cell of a media band: a scene above, and under it a run-in caption whose lead names what the scene shows and whose sentence continues on the same line, so a row of tiles reads as one paragraph of claims under one row of panels. It comes in two registers. `frame` draws the page's frame language around the media alone — never around the copy — which is what lets the captions sit on the page column with no rules between them. `plain` draws no rules at all: the tile is itself the cell, filled and inset, for a `card-grid` in its `divider` register where the grid's own hairlines separate the columns.
+One cell of a media band: a scene above, and under it a run-in caption whose lead names what the scene shows and whose sentence continues on the same line, so a row of tiles reads as one paragraph of claims under one row of panels. It comes in two registers. `frame` draws the page's frame language around the media alone (never around the copy) which is what lets the captions sit on the page column with no rules between them. `plain` draws no rules at all: the tile is itself the cell, filled and inset, for a `card-grid` in its `divider` register where the grid's own hairlines separate the columns.
 
 ## When to use
 
 - Use MediaTile for a scene above a run-in caption inside a grid cell.
 - For a row of three or four scenes that each need one sentence of explanation, laid out by `card-grid` in its `gap` register (`frame`) or its `divider` register (`plain`).
 - When the claim is a label for the picture above it (`AI workloads.`, `Middleware.`) rather than a section heading in its own right.
-- When the media should carry the page's frame language — hairline rules and corner marks — and the copy should not (`frame`).
+- When the media should carry the page's frame language (hairline rules and corner marks) and the copy should not (`frame`).
 - For a full-bleed band whose columns are separated by the grid's own hairlines, where a frame per cell would double every rule (`plain`).
 
 ## When NOT to use
 
-- When the claim deserves a heading and a place in the document outline → use `feature-item`, which leads with a real `h2`/`h3`.
-- When the tile is a padded surface card with a glyph and a link → use `feature-item` in a `CardGrid.Cell`.
-- For one scene beside a block of copy across the full band → use `media-split`.
-- For a mosaic whose cells claim different numbers of columns → use `bento-grid`.
-- For the grid that lays the tiles out, or a framed cell that wraps media _and_ copy together → use `card-grid`.
+- When the claim deserves a heading and a place in the document outline: use `feature-item`, which leads with a real `h2`/`h3`.
+- When the tile is a padded surface card with a glyph and a link: use `feature-item` in a `CardGrid.Cell`.
+- For one scene beside a block of copy across the full band: use `media-split`.
+- For a mosaic whose cells claim different numbers of columns: use `bento-grid`.
+- For the grid that lays the tiles out, or a framed cell that wraps media _and_ copy together: use `card-grid`.
 
 ## Related
 
-- `card-grid` — the grid that lays a row of tiles out; use its `gap` register, whose gutters keep every tile's frame its own.
-- `feature-item` — the heading-led claim, for a band whose items belong in the outline.
-- `media-split` — one scene beside one block of copy, across the whole band.
-- `registration-frame` — the frame this tile draws around its media.
-- `illustration` — the scene the frame usually holds; unnamed, it renders the placeholder that reserves a tile's space.
+- `card-grid`: the grid that lays a row of tiles out; use its `gap` register, whose gutters keep every tile's frame its own.
+- `feature-item`: the heading-led claim, for a band whose items belong in the outline.
+- `media-split`: one scene beside one block of copy, across the whole band.
+- `registration-frame`: the frame this tile draws around its media.
+- `illustration`: the scene the frame usually holds; unnamed, it renders the placeholder that reserves a tile's space.
 
 ## Best practices
 
-- End the lead with a full stop. It runs into the sentence that follows it, so the stop is what separates them — the component adds no punctuation of its own.
+- End the lead with a full stop. It runs into the sentence that follows it, so the stop is what separates them: the component adds no punctuation of its own.
 - Keep the lead to one or two words. It is a label for the panel above it, and a long lead swallows the first line of the sentence.
 - Give every tile in a band a caption of roughly the same length. The frames are equalised by the grid row; ragged captions are what make a band look uneven.
 - Reach for `padded` off when the media is an exported asset that already carries its own air, or when it should run to the cell's edges so a list or a table reads as continuing past them. A composed scene wants the inset.
 - Pair the register with the grid. `frame` belongs in `card-grid`'s `gap` register, whose gutters keep every frame its own; the `divider` register would rule the captions as well as the panels. `plain` belongs in the `divider` register, where the grid draws every rule and the tile fills its own background so the gap has something to show through.
 - Do not put a `frame` tile in a `divider` grid. The grid's hairline and the frame's rule then sit a padding apart, and the band reads as two competing grids.
-- Turn `fluid` on for a band whose scenes share one frame size, so every tile renders its scene at the same zoom whatever the column width. Scenes on different frames come out at different zooms under `fluid` — fix the frames, not the tiles.
-- Reach for `mediaScale` when a scene sits small or large on its canvas — a cluster of icon boxes drawn at its own size on the 592×300 frame reads as a speck in a tile. Set it per tile, so each scene in a band reaches the same visual height, and keep it at or under the value where the scene's widest edge meets the frame; anything past that is clipped.
+- Turn `fluid` on for a band whose scenes share one frame size, so every tile renders its scene at the same zoom whatever the column width. Scenes on different frames come out at different zooms under `fluid`: fix the frames, not the tiles.
+- Reach for `mediaScale` when a scene sits small or large on its canvas: a cluster of icon boxes drawn at its own size on the 592×300 frame reads as a speck in a tile. Set it per tile, so each scene in a band reaches the same visual height, and keep it at or under the value where the scene's widest edge meets the frame; anything past that is clipped.
 - Leave the media slot empty while a scene is still being drawn: the frame holds the tile's floor height, so the band keeps its rhythm instead of collapsing.
 
 ## Usage
@@ -146,19 +146,19 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the tile carries no control of its own; anything composed into its media keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
-- Keyboard map: none — the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
-- ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading — the band's `module-header` carries the outline. An image given no `alt` is marked `aria-hidden="true"` and stays decorative.
+- Visible focus: not applicable: the tile carries no control of its own; anything composed into its media keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
+- Keyboard map: none: the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
+- ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading, the band's `module-header` carries the outline. An image given no `alt` is marked `aria-hidden="true"` and stays decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the lead takes `var(--text-default)` and the body `var(--text-muted)`, both measured against the page canvas the band sits on.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, the tile declares no interactive control.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, the tile declares no interactive control.
 
 ## Examples
 
 - Default
-- Variants — composite story rendering both registers side-by-side (justified: `frame` and `plain` are the same tile drawn with and without the page's rules, legible only in comparison).
-- Unpadded — the `padded: false` state (an args delta of the one boolean the component declares).
-- Band — composite story rendering four tiles inside a `card-grid`. **Justified addition:** the tile exists for a row, and its proportions only read against its neighbours — one tile alone shows neither the caption baseline the grid row equalises nor the gutter that keeps each frame its own.
+- Variants: composite story rendering both registers side-by-side (justified: `frame` and `plain` are the same tile drawn with and without the page's rules, legible only in comparison).
+- Unpadded: the `padded: false` state (an args delta of the one boolean the component declares).
+- Band: composite story rendering four tiles inside a `card-grid`. **Justified addition:** the tile exists for a row, and its proportions only read against its neighbours: one tile alone shows neither the caption baseline the grid row equalises nor the gutter that keeps each frame its own.
 
 ## Constraints — DO NOT
 

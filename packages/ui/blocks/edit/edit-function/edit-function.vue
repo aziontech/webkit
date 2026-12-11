@@ -7,6 +7,7 @@
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
@@ -100,6 +101,10 @@
     /** Replaces the save bar, e.g. with a version lifecycle bar; the default is the unsaved-changes bar. */
     'save-bar'(props: FunctionEditorSaveBarSlot): unknown
   }>()
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
   const draftOf = ({ defaultArgs, ...rest }: FunctionEditorService) => ({
@@ -205,11 +210,16 @@
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
           <legend class="sr-only">{{ form.name }} settings</legend>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <div
               v-show="activeTab === 'code'"
+              :data-enter-from="enterFrom ?? undefined"
               class="flex min-h-0 flex-1 flex-col"
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -291,11 +301,16 @@
             </div>
           </Transition>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <FunctionSettingsTab
               v-show="activeTab === 'settings'"
+              :data-enter-from="enterFrom ?? undefined"
               :form="form"
               v-model:name-error="nameError"
               :saving="saving"

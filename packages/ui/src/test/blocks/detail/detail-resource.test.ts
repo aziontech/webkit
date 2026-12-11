@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { type Component, defineComponent, h } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
@@ -87,6 +88,7 @@ describe('detail/detail-resource', () => {
           name: 'acme-store',
           domain: 'store.example.com',
           deploymentId: '4410022',
+          deploymentHref: '/deployments/4410022',
           environment: 'Staging',
           status: 'Building',
           statusSeverity: 'info',
@@ -100,11 +102,15 @@ describe('detail/detail-resource', () => {
     expect(view.getByRole('link', { name: /Visit/ }).getAttribute('href')).toBe(
       'https://store.example.com'
     )
-    expect(view.getByRole('link', { name: '4410022' }).getAttribute('href')).toBe(
+    expect(view.getByRole('link', { name: /4410022/ }).getAttribute('href')).toBe(
       '/deployments/4410022'
     )
     expect(view.container.textContent).toContain('Astro')
-    expect(view.container.textContent).toContain('by Jane Doe')
+    const created = within(view.getByTestId('resource-detail__created'))
+    expect(created.getByText('Jane Doe')).toBeTruthy()
+    expect(created.getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-11-01T00:00:00.000Z'
+    )
     expect(view.container.textContent).not.toContain('analytics-app')
     await fireEvent.click(view.getByRole('button', { name: 'Connect Git repository' }))
     const connect = view.emitted('connect-repository') as [MouseEvent][]
@@ -152,6 +158,28 @@ describe('detail/detail-resource', () => {
   it('adds a custom domain from an IconButton', () => {
     const view = render(Service)
     expect(view.getByRole('button', { name: 'Add a custom domain' })).toBeTruthy()
+  })
+
+  it('shows who created the service and when, as a relative Timestamp', () => {
+    const view = render(Service)
+    const created = within(view.getByTestId('resource-detail__created'))
+    expect(created.getByText('Ethan Brooks')).toBeTruthy()
+    expect(created.getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-09-22T14:30:00.000Z'
+    )
+  })
+
+  it.each([
+    ['Application', Application, '2026-10-27T12:00:00.000Z'],
+    ['ApplicationBuild', ApplicationBuild, '2026-11-10T09:00:00.000Z'],
+    ['FirstDeploy', FirstDeploy, '2026-11-12T10:00:00.000Z']
+  ] as const)('%s shows Created as a relative Timestamp', (_name, page, iso) => {
+    const view = render(page)
+    const created = view.getAllByTestId('resource-detail__created')
+    const times = created.map((fact) =>
+      within(fact).getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')
+    )
+    expect(times).toContain(iso)
   })
 
   it('holds Visit back with a reason on a service still deploying or inactive', () => {
@@ -258,18 +286,19 @@ describe('detail-resource ResourceVersionsTable', () => {
       return row
     })
 
-  it('renders the versions it is given, filters by status and hides a column', async () => {
+  it('renders the versions it is given, filters them and hides a column', async () => {
     const view = render(ResourceVersionsTable, { props: { versions: rows } })
     expect(view.getAllByRole('row')).toHaveLength(3)
     expect(view.container.textContent).not.toContain('ANWDC7RA')
-    await fireEvent.click(view.getByRole('button', { name: 'Filter' }))
-    await fireEvent.click(await menuRow('Archived'))
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter versions' }), 'First{Enter}')
     await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
-    expect(view.container.textContent).toContain('First')
+    expect(view.container.querySelector('table')?.textContent).toContain('First')
     await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
     await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
     await fireEvent.click(await menuRow('Description'))
-    await waitFor(() => expect(view.container.textContent).not.toContain('First'))
+    await waitFor(() =>
+      expect(view.container.querySelector('table')?.textContent).not.toContain('First')
+    )
   })
 
   it('links each name with versionHref, a button when openable, text otherwise', async () => {
@@ -291,7 +320,9 @@ describe('detail-resource ResourceVersionsTable', () => {
         onOpen: (event: Event, version: { id: string }) => opened.push([event, version])
       }
     })
-    await fireEvent.click(button.getByRole('button', { name: 'V2' }))
+    const name = button.getByRole('button', { name: 'V2' })
+    expect(name.closest('[data-slot="table-cell-link"]')).not.toBeNull()
+    await fireEvent.click(name)
     expect(opened[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(opened[0]?.[1].id).toBe('V2')
   })
@@ -340,6 +371,39 @@ describe('detail-resource Disconnect', () => {
     const emitted = view.emitted<unknown[]>('disconnect')
     expect(emitted).toHaveLength(1)
     expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+})
+
+describe('detail-resource build settings', () => {
+  it('keeps a command on its default until Override enables the field', async () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const field = view.getByRole('textbox', { name: 'Build command' }) as HTMLInputElement
+    expect(field.disabled).toBe(true)
+    expect(field.value).toBe('')
+    expect(field.placeholder).toBe('platform build')
+    const override = view.getByRole('switch', { name: 'Override build command' })
+    expect(override).toHaveAttribute('aria-checked', 'false')
+    await fireEvent.click(override)
+    expect(override).toHaveAttribute('aria-checked', 'true')
+    await waitFor(() => expect(field.disabled).toBe(false))
+    await fireEvent.update(field, 'npm run build')
+    expect(field.value).toBe('npm run build')
+    expect(view.getByText('Build settings changed.', { exact: false })).toBeTruthy()
+  })
+
+  it('pairs each branch with its match rule in one group', () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    for (const name of ['Production branch', 'Preview branch']) {
+      const field = view.getByRole('textbox', { name }) as HTMLInputElement
+      const group = field.closest('[role="group"]') as HTMLElement
+      expect(group).toBeTruthy()
+      expect(within(group).getByRole('combobox', { name: `${name} match` })).toHaveTextContent(
+        'Branch is'
+      )
+    }
+    expect(
+      (view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement).value
+    ).toBe('main')
   })
 })
 

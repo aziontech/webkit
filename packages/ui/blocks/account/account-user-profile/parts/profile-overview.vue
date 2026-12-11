@@ -89,78 +89,46 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--layout-group-gap)">
-    <div
-      v-if="years.length > 1"
-      class="flex"
-    >
-      <ToggleGroup
-        v-if="years.length <= 5"
-        v-model="yearValue"
-        :options="yearOptions"
-        size="small"
-        aria-label="Contribution year"
-      />
-      <Select
-        :options="yearOptions"
-        v-else
-        v-model="yearValue"
-        variant="ghost"
-        size="medium"
+  <div class="flex flex-col gap-(--layout-section-gap)">
+    <div class="flex flex-col gap-(--layout-group-gap)">
+      <div
+        v-if="years.length > 1"
+        class="flex"
       >
-        <Select.Trigger aria-label="Contribution year" />
-        <Select.Content />
-      </Select>
-    </div>
-    <div
-      v-else-if="loading"
-      class="flex"
-      data-slot="year-loading"
-    >
-      <Skeleton
-        width="12rem"
-        height="1.75rem"
-      />
-    </div>
-    <div
-      class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
-      role="group"
-      aria-label="Platform contribution metrics"
-      data-slot="metrics-compact"
-    >
-      <StatTile
-        label="Contributions"
-        :value="activeYear?.totalContributions ?? 0"
-        :delta="activeYear?.contributionsDelta || null"
-        delta-label="vs. last year"
-        :loading="loading"
-      />
-      <StatTile
-        label="Deployments"
-        :value="activeYear?.deployments ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        label="Agent tasks"
-        :value="activeYear?.copilotTasks ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        label="Longest streak"
-        :value="activeYear?.longestStreakDays ?? 0"
-        unit="days"
-        :loading="loading"
-      />
-      <StatTile
-        class="col-span-2"
-        label="Current streak"
-        :value="activeYear?.currentStreakDays ?? 0"
-        unit="days"
-        :loading="loading"
-      />
-    </div>
-    <div class="max-md:hidden">
-      <StatTileGroup aria-label="Platform contribution metrics">
+        <ToggleGroup
+          v-if="years.length <= 5"
+          v-model="yearValue"
+          :options="yearOptions"
+          size="medium"
+          aria-label="Contribution year"
+        />
+        <Select
+          :options="yearOptions"
+          v-else
+          v-model="yearValue"
+          variant="ghost"
+          size="medium"
+        >
+          <Select.Trigger aria-label="Contribution year" />
+          <Select.Content />
+        </Select>
+      </div>
+      <div
+        v-else-if="loading"
+        class="flex"
+        data-slot="year-loading"
+      >
+        <Skeleton
+          width="12rem"
+          height="1.75rem"
+        />
+      </div>
+      <div
+        class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
+        role="group"
+        aria-label="Platform contribution metrics"
+        data-slot="metrics-compact"
+      >
         <StatTile
           label="Contributions"
           :value="activeYear?.totalContributions ?? 0"
@@ -184,15 +152,49 @@
           unit="days"
           :loading="loading"
         />
-        <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+        <StatTile
+          class="col-span-2"
+          label="Current streak"
+          :value="activeYear?.currentStreakDays ?? 0"
+          unit="days"
+          :loading="loading"
+        />
+      </div>
+      <div class="max-md:hidden">
+        <StatTileGroup aria-label="Platform contribution metrics">
           <StatTile
-            label="Current streak"
-            :value="activeYear?.currentStreakDays ?? 0"
+            label="Contributions"
+            :value="activeYear?.totalContributions ?? 0"
+            :delta="activeYear?.contributionsDelta || null"
+            delta-label="vs. last year"
+            :loading="loading"
+          />
+          <StatTile
+            label="Deployments"
+            :value="activeYear?.deployments ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            label="Agent tasks"
+            :value="activeYear?.copilotTasks ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            label="Longest streak"
+            :value="activeYear?.longestStreakDays ?? 0"
             unit="days"
             :loading="loading"
           />
-        </div>
-      </StatTileGroup>
+          <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+            <StatTile
+              label="Current streak"
+              :value="activeYear?.currentStreakDays ?? 0"
+              unit="days"
+              :loading="loading"
+            />
+          </div>
+        </StatTileGroup>
+      </div>
     </div>
 
     <Card>
@@ -209,7 +211,7 @@
           <ToggleGroup
             v-model="category"
             :options="CATEGORY_OPTIONS"
-            size="small"
+            size="medium"
             aria-label="Contribution category"
           />
         </div>
@@ -290,7 +292,6 @@
               :key="entry.id"
               :title="entry.title"
               :description="entry.description"
-              :severity="entry.severity"
               :icon="entry.icon"
               :time="entry.time"
             />

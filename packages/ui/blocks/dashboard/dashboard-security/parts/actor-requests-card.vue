@@ -6,7 +6,6 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Hint from '@aziontech/ui/hint'
   import SeverityTag from '@aziontech/ui/severity-tag'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
 
   import type { ActorActivityRow, ActorOutcome } from '../sample'
@@ -80,9 +79,10 @@
         bordered
       >
         <template #cell-outcome="{ row }">
-          <TableCellStatus
+          <Tag
             :label="outcomeTag(row.outcome).label"
             :severity="outcomeTag(row.outcome).severity"
+            size="medium"
           />
         </template>
         <template #cell-severity="{ row }">

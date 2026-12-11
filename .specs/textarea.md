@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4722-6730
   node_id: 4722:6730
-checksum: 56e60b2b7708b4aa86934ef56d2fe62825c53eeee3de57071c486afcf97058c3
+checksum: d6d0fbc274953ed12ec21b794f6930fe93655d9af99e774078b2407e6aaf99ec
 created: 2026-06-23
 last_updated: 2026-12-04
 ---
@@ -25,12 +25,12 @@ Collects multi-line free-form text from the user. Sibling of `input` in the `inp
 
 ## When NOT to use
 
-- The value is a single line → use `input`.
-- The value is strictly numeric → use `number-input`.
+- The value is a single line: use `input`.
+- The value is strictly numeric: use `number-input`.
 
 ## Related
 
-- `input` — single-line sibling with the same field API.
+- `input`: single-line sibling with the same field API.
 
 ## Best practices
 
@@ -203,12 +203,12 @@ No built-in strings: the placeholder comes from the `placeholder` prop.
 
 - Default
 - Disabled
-- Invalid — justified: `invalid` is a distinct visual state coming from the Figma spec that consumers need to verify in isolation.
-- Required — justified: shows a required textarea inside a `Field`, where the label carries the Required marker and the border stays neutral until the field is invalid.
-- Readonly — justified: the `readonly` look (filled, non-editable, no hover border) is a top-level prop and not visible from the other examples; shown as a generated certificate (`monospace`) inside a `Field` whose description says why it cannot change.
-- Monospace — justification: the code face is a top-level prop not visible in the other examples; shows a zone-file paste box.
-- AutoResize — justified: `autoResize` with `minRows` and `maxRows` is a distinct sizing mode none of the other examples shows; a prompt box that starts at one line and grows to six before it scrolls.
-- Resizable — justified: `resizable` exposes four discrete axis modes (`vertical`, `horizontal`, `both`, `none`); the composite story renders each side by side so the drag-handle affordance and the resulting `resize-*` CSS behavior are verifiable in a single frame.
+- Invalid: justified: `invalid` is a distinct visual state coming from the Figma spec that consumers need to verify in isolation.
+- Required: justified: shows a required textarea inside a `Field`, where the label carries the Required marker and the border stays neutral until the field is invalid.
+- Readonly: justified: the `readonly` look (filled, non-editable, no hover border) is a top-level prop and not visible from the other examples; shown as a generated certificate (`monospace`) inside a `Field` whose description says why it cannot change.
+- Monospace: justification: the code face is a top-level prop not visible in the other examples; shows a zone-file paste box.
+- AutoResize: justified: `autoResize` with `minRows` and `maxRows` is a distinct sizing mode none of the other examples shows; a prompt box that starts at one line and grows to six before it scrolls.
+- Resizable: justified: `resizable` exposes four discrete axis modes (`vertical`, `horizontal`, `both`, `none`); the composite story renders each side by side so the drag-handle affordance and the resulting `resize-*` CSS behavior are verifiable in a single frame.
 
 ## Constraints — DO NOT
 

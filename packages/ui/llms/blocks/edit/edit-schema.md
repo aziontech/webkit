@@ -170,12 +170,12 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-query-editor` — the database page whose buttons open these drawers and dialogs.
-- `create/create-drawer` — the drawer recipe these drawers follow.
-- `edit/edit-delete-dialog` — the typed confirmation Truncate table follows.
-- `state/state-form-validation` (SectionRejected) — the rule for the server's name conflict.
-- `state/state-async-submit` — the long-action rule; schema changes use item actions, not Edit and Redeploy.
-- `CodeEditor`, `Select`, `Field` — see `skills/azion-ui-form` and `skills/azion-ui-create-surface`.
+- `view/view-query-editor`: the database page whose buttons open these drawers and dialogs.
+- `create/create-drawer`: the drawer recipe these drawers follow.
+- `edit/edit-delete-dialog`: the typed confirmation Truncate table follows.
+- `state/state-form-validation` (SectionRejected): the rule for the server's name conflict.
+- `state/state-async-submit`: the long-action rule; schema changes use item actions, not Edit and Redeploy.
+- `CodeEditor`, `Select`, `Field`: see `skills/azion-ui-form` and `skills/azion-ui-create-surface`.
 
 ## Variants
 
@@ -2171,7 +2171,6 @@ export const createdDescription = (rows: number, relations: number) =>
   <ConfirmDialog
     v-model:open="open"
     :title="`Truncate ${table?.name ?? ''}`"
-    size="medium"
     confirm-label="Truncate table"
     :confirmation-phrase="table?.name ?? ''"
     :loading="submitting"

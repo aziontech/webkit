@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- A KPI figure → use `stat-tile`, which is its own surface.
-- A general content card with no chart → use `card`.
-- A chart inline in a page section with its own heading → render `chart` alone.
-- A table, a log or a form panel on a dashboard that is not a chart → use `card` (composed in a `dashboard-grid` item for span and height); a grid of draggable, resizable cards → let `dashboard-grid` / `dashboard-grid-item` own the span, the height and their bounds.
+- A KPI figure: use `stat-tile`, which is its own surface.
+- A general content card with no chart: use `card`.
+- A chart inline in a page section with its own heading: render `chart` alone.
+- A table, a log or a form panel on a dashboard that is not a chart: use `card` (composed in a `dashboard-grid` item for span and height); a grid of draggable, resizable cards: let `dashboard-grid` / `dashboard-grid-item` own the span, the height and their bounds.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chart](chart.md), `donut-chart` — what goes inside the content area; a chart inside a card takes its accessible name from the card title.
-- [card](card.md) — the general-purpose card; ChartCard shares its surface tokens.
-- [dropdown-menu](dropdown-menu.md) — the "More options" menu (Copy query, Export CSV) composed into the controls zone.
+- [chart](chart.md), `donut-chart`: what goes inside the content area; a chart inside a card takes its accessible name from the card title.
+- [card](card.md): the general-purpose card; ChartCard shares its surface tokens.
+- [dropdown-menu](dropdown-menu.md): the "More options" menu (Copy query, Export CSV) composed into the controls zone.
 
 ## Props
 
@@ -79,36 +79,36 @@
 
 The root `chart-card.vue` renders a `div` with `role="group"` and the card surface (a group, not a `section`, so a dashboard of many cards does not bury the page landmarks; the header and footer rows are plain `div`s for the same reason, since a `header` or `footer` outside a sectioning element is a page banner or contentinfo). It provides a context (`injection-key.ts` + `composables/use-chart-card-context.ts`) holding the test id, the title and description ids (picked up by a nested `chart` for `aria-labelledby` / `aria-describedby`), `draggable`, `resizable`, the span and height bounds, the current span and height, and the functions `armDrag`, `move`, `startResize`, `resizeTo` and `endResize`. Every part throws a clear error when used outside `<ChartCard>`.
 
-- `chart-card.vue` — the root: surface, span and height models, native drag arming, resize bookkeeping.
-- `chart-card-header/chart-card-header.vue` — the header row, at least 56px tall, hairline under it.
+- `chart-card.vue`: the root: surface, span and height models, native drag arming, resize bookkeeping.
+- `chart-card-header/chart-card-header.vue`: the header row, at least 56px tall, hairline under it.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — handle, title and controls in reading order.
-- `chart-card-title/chart-card-title.vue` — the title (`.text-title-sm`), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the chart inside.
+  - Slots: `default`: handle, title and controls in reading order.
+- `chart-card-title/chart-card-title.vue`: the title (`.text-title-sm`), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the chart inside.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — plain-text title.
-- `chart-card-description/chart-card-description.vue` — one line of context under the header (`.text-body-sm`, `var(--text-muted)`), whose id describes the chart inside.
+  - Slots: `default`: plain-text title.
+- `chart-card-description/chart-card-description.vue`: one line of context under the header (`.text-body-sm`, `var(--text-muted)`), whose id describes the chart inside.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — plain-text description.
-- `chart-card-controls/chart-card-controls.vue` — the trailing zone of the header for tags and the options menu. Attached to the root as `ChartCard.Action` (shadcn's CardAction); imported alone from `@aziontech/ui/chart-card-controls`.
+  - Slots: `default`: plain-text description.
+- `chart-card-controls/chart-card-controls.vue`: the trailing zone of the header for tags and the options menu. Attached to the root as `ChartCard.Action` (shadcn's CardAction); imported alone from `@aziontech/ui/chart-card-controls`.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — the consumer's tags, buttons and dropdown.
-- `chart-card-drag-handle/chart-card-drag-handle.vue` — a grip button that arms native drag on the card while pressed; arrow keys emit the root's `move`. Renders nothing unless the root is `draggable`.
+  - Slots: `default`: the consumer's tags, buttons and dropdown.
+- `chart-card-drag-handle/chart-card-drag-handle.vue`: a grip button that arms native drag on the card while pressed; arrow keys emit the root's `move`. Renders nothing unless the root is `draggable`.
   - Props: `ariaLabel?: string` (default `''`; empty reads `Move` plus the card title, or the locale catalog's `Move card` when the card has no title). The handle is described by the key hint (`Use the arrow keys to move the card.`) and shows the move glyph (`az az-move`).
   - Events: _none_ (flows through the root's `move`, `drag-start`, `drag-end`).
   - Slots: _none_.
-- `chart-card-content/chart-card-content.vue` — the body; fills the remaining height.
-  - Props: `padded?: boolean` (default `true` — the inner padding; `false` for an edge-to-edge plot, the same name and polarity as `card`).
+- `chart-card-content/chart-card-content.vue`: the body; fills the remaining height.
+  - Props: `padded?: boolean` (default `true`: the inner padding; `false` for an edge-to-edge plot, the same name and polarity as `card`).
   - Events: _none_.
-  - Slots: `default` — the chart.
-- `chart-card-footer/chart-card-footer.vue` — an optional row under the content, hairline above it.
+  - Slots: `default`: the chart.
+- `chart-card-footer/chart-card-footer.vue`: an optional row under the content, hairline above it.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — period, source, or a link.
-- `chart-card-resize-handle/chart-card-resize-handle.vue` — the corner grip that resizes the card: pointer drag with pointer capture, arrow keys from the keyboard. A `role="separator"` with `aria-valuenow` / `aria-valuemin` / `aria-valuemax` on the span and `aria-valuetext` naming columns and height. Renders nothing unless the root is `resizable`. Inside a `DashboardGrid` narrower than `@3xl`, where the board is one column and a span changes nothing, it is hidden (`@max-3xl/dashboard-grid:hidden`).
+  - Slots: `default`: period, source, or a link.
+- `chart-card-resize-handle/chart-card-resize-handle.vue`: the corner grip that resizes the card: pointer drag with pointer capture, arrow keys from the keyboard. A `role="separator"` with `aria-valuenow` / `aria-valuemin` / `aria-valuemax` on the span and `aria-valuetext` naming columns and height. Renders nothing unless the root is `resizable`. Inside a `DashboardGrid` narrower than `@3xl`, where the board is one column and a span changes nothing, it is hidden (`@max-3xl/dashboard-grid:hidden`).
   - Props: `ariaLabel?: string` (default `''`; empty uses the locale catalog, `Resize card` in English).
   - Events: _none_ (flows through the root's `update:span`, `update:height`, `resize-start`, `resize-end`).
   - Slots: _none_.
@@ -383,7 +383,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
         <DropdownMenuRoot @select="onSelect">
           <DropdownMenuTrigger>
             <IconButton
-              variant="ghost"
+              variant="outline"
               size="small"
               icon="az az-ellipsis"
               aria-label="More options"

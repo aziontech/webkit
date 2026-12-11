@@ -28,24 +28,24 @@
 
 ## Don’t
 
-- A searchable, sortable log of many records or a whole account (filter by user, export as CSV) → use `data-table` (the `account/account-activity-history` block).
-- Moving the reader through the ordered steps of a task, with a current step → use `stepper`.
-- The timed spans of one request or invocation → use `trace`.
-- Streaming build or runtime log lines with levels → use `log-viewer` (`log-viewer-steps` for known steps).
-- The state of a service across many periods at a glance (uptime) → use `tracker`.
-- The current state of one resource → use `status-indicator`.
-- The messages of an AI conversation → use `chat-message`; a timeline lists events about a record, not the messages themselves.
-- An agent's progress while it works → use `agent-activity`.
+- A searchable, sortable log of many records or a whole account (filter by user, export as CSV): use `data-table` (the `account/account-activity-history` block).
+- Moving the reader through the ordered steps of a task, with a current step: use `stepper`.
+- The timed spans of one request or invocation: use `trace`.
+- Streaming build or runtime log lines with levels: use `log-viewer` (`log-viewer-steps` for known steps).
+- The state of a service across many periods at a glance (uptime): use `tracker`.
+- The current state of one resource: use `status-indicator`.
+- The messages of an AI conversation: use `chat-message`; a timeline lists events about a record, not the messages themselves.
+- An agent's progress while it works: use `agent-activity`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [timestamp](timestamp.md) — every item's `time` renders through it, so the reader can open the exact UTC and local value and copy it.
-- [status-indicator](status-indicator.md) — the current state of the record, usually in the detail header above its timeline.
-- [outcome-icon](outcome-icon.md) — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
-- [avatar](avatar.md) — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
-- [stepper](stepper.md) — the look-alike: a vertical rail of dots too, but for steps the reader moves through.
-- [empty-state](empty-state.md) — what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
+- [timestamp](timestamp.md): every item's `time` renders through it, so the reader can open the exact UTC and local value and copy it.
+- [status-indicator](status-indicator.md): the current state of the record, usually in the detail header above its timeline.
+- [outcome-icon](outcome-icon.md): a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
+- [avatar](avatar.md): the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
+- [stepper](stepper.md): the look-alike: a vertical rail of dots too, but for steps the reader moves through.
+- [empty-state](empty-state.md): what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
 
 ## Props
 
@@ -85,7 +85,7 @@ The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
-- `timeline-item/timeline-item.vue` — one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
+- `timeline-item/timeline-item.vue`: one event: `<li data-slot="timeline-item">` > the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
   - Props:
 
     | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
@@ -98,10 +98,10 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
     | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                                 |
 
   - Events: _none_.
-  - Slots: `default` — content under the description (a quoted comment, a link, a small key-value list); `marker` — replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box.
+  - Slots: `default`: content under the description (a quoted comment, a link, a small key-value list); `marker`: replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box; `title`: replaces the `title` text, for a title that links to the record (a `Link` with `inline`), keeping its place before the meta.
   - Marker precedence: the `marker` slot, then `icon`, then the dot.
   - `data-testid` fallback `timeline-item`; inner `${testId}__title`, `${testId}__marker`. A consumer `data-testid` wins.
-- `timeline-group/timeline-group.vue` — the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
+- `timeline-group/timeline-group.vue`: the events of one period: `<li data-slot="timeline-group">` > the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
   - Props:
 
     | Prop    | Type     | Default | Required | JSDoc                                                                     |
@@ -109,7 +109,7 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
     | `label` | `string` | `''`    | false    | The period's header ("Today", "November 21, 2026"), formatted by the app. |
 
   - Events: _none_.
-  - Slots: `default` — the `Timeline.Item` children of this period.
+  - Slots: `default`: the `Timeline.Item` children of this period.
   - The line joins the items of one group; a group's label starts a new run of the line.
   - `data-testid` fallback `timeline-group`; inner `${testId}__label`. A consumer `data-testid` wins.
 

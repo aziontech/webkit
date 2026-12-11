@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- Comparing close values or more than six slices → use `chart` with horizontal bars; angles are hard to compare.
-- Two slices → use `stat-tile` with the ratio; a two-slice pie says less than the number.
-- Change over time → use `chart`.
+- Comparing close values or more than six slices: use `chart` with horizontal bars; angles are hard to compare.
+- Two slices: use `stat-tile` with the ratio; a two-slice pie says less than the number.
+- Change over time: use `chart`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chart](chart.md) — the cartesian sibling; same series model, so a dataset moves between them without reshaping.
-- [chart-card](chart-card.md) — the box a dashboard donut sits in.
-- [stat-tile](stat-tile.md) — the total alone, with a delta.
+- [chart](chart.md): the cartesian sibling; same series model, so a dataset moves between them without reshaping.
+- [chart-card](chart-card.md): the box a dashboard donut sits in.
+- [stat-tile](stat-tile.md): the total alone, with a delta.
 
 ## Props
 

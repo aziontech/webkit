@@ -68,7 +68,6 @@
       </span>
       <Select
         :options="choices"
-        variant="ghost"
         v-model="period"
         size="medium"
         :display-value="periodLabel"

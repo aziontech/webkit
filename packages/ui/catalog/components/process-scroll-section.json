@@ -77,7 +77,7 @@
   "How something works in three to five ordered stages (build, deploy, observe), or five to eight short numbered points pinned on scroll (`pinned`, `title-align=\"center\"`)."
  ],
  "avoidWhen": [
-  "For more than five stages or stages with art — use `FeatureScrollSection`."
+  "For more than five stages or stages with art: use `FeatureScrollSection`."
  ],
  "related": [
   "`Texture`, `RegistrationFrame`, `ModuleHeader`."

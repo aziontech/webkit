@@ -22,13 +22,13 @@ The page a user opens to understand one run of a function: did it work, how long
 
 A medium `PageHeader` titled Invocation, singular because the page is one run, with one sentence on what the page shows. The list of runs is the Recent switcher on this page, and the full list lives in Real-Time Events. The function is in the breadcrumb, never repeated as a heading.
 
-### B. Invocation summary — `Card`, `Link`, `Tooltip`, `CopyButton`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
+### B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyButton`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
 
-`Card :padded="false"` with three bands. The subject band holds the function `Link` (its `Tooltip` says where it goes), the invocation ID in code type with a `CopyButton`, and the run's `StatusIndicator` (loading while it runs); then Replay as a secondary `Button` (disabled while the run is still going), the Recent switcher, an outlined medium `Button` with the history glyph inside `DropdownMenu.Trigger` (its `Tooltip` inside the trigger, like the actions menu) that opens a `DropdownMenu` of the recent invocations with their status and start that swaps the page to the picked run, and the Invocation actions `IconButton` menu with Open in Real-Time Events and Function settings. The facts band lists Started, Completed, Duration and Location. The state band, on the canvas fill, shows the request that triggered the run with a `CopyButton` and its outcome, in danger color when it failed.
+`Card :padded="false"` with three bands. The subject band holds the function `TableCellLink` (its `Tooltip` says where it goes), the invocation ID in code type with a `CopyButton`, and the run's `StatusIndicator` (loading while it runs); then Replay as a secondary `Button` (disabled while the run is still going), the Recent switcher, an outlined medium `Button` with the history glyph inside `DropdownMenu.Trigger` (its `Tooltip` inside the trigger, like the actions menu) that opens a `DropdownMenu` of the recent invocations with their status and start that swaps the page to the picked run, and the Invocation actions `IconButton` menu with Open in Real-Time Events and Function settings. The facts band lists Started, Completed, Duration and Location. The state band, on the canvas fill, shows the request that triggered the run with a `CopyButton` and its outcome, in danger color when it failed.
 
-### C. Request path — `Subheader`, `FlowDiagram`, `Tag` (required)
+### C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 
-A small `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a status `Tag`, its name, and a short list of facts ending on the time spent there. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
+A small `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a `StatusIndicator`, its name, and a short list of facts ending on the time spent there. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
 
 ### D. Trace — `Trace` (required)
 
@@ -115,7 +115,7 @@ Then delete `sample.ts` and its import.
 
 - The body renders no landmark of its own; the Request path, Trace and Logs are sections named by their headings.
 - The invocation ID and the request each have a `CopyButton` with an `aria-label` that names what is copied.
-- Status uses `StatusIndicator` and `Tag` with words, never color alone; decorative glyphs are `aria-hidden`.
+- Status uses `StatusIndicator` with words, never color alone; decorative glyphs are `aria-hidden`.
 - The request path node facts are a description list; each jump `IconButton` has an `aria-label` and a matching `Tooltip`.
 - The trace is the `Trace` grid, named "Trace of <id>", operable with the keyboard; selecting from the path moves its selection, and the scroll respects `prefers-reduced-motion`.
 
@@ -127,7 +127,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `edit/edit-function` — its TestRun variant runs the function before it ships, with the same trace and logs.
-- `detail/detail-resource` — the overview of the function; this page owns the invocation summary card.
-- `detail/detail-deployment-logs` — the step logs of a deployment.
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
+- `edit/edit-function`: its TestRun variant runs the function before it ships, with the same trace and logs.
+- `detail/detail-resource`: the overview of the function; this page owns the invocation summary card.
+- `detail/detail-deployment-logs`: the step logs of a deployment.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.

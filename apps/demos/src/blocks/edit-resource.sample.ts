@@ -272,7 +272,7 @@ export const sampleDeployableDomains: DeployableDomainRow[] = [
 
 export const sampleDeployableDomainColumns: TableColumn[] = [
   { accessorKey: 'domain', header: 'Domain', principal: true, grow: 2 },
-  { accessorKey: 'environment', header: 'Environment' },
+  { accessorKey: 'environment', header: 'Environment', minWidth: 104 },
   { accessorKey: 'policy', header: 'Policy' },
   { accessorKey: 'certificate', header: 'Certificate' },
   { id: 'actions', type: 'action', hideable: false }
@@ -350,10 +350,10 @@ export const sampleDeployableCipherSuites = [
   { value: 7, label: 'Modern v2025Q1' },
   { value: 6, label: 'Compatible v2025Q1' },
   { value: 5, label: 'Legacy v2025Q1' },
-  { value: 4, label: 'Modern v2022Q1 (migration TLS 1.3)' },
-  { value: 3, label: 'Modern v2022Q1 - TLS 1.2' },
-  { value: 2, label: 'Compatible v2018Q1 - TLS 1.2' },
-  { value: 1, label: 'Legacy v2018Q1 - TLS 1.2' }
+  { value: 4, label: 'Modern v2022Q1: TLS 1.3 migration' },
+  { value: 3, label: 'Modern v2022Q1: TLS 1.2' },
+  { value: 2, label: 'Compatible v2018Q1: TLS 1.2' },
+  { value: 1, label: 'Legacy v2018Q1: TLS 1.2' }
 ]
 
 export const sampleDeployableMtlsModes = [

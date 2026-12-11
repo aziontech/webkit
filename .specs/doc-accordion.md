@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 45e50c0881f662f72d4b292eee33b96d559271a9ef17220fa48529492278e8b2
+checksum: 75105728b39a3f8cd94de408a5ff8ce96cc1ca71213618fd1878453e0fcbb6c3
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -22,11 +22,11 @@ One collapsible entry inside a `DocAccordionGroup`. Inside a group it renders it
 
 ## When NOT to use
 
-- Outside a `DocAccordionGroup` — it renders no trigger of its own.
+- Outside a `DocAccordionGroup`: it renders no trigger of its own.
 
 ## Related
 
-- `DocAccordionGroup` — the group it renders an entry of.
+- `DocAccordionGroup`: the group it renders an entry of.
 
 ## Best practices
 
@@ -113,7 +113,7 @@ _none_
 
 ## Examples
 
-- Default — rendered inside a `DocAccordionGroup` (it has no standalone appearance).
+- Default: rendered inside a `DocAccordionGroup` (it has no standalone appearance).
 
 ## Constraints — DO NOT
 

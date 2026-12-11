@@ -6,6 +6,7 @@ import Default from '../../../../examples/button/default.vue'
 import Disabled from '../../../../examples/button/disabled.vue'
 import DisabledReason from '../../../../examples/button/disabled-reason.vue'
 import Icon from '../../../../examples/button/icon.vue'
+import Inline from '../../../../examples/button/inline.vue'
 import Loading from '../../../../examples/button/loading.vue'
 import Types from '../../../../examples/button/variants.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -118,6 +119,39 @@ describe('Button', () => {
     it('lands a consumer class on the root', () => {
       const { getByRole } = render(Button, { props: { label: 'Save' }, attrs: { class: 'w-full' } })
       expect(getByRole('button', { name: 'Save' }).classList.contains('w-full')).toBe(true)
+    })
+  })
+
+  describe('inline', () => {
+    it('sets a link action inside a sentence as a native button styled like an inline link', async () => {
+      const view = render(Inline)
+      const node = view.getByRole('button', { name: 'Enter the code' })
+      expect(node.tagName).toBe('BUTTON')
+      expect(node.hasAttribute('data-inline')).toBe(true)
+      expect(node.classList.contains('text-link')).toBe(true)
+      expect(node.querySelector('[data-slot=touch-target]')).toBeNull()
+      const link = view.getByRole('link', { name: 'how device sign-in works' })
+      expect(link.classList.contains('text-link')).toBe(true)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('emits click, and suppresses it while disabled', async () => {
+      const view = render(Button, {
+        props: { label: 'Enter the code', variant: 'link', inline: true }
+      })
+      await fireEvent.click(view.getByRole('button', { name: 'Enter the code' }))
+      expect(view.emitted('click')).toHaveLength(1)
+      view.unmount()
+      const off = render(Button, {
+        props: { label: 'Enter the code', variant: 'link', inline: true, disabled: true }
+      })
+      await fireEvent.click(off.getByRole('button', { name: 'Enter the code' }))
+      expect(off.emitted('click')).toBeUndefined()
+    })
+
+    it('has no effect on a variant other than link', () => {
+      const view = render(Button, { props: { label: 'Save', inline: true } })
+      expect(view.getByRole('button', { name: 'Save' }).hasAttribute('data-inline')).toBe(false)
     })
   })
 

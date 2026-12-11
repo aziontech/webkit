@@ -41,6 +41,7 @@
         v-for="item in items"
         :key="item.id"
         class="flex w-[85%] min-w-0 shrink-0 snap-start md:w-auto"
+        :data-integration="item.id"
       >
         <IntegrationCard
           class="w-full"

@@ -22,6 +22,13 @@ describe('SuggestionGroup', () => {
     ).toBeTruthy()
   })
 
+  it('draws a glyph only for an item that names one', () => {
+    const { getAllByRole } = render(SuggestionGroup, { props: { items } })
+    const [plain, withIcon] = getAllByRole('button')
+    expect(plain?.querySelector('i')).toBeNull()
+    expect(withIcon?.querySelector('i.az-bolt')).not.toBeNull()
+  })
+
   it('is a named group of buttons', () => {
     const { getByRole, getAllByRole } = render(SuggestionGroup, { props: { items } })
     expect(getByRole('group', { name: 'Suggested prompts' })).toBeTruthy()

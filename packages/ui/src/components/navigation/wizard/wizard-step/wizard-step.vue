@@ -10,6 +10,9 @@
     inheritAttrs: false
   })
 
+  /** The sort of step: `form` holds fields and Next; `choice` is answered by picking, so it shows only its content and no Next. */
+  export type WizardStepType = 'form' | 'choice'
+
   export interface WizardStepProps {
     /** What this step decides, in the reader's words; shown in the rail and as the step heading. */
     title?: string
@@ -19,13 +22,16 @@
     optional?: boolean
     /** The step holds an error: the rail shows it in the error state and the step root carries data-invalid. */
     invalid?: boolean
+    /** The sort of step: `form` shows its heading and the Next action; `choice` is answered by picking, so its heading is read only by screen readers and the wizard hides the page heading and Next while it is on screen. */
+    type?: WizardStepType
   }
 
   const props = withDefaults(defineProps<WizardStepProps>(), {
     title: '',
     description: '',
     optional: false,
-    invalid: false
+    invalid: false,
+    type: 'form'
   })
 
   defineSlots<{
@@ -41,7 +47,8 @@
   const { index, active } = context.register(id, {
     title: () => props.title,
     optional: () => props.optional,
-    invalid: () => props.invalid
+    invalid: () => props.invalid,
+    type: () => props.type
   })
 
   const rootEl = ref<globalThis.HTMLElement | null>(null)
@@ -87,10 +94,14 @@
   >
     <Transition enter-active-class="animate-content-enter motion-reduce:animate-none">
       <div v-if="active">
-        <div class="flex flex-col gap-(--spacing-2xs)">
+        <div
+          :data-testid="`${testId}__header`"
+          class="flex flex-col gap-(--spacing-2xs) data-[type=choice]:sr-only"
+          :data-type="type"
+        >
           <p
             :id="counterId"
-            class="text-body-sm text-(--text-muted) @max-2xl/wizard:hidden"
+            class="sr-only"
           >
             {{ t('wizard.stepOf', { step: index + 1, total: context.total.value }) }}
           </p>
@@ -100,7 +111,7 @@
               ref="headingEl"
               tabindex="-1"
               :aria-describedby="counterId"
-              class="text-heading-sm text-(--text-default) outline-none"
+              class="text-title-sm text-(--text-default) outline-none"
             >
               {{ title }}
             </h2>
@@ -117,7 +128,10 @@
             {{ description }}
           </p>
         </div>
-        <div class="pt-(--spacing-lg)">
+        <div
+          class="pt-(--spacing-lg) data-[type=choice]:pt-0"
+          :data-type="type"
+        >
           <slot />
         </div>
       </div>

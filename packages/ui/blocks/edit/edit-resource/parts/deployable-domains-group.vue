@@ -4,6 +4,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -22,7 +23,7 @@
   const { saving, domains } = useDeployableSettingsContext()
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
-    if (value === 'delete') emit('remove', event, row)
+    if (value === 'remove') emit('remove', event, row)
   }
 </script>
 
@@ -54,15 +55,18 @@
               <template v-if="row.environment">{{ value }}</template>
             </template>
             <template #cell-certificate="{ value }">
-              <span
-                v-if="value"
-                class="inline-flex min-w-0 items-center gap-(--spacing-2xs)"
-              >
-                <i
-                  class="az az-verified shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
+              <span class="inline-flex min-w-0 items-center gap-(--spacing-xs)">
+                <OutcomeIcon
+                  :severity="value ? 'success' : 'neutral'"
+                  size="small"
+                  :aria-label="value ? 'Verified' : undefined"
+                  :aria-hidden="value ? undefined : 'true'"
                 />
-                <span class="min-w-0 truncate">{{ value }}</span>
+                <span
+                  class="min-w-0 truncate"
+                  :class="value ? '' : 'text-(--text-muted)'"
+                  >{{ value || 'No certificate' }}</span
+                >
               </span>
             </template>
             <template #cell-actions="{ row }">
@@ -97,13 +101,13 @@
                 </DropdownMenu.Group>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
-                    value="delete"
-                    label="Delete"
+                    value="remove"
+                    label="Remove"
                     severity="danger"
                   >
                     <template #leading
                       ><i
-                        class="az az-trash"
+                        class="az az-circle-minus"
                         aria-hidden="true"
                     /></template>
                   </DropdownMenu.Item>

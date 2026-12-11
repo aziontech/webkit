@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
+  import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -38,6 +39,8 @@
   >
   /** Whether environments can choose the setting. */
   export type DeploymentSettingsStatus = 'Active' | 'Inactive'
+  /** A tab of the page: the settings table, the services and their bindings, or the new service defaults. */
+  export type DeploymentSettingsTab = 'settings' | 'services' | 'defaults'
 
   /** One Deployment Setting, a row of the table. */
   export interface DeploymentSettingsSetting {
@@ -154,6 +157,8 @@
     delete: [event: Event, setting: DeploymentSettingsSetting]
     retry: [event: MouseEvent]
   }>()
+
+  const tab = defineModel<DeploymentSettingsTab>('tab', { default: 'settings' })
 
   const SAVE_TOAST = 'deployment-defaults-save'
 
@@ -279,7 +284,7 @@
     )
     emit('bind', { serviceId: service.id, environment: environment.name, settingId: id })
     const reach = boundTo(id).length
-    const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
+    const title = `${service.name} in ${environment.name} now publishes with ${settingName(id)}.`
     if (reach > 1) {
       notify('warning', title, {
         description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
@@ -314,7 +319,7 @@
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
       notify('success', `${name} created.`, {
-        description: 'Point an environment at it under All services to start publishing with it.'
+        description: 'Point an environment at it on the Services tab to start publishing with it.'
       })
     }
   }
@@ -378,8 +383,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Build and deployment"
         description="Every environment is linked to a Deployment Setting automatically, matching its deployment policy. Point two environments at the same setting when they should publish together."
@@ -404,39 +409,65 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <DeploymentNotices
           v-model:info-open="infoOpen"
           :load-error="loadError"
           @retry="(event) => emit('retry', event)"
         />
 
-        <div
+        <Tabs
           v-if="!loadError"
-          class="flex min-w-0 flex-col"
+          v-model="tab"
+          class="min-h-0 min-w-0 flex-1"
         >
-          <DeploymentDefaultsGroup
-            :form="form"
-            :first-load="firstLoad"
-            :saving="saving"
-          />
-
-          <DeploymentServicesGroup
-            :service-list="serviceList"
-            :setting-list="settingList"
-            :first-load="firstLoad"
-            @rebind="rebind"
-          />
-
-          <DeploymentSettingsTable
-            :setting-list="settingList"
-            :service-list="serviceList"
-            :loading="loading"
-            :first-load="firstLoad"
-            @refresh="(event) => emit('refresh', event)"
-            @action="onAction"
-          />
-        </div>
+          <Tabs.List>
+            <Tabs.Trigger
+              value="settings"
+              label="Deployment Settings"
+            />
+            <Tabs.Trigger
+              value="services"
+              label="Services"
+            />
+            <Tabs.Trigger
+              value="defaults"
+              label="Service defaults"
+              :dirty="dirty"
+            />
+          </Tabs.List>
+          <Tabs.Content
+            value="settings"
+            class="flex-1"
+          >
+            <DeploymentSettingsTable
+              :setting-list="settingList"
+              :service-list="serviceList"
+              :loading="loading"
+              :first-load="firstLoad"
+              @refresh="(event) => emit('refresh', event)"
+              @action="onAction"
+            />
+          </Tabs.Content>
+          <Tabs.Content
+            value="services"
+            class="flex-1"
+          >
+            <DeploymentServicesGroup
+              :service-list="serviceList"
+              :setting-list="settingList"
+              :first-load="firstLoad"
+              @rebind="rebind"
+            />
+          </Tabs.Content>
+          <Tabs.Content value="defaults">
+            <DeploymentDefaultsGroup
+              :form="form"
+              :first-load="firstLoad"
+              :saving="saving"
+            />
+          </Tabs.Content>
+        </Tabs>
       </section>
 
       <DeploymentSaveBar

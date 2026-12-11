@@ -19,28 +19,28 @@
 - Give the toolbar an `aria-label` that names the surface ("Editor actions"), and every item a `label` that says what it does ("Copy code", not "Copy"). Write the kebab attribute (`aria-label`, `:aria-label` when the name changes, `aria-labelledby` when a visible heading already names the surface), never the camelCase `ariaLabel` attribute.
 - The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label="…"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags a `ButtonGroup` with neither `aria-label` nor `aria-labelledby`.
 - Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.
-- Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler — the component never stores it.
+- Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.
 - Set `loading` on an action while its request runs instead of disabling the whole group.
 - Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas.
 - Do not mix text buttons into the group; a text action belongs beside it as its own `Button`.
 
 ## Don’t
 
-- A choice of exactly one option among several (view mode, period) → use `toggle-group`.
-- One primary action with related alternatives → use `split-button`.
-- A single icon action → use `icon-button` (with a `tooltip`).
-- Page or form actions with text labels (Save, Cancel, Create) → use `button`s laid out by the page.
-- A long list of commands or navigation → use `dropdown-menu`.
+- A choice of exactly one option among several (view mode, period): use `toggle-group`.
+- One primary action with related alternatives: use `split-button`.
+- A single icon action: use `icon-button` (with a `tooltip`).
+- Page or form actions with text labels (Save, Cancel, Create): use `button`s laid out by the page.
+- A long list of commands or navigation: use `dropdown-menu`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [icon-button](icon-button.md) — every item renders one; ButtonGroup adds the toolbar role, roving focus and overflow.
-- [toggle-group](toggle-group.md) — a radiogroup of mutually exclusive options; ButtonGroup toggles are independent (`aria-pressed`).
-- [split-button](split-button.md) — one main action plus a menu, with a visible text label.
-- [dropdown-menu](dropdown-menu.md) — the menu behind menu items and the More actions overflow.
-- [tooltip](tooltip.md) — the visible name of each icon.
-- [code-editor](code-editor.md) — the usual host of an editor toolbar (`toolbar` slot).
+- [icon-button](icon-button.md): every item renders one; ButtonGroup adds the toolbar role, roving focus and overflow.
+- [toggle-group](toggle-group.md): a radiogroup of mutually exclusive options; ButtonGroup toggles are independent (`aria-pressed`).
+- [split-button](split-button.md): one main action plus a menu, with a visible text label.
+- [dropdown-menu](dropdown-menu.md): the menu behind menu items and the More actions overflow.
+- [tooltip](tooltip.md): the visible name of each icon.
+- [code-editor](code-editor.md): the usual host of an editor toolbar (`toolbar` slot).
 
 ## Props
 
@@ -62,7 +62,7 @@
 
 ## Sub-components
 
-_none_ — items are data (`items`), because every item has the same anatomy (icon, label, state) and the overflow menu must re-render the same items as menu options.
+_none_: items are data (`items`), because every item has the same anatomy (icon, label, state) and the overflow menu must re-render the same items as menu options.
 
 ## States
 

@@ -11,8 +11,7 @@
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Progress from '@aziontech/ui/progress'
-  import Spinner from '@aziontech/ui/spinner'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -336,16 +335,10 @@
                   </span>
                 </Item.Content>
                 <Item.Actions>
-                  <span
-                    v-if="item.status === 'deploying'"
-                    class="flex size-4 shrink-0 text-(--text-muted)"
-                  >
-                    <Spinner class="w-full" />
-                  </span>
-                  <Tag
+                  <StatusIndicator
                     :label="STATUS_TAG[item.status].label"
                     :severity="STATUS_TAG[item.status].severity"
-                    size="small"
+                    :loading="STATUS_TAG[item.status].loading"
                   />
                 </Item.Actions>
               </Item>

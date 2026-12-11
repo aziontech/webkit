@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
@@ -13,44 +13,27 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+  <TableCellLink
+    v-if="item.kind !== 'file'"
+    :label="item.kind === 'parent' ? '..' : value"
+    :icon="item.kind === 'parent' ? 'az az-folder-open' : 'az az-folder'"
+    :description="item.kind === 'parent' ? 'Parent folder' : ''"
+    clickable
+    @click="
+      (event: MouseEvent) =>
+        item.kind === 'parent' ? emit('go-up', event) : emit('open', event, item)
+    "
+  />
+  <div
+    v-else
+    class="flex min-w-0 items-center gap-(--spacing-xs)"
+  >
     <i
-      v-if="item.kind === 'parent'"
-      class="az az-folder-open shrink-0 text-body-lg text-(--text-muted)"
-      aria-hidden="true"
-    />
-    <i
-      v-else-if="item.kind === 'folder'"
-      class="az az-folder shrink-0 text-body-lg text-(--text-link)"
-      aria-hidden="true"
-    />
-    <i
-      v-else
       :class="item.icon"
       class="shrink-0 text-body-lg text-(--text-muted)"
       aria-hidden="true"
     />
-    <Button
-      key="button-1"
-      v-if="item.kind === 'parent'"
-      variant="link"
-      label=".."
-      aria-label="Go up to the parent folder"
-      @click.stop="(event: MouseEvent) => emit('go-up', event)"
-    />
-    <Button
-      key="button-2"
-      v-else-if="item.kind === 'folder'"
-      variant="link"
-      :label="value"
-      dir="ltr"
-      class="min-w-0"
-      @click.stop="(event: MouseEvent) => emit('open', event, item)"
-    />
-    <div
-      v-else
-      class="flex min-w-0 flex-col"
-    >
+    <div class="flex min-w-0 flex-col">
       <span
         dir="ltr"
         class="truncate"

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 4e9de6731927fc2fefcfd3b4585625df3b5d42d1a02b3c467f7b36f3b2e01de2
+checksum: f050a33db6b1f2a5912d44c694aaaed132d07a4d8430ceab22bbe3c6e4c7c30d
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,13 +24,13 @@ Asks why an assistant response was not helpful, right after Bad response in `Cha
 
 ## When NOT to use
 
-- General product feedback with several fields → a page or `Drawer` form.
-- A confirmation with no input → `ConfirmDialog`.
+- General product feedback with several fields: a page or `Drawer` form.
+- A confirmation with no input: `ConfirmDialog`.
 
 ## Related
 
-- `chat-message` — `ChatMessage.Feedback` holds the Bad response choice that opens it.
-- `confirm-dialog` — the same dialog anatomy for a yes/no decision.
+- `chat-message`: `ChatMessage.Feedback` holds the Bad response choice that opens it.
+- `confirm-dialog`: the same dialog anatomy for a yes/no decision.
 
 ## Best practices
 
@@ -154,7 +154,7 @@ _none_
 
 ## Examples
 
-- Default — a response with its Feedback menu; Bad response opens the dialog, Send feedback closes it and the hidden status reads `Thanks for your feedback`.
+- Default: a response with its Feedback menu; Bad response opens the dialog, Send feedback closes it and the hidden status reads `Thanks for your feedback`.
 
 ## Constraints — DO NOT
 

@@ -27,8 +27,8 @@
   const COLUMNS = [
     { accessorKey: 'name', header: 'Name', principal: true, grow: 3 as const },
     { accessorKey: 'access', header: 'Access' },
-    { accessorKey: 'objects', header: 'Objects' },
-    { accessorKey: 'size', header: 'Size' }
+    { accessorKey: 'objects', header: 'Objects', align: 'end' as const },
+    { accessorKey: 'size', header: 'Size', align: 'end' as const }
   ]
 
   const BUCKETS = [

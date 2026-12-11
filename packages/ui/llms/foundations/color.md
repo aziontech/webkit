@@ -4,7 +4,7 @@
 
 ## Purpose
 
-A screen that "looks right" is only half-verified — it looks right in the theme you happened to open.
+A screen that "looks right" is only half-verified: it looks right in the theme you happened to open.
 The `@aziontech/theme` tokens make both themes free **if** you style through them: a token names a
 **role** (`--bg-surface`, `--text-default`, `--border-default`), and its value flips per theme
 automatically. The moment a hex, an `rgb()`, or a Tailwind palette color (`bg-zinc-900`,
@@ -13,21 +13,21 @@ fixes the discipline that keeps every screen theme-correct with no per-theme bra
 
 ## How to use
 
-- `/azion-ui-theming-dark-mode` — apply the token discipline to any screen you build in this
+- `/azion-ui-theming-dark-mode`: apply the token discipline to any screen you build in this
   conversation, and switch to the dark check before declaring it done.
-- `/azion-ui-theming-dark-mode <file>` — review the file and report, per gap: the quoted line, the
+- `/azion-ui-theming-dark-mode <file>`: review the file and report, per gap: the quoted line, the
   hard-coded color, and the semantic token that replaces it.
 
 ## How to find the tokens and components
 
 Never guess a token or an import path. Resolve both from the contract, not from memory:
 
-- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set) — a name that is not
+- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set): a name that is not
   defined there does not exist. Roles you will reach for most: `--bg-canvas`, `--bg-surface`,
   `--bg-surface-raised`, `--bg-surface-overlay`, `--text-default`, `--text-secondary`,
   `--border-default`, `--primary`, `--primary-foreground`.
 - Components: ask the **Azion UI MCP** (`suggest_component`) or read
-  **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real subpath.
+  **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real subpath.
 
 ## How theming works — the device decides, an attribute pins
 
@@ -38,14 +38,14 @@ OS prefers dark (`prefers-color-scheme`, in CSS alone, so there is no flash). **
 value of whichever theme applies. So every screen must work in both themes from day one: a user on a
 dark device sees dark without you doing anything.
 
-```html
+```html index.html
 <!-- an app that has not been checked in dark yet: pin light -->
 <html data-theme="light"></html>
 ```
 
-A runtime toggle is just a write to that attribute — the whole tree re-themes with no re-render:
+A runtime toggle is just a write to that attribute: the whole tree re-themes with no re-render:
 
-```ts
+```ts toggle-theme.ts
 function toggleTheme() {
   const el = document.documentElement
   el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark'
@@ -58,7 +58,7 @@ Tailwind's `dark:` variant follows the same three hooks. For a settings control,
 `useColorMode()` store the choice (`system`, `light` or `dark`) and bind it to `ThemeSwitcher`; inline
 `colorModeScript` in the document head so the stored choice applies before the first paint:
 
-```vue
+```vue appearance-settings.vue
 <script setup lang="ts">
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
@@ -100,7 +100,7 @@ add the origins your app frames (`frame-src`, for `Embed`) or fetches (`connect-
 A token carries the role; its value is the theme's job. Reference the role and both themes are handled
 at once. Bind a raw color and you have pinned one theme.
 
-```vue
+```vue status-card.vue
 <!-- ✅ role-based: correct in both themes, no branches -->
 <div class="bg-(--bg-surface) text-(--text-default) border border-(--border-default)">
   <span class="text-(--primary)">Active</span>
@@ -117,13 +117,13 @@ sits seamlessly next to `<Button>`, `<Card>`, and the rest in either theme.
 
 ## Elevation in dark = a lighter surface, not a heavier shadow
 
-Shadows barely read on a dark ground — stacking depth comes from **surface lightness**, not from a
+Shadows barely read on a dark ground: stacking depth comes from **surface lightness**, not from a
 bigger `box-shadow`. That is exactly what the surface tokens encode: `--bg-surface-raised` and
 `--bg-surface-overlay` are _lighter_ than `--bg-surface` in dark, and correctly _shadowed/tinted_ in
 light. Use the role for the layer and both themes get the right depth cue. Discover the exact surface
 names from the theme package; never invent a `surface-3`.
 
-```vue
+```vue overview-page.vue
 <!-- page → card → menu: each layer is a role, depth reads in both themes -->
 <div class="bg-(--bg-canvas)">
   <div class="bg-(--bg-surface)">...</div>
@@ -134,30 +134,30 @@ names from the theme package; never invent a `surface-3`.
 ## Loading placeholders use a translucent role, not a surface
 
 A surface token is opaque and tuned for one background, so a skeleton built from one is only legible on
-the surface it was picked against — and it inverts badly across themes. `--bg-placeholder` (the fill)
+the surface it was picked against, and it inverts badly across themes. `--bg-placeholder` (the fill)
 and `--bg-placeholder-highlight` (the sweep) are **translucent**: they composite over whatever layer
 they sit on, so the same token holds its contrast on canvas, surface, raised and overlay alike, in both
 themes. Keep the fill as `background-color` and put the sweep in a gradient whose other stops are
 `transparent`, so the animated and static states share one base tone.
 
-```vue
+```vue list-page.vue
 <!-- ❌ opaque surface as a placeholder: near-invisible on a card in light -->
 <div class="bg-(--bg-surface-overlay)" />
 <!-- ✅ translucent placeholder role, correct on any layer in both themes -->
 <div class="bg-(--bg-placeholder)" />
 ```
 
-Prefer the design system's `Skeleton` component over hand-rolling this — it already pairs the tokens
+Prefer the design system's `Skeleton` component over hand-rolling this: it already pairs the tokens
 with the shimmer animation and its reduced-motion fallback.
 
 ## Don't fight the tokens with `dark:` overrides
 
-If a role has a token, the token already handles both themes — adding `dark:bg-…` on top is redundant
+If a role has a token, the token already handles both themes: adding `dark:bg-…` on top is redundant
 at best and drifts the two themes apart at worst. Reach for Tailwind's `dark:` variant **only** for
 the rare property no token expresses (and even then, prefer proposing the missing token). A screen
 full of `dark:` overrides is a screen that stopped trusting the tokens.
 
-```vue
+```vue status-card.vue
 <!-- ❌ re-implements what --bg-surface already does per theme -->
 <div class="bg-white dark:bg-zinc-900 text-black dark:text-white">
 <!-- ✅ one role, no per-theme branch -->
@@ -166,10 +166,10 @@ full of `dark:` overrides is a screen that stopped trusting the tokens.
 
 ## A card that needs zero changes across themes
 
-Every color here is a role. Toggle `data-theme` and it re-themes with no edit — surface, text, border,
+Every color here is a role. Toggle `data-theme` and it re-themes with no edit: surface, text, border,
 and accent all move together.
 
-```vue
+```vue workload-card.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
@@ -203,18 +203,18 @@ and accent all move together.
 A brand accent tuned for a white page can vibrate or wash out on a dark one. Use the theme's own
 accent tokens (`--primary` and friends), which are already balanced per theme; if you must introduce a
 new accent, verify its **contrast against both** `--bg-canvas` values and desaturate it until it reads
-on both — do not ship a single saturated hex for both grounds.
+on both: do not ship a single saturated hex for both grounds.
 
 ## Validate BOTH themes before "done"
 
 A screen tested in one theme is **not done**. The `azion-ui-verify` runtime check screenshots the
-view in light **and** dark — run it, look at both, and confirm text contrast, surface separation, and
+view in light **and** dark: run it, look at both, and confirm text contrast, surface separation, and
 accents all hold. A regression that only shows in dark is invisible until someone opens dark mode in
 production; the two-theme screenshot is what catches it first.
 
 ## Hard rules
 
-- Style through **semantic tokens** only — no hex, `rgb()`/`hsl()`, or Tailwind palette color
+- Style through **semantic tokens** only: no hex, `rgb()`/`hsl()`, or Tailwind palette color
   (`bg-white`, `text-zinc-900`, `border-slate-200`) anywhere on the screen.
 - With no attribute the theme follows the device; `data-theme="light"` / `data-theme="dark"` on
   `<html>` (or a `.dark` ancestor) pins it. Don't ship a second stylesheet or a JS color map for dark.
@@ -240,7 +240,7 @@ End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 
 ## Definition of Done
 
-- [ ] Every color on the screen is a semantic token — zero hex / rgb / palette / one-theme values.
+- [ ] Every color on the screen is a semantic token: zero hex / rgb / palette / one-theme values.
 - [ ] Dark is driven by `data-theme` / `.dark`, not a duplicate stylesheet or JS color branch.
 - [ ] Stacked layers use surface-role tokens; depth reads correctly in dark without heavier shadows.
 - [ ] No `dark:` override stands in for a role a token already carries.
@@ -254,7 +254,7 @@ End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 | secondary | 4 | `--secondary` · `--secondary-foreground` · `--secondary-mask` · `--secondary-selected` |
 | accent | 4 | `--accent` · `--accent-foreground` · `--accent-mask` · `--accent-selected` |
 | bg | 13 | `--bg-active` · `--bg-backdrop` · `--bg-canvas` · `--bg-contrast` · `--bg-disabled` · `--bg-hover` · `--bg-mask` · `--bg-placeholder` · `--bg-placeholder-highlight` · `--bg-selected` · `--bg-surface` · `--bg-surface-overlay` · `--bg-surface-raised` |
-| text | 234 | `--text-2xl` · `--text-2xl--line-height` · `--text-3xl` · `--text-3xl--line-height` · `--text-4xl` · `--text-4xl--line-height` · `--text-5xl` · `--text-5xl--line-height` · `--text-6xl` · `--text-6xl--line-height` · `--text-7xl` · `--text-7xl--line-height` · `--text-8xl` · `--text-8xl--line-height` · `--text-9xl` · `--text-9xl--line-height` · `--text-amount-lg-font-size` · `--text-amount-lg-font-weight` · `--text-amount-lg-letter-spacing` · `--text-amount-lg-line-height` · `--text-amount-lg-text-wrap-style` · `--text-amount-md-font-size` · `--text-amount-md-font-weight` · `--text-amount-md-letter-spacing` · `--text-amount-md-line-height` · `--text-amount-md-text-wrap-style` · `--text-amount-sm-font-size` · `--text-amount-sm-font-weight` · `--text-amount-sm-letter-spacing` · `--text-amount-sm-line-height` · `--text-base` · `--text-base--line-height` · `--text-big-number-lg-font-family` · `--text-big-number-lg-font-size` · `--text-big-number-lg-font-weight` · `--text-big-number-lg-line-height` · `--text-big-number-lg-white-space` · `--text-big-number-md-font-family` · `--text-big-number-md-font-size` · `--text-big-number-md-font-weight` · `--text-big-number-md-line-height` · `--text-big-number-md-white-space` · `--text-big-number-sm-font-family` · `--text-big-number-sm-font-size` · `--text-big-number-sm-font-weight` · `--text-big-number-sm-line-height` · `--text-big-number-sm-white-space` · `--text-big-number-unit-font-family` · `--text-big-number-unit-font-weight` · `--text-big-number-unit-line-height` · `--text-body-2xs-font-size` · `--text-body-2xs-font-weight` · `--text-body-2xs-line-height` · `--text-body-2xs-text-wrap-style` · `--text-body-code-lg-font-family` · `--text-body-code-lg-font-size` · `--text-body-code-lg-font-weight` · `--text-body-code-lg-letter-spacing` · `--text-body-code-lg-line-height` · `--text-body-code-lg-text-wrap-style` · `--text-body-code-sm-font-family` · `--text-body-code-sm-font-size` · `--text-body-code-sm-font-weight` · `--text-body-code-sm-letter-spacing` · `--text-body-code-sm-line-height` · `--text-body-code-sm-text-wrap-style` · `--text-body-lg-font-size` · `--text-body-lg-font-weight` · `--text-body-lg-line-height` · `--text-body-lg-text-wrap-style` · `--text-body-md-font-size` · `--text-body-md-font-weight` · `--text-body-md-line-height` · `--text-body-md-text-wrap-style` · `--text-body-prose-md-font-size` · `--text-body-prose-md-font-weight` · `--text-body-prose-md-line-height` · `--text-body-sm-font-size` · `--text-body-sm-font-weight` · `--text-body-sm-line-height` · `--text-body-sm-text-wrap-style` · `--text-body-xs-font-size` · `--text-body-xs-font-weight` · `--text-body-xs-line-height` · `--text-body-xs-text-wrap-style` · `--text-button-lg-font-family` · `--text-button-lg-font-size` · `--text-button-lg-font-weight` · `--text-button-lg-letter-spacing` · `--text-button-lg-line-height` · `--text-button-md-font-family` · `--text-button-md-font-size` · `--text-button-md-font-weight` · `--text-button-md-letter-spacing` · `--text-button-md-line-height` · `--text-contrast` · `--text-danger` · `--text-default` · `--text-disabled` · `--text-heading-2xl-font-size` · `--text-heading-2xl-font-weight` · `--text-heading-2xl-letter-spacing` · `--text-heading-2xl-line-height` · `--text-heading-2xl-text-wrap-style` · `--text-heading-2xl-word-spacing` · `--text-heading-2xs-font-size` · `--text-heading-2xs-font-weight` · `--text-heading-2xs-letter-spacing` · `--text-heading-2xs-line-height` · `--text-heading-2xs-text-wrap-style` · `--text-heading-3xl-font-size` · `--text-heading-3xl-font-weight` · `--text-heading-3xl-letter-spacing` · `--text-heading-3xl-line-height` · `--text-heading-3xl-text-wrap-style` · `--text-heading-3xl-word-spacing` · `--text-heading-code-md-font-family` · `--text-heading-code-md-font-size` · `--text-heading-code-md-font-variant-numeric` · `--text-heading-code-md-font-weight` · `--text-heading-code-md-letter-spacing` · `--text-heading-code-md-line-height` · `--text-heading-lg-font-size` · `--text-heading-lg-font-weight` · `--text-heading-lg-letter-spacing` · `--text-heading-lg-line-height` · `--text-heading-lg-text-wrap-style` · `--text-heading-md-font-size` · `--text-heading-md-font-weight` · `--text-heading-md-letter-spacing` · `--text-heading-md-line-height` · `--text-heading-md-text-wrap-style` · `--text-heading-sm-font-size` · `--text-heading-sm-font-weight` · `--text-heading-sm-letter-spacing` · `--text-heading-sm-line-height` · `--text-heading-sm-text-wrap-style` · `--text-heading-xl-font-size` · `--text-heading-xl-font-weight` · `--text-heading-xl-letter-spacing` · `--text-heading-xl-line-height` · `--text-heading-xl-text-wrap-style` · `--text-heading-xs-font-size` · `--text-heading-xs-font-weight` · `--text-heading-xs-letter-spacing` · `--text-heading-xs-line-height` · `--text-heading-xs-text-wrap-style` · `--text-label-code-lg-font-family` · `--text-label-code-lg-font-size` · `--text-label-code-lg-font-weight` · `--text-label-code-lg-letter-spacing` · `--text-label-code-lg-line-height` · `--text-label-code-md-font-family` · `--text-label-code-md-font-size` · `--text-label-code-md-font-weight` · `--text-label-code-md-letter-spacing` · `--text-label-code-md-line-height` · `--text-label-code-sm-font-family` · `--text-label-code-sm-font-size` · `--text-label-code-sm-font-weight` · `--text-label-code-sm-letter-spacing` · `--text-label-code-sm-line-height` · `--text-label-lg-font-size` · `--text-label-lg-font-weight` · `--text-label-lg-letter-spacing` · `--text-label-lg-line-height` · `--text-label-md-font-size` · `--text-label-md-font-weight` · `--text-label-md-letter-spacing` · `--text-label-md-line-height` · `--text-label-sm-font-size` · `--text-label-sm-font-weight` · `--text-label-sm-letter-spacing` · `--text-label-sm-line-height` · `--text-lg` · `--text-lg--line-height` · `--text-link` · `--text-link-border-radius` · `--text-link-color` · `--text-link-font-size` · `--text-link-hover` · `--text-link-line-height` · `--text-link-text-decoration-color` · `--text-link-text-decoration-line` · `--text-link-text-underline-offset` · `--text-link-transition` · `--text-muted` · `--text-overline-md-font-family` · `--text-overline-md-font-size` · `--text-overline-md-letter-spacing` · `--text-overline-md-line-height` · `--text-overline-md-text-transform` · `--text-overline-sm-font-family` · `--text-overline-sm-font-size` · `--text-overline-sm-letter-spacing` · `--text-overline-sm-line-height` · `--text-overline-sm-text-transform` · `--text-overline-xs-font-family` · `--text-overline-xs-font-size` · `--text-overline-xs-letter-spacing` · `--text-overline-xs-line-height` · `--text-overline-xs-text-transform` · `--text-sm` · `--text-sm--line-height` · `--text-tag-md-font-size` · `--text-tag-md-font-weight` · `--text-tag-md-line-height` · `--text-tag-sm-font-size` · `--text-tag-sm-font-weight` · `--text-tag-sm-line-height` · `--text-title-lg-font-size` · `--text-title-lg-font-weight` · `--text-title-lg-letter-spacing` · `--text-title-lg-line-height` · `--text-title-lg-text-wrap-style` · `--text-title-md-font-size` · `--text-title-md-font-weight` · `--text-title-md-letter-spacing` · `--text-title-md-line-height` · `--text-title-md-text-wrap-style` · `--text-title-nested-font-size` · `--text-title-nested-font-weight` · `--text-title-nested-letter-spacing` · `--text-title-nested-line-height` · `--text-title-nested-text-wrap-style` · `--text-title-sm-font-size` · `--text-title-sm-font-weight` · `--text-title-sm-letter-spacing` · `--text-title-sm-line-height` · `--text-title-sm-text-wrap-style` · `--text-xl` · `--text-xl--line-height` · `--text-xs` · `--text-xs--line-height` |
+| text | 242 | `--text-2xl` · `--text-2xl--line-height` · `--text-3xl` · `--text-3xl--line-height` · `--text-4xl` · `--text-4xl--line-height` · `--text-5xl` · `--text-5xl--line-height` · `--text-6xl` · `--text-6xl--line-height` · `--text-7xl` · `--text-7xl--line-height` · `--text-8xl` · `--text-8xl--line-height` · `--text-9xl` · `--text-9xl--line-height` · `--text-amount-lg-font-size` · `--text-amount-lg-font-weight` · `--text-amount-lg-letter-spacing` · `--text-amount-lg-line-height` · `--text-amount-lg-text-wrap-style` · `--text-amount-md-font-size` · `--text-amount-md-font-weight` · `--text-amount-md-letter-spacing` · `--text-amount-md-line-height` · `--text-amount-md-text-wrap-style` · `--text-amount-sm-font-size` · `--text-amount-sm-font-weight` · `--text-amount-sm-letter-spacing` · `--text-amount-sm-line-height` · `--text-base` · `--text-base--line-height` · `--text-big-number-lg-font-family` · `--text-big-number-lg-font-size` · `--text-big-number-lg-font-weight` · `--text-big-number-lg-line-height` · `--text-big-number-lg-white-space` · `--text-big-number-md-font-family` · `--text-big-number-md-font-size` · `--text-big-number-md-font-weight` · `--text-big-number-md-line-height` · `--text-big-number-md-white-space` · `--text-big-number-sm-font-family` · `--text-big-number-sm-font-size` · `--text-big-number-sm-font-weight` · `--text-big-number-sm-line-height` · `--text-big-number-sm-white-space` · `--text-big-number-unit-font-family` · `--text-big-number-unit-font-weight` · `--text-big-number-unit-line-height` · `--text-body-2xs-font-size` · `--text-body-2xs-font-weight` · `--text-body-2xs-letter-spacing` · `--text-body-2xs-line-height` · `--text-body-2xs-text-wrap-style` · `--text-body-code-lg-font-family` · `--text-body-code-lg-font-size` · `--text-body-code-lg-font-weight` · `--text-body-code-lg-letter-spacing` · `--text-body-code-lg-line-height` · `--text-body-code-lg-text-wrap-style` · `--text-body-code-sm-font-family` · `--text-body-code-sm-font-size` · `--text-body-code-sm-font-weight` · `--text-body-code-sm-letter-spacing` · `--text-body-code-sm-line-height` · `--text-body-code-sm-text-wrap-style` · `--text-body-lg-font-size` · `--text-body-lg-font-weight` · `--text-body-lg-letter-spacing` · `--text-body-lg-line-height` · `--text-body-lg-text-wrap-style` · `--text-body-md-font-size` · `--text-body-md-font-weight` · `--text-body-md-letter-spacing` · `--text-body-md-line-height` · `--text-body-md-text-wrap-style` · `--text-body-prose-md-font-size` · `--text-body-prose-md-font-weight` · `--text-body-prose-md-letter-spacing` · `--text-body-prose-md-line-height` · `--text-body-sm-font-size` · `--text-body-sm-font-weight` · `--text-body-sm-letter-spacing` · `--text-body-sm-line-height` · `--text-body-sm-text-wrap-style` · `--text-body-xs-font-size` · `--text-body-xs-font-weight` · `--text-body-xs-letter-spacing` · `--text-body-xs-line-height` · `--text-body-xs-text-wrap-style` · `--text-button-lg-font-family` · `--text-button-lg-font-size` · `--text-button-lg-font-weight` · `--text-button-lg-letter-spacing` · `--text-button-lg-line-height` · `--text-button-md-font-family` · `--text-button-md-font-size` · `--text-button-md-font-weight` · `--text-button-md-letter-spacing` · `--text-button-md-line-height` · `--text-contrast` · `--text-danger` · `--text-default` · `--text-disabled` · `--text-heading-2xl-font-size` · `--text-heading-2xl-font-weight` · `--text-heading-2xl-letter-spacing` · `--text-heading-2xl-line-height` · `--text-heading-2xl-text-wrap-style` · `--text-heading-2xl-word-spacing` · `--text-heading-2xs-font-size` · `--text-heading-2xs-font-weight` · `--text-heading-2xs-letter-spacing` · `--text-heading-2xs-line-height` · `--text-heading-2xs-text-wrap-style` · `--text-heading-3xl-font-size` · `--text-heading-3xl-font-weight` · `--text-heading-3xl-letter-spacing` · `--text-heading-3xl-line-height` · `--text-heading-3xl-text-wrap-style` · `--text-heading-3xl-word-spacing` · `--text-heading-code-md-font-family` · `--text-heading-code-md-font-size` · `--text-heading-code-md-font-variant-numeric` · `--text-heading-code-md-font-weight` · `--text-heading-code-md-letter-spacing` · `--text-heading-code-md-line-height` · `--text-heading-lg-font-size` · `--text-heading-lg-font-weight` · `--text-heading-lg-letter-spacing` · `--text-heading-lg-line-height` · `--text-heading-lg-text-wrap-style` · `--text-heading-md-font-size` · `--text-heading-md-font-weight` · `--text-heading-md-letter-spacing` · `--text-heading-md-line-height` · `--text-heading-md-text-wrap-style` · `--text-heading-sm-font-size` · `--text-heading-sm-font-weight` · `--text-heading-sm-letter-spacing` · `--text-heading-sm-line-height` · `--text-heading-sm-text-wrap-style` · `--text-heading-xl-font-size` · `--text-heading-xl-font-weight` · `--text-heading-xl-letter-spacing` · `--text-heading-xl-line-height` · `--text-heading-xl-text-wrap-style` · `--text-heading-xs-font-size` · `--text-heading-xs-font-weight` · `--text-heading-xs-letter-spacing` · `--text-heading-xs-line-height` · `--text-heading-xs-text-wrap-style` · `--text-label-code-lg-font-family` · `--text-label-code-lg-font-size` · `--text-label-code-lg-font-weight` · `--text-label-code-lg-letter-spacing` · `--text-label-code-lg-line-height` · `--text-label-code-md-font-family` · `--text-label-code-md-font-size` · `--text-label-code-md-font-weight` · `--text-label-code-md-letter-spacing` · `--text-label-code-md-line-height` · `--text-label-code-sm-font-family` · `--text-label-code-sm-font-size` · `--text-label-code-sm-font-weight` · `--text-label-code-sm-letter-spacing` · `--text-label-code-sm-line-height` · `--text-label-lg-font-size` · `--text-label-lg-font-weight` · `--text-label-lg-letter-spacing` · `--text-label-lg-line-height` · `--text-label-md-font-size` · `--text-label-md-font-weight` · `--text-label-md-letter-spacing` · `--text-label-md-line-height` · `--text-label-sm-font-size` · `--text-label-sm-font-weight` · `--text-label-sm-letter-spacing` · `--text-label-sm-line-height` · `--text-lg` · `--text-lg--line-height` · `--text-link` · `--text-link-border-radius` · `--text-link-color` · `--text-link-font-size` · `--text-link-hover` · `--text-link-line-height` · `--text-link-text-decoration-color` · `--text-link-text-decoration-line` · `--text-link-text-underline-offset` · `--text-link-transition` · `--text-muted` · `--text-overline-md-font-family` · `--text-overline-md-font-size` · `--text-overline-md-letter-spacing` · `--text-overline-md-line-height` · `--text-overline-md-text-transform` · `--text-overline-sm-font-family` · `--text-overline-sm-font-size` · `--text-overline-sm-letter-spacing` · `--text-overline-sm-line-height` · `--text-overline-sm-text-transform` · `--text-overline-xs-font-family` · `--text-overline-xs-font-size` · `--text-overline-xs-letter-spacing` · `--text-overline-xs-line-height` · `--text-overline-xs-text-transform` · `--text-sm` · `--text-sm--line-height` · `--text-tag-md-font-size` · `--text-tag-md-font-weight` · `--text-tag-md-letter-spacing` · `--text-tag-md-line-height` · `--text-tag-sm-font-size` · `--text-tag-sm-font-weight` · `--text-tag-sm-letter-spacing` · `--text-tag-sm-line-height` · `--text-title-lg-font-size` · `--text-title-lg-font-weight` · `--text-title-lg-letter-spacing` · `--text-title-lg-line-height` · `--text-title-lg-text-wrap-style` · `--text-title-md-font-size` · `--text-title-md-font-weight` · `--text-title-md-letter-spacing` · `--text-title-md-line-height` · `--text-title-md-text-wrap-style` · `--text-title-nested-font-size` · `--text-title-nested-font-weight` · `--text-title-nested-letter-spacing` · `--text-title-nested-line-height` · `--text-title-nested-text-wrap-style` · `--text-title-sm-font-size` · `--text-title-sm-font-weight` · `--text-title-sm-letter-spacing` · `--text-title-sm-line-height` · `--text-title-sm-text-wrap-style` · `--text-xl` · `--text-xl--line-height` · `--text-xs` · `--text-xs--line-height` |
 | border | 11 | `--border-default` · `--border-input` · `--border-muted` · `--border-selected` · `--border-strong` · `--border-width-0` · `--border-width-1` · `--border-width-2` · `--border-width-3` · `--border-width-4` · `--border-width-default` |
 | ring | 2 | `--ring-color` · `--ring-offset` |
 | success | 5 | `--success` · `--success-border` · `--success-foreground` · `--success-mark` · `--success-mask` |

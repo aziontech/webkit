@@ -1,6 +1,6 @@
 # Artifact Preview
 
-> A card for something the assistant generated — a file, a code snippet, a table, a configuration (Cloudscape artifact previews, AI Elements Artifact). The header names it (title, description, metadata such as size or format, a file-type icon) and carries its actions: Copy (when `copyValue` is set), Download (when `downloadHref` is set) and Open (when `openable`, emitting `open` so the owner shows the full artifact in a side panel — Cloudscape's canvas preview). The body holds a short inline preview (Cloudscape's inline preview): the first lines of code, the first rows of a table.
+> A card for something the assistant generated: a file, a code snippet, a table, a configuration (Cloudscape artifact previews, AI Elements Artifact). The header names it (title, description, metadata such as size or format, a file-type icon) and carries its actions: Copy (when `copyValue` is set), Download (when `downloadHref` is set) and Open (when `openable`, emitting `open` so the owner shows the full artifact in a side panel: Cloudscape's canvas preview). The body holds a short inline preview (Cloudscape's inline preview): the first lines of code, the first rows of a table.
 
 - Import: `import ArtifactPreview from '@aziontech/ui/artifact-preview'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- Short code inside the prose of a response → fenced code in `StreamingResponse` (rendered as `CodeBlock`).
-- A resource that already exists in the product → link to its page; this card is for generated content.
-- Uploads the reader attached → `file-dropzone` items or chips in `PromptInput`'s attachments.
+- Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).
+- A resource that already exists in the product: link to its page; this card is for generated content.
+- Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [code-block](code-block.md) — the usual inline preview body.
-- [drawer](drawer.md) — where an `open` artifact is shown in full.
-- [chat-message](chat-message.md) — artifacts stack under the response, not inside its bubble.
+- [code-block](code-block.md): the usual inline preview body.
+- [drawer](drawer.md): where an `open` artifact is shown in full.
+- [chat-message](chat-message.md): artifacts stack under the response, not inside its bubble.
 
 ## Props
 
@@ -37,7 +37,7 @@
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `—` | true | File name or title of what was generated (`cache-rules.json`). |
 | `description` | `string` | `''` | false | One line on what it is or does. |
-| `meta` | `string` | `''` | false | Facts that help recognize it: size, rows, language (`2.4 KB · JSON`). |
+| `meta` | `string` | `''` | false | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`). |
 | `icon` | `string` | `'az az-file'` | false | Icon class for the file type. |
 | `copyValue` | `string` | `''` | false | Text the Copy control puts on the clipboard. Empty hides Copy. |
 | `downloadHref` | `string` | `''` | false | URL of the file for the Download control. Empty hides Download. |
@@ -129,7 +129,7 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
     <ArtifactPreview
       title="cache-rules.json"
       description="Cache settings for storefront"
-      meta="1 KB · JSON"
+      meta="1 KB, JSON"
       icon="az az-code"
       :copy-value="rules"
       openable
@@ -171,7 +171,7 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
     <ArtifactPreview
       title="cache-hits-by-country.csv"
       description="Last 7 days"
-      meta="48 KB · 212 rows"
+      meta="48 KB, 212 rows"
       icon="az az-table"
       download-href="data:text/csv;charset=utf-8,country,requests,hit"
     >

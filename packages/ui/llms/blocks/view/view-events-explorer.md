@@ -1,11 +1,11 @@
 # ViewEventsExplorer (`view/view-events-explorer`)
 
-> The events explorer (the app marks its Events navigation entry active): the controls row (`FilterMenu`, event search, the time zone, Refresh and Download CSV) over the applied `FilterMenu.ChipGroup`, and the explorer. The explorer pairs a resizable, collapsible fields `Sidebar` (each field a column checkbox and a popover of its top values, grouped in an `Accordion` by category) with the log: the Events, Errors and Avg request time summary, the stacked volume chart whose buckets filter the period on click or drag, and the event `DataTable`. Each row's detail `IconButton` (or a row click) opens the event document (its fields, the request's `Trace` with the critical path when the event carries spans, and the JSON) beside the log in the end pane of a `Resizable` when the explorer is wide enough, and in a `Drawer` when it is not. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill, so the main stops scrolling and the fields panel, the log and the document scroll on their own.
+> The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select`, the time zone, Refresh and Download CSV), and the explorer. The explorer is one horizontal `Resizable`: a collapsible fields pane (each field a column checkbox and a popover of its top values, grouped in an `Accordion` by category) beside the log: the Events, Errors and Avg request time summary, the stacked volume chart whose buckets filter the period on click or drag, and the event `DataTable`. Each row's detail `IconButton` (or a row click) opens the event document (its fields, the request's `Trace` with the critical path when the event carries spans, and the JSON) beside the log in the end pane of a `Resizable` when the explorer is wide enough, and in a `Drawer` when it is not. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill, so the main stops scrolling and the fields panel, the log and the document scroll on their own.
 
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [Checkbox](../../components/checkbox.md), [Chip](../../components/chip.md), [CodeBlock](../../components/code-block.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTableLoadMore`, `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FilterMenu](../../components/filter-menu.md), [FilterMenu](../../components/filter-menu.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), `PanelHeader`, [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [Select](../../components/select.md), [Sidebar](../../components/sidebar.md), [Skeleton](../../components/skeleton.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [Checkbox](../../components/checkbox.md), [CodeBlock](../../components/code-block.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTableLoadMore`, `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), `PanelHeader`, [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-collection`, `use-locale`, `utils/resource-error`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -32,27 +32,27 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Filter — `FilterMenu` (required)
+### A. Filter — `PropertyFilter` (required)
 
-`FilterMenu` bound with `v-model="filters"` and `:fields`: the Filter button (counting the applied fields) opens a drill-in menu, the field list first, then the values of the chosen field. Period is a `date` field whose options are the block's presets (Last 15 minutes to Last 24 hours) plus the menu's own Custom range calendar; Source, Level and every field added from the fields panel are `multi` fields. The block maps its filter fields to `FilterMenuField`s and keeps matching the log itself. Do not build a filter popover, its count badge or its value rows by hand.
+One `PropertyFilter` named Filter events grows to fill the controls row. Its query is a view of three models: each value of `v-model:filters` is a `Field = value` token, each value of `v-model:exclusions` a `Field != value` token, and `v-model:search` a free-text token; adding or removing a token writes the models back, and the fields panel and the document write the same models, so their filters show here as tokens. It offers Source, Level and every field of the events with `=` and `!=` and up to 25 suggested values, and `/` focuses it. The block keeps matching the log itself. Period stays out of the filter: a bordered medium `Select` named Period (Last 15 minutes to Last 24 hours) sits in the action cluster, and a span brushed on the chart shows there as its custom range. Do not build a filter popover, its count badge or its value rows by hand.
 
-### B. Search and toolbar — `Input`, `Tooltip`, `IconButton` (required)
+### B. Actions — `Select`, `Tooltip`, `IconButton` (required)
 
-A medium search `Input` across events, hosts, paths and addresses, then the time zone, then outlined medium `IconButton`s for Refresh and Download CSV, each named by a `Tooltip` and an `aria-label` with the same words.
+After the filter, a cluster that never shrinks: the Period `Select`, the time zone, then outlined medium `IconButton`s for Refresh and Download CSV, each named by a `Tooltip` and an `aria-label` with the same words. A `Select` in this row is always bordered, never `ghost`.
 
-**The time zone is always visible in the toolbar.** Every time on this page (the log, the chart axis, the document) is in one zone, so the toolbar says which one, beside the time controls, at every width: `Times in UTC` as muted text with a globe glyph when the zone is fixed, or a `Select` named Time zone that reads `UTC−03:00 · Sao Paulo` when the person can change it (Query variant). The `DateRangePicker` panel does not repeat it: the picker states the offset of an absolute range on its trigger and leaves the zone to the page. Use the same pattern on every page that shows metrics and logs together. The controls row wraps: when the filter button and the search field (never under `--container-3xs`) leave no room for the zone and the actions, those move to a line of their own at the end, so the zone never sits under the search field.
+**The time zone is always visible in the toolbar.** Every time on this page (the log, the chart axis, the document) is in one zone, so the toolbar says which one, beside the time controls, at every width: `Times in UTC` as muted text with a globe glyph when the zone is fixed, or a `Select` named Time zone that reads `UTC−03:00, Sao Paulo` when the person can change it (Query variant). The `DateRangePicker` panel does not repeat it: the picker states the offset of an absolute range on its trigger and leaves the zone to the page. Use the same pattern on every page that shows metrics and logs together. The controls row wraps: when the filter (never under `--container-2xs`) leaves no room for the cluster, the cluster moves to a line of its own at the end, so the zone never sits under the filter.
 
-### C. Applied filters — `FilterMenu.ChipGroup` (optional)
+### C. Applied filters — `PropertyFilter` tokens (required)
 
-`FilterMenu.ChipGroup` shares the model and the fields with the menu: one chip per applied field under the controls row, which summarizes its values, reopens the menu on its field and can be removed. The row wraps; it never scrolls sideways.
+The applied fields, the exclusions and the search are the filter's tokens, inside the field, each removable on its own; there is no chip row under the controls. The tokens wrap; they never scroll sideways.
 
-### D. Fields panel — `Sidebar`, `Input`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
+### D. Fields panel — `Resizable.Pane`, `IconButton`, `Input`, `ScrollArea`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
 
-A resizable, collapsible start `Sidebar` named Fields with its own Search fields `Input`. Core fields sit on top; the rest are grouped by category in an `Accordion`, each category trigger carrying a small `Tag` with its applied count. Each field has a `Checkbox` that shows or hides its column in the log, and a `Popover` of its top values, opened from the field's value count drawn as a framed target of at least 24 px with a hover fill, so it reads as a control and not a stray digit; each value is an option `Item` (`clickable`, `variant="option"`, `aria-pressed` while applied) with its count, that applies the value as a filter. The panel hides when the explorer is narrower than the panel plus the log.
+The start pane of the explorer's horizontal `Resizable`, named Fields: collapsible, 200 to 480 px, with a `Resizable.Handle` named Resize the fields panel, the same layout as the files pane of `detail/detail-source`. Its header holds the Fields heading, a small Hide the fields panel `IconButton` and its own Search fields `Input`; the field list scrolls in a `ScrollArea` under it. A toggle `IconButton` at the start of the summary row (`aria-pressed`, named Hide or Show the fields panel) opens and closes the pane. Core fields sit on top; the rest are grouped by category in an `Accordion`, each category trigger carrying a small `Tag` with its applied count. Each field has a `Checkbox` that shows or hides its column in the log, and a `Popover` of its top values, opened from the field's value count drawn as a framed target of at least 24 px with a hover fill, so it reads as a control and not a stray digit; each value is an option `Item` (`clickable`, `variant="option"`, `aria-pressed` while applied) with its count, that applies the value as a filter. The panel hides when the explorer is narrower than the panel plus the log.
 
 ### E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
 
-Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the search (with a Clear search `Button` that empties it), or nothing in the window; while no event matches, the pagination footer hides. When `error` is set it takes the place of the summary, the chart and the table, and the fields panel stays: a 401 or 403 shows a bordered `EmptyState` saying the role can't view events (no Retry, it would fail again), a 404 or 410 one saying the events are not found, and anything else a danger `Alert` with the message, the request ID when there is one, and Retry.
+Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the filters (with a Clear filters `Button` that removes every token but the period), or nothing in the window; while no event matches, the pagination footer hides. When `error` is set it takes the place of the summary, the chart and the table, and the fields panel stays: a 401 or 403 shows a bordered `EmptyState` saying the role can't view events (no Retry, it would fail again), a 404 or 410 one saying the events are not found, and anything else a danger `Alert` with the message, the request ID when there is one, and Retry.
 
 ### F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
 
@@ -66,9 +66,9 @@ The fields panel (D) is the `view-events-explorer#Fields` piece of the inventory
 
 ### H. Query bar — `Tooltip`, `IconButton` (optional)
 
-Variant Query only; it adds `PropertyFilter` (`mode="query"`), `DateRangePicker` and `Select` to the page, in the block's `toolbar` slot, in place of the Filter popover and the search field.
+Variant Query only; it adds `PropertyFilter` (`mode="query"`), `DateRangePicker` and `Select` to the page, in the block's `toolbar` slot, in place of the filter and the Period `Select`.
 
-For people who type their questions. `DateRangePicker` replaces the Period field of the Filter popover: relative ranges (Last 15 minutes to Last 24 hours), an absolute range typed in the chosen time zone and bounded to the retained days, and Previous and Next, which move the window by its own length. Beside it a `Select` named Time zone shows the zone at all times (`UTC+00:00`, `UTC−03:00 · Sao Paulo`) and changes it; the picker binds the same `v-model:time-zone`, so a typed range is read in that zone. The times in the log, the chart axis and the document follow that zone. `PropertyFilter` in query mode replaces both the Filter popover and the search field: one query string (`level = Error AND host = api.example.com`), suggestions for the word at the caret, the reason under the field when the query is invalid, and the match count. Enter applies it; a query that mixes AND and OR shows a message instead of guessing. A value picked in the fields panel adds or removes its `field = value` clause, so the panel and the query never disagree.
+For people who type their questions. `DateRangePicker` replaces the Period field of the Filter popover: relative ranges (Last 15 minutes to Last 24 hours), an absolute range typed in the chosen time zone and bounded to the retained days, and Previous and Next, which move the window by its own length. Beside it a `Select` named Time zone shows the zone at all times (`UTC+00:00`, `UTC−03:00, Sao Paulo`) and changes it; the picker binds the same `v-model:time-zone`, so a typed range is read in that zone. The times in the log, the chart axis and the document follow that zone. `PropertyFilter` in query mode replaces both the Filter popover and the search field: one query string (`level = Error AND host = api.example.com`), suggestions for the word at the caret, the reason under the field when the query is invalid, and the match count. Enter applies it; a query that mixes AND and OR shows a message instead of guessing. A value picked in the fields panel adds or removes its `field = value` clause, so the panel and the query never disagree.
 
 ### I. Saved and recent queries — `Popover`, `IconButton`, `Input`, `Item`, `Tooltip` (optional)
 
@@ -82,11 +82,11 @@ Variant Sessions only; it adds `Tabs` and `DropdownMenu` to the page.
 
 Above the controls row, one tab per open investigation; each keeps its own filters, search and period, and switching tabs closes the open document. New investigation (a transparent `IconButton`) adds a tab, up to five; past the limit a status line says to close one. The actions `DropdownMenu` renames, duplicates or closes the active tab. Rename opens an inline `Input` over the tab (also F2 or a double click on it): Enter keeps the name, Escape restores it. Each tab is `closable` while more than one is open: the × on the tab closes it with the pointer, and Delete on the focused tab closes it from the keyboard (the tab announces the shortcut through `aria-keyshortcuts`); focus moves to the tab before it. The last tab cannot be closed. The × is not a separate focusable button: inside a `tablist` anything focusable that is not a tab fails `aria-required-children`, so the keyboard path is Delete, as in the WAI-ARIA tabs pattern, and the actions menu keeps Close investigation for discovery.
 
-### K. Document tools — `Chip`, `Input`, `IconButton`, `Tooltip` (optional)
+### K. Document tools — `Input`, `IconButton`, `Tooltip` (optional)
 
 Variant EventDocument only; it adds `CopyButton` to the page and fills the block's `document-fields` slot.
 
-The document lists every field of the event. Search in this event narrows the list to fields whose name or value matches and highlights the match. Each filterable value has Filter by (keep only events with it) and Exclude (hide them) buttons that apply to the log; an exclusion shows as a `Host is not legacy.example.com` `Chip` with the other filters (the block draws it for any `v-model:exclusions`). Copy copies the fields shown as JSON; the full JSON document stays below.
+The document lists every field of the event. Search in this event narrows the list to fields whose name or value matches and highlights the match. Each filterable value has Filter by (keep only events with it) and Exclude (hide them) buttons that apply to the log; an exclusion shows as a `Host != legacy.example.com` token of the filter (the block draws one for any `v-model:exclusions`). Copy copies the fields shown as JSON; the full JSON document stays below.
 
 ## Data
 
@@ -105,18 +105,18 @@ The block takes its events through props and emits every action; it fetches noth
 | `moreRows`, `loadingMore` | `boolean`                       | With `paging="more"`: more events exist after the last one, and the next ones are loading; the table offers to load more and emits `load-more`. Ignored with `pages`.                                                                                                                         |
 | `loading`                 | `boolean`                       | A request is in flight: `Skeleton`s hold the summary and the chart, the table shows its loading rows and Refresh spins.                                                                                                                                                                       |
 | `error`                   | `ResourceErrorInput`            | Why the events failed to load, a message or a typed API error: 401/403 shows the permission state, 404/410 the not-found state, anything else the danger `Alert` with Retry.                                                                                                                  |
-| `v-model:filters`         | `EventsExplorerFilters`         | Applied values per field id, as `FilterMenu` writes them. `period` holds the range: `15m`, `1h`, `6h`, `24h` or `{ start, end }` (the chart brush writes one). Starts at `24h`.                                                                                                               |
+| `v-model:filters`         | `EventsExplorerFilters`         | Applied values per field id; each shows as a `Field = value` token. `period` holds the range: `15m`, `1h`, `6h`, `24h` or `{ start, end }` (the chart brush writes one). Starts at `24h`.                                                                                                     |
 | `v-model:search`          | `string`                        | The search text.                                                                                                                                                                                                                                                                              |
 | `v-model:page`            | `number`                        | The table page, 1-based, back to `1` when the filters or the search change.                                                                                                                                                                                                                   |
 | `v-model:page-size`       | `number`                        | Rows per page, `25` by default.                                                                                                                                                                                                                                                               |
 | `timeZone`                | `string`                        | The IANA zone the times, the chart and the period are written in, and the zone the controls row names. `UTC` by default.                                                                                                                                                                      |
 | `match`                   | `(event) => boolean`            | A test every event must pass besides the filters, such as a typed query (Query passes its `PropertyFilter` query here).                                                                                                                                                                       |
-| `v-model:exclusions`      | `EventsExplorerFilters`         | Values per field id the log hides; each shows as a removable `Field is not value` chip beside the filter chips.                                                                                                                                                                               |
+| `v-model:exclusions`      | `EventsExplorerFilters`         | Values per field id the log hides; each shows as a removable `Field != value` token of the filter.                                                                                                                                                                                            |
 | `v-model:selected-key`    | `string`                        | The id of the event whose document is open; empty for none.                                                                                                                                                                                                                                   |
 
 | Slot              | Props                           | What it replaces                                                                                                                                                         |
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `toolbar`         | `{ exportCsv, exportDisabled }` | The controls row and the filter chips. Query puts its time range, zone, query bar and saved and recent queries here; `exportCsv` downloads the log shown.                |
+| `toolbar`         | `{ exportCsv, exportDisabled }` | The controls row. Query puts its time range, zone, query bar and saved and recent queries here; `exportCsv` downloads the log shown.                                     |
 | `document-fields` | `{ event, fields }`             | The fields of the open event in its document. `fields` lists every field with a value (`EventsExplorerDocumentField`); EventDocument adds search, Filter by and Exclude. |
 
 | Event       | Payload           | When                                                                          |
@@ -190,7 +190,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - Drive the summary, the chart and the table from one filtered set, so every number agrees.
 - Let a click or drag on the chart set the period, and show the period as a filter the user can clear.
 - Keep the row selected while its document is open, and switch between pane and drawer by the explorer's width, not the viewport's.
-- Let `FilterMenu` count the applied fields on its trigger and `FilterMenu.ChipGroup` show each one in field order.
+- Let the `PropertyFilter` show every applied field, exclusion and search as a token; keep the period in its own bordered `Select`.
 - Pick the empty message that matches why the log is empty.
 - In query mode, keep the applied query text as the user typed it, and save and list that text.
 - Keep each investigation tab self-contained: its own filters, search and period.
@@ -211,7 +211,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 
 ## Copy
 
-- **Search:** placeholder names what is searched, e.g. "Search events, hosts, paths or addresses"; `aria-label` "Search events".
+- **Filter:** placeholder names what is filtered, e.g. "Filter events, hosts, paths or addresses"; `aria-label` "Filter events". No match: "No events match these filters", "Clear filters".
 - **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
 - **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
 - **Empty log:** title states the fact and the description says what to do, e.g. "No events in this window" with "Widen the period or clear a filter to see more of the log."
@@ -225,11 +225,11 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 
 ## Accessibility
 
-- The explorer sits in the layout's one `main` landmark; each `Sidebar` is named (Fields, Event document) with its own collapse, expand and resize labels.
+- The explorer sits in the layout's one `main` landmark; each `Resizable.Pane` is named (Fields, Events, Event document), and each handle and toggle has its own label.
 - The chart is `Chart`'s one tab stop with an `aria-label` that carries the summary (busiest bucket) and the instruction; arrow keys move between buckets, Shift extends a span, Enter commits it, and the tooltip follows keyboard focus as it follows the pointer.
 - The Errors value carries an `aria-label` with its share of all events.
 - Every icon-only button has an `aria-label`; decorative glyphs are `aria-hidden="true"`. The row detail button names its event and carries `aria-expanded`.
-- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the Filter menu's own rows come from `FilterMenu`.
+- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the filter's suggestions come from `PropertyFilter`.
 - The log rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Enter opens the focused event's document, as a click on the row does.
 - The document drawer traps focus while open and closes on Escape; motion is turned off under `prefers-reduced-motion`.
 - Query: `/` focuses the query bar from anywhere on the page, except while typing in a field; the bar is a `combobox` whose invalid state sets `aria-invalid` and points `aria-describedby` at the reason; the mixed AND / OR message and the saved-query confirmations are `role="status"`.
@@ -240,33 +240,33 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 
 - Default: live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its loading rows.
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
-- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); the Filter button counts three fields and each shows as a `FilterMenu.ChipGroup` chip.
+- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
-- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, which emits `retry`. The filter menu and the search stay, disabled, Download CSV is disabled and Refresh stays live. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, which emits `retry`. The filter and the Period `Select` stay, disabled, Download CSV is disabled and Refresh stays live. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
-- NoMatch: `v-model:search` seeded with "kubernetes", a search that matches no event in the period; the table says No events match this search.
+- NoMatch: `v-model:search` seeded with "kubernetes", a free-text token that matches no event in the period; the table says No events match these filters with Clear filters.
 
 ## Related
 
-- `view/view-table` — the same controls row over a resource list.
-- `detail/detail-deployment-logs` — logs of one deployment run.
-- `dashboard/dashboard-analytics` — the metrics view for the same traffic.
-- `shell/shell-console` — the layout this explorer renders in.
-- `DataTable` — the log table; see `skills/azion-ui-tables`, `skills/azion-ui-data-viz` and `skills/azion-ui-states`.
+- `view/view-table`: the same controls row over a resource list.
+- `detail/detail-deployment-logs`: logs of one deployment run.
+- `dashboard/dashboard-analytics`: the metrics view for the same traffic.
+- `shell/shell-console`: the layout this explorer renders in.
+- `DataTable`: the log table; see `skills/azion-ui-tables`, `skills/azion-ui-data-viz` and `skills/azion-ui-states`.
 
 ## Variants
 
 - `Default` — primary (the code below)
-- `Filtered` — Errors from the Security and Access Control sources: the Filter button counts three applied fields and each shows as a chip that reopens the menu on that field or removes it.
+- `Filtered` — Errors from the Security and Access Control sources: each applied value shows as a `Field = value` token of the filter, removable on its own.
 - `Empty` — A workspace with no traffic yet: the summary reads zero, the chart is flat and the log shows its No events yet state.
-- `NoMatch` — A search that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match this search.
+- `NoMatch` — A free-text filter that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match these filters with Clear filters.
 - `Loading` — The first load: Skeletons hold the Events, Errors and Avg request time values and the chart band, and the event table shows its loading rows.
 - `Error` — The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Retry.
 - `Query` — A typed query bar: a `DateRangePicker` (relative ranges, an absolute range typed in the chosen time zone, Previous and Next) drives the period beside an always-visible Time zone `Select`, and `PropertyFilter` in query mode takes `level = Error AND host = api.example.com`, suggests fields, operators and values at the caret, explains an invalid query under the field and applies it on Enter. Saved queries (name, apply, delete) and Recent queries sit in two popovers beside the bar; the field values in the fields panel add or remove clauses of the query; the log, chart and times follow the chosen zone.
 - `Sessions` — Several investigations open as tabs above the explorer, each keeping its own filters, search and period: API errors is active, with All traffic and Security blocks beside it. New investigation adds a tab (up to five, then a message says to close one); the actions menu renames (also F2 or a double click, with an inline field: Enter keeps, Escape cancels), duplicates or closes the active one (also Delete on the focused tab).
-- `EventDocument` — An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as an is not chip), and Copy that copies the fields shown as JSON; the full JSON document follows.
+- `EventDocument` — An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as a `Field != value` token of the filter), and Copy that copies the fields shown as JSON; the full JSON document follows.
 
 Each variant is the same screen in another state: `get_block("view/view-events-explorer", { variant })`, or the file under `blocks/view/view-events-explorer/variants/`.
 
@@ -289,6 +289,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
   import { useEventsExplorerDocument } from './composables/use-events-explorer-document'
+  import { useEventsExplorerFilter } from './composables/use-events-explorer-filter'
   import { useEventsExplorerFormat } from './composables/use-events-explorer-format'
   import {
     defaultFieldsWidth,
@@ -302,7 +303,6 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
   import FieldsPanel from './parts/fields-panel.vue'
-  import FilterChips from './parts/filter-chips.vue'
   import LogSummary from './parts/log-summary.vue'
 
   /** Severity of an event; it colors the level tag and stacks the volume chart. */
@@ -481,7 +481,22 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
 
   const format = useEventsExplorerFormat(() => props.timeZone)
   const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
-  const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
+  const { matchedEvents, eventFields, eventFieldCategories } = log
+  const {
+    query: filterQuery,
+    properties: filterProperties,
+    filtered: filterActive,
+    clear: clearFilters
+  } = useEventsExplorerFilter(
+    { filters, exclusions, search },
+    eventFields,
+    log.sourceEvents,
+    format
+  )
+  const customPeriodLabel = computed(() => {
+    const [period] = filters.value.period ?? []
+    return period && typeof period === 'object' ? format.formatPeriod(period) : ''
+  })
   const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
   const busy = computed(() => props.loading || log.samplePending.value)
 
@@ -550,21 +565,15 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
       >
         <EventsToolbar
           v-model:filters="filters"
-          v-model:search="search"
-          :menu-fields="menuFields"
+          v-model:query="filterQuery"
+          :properties="filterProperties"
+          :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
           :loading="busy"
           :export-disabled="!tableEl"
           :disabled="!!error"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
-        />
-
-        <FilterChips
-          v-model:filters="filters"
-          :menu-fields="menuFields"
-          :exclusion-chips="exclusionChips"
-          @remove-exclusion="log.removeExclusion"
         />
       </slot>
     </header>
@@ -578,30 +587,50 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
         aria-label="Events explorer"
         class="min-h-0 min-w-0 flex-1"
       >
+        <Resizable.Pane
+          v-if="showFieldsPanel"
+          v-model:basis="fieldsWidth"
+          v-model:open="fieldsOpen"
+          collapsible
+          :min="200"
+          :max="480"
+          aria-label="Fields"
+        >
+          <FieldsPanel
+            v-model:filters="filters"
+            v-model:open="fieldsOpen"
+            :fields="eventFields"
+            :categories="eventFieldCategories"
+            :events="matchedEvents"
+            :shown-columns="shownColumns"
+            :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
+            @toggle-column="toggleColumn"
+          />
+        </Resizable.Pane>
+        <Resizable.Handle
+          v-if="showFieldsPanel && fieldsOpen"
+          key="fields-handle"
+          aria-label="Resize the fields panel"
+        />
         <Resizable.Pane aria-label="Events">
           <div class="flex h-full min-h-0 min-w-0 flex-1">
-            <div
-              v-if="showFieldsPanel"
-              key="fields-panel"
-              class="contents [--sidebar-width:var(--container-2xs)]"
-            >
-              <FieldsPanel
-                v-model:filters="filters"
-                v-model:open="fieldsOpen"
-                v-model:width="fieldsWidth"
-                :fields="eventFields"
-                :categories="eventFieldCategories"
-                :events="matchedEvents"
-                :shown-columns="shownColumns"
-                :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
-                @toggle-column="toggleColumn"
-              />
-            </div>
-
             <div
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
+              <Tooltip
+                v-if="showFieldsPanel && !fieldsOpen"
+                content="Show the fields panel"
+                class="mb-(--spacing-sm) self-start"
+              >
+                <IconButton
+                  icon="az az-panel-left-open"
+                  variant="ghost"
+                  size="small"
+                  aria-label="Show the fields panel"
+                  @click="fieldsOpen = true"
+                />
+              </Tooltip>
               <EventsError
                 :error="error"
                 @retry="(event: MouseEvent) => emit('retry', event)"
@@ -620,7 +649,25 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :format-label="format.formatEventClock"
                 :chart-label="volume.chartLabel.value"
                 @select-range="volume.selectVolume"
-              />
+              >
+                <template
+                  v-if="showFieldsPanel"
+                  #leading
+                >
+                  <Tooltip
+                    :content="fieldsOpen ? 'Hide the fields panel' : 'Show the fields panel'"
+                  >
+                    <IconButton
+                      :icon="fieldsOpen ? 'az az-panel-left-close' : 'az az-panel-left-open'"
+                      variant="ghost"
+                      size="small"
+                      :aria-label="fieldsOpen ? 'Hide the fields panel' : 'Show the fields panel'"
+                      :aria-pressed="fieldsOpen"
+                      @click="fieldsOpen = !fieldsOpen"
+                    />
+                  </Tooltip>
+                </template>
+              </LogSummary>
 
               <EventsTable
                 ref="tableEl"
@@ -638,17 +685,18 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :loading-more="loadingMore"
                 :loading="busy"
                 :no-traffic="noTraffic"
-                :searching="Boolean(search.trim())"
+                :filtered="filterActive"
                 :format-clock="format.formatEventClockSeconds"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
-                @clear-search="search = ''"
+                @clear-filters="clearFilters"
               />
             </div>
           </div>
         </Resizable.Pane>
         <Resizable.Handle
           v-if="documentPaneExpanded"
+          key="document-handle"
           aria-label="Resize the event panel"
         />
         <Resizable.Pane
@@ -868,7 +916,7 @@ const eventTemplates: EventTemplate[] = [
     requestMethod: 'POST',
     requestUri: '/api/session',
     status: 403,
-    ruleName: 'SQL Injection · rule 942100'
+    ruleName: 'SQL Injection: rule 942100'
   },
   {
     source: 'http',
@@ -892,7 +940,7 @@ const eventTemplates: EventTemplate[] = [
     requestMethod: 'GET',
     requestUri: '/api/search',
     status: 429,
-    ruleName: 'Rate Limit · 100 rpm'
+    ruleName: 'Rate Limit: 100 rpm'
   },
   {
     source: 'services',
@@ -916,7 +964,7 @@ const eventTemplates: EventTemplate[] = [
     requestMethod: 'GET',
     requestUri: '/products',
     status: 403,
-    ruleName: 'IP list · Known scrapers'
+    ruleName: 'IP list: Known scrapers'
   },
   {
     source: 'http',
@@ -1634,6 +1682,167 @@ export function useEventsExplorerDocument(
 }
 ```
 
+## `composables/use-events-explorer-filter.ts`
+
+```ts
+import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
+import type {
+  FilteringProperty,
+  PropertyFilterOperator,
+  PropertyFilterQuery,
+  PropertyFilterToken
+} from '@aziontech/ui/use-collection'
+import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
+
+import {
+  eventLevelOptions,
+  type EventRow,
+  eventSourceOptions,
+  fieldValueCounts
+} from '../lib/event-log'
+import type {
+  EventsExplorerEvent,
+  EventsExplorerField,
+  EventsExplorerFilters
+} from '../view-events-explorer.vue'
+import type { UseEventsExplorerFormatReturn } from './use-events-explorer-format'
+
+/** The models the filter reads and writes. */
+export interface EventsExplorerFilterModels {
+  /** Applied values per filter field. */
+  filters: Ref<EventsExplorerFilters>
+  /** Values that hide an event. */
+  exclusions: Ref<EventsExplorerFilters>
+  /** The search text. */
+  search: Ref<string>
+}
+
+/** The PropertyFilter query over the filters, the exclusions and the search. */
+export interface UseEventsExplorerFilterReturn {
+  /** The query the PropertyFilter binds. */
+  query: WritableComputedRef<PropertyFilterQuery>
+  /** The properties the PropertyFilter offers. */
+  properties: ComputedRef<FilteringProperty[]>
+  /** A filter, an exclusion or a search is set. */
+  filtered: ComputedRef<boolean>
+  /** Clears every filter but the period, every exclusion and the search. */
+  clear: () => void
+}
+
+const OPERATORS: PropertyFilterOperator[] = ['=', '!=']
+const HIDDEN_FIELDS = new Set(['time', 'sourceLabel'])
+const MAX_OPTIONS = 25
+
+export function useEventsExplorerFilter(
+  models: EventsExplorerFilterModels,
+  eventFields: ComputedRef<EventsExplorerField[]>,
+  sourceEvents: ComputedRef<EventsExplorerEvent[]>,
+  format: UseEventsExplorerFormatReturn
+): UseEventsExplorerFilterReturn {
+  const { filters, exclusions, search } = models
+
+  const properties = computed<FilteringProperty[]>(() => {
+    const rows = sourceEvents.value as EventRow[]
+    const base: FilteringProperty[] = [
+      { key: 'source', label: 'Source', operators: OPERATORS, options: eventSourceOptions },
+      { key: 'level', label: 'Level', operators: OPERATORS, options: eventLevelOptions }
+    ]
+    const baseKeys = new Set(base.map((property) => property.key))
+    const fields = eventFields.value
+      .filter((field) => !HIDDEN_FIELDS.has(field.id) && !baseKeys.has(field.id))
+      .map((field) => ({
+        key: field.id,
+        label: field.label,
+        operators: OPERATORS,
+        options: fieldValueCounts(rows, field.id)
+          .slice(0, MAX_OPTIONS)
+          .map(({ value, count }) => ({
+            value: String(value),
+            label: format.formatEventValue(field, value),
+            count
+          }))
+      }))
+    return [...base, ...fields]
+  })
+
+  const valueOf = (id: string, text: string): FilterMenuValue => {
+    const held = sourceEvents.value.find((event) => event[id] !== undefined && event[id] !== null)
+    return typeof held?.[id] === 'number' && text.trim() !== '' && !Number.isNaN(Number(text))
+      ? Number(text)
+      : text
+  }
+
+  const tokensOf = (model: EventsExplorerFilters, operator: PropertyFilterOperator) =>
+    Object.entries(model).flatMap(([id, values]) =>
+      id === 'period'
+        ? []
+        : (values ?? []).map((value): PropertyFilterToken => ({
+            propertyKey: id,
+            operator,
+            value: String(value)
+          }))
+    )
+
+  const anyOf = (tokens: PropertyFilterToken[]) => {
+    const byField = new Map<string, PropertyFilterToken[]>()
+    for (const token of tokens) {
+      const key = token.propertyKey ?? ''
+      byField.set(key, [...(byField.get(key) ?? []), token])
+    }
+    return [...byField.values()]
+  }
+
+  const query = computed<PropertyFilterQuery>({
+    get: () => {
+      const fieldTokens = anyOf(tokensOf(filters.value, '='))
+      return {
+        tokens: [
+          ...fieldTokens.filter((tokens) => tokens.length === 1).flat(),
+          ...tokensOf(exclusions.value, '!='),
+          ...(search.value.trim() ? [{ operator: ':' as const, value: search.value.trim() }] : [])
+        ],
+        operation: 'and',
+        groups: fieldTokens
+          .filter((tokens) => tokens.length > 1)
+          .map((tokens) => ({ tokens, operation: 'or' as const }))
+      }
+    },
+    set: (next) => {
+      const nextFilters: EventsExplorerFilters = filters.value.period
+        ? { period: filters.value.period }
+        : {}
+      const nextExclusions: EventsExplorerFilters = {}
+      const words: string[] = []
+      for (const token of [
+        ...next.tokens,
+        ...(next.groups ?? []).flatMap((group) => group.tokens)
+      ]) {
+        if (!token.propertyKey) {
+          if (token.operator === ':' && token.value.trim()) words.push(token.value.trim())
+          continue
+        }
+        const target = token.operator === '!=' ? nextExclusions : nextFilters
+        const value = valueOf(token.propertyKey, token.value)
+        target[token.propertyKey] = [...(target[token.propertyKey] ?? []), value]
+      }
+      filters.value = nextFilters
+      exclusions.value = nextExclusions
+      search.value = words.join(' ')
+    }
+  })
+
+  const filtered = computed(
+    () => query.value.tokens.length > 0 || (query.value.groups ?? []).length > 0
+  )
+
+  const clear = () => {
+    query.value = { tokens: [], operation: 'and' }
+  }
+
+  return { query, properties, filtered, clear }
+}
+```
+
 ## `composables/use-events-explorer-format.ts`
 
 ```ts
@@ -1794,7 +2003,7 @@ export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsEx
 ## `composables/use-events-explorer-log.ts`
 
 ```ts
-import type { FilterMenuField, FilterMenuValue } from '@aziontech/ui/filter-menu'
+import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
 import { computed, type ComputedRef, type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 
 import {
@@ -1829,20 +2038,6 @@ export interface EventsExplorerLogModels {
   page: Ref<number>
 }
 
-/** One exclusion as its chip writes it. */
-export interface EventsExplorerExclusionChip {
-  /** Stable key of the chip. */
-  key: string
-  /** Id of the field. */
-  id: string
-  /** The excluded value. */
-  value: FilterMenuValue
-  /** Label of the field. */
-  label: string
-  /** The value as written. */
-  text: string
-}
-
 /** The events, the fields and the filters of the log. */
 export interface UseEventsExplorerLogReturn {
   /** The moment relative periods end at. */
@@ -1863,12 +2058,6 @@ export interface UseEventsExplorerLogReturn {
   sourceEvents: ComputedRef<EventsExplorerEvent[]>
   /** The events that match the filters, the exclusions, the match test and the search. */
   matchedEvents: ComputedRef<EventRow[]>
-  /** The fields of the filter menu. */
-  menuFields: ComputedRef<FilterMenuField[]>
-  /** One chip per exclusion. */
-  exclusionChips: ComputedRef<EventsExplorerExclusionChip[]>
-  /** Removes one exclusion. */
-  removeExclusion: (id: string, value: FilterMenuValue) => void
   /** The server pages the events. */
   serverMode: ComputedRef<boolean>
 }
@@ -1963,46 +2152,7 @@ const filterFieldsOf = (
     })
   ])
 
-  const menuFields = computed<FilterMenuField[]>(() =>
-    filterFields.value.map((field) => ({
-      label: field.label,
-      id: field.id,
-      type: field.kind === 'range' ? 'date' : 'multiple',
-      options: (field.options ?? [])
-        .filter((option) => !option.custom)
-        .map((option) => ({ value: option.value as string | number, label: option.label }))
-    }))
-  )
-
-  return { filterFields, menuFields }
-}
-
-const exclusionsOf = (
-  exclusions: Ref<EventsExplorerFilters>,
-  eventField: (id: string) => EventsExplorerField | undefined,
-  format: UseEventsExplorerFormatReturn
-) => {
-  const exclusionChips = computed(() =>
-    Object.entries(exclusions.value).flatMap(([id, values]) => {
-      const field = eventField(id)
-      return values.map((value) => ({
-        key: `${id}:${String(value)}`,
-        id,
-        value,
-        label: field?.label ?? id,
-        text: format.formatEventValue(field, value)
-      }))
-    })
-  )
-
-  const removeExclusion = (id: string, value: FilterMenuValue) => {
-    exclusions.value = {
-      ...exclusions.value,
-      [id]: (exclusions.value[id] ?? []).filter((item) => item !== value)
-    }
-  }
-
-  return { exclusionChips, removeExclusion }
+  return { filterFields }
 }
 
 const rowsOf = (
@@ -2036,13 +2186,7 @@ export function useEventsExplorerLog(
 
   const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, sample)
 
-  const { filterFields, menuFields } = filterFieldsOf(
-    filters,
-    eventRows,
-    eventField,
-    nowDate,
-    format
-  )
+  const { filterFields } = filterFieldsOf(filters, eventRows, eventField, nowDate, format)
 
   const passesFilters = (event: EventRow) =>
     filterFields.value.every((field) => {
@@ -2061,8 +2205,6 @@ export function useEventsExplorerLog(
         (!props.match || props.match(event))
     )
   )
-
-  const { exclusionChips, removeExclusion } = exclusionsOf(exclusions, eventField, format)
 
   watch([filters, exclusions], () => {
     page.value = 1
@@ -2084,9 +2226,6 @@ export function useEventsExplorerLog(
     ...fields,
     sourceEvents,
     matchedEvents,
-    menuFields,
-    exclusionChips,
-    removeExclusion,
     serverMode
   }
 }
@@ -3053,7 +3192,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
   const utcOffset = offset === 'UTC' ? 'UTC+00:00' : offset
   if (!zone.includes('/')) return utcOffset
   const city = zone.split('/').at(-1)?.replace(/_/g, ' ') ?? zone
-  return `${utcOffset} · ${city}`
+  return `${utcOffset}, ${city}`
 }
 ```
 
@@ -3393,6 +3532,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { ref } from 'vue'
 
@@ -3433,8 +3573,8 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
     loading: boolean
     /** No event exists at all. */
     noTraffic: boolean
-    /** A search is typed. */
-    searching: boolean
+    /** A filter or a search is set. */
+    filtered: boolean
     /** Writes the clock time of the folded Event cell. */
     formatClock: (date: unknown) => string
   }
@@ -3444,7 +3584,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
     'load-more': [event: Event]
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
   }>()
 
   const page = defineModel<number>('page', { required: true })
@@ -3488,15 +3628,17 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
         </template>
 
         <template #cell-detail="{ row }">
-          <IconButton
-            :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
-            variant="ghost"
-            size="small"
-            :aria-label="`Open event: ${row.message}, ${row.time}`"
-            :aria-expanded="row.id === selectedKey"
-            :data-open-event="row.id === selectedKey || undefined"
-            @click.stop="emit('open', $event, row)"
-          />
+          <Tooltip content="Open event">
+            <IconButton
+              :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
+              variant="ghost"
+              size="small"
+              :aria-label="`Open event: ${row.message}, ${row.time}`"
+              :aria-expanded="row.id === selectedKey"
+              :data-open-event="row.id === selectedKey || undefined"
+              @click.stop="emit('open', $event, row)"
+            />
+          </Tooltip>
         </template>
 
         <template #cell-time="{ value }">
@@ -3574,19 +3716,19 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
             description="Events appear here as soon as traffic reaches this workspace's resources."
           />
           <EmptyState
-            v-else-if="searching"
+            v-else-if="filtered"
             key="no-match"
             size="small"
-            icon="az az-search"
-            title="No events match this search"
-            description="Clear the search, or widen the period to cover more of the log."
+            icon="az az-filter-off"
+            title="No events match these filters"
+            description="Nothing matches these filters. Clear them, or widen the period to cover more of the log."
           >
             <template #actions>
               <Button
-                label="Clear search"
+                label="Clear filters"
                 variant="outline"
                 size="small"
-                @click="(event: MouseEvent) => emit('clear-search', event)"
+                @click="(event: MouseEvent) => emit('clear-filters', event)"
               />
             </template>
           </EmptyState>
@@ -3630,30 +3772,32 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
 
 ```ts
 <script setup lang="ts">
-  import type { FilterMenuField } from '@aziontech/ui/filter-menu'
-  import FilterMenu from '@aziontech/ui/filter-menu-root'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
+  import { eventPeriods } from '../lib/event-log'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface EventsToolbarProps {
-    /** The fields of the filter menu. */
-    menuFields: FilterMenuField[]
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
+    /** A custom period, as the chart names it; empty while a preset period is applied. */
+    customPeriodLabel: string
     /** IANA time zone the times are written in. */
     timeZone: string
     /** A request is in flight. */
     loading: boolean
     /** Download CSV is not available yet. */
     exportDisabled: boolean
-    /** Nothing is loaded to filter: the filter and the search show, disabled. */
+    /** Nothing is loaded to filter: the filter and the period show, disabled. */
     disabled?: boolean
   }
 
-  withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
+  const props = withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -3661,48 +3805,71 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
-  const search = defineModel<string>('search', { required: true })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const searchEl = ref<InstanceType<typeof Input> | null>(null)
-  useShortcuts({
-    keys: '/',
-    label: 'Focus search',
-    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
-    handler: () => searchEl.value?.focus()
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
+
+  const periodOptions = computed(() =>
+    eventPeriods
+      .filter((option) => !option.custom || props.customPeriodLabel)
+      .map((option) => ({
+        value: String(option.value),
+        label: option.custom ? props.customPeriodLabel : option.label,
+        disabled: option.custom
+      }))
+  )
+
+  const period = computed<string>({
+    get: () => {
+      const [value] = filters.value.period ?? []
+      if (value && typeof value === 'object') return 'custom'
+      return typeof value === 'string' ? value : '24h'
+    },
+    set: (next) => {
+      if (!next || next === 'custom') return
+      filters.value = { ...filters.value, period: [next] }
+    }
   })
+
+  const periodLabel = (value: string) =>
+    periodOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
-  <header class="flex flex-wrap items-center gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
-    <div class="flex min-w-0 grow basis-(--container-3xs) items-center gap-(--spacing-xs)">
-      <FilterMenu
-        v-model="filters"
-        :fields="menuFields"
+  <header class="flex flex-wrap items-start gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
+    <div class="flex min-w-0 grow basis-(--container-2xs)">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :show-operations="false"
         :disabled="disabled"
-        class="shrink-0"
-        data-testid="filter-button"
+        placeholder="Filter events, hosts, paths or addresses"
+        aria-label="Filter events"
+        class="w-full"
+        data-testid="events-filter"
       />
-      <div class="flex min-w-36 grow basis-(--container-2xs)">
-        <Input
-          ref="searchEl"
-          v-model="search"
-          size="medium"
-          :disabled="disabled"
-          placeholder="Search events, hosts, paths or addresses"
-          :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-          aria-label="Search events"
-          class="w-full"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
-      </div>
     </div>
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+      <div class="w-44 shrink-0">
+        <Select
+          v-model="period"
+          :options="periodOptions"
+          :display-value="periodLabel"
+          size="medium"
+          :disabled="disabled"
+          aria-label="Period"
+          data-testid="events-period"
+        >
+          <Select.Trigger>
+            <template #leading>
+              <i
+                class="az az-calendar text-(--text-muted)"
+                aria-hidden="true"
+              />
+            </template>
+          </Select.Trigger>
+          <Select.Content />
+        </Select>
+      </div>
       <span
         class="text-label-sm inline-flex items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted)"
         data-testid="events-time-zone"
@@ -3872,7 +4039,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
       <Popover.Content>
         <div class="flex min-w-0 flex-col p-(--spacing-2xs)">
           <p class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)">
-            {{ field.label }} · top values
+            {{ field.label }}: top values
           </p>
 
           <Item
@@ -3926,9 +4093,11 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
 <script setup lang="ts">
   import Accordion from '@aziontech/ui/accordion'
   import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
-  import Sidebar from '@aziontech/ui/sidebar-root'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
   import { canFilterField, countFieldValues, type EventRow } from '../lib/event-log'
@@ -3960,7 +4129,6 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const open = defineModel<boolean>('open', { required: true })
-  const width = defineModel<number>('width', { required: true })
 
   const fieldSearch = ref('')
 
@@ -4040,178 +4208,124 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
 </script>
 
 <template>
-  <Sidebar
-    v-model:open="open"
-    v-model:width="width"
-    resizable
-    collapsible
-    aria-label="Fields"
-    collapse-aria-label="Hide the fields panel"
-    expand-aria-label="Show the fields panel"
-    resize-aria-label="Resize the fields panel"
-  >
-    <template #header>
-      <div class="px-(--spacing-xs)">
-        <Input
-          v-model="fieldSearch"
-          size="medium"
-          class="w-full"
-          placeholder="Search fields"
-          aria-label="Search fields"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
-      </div>
-    </template>
-
-    <div>
-      <div
-        class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
-      >
-        <span class="text-label-sm text-(--text-muted)">Shown</span>
-        <span class="text-label-sm text-(--text-muted)">Values</span>
-      </div>
-
-      <FieldRow
-        v-for="field in shownFields"
-        :key="field.id"
-        :field="field"
-        checked
-        :count="fieldCounts[field.id]"
-        :filterable="canFilterField(field)"
-        :events="events"
-        :applied="filters[field.id] ?? []"
-        :count-state="countState"
-        @toggle-column="emit('toggle-column', field.id)"
-        @toggle-value="(value) => toggleFieldValue(field.id, value)"
-      />
-
-      <div
-        v-if="fieldCategories.length"
-        class="mt-(--spacing-xs)"
-      >
-        <Accordion
-          v-model="openCategories"
-          type="multiple"
-          size="medium"
-          icon-position="leading"
-        >
-          <Accordion.Item
-            v-for="category in fieldCategories"
-            :key="category.id"
-            :value="category.id"
-          >
-            <Accordion.Trigger>
-              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <span class="truncate text-label-sm text-(--text-default)">
-                  {{ category.label }}
-                </span>
-                <Tag
-                  v-if="categoryFilterCount(category)"
-                  :label="String(categoryFilterCount(category))"
-                  severity="info"
-                  size="small"
-                />
-              </span>
-            </Accordion.Trigger>
-
-            <Accordion.Content :padded="false">
-              <FieldRow
-                v-for="field in category.fields"
-                :key="field.id"
-                :field="field"
-                :checked="false"
-                :count="fieldCounts[field.id]"
-                :filterable="canFilterField(field)"
-                :events="events"
-                :applied="filters[field.id] ?? []"
-                :count-state="countState"
-                @toggle-column="emit('toggle-column', field.id)"
-                @toggle-value="(value) => toggleFieldValue(field.id, value)"
-              />
-            </Accordion.Content>
-          </Accordion.Item>
-        </Accordion>
-      </div>
-
-      <p
-        v-if="!hasFieldMatches"
-        class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
-      >
-        No fields match "{{ fieldSearch }}".
-      </p>
-    </div>
-  </Sidebar>
-</template>
-```
-
-## `parts/filter-chips.vue`
-
-```ts
-<script setup lang="ts">
-  import Chip from '@aziontech/ui/chip'
-  import FilterMenu, { type FilterMenuField, type FilterMenuValue } from '@aziontech/ui/filter-menu'
-
-  import type { EventsExplorerExclusionChip } from '../composables/use-events-explorer-log'
-  import type { EventsExplorerFilters } from '../view-events-explorer.vue'
-
-  export interface FilterChipsProps {
-    /** The fields of the filter menu. */
-    menuFields: FilterMenuField[]
-    /** One chip per exclusion. */
-    exclusionChips: EventsExplorerExclusionChip[]
-  }
-
-  defineProps<FilterChipsProps>()
-
-  const emit = defineEmits<{
-    'remove-exclusion': [id: string, value: FilterMenuValue]
-  }>()
-
-  const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
-</script>
-
-<template>
-  <div
-    v-if="exclusionChips.length"
-    class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
-  >
-    <FilterMenu.ChipGroup
-      v-model="filters"
-      :fields="menuFields"
-      data-testid="filter-chips"
-    />
-    <span
-      v-for="chip in exclusionChips"
-      :key="chip.key"
-      class="inline-flex w-fit max-w-full"
+  <div class="flex min-h-0 w-full flex-1 flex-col bg-(--bg-surface)">
+    <div
+      class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-sm)"
     >
-      <Chip
-        :label="`${chip.label} is not ${chip.text}`"
-        variant="filled"
+      <div class="flex min-h-8 items-center justify-between gap-(--spacing-xs)">
+        <h2 class="m-0 text-heading-2xs text-(--text-default)">Fields</h2>
+        <Tooltip content="Hide the fields panel">
+          <IconButton
+            icon="az az-panel-left-close"
+            variant="ghost"
+            size="small"
+            aria-label="Hide the fields panel"
+            @click="open = false"
+          />
+        </Tooltip>
+      </div>
+      <Input
+        v-model="fieldSearch"
         size="medium"
-        removable
-        data-testid="exclusion-chip"
-        @remove="emit('remove-exclusion', chip.id, chip.value)"
+        class="w-full"
+        placeholder="Search fields"
+        aria-label="Search fields"
+        autocomplete="off"
+        :spellcheck="false"
       >
-        <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-          <span class="truncate text-(--text-muted)">{{ chip.label }} is not</span>
-          <span class="truncate">{{ chip.text }}</span>
-        </span>
-      </Chip>
-    </span>
+        <template #leading>
+          <i
+            class="az az-search"
+            aria-hidden="true"
+          />
+        </template>
+      </Input>
+    </div>
+
+    <ScrollArea
+      fade
+      tabindex="-1"
+      class="min-h-0 flex-1"
+    >
+      <div class="p-(--spacing-xs)">
+        <div
+          class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
+        >
+          <span class="text-label-sm text-(--text-muted)">Shown</span>
+          <span class="text-label-sm text-(--text-muted)">Values</span>
+        </div>
+
+        <FieldRow
+          v-for="field in shownFields"
+          :key="field.id"
+          :field="field"
+          checked
+          :count="fieldCounts[field.id]"
+          :filterable="canFilterField(field)"
+          :events="events"
+          :applied="filters[field.id] ?? []"
+          :count-state="countState"
+          @toggle-column="emit('toggle-column', field.id)"
+          @toggle-value="(value) => toggleFieldValue(field.id, value)"
+        />
+
+        <div
+          v-if="fieldCategories.length"
+          class="mt-(--spacing-xs)"
+        >
+          <Accordion
+            v-model="openCategories"
+            type="multiple"
+            size="medium"
+            icon-position="leading"
+          >
+            <Accordion.Item
+              v-for="category in fieldCategories"
+              :key="category.id"
+              :value="category.id"
+            >
+              <Accordion.Trigger>
+                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+                  <span class="truncate text-label-sm text-(--text-default)">
+                    {{ category.label }}
+                  </span>
+                  <Tag
+                    v-if="categoryFilterCount(category)"
+                    :label="String(categoryFilterCount(category))"
+                    severity="info"
+                    size="small"
+                  />
+                </span>
+              </Accordion.Trigger>
+
+              <Accordion.Content :padded="false">
+                <FieldRow
+                  v-for="field in category.fields"
+                  :key="field.id"
+                  :field="field"
+                  :checked="false"
+                  :count="fieldCounts[field.id]"
+                  :filterable="canFilterField(field)"
+                  :events="events"
+                  :applied="filters[field.id] ?? []"
+                  :count-state="countState"
+                  @toggle-column="emit('toggle-column', field.id)"
+                  @toggle-value="(value) => toggleFieldValue(field.id, value)"
+                />
+              </Accordion.Content>
+            </Accordion.Item>
+          </Accordion>
+        </div>
+
+        <p
+          v-if="!hasFieldMatches"
+          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        >
+          No fields match "{{ fieldSearch }}".
+        </p>
+      </div>
+    </ScrollArea>
   </div>
-  <FilterMenu.ChipGroup
-    v-else
-    v-model="filters"
-    :fields="menuFields"
-    data-testid="filter-chips"
-  />
 </template>
 ```
 
@@ -4369,7 +4483,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
           <Tooltip content="Investigation actions">
             <IconButton
               icon="az az-ellipsis"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="`Actions for ${currentName}`"
               data-testid="session-actions"
@@ -4519,7 +4633,6 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
           :model-value="timeZone"
           :display-value="labelZone"
           size="medium"
-          variant="ghost"
           aria-label="Time zone"
           data-testid="events-time-zone"
           @update:model-value="setTimeZone"
@@ -4647,6 +4760,11 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
     'select-range': [span: ChartRange | null]
   }>()
 
+  defineSlots<{
+    /** Controls before the numbers, such as the fields panel toggle. */
+    leading?(): unknown
+  }>()
+
   const { formatNumber } = useLocale()
 </script>
 
@@ -4655,6 +4773,7 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
     class="flex shrink-0 flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
   >
     <div class="flex flex-wrap items-end gap-(--spacing-md)">
+      <slot name="leading" />
       <dl class="flex flex-wrap items-end gap-(--spacing-xl)">
         <div class="flex flex-col">
           <dt class="text-label-sm text-(--text-muted)">Events</dt>

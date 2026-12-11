@@ -70,9 +70,7 @@
   ])
 
   const DNSSEC_DESCRIPTION =
-    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing ' +
-    'attacks. Configure the key tag and digest values in your domain provider to ' +
-    'complete the setup.'
+    'After you enable it, add the key tag and digest to your domain provider.'
 </script>
 
 <template>
@@ -181,7 +179,7 @@
                             variant="ghost"
                             :value="ns"
                             :aria-label="'Copy nameserver ' + (index + 1)"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </div>
@@ -220,7 +218,7 @@
                         :key="key.label"
                         :title="key.label"
                         :description="key.description"
-                        variant="stacked"
+                        stackable
                       >
                         <InputGroupRoot
                           size="large"
@@ -238,7 +236,7 @@
                             variant="ghost"
                             :value="key.value"
                             :aria-label="'Copy ' + key.label"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </SettingsRow>
@@ -282,7 +280,6 @@
       >
         <SaveBar
           v-if="dirty || saving"
-          variant="docked"
           shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 9
 template: 2
-checksum: d8a9586bb9f959b1ea8a7d0ca83c9050525272bff6edb55eafeaddc757b2d082
+checksum: d736a6337aac888c17b51650677f861562666ebd6e1e2aad93a0d3cf9b6d9933
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -16,8 +16,8 @@ last_updated: 2026-11-27
 ## Purpose
 
 A user-authorized action in a conversation (Cloudscape user-authorized actions, AI Elements
-Confirmation): the agent proposes something with consequences — call a tool, run a command, deploy,
-delete — and the reader approves or denies it before anything runs. The card states the action as a
+Confirmation): the agent proposes something with consequences, call a tool, run a command, deploy,
+delete, and the reader approves or denies it before anything runs. The card states the action as a
 question (``Allow `npm test`?``), says what will happen, shows exactly what will run in its body (a
 `CodeBlock` with the command, `KeyValueList` with parameters), and offers Deny and Approve. Once
 decided, the buttons give way to the outcome in text (`Approved`, `Denied`, `Request expired`) so the
@@ -37,16 +37,16 @@ focus; `focus()` moves focus to its heading when the owner wants to bring the re
 
 ## When NOT to use
 
-- Tools already trusted for the session → record the call with `tool-call`, do not ask again.
-- A destructive action the reader started themselves in the UI → `confirm-dialog`.
-- A form → this card only approves or denies.
+- Tools already trusted for the session: record the call with `tool-call`, do not ask again.
+- A destructive action the reader started themselves in the UI: `confirm-dialog`.
+- A form: this card only approves or denies.
 
 ## Related
 
-- `tool-call` — the record of the call after it is approved (or `denied`).
-- `confirm-dialog` — confirmation of the reader's own destructive action.
-- `code-block`, `key-value-list` — what will run, in the body.
-- `chat-message` — the assistant acknowledges the decision in the next message.
+- `tool-call`: the record of the call after it is approved (or `denied`).
+- `confirm-dialog`: confirmation of the reader's own destructive action.
+- `code-block`, `key-value-list`: what will run, in the body.
+- `chat-message`: the assistant acknowledges the decision in the next message.
 
 ## Best practices
 
@@ -243,7 +243,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/tool-approval/`: Default (pending), Irreversible (typed phrase), Editable (the reader corrects the arguments before approving; `invalid` while they do not parse; once approved the field stays read-only as the record — a state example for the `editable` and `invalid` props), Resolved (approved, denied, expired)._
+_Examples in `packages/ui/examples/tool-approval/`: Default (pending), Irreversible (typed phrase), Editable (the reader corrects the arguments before approving; `invalid` while they do not parse; once approved the field stays read-only as the record: a state example for the `editable` and `invalid` props), Resolved (approved, denied, expired)._
 
 ## Constraints — DO NOT
 

@@ -3,9 +3,11 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 
+import Column from '../../../../examples/sidebar/column.vue'
 import Default from '../../../../examples/sidebar/default.vue'
 import IconRail from '../../../../examples/sidebar/icon-rail.vue'
 import Resizable from '../../../../examples/sidebar/resizable.vue'
+import WithSecondary from '../../../../examples/sidebar/with-secondary.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import SidebarMenu from '../../navigation/sidebar-menu/sidebar-menu.vue'
@@ -359,17 +361,41 @@ describe('Sidebar', () => {
       await waitFor(() => expect(root.hasAttribute('data-leaving')).toBe(false), { timeout: 1000 })
     })
 
-    it('an icon rail collapse drops the width at once, with no hold', async () => {
+    it('an icon rail collapse narrows first and only then switches to the rail layout', async () => {
       const { getByTestId } = render(Sidebar, {
         props: { collapsible: 'icon' },
         slots: { default: '<a href="/">Home</a>' }
       })
       const root = getByTestId('sidebar')
+      const panel = getByTestId('sidebar__panel')
       await waitFor(() => expect(root.hasAttribute('data-settled')).toBe(true))
 
       await fireEvent.click(getByTestId('sidebar__collapse'))
 
       expect(root.hasAttribute('data-leaving')).toBe(false)
+      expect(root.getAttribute('data-state')).toBe('closed')
+      expect(root.hasAttribute('data-collapsing')).toBe(true)
+      expect(panel.hasAttribute('data-collapsing')).toBe(true)
+      expect(root.hasAttribute('data-rail')).toBe(false)
+
+      await waitFor(() => expect(root.hasAttribute('data-rail')).toBe(true), { timeout: 1000 })
+      expect(root.hasAttribute('data-collapsing')).toBe(false)
+      expect(panel.hasAttribute('data-rail')).toBe(true)
+      await waitFor(() => expect(panel.hasAttribute('data-entering')).toBe(true))
+      await waitFor(() => expect(panel.hasAttribute('data-entering')).toBe(false), {
+        timeout: 1000
+      })
+    })
+
+    it('an icon rail restored collapsed at mount lands on the rail with no motion state', () => {
+      const { getByTestId } = render(Sidebar, {
+        props: { collapsible: 'icon', open: false },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      expect(root.hasAttribute('data-rail')).toBe(true)
+      expect(root.hasAttribute('data-collapsing')).toBe(false)
+      expect(getByTestId('sidebar__panel').hasAttribute('data-entering')).toBe(false)
     })
 
     it('the panel carries the collapsed state that drives the CSS motion, with no hidden control', () => {
@@ -739,6 +765,92 @@ describe('Sidebar', () => {
       expect(onUpdate).not.toHaveBeenCalled()
     })
 
+    it('renders the secondary slot between the navigation and the footer, with the rail scope', async () => {
+      const { getByTestId, queryByTestId, rerender } = render(Sidebar, {
+        props: { collapsible: 'icon', open: true },
+        slots: {
+          default: '<a href="/">Home</a>',
+          secondary:
+            '<template #secondary="{ rail }"><span data-testid="extra">{{ rail ? "rail" : "full" }}</span></template>'
+        }
+      })
+      const region = getByTestId('sidebar__secondary')
+      expect(region.contains(getByTestId('extra'))).toBe(true)
+      expect(getByTestId('extra').textContent).toBe('full')
+      expect(region.hasAttribute('data-rail')).toBe(false)
+      expect(
+        getByTestId('sidebar__nav').compareDocumentPosition(region) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(
+        region.compareDocumentPosition(getByTestId('sidebar__footer')) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(getByTestId('sidebar__scroll').contains(region)).toBe(false)
+
+      await rerender({ collapsible: 'icon', open: false })
+      await waitFor(() => expect(getByTestId('extra').textContent).toBe('rail'), { timeout: 1000 })
+      expect(region.hasAttribute('data-rail')).toBe(true)
+      expect(queryByTestId('sidebar__secondary')).not.toBeNull()
+    })
+
+    it('renders no secondary region without the slot', () => {
+      const { queryByTestId } = render(Sidebar, { slots: { default: '<a href="/">Home</a>' } })
+      expect(queryByTestId('sidebar__secondary')).toBeNull()
+    })
+
+    it('a click on the resize handle expands an icon rail, with no fade on the way in', async () => {
+      const { getByTestId, emitted } = render(Sidebar, {
+        props: { collapsible: 'icon', resizable: true, open: false },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const handle = getByTestId('sidebar__handle')
+
+      await fireEvent.pointerDown(handle, { clientX: 56 })
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await fireEvent.click(handle)
+
+      expect(emitted()['update:open']?.at(-1)).toEqual([true])
+    })
+
+    it('a drag from the icon rail tracks the pointer and is not answered as a click', async () => {
+      const { getByTestId, emitted } = render(Sidebar, {
+        props: { collapsible: 'icon', resizable: true, open: false },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      const handle = getByTestId('sidebar__handle')
+
+      await fireEvent.pointerDown(handle, { clientX: 56 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 57 }))
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('')
+
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 156 }))
+      await nextTick()
+      expect(root.hasAttribute('data-rail')).toBe(false)
+      expect(root.style.gridTemplateColumns).toBe('155px')
+      const panel = getByTestId('sidebar__panel')
+      expect(Number(panel.style.opacity)).toBeGreaterThan(0)
+      expect(Number(panel.style.opacity)).toBeLessThan(1)
+
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await fireEvent.click(handle)
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('')
+      expect(emitted()['update:open']).toBeUndefined()
+      await waitFor(() => expect(root.hasAttribute('data-rail')).toBe(true), { timeout: 1000 })
+    })
+
+    it('uses the medium expand button in the rail and the small collapse trigger when open', async () => {
+      const { getByTestId } = render(railMenu)
+      expect(getByTestId('sidebar__expand-button').getAttribute('data-size')).toBe('medium')
+      await fireEvent.click(getByTestId('sidebar__expand-button'))
+      await waitFor(() =>
+        expect(getByTestId('sidebar__collapse').getAttribute('data-size')).toBe('small')
+      )
+    })
+
     it('keeps collapsible=true as the offcanvas collapse', () => {
       const { getByTestId } = render(Sidebar, { props: { collapsible: true, open: false } })
       const root = getByTestId('sidebar')
@@ -749,6 +861,148 @@ describe('Sidebar', () => {
 
     it('renders the IconRail example without axe violations', async () => {
       const { container } = render(IconRail)
+      await expectNoA11yViolations(container)
+    })
+
+    it('renders the WithSecondary example without axe violations', async () => {
+      const { container, getByTestId } = render(WithSecondary)
+      expect(getByTestId('sidebar__secondary')).toBeTruthy()
+      await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('column (collapsible="column")', () => {
+    const column = (open: boolean) => ({
+      components: { Sidebar },
+      setup() {
+        const isOpen = ref(open)
+        const width = ref<number | null>(300)
+        return { isOpen, width }
+      },
+      template: `
+      <Sidebar v-model:open="isOpen" v-model:width="width" collapsible="column" resizable>
+        <a href="/">Home</a>
+        <template #secondary="{ rail }"><span data-testid="scope">{{ rail ? 'rail' : 'full' }}</span></template>
+      </Sidebar>
+      <span data-testid="state">{{ isOpen }}</span>
+    `
+    })
+
+    it('collapses to nothing, inert, with no trigger, no rail layout and no edge preview', async () => {
+      const { getByTestId, queryByTestId, rerender } = render(Sidebar, {
+        props: { collapsible: 'column', open: true },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+
+      expect(root.getAttribute('data-state')).toBe('open')
+      expect(queryByTestId('sidebar__collapse')).toBeNull()
+      expect(queryByTestId('sidebar__footer')).toBeNull()
+
+      await rerender({ open: false })
+      expect(root.getAttribute('data-state')).toBe('closed')
+      expect(root.hasAttribute('inert')).toBe(true)
+      expect(root.hasAttribute('data-rail')).toBe(false)
+      expect(queryByTestId('sidebar__expand-button')).toBeNull()
+      expect(queryByTestId('sidebar__expand')).toBeNull()
+    })
+
+    it('a drag below the minimum follows the pointer, fades the panel and collapses on release', async () => {
+      const { getByTestId } = render(column(true))
+      const root = getByTestId('sidebar')
+      const panel = getByTestId('sidebar__panel')
+
+      await fireEvent.pointerDown(getByTestId('sidebar__handle'), { clientX: 300 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 220 }))
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('219px')
+      expect(panel.style.width).toBe('255px')
+      expect(Number(panel.style.opacity)).toBeGreaterThan(0)
+      expect(Number(panel.style.opacity)).toBeLessThan(1)
+      expect(getByTestId('state').textContent).toBe('true')
+
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 120 }))
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('119px')
+      expect(getByTestId('state').textContent).toBe('false')
+      expect(root.hasAttribute('inert')).toBe(false)
+      expect(getByTestId('scope').textContent).toBe('full')
+
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('')
+      expect(root.getAttribute('data-state')).toBe('closed')
+      expect(root.hasAttribute('inert')).toBe(true)
+      expect(root.hasAttribute('data-rail')).toBe(false)
+    })
+
+    it('a release above the collapse threshold springs back to the minimum, still open', async () => {
+      const { getByTestId } = render(column(true))
+
+      await fireEvent.pointerDown(getByTestId('sidebar__handle'), { clientX: 300 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 220 }))
+      await nextTick()
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await nextTick()
+
+      expect(getByTestId('state').textContent).toBe('true')
+      expect(getByTestId('sidebar').style.gridTemplateColumns).toBe('')
+      expect(getByTestId('sidebar__panel').style.opacity).toBe('')
+      expect(getByTestId('sidebar__handle').getAttribute('aria-valuenow')).toBe('256')
+    })
+
+    it('leaves a separator on the collapsed edge: a drag pulls the sidebar back out', async () => {
+      const { getByTestId, queryByTestId } = render(column(false))
+      const root = getByTestId('sidebar')
+      const edge = getByTestId('sidebar__expand')
+
+      expect(edge.getAttribute('role')).toBe('separator')
+      expect(edge.getAttribute('tabindex')).toBe('0')
+      expect(root.contains(edge)).toBe(false)
+
+      await fireEvent.pointerDown(edge, { clientX: 0 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 120 }))
+      await nextTick()
+      expect(root.style.gridTemplateColumns).toBe('119px')
+      expect(Number(getByTestId('sidebar__panel').style.opacity)).toBeLessThan(1)
+      expect(getByTestId('state').textContent).toBe('false')
+
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 280 }))
+      await nextTick()
+      expect(getByTestId('state').textContent).toBe('true')
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await nextTick()
+      expect(root.getAttribute('data-state')).toBe('open')
+      expect(queryByTestId('sidebar__expand')).toBeNull()
+      expect(getByTestId('sidebar__handle').getAttribute('aria-valuenow')).toBe('280')
+    })
+
+    it('expands from a press or ArrowRight on the collapsed separator', async () => {
+      const pressed = render(column(false))
+      const edge = pressed.getByTestId('sidebar__expand')
+      await fireEvent.pointerDown(edge, { clientX: 0 })
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await fireEvent.click(edge)
+      expect(pressed.getByTestId('state').textContent).toBe('true')
+      pressed.unmount()
+
+      const keyed = render(column(false))
+      await fireEvent.keyDown(keyed.getByTestId('sidebar__expand'), { key: 'ArrowRight' })
+      expect(keyed.getByTestId('state').textContent).toBe('true')
+    })
+
+    it('renders the Column example without axe violations, open and collapsed', async () => {
+      const { container, getByRole } = render({
+        components: { Column },
+        template: '<div style="width: 1280px"><Column /></div>'
+      })
+      await expectNoA11yViolations(container)
+      await fireEvent.click(await waitFor(() => getByRole('button', { name: 'Collapse sidebar' })))
+      await waitFor(() =>
+        expect(getByRole('button', { name: 'Expand sidebar' }).getAttribute('aria-expanded')).toBe(
+          'false'
+        )
+      )
       await expectNoA11yViolations(container)
     })
   })

@@ -27,7 +27,7 @@
       </ChatMessageRoot>
       <ChatMessageRoot timestamp="10:41">
         <StreamingResponse
-          content="Open **Real-Time Purge**, choose *URL* as the purge type and paste the address."
+          content="Open Real-Time Purge, choose URL as the purge type and paste the address."
         />
       </ChatMessageRoot>
       <ChatMessageRoot

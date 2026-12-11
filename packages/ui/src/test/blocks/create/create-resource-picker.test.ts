@@ -29,8 +29,8 @@ describe('create-resource-picker', () => {
     const view = render(CreateResourcePicker, {
       props: {
         projects: [
-          { value: 'acme-store', label: 'acme-store', description: 'Nuxt · acme/acme-store' },
-          { value: 'docs-site', label: 'docs-site', description: 'Astro · acme/docs-site' }
+          { value: 'acme-store', label: 'acme-store', description: 'Nuxt, acme/acme-store' },
+          { value: 'docs-site', label: 'docs-site', description: 'Astro, acme/docs-site' }
         ]
       }
     })
@@ -44,8 +44,8 @@ describe('create-resource-picker', () => {
     const view = render(CreateResourcePicker, {
       props: {
         projects: [
-          { value: 'acme-store', label: 'acme-store', description: 'Nuxt · acme/acme-store' },
-          { value: 'docs-site', label: 'docs-site', description: 'Astro · acme/docs-site' }
+          { value: 'acme-store', label: 'acme-store', description: 'Nuxt, acme/acme-store' },
+          { value: 'docs-site', label: 'docs-site', description: 'Astro, acme/docs-site' }
         ]
       }
     })

@@ -6,14 +6,14 @@ status: implemented
 spec_version: 6
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: afa8c1d1c0444e303c90ef2102b811f64f28a2f77daf0aa941ee6db875b14ba6
+checksum: 2ceec81d5bf132630a4b9d945cf81260a09946cfe73a1c101fac90a3f8020d93
 ---
 
 # ContactHubSection — Component Spec
 
 ## Purpose
 
-The band under the Contact title band: the team lanes side by side (Sales and Support), each with its scope in one sentence and the action that reaches that team, over a row of self-serve channels. It is a page section — the site places it from a `{ _id: 'contact-hub-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `card-grid`, `feature-item`, `button` and `status-indicator`. Lanes and channels share one frame, the channels in the rows under the lanes. A lane can carry a second button and a link to the system status page, so a reader can check for an incident before opening a ticket.
+The band under the Contact title band: the team lanes side by side (Sales and Support), each with its scope in one sentence and the action that reaches that team, over a row of self-serve channels. It is a page section (the site places it from a `{ _id: 'contact-hub-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `card-grid`, `feature-item`, `button` and `status-indicator`. Lanes and channels share one frame, the channels in the rows under the lanes. A lane can carry a second button and a link to the system status page, so a reader can check for an incident before opening a ticket.
 
 ## When to use
 
@@ -21,13 +21,13 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 
 ## When NOT to use
 
-- For a closing ask at the end of a page → use `closing-call-to-action-section`.
-- For a grid of product use cases → use `customer-use-cases-section`.
+- For a closing ask at the end of a page: use `closing-call-to-action-section`.
+- For a grid of product use cases: use `customer-use-cases-section`.
 
 ## Related
 
-- `feature-item` — each self-serve channel is a linked topic.
-- `customer-use-cases-section` — the sibling band of icon-led topics.
+- `feature-item`: each self-serve channel is a linked topic.
+- `customer-use-cases-section`: the sibling band of icon-led topics.
 
 ## Best practices
 
@@ -127,13 +127,13 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 - ARIA: the band is an unnamed `<section>`; each lane heading and each channel is an `h2`, so the outline reads one entry per route. Glyphs are `aria-hidden`; the status pill's dot belongs to `status-indicator`, which hides it and keeps the label as the link's name; a new-tab status link is named by `aria-label`: its label followed by the shared `common.newTab` text. A link with `target: '_blank'` carries `rel="noopener noreferrer"`. A new-tab channel takes its `common.newTab` words from `FeatureItem`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): lane heading `var(--text-muted)`, description `var(--text-default)`.
 - `motion-reduce:transition-none` on the status link's colour transition.
-- Touch target ≥40×40 px — the status link is at least `h-10` (`min-h-10`), buttons are large, channels are whole-cell links.
+- Touch target ≥40×40 px: the status link is at least `h-10` (`min-h-10`), buttons are large, channels are whole-cell links.
 - Reflow: the status link has `min-h-10` and `max-w-full`, and the lane floor wraps its buttons and the status link onto new lines, so nothing overflows a narrow column or a 200% zoom.
 
 ## Examples
 
 - Default
-- Secondary action — a lane with a second, outlined button after its lead action, with an `anchor` on the band.
+- Secondary action: a lane with a second, outlined button after its lead action, with an `anchor` on the band.
 
 ## Constraints — DO NOT
 

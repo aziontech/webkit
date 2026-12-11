@@ -47,15 +47,19 @@
   )
 
   const BODY_CLASS =
-    'data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
+    'flex-1 data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=medium]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-sm-font-size)+var(--spacing-xs))] ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=large]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-md-font-size)+var(--spacing-xs))]'
 </script>
 
 <template>
   <Transition
-    enter-active-class="animate-fade-in motion-reduce:animate-none"
-    leave-active-class="animate-fade-out motion-reduce:animate-none"
+    enter-active-class="transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+    enter-from-class="grid-rows-[0fr] opacity-0"
+    enter-to-class="grid-rows-[1fr] opacity-100"
+    leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+    leave-from-class="grid-rows-[1fr] opacity-100"
+    leave-to-class="grid-rows-[0fr] opacity-0"
   >
     <div
       v-if="itemCtx.open.value"
@@ -69,15 +73,17 @@
       :data-state="itemCtx.open.value ? 'open' : 'closed'"
       :data-size="ctx.size.value"
       :class="attrs.class"
-      class="overflow-hidden text-body-sm text-(--text-muted)"
+      class="grid text-body-sm text-(--text-muted)"
     >
-      <div
-        :data-padded="padded || null"
-        :data-size="ctx.size.value"
-        :data-icon-position="ctx.iconPosition.value"
-        :class="BODY_CLASS"
-      >
-        <slot />
+      <div class="flex min-h-0 flex-col overflow-hidden">
+        <div
+          :data-padded="padded || null"
+          :data-size="ctx.size.value"
+          :data-icon-position="ctx.iconPosition.value"
+          :class="BODY_CLASS"
+        >
+          <slot />
+        </div>
       </div>
     </div>
   </Transition>

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 755bc46e3d6f349d29ca4fb026a70428e35eab87115a75f0a2da5b0d1aa1d035
+checksum: 463f3659bf50c406568e21cdfcc5015cd896bfe0b87e1ac026e75c7dd070fcd5
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -26,27 +26,27 @@ A toolbar of icon actions that belong to one surface (a code panel, a table head
 
 ## When NOT to use
 
-- A choice of exactly one option among several (view mode, period) → use `toggle-group`.
-- One primary action with related alternatives → use `split-button`.
-- A single icon action → use `icon-button` (with a `tooltip`).
-- Page or form actions with text labels (Save, Cancel, Create) → use `button`s laid out by the page.
-- A long list of commands or navigation → use `dropdown-menu`.
+- A choice of exactly one option among several (view mode, period): use `toggle-group`.
+- One primary action with related alternatives: use `split-button`.
+- A single icon action: use `icon-button` (with a `tooltip`).
+- Page or form actions with text labels (Save, Cancel, Create): use `button`s laid out by the page.
+- A long list of commands or navigation: use `dropdown-menu`.
 
 ## Related
 
-- `icon-button` — every item renders one; ButtonGroup adds the toolbar role, roving focus and overflow.
-- `toggle-group` — a radiogroup of mutually exclusive options; ButtonGroup toggles are independent (`aria-pressed`).
-- `split-button` — one main action plus a menu, with a visible text label.
-- `dropdown-menu` — the menu behind menu items and the More actions overflow.
-- `tooltip` — the visible name of each icon.
-- `code-editor` — the usual host of an editor toolbar (`toolbar` slot).
+- `icon-button`: every item renders one; ButtonGroup adds the toolbar role, roving focus and overflow.
+- `toggle-group`: a radiogroup of mutually exclusive options; ButtonGroup toggles are independent (`aria-pressed`).
+- `split-button`: one main action plus a menu, with a visible text label.
+- `dropdown-menu`: the menu behind menu items and the More actions overflow.
+- `tooltip`: the visible name of each icon.
+- `code-editor`: the usual host of an editor toolbar (`toolbar` slot).
 
 ## Best practices
 
 - Give the toolbar an `aria-label` that names the surface ("Editor actions"), and every item a `label` that says what it does ("Copy code", not "Copy"). Write the kebab attribute (`aria-label`, `:aria-label` when the name changes, `aria-labelledby` when a visible heading already names the surface), never the camelCase `ariaLabel` attribute.
 - The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label="…"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags a `ButtonGroup` with neither `aria-label` nor `aria-labelledby`.
 - Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.
-- Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler — the component never stores it.
+- Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.
 - Set `loading` on an action while its request runs instead of disabling the whole group.
 - Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas.
 - Do not mix text buttons into the group; a text action belongs beside it as its own `Button`.
@@ -94,7 +94,7 @@ A toolbar of icon actions that belong to one surface (a code panel, a table head
 
 ## Sub-components
 
-_none_ — items are data (`items`), because every item has the same anatomy (icon, label, state) and the overflow menu must re-render the same items as menu options.
+_none_: items are data (`items`), because every item has the same anatomy (icon, label, state) and the overflow menu must re-render the same items as menu options.
 
 ## Props
 
@@ -128,7 +128,7 @@ Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted 
 
 ## Motion & Animations
 
-_none_ — tooltips, menus and the loading spinner bring their own motion with `motion-reduce` fallbacks.
+_none_: tooltips, menus and the loading spinner bring their own motion with `motion-reduce` fallbacks.
 
 ## Tokens
 
@@ -183,8 +183,8 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 
 ## Examples
 
-- Default — an editor toolbar: two actions, a toggle and a menu.
-- WithOverflow — `visibleCount` with the rest in More actions, including a disabled action and a pressed toggle.
+- Default: an editor toolbar: two actions, a toggle and a menu.
+- WithOverflow: `visibleCount` with the rest in More actions, including a disabled action and a pressed toggle.
 
 Justification: `variant` and `size` are shown through Default's controls; the overflow is a distinct anatomy the consumer must see.
 

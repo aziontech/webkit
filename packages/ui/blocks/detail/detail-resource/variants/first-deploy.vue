@@ -1,6 +1,6 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
 
   import FirstDeployServiceCard from '../parts/first-deploy-service-card.vue'
   import SummaryFact from '../parts/summary-fact.vue'
@@ -8,6 +8,10 @@
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
   import { firstDeployServices } from '../sample'
+
+  const emit = defineEmits<{
+    'connect-repository': [event: MouseEvent]
+  }>()
 
   const menu = [[{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]]
   const pending = [
@@ -47,10 +51,10 @@
             value-class="flex-wrap gap-x-(--spacing-sm)"
             class="lg:col-span-2"
           >
-            <Link
-              href="#connect-repository"
-              size="small"
+            <Button
+              variant="link"
               label="Connect Git repository"
+              @click="(event: MouseEvent) => emit('connect-repository', event)"
             />
             <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
               <i

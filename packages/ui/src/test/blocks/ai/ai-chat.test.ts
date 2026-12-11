@@ -317,12 +317,12 @@ describe('ai/ai-chat', () => {
     await userEvent.click(view.getByTestId('prompt-input-model-picker'))
     const panel = await waitFor(() => {
       const found = document.querySelector<HTMLElement>(
-        '[data-testid="prompt-input-model-picker__panel"]'
+        '[data-testid="prompt-input-model-picker__menu__panel"]'
       )
       expect(found).not.toBeNull()
       return found!
     })
-    await userEvent.click(within(panel).getByRole('button', { name: /^Claude Opus 4\.5/ }))
+    await userEvent.click(within(panel).getByRole('menuitem', { name: /^Claude Opus 4\.5/ }))
     await page.viewport(414, 896)
     expect(view.emitted('update:modelKey')).toEqual([['claude-opus-4-5']])
   })
@@ -633,12 +633,10 @@ describe('ai/ai-chat', () => {
         ]
       }
     })
-    const actions = await waitFor(() => {
-      const rows = view.getAllByRole('group', { name: 'Message actions' })
-      expect(rows).toHaveLength(2)
-      return rows.at(-1)!
-    })
-    expect(within(actions).getByRole('button', { name: '1 source' })).toBeTruthy()
+    const toggle = await waitFor(() => view.getByRole('button', { name: '1 source' }))
+    const answer = view.getAllByRole('article').at(-1)!
+    expect(answer.contains(toggle)).toBe(true)
+    expect(toggle.closest('[role="group"]')).toBeNull()
   })
 
   it('draws a tool call with the title the tools prop gives it', () => {

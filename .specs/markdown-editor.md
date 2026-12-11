@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: 2ce98c15724ca1ab2f816cd2c3ef96b9b2fc400ed51e4ed23c7ad2d0200989d4
+checksum: a75244aeb150c0d67f43b8a1245375ba25d76a3a1bd67ce1e87528114317c1d9
 created: 2026-11-23
 last_updated: 2026-12-04
 ---
@@ -26,17 +26,17 @@ The text area of a reply composer: a person writes Markdown in a `Textarea`, for
 
 ## When NOT to use
 
-- Plain text that is never formatted (a description, a reason) → use `textarea`.
-- A question to an AI assistant, with send, model picker and attachments → use `prompt-input`.
-- Code that people edit with highlighting and line numbers → use `code-editor`.
-- Showing Markdown that nobody edits → use `streaming-response` (or `doc-markdown` on a docs page).
+- Plain text that is never formatted (a description, a reason): use `textarea`.
+- A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.
+- Code that people edit with highlighting and line numbers: use `code-editor`.
+- Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page).
 
 ## Related
 
-- `textarea` — the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.
-- `prompt-input` — the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).
-- `streaming-response` — the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).
-- `tabs` — Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex="0"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex="-1"` (APG tabs pattern; no API change, its test extended).
+- `textarea`: the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.
+- `prompt-input`: the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).
+- `streaming-response`: the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).
+- `tabs`: Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex="0"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex="-1"` (APG tabs pattern; no API change, its test extended).
 
 Changes this build makes to code it reuses, each with no public API change and its own test extended in the same commit:
 
@@ -44,7 +44,7 @@ Changes this build makes to code it reuses, each with no public API change and i
 - `prompt-input/parts/prompt-input-menu-list.vue` renders each option's label and description with `dir="auto"`.
 - `streaming-response/streaming-response.vue` merges the consumer `class` with `cn`.
 - `navigation/tabs/tabs-content.vue` lets a consumer `tabindex` replace its default `0`.
-- `field` — wraps the editor with its label, description and error.
+- `field`: wraps the editor with its label, description and error.
 
 ## Best practices
 
@@ -180,7 +180,7 @@ The component adds no motion of its own; the tabs, tooltips, buttons and field i
 | preview focus ring offset    | `var(--bg-canvas)`         |
 | panel top gap                | `var(--spacing-xs)`        |
 
-The panel top gap replaces `Tabs.Content`'s `--layout-group-gap` through its `cn`; the coarse-pointer typography matches the field's. The preview renders through `StreamingResponse`, which merges the consumer `class` with `cn` so it wins (CODE_QUALITY § 3.5, point 1; this component's build makes that change in `streaming-response.vue`); the preview passes the field's typography, so the preview and the field read at one size. Headings in the preview keep `StreamingResponse`'s heading sizes, and its parser shifts every heading two levels down (`#` → `h3`, `##` → `h4`, deeper ones stop at `h6`), so a reply that starts with `# Title` never puts an `h1` or `h2` inside the host page.
+The panel top gap replaces `Tabs.Content`'s `--layout-group-gap` through its `cn`; the coarse-pointer typography matches the field's. The preview renders through `StreamingResponse`, which merges the consumer `class` with `cn` so it wins (CODE_QUALITY § 3.5, point 1; this component's build makes that change in `streaming-response.vue`); the preview passes the field's typography, so the preview and the field read at one size. Headings in the preview keep `StreamingResponse`'s heading sizes, and its parser shifts every heading two levels down (`#` > `h3`, `##` > `h4`, deeper ones stop at `h6`), so a reply that starts with `# Title` never puts an `h1` or `h2` inside the host page.
 
 ## Theme gaps
 
@@ -255,13 +255,13 @@ The panel top gap replaces `Tabs.Content`'s `--layout-group-gap` through its `cn
 
 ## Examples
 
-Canonical layout — state examples change only the prop they demonstrate.
+Canonical layout: state examples change only the prop they demonstrate.
 
-- Default — the first example, file `default.vue`: in a `Field` labelled "Reply", with mentions, empty.
-- Disabled — `disabled.vue`: the same editor with `disabled` and a short value.
-- Readonly — `readonly.vue`: the same editor with `readonly` and a value that uses every format, so the Preview tab shows them.
-- Invalid — `invalid.vue`: inside a `Field` with an error message ("Write a reply before sending.") and `invalid`.
-- With footer — `with-footer.vue`: the `footer` slot holding an attach `IconButton` and a "Send reply" `Button`, the composer layout of a ticket. Justified because the slot is the reply composer's main composition and the docs must show where actions go.
+- Default: the first example, file `default.vue`: in a `Field` labelled "Reply", with mentions, empty.
+- Disabled: `disabled.vue`: the same editor with `disabled` and a short value.
+- Readonly: `readonly.vue`: the same editor with `readonly` and a value that uses every format, so the Preview tab shows them.
+- Invalid: `invalid.vue`: inside a `Field` with an error message ("Write a reply before sending.") and `invalid`.
+- With footer: `with-footer.vue`: the `footer` slot holding an attach `IconButton` and a "Send reply" `Button`, the composer layout of a ticket. Justified because the slot is the reply composer's main composition and the docs must show where actions go.
 
 ## Constraints — DO NOT
 

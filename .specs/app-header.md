@@ -3,58 +3,58 @@ name: app-header
 category: layout
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4310-19617
   node_id: 4310:19617
-checksum: e5af1facebd5e20d03ead112d5d6c25409792a28f4dd833ecc042a6158bb1a77
+checksum: 0ca1a6ee04b96ce94e4baf5fb80893b02e773f93129b1907dccd30715ec9f67e
 created: 2026-05-23
-last_updated: 2026-11-27
+last_updated: 2026-12-09
 ---
 
 # Global Header — Component Spec
 
 ## Purpose
 
-Application chrome for the top menubar: a fixed-height horizontal bar with three composable regions (start, center, end) and a dedicated brand slot for Azion logo variants. Matches the Azion UI AppHeader (Figma node 4310:19617) — a Shell Core part with symmetric horizontal padding, a hairline bottom border, the menu trigger and brand grouped at the start, a growing nav region in the center, and trailing actions (Create, Copilot, Feedback, help, avatar) at the end. Consumers reorder or omit regions; logo and actions are not baked in.
+Application chrome for the top menubar: a fixed-height horizontal bar with three composable regions (start, center, end) and a dedicated brand slot for Azion logo variants. Matches the Azion UI AppHeader (Figma node 4310:19617): a Shell Core part with symmetric horizontal padding, a hairline bottom border, the menu trigger and brand grouped at the start, a growing nav region in the center, and trailing actions (Create, Copilot, Feedback, help, avatar) at the end. Consumers reorder or omit regions; logo and actions are not baked in.
 
-The bar has two placements, chosen with `variant`, and the only difference is where the inset is measured from. `content` is the default and the one every app shell wants: the bar runs full bleed across whatever zone holds it — a content zone beside a rail, or the whole window when nothing sits beside it — insetting its regions by the page boundary (`--layout-boundary-inline`) so the first region opens on the same vertical as the page content. It reads the token the page reads, so retuning the boundary moves both.
+The bar has two placements, chosen with `variant`, and the only difference is where the inset is measured from. `content` is the default and the one every app shell wants: the bar runs full bleed across whatever zone holds it (a content zone beside a rail, or the whole window when nothing sits beside it) insetting its regions by the page boundary (`--layout-boundary-inline`) so the first region opens on the same vertical as the page content. It reads the token the page reads, so retuning the boundary moves both.
 
-A third placement, `app`, was removed in favour of that default. It insetted by a flat `--spacing-md` (16 at every width) on the theory that window-wide chrome above a navigation rail has no page column to answer to. Every shell that was placed deliberately chose `content` instead — including the bars that do span the whole window with no zone beside them — because a flat 16 disagrees with the page's 16-then-24 boundary at exactly the widths where nothing sits between the bar and the page, putting the brand on a different vertical from the title under it. Nothing selected `app` on purpose; the only bars on it had inherited it as the default.
+A third placement, `app`, was removed in favour of that default. It insetted by a flat `--spacing-md` (16 at every width) on the theory that window-wide chrome above a navigation rail has no page column to answer to. Every shell that was placed deliberately chose `content` instead (including the bars that do span the whole window with no zone beside them) because a flat 16 disagrees with the page's 16-then-24 boundary at exactly the widths where nothing sits between the bar and the page, putting the brand on a different vertical from the title under it. Nothing selected `app` on purpose; the only bars on it had inherited it as the default.
 
-`site` is the marketing placement, for a page that is a FRAMED column rather than an app zone: the surface stays full bleed (the hairline and the fill run to the window edges, because a bar is chrome) while the regions are capped and centred, so the bar answers to the page under it at every width. It is one declaration, not a sub-component: `padding-inline: max(boundary, (100% - measure) / 2 + boundary)` — the cap and the boundary hand off to each other, so below the measure the boundary is the whole inset and the placement collapses to `content`. An uncapped bar over a capped page comes apart above the measure: the column stops growing and the bar does not, which on a 2560px window put the logo 684px to the left of the headline under it.
+`site` is the marketing placement, for a page that is a FRAMED column rather than an app zone: the surface stays full bleed (the hairline and the fill run to the window edges, because a bar is chrome) while the regions are capped and centred, so the bar answers to the page under it at every width. It is one declaration, not a sub-component: `padding-inline: max(boundary, (100% - measure) / 2 + boundary)`, the cap and the boundary hand off to each other, so below the measure the boundary is the whole inset and the placement collapses to `content`. An uncapped bar over a capped page comes apart above the measure: the column stops growing and the bar does not, which on a 2560px window put the logo 684px to the left of the headline under it.
 
-The cap is the bar's OWN measure — `--layout-measure-site-header` (1620px), one rung wider than the page frame (`--layout-measure-site`, 1388px) that the hero, the sections and the footer share. A bar carries the brand at one end of the window and the account actions at the other, held apart by a navigation region in the middle: it wants the room a reading frame refuses, and held to the page's measure that middle region ran out of room on a laptop long before the page did. The two share one inset up to 1280 and part company only above the caps, by a fixed 92px from 1668 — half the 232px between the measures, less the boundary the bar keeps. It is the one band deliberately outside the frame, and the separate token is what keeps that exception reviewable in both directions.
+The cap is the bar's OWN measure: `--layout-measure-site-header` (1620px), one rung wider than the page frame (`--layout-measure-site`, 1388px) that the hero, the sections and the footer share. A bar carries the brand at one end of the window and the account actions at the other, held apart by a navigation region in the middle: it wants the room a reading frame refuses, and held to the page's measure that middle region ran out of room on a laptop long before the page did. The two share one inset up to 1280 and part company only above the caps, by a fixed 92px from 1668: half the 232px between the measures, less the boundary the bar keeps. It is the one band deliberately outside the frame, and the separate token is what keeps that exception reviewable in both directions.
 
 ## When to use
 
 - Use AppHeader for the console's top bar; inside ConsoleLayout it is already rendered.
 - The top bar of a console-style app: menu trigger and brand at the start, an optional nav or breadcrumb region, and trailing actions (create, help, account) at the end.
-- A bar above a content zone that sits beside a navigation rail — `variant="content"` insets its regions by the page boundary so they line up with the page below.
-- The bar of a framed marketing page — `variant="site"` keeps the surface full bleed but caps and centres the regions.
+- A bar above a content zone that sits beside a navigation rail: `variant="content"` insets its regions by the page boundary so they line up with the page below.
+- The bar of a framed marketing page: `variant="site"` keeps the surface full bleed but caps and centres the regions.
 
 ## When NOT to use
 
-- The marketing site's complete navigation bar with mega-menus and a mobile sheet → use `site-header-section`, which composes this header.
-- The navigation column at the side of the app → use `sidebar`.
-- An action row above a list of records → use the `toolbar` slot of `table`.
+- The marketing site's complete navigation bar with mega-menus and a mobile sheet: use `site-header-section`, which composes this header.
+- The navigation column at the side of the app: use `sidebar`.
+- An action row above a list of records: use the `toolbar` slot of `table`.
 
 ## Related
 
-- `site-header-section` — the marketing navigation band built on `app-header`, `brand` and `navigation-menu`.
-- `navigation-menu` — the dropdown navigation that usually goes in `AppHeader.Center`.
-- `brand` — the Azion lockup to place inside `AppHeader.Brand`.
-- `console-layout` — the console layout template that composes the header with the sidebar and the page.
+- `site-header-section`: the marketing navigation band built on `app-header`, `brand` and `navigation-menu`.
+- `navigation-menu`: the dropdown navigation that usually goes in `AppHeader.Center`.
+- `brand`: the Azion lockup to place inside `AppHeader.Brand`.
+- `console-layout`: the console layout template that composes the header with the sidebar and the page.
 
 ## Best practices
 
 - Keep the default `variant="content"` for app shells; use `variant="site"` only on framed marketing pages.
 - Group the menu trigger and the brand in `AppHeader.Container` so they stay together and never shrink.
 - Make the logo the home link with `href` on `AppHeader.Brand` (`<AppHeader.Brand href="/" aria-label="Azion home">`) instead of wrapping it in a hand-made anchor: the brand owns the focus ring, the hover affordance and the hit area. Empty `aria-label` names the link from the locale catalog (`Azion home`).
-- Put the signed-in account at the end with `AppHeaderAccount` (`import AppHeaderAccount from '@aziontech/ui/app-header-account'`, then `<AppHeaderAccount :name="account.name" :src="account.src" />`) instead of a hand-made button around an `Avatar`: the part owns the focus ring, the hover affordance and the accessible name. To open the account menu, place it in `DropdownMenu.Trigger`, which forwards the menu state onto it.
+- Put the signed-in account at the end with `AppHeaderAccount` (`import AppHeaderAccount from '@aziontech/ui/app-header-account'`, then `<AppHeaderAccount :name="account.name" :src="account.src" />`) instead of a hand-made button around an `Avatar`: the part owns the focus ring, the hover affordance and the accessible name. To open the account menu, place it in `DropdownMenu.Trigger`, which forwards the menu state onto it. Only a bar with no navigation beside it carries the account: the focused creation bar (`top-bar/top-bar-creation`). Inside `ConsoleLayout` the account lives at the foot of the navigation and the console header shows none, so never add `AppHeaderAccount` to a header that sits beside a navigation rail (decision SHELL-AC-1).
 - Name the product beside the mark with `label` on `AppHeader.Brand` (`label="Docs"`, `label="Console"`) instead of a `Tag` or a hand-made span: the brand draws the one product lockup every Azion header shares.
 - Set `aria-label` on the root (default `'Global header'`) when the page has more than one banner-style bar.
-- Keep the regions free of layout overrides — the bar owns height, padding and the bottom hairline; put only controls in each region.
+- Keep the regions free of layout overrides: the bar owns height, padding and the bottom hairline; put only controls in each region.
 - Every header that navigates (console, demo, docs, site) carries `SearchTrigger` first in `AppHeader.End`, wired to a `Command` palette; wrap the header in an `@container` so it unfolds into the `Search … ⌘K` field. Never hand-roll the field or use a bare magnifier `IconButton` (lint `azion-ui/require-header-search`).
 
 ## Usage
@@ -102,18 +102,18 @@ The cap is the bar's OWN measure — `--layout-measure-site-header` (1620px), on
 
 ## Sub-components
 
-- `app-header-container.vue` — Start cluster wrapper; groups the menu trigger (`Start`) and `Brand` into one `shrink-0` flex unit, mirroring the Figma `Container` region. Optional — consumers may still place `Start`/`Brand` directly in the root.
-- `app-header-start.vue` — `AppHeader.Start`. Start region; flex row for the menu trigger and leading actions. Logical name: it sits on the right under `dir="rtl"`.
-- `app-header-center.vue` — `AppHeader.Center`. Center region; grows to fill the space between start and end.
-- `app-header-end.vue` — `AppHeader.End`. End region; trailing actions aligned to the end.
+- `app-header-container.vue`: Start cluster wrapper; groups the menu trigger (`Start`) and `Brand` into one `shrink-0` flex unit, mirroring the Figma `Container` region. Optional: consumers may still place `Start`/`Brand` directly in the root.
+- `app-header-start.vue`: `AppHeader.Start`. Start region; flex row for the menu trigger and leading actions. Logical name: it sits on the right under `dir="rtl"`.
+- `app-header-center.vue`: `AppHeader.Center`. Center region; grows to fill the space between start and end.
+- `app-header-end.vue`: `AppHeader.End`. End region; trailing actions aligned to the end.
 
 The regions are named start / center / end, not left / right, because the bar mirrors under
 right-to-left: the start region is on the right there. 6.0 removed the physical names (`Left`,
 `Middle`, `Nav`, `Right`). The parts derive `__start`, `__center` and `__end` testids from the root.
 
-- `app-header-brand.vue` — `AppHeader.Brand`. Brand slot wrapper sized for Azion logo SVGs (default / min). Props `href?: string` (default `''`; when set the brand renders as an anchor to it, and `data-link` on the root carries the link styling: a 40px minimum hit area (44px on `pointer: coarse`), the `--ring-color` focus ring offset against `--bg-surface`, and an opacity hover with a `motion-reduce` fallback; empty renders the plain `div`, unchanged), `ariaLabel?: string` (default `''`; the link's accessible name, written `aria-label="…"` by the consumer; empty with `href` set uses the locale catalog `appHeader.home`, `Azion home` in English) and `label?: string` (default `''`; the product name drawn after the slotted mark as an uppercase label in `.text-overline-sm`, `--text-muted`, inside a `--border-muted` hairline box with `--shape-control` corners and `--spacing-2xs` inline padding, `--spacing-xs` from the mark; `data-label` on the root and `${testId}__label` on the label; empty draws nothing and leaves the part unchanged). With `href` set and no `ariaLabel`, a label names the link from the locale catalog `appHeader.productHome` (`Azion {product} home`, e.g. `Azion Docs home`) instead of `appHeader.home`. No events.
+- `app-header-brand.vue`: `AppHeader.Brand`. Brand slot wrapper sized for Azion logo SVGs (default / min). Props `href?: string` (default `''`; when set the brand renders as an anchor to it, and `data-link` on the root carries the link styling: a 40px minimum hit area (44px on `pointer: coarse`), the `--ring-color` focus ring offset against `--bg-surface`, and an opacity hover with a `motion-reduce` fallback; empty renders the plain `div`, unchanged), `ariaLabel?: string` (default `''`; the link's accessible name, written `aria-label="…"` by the consumer; empty with `href` set uses the locale catalog `appHeader.home`, `Azion home` in English) and `label?: string` (default `''`; the product name drawn after the slotted mark as an uppercase label in `.text-overline-sm`, `--text-muted`, inside a `--border-muted` hairline box with `--shape-control` corners and `--spacing-2xs` inline padding, `--spacing-xs` from the mark; `data-label` on the root and `${testId}__label` on the label; empty draws nothing and leaves the part unchanged). With `href` set and no `ariaLabel`, a label names the link from the locale catalog `appHeader.productHome` (`Azion {product} home`, e.g. `Azion Docs home`) instead of `appHeader.home`. No events.
 
-- `app-header-account.vue` — `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), which would add about 12 KB to every `AppHeader` import. The account control at the end of the bar: a native `button` that draws the signed-in account as a medium square `Avatar` (initials from `name`, or the photo from `src`). Props `name?: string` (default `''`; the avatar's initials, the first letters of its first and last words), `src?: string` (default `''`; the photo URL, replacing the initials) and `ariaLabel?: string` (default `''`; the control's accessible name, written `aria-label="…"`; empty uses the locale catalog `appHeader.account`, `Account menu` in English). Event `click: [event: MouseEvent]` when it is activated. It owns the `--ring-color` focus ring offset against `--bg-surface`, corners on `--shape-button` (the square avatar's corner, so the ring follows the avatar) and an opacity hover with a `motion-reduce` fallback. Inside `DropdownMenu.Trigger` it receives the trigger's `aria-haspopup`, `aria-expanded` and `aria-controls` and opens the menu, as shadcn's and Supabase's account menus put the avatar in the menu trigger.
+- `app-header-account.vue`: `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), which would add about 12 KB to every `AppHeader` import. The account control at the end of the bar: a native `button` that draws the signed-in account as a medium square `Avatar` (initials from `name`, or the photo from `src`). Props `name?: string` (default `''`; the avatar's initials, the first letters of its first and last words), `src?: string` (default `''`; the photo URL, replacing the initials) and `ariaLabel?: string` (default `''`; the control's accessible name, written `aria-label="…"`; empty uses the locale catalog `appHeader.account`, `Account menu` in English). Event `click: [event: MouseEvent]` when it is activated. It owns the `--ring-color` focus ring offset against `--bg-surface`, corners on `--shape-button` (the square avatar's corner, so the ring follows the avatar) and an opacity hover with a `motion-reduce` fallback. Inside `DropdownMenu.Trigger` it receives the trigger's `aria-haspopup`, `aria-expanded` and `aria-controls` and opens the menu, as shadcn's and Supabase's account menus put the avatar in the menu trigger.
 
 `./app-header` also exports `useAppHeaderContext` and the `AppHeaderContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the header's context; the composable throws outside `<AppHeader>`.
 
@@ -200,11 +200,11 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 ## Examples
 
-- Default — the bar's anatomy: brand cluster, centre region, trailing actions.
-- WithLabel — the brand link with a product label (`label="Console"`), the lockup every Azion product header shares; shown because `label` is a prop the anatomy example does not cover.
-- ContentZone — the default placement shown against a mock page, for the one claim the anatomy cannot show: the first region and the page heading on one vertical.
-- SitePlacement — the `variant="site"` bar over a framed marketing column, its regions on the bar's own measure, one rung wider than the page frame.
-- WithAccount — `AppHeaderAccount` at the end of the bar inside `DropdownMenu.Trigger`, opening the account menu; shown because the part is not in the anatomy example.
+- Default: the bar's anatomy: brand cluster, centre region, trailing actions.
+- WithLabel: the brand link with a product label (`label="Console"`), the lockup every Azion product header shares; shown because `label` is a prop the anatomy example does not cover.
+- ContentZone: the default placement shown against a mock page, for the one claim the anatomy cannot show: the first region and the page heading on one vertical.
+- SitePlacement: the `variant="site"` bar over a framed marketing column, its regions on the bar's own measure, one rung wider than the page frame.
+- WithAccount: `AppHeaderAccount` at the end of the bar inside `DropdownMenu.Trigger`, opening the account menu; shown because the part is not in the anatomy example.
 
 ## Constraints — DO NOT
 

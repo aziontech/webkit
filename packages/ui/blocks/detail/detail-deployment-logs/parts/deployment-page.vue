@@ -1,10 +1,14 @@
 <script setup lang="ts">
   import Alert, { type AlertSeverity } from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 
-  import DeploymentDetailsCard from './deployment-details-card.vue'
+  import DeploymentDetailsCard, {
+    type DeploymentTarget,
+    type DeploymentTargetLink
+  } from './deployment-details-card.vue'
   import DeploymentLogsCard from './deployment-logs-card.vue'
 
   export interface DeploymentPageProps {
@@ -18,8 +22,8 @@
     live?: boolean
     /** Who started the deployment. */
     author: string
-    /** The full date and time the deployment was created at. */
-    createdAt: string
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When the deployment was created, as an ISO date; the page shows it as a relative time. */
     createdOn: string
     /** The status of the deployment, in the details and beside an unfinished log. */
@@ -30,18 +34,29 @@
     environment: string
     /** What started the deployment: its name, its icon and the command behind it. */
     trigger: { label: string; icon: string; command: string }
-    /** The storage prefix the assets were uploaded under. */
-    storagePrefix: string
-    /** The steps of the run; left empty, the logs card reads not started. */
+    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version. */
+    storageVersion: DeploymentTargetLink
+    /** Where the deployment went and what it was built from. */
+    target: DeploymentTarget
+    /** The steps of the run; left empty, the log has no lines yet. */
     steps?: LogViewerStep[]
+    /** The run waits for a runner, so the empty log shows its loading state. */
+    queued?: boolean
   }
 
   withDefaults(defineProps<DeploymentPageProps>(), {
     redeployable: false,
     live: false,
+    authorAvatar: '',
     duration: '',
-    steps: () => []
+    steps: () => [],
+    queued: false
   })
+
+  const emit = defineEmits<{
+    redeploy: [event: MouseEvent]
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 </script>
 
 <template>
@@ -62,6 +77,7 @@
               variant="secondary"
               size="medium"
               icon="az az-refresh"
+              @click="(event: MouseEvent) => emit('redeploy', event)"
             />
           </template>
         </Alert>
@@ -70,19 +86,22 @@
       <DeploymentDetailsCard
         :live="live"
         :author="author"
-        :created-at="createdAt"
+        :author-avatar="authorAvatar"
         :created-on="createdOn"
         :status="status"
         :duration="duration"
         :environment="environment"
         :trigger="trigger"
-        :storage-prefix="storagePrefix"
+        :storage-version="storageVersion"
+        :target="target"
+        @select="(event, value) => emit('select', event, value)"
       />
 
       <DeploymentLogsCard
         :status="status"
         :duration="duration"
         :steps="steps"
+        :queued="queued"
       />
     </section>
   </div>

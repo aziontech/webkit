@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Timestamp from '@aziontech/ui/timestamp'
   import { computed } from 'vue'
 
   import type { FirstDeployService } from '../sample'
@@ -19,7 +20,7 @@
 
   const address = computed(() => `https://${props.service.domain}`)
   const statusLabel = computed(() => {
-    if (props.service.deployStep) return `Deploying · ${props.service.deployStep}`
+    if (props.service.deployStep) return `Deploying: ${props.service.deployStep}`
     return props.service.live ? 'Live' : 'Inactive'
   })
   const visitDisabledReason = computed(() => {
@@ -82,16 +83,30 @@
         </SummaryFact>
 
         <SummaryFact label="Created">
-          <span class="truncate text-body-sm text-(--text-default)">
-            {{ service.createdAt }} by {{ service.createdBy }}
+          <span
+            data-testid="resource-detail__created"
+            class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm"
+          >
+            <Avatar
+              :src="service.createdByAvatar"
+              :alt="service.createdBy"
+              :label="service.createdBy"
+              size="small"
+              variant="square"
+              class="shrink-0"
+            />
+            <span
+              dir="auto"
+              class="truncate text-(--text-default)"
+              >{{ service.createdBy }}</span
+            >
+            <span class="shrink-0 text-(--text-muted)">
+              <Timestamp
+                :value="service.createdAt"
+                format="relative"
+              />
+            </span>
           </span>
-          <Avatar
-            :alt="service.createdBy"
-            :label="service.createdBy"
-            size="small"
-            variant="square"
-            class="shrink-0"
-          />
         </SummaryFact>
       </SummaryFacts>
     </template>

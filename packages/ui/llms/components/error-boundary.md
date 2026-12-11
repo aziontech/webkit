@@ -24,17 +24,17 @@
 ## Don’t
 
 - A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Retry, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
-- A whole page that cannot be shown (missing route, no access, server failure) → use the `state/state-error-page` block.
-- A field that failed validation → use `field` with its error message.
+- A whole page that cannot be shown (missing route, no access, server failure): use the `state/state-error-page` block.
+- A field that failed validation: use `field` with its error message.
 - Errors thrown in click or submit handlers you can catch yourself: catch them where you call the action and show the outcome with `toast` or `alert`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [alert](alert.md) — the built-in fallback; also what a failed request shows inside a region that rendered fine.
-- [empty-state](empty-state.md) — a common custom fallback for a card-sized region.
-- [skeleton](skeleton.md) — what the region shows while it loads; the boundary only covers the failed case.
-- [toast](toast.md) — reports the outcome of an action; never use it for a region that failed to render.
+- [alert](alert.md): the built-in fallback; also what a failed request shows inside a region that rendered fine.
+- [empty-state](empty-state.md): a common custom fallback for a card-sized region.
+- [skeleton](skeleton.md): what the region shows while it loads; the boundary only covers the failed case.
+- [toast](toast.md): reports the outcome of an action; never use it for a region that failed to render.
 
 ## Props
 

@@ -81,7 +81,7 @@ npx @aziontech/ui doctor
 
 Once the project is wired, import components by path:
 
-```vue
+```vue App.vue
 <script setup>
   import Button from '@aziontech/ui/button'
 </script>

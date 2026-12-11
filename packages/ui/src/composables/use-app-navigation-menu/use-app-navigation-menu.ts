@@ -17,6 +17,7 @@ import {
   navLeaves,
   type NavPaletteGroup,
   navPaletteGroups,
+  navSections,
   navTrail,
   toMenuGroups,
   type UseAppNavigationReturn
@@ -75,7 +76,7 @@ export function useAppNavigationMenu(
   options: UseAppNavigationMenuOptions
 ): UseAppNavigationMenuReturn {
   const { menuPath, menuExpanded, searchOpen, valuePrefix, emit } = options
-  const navigation = () => toValue(options.navigation)
+  const navigation = () => navSections(toValue(options.navigation))
 
   const query = ref('')
 

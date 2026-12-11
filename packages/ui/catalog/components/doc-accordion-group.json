@@ -22,14 +22,14 @@
   "Optional detail that would interrupt the main path of a page (edge cases, troubleshooting)."
  ],
  "avoidWhen": [
-  "For steps the reader must follow in order — use `DocSteps`.",
-  "For alternative paths through the same instruction — use `Tabs`.",
-  "Inside an application screen — use `Accordion` directly."
+  "For steps the reader must follow in order: use `DocSteps`.",
+  "For alternative paths through the same instruction: use `Tabs`.",
+  "Inside an application screen: use `Accordion` directly."
  ],
  "related": [
-  "`DocAccordion` — the entry it holds.",
-  "`Accordion` — the design-system surface it renders on.",
-  "`Faq` — the marketing FAQ band."
+  "`DocAccordion`: the entry it holds.",
+  "`Accordion`: the design-system surface it renders on.",
+  "`Faq`: the marketing FAQ band."
  ],
  "bestPractices": [
   "Write each title as the full question the reader would ask.",

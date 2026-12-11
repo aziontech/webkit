@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-763 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+767 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,8 +12,8 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (342) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
-  - Arrows (50) — Arrows, chevrons, carets, sorting and moving.
+- **Interface** (346) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+  - Arrows (51) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
   - Status (27) — Alerts, information, success, help and states such as on, off or loading.
   - Files (20) — Files, folders, documents and attachments.
@@ -23,7 +23,7 @@
   - People (12) — People, accounts and identity.
   - Devices (15) — Computers, phones, servers, chips and hardware.
   - Data (15) — Charts, tables, lists, databases and measurement.
-  - Layout (24) — Alignment, grids, columns, windows, menus and controls.
+  - Layout (27) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
 - **External** (355) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
@@ -192,6 +192,7 @@ Arrows, chevrons, carets, sorting and moving.
 | `az az-chevrons-left` | Go to the first item or page | Two chevrons pointing left |  |
 | `az az-chevrons-right` | Go to the last item or page | Two chevrons pointing right |  |
 | `az az-chevrons-up` | Collapse all or jump to the top | Two stacked chevrons pointing up |  |
+| `az az-chevrons-up-down` | Unsorted column or a list that opens to pick a value | A chevron pointing up over a chevron pointing down |  |
 | `az az-circle-arrow-down` | Move down or download | An arrow pointing down in a circle |  |
 | `az az-circle-arrow-left` | Go back or move left | An arrow pointing left in a circle |  |
 | `az az-circle-arrow-right` | Go forward or proceed | An arrow pointing right in a circle |  |
@@ -469,9 +470,12 @@ Alignment, grids, columns, windows, menus and controls.
 | `az az-columns-3` | A column layout, show or hide columns | A box split into three columns |  |
 | `az az-ellipsis` | More options | Three dots in a row |  |
 | `az az-ellipsis-vertical` | More options menu | Three dots in a column |  |
+| `az az-grip-vertical` | Drag handle: grab to move a column or an item sideways | Six dots in two columns of three |  |
 | `az az-expand` | Expand or full screen | Four arrows pointing out to the corners |  |
 | `az az-layers` | Layers or stacked levels | Three stacked layers |  |
 | `az az-layout-grid` | Grid view | Four squares in a two-by-two grid |  |
+| `az az-panel-left-close` | Hide the side panel | A framed window with a side panel on the left and a chevron pointing left |  |
+| `az az-panel-left-open` | Show the side panel | A framed window with a side panel on the left and a chevron pointing right |  |
 | `az az-maximize` | Maximize or enter full screen | Two diagonal arrows pointing outward |  |
 | `az az-menu` | Open the menu | Three horizontal lines |  |
 | `az az-minimize` | Minimize or exit full screen | Two diagonal arrows pointing inward |  |

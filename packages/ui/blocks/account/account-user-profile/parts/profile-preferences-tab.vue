@@ -4,17 +4,18 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import ThemePicker, { type ThemePickerValue } from '@aziontech/ui/theme-picker'
 
   import type { UserProfilePreferences } from '../user-profile-model'
 
   const form = defineModel<UserProfilePreferences>('form', { required: true })
+  const theme = defineModel<ThemePickerValue>('theme', { required: true })
 </script>
 
 <template>
   <SettingsGroup
     label="Appearance and keyboard"
-    hint="How the Azion console looks and responds for you."
+    hint="The theme applies the moment you pick it; the keyboard shortcuts switch saves with the profile."
     anchor="appearance"
   >
     <Card :padded="false">
@@ -22,10 +23,12 @@
         <SettingsRow
           title="Theme"
           description="Follow your system, or keep the console light or dark."
-          variant="compact"
+          stackable
         >
-          <ThemeSwitcher
-            v-model="form.theme"
+          <ThemePicker
+            v-model="theme"
+            class="w-full"
+            name="theme"
             aria-label="Theme"
           />
         </SettingsRow>

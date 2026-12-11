@@ -20,8 +20,8 @@ import {
   type CodeEditorMonacoJsonDiagnostics,
   type CodeEditorMonacoMarker,
   type CodeEditorMonacoModel,
-  fontFromTokens,
   highlightCalls,
+  metricsFromTokens,
   padLineNumber,
   toCodeEditorMarkers
 } from './monaco'
@@ -313,7 +313,7 @@ describe('CodeEditor', () => {
     expect(fake.calls.options.at(-1)?.['lineNumbers']).toBe('on')
   })
 
-  it('creates Monaco at the editor line height token, 16 px when the theme is absent', async () => {
+  it('creates Monaco at the editor line height token, 20 px when the theme is absent', async () => {
     const fake = fakeMonaco()
     const view = render(CodeEditor, {
       props: { modelValue: 'a', loader: () => Promise.resolve(fake.api), ariaLabel: 'Script' }
@@ -321,19 +321,29 @@ describe('CodeEditor', () => {
     await waitFor(() =>
       expect(view.getByTestId('code-editor').getAttribute('data-mode')).toBe('monaco')
     )
-    expect(fake.calls.options[0]?.['lineHeight']).toBe(16)
+    expect(fake.calls.options[0]?.['lineHeight']).toBe(20)
   })
 
   it('reads the editor line height from --code-editor-line-height, in px or rem', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     host.style.setProperty('--code-editor-line-height', '18px')
-    expect(fontFromTokens(host).lineHeight).toBe(18)
+    expect(metricsFromTokens(host).lineHeight).toBe(18)
     host.style.setProperty('--code-editor-line-height', '1.25rem')
     const root = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    expect(fontFromTokens(host).lineHeight).toBe(Math.round(1.25 * root))
+    expect(metricsFromTokens(host).lineHeight).toBe(Math.round(1.25 * root))
     host.style.setProperty('--code-editor-line-height', 'normal')
-    expect(fontFromTokens(host).lineHeight).toBe(16)
+    expect(metricsFromTokens(host).lineHeight).toBe(20)
+    host.remove()
+  })
+
+  it('takes the code row of CodeBlock: its letter spacing and the panel padding above and below', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    host.style.setProperty('--text-label-code-sm-letter-spacing', '0.4px')
+    host.style.setProperty('--spacing-sm', '12px')
+    expect(metricsFromTokens(host).letterSpacing).toBe(0.4)
+    expect(metricsFromTokens(host).padding).toEqual({ top: 12, bottom: 12 })
     host.remove()
   })
 

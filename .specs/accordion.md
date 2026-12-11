@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 80d53e368672df8e5df93d3c1d7295c1a3f047b10c5096cb9e8b805c32fcd9de
+checksum: fc3fb48e1935bf1fbb7d10c927bb5598b0869e73195779d933ff85f26d7f8674
 created: 2026-06-26
-last_updated: 2026-11-27
+last_updated: 2026-12-03
 ---
 
 # Accordion — Component Spec
@@ -27,24 +27,24 @@ A vertically stacked set of disclosure items: each item has a clickable header t
 
 ## When NOT to use
 
-- The panels are mutually exclusive views shown in the same place → use `tabs`.
-- It is the frequently-asked-questions band of a marketing page → use `faq-section` (or `faq` for the band without the page-section wiring).
-- It is hierarchical navigation with expandable rows → use `sidebar-menu`.
+- The panels are mutually exclusive views shown in the same place: use `tabs`.
+- It is the frequently-asked-questions band of a marketing page: use `faq-section` (or `faq` for the band without the page-section wiring).
+- It is hierarchical navigation with expandable rows: use `sidebar-menu`.
 
 ## Related
 
-- `tabs` — switches between panels in place; one panel visible, headers in a row.
-- `faq` — the marketing FAQ band that composes `accordion` with a heading column and hairline register.
-- `sidebar-menu` — expanding rows for navigation, not for revealing content.
+- `tabs`: switches between panels in place; one panel visible, headers in a row.
+- `faq`: the marketing FAQ band that composes `accordion` with a heading column and hairline register.
+- `sidebar-menu`: expanding rows for navigation, not for revealing content.
 
 ## Best practices
 
 - Give every `Accordion.Item` a unique `value`; the open state is keyed by it, and `default-value` / `v-model` refer to it.
 - Bind `v-model` to a string in `type="single"` and to an array in `type="multiple"`; set `collapsible` to `false` only when one item must always stay open.
-- Set the trigger's `headingLevel` to fit the page outline (default `3`) — each trigger is wrapped in a real heading.
+- Set the trigger's `headingLevel` to fit the page outline (default `3`): each trigger is wrapped in a real heading.
 - With `icon-position="leading"` the trigger's label keeps its content width but may shrink, so a long label (or a row of label and tags) wraps inside the trigger instead of running out of it on a narrow screen.
 - `Accordion.Content` pads its body on the trigger's inset (`--accordion-inset`) with `--spacing-xs` above and `--spacing-md` below, so the answer starts on the question's left edge (after the chevron when `icon-position` is `leading`). Pass `:padded="false"` for edge-to-edge content (a `LogViewer`, a table) that owns its spacing.
-- Set `size` and `icon-position` on the root, not per item — they are provided to every item through context.
+- Set `size` and `icon-position` on the root, not per item: they are provided to every item through context.
 
 ## Usage
 
@@ -80,7 +80,7 @@ A vertically stacked set of disclosure items: each item has a clickable header t
 </template>
 ```
 
-Tree-shaking alternative — the same sub-components as standalone imports:
+Tree-shaking alternative: the same sub-components as standalone imports:
 
 ```vue
 <script setup>
@@ -97,17 +97,17 @@ Tree-shaking alternative — the same sub-components as standalone imports:
 
 The root ships a **compound API**: an `index.ts` (beside `accordion.vue`) attaches every sub-component to the root so `<Accordion.Item>` / `<Accordion.Trigger>` / `<Accordion.Content>` resolve from one import; the standalone imports above remain the tree-shaking path. The root is a disclosure component with `data-state="open|closed"`, so `Trigger` / `Content` are the correct anatomy names. Shared open-state flows through `provide`/`inject` (`injection-key.ts`), so the consumer wires nothing.
 
-- `accordion-item/accordion-item.vue` — One disclosure row. Registers itself with the root through the shared `useItemRegistry` (document order for roving focus), derives its own open/closed state from the injected context, and groups a `Trigger` + a `Content`.
-  - Props: `value: string` (**required** — unique identifier used by the open-state model), `disabled?: boolean` (default `false` — prevents this item from toggling; from the Figma component description).
-  - Slot: `default` — the item's `Accordion.Trigger` and `Accordion.Content`.
-- `accordion-trigger/accordion-trigger.vue` — The clickable header row (Figma "Header"): renders the title plus the `az az-chevron-down` glyph, toggles the item through the injected context, and exposes `aria-expanded` / `aria-controls`. To satisfy the ARIA accordion pattern, the `<button>` is wrapped in a heading element.
-  - Props: `headingLevel?: 2 | 3 | 4 | 5 | 6` (default `3` — heading level of the wrapping `<h{headingLevel}>` for correct document outline).
-  - Slot: `default` — header title content.
-- `accordion-content/accordion-content.vue` — The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The padding sits on an inner wrapper; the panel appears at its full height and its content fades in.
-  - Props: `padded?: boolean` (default `true` — pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
-  - Slot: `default` — panel body content.
+- `accordion-item/accordion-item.vue`: One disclosure row. Registers itself with the root through the shared `useItemRegistry` (document order for roving focus), derives its own open/closed state from the injected context, and groups a `Trigger` + a `Content`.
+  - Props: `value: string` (**required**: unique identifier used by the open-state model), `disabled?: boolean` (default `false`, prevents this item from toggling; from the Figma component description).
+  - Slot: `default`: the item's `Accordion.Trigger` and `Accordion.Content`.
+- `accordion-trigger/accordion-trigger.vue`: The clickable header row (Figma "Header"): renders the title plus the `az az-chevron-down` glyph, toggles the item through the injected context, and exposes `aria-expanded` / `aria-controls`. To satisfy the ARIA accordion pattern, the `<button>` is wrapped in a heading element.
+  - Props: `headingLevel?: 2 | 3 | 4 | 5 | 6` (default `3`: heading level of the wrapping `<h{headingLevel}>` for correct document outline).
+  - Slot: `default`: header title content.
+- `accordion-content/accordion-content.vue`: The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
+  - Props: `padded?: boolean` (default `true`: pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
+  - Slot: `default`: panel body content.
 
-Resulting layout (no per-component `package.json` — dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
+Resulting layout (no per-component `package.json`: dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
 
 ```
 packages/ui/src/components/content/accordion/
@@ -164,20 +164,20 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` — on the item, the trigger, and the content
+- `data-state` values: `open` | `closed`, on the item, the trigger, and the content
 - `data-disabled` mirrors the per-item `disabled` prop
 - `data-orientation`: `vertical`
 - Reflow: the trigger label region is `min-w-0`, so long trigger content truncates or wraps instead of overflowing a narrow box.
 
 ## Motion & Animations
 
-| Trigger                                                      | Animation / Transition                                                                                                                                                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| chevron rotate on open                                       | `transition-[rotate] duration-moderate-01 ease-productive-entrance` + `data-[state=open]:rotate-180`                                                                                                                                                           | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| content reveal on open / close (on `Accordion.Content` only) | Vue `<Transition>` with `enter-active-class="animate-fade-in"` and `leave-active-class="animate-fade-out"`. The panel takes its full height at once (a layout property is never animated, so nothing under it reflows frame by frame); only its opacity fades. | `animate-fade-in` / `animate-fade-out`                 | `motion-reduce:animate-none`    |
-| header hover state change                                    | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                              | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                                              | Animation / Transition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations)                                            | Reduced-motion fallback                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| chevron rotate on open                               | `transition-[rotate] duration-moderate-01 ease-out` + `data-[state=open]:rotate-180`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | inline (matches catalog)                                                                          | `motion-reduce:transition-none`                |
+| content reveal on open (on `Accordion.Content` only) | `<Transition>` classes: enter `transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance` from `grid-rows-[0fr] opacity-0` to `grid-rows-[1fr] opacity-100`; leave `duration-fast-02 ease-productive-exit` back to `grid-rows-[0fr] opacity-0`. The panel is a `grid` with one implicit row at rest, so content keeps its own height (a `LogViewer` with an explicit height is not constrained); the clipping wrapper is `min-h-0 overflow-hidden` and the padding sits one layer inside it. No inline style is set, so a consumer class can override the timing. | `duration-moderate-01` · `duration-fast-02` · `ease-productive-entrance` · `ease-productive-exit` | `motion-reduce:transition-none` on both phases |
+| header hover state change                            | `transition-colors duration-moderate-01 ease-out`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | inline (matches catalog)                                                                          | `motion-reduce:transition-none`                |
 
-> Figma declares no motion spec for this component (the open/closed/hover states are static variants). The chevron pattern mirrors `select-trigger.vue` (`data-[state=open]:rotate-180`). The content reveal fades the panel in and out with the catalog `animate-fade-in` / `animate-fade-out` instead of animating its `height`: a height transition reflows everything under the accordion on every frame (the `layout-property-transition` token check), and the `grid-template-rows: 0fr → 1fr` trick was rejected because it forces a `display: grid` wrapper that constrains embedded children (e.g. `LogViewer` with an explicit height). No component-local `@keyframes`.
+> Figma declares no motion spec for this component (the open/closed/hover states are static variants). The chevron pattern mirrors `select-trigger.vue` (`data-[state=open]:rotate-180`). The content reveal grows the panel from zero to its height and fades it in, the same pattern as `StepperStep`: `grid-template-rows` 0fr → 1fr is the expanding-region transition the `layout-property-transition` check allows, and the grid's rows are only set during the transition, so at rest the content keeps its own height. No component-local `@keyframes`; no shared `animate-*` utility.
 
 ## Tokens
 
@@ -214,12 +214,12 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 
 ## Examples
 
-- **Default** — a single-mode accordion with a few items, one open via `default-value`; each answer starts on its question's left edge.
-- **Sizes** — composite story rendering `medium` and `large` side by side.
-- **IconPosition** — composite story rendering `trailing` and `leading` chevron placement side by side. _Justification:_ `iconPosition` is a visual variant axis taken straight from the Figma variant matrix, exactly like `size`; the canonical one-composite-story-per-axis pattern applies.
-- **Disabled** — an accordion whose middle item carries the per-item `disabled` prop, demonstrating the non-toggling state.
-- **Multiple** — an accordion with `type="multiple"` and two items open at once. _Justification:_ single-vs-multiple is the component's core behavioral contract (called out in the Figma component description) and is the one mode the single-mode Default story cannot show.
-- Page JSON — the three Default questions as an `Accordion` scene with nested `children` in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- **Default**: a single-mode accordion with a few items, one open via `default-value`; each answer starts on its question's left edge.
+- **Sizes**: composite story rendering `medium` and `large` side by side.
+- **IconPosition**: composite story rendering `trailing` and `leading` chevron placement side by side. _Justification:_ `iconPosition` is a visual variant axis taken straight from the Figma variant matrix, exactly like `size`; the canonical one-composite-story-per-axis pattern applies.
+- **Disabled**: an accordion whose middle item carries the per-item `disabled` prop, demonstrating the non-toggling state.
+- **Multiple**: an accordion with `type="multiple"` and two items open at once. _Justification:_ single-vs-multiple is the component's core behavioral contract (called out in the Figma component description) and is the one mode the single-mode Default story cannot show.
+- Page JSON: the three Default questions as an `Accordion` scene with nested `children` in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

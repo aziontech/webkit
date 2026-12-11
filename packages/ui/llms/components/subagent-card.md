@@ -21,18 +21,18 @@
 
 ## Don’t
 
-- One tool or command the agent called → `tool-call`.
-- Asking the reader to allow an action → `tool-approval`.
-- The model's own reasoning → `reasoning`.
-- A long job outside a chat → `progress` or `status-indicator` on the resource.
+- One tool or command the agent called: `tool-call`.
+- Asking the reader to allow an action: `tool-approval`.
+- The model's own reasoning: `reasoning`.
+- A long job outside a chat: `progress` or `status-indicator` on the resource.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tool-call](tool-call.md) — the same row for a single tool call; a helper's tool calls go in this card's slot.
-- [status-indicator](status-indicator.md) — the status the row shows.
-- [streaming-response](streaming-response.md) — the helper's text in the slot.
-- [reasoning](reasoning.md) — same elapsed time and skip pattern for thinking.
+- [tool-call](tool-call.md): the same row for a single tool call; a helper's tool calls go in this card's slot.
+- [status-indicator](status-indicator.md): the status the row shows.
+- [streaming-response](streaming-response.md): the helper's text in the slot.
+- [reasoning](reasoning.md): same elapsed time and skip pattern for thinking.
 
 ## Props
 
@@ -205,6 +205,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'task', code: task, language: 'json' }]"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <ToolCall

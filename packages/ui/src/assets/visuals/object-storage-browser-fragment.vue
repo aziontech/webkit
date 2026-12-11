@@ -33,7 +33,7 @@
 
   const COLUMNS = [
     { accessorKey: 'name', header: 'Name', principal: true, grow: 3 as const },
-    { accessorKey: 'size', header: 'Size' },
+    { accessorKey: 'size', header: 'Size', align: 'end' as const },
     { accessorKey: 'lastModified', header: 'Last modified' }
   ]
 

@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- The list is the content of the page → render it as a `Table` or an `Item` list.
-- The reader picks from the list → use `Select`, `Combobox` or `MultiSelect`.
-- A single count without a list behind it → use `Badge`.
+- The list is the content of the page: render it as a `Table` or an `Item` list.
+- The reader picks from the list: use `Select`, `Combobox` or `MultiSelect`.
+- A single count without a list behind it: use `Badge`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [table](table.md) — `TableCellTags` and `TableCellLink` put this chip after the values they fit.
-- [tag](tag.md) — the chip is a small secondary `Tag`.
-- [popover](popover.md) — the list opens in a `Popover`.
+- [table](table.md): `TableCellTags` and `TableCellLink` put this chip after the values they fit.
+- [tag](tag.md): the chip is a small secondary `Tag`.
+- [popover](popover.md): the list opens in a `Popover`.
 
 ## Props
 

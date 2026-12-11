@@ -18,25 +18,25 @@
 - Turn `single-line` off only when the label can be longer than its container (narrow columns, translated copy); the label then wraps under `text-pretty`, which avoids a lone word on the last line.
 - Use a `prefix` from the preset set only (`//`, `<>`, `</>`); the prefix is decorative and hidden from screen readers (`aria-hidden="true"`), so never put meaning in it.
 - `//` marks marketing section headers (`module-header`, `call-to-action`, `media-split`, `hero-section`); `<>` / `</>` only for a band about code. No prefix in app or docs.
-- No colour mark (dash, bar) before the eyebrow (EB-1).
+- No colour mark (dash, bar) before the eyebrow (EB-1); the label itself is the logo orange and the prefix the text colour (EB-2).
 - Use `cursor` for one eyebrow per view at most; it blinks four times and then stays solid, and never blinks under reduced motion.
 - Keep the semantic heading in the element after the Eyebrow; the Eyebrow itself carries no heading role.
 
 ## Don’t
 
-- The header has a headline, description and actions → use `module-header` (or `hero-title` for the hero), which already renders its `eyebrow` through Eyebrow.
-- The text is a status, count or category attached to an item → use `tag` or `badge`.
-- The text is the heading itself → use a real heading element; Eyebrow renders a `div` and is not a heading.
-- The text is a keyboard shortcut → use `kbd`.
-- The text is a field label → use `Field.Label`.
+- The header has a headline, description and actions: use `module-header` (or `hero-title` for the hero), which already renders its `eyebrow` through Eyebrow.
+- The text is a status, count or category attached to an item: use `tag` or `badge`.
+- The text is the heading itself: use a real heading element; Eyebrow renders a `div` and is not a heading.
+- The text is a keyboard shortcut: use `kbd`.
+- The text is a field label: use `Field.Label`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [module-header](module-header.md) — the framed section header; renders its `eyebrow` as an Eyebrow with `prefix="//"` and `cursor`.
-- `hero-title` — the hero copy block; renders its `eyebrow` as an Eyebrow closed by the cursor, with `single-line` turned off.
-- [tag](tag.md) — a compact label attached to an item, not a heading companion.
-- [badge](badge.md) — a compact count or status indicator.
+- [module-header](module-header.md): the framed section header; renders its `eyebrow` as an Eyebrow with `prefix="//"` and `cursor`.
+- `hero-title`: the hero copy block; renders its `eyebrow` as an Eyebrow closed by the cursor, with `single-line` turned off.
+- [tag](tag.md): a compact label attached to an item, not a heading companion.
+- [badge](badge.md): a compact count or status indicator.
 
 ## Props
 
@@ -64,10 +64,10 @@
 
 ## Accessibility
 
-- Visible focus: not applicable — the component renders no focusable element.
+- Visible focus: not applicable: the component renders no focusable element.
 - Keyboard map: none; the component is not interactive.
 - ARIA: no role; the root is a plain `div` and the label is read as text. The prefix `span` is decorative and carries `aria-hidden="true"`, so only the label is announced; the cursor `span` is empty and contributes no text.
-- Contrast: the prefix and the label use `var(--text-default)` (≥4.5:1 on every surface); every part passes WCAG 2 AA with no exception (owner decision 2026-11-22).
+- Contrast: the prefix uses `var(--text-default)` (≥4.5:1 on every surface). The label is the logo orange `var(--primary)`: it passes WCAG 2 AA in dark (about 6.3:1 on the canvas) and is an owner-accepted exception in light (about 3.1:1), listed in `rules/azion-ui-tokens.md` § Contrast and `src/test/a11y-accepted.json` (owner decision EB-2, 2026-12-10).
 - `motion-reduce:animate-none` on the cursor's `animate-blink-settle`.
 - Pause, Stop, Hide (WCAG 2.2.2): the cursor blinks four times and stops by itself after 4 seconds, resting solid, so it needs no pause control.
 - Touch target: not applicable (non-interactive).

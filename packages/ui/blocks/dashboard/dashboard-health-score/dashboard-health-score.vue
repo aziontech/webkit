@@ -163,7 +163,6 @@
         <template #actions>
           <div class="shrink-0">
             <Select
-              variant="ghost"
               v-model="period"
               size="medium"
             >

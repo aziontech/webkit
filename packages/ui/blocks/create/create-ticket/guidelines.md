@@ -166,7 +166,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Related
 
-- `create/create-page` — the house create page this one follows.
-- `view/view-ticket-inbox` — the queue whose Create ticket opens this page.
-- `state/state-form-validation` — every submit outcome of a create form.
-- `create/create-drawer` — a create inside a resource, kept beside its list.
+- `create/create-page`: the house create page this one follows.
+- `view/view-ticket-inbox`: the queue whose Create ticket opens this page.
+- `state/state-form-validation`: every submit outcome of a create form.
+- `create/create-drawer`: a create inside a resource, kept beside its list.

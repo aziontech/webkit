@@ -1176,7 +1176,9 @@ export const tableExportButton = {
 } as const
 
 export const tableHeadCell = {
-  sortBy: 'Sort by'
+  sortBy: 'Sort by',
+  move: 'Move',
+  moveHint: 'Drag, or press Arrow Left or Arrow Right to move.'
 } as const
 
 export const tableRefreshButton = {
@@ -1254,6 +1256,13 @@ export const tagEditor = {
   keyReserved: 'Keys cannot start with "{prefix}".',
   keyInvalid: 'Use letters, numbers, spaces and + - = . _ : / @ only.',
   tooLong: 'Use {max} characters or fewer.'
+} as const
+
+export const themePicker = {
+  label: 'Theme',
+  light: 'Light',
+  dark: 'Dark',
+  system: 'System'
 } as const
 
 export const themeSwitcher = {
@@ -1396,7 +1405,7 @@ export const flowDiagram = {
   over: '{name} over {label}',
   danger: '{name}, at risk',
   warning: '{name}, with a warning',
-  viewport: 'Scrollable diagram',
+  viewport: 'Diagram canvas',
   stepLink: '{name} (step {step})',
   connectsTo: 'Connects to {names}',
   layout: 'Diagram layout',
@@ -1407,6 +1416,17 @@ export const flowDiagram = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Fit the diagram',
+  zoom: 'Zoom',
+  resetZoom: 'Reset zoom, now {level}',
+  focusSelection: 'Zoom to the selected node',
+  arrange: 'Arrange',
+  undo: 'Undo the last move',
+  lock: 'Lock the nodes in place',
+  snap: 'Snap to the grid',
+  menu: 'Diagram actions',
+  zoomTo: 'Zoom to {name}',
+  putBack: 'Put {name} back in place',
+  actualSize: 'Zoom to 100%',
   emptyTitle: 'Nothing is connected yet.',
   loading: 'Loading the diagram',
   errorTitle: "Couldn't load the diagram",
@@ -1491,7 +1511,6 @@ export const videoPlayer = {
 export const wizard = {
   stepOf: 'Step {step} of {total}',
   optional: 'Optional',
-  cancel: 'Cancel',
   previous: 'Previous',
   next: 'Next',
   submit: 'Create'
@@ -1510,6 +1529,10 @@ export const toolApproval = {
 } as const
 
 export const agentQuestion = {
+  pickAnswer: 'Pick an answer.',
+  enterAnswer: 'Enter an answer.',
+  previous: 'Back',
+  progress: 'Question {index} of {count}',
   submit: 'Submit',
   yes: 'Yes',
   no: 'No',
@@ -1598,7 +1621,7 @@ export const citation = {
 
 export const conversation = {
   label: 'Conversation',
-  scrollToLatest: 'Scroll to the latest message',
+  scrollToLatest: 'Jump to latest',
   announcement: '{author}: {text}',
   loadMore: 'Load earlier messages',
   loadingMore: 'Loading earlier messages',
@@ -1643,11 +1666,13 @@ export const promptInput = {
   model: 'Model',
   mode: 'Mode',
   searchModels: 'Search models...',
-  providers: 'Providers',
+  moreModels: 'More models',
   favorites: 'Favorites',
   addFavorite: 'Add to favorites',
   removeFavorite: 'Remove from favorites',
-  noFavorites: 'No favorites yet',
+  favorite: 'Favorite',
+  favoriteAdded: '{model} added to favorites',
+  favoriteRemoved: '{model} removed from favorites',
   access: 'Permissions',
   context: 'Choose context',
   contextRemove: 'Remove context',
@@ -1694,6 +1719,7 @@ export const reasoning = {
 
 export const sources = {
   label: 'Sources',
+  extra: '+{count}',
   cited: 'Citations',
   more: 'More',
   count: {
@@ -1798,6 +1824,15 @@ export const saveBar = {
   saveShortcut: 'Save changes'
 } as const
 
+export const selectionBar = {
+  selected: {
+    one: '{count} selected',
+    other: '{count} selected'
+  },
+  clear: 'Clear selection',
+  label: 'Selection actions'
+} as const
+
 export const shortcutsDialog = {
   title: 'Keyboard shortcuts',
   show: 'Show keyboard shortcuts',
@@ -1826,6 +1861,7 @@ export const consoleLayout = {
   home: 'Azion home',
   openNavigation: 'Open navigation',
   accountMenu: 'Account menu',
+  activityBar: 'Sections',
   accountMenuFor: '{initials}, {name}, account menu',
   searchPlaceholder: 'Search pages and commands',
   noMatch: 'No page or command matches your search.',
@@ -1869,7 +1905,9 @@ export const dataTable = {
   reorderLocked: 'Clear the sort to reorder rows.',
   reorderMoved: 'Moved {name} to position {position} of {total}.',
   reorderDropped: 'Dropped {name} at position {position} of {total}.',
-  reorderCancelled: 'Reorder cancelled.'
+  reorderCancelled: 'Reorder cancelled.',
+  columnMoved: 'Moved {name} to position {position} of {total}.',
+  columnMoveCancelled: 'Move cancelled.'
 } as const
 
 export const markdownEditor = {
@@ -2033,6 +2071,7 @@ export const en = {
   tableSortButton,
   tabs,
   tagEditor,
+  themePicker,
   themeSwitcher,
   timeline,
   timestamp,
@@ -2059,6 +2098,7 @@ export const en = {
   searchTrigger,
   shortcutsDialog,
   saveBar,
+  selectionBar,
   copyPromptButton,
   docAgentCard,
   common,

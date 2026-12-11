@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 402f124ca821d40b7de22993f711694330c82763970c654000f80df1b0c256b4
+checksum: 7039879288feb71d762f62c59e1b0a99006c0bd498fb3c5d2636c66a813a5afd
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -25,18 +25,18 @@ A third-party mark (a client, a competitor, an analyst firm, a standard or certi
 
 ## When NOT to use
 
-- The Azion logo → use `Brand`.
-- A card network beside a payment method → use `PaymentBrand`.
-- A person or an account → use `Avatar`.
-- A product icon or a UI glyph → use an icon from `@aziontech/icons`.
-- A grid of client marks → use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot.
+- The Azion logo: use `Brand`.
+- A card network beside a payment method: use `PaymentBrand`.
+- A person or an account: use `Avatar`.
+- A product icon or a UI glyph: use an icon from `@aziontech/icons`.
+- A grid of client marks: use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot.
 
 ## Related
 
-- `brand` — the Azion lockup; `ThirdPartyLogo` is everyone else's.
-- `payment-brand` — card-network plates, drawn in tokens.
-- `logo-wall` — the grid that lays marks out; `ThirdPartyLogo` draws one mark.
-- `avatar` — a person's or an organization's picture with initials.
+- `brand`: the Azion lockup; `ThirdPartyLogo` is everyone else's.
+- `payment-brand`: card-network plates, drawn in tokens.
+- `logo-wall`: the grid that lays marks out; `ThirdPartyLogo` draws one mark.
+- `avatar`: a person's or an organization's picture with initials.
 
 ## Best practices
 
@@ -157,10 +157,10 @@ No built-in strings: the accessible name and the wordmark are the `name` the con
 
 ## Examples
 
-- Default — a client from the registry with its light/dark pair.
-- Sizes — `small`, `medium` and `large` on the same client pair and a wordmark.
-- Types — the four inks (`color`, `monochrome`, `current`, `knockout`) on the same row of marks: a client pair, a single `light` artwork file inverted on the light theme, a coding agent and a wordmark with no file.
-- Markdown — a logo as a `<ThirdPartyLogo />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Default: a client from the registry with its light/dark pair.
+- Sizes: `small`, `medium` and `large` on the same client pair and a wordmark.
+- Types: the four inks (`color`, `monochrome`, `current`, `knockout`) on the same row of marks: a client pair, a single `light` artwork file inverted on the light theme, a coding agent and a wordmark with no file.
+- Markdown: a logo as a `<ThirdPartyLogo />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

@@ -163,7 +163,7 @@
         <StateOutlet :render="$slots['state']" />
         <div
           v-if="$slots['footer']"
-          class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"
+          class="group/options flex shrink-0 items-center justify-center p-(--spacing-2xs)"
           :data-testid="`${testId}__footer`"
         >
           <FooterScope>

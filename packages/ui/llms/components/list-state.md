@@ -1,6 +1,6 @@
 # List State
 
-> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
 - Category: feedback · Surface: app · Structure: monolithic
@@ -24,17 +24,17 @@
 
 ## Don’t
 
-- A whole page or section with nothing in it yet and a first action → use `empty-state`.
-- An inline warning about content that is present → use `alert`.
-- Placeholder rows that keep the list's shape while it loads → use `skeleton` (a table puts them in
+- A whole page or section with nothing in it yet and a first action: use `empty-state`.
+- An inline warning about content that is present: use `alert`.
+- Placeholder rows that keep the list's shape while it loads: use `skeleton` (a table puts them in
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [empty-state](empty-state.md) — the block the `medium` size renders for no data, no match and failed loads.
-- [spinner](spinner.md) — the loading and loading-more indicator.
-- [button](button.md) — Try again and Load more.
-- [skeleton](skeleton.md) — placeholder rows a table passes in the `loading` slot.
+- [empty-state](empty-state.md): the block the `medium` size renders for no data, no match and failed loads.
+- [spinner](spinner.md): the loading and loading-more indicator.
+- [button](button.md): Try again and Load more.
+- [skeleton](skeleton.md): placeholder rows a table passes in the `loading` slot.
 
 ## Props
 
@@ -103,7 +103,7 @@
   and they draw the ring token on focus. Keyboard map: no keys of its own.
 - The spinner and the error glyph are `aria-hidden`; the words carry the state.
 - Contrast: `--text-muted` and `--text-default` on the surfaces the lists sit on, `--danger-mark` for the
-  glyph — documented pairs in both themes.
+  glyph: documented pairs in both themes.
 - Touch target: the buttons are `Button size="small"` with their 44 px hit area on a coarse pointer.
 - The component that hosts it keeps it outside its `listbox` or `menu` element, so the buttons are
   never children of an options list.

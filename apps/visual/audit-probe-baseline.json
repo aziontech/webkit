@@ -1409,12 +1409,6 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy checkout_v2,dark_mode\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
-    "/frame/block/settings/settings-api-key/saved @desktop": [
-      "tap-target|input[data-testid=\"password-input\"] \"API key\""
-    ],
-    "/frame/block/settings/settings-api-key/saved @phone": [
-      "tap-target-touch|input[data-testid=\"password-input\"] \"API key\""
-    ],
     "/frame/block/settings/settings-canned-responses/default @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],

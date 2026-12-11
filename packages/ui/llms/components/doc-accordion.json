@@ -14,10 +14,10 @@
   "As a direct child of `DocAccordionGroup`."
  ],
  "avoidWhen": [
-  "Outside a `DocAccordionGroup` — it renders no trigger of its own."
+  "Outside a `DocAccordionGroup`: it renders no trigger of its own."
  ],
  "related": [
-  "`DocAccordionGroup` — the group it renders an entry of."
+  "`DocAccordionGroup`: the group it renders an entry of."
  ],
  "bestPractices": [
   "Keep the title a question; keep the body prose."

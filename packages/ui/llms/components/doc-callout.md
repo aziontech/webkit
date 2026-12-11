@@ -1,6 +1,6 @@
 # Doc Callout
 
-> The admonition a documentation page interrupts itself with — Note, Info, Tip, Check, Warning, Danger — rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill. Its anatomy is a glyph and a column of prose — a sentence, or a few short paragraphs and a list — nothing else: no title row.
+> The admonition a documentation page interrupts itself with (Note, Info, Tip, Check, Warning, Danger) rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill. Its anatomy is a glyph and a column of prose (a sentence, or a few short paragraphs and a list) nothing else: no title row.
 
 - Import: `import DocCallout from '@aziontech/ui/doc-callout'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -15,20 +15,20 @@
 ## Do
 
 - Let the glyph and the tint carry the severity; do not restate it in the copy ("Warning: …").
-- Keep the body short — a sentence or two, links and inline code. A list is fine when the aside enumerates actions; the callout lays it out itself, because `DocProse` stops at its edge.
+- Keep the body short: a sentence or two, links and inline code. A list is fine when the aside enumerates actions; the callout lays it out itself, because `DocProse` stops at its edge.
 - Reach for `tip` when the aside claims nothing about stakes. Borrowing `check` for a friendly shortcut paints a shortcut the same green as a confirmed success.
 
 ## Don’t
 
-- For a block that needs its own box — a fenced sample, a table, a card grid. Those belong outside the callout; its body is prose, at most a short list.
-- For an application-screen banner or a form error — use `Alert` directly, which is what this composes.
+- For a block that needs its own box: a fenced sample, a table, a card grid. Those belong outside the callout; its body is prose, at most a short list.
+- For an application-screen banner or a form error: use `Alert` directly, which is what this composes.
 - As a section heading. A callout is an interruption, not structure.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `Alert` — the Azion UI surface this renders on; reach for it directly outside documentation prose.
-- `DocProse` — the contract around it. A callout marks itself `data-doc-chrome`, so prose rules stop at its edge, and `data-doc-block`, so it takes the block rung of the ladder.
+- `Alert`: the Azion UI surface this renders on; reach for it directly outside documentation prose.
+- `DocProse`: the contract around it. A callout marks itself `data-doc-chrome`, so prose rules stop at its edge, and `data-doc-block`, so it takes the block rung of the ladder.
 
 ## Props
 
@@ -49,8 +49,8 @@
 - `data-variant` mirrors the `variant` prop, so a test or a consumer can target one flavour
 - `data-neutral` is present only for `info` and `tip`, the two variants drawn without a severity colour; they differ by glyph
 - `data-doc-block` + `data-doc-chrome` are the `DocProse` contract (block rung; prose stops here)
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap (`src/test/inline-code.test.ts`)
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap (`src/test/inline-code.test.ts`)
 - Inline code copies like it does in `DocProse` (the shared `useInlineCodeCopy`): clicking a chip copies and selects its whole text with a `Copy` / `Copied` tooltip (`<testid>__copy-tip`, teleported) and a polite announcement through the page announcer (`useAnnouncer`); a chip marked `<code data-command>` is also a `role="button"` stop that `Enter` / `Space` copies. A chip inside a link, inside `pre`, or generated by a component is left alone. Inside `DocProse` the callout handles its own chips, so a copy runs once
 
 ## Accessibility
@@ -59,7 +59,7 @@
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
 - ARIA (OD-1129-2): a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
-- Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1 — the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
+- Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1: the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
 - `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
 - Touch target: the callout itself is not interactive; a chip is an inline text control (WCAG 2.5.8 inline exception).
 

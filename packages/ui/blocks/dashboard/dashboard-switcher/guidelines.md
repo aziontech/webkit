@@ -45,23 +45,19 @@ Title `Dashboards` and one sentence that says what the views cover. The heading 
 
 A medium `Select`, a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `prefix` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
 
-### C. Shared period — `FilterMenu` (required)
+### C. Shared period — `Select` (required)
 
-A medium `FilterMenu` with one single-choice field, Period (Last hour, Last 24 hours, Last 7 days, Last 30 days). Its Filter button carries the count of applied filters; picking a period applies it at once. Hidden for a dashboard that owns its period. Never hand-build this filter from a `Popover`, a `Badge` and radios.
+A medium bordered `Select` beside the picker, with `aria-label="Period"` on the trigger and the periods Last hour, Last 24 hours, Last 7 days and Last 30 days; `displayValue` prints the period name. Picking a period applies it at once. Hidden for a dashboard that owns its period. The period is a control of its own, never a `FilterMenu` field or a chip, and never a ghost `Select`.
 
 ### D. Own period — `ToggleGroup` (optional)
 
-When the chosen dashboard owns its period (Executive summary, Spend, Project status), a medium quarter `ToggleGroup` labelled `Quarter` takes the filter's place, so the reader always sees what the figures cover.
+When the chosen dashboard owns its period (Executive summary, Spend, Project status), a medium quarter `ToggleGroup` labelled `Quarter` takes the period's place, so the reader always sees what the figures cover.
 
 ### E. Refresh — `IconButton`, `Tooltip` (required)
 
 An outlined medium `IconButton` at the end of the row, named Refresh by its `Tooltip` and `aria-label`; it emits `refresh` and shows `loading` while the parent refetches (`loading` with `data` already shown).
 
-### F. Applied period — `FilterMenu.ChipGroup` (required)
-
-The applied period as a chip under the controls (`Period: Last 24 hours`), bound to the same model as the menu. The period is required: removing the chip writes the default period (Last 24 hours) back into the model, so the chip comes back naming it and the screen always says which period the figures read. Hidden with the filter.
-
-### G. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
+### F. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
 The chosen dashboard, keyed by its id so switching remounts it: four `StatTile`s with a `Hint` each, the delta read against the comparison period (`vs previous 24 hours`, or `vs previous quarter`), then a `ChartCard` spanning 8 of 12 columns with the dashboard's `Chart` (stacked bars, areas or lines, a `Chart.Tooltip total` when it has more than one series, and a legend with totals) and a `ChartCard` spanning 4 with a ranked `BarList`. When the body fails to load, one danger `Alert` under the page heading offers Retry, and each card keeps its header over a quiet gray band with no words. Each body here is a placeholder with sample figures: in an app, render the matching dashboard block in its place (the bodies of `dashboard-analytics`, `dashboard-security`, `dashboard-scan-results`, `dashboard-breakdown` and the rest), and render `dashboard-configurable` for the Custom entry under Yours. Don't ship the placeholder bodies as the real dashboards.
 
@@ -76,7 +72,7 @@ The block takes its views and the selected view's data through props and emits e
 | `loading`         | `boolean`                  | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch.                           |
 | `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 | `v-model:view`    | `string`                   | The selected view's `value`. Defaults to `traffic`.                                                                             |
-| `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the FilterMenu and its chip. Defaults to `24h`.                                                     |
+| `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the Period `Select`. Defaults to `24h`.                                                             |
 | `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`.                                                                   |
 
 | Event     | Payload   | When                                |
@@ -126,7 +122,7 @@ Then delete `sample.ts` and its import.
 ## Don't
 
 - Don't list the dashboards as tabs; twelve views in four groups need the grouped picker.
-- Don't keep a Period chip that the body ignores.
+- Don't offer a period that the body ignores.
 - Don't put a second period control inside a card.
 
 ## Copy
@@ -135,19 +131,19 @@ Then delete `sample.ts` and its import.
 - **Description:** one sentence on what the views cover. `Traffic, security and business views across every workload, plus a layout of your own.`
 - **Groups:** one word. `Platform`, `Security`, `Business`, `Yours`.
 - **Dashboard names:** a noun phrase in sentence case. `Edge health`, `Funnel and cohorts`.
-- **Chip:** the field, then its value. `Period: Last 7 days`.
+- **Period:** `Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`.
 - **Comparison:** `vs previous 24 hours`, `vs previous quarter`.
 
 ## Accessibility
 
 - The picker trigger is named `Dashboard`; the controls sit in a section labelled `Dashboard controls`, the body in a section named after the dashboard, with `aria-busy` while it loads or refetches.
-- The period lives in `FilterMenu`, which names its applied count on the Filter button and gives every row and chip its own name.
+- The period trigger is named `Period` and reads the applied period.
 - Refresh is an icon-only button with `aria-label="Refresh"`.
 
 ## States
 
 - Default: Traffic over the last 24 hours.
-- OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
+- OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over a quiet gray band
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
@@ -155,6 +151,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-configurable` — the Custom entry, laid out by the reader.
-- `dashboard/dashboard-analytics` (Default and Usage), `dashboard/dashboard-security` — the Traffic, Usage and Threats bodies on their own pages.
-- `dashboard/dashboard-home` — the account overview.
+- `dashboard/dashboard-configurable`: the Custom entry, laid out by the reader.
+- `dashboard/dashboard-analytics` (Default and Usage), `dashboard/dashboard-security`: the Traffic, Usage and Threats bodies on their own pages.
+- `dashboard/dashboard-home`: the account overview.

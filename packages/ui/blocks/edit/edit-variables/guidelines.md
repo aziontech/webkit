@@ -190,9 +190,9 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 ## Related
 
-- `create/create-drawer` — the general drawer create pattern this drawer follows.
-- `view/view-table` — the controls row and table recipe the list page reuses.
-- `edit/edit-rule-builder` — a drawer for ordered conditions and behaviors instead of free pairs.
-- `state/state-form-validation` — when and how errors appear after Save.
-- `InputGroupRoot` — joins label, field and actions into one row; see `skills/azion-ui-form`.
-- `AttributeEditor` and `TagEditor` — the components behind the rows; `TagEditor` for resource tags.
+- `create/create-drawer`: the general drawer create pattern this drawer follows.
+- `view/view-table`: the controls row and table recipe the list page reuses.
+- `edit/edit-rule-builder`: a drawer for ordered conditions and behaviors instead of free pairs.
+- `state/state-form-validation`: when and how errors appear after Save.
+- `InputGroupRoot`: joins label, field and actions into one row; see `skills/azion-ui-form`.
+- `AttributeEditor` and `TagEditor`: the components behind the rows; `TagEditor` for resource tags.

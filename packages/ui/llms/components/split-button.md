@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- A single action → use `button`.
-- A menu with no default action → use `dropdown-menu`.
-- Picking one of a few visible, mutually exclusive options → use `toggle-group`.
+- A single action: use `button`.
+- A menu with no default action: use `dropdown-menu`.
+- Picking one of a few visible, mutually exclusive options: use `toggle-group`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — the primary segment; `variant` here is limited to `primary`, `secondary` and `outline`.
-- [dropdown-menu](dropdown-menu.md) — the overlay menu the toggle composes; use it alone when there is no default action.
-- [icon-button](icon-button.md) — the chevron toggle segment.
+- [button](button.md): the primary segment; `variant` here is limited to `primary`, `secondary` and `outline`.
+- [dropdown-menu](dropdown-menu.md): the overlay menu the toggle composes; use it alone when there is no default action.
+- [icon-button](icon-button.md): the chevron toggle segment.
 
 ## Props
 

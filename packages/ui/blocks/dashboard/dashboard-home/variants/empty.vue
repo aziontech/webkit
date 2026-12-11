@@ -13,8 +13,8 @@
 
 <template>
   <DashboardHome
-    :projects="[]"
-    :resources="[]"
+    :workloads="[]"
+    :applications="[]"
     :domains="[]"
     :recents="[]"
     :domain-availability="availability"

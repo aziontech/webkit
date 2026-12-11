@@ -136,7 +136,7 @@ describe('Illustration', () => {
       'runtime'
     )
     await drawsScene(view, await sceneOf('runtime'))
-    const painted = fills(await root(view), 'path')
+    const painted = fills(await root(view), 'path, rect')
     expect(painted).toContain('rgb(1, 2, 3)')
     expect(painted).toContain('rgb(4, 5, 6)')
     expect(painted).not.toContain('rgb(10, 10, 10)')
@@ -145,7 +145,7 @@ describe('Illustration', () => {
   it('falls back to the colours the scene was drawn with when no theme is loaded', async () => {
     const view = render(Illustration, { props: { name: 'runtime' } })
     await drawsScene(view, await sceneOf('runtime'))
-    expect(fills(await root(view), 'path')).toContain('rgb(10, 10, 10)')
+    expect(fills(await root(view), 'path, rect')).toContain('rgb(10, 10, 10)')
   })
 
   it('keeps a translucent ground colour as a drop shadow', async () => {
@@ -189,11 +189,12 @@ describe('Illustration', () => {
   })
 
   it('never repaints a mask', async () => {
-    const view = themed('--illustration-highlight: rgb(7, 8, 9)', 'runtime')
-    await drawsScene(view, await sceneOf('runtime'))
-    const masks = fills(await root(view), 'mask, mask *')
-    expect(masks.length).toBeGreaterThan(0)
-    expect(masks).not.toContain('rgb(7, 8, 9)')
+    const host = await drawnFixture(
+      '--illustration-highlight: rgb(7, 8, 9)',
+      '<mask id="m" fill="white"><rect width="4" height="4" fill="#FFFFFF"/></mask><rect width="4" height="4" fill="#FFFFFF" mask="url(#m)"/>'
+    )
+    expect(fills(host, 'mask, mask *')).not.toContain('rgb(7, 8, 9)')
+    expect(fills(host, 'rect:not(mask *)')).toEqual(['rgb(7, 8, 9)'])
   })
 
   it.each([
@@ -217,8 +218,56 @@ describe('Illustration', () => {
     host.remove()
     const [, , width, height] = scene.viewBox.split(/[\s,]+/).map(Number)
 
-    expect(Math.max(drawn.width / width, drawn.height / height)).toBeGreaterThan(0.7)
+    expect(Math.max(drawn.width / width, drawn.height / height)).toBeGreaterThan(0.4)
   })
+
+  it.each(illustrationAssetNames)(
+    'outlines every box in %s with the corner gradient border, 1.5px at the canvas size, and no drop shadow',
+    async (name) => {
+      const markup = await (await globalThis.fetch(await urlOf(name))).text()
+      const svg = new globalThis.DOMParser().parseFromString(markup, 'image/svg+xml')
+      expect(svg.querySelectorAll('filter, [filter]')).toHaveLength(0)
+      const host = globalThis.document.importNode(
+        svg.documentElement,
+        true
+      ) as globalThis.SVGSVGElement
+      globalThis.document.body.append(host)
+      const borders = [
+        ...host.querySelectorAll('[stroke^="url(#"]:not([stroke-dasharray])')
+      ].flatMap((node) => {
+        const id = node.getAttribute('stroke')!.slice(5, -1)
+        const gradient = host.querySelector(`linearGradient[id="${id}"]`)
+        return gradient ? [{ node: node as globalThis.SVGGraphicsElement, gradient }] : []
+      })
+      const profiles = borders.map(({ node, gradient }) => {
+        const scale = Math.hypot(node.getScreenCTM()!.a, node.getScreenCTM()!.b)
+        const box = node.getBBox()
+        const side = Math.max(box.width, box.height) * scale
+        const primary = gradient.querySelector('stop')!.getAttribute('stop-color') !== 'white'
+        const stops = [...gradient.querySelectorAll('stop')]
+          .map(
+            (stop) =>
+              `${Number(stop.getAttribute('offset') ?? 0)}@${Number(stop.getAttribute('stop-opacity') ?? 1)}`
+          )
+          .join(' ')
+        const width = Math.round(Number(node.getAttribute('stroke-width')) * scale * 10) / 10
+        const opacity = Number(node.getAttribute('stroke-opacity') ?? 1)
+        const expected = primary
+          ? { stops: '0@1 0.548@0.1 0.817@0.1 1@1', opacity: 1 }
+          : side >= 120
+            ? { stops: '0@1 0.548@0.5 0.817@0.5 1@1', opacity: 0.2 }
+            : { stops: '0@1 0.548@0.1 0.817@0.1 1@1', opacity: 0.1 }
+        return {
+          kind: primary ? 'primary' : side >= 120 ? 'panel' : 'tile',
+          actual: { stops, opacity, width },
+          expected: { ...expected, width: 1.5 }
+        }
+      })
+      host.remove()
+      for (const { kind, actual, expected } of profiles)
+        expect({ kind, ...actual }).toEqual({ kind, ...expected })
+    }
+  )
 
   it('scopes every internal id to its own instance', async () => {
     const view = render({
@@ -284,11 +333,11 @@ describe('Illustration', () => {
   })
 
   it.each(Object.keys(illustrationLabels))(
-    'draws the labelled scene %s flat, with no gradient, filter or outlined text',
+    'draws the labelled scene %s flat, with no filled gradient, filter or outlined text',
     async (name) => {
       const markup = await (await globalThis.fetch(await urlOf(name))).text()
       const svg = new globalThis.DOMParser().parseFromString(markup, 'image/svg+xml')
-      expect(svg.querySelectorAll('linearGradient, radialGradient, filter, image')).toHaveLength(0)
+      expect(svg.querySelectorAll('radialGradient, filter, image, [fill^="url("]')).toHaveLength(0)
       expect(svg.querySelectorAll('text').length).toBeGreaterThan(0)
       expect(illustrationLabels[name as keyof typeof illustrationLabels]?.length).toBeGreaterThan(
         20

@@ -4,7 +4,7 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 2
-checksum: 28c7a562a48fbe2292e1db6df90d8c38c6de92a1256b38ec1f5c1396dddd90c3
+checksum: 38d1d8efc45df12e09ab5e9cf15090b24a47a6eb2f5682b7ec229591f36d81a2
 style_seam: true
 created: 2026-09-23
 last_updated: 2026-11-15
@@ -14,7 +14,7 @@ last_updated: 2026-11-15
 
 ## Purpose
 
-The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language — the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides — so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
+The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language (the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides) so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
 
 ## When to use
 
@@ -25,17 +25,17 @@ The framed content column: a centered, width-capped block carrying only its two 
 
 ## When NOT to use
 
-- For the full-bleed band at the top of a page → use `hero`, which is the hero rule.
-- For one band inside the column → use `module`, the brick this container stacks.
-- For a hairline grid of cells → use `card-grid`, which draws its rules as gaps.
-- For a bordered box around arbitrary content → use `registration-frame`.
+- For the full-bleed band at the top of a page: use `hero`, which is the hero rule.
+- For one band inside the column: use `module`, the brick this container stacks.
+- For a hairline grid of cells: use `card-grid`, which draws its rules as gaps.
+- For a bordered box around arbitrary content: use `registration-frame`.
 
 ## Related
 
-- `hero` — the full-bleed opening band above this column; its `border-b` is this column's top edge.
-- `module` — the brick stacked inside this column.
-- `card-grid` — the hairline cell grid a module's body holds.
-- `registration-frame` — the registration frame a module wraps its body in.
+- `hero`: the full-bleed opening band above this column; its `border-b` is this column's top edge.
+- `module`: the brick stacked inside this column.
+- `card-grid`: the hairline cell grid a module's body holds.
+- `registration-frame`: the registration frame a module wraps its body in.
 
 ## Best practices
 
@@ -109,19 +109,19 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the column is a container and holds no interactive surface of its own.
-- Keyboard map: none — the column is not focusable; `Tab` order is decided entirely by the slotted content.
+- Visible focus: not applicable: the column is a container and holds no interactive surface of its own.
+- Keyboard map: none: the column is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration and the slotted content owns its own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, no interactive control.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration and the slotted content owns its own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, no interactive control.
 
 ## Examples
 
 - Default
-- Widths — composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
-- Bordered — the column with its rules off (mutually-exclusive boolean state of the `bordered` prop)
-- Padded — the column padding its own content (mutually-exclusive boolean state of the `padded` prop)
+- Widths: composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
+- Bordered: the column with its rules off (mutually-exclusive boolean state of the `bordered` prop)
+- Padded: the column padding its own content (mutually-exclusive boolean state of the `padded` prop)
 
 ## Constraints — DO NOT
 

@@ -34,7 +34,7 @@ Where the flow lives: the module with an `href`, then the current page with none
 
 ### E. Account — `DropdownMenu` + `AppHeaderAccount` (required)
 
-The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out.
+The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out. This is the one top bar in the console that carries the account (shell pattern SHELL-AC-1): inside `shell/shell-console` the account lives at the foot of the navigation and its header never shows it; a creation flow drops the navigation, so the account moves up into this bar, at the end, and moves back to the foot of the navigation when the flow returns to the shell.
 
 ### F. Hint — `Tooltip` (required)
 
@@ -44,13 +44,13 @@ Names the icon-only back link with the same text as its `aria-label` (`Back to r
 
 The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the sample user the bar renders when `account` is left out.
 
-| Prop         | Type                 | What it does                                                                    |
-| ------------ | -------------------- | ------------------------------------------------------------------------------- |
-| `account`    | `CreationBarAccount` | The signed-in user: the avatar initials and the name and email in the menu.     |
-| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens. |
-| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                      |
-| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                 |
-| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.      |
+| Prop         | Type                 | What it does                                                                           |
+| ------------ | -------------------- | -------------------------------------------------------------------------------------- |
+| `account`    | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. |
+| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens.        |
+| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                             |
+| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                        |
+| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.             |
 
 | Event            | Payload          | When                                                                |
 | ---------------- | ---------------- | ------------------------------------------------------------------- |
@@ -97,12 +97,14 @@ Then delete `sample.ts` and its import.
 - Wire the back button and the crumb links to the same place the user came from.
 - Route Back and the crumbs through the router (`@back`, `@navigate`), so the app-wide leave guard confirms before a dirty form is left (the flow owns that dialog, not the bar).
 - Keep the avatar even when back and crumb are gone.
+- Keep the account here only because the flow has no navigation: once the user is back in `shell/shell-console`, it is at the foot of the navigation again, not in that shell's header.
 
 ## Don't
 
 - Don't render the navigation rail or a second header under this one.
 - Don't add Create, search or the Agent button: they invite the user to start a second task.
 - Don't make the last crumb a link.
+- Don't copy this bar's account avatar into the console shell's header: there the navigation holds it.
 
 ## Copy
 
@@ -124,6 +126,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `shell/shell-console` — the persistent shell the flow returns to.
-- `top-bar/top-bar-auth` — the bar of signed-out screens.
-- `create/create-hub`, `create/create-wizard` — render the CreateHub and Terminal states.
+- `shell/shell-console`: the persistent shell the flow returns to.
+- `top-bar/top-bar-auth`: the bar of signed-out screens.
+- `create/create-hub`, `create/create-wizard`: render the CreateHub and Terminal states.

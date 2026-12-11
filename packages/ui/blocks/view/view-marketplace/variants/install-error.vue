@@ -4,7 +4,7 @@
 
 <template>
   <ViewMarketplace
-    default-integration="request-signer"
+    active-key="request-signer"
     default-application="checkout"
     error="The application already runs 10 functions, the most it can hold."
   />

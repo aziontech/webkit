@@ -2,16 +2,38 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import { type Component, nextTick, onMounted, onScopeDispose, ref, shallowRef } from 'vue'
 
+  import { centerChildren, isolateTarget } from '../lib/center-preview'
   import { scheduleMount } from '../lib/mount-queue'
   import { loadExample } from '../lib/route-data'
 
-  const props = defineProps<{ dir: string; file: string }>()
+  const props = withDefaults(defineProps<{ dir: string; file: string; focus?: string }>(), {
+    focus: ''
+  })
 
   const stageEl = ref<HTMLElement | null>(null)
+  const frameEl = ref<HTMLElement | null>(null)
   const live = shallowRef<Component | null>(null)
+  const centered = ref(false)
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
   let disposed = false
+  let frame = 0
+
+  function isolate(attempt = 0) {
+    const root = frameEl.value
+    if (!root) {
+      if (attempt < 20) frame = requestAnimationFrame(() => isolate(attempt + 1))
+      return
+    }
+    if (!isolateTarget(root, props.focus)) {
+      if (props.focus && attempt < 20) {
+        frame = requestAnimationFrame(() => isolate(attempt + 1))
+        return
+      }
+      centerChildren(root)
+    }
+    centered.value = true
+  }
 
   // Loading the module and mounting it take separate idle slots: the import
   // resolves outside the queue, so mounting on resolve would skip its scroll
@@ -19,9 +41,10 @@
   async function load() {
     const component = (await loadExample(props.dir, props.file)) ?? null
     if (disposed) return
-    cancel = scheduleMount(() => {
+    cancel = scheduleMount(async () => {
       live.value = component
-      return nextTick()
+      await nextTick()
+      frame = requestAnimationFrame(() => isolate())
     })
   }
 
@@ -43,6 +66,7 @@
     disposed = true
     observer?.disconnect()
     cancel?.()
+    cancelAnimationFrame(frame)
   })
 </script>
 
@@ -50,7 +74,7 @@
   <div
     ref="stageEl"
     :data-example="`${dir}/${file}`"
-    class="flex h-full w-full items-center justify-center [contain-intrinsic-size:auto_13rem] [content-visibility:auto]"
+    class="flex h-full w-full items-center-safe justify-center-safe [contain-intrinsic-size:auto_13rem] [content-visibility:auto]"
   >
     <Transition
       mode="out-in"
@@ -58,7 +82,9 @@
     >
       <div
         v-if="live"
-        class="w-full min-w-0"
+        ref="frameEl"
+        :data-centered="centered || null"
+        class="w-full min-w-0 data-centered:grid data-centered:place-items-center"
       >
         <component :is="live" />
       </div>

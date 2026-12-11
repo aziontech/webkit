@@ -19,15 +19,15 @@
 
 - As content: it is `aria-hidden` and says nothing.
 - Behind dense text or a form.
-- For a plain texture — use `Texture`.
+- For a plain texture: use `Texture`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `Hero` — the `background` slot it fills.
-- `NetworkMap`, `SpinningGlobe` — what it draws.
-- `Texture` — the dot lattice.
-- `Banner` — the announcement band (unrelated surface).
+- `Hero`: the `background` slot it fills.
+- `NetworkMap`, `SpinningGlobe`: what it draws.
+- `Texture`: the dot lattice.
+- `Banner`: the announcement band (unrelated surface).
 
 ## Props
 

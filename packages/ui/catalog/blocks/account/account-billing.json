@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: the plan name and every value as skeletons, Change plan and Contact sales disabled, and the invoices table's loading rows.",
+   "summary": "The first load on the Plan tab: the plan name and every value as skeletons, Change plan and Contact sales disabled.",
    "file": "blocks/account/account-billing/variants/loading.vue"
   },
   {
@@ -12,17 +12,17 @@
   },
   {
    "name": "NoInvoices",
-   "summary": "A new account before its first billing cycle closes: the plan cards, then a flush EmptyState that says when the first invoice appears.",
+   "summary": "A new account before its first billing cycle closes, on the Invoices tab: a flush EmptyState that says when the first invoice appears.",
    "file": "blocks/account/account-billing/variants/no-invoices.vue"
   },
   {
    "name": "NoSubscription",
-   "summary": "An account with no plan yet: the Subscription plan card says so and offers a primary Choose a plan that emits change-plan, over an empty invoice history.",
+   "summary": "An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.",
    "file": "blocks/account/account-billing/variants/no-subscription.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
+   "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
    "file": "blocks/account/account-billing/variants/no-match.vue"
   },
   {
@@ -34,11 +34,16 @@
  "sfcFile": "blocks/account/account-billing/account-billing.vue",
  "guidelinesFile": "blocks/account/account-billing/guidelines.md",
  "fileSources": [
-  "sample.ts",
+  "billing-card.ts",
   "billing-format.ts",
+  "sample.ts",
+  "parts/billing-card-drawer.vue",
+  "parts/billing-drawer.vue",
+  "parts/billing-information-drawer.vue",
   "parts/billing-invoices.vue",
   "parts/billing-payment-details.vue",
   "parts/billing-payment-methods.vue",
-  "parts/billing-plan-cards.vue"
+  "parts/billing-plan-cards.vue",
+  "parts/billing-plan-upgrade.vue"
  ]
 }

@@ -62,7 +62,7 @@ Resolve every reference in this order, and stop at the first that answers:
    `StatusIndicator` with `severity="warning"`, or muted text plus an icon with a name). The ID stays
    visible so the person can report it, and the state does not look like data.
 
-```ts
+```ts lookups.ts
 export function referenceLabel(kind: LookupKind, id: number | string, embedded?: { name?: string | null }) {
   if (embedded?.name) return embedded.name
   const hit = cachedOptions(kind).find((option) => String(option.value) === String(id))
@@ -95,7 +95,7 @@ show:
 
 <!-- snippet: partial -->
 
-```vue
+```vue network-service-picker.vue
 <script setup lang="ts">
   import MultiSelect from '@aziontech/ui/multi-select'
   import { computed } from 'vue'

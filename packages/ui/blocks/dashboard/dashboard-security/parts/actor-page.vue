@@ -3,14 +3,15 @@
   import Button from '@aziontech/ui/button'
   import Chart, { type ChartSeries } from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
-  import FilterMenu, { type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
   import PageHeader from '@aziontech/ui/page-header'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -18,7 +19,7 @@
     sampleActorCategories,
     sampleActorDestinations,
     sampleActorFigures,
-    sampleActorFilterFields,
+    sampleActorFilterProperties,
     sampleActorOutcomes,
     sampleActorRows,
     sampleActors,
@@ -31,8 +32,8 @@
 
   const comparison = 'vs prior day'
   const timeRange = ref('Last 24 hours')
-  const filters = ref<FilterMenuModel>({})
-  const destination = ref('')
+  const emptyQuery = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
+  const query = ref<PropertyFilterQuery>(emptyQuery())
   const activeIndex = ref<number | null>(null)
 
   const labels = Array.from(
@@ -44,24 +45,21 @@
   const formatCount = (value: number) =>
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
 
-  const picked = (id: string) => (filters.value[id] ?? []).map(String)
-  const keeps = (id: string, value: string) => {
-    const values = picked(id)
-    return !values.length || values.includes(value)
-  }
-  const host = computed(() => destination.value.trim().toLowerCase())
+  const searchFields = ['actor', 'outcome', 'category', 'destination']
 
-  const filtering = computed(
-    () => Object.values(filters.value).some((values) => values.length > 0) || host.value !== ''
-  )
+  const keeps = (key: string, value: string) => {
+    const tokens = query.value.tokens.filter((token) => token.propertyKey === key)
+    return (
+      !tokens.length ||
+      matchesQuery({ [key]: value }, { ...query.value, tokens }, sampleActorFilterProperties)
+    )
+  }
+
+  const filtering = computed(() => query.value.tokens.length > 0)
 
   const filteredRows = computed(() =>
-    sampleActorRows.filter(
-      (row) =>
-        keeps('actor', row.actor) &&
-        keeps('outcome', row.outcome) &&
-        keeps('category', row.category) &&
-        (!host.value || row.destination.toLowerCase().includes(host.value))
+    sampleActorRows.filter((row) =>
+      matchesQuery(row, query.value, sampleActorFilterProperties, searchFields)
     )
   )
 
@@ -111,10 +109,7 @@
     narrow(sampleActorCategories, (item) => keeps('category', String(item.id ?? item.name)))
   )
   const visibleDestinations = computed(() =>
-    narrow(
-      sampleActorDestinations,
-      (item) => !host.value || item.name.toLowerCase().includes(host.value)
-    )
+    narrow(sampleActorDestinations, (item) => keeps('destination', item.name))
   )
 
   const emptyTitle = computed(() =>
@@ -127,8 +122,7 @@
   )
 
   const clearFilters = () => {
-    filters.value = {}
-    destination.value = ''
+    query.value = emptyQuery()
   }
 </script>
 
@@ -140,56 +134,45 @@
         description="What each actor requested through the rules and what the rules decided."
       >
         <template #actions>
-          <Select
-            :options="sampleActorTimeRanges"
-            variant="ghost"
-            v-model="timeRange"
-            size="medium"
+          <div class="shrink-0">
+            <Select
+              :options="sampleActorTimeRanges"
+              v-model="timeRange"
+              size="medium"
+            >
+              <Select.Trigger aria-label="Time range" />
+              <Select.Content />
+            </Select>
+          </div>
+          <Tooltip
+            content="Refresh"
+            class="shrink-0"
           >
-            <Select.Trigger aria-label="Time range" />
-            <Select.Content />
-          </Select>
-          <IconButton
-            icon="az az-refresh"
-            variant="outline"
-            size="medium"
-            aria-label="Refresh"
-            @click="(event: MouseEvent) => emit('refresh', event)"
-          />
+            <IconButton
+              icon="az az-refresh"
+              variant="outline"
+              size="medium"
+              aria-label="Refresh"
+              @click="(event: MouseEvent) => emit('refresh', event)"
+            />
+          </Tooltip>
         </template>
       </PageHeader>
 
       <section
         aria-label="Filters"
-        class="flex min-w-0 flex-col gap-(--spacing-xs)"
+        class="flex min-w-0 items-start gap-(--layout-group-gap)"
       >
-        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-          <FilterMenu
-            v-model="filters"
-            :fields="sampleActorFilterFields"
-            size="medium"
+        <div class="flex min-w-0 grow">
+          <PropertyFilter
+            v-model:query="query"
+            :properties="sampleActorFilterProperties"
+            :total-count="filteredRows.length"
+            :show-clear="filteredRows.length > 0"
+            placeholder="Filter requests"
+            aria-label="Filter requests"
           />
-          <div class="w-full min-w-0 sm:w-(--container-3xs)">
-            <Input
-              v-model="destination"
-              placeholder="Filter by host"
-              size="medium"
-              aria-label="Destination host"
-            >
-              <template #leading>
-                <span
-                  class="text-body-sm text-(--text-muted)"
-                  aria-hidden="true"
-                  >Destination</span
-                >
-              </template>
-            </Input>
-          </div>
         </div>
-        <FilterMenu.ChipGroup
-          v-model="filters"
-          :fields="sampleActorFilterFields"
-        />
       </section>
 
       <StatTileGroup aria-label="Outcomes">

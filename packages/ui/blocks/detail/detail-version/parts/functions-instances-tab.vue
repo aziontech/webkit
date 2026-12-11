@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CodeEditor from '@aziontech/ui/code-editor'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
@@ -11,15 +10,22 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
-  import type { FunctionInstance, FunctionOption, RecordListProps } from '../detail-version-lists'
+  import {
+    emptyFilter,
+    filterProperties,
+    type FunctionInstance,
+    type FunctionOption,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleFunctionInstances, sampleFunctionOptions } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -67,7 +73,7 @@
     sent
   } = useRecordList(props, () => sampleFunctionInstances)
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const functionSelectOpen = ref(false)
@@ -140,6 +146,7 @@
       id: editingId.value,
       active: editing.value?.active ?? true,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       functionId: form.functionId,
@@ -152,15 +159,22 @@
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(instanceColumns, instances.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingInstances = computed(() =>
     instances.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         instanceColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingInstances.value.length === 0)
 </script>
 
 <template>
@@ -169,9 +183,7 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <ListTabHeader
           title="Functions Instances"
           description="Functions instantiated on this resource with their own arguments. A rule runs an instance."
@@ -180,14 +192,21 @@
           @action="openInstance()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search functions instances"
+            v-model:query="query"
+            filter-label="Filter functions instances"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-functions-instances.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -200,14 +219,11 @@
                 aria-label="Functions instances"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openInstance(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-functionId="{ value }">
                   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -230,26 +246,26 @@
                   }}</span>
                 </template>
                 <template #cell-active="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? 'Active' : 'Inactive'"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching functions instances"
                     empty-title="No functions instances yet"
                     icon="az az-functions"
                     :empty-action-label="readonly ? '' : 'Add function instance'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openInstance()"
                   />
                 </template>

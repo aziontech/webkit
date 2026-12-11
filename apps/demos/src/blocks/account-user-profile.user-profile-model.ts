@@ -1,6 +1,14 @@
 /** Active tab of the user profile page. */
 export type UserProfileTab = 'overview' | 'profile' | 'security' | 'notifications' | 'preferences'
 
+export const USER_PROFILE_TABS: UserProfileTab[] = [
+  'overview',
+  'profile',
+  'security',
+  'notifications',
+  'preferences'
+]
+
 /** Category of a platform contribution. */
 export type UserProfileContributionCategory = 'deploy' | 'function' | 'security'
 
@@ -69,6 +77,8 @@ export interface UserProfileYearActivity {
 
 /** Personal profile, contact and visibility data. */
 export interface UserProfileData {
+  /** Stable user identifier, shown with a copy button. */
+  id: string
   /** First name. */
   firstName: string
   /** Last name. */
@@ -79,6 +89,8 @@ export interface UserProfileData {
   role: string
   /** Primary email address. */
   email: string
+  /** The person's photo URL; empty shows the initials. */
+  avatar?: string
   /** Verified addresses notifications can be sent to. */
   alternateEmails: string[]
   /** ISO 3166-1 alpha-2 country of the phone number. */
@@ -95,6 +107,10 @@ export interface UserProfileData {
   location: string
   /** Year the user joined the Azion platform. */
   memberSince: string
+  /** ISO timestamp of the last sign-in. */
+  lastSignInAt: string
+  /** ISO timestamp of the last profile change. */
+  updatedAt: string
   /** Short bio. */
   bio: string
   /** Website or GitHub profile URL. */
@@ -165,14 +181,16 @@ export interface UserProfileNotificationSettings {
   tokenAlerts: boolean
   /** Show release notes and tips in the console. */
   releaseNotes: boolean
+  /** Occasional emails about new features and changes. */
+  productUpdates: boolean
 }
 
-/** Console theme and keyboard shortcut preferences. */
+/** Keyboard shortcut preferences, saved with the profile. */
 export interface UserProfilePreferences {
-  /** Console theme. */
-  theme: 'system' | 'dark' | 'light'
   /** Keyboard shortcuts on, and their hints shown on buttons and menus. */
   keyboardShortcuts: boolean
+  /** Animations and transitions cut to an instant across the console. */
+  reduceMotion: boolean
 }
 
 /** The password fields of the security tab. */

@@ -4,10 +4,8 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
-  import LanguageSelect from '@aziontech/ui/language-select'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
@@ -25,10 +23,6 @@
     fullName: string
     /** Sign-in and notification address. */
     email: string
-    /** Timezone option value. */
-    timezone: string
-    /** Interface language option value. */
-    language: string
     /** Occasional product emails. */
     productUpdates: boolean
   }
@@ -55,16 +49,6 @@
     submit: [event: Event, values: SettingsFormProfile]
     discard: [event: MouseEvent]
   }>()
-
-  const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
-  ]
-  const labelOf = (list: SelectOptionItem[]) => (value: string) =>
-    list.find((option) => option.value === value)?.label ?? ''
 
   const saved = computed<SettingsFormProfile>(() => props.profile ?? sampleProfile)
   const form = reactive<SettingsFormProfile>({ ...saved.value })
@@ -130,7 +114,7 @@
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
         title="Preferences"
-        description="Choose the timezone, language and emails for your account. Your name and email are on your profile."
+        description="Choose the emails you get about your account. Language, time zone and theme are in General."
         size="small"
         title-id="preferences-title"
       />
@@ -142,55 +126,6 @@
         <legend class="sr-only">Preferences</legend>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
-          <Subheader
-            title="Time and language"
-            size="small"
-          />
-          <Card :padded="false">
-            <template #default>
-              <Item.List>
-                <SettingsRow
-                  title="Timezone"
-                  description="Times across the app are shown in this zone."
-                >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <Select
-                      :options="timezones"
-                      v-model="form.timezone"
-                      size="large"
-                      :disabled="submitting"
-                      class="w-full"
-                      :display-value="labelOf(timezones)"
-                    >
-                      <Select.Trigger
-                        id="profile-timezone"
-                        aria-label="Timezone"
-                      />
-                      <Select.Content />
-                    </Select>
-                  </div>
-                </SettingsRow>
-                <SettingsRow
-                  title="Language"
-                  description="The interface language."
-                >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <LanguageSelect
-                      id="profile-language"
-                      v-model="form.language"
-                      size="large"
-                      :disabled="submitting"
-                      aria-label="Language"
-                      class="w-full"
-                    />
-                  </div>
-                </SettingsRow>
-              </Item.List>
-            </template>
-          </Card>
-        </section>
-
-        <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
           <Subheader
             title="Notifications"
             size="small"
@@ -216,60 +151,68 @@
       </fieldset>
     </div>
 
-    <SaveBar
-      variant="plain"
-      shortcut="meta+s"
-      @save="onSaveShortcut"
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
     >
-      <template
-        v-if="failed"
-        #leading
+      <SaveBar
+        v-if="dirty || submitting || failed"
+        shortcut="meta+s"
+        @save="onSaveShortcut"
       >
-        <i
-          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
-          aria-hidden="true"
-        />
-        <p
-          role="alert"
-          class="min-w-0 text-body-sm text-(--text-default)"
+        <template v-if="!failed">You have unsaved changes.</template>
+        <template
+          v-if="failed"
+          #leading
         >
-          <span class="text-label-sm">The profile wasn't saved.</span>
-          {{ error }}
-        </p>
-      </template>
-      <template #actions>
-        <Button
-          type="button"
-          label="Discard"
-          variant="outline"
-          size="medium"
-          :disabled="submitting || !dirty"
-          @click="discard"
-        />
-        <Button
-          variant="primary"
-          size="medium"
-          :loading="submitting"
-          :disabled="!dirty"
-          @click="submit"
-          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-        >
-          Save
-          <span
-            v-if="shortcutsEnabled"
-            class="pointer-coarse:hidden"
+          <i
+            class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
             aria-hidden="true"
-            data-testid="shortcut-hint"
+          />
+          <p
+            role="alert"
+            class="min-w-0 text-body-sm text-(--text-default)"
           >
-            <Kbd
-              meta
-              size="small"
-              >S</Kbd
+            <span class="text-label-sm">The profile wasn't saved.</span>
+            {{ error }}
+          </p>
+        </template>
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            :disabled="submitting || !dirty"
+            @click="discard"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="submitting"
+            :disabled="!dirty"
+            @click="submit"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+          >
+            Save
+            <span
+              v-if="shortcutsEnabled"
+              class="pointer-coarse:hidden"
+              aria-hidden="true"
+              data-testid="shortcut-hint"
             >
-          </span>
-        </Button>
-      </template>
-    </SaveBar>
+              <Kbd
+                meta
+                size="small"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
 
     <ConfirmDialog v-bind="leaveDialog">
       <template #actions>

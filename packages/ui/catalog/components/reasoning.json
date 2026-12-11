@@ -8,7 +8,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "The model is still reasoning: the label reads `Thinking` and pulses; when it turns false the label shows how long it took."
+   "doc": "The model is still reasoning: the label reads `Thinking` and shimmers; when it turns false the label shows how long it took."
   },
   {
    "name": "duration",
@@ -53,7 +53,7 @@
    "notes": "The trace: short narration, steps, inline code. Kept as it was once thinking ends."
   }
  ],
- "purpose": "Shows the model's thinking before its response (Cloudscape Thinking pattern, AI Elements Reasoning): a disclosure whose label reads `Thinking` (pulsing) while the model reasons and `Thought for 14 seconds` once it is done, with the trace inside. Collapsed by default in a chat, where the response is the main content. The duration comes from the server (`duration`) or is measured from `streaming` turning on to turning off, rounded to whole seconds. An optional `Skip thinking` lets the reader ask for the response now.",
+ "purpose": "Shows the model's thinking before its response (Cloudscape Thinking pattern, AI Elements Reasoning): a disclosure whose label reads `Thinking` (shimmering) while the model reasons and `Thought for 14 seconds` once it is done, with the trace inside. Collapsed by default in a chat, where the response is the main content. The duration comes from the server (`duration`) or is measured from `streaming` turning on to turning off, rounded to whole seconds. An optional `Skip thinking` lets the reader ask for the response now.",
  "useWhen": [
   "The model performs extended reasoning before answering, and the trace helps the reader trust or check the response."
  ],

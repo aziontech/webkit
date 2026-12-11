@@ -24,8 +24,8 @@ import {
   type CodeEditorMonaco,
   type CodeEditorMonacoEditor,
   type CodeEditorMonacoModule,
-  fontFromTokens,
   highlightCalls,
+  metricsFromTokens,
   themeFromTokens
 } from '../monaco'
 
@@ -115,7 +115,7 @@ function startSession(
     language: options.language(),
     diff: options.diff(),
     uri: file && Uri ? Uri.parse(`inmemory://azion-ui/${options.uid}/${file}`) : undefined,
-    options: { ...options.options(), ...fontFromTokens(root), theme: CODE_EDITOR_THEME }
+    options: { ...options.options(), ...metricsFromTokens(root), theme: CODE_EDITOR_THEME }
   })
   labelSides(current, options.labels())
   applyMonacoA11y(current.editor, a11yOf(options))

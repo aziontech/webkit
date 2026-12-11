@@ -28,20 +28,20 @@
 
 ## Don’t
 
-- Navigation between views of the app → use `sidebar-menu` inside `sidebar`.
-- Flat records with several attributes each → use `table`.
-- A few sections of free content that open and close → use `accordion`.
-- A two- or three-level directory of destinations on a marketing page → use `link-directory`.
+- Navigation between views of the app: use `sidebar-menu` inside `sidebar`.
+- Flat records with several attributes each: use `table`.
+- A few sections of free content that open and close: use `accordion`.
+- A two- or three-level directory of destinations on a marketing page: use `link-directory`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [table](table.md) — the flat, multi-column view of the same records; switch to it when columns matter more than nesting.
-- [sidebar-menu](sidebar-menu.md) — the hierarchical list for app navigation, with routes and active state instead of selection.
-- [accordion](accordion.md) — disclosure of free content panels rather than rows of one kind.
-- [list-state](list-state.md) — renders the tree's loading, failed, empty, no-match and load-more states (`size="medium"`), after the tree element.
-- [empty-state](empty-state.md) — what `list-state` renders when `items` is empty.
-- [skeleton](skeleton.md) — the rows the tree renders while `loading` (in the `list-state` `loading` slot).
+- [table](table.md): the flat, multi-column view of the same records; switch to it when columns matter more than nesting.
+- [sidebar-menu](sidebar-menu.md): the hierarchical list for app navigation, with routes and active state instead of selection.
+- [accordion](accordion.md): disclosure of free content panels rather than rows of one kind.
+- [list-state](list-state.md): renders the tree's loading, failed, empty, no-match and load-more states (`size="medium"`), after the tree element.
+- [empty-state](empty-state.md): what `list-state` renders when `items` is empty.
+- [skeleton](skeleton.md): the rows the tree renders while `loading` (in the `list-state` `loading` slot).
 
 ## Props
 
@@ -93,20 +93,20 @@
 
 - Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (failed, Try again); `empty` (`EmptyState`); `no-match`; load more.
 - List state contract (CODE_QUALITY § 3.7): the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
-- Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty → the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
+- Precedence: `loading` > Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` > the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
 - No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
 - Load states (decisions R1-L7-3 and R1-PICKERS, roadmap 1.11): `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it (R2-E3-1). Not enough data: one node is still data, so there is no separate not-enough-data state.
 - `data-slot="tree"` on the root.
 - `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
 - A click on a row while Shift, Ctrl or Cmd is held does not start a native text selection (the tree prevents the default of that `mousedown`), so a range or toggle selection never highlights the labels; a plain drag still selects label text for copying, and the rename field and the `actions` region are left alone.
-- Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row — a Skeleton bar plus a visually hidden `role="status"` reading the locale's `tree.loadingChildren` (`Loading`) — instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
+- Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row, a Skeleton bar plus a visually hidden `role="status"` reading the locale's `tree.loadingChildren` (`Loading`), instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
 - Renaming: the label region of the node being renamed is a text field (`<testId>__rename`, `data-slot="tree-rename"`), focused with its text selected; the chevron, glyph slot and `actions` stay. One field at a time.
 - `data-state="open|closed"` on each parent row and its chevron (drives the rotation); absent on leaves. The tree is not an overlay, so this is disclosure state only.
 - `data-selected` on the selected row (only while `selectable`); `data-disabled` on a disabled row.
 - Collapsed children are not rendered (`v-if`), so they cost nothing and are out of the accessibility tree.
 - A disabled node can still be focused (arrow keys) and, if it is a parent, expanded and collapsed; it cannot be selected, renamed, or emit `item-click` / `item-double-click`.
-- `data-testid`: the root falls back to `data-tree` (a consumer `data-testid` wins); parts derive from the resolved root id — `<testId>__item` on every treeitem, `<testId>__toggle` on every chevron. Each treeitem also carries `data-item-id="<item.id>"` so a test reaches one node without depending on DOM order.
+- `data-testid`: the root falls back to `data-tree` (a consumer `data-testid` wins); parts derive from the resolved root id: `<testId>__item` on every treeitem, `<testId>__toggle` on every chevron. Each treeitem also carries `data-item-id="<item.id>"` so a test reaches one node without depending on DOM order.
 - Loading renders five Skeleton rows (`variant="rectangle"`, the row height of `size`, descending widths) at top level.
 
 ## Accessibility
@@ -116,17 +116,17 @@
 - Disabled: a disabled node carries `aria-disabled="true"`.
 - Roving tabindex: exactly one treeitem has `tabindex="0"`, every other `-1`. The tab stop is the selected node when it is visible, else the last focused node when visible, else the first node. When the tab-stop node is hidden by a collapse (from the keyboard or from a `v-model:open-keys` change), the tab stop moves to its nearest visible ancestor. Clicking a row moves the tab stop and focus to it.
 - Keyboard map (required, on the focused treeitem):
-  - `ArrowDown` / `ArrowUp` — focus the next / previous visible node, without wrapping.
-  - `ArrowRight` — on a collapsed parent, expand it (focus stays); on an expanded parent, focus its first child; on a leaf, nothing.
-  - `ArrowLeft` — on an expanded parent, collapse it (focus stays); otherwise focus the parent node; on a top-level collapsed parent or leaf, nothing.
-  - `Home` / `End` — focus the first / last visible node.
-  - `Enter` / `Space` — activate the node: select it when `selectable`, then emit `item-click`; nothing on a disabled node. `Space` does not scroll the page. With `selectable="multiple"`, `Enter` selects only the node and `Space` toggles it in the selection (no `item-click`).
-  - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only) — move focus and add the node reached to the selection.
-  - `Ctrl+A` / `Cmd+A` (multiple only) — select every visible, enabled node.
+  - `ArrowDown` / `ArrowUp`: focus the next / previous visible node, without wrapping.
+  - `ArrowRight`: on a collapsed parent, expand it (focus stays); on an expanded parent, focus its first child; on a leaf, nothing.
+  - `ArrowLeft`: on an expanded parent, collapse it (focus stays); otherwise focus the parent node; on a top-level collapsed parent or leaf, nothing.
+  - `Home` / `End`: focus the first / last visible node.
+  - `Enter` / `Space`: activate the node: select it when `selectable`, then emit `item-click`; nothing on a disabled node. `Space` does not scroll the page. With `selectable="multiple"`, `Enter` selects only the node and `Space` toggles it in the selection (no `item-click`).
+  - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only): move focus and add the node reached to the selection.
+  - `Ctrl+A` / `Cmd+A` (multiple only): select every visible, enabled node.
   - `F2` (`editable` only) — open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
   - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
-  - `Tab` / `Shift+Tab` — leave the tree from the tab stop; the tree is one tab stop.
-  - Type-ahead — a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
+  - `Tab` / `Shift+Tab`: leave the tree from the tab stop; the tree is one tab stop.
+  - Type-ahead: a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
   - `*` (expand siblings) is not part of v1.
   - A disabled parent does not expand or collapse from the keyboard (`ArrowLeft` still moves to its parent), and any key pressed with `Alt` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `tree.test.ts` › does not expand a disabled branch from the keyboard, leaves Alt with an arrow to the browser.
 - Row actions (WAI-ARIA treegrid pattern): when the `actions` slot is used, the tree renders as a `<div role="treegrid">` so screen readers reach each row's controls. Each node's row is the focusable `role="row"` (carrying `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-labelledby` and the roving `tabindex`); it holds two `role="gridcell"`s: the label cell (chevron, glyph and label, `tabindex="-1"`) and the actions cell. The nesting wrappers (`li`, the children `ul`) are `role="none"`, so rows stay owned by the treegrid while the indent guide and the nested layout stay the same; the lazy loading row is a `role="row"` with `aria-busy`. Every `actions` control is parked at `tabindex="-1"` so the treegrid stays one tab stop. Keyboard map on top of the tree map:
@@ -134,7 +134,7 @@
   - In a row, `ArrowRight` / `ArrowLeft` move between the label cell and each `actions` control; `ArrowLeft` on the label cell, or `Escape` anywhere in the row, returns focus to the row. `ArrowDown` / `ArrowUp` move to the same cell of the next / previous visible row. `Enter` on the label cell activates the row; `Enter` / `Space` on a control are the control's own.
   - Without the `actions` slot the tree keeps the `tree` / `treeitem` / `group` structure above.
 - Chevron: a `<button type="button" tabindex="-1" aria-hidden="true">` that toggles the parent on click (pointer affordance; keyboard expansion is ArrowRight / ArrowLeft on the treeitem). It never receives focus and is not announced.
-- Visible focus: the indicator is drawn on the focused node's own row (in the treegrid, on the focused row or cell), not around its whole subtree — `focus-visible:outline-none` on the treeitem and a 1px `var(--ring-color)` border on the row's `after:` layer, inset in the row (an arbitrary variant scoped to `:focus-visible > row`); the label cell of a treegrid row takes `ring-1 ring-inset`. `var(--ring-color)` against the canvas and `var(--bg-selected)` is at least 3:1 in both themes (dark gray-500 on black 5.3:1, on gray-750 3.4:1; light gray-600 on gray-100 5.3:1, on gray-200 4.6:1), so the 1px indicator meets WCAG 2.1 1.4.11.
+- Visible focus: the indicator is drawn on the focused node's own row (in the treegrid, on the focused row or cell), not around its whole subtree, `focus-visible:outline-none` on the treeitem and a 1px `var(--ring-color)` border on the row's `after:` layer, inset in the row (an arbitrary variant scoped to `:focus-visible > row`); the label cell of a treegrid row takes `ring-1 ring-inset`. `var(--ring-color)` against the canvas and `var(--bg-selected)` is at least 3:1 in both themes (dark gray-500 on black 5.3:1, on gray-750 3.4:1; light gray-600 on gray-100 5.3:1, on gray-200 4.6:1), so the 1px indicator meets WCAG 2.1 1.4.11.
 - Loading: the root carries `aria-busy="true"`; the Skeleton rows are `aria-hidden`, and no `role="tree"` is rendered without treeitems. While `loadingMore` the tree element carries `aria-busy="true"`.
 - List states: `ListState` sits after the tree element (its Try again and Load more buttons are not treeitems) and speaks loading, failed, empty, no-match and result counts through `useAnnouncer`; the tree renders no `aria-live` region.
 - Glyphs (`item.icon`), the chevron and the indent guide are decorative (`aria-hidden="true"`).

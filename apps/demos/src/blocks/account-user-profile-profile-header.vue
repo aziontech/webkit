@@ -32,17 +32,15 @@
 </script>
 
 <template>
-  <header
-    class="flex min-w-0 items-center gap-(--spacing-sm) @5xl/profile:flex-col @5xl/profile:items-start"
-  >
+  <header class="flex min-w-0 items-center gap-(--spacing-md)">
     <Skeleton
       v-if="loading"
       width="3rem"
       height="3rem"
-      variant="circle"
     />
     <Avatar
       v-else
+      :src="profile.avatar"
       :label="initials"
       :alt="fullName"
       size="large"
@@ -58,10 +56,13 @@
         v-else
         class="flex flex-wrap items-center gap-(--spacing-xs)"
       >
-        <h1 class="text-heading-sm text-(--text-default) @5xl/profile:text-heading-md">
+        <h1 class="text-heading-md text-(--text-default)">
           {{ fullName }}
         </h1>
-        <Tag :label="profile.role" />
+        <Tag
+          :label="profile.role"
+          variant="accent"
+        />
       </div>
       <Skeleton
         key="skeleton-3"
@@ -71,23 +72,15 @@
       />
       <ul
         v-else
-        class="flex min-w-0 flex-wrap text-body-sm text-(--text-muted) @5xl/profile:flex-col @5xl/profile:gap-(--spacing-2xs)"
+        class="flex min-w-0 flex-wrap gap-x-(--spacing-md) gap-y-(--spacing-2xs) text-body-sm text-(--text-muted)"
       >
         <li
-          v-for="(detail, index) in details"
+          v-for="detail in details"
           :key="detail.text"
-          :data-listed="index > 0 || null"
-          class="not-last:after:px-(--spacing-2xs) not-last:after:content-['·'_/_''] @5xl/profile:not-last:after:hidden @5xl/profile:data-[listed]:hidden"
         >
           <bdi :dir="detail.dir">{{ detail.text }}</bdi>
         </li>
       </ul>
-      <p
-        v-if="!loading && profile.bio"
-        class="hidden text-body-sm text-(--text-default) @5xl/profile:block"
-      >
-        {{ profile.bio }}
-      </p>
     </div>
   </header>
 </template>

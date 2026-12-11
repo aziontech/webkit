@@ -1,6 +1,6 @@
 # Password Input
 
-> Single-line password input for forms. Renders a bordered field with a built-in visibility toggle button on the trailing edge that flips the native `type` between `password` and `text`. Shares the visual language of `Input` (same heights, borders, focus ring, disabled treatment). The component is the field only — labels, helper text, and strength meters live in the wrapping form-field layer. Aligned with Figma frame `3714:10788` (Azion UI / PasswordInput). The token mapping was originally inferred from the `input` sibling because the Figma MCP was unreachable during spec authoring; it has since been **reconciled against the frame** as rendered inside the password field frame (`2027:3212`), which corrected the trailing padding to `var(--spacing-xs)` and the visibility toggle to the 28 px (`small`) `IconButton`. One frame value is deliberately not adopted: the border width stays at the shared 1 px rather than the frame's `var(--border-width-default)` (0.8 px), because this component's contract is to share `Input`'s borders and `Input` is still on 1 px — moving one without the other would break that stated invariant. Adopting it is a coordinated follow-up across every bordered input.
+> Single-line password input for forms. Renders a bordered field with a built-in visibility toggle button on the trailing edge that flips the native `type` between `password` and `text`. Shares the visual language of `Input` (same heights, borders, focus ring, disabled treatment). The component is the field only: labels, helper text, and strength meters live in the wrapping form-field layer. Aligned with Figma frame `3714:10788` (Azion UI / PasswordInput). The token mapping was originally inferred from the `input` sibling because the Figma MCP was unreachable during spec authoring; it has since been **reconciled against the frame** as rendered inside the password field frame (`2027:3212`), which corrected the trailing padding to `var(--spacing-xs)` and the visibility toggle to the 28 px (`small`) `IconButton`. One frame value is deliberately not adopted: the border width stays at the shared 1 px rather than the frame's `var(--border-width-default)` (0.8 px), because this component's contract is to share `Input`'s borders and `Input` is still on 1 px, moving one without the other would break that stated invariant. Adopting it is a coordinated follow-up across every bordered input.
 
 - Import: `import PasswordInput from '@aziontech/ui/password-input'`
 - Category: input · Surface: app · Structure: monolithic
@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- A password field with a label, helper or error text, or a requirements row → wrap it in a `field` (with `password-requirements` for the rules row).
-- The value is not secret → use `input`.
+- A password field with a label, helper or error text, or a requirements row: wrap it in a `field` (with `password-requirements` for the rules row).
+- The value is not secret: use `input`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [field](field.md) — wraps this input with its label and description; it hands the input its id, `aria-describedby` and state.
-- [password-requirements](password-requirements.md) — the live checklist of password rules rendered under this input.
-- [input](input.md) — plain-text field with the same borders, focus ring, and disabled treatment.
-- [input](input.md) — plain single-line text input.
+- [field](field.md): wraps this input with its label and description; it hands the input its id, `aria-describedby` and state.
+- [password-requirements](password-requirements.md): the live checklist of password rules rendered under this input.
+- [input](input.md): plain-text field with the same borders, focus ring, and disabled treatment.
+- [input](input.md): plain single-line text input.
 
 ## Props
 
@@ -75,17 +75,17 @@
 - `data-toggleable` mirrors the `toggleable` prop
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
-- `filled` is detected via the native `:not(:placeholder-shown)` selector — no JS state
+- `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2` on `var(--input-ring-offset, var(--bg-canvas))` — applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots and the visibility toggle.
+- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2` on `var(--input-ring-offset, var(--bg-canvas))`, applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots and the visibility toggle.
 - Keyboard map: `Tab` focuses the input, then the visibility toggle button (when `toggleable=true`); `Enter` / `Space` on the toggle flips visibility; standard text-editing keys apply to the input.
 - Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
 - ARIA: the visibility toggle is a `<button type="button">` with `aria-pressed` reflecting the current visible state and an `aria-label` that switches between "Show password" and "Hide password"; `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; decorative icon slots and the eye glyph are `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
-- Touch target: the input fills the field's single fixed 40 px height; `Input`'s touch target extends it to 44 px on a coarse pointer, and a press on the frame focuses the input. The visibility toggle is the 28×28 px `small` `IconButton` the Figma frame specifies — above WCAG 2.2 SC 2.5.8 Target Size (Minimum) at 24×24 px, and centred in the 40 px row so the practical vertical reach is the full field height. It is below the 44×44 px of SC 2.5.5 (AAA), which this AA-scoped spec does not claim.
+- Touch target: the input fills the field's single fixed 40 px height; `Input`'s touch target extends it to 44 px on a coarse pointer, and a press on the frame focuses the input. The visibility toggle is the 28×28 px `small` `IconButton` the Figma frame specifies: above WCAG 2.2 SC 2.5.8 Target Size (Minimum) at 24×24 px, and centred in the 40 px row so the practical vertical reach is the full field height. It is below the 44×44 px of SC 2.5.5 (AAA), which this AA-scoped spec does not claim.
 - The toggle button never submits the surrounding form (`type="button"`).
 
 ## Right-to-left

@@ -7,14 +7,14 @@ spec_version: 8
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 5bc267426789523aa83779030285fe4442f63564f9185baa9a10b3747f24b2e0
+checksum: b42092af8d869af6e2096a90e2a63c9be1e539902fc711506f829c58794798ae
 ---
 
 # ArticleBodySection — Component Spec
 
 ## Purpose
 
-The reading page of an article. A brand banner sits over a three-column grid: the share, community and copy-page rail on the left; the breadcrumb, headline, byline and prose down the middle at a reading measure; and the "On this page" outline on the right. Both rails stick under the header from `lg`; below it the column stands alone with the outline folded into an "On this page" disclosure over the prose and the share, community and copy-page groups after it. The section opens the page itself, so it carries its own `container` instead of sitting in the page column. The prose arrives as markdown: `##` / `###` headings (each with an id slugged from its text, feeding the outline), fenced code blocks, `-` and numbered lists and paragraphs, with inline links, `**strong**`, `*emphasis*`, `` `code` `` and maths (`$…$` inline, a `$$` block centred; KaTeX, lazy, OD-1129-16) inside paragraphs and list items. The outline follows the reader: the heading last scrolled past is active, and choosing an entry scrolls to it (smoothly unless reduced motion is set) and writes its hash to the address. The byline can carry the writers' names and their photos as overlapping avatars. It is a page section — the site places it from a `{ _id: 'article-body-section', props }` entry and binds `props` straight onto it — and it composes `container`, `module`, `registration-frame`, `breadcrumb`, `hero-title`, `divider`, `doc-prose`, `tooltip`, `icon-button`, `split-button`, `avatar` and `doc-table-of-contents`; copying to the clipboard is local behaviour, confirmed by a toast.
+The reading page of an article. A brand banner sits over a three-column grid: the share, community and copy-page rail on the left; the breadcrumb, headline, byline and prose down the middle at a reading measure; and the "On this page" outline on the right. Both rails stick under the header from `lg`; below it the column stands alone with the outline folded into an "On this page" disclosure over the prose and the share, community and copy-page groups after it. The section opens the page itself, so it carries its own `container` instead of sitting in the page column. The prose arrives as markdown: `##` / `###` headings (each with an id slugged from its text, feeding the outline), fenced code blocks, `-` and numbered lists and paragraphs, with inline links, `**strong**`, `*emphasis*`, `` `code` `` and maths (`$…$` inline, a `$$` block centred; KaTeX, lazy, OD-1129-16) inside paragraphs and list items. The outline follows the reader: the heading last scrolled past is active, and choosing an entry scrolls to it (smoothly unless reduced motion is set) and writes its hash to the address. The byline can carry the writers' names and their photos as overlapping avatars. It is a page section (the site places it from a `{ _id: 'article-body-section', props }` entry and binds `props` straight onto it) and it composes `container`, `module`, `registration-frame`, `breadcrumb`, `hero-title`, `divider`, `doc-prose`, `tooltip`, `icon-button`, `split-button`, `avatar` and `doc-table-of-contents`; copying to the clipboard is local behaviour, confirmed by a toast.
 
 ## When to use
 
@@ -22,17 +22,17 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 
 ## When NOT to use
 
-- For a list of articles → use `article-index-section`.
-- For a closing row of related articles → use `article-cards-section`.
+- For a list of articles: use `article-index-section`.
+- For a closing row of related articles: use `article-cards-section`.
 
 ## Related
 
-- `doc-prose` — the reading-measure typography the body renders in.
-- `doc-table-of-contents` — the outline rail fed by the body's headings.
+- `doc-prose`: the reading-measure typography the body renders in.
+- `doc-table-of-contents`: the outline rail fed by the body's headings.
 
 ## Best practices
 
-- Write the body as plain blocks — headings, paragraphs and `-` lists separated by blank lines; inline markdown is rendered as text.
+- Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; inline markdown is rendered as text.
 - Mark the last breadcrumb entry `active` (it renders `aria-current="page"`).
 
 ## Usage
@@ -136,7 +136,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 - ARIA: the root is a plain `div` so the page keeps its own landmarks; the headline is the page `h1` (from `hero-title`); the prose is an `article`; the two rails are `aside` landmarks (below `lg` the outline is a native `details`/`summary` disclosure whose summary is the outline's title), the left one named by the share title, the right one by the outline's own navigation; the share and community groups are named `section`s; icon-only share buttons are named by their labels and carry a tooltip; the banner is decorative (`aria-hidden`, `alt=""`); heading ids are slugged from their text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — owned by `icon-button` and `split-button`; each community link grows to a 44 px tall row on a coarse pointer.
+- Touch target ≥40×40 px: owned by `icon-button` and `split-button`; each community link grows to a 44 px tall row on a coarse pointer.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): shows the link label as plain text.
 
 ## Internationalization
@@ -176,7 +176,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 
 ## Examples
 
-- Default — with writers in the byline and the copy-feed button.
+- Default: with writers in the byline and the copy-feed button.
 
 ## Constraints — DO NOT
 

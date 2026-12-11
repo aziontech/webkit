@@ -5,6 +5,7 @@
   import ToolApproval from '@aziontech/ui/tool-approval'
   import ToolCall from '@aziontech/ui/tool-call'
   import {
+    type AiChatAnswer,
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
@@ -29,13 +30,13 @@
   }>()
 
   const emit = defineEmits<{
-    answer: [event: Event, value: string]
+    answer: [event: Event, value: AiChatAnswer]
     edit: [text: string]
     approve: [event: MouseEvent, text: string]
     deny: [event: MouseEvent]
   }>()
 
-  const answer = defineModel<string>('answer')
+  const answer = defineModel<AiChatAnswer>('answer')
 
   defineSlots<{
     /** Your own view of the tool's result, under its row. */
@@ -75,6 +76,7 @@
         :code="json(call.input ?? call.arguments)"
         language="json"
         :show-line-numbers="false"
+        show-label
       />
     </ToolApproval>
     <ToolCall
@@ -91,6 +93,7 @@
           :code="json(call.input ?? call.arguments)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <template
@@ -116,6 +119,7 @@
           :code="json(result?.error || call.output || result?.content)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>

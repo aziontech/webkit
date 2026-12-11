@@ -95,7 +95,7 @@
                   v-for="option in destinationOptions"
                   :key="option.value"
                   :value="option.value"
-                  >{{ option.label }} · {{ types[option.type].label }}</Select.Item
+                  >{{ option.label }}, {{ types[option.type].label }}</Select.Item
                 >
               </Select.Content>
             </Select>

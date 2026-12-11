@@ -251,7 +251,7 @@ describe('MediaSplitStackSection', () => {
     expect(warn.mock.calls[0]?.[0]).toContain('"Failover", "Cache" has no picture')
   })
 
-  it('runs every illustration flush', () => {
+  it('runs every illustration flush, centered at the control measure', () => {
     const { container } = run()
 
     const splits = Array.from(container.querySelectorAll(`[data-testid="${BAND_TESTID}"]`))
@@ -260,6 +260,19 @@ describe('MediaSplitStackSection', () => {
       false,
       false
     ])
+    const drawings = Array.from(container.querySelectorAll('[data-slot="illustration"]'))
+    expect(drawings).toHaveLength(3)
+    for (const drawing of drawings) {
+      expect(drawing).toHaveAttribute('data-fit')
+      expect(drawing.classList.contains('data-[fit]:w-4/5')).toBe(true)
+    }
+  })
+
+  it('draws an illustrationFill band across the whole width of its cell', () => {
+    const { container } = run({ bands: [{ ...bands[0], illustrationFill: true }, bands[1]] })
+
+    const drawings = Array.from(container.querySelectorAll('[data-slot="illustration"]'))
+    expect(drawings.map((drawing) => drawing.hasAttribute('data-fit'))).toEqual([false, true])
   })
 
   it('prefers a widget over the illustration of the same band', async () => {

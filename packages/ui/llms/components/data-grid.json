@@ -16,16 +16,16 @@
   "Bulk corrections across rows, where opening a drawer per record would be slower than editing the cells."
  ],
  "avoidWhen": [
-  "People read, sort, filter, select and act on records but do not edit cells → use `data-table` (or a hand-composed `table`).",
-  "A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.",
-  "One record edited field by field → use a form with `field` controls.",
-  "Key and value pairs shown for reading → use `key-value-list`."
+  "People read, sort, filter, select and act on records but do not edit cells: use `data-table` (or a hand-composed `table`).",
+  "A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.",
+  "One record edited field by field: use a form with `field` controls.",
+  "Key and value pairs shown for reading: use `key-value-list`."
  ],
  "related": [
-  "`data-table` — the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.",
-  "`table` — the parts and tokens DataGrid shares its look with.",
-  "`attribute-editor` — a few rows of the same fields inside a form.",
-  "`collection-preferences` — the display preferences of a list; DataGrid's column widths are dragged in place instead."
+  "`data-table`: the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.",
+  "`table`: the parts and tokens DataGrid shares its look with.",
+  "`attribute-editor`: a few rows of the same fields inside a form.",
+  "`collection-preferences`: the display preferences of a list; DataGrid's column widths are dragged in place instead."
  ],
  "bestPractices": [
   "Give every row a stable id under `row-key` (default `'id'`): the cursor, the selection and the edits follow it.",

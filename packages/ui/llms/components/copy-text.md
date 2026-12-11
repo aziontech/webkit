@@ -22,19 +22,19 @@
 
 ## Don’t
 
-- The value is not shown, only copied → use `copy-button`.
-- An identifier inside a data table cell → use `table-cell-id`.
-- A multi-line snippet or a block of code → use `code-block`.
-- A keyboard shortcut → use `kbd`.
-- A secret that must stay masked until revealed → use `password-input` (`readonly`) with a `copy-button`.
+- The value is not shown, only copied: use `copy-button`.
+- An identifier inside a data table cell: use `table-cell-id`.
+- A multi-line snippet or a block of code: use `code-block`.
+- A keyboard shortcut: use `kbd`.
+- A secret that must stay masked until revealed: use `password-input` (`readonly`) with a `copy-button`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [copy-button](copy-button.md) — the control CopyText composes; use it alone when the value is not displayed.
-- `table-cell-id` — the same idea laid out for a table cell (fills the cell, outline button).
-- [code-block](code-block.md) — multi-line code with its own copy control.
-- [kbd](kbd.md) — keycaps for shortcuts, not copyable values.
+- [copy-button](copy-button.md): the control CopyText composes; use it alone when the value is not displayed.
+- `table-cell-id`: the same idea laid out for a table cell (fills the cell, outline button).
+- [code-block](code-block.md): multi-line code with its own copy control.
+- [kbd](kbd.md): keycaps for shortcuts, not copyable values.
 
 ## Props
 
@@ -59,7 +59,7 @@
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
 - Clipboard blocked: the composed `CopyButton` opens its manual-copy popover (see `.specs/copy-button.md`); CopyText adds nothing.
 - Empty `value`: the box renders empty and the copy click is a no-op (CopyButton ignores an empty value).
-- `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`: not states of this component — it is a static value with one action.
+- `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`: not states of this component, it is a static value with one action.
 
 ## Accessibility
 
@@ -94,7 +94,7 @@
 - Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-nowrap`, no break at hyphens) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead.
 - The truncating value keeps 2 px of block padding (`py-0.5`) inside its clip, because the code typography sets a line height of 1: without it the clip cuts descenders (`g` in `--bg-canvas` reads as `q`).
 - Touch: the copy button is always visible (no hover-only affordance); 28 / 32 px with a 44 px hit area on `pointer: coarse`.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom — the value truncates instead.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom, the value truncates instead.
 
 ## Examples
 

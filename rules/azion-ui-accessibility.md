@@ -2,11 +2,11 @@
 
 Azion UI components are accessible by construction: drop in a `Dialog` or `Table` and its
 role, keyboard model, focus management, and reduced-motion fallback come with it. Anything
-you build around them — custom components, views, composed overlays — must hold the same
+you build around them (custom components, views, composed overlays) must hold the same
 contract. In this project accessibility is **convention + code review**; two parts are
-mechanically enforced: color — raw colors (including focus rings) are blocked by the
-stylelint config and the `azion-ui/no-hardcoded-color` ESLint rule — and the accessible name of
-an icon-only control, which `azion-ui/require-accessible-name` requires on every `IconButton`.
+mechanically enforced. Raw colors (including focus rings) are blocked by the stylelint config and
+the `azion-ui/no-hardcoded-color` ESLint rule, and `azion-ui/require-accessible-name` requires an
+accessible name on every icon-only `IconButton`.
 
 ## Do
 
@@ -38,11 +38,11 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   `Popover` trigger, a `Tooltip` over 80 characters and a `Hint` over 280 are flagged by
   `azion-ui/prefer-hint`.
 - Generate ids with Vue's **`useId()`** for every `for` / `aria-labelledby` /
-  `aria-describedby` association — stable across SSR.
+  `aria-describedby` association: stable across SSR.
 - Style focus with a **`focus-visible`** ring using the ring token
   (`focus-visible:ring-(--ring-color)`).
 - Make overlays **trap focus and restore it**: focus moves into the overlay on open,
-  stays trapped while open, and returns to the trigger on close — use a focus-trap
+  stays trapped while open, and returns to the trigger on close: use a focus-trap
   composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
@@ -61,13 +61,13 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
 
 - Never add `role`/ARIA to fake an interactive element when a native one fits.
 - Never put `@click` on a non-interactive element without a matching key handler.
-- Never hand-roll ids — use `useId()`.
-- Never use a raw color for the focus ring — use the ring token; hardcoded colors are
+- Never hand-roll ids: use `useId()`.
+- Never use a raw color for the focus ring: use the ring token; hardcoded colors are
   blocked by `azion-ui/no-hardcoded-color` and the stylelint config.
 - Never open an overlay without trapping focus and restoring it to the trigger on close.
 - Never ship a motion class without its `motion-reduce:` fallback.
-- Never name the accessible-name prop `aria-label` — use `ariaLabel`.
-- Never write the camelCase `ariaLabel="…"` attribute in a template — write `aria-label="…"`.
+- Never name the accessible-name prop `aria-label`: use `ariaLabel`.
+- Never write the camelCase `ariaLabel="…"` attribute in a template: write `aria-label="…"`.
 - Never add `vueCompilerOptions.htmlAttributes` to a tsconfig to make `aria-label` type-check;
   the Azion UI types already accept it.
 - Never disable browser zoom (`user-scalable=no`, `maximum-scale=1`).
@@ -85,7 +85,7 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
 
 ### Do
 
-```vue
+```vue settings-page.vue
 <script setup>
 import Button from '@aziontech/ui/button'
 import Input from '@aziontech/ui/input'
@@ -115,7 +115,7 @@ const hintId = useId() // stable id for the ARIA association
 
 ### Don't
 
-```html
+```html settings-page.vue
 <!-- clickable div: fake semantics, unreachable by keyboard -->
 <div role="button" @click="open">Open settings</div>
 

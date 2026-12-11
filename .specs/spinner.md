@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: dd93d424aa8af7a3b105af280c7109c7002f263bd1f2db4cca9f4782925e698c
+checksum: 025289ff84d2504d1db9c6143abd6344f5f8d3c9135b46b5c8c90e4ffe1845d7
 style_seam: true
 created: 2026-05-22
 last_updated: 2026-11-15
@@ -25,16 +25,16 @@ A small rotating mark that says work is in progress, for a row, a log line or a 
 
 ## When NOT to use
 
-- A button waiting on its action → set `loading` on `button`, `icon-button` or `highlight-button`.
-- Content that is still loading → use `skeleton`.
-- Progress you can measure → use `progress`.
-- A status with a color and a label → use `status-indicator`.
+- A button waiting on its action: set `loading` on `button`, `icon-button` or `highlight-button`.
+- Content that is still loading: use `skeleton`.
+- Progress you can measure: use `progress`.
+- A status with a color and a label: use `status-indicator`.
 
 ## Related
 
-- `skeleton` — reserves the shape of content while it loads.
-- `progress` — determinate progress.
-- `button` — renders a Spinner itself when `loading` is set.
+- `skeleton`: reserves the shape of content while it loads.
+- `progress`: determinate progress.
+- `button`: renders a Spinner itself when `loading` is set.
 
 ## Best practices
 

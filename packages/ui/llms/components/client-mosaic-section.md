@@ -1,6 +1,6 @@
 # Client Mosaic Section
 
-> The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a "read the case study" link, and a mark cell carries only the client's linked logo on a chosen fill. With `stories` and `logos` the layout is derived from the data: the first story spans two columns and two rows, every other story one column and two rows, every mark one cell. With `cells` the page places story and mark cells in one ordered list, each with its own column and row span, so stories and marks interleave as on the home page. It is a page section — the site places it from a `{ _id: 'client-mosaic-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `bento-grid`, `logo` and `link`.
+> The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a "read the case study" link, and a mark cell carries only the client's linked logo on a chosen fill. With `stories` and `logos` the layout is derived from the data: the first story spans two columns and two rows, every other story one column and two rows, every mark one cell. With `cells` the page places story and mark cells in one ordered list, each with its own column and row span, so stories and marks interleave as on the home page. It is a page section (the site places it from a `{ _id: 'client-mosaic-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `bento-grid`, `logo` and `link`.
 
 - Import: `import ClientMosaicSection from '@aziontech/ui/client-mosaic-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- For three equal story columns → use `client-story-columns-section`.
-- For a plain wall with one quote → use `logo-wall-section`.
+- For three equal story columns: use `client-story-columns-section`.
+- For a plain wall with one quote: use `logo-wall-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [bento-grid](bento-grid.md) — the grid the cells are laid in.
-- [client-story-columns-section](client-story-columns-section.md) — the three-column sibling with brand-coloured faces.
-- [third-party-logo](third-party-logo.md) — draws every client mark in the ink its fill needs.
+- [bento-grid](bento-grid.md): the grid the cells are laid in.
+- [client-story-columns-section](client-story-columns-section.md): the three-column sibling with brand-coloured faces.
+- [third-party-logo](third-party-logo.md): draws every client mark in the ink its fill needs.
 
 ## Props
 
@@ -55,7 +55,7 @@
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
 - `motion-reduce:transition-none` on the fill transition.
-- Touch target ≥40×40 px — each mark cell is a full grid cell.
+- Touch target ≥40×40 px: each mark cell is a full grid cell.
 
 ## Right-to-left
 

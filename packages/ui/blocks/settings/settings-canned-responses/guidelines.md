@@ -220,7 +220,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 ## Related
 
-- `view/view-ticket-inbox` — the ticket list; its statuses are the ones a response can set.
-- `account/account-personal-tokens` — the same list, drawer and confirmation pattern.
-- `settings/settings-form` — the other settings pages and their save states.
-- `edit/edit-delete-dialog` — the typed confirmation for a library many teams share.
+- `view/view-ticket-inbox`: the ticket list; its statuses are the ones a response can set.
+- `account/account-personal-tokens`: the same list, drawer and confirmation pattern.
+- `settings/settings-form`: the other settings pages and their save states.
+- `edit/edit-delete-dialog`: the typed confirmation for a library many teams share.

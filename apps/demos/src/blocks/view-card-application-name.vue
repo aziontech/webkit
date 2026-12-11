@@ -1,0 +1,66 @@
+<script setup lang="ts">
+  import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
+
+  import { glyphOf } from './view-card.frameworks'
+
+  export interface ApplicationNameProps {
+    /** The application name. */
+    name: string
+    /** The framework preset the application builds with; empty draws the application glyph. */
+    framework?: string
+    /** The address of the application's page; set, the name is a link to it. */
+    href?: string
+    /** Draws the glyph in a 32px tile, as the card header does; the list draws the glyph alone. */
+    framed?: boolean
+  }
+
+  const props = withDefaults(defineProps<ApplicationNameProps>(), {
+    framework: '',
+    href: '',
+    framed: false
+  })
+
+  const glyph = computed(() => glyphOf(props.framework))
+</script>
+
+<template>
+  <span
+    :data-framed="framed || null"
+    class="flex min-w-0 items-center gap-(--spacing-xs) text-(--text-default) data-[framed]:gap-(--spacing-sm)"
+  >
+    <span
+      v-if="framed"
+      :data-framework="framework || null"
+      :title="glyph.label || undefined"
+      aria-hidden="true"
+      class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised) text-(--text-muted)"
+    >
+      <i
+        :class="glyph.icon"
+        class="text-body-md leading-none"
+        aria-hidden="true"
+      />
+    </span>
+    <i
+      v-else
+      :data-framework="framework || null"
+      :class="glyph.icon"
+      :title="glyph.label || undefined"
+      class="shrink-0 text-body-lg leading-none text-(--text-muted)"
+      aria-hidden="true"
+    />
+    <Link
+      v-if="href"
+      :label="name"
+      :href="href"
+      class="min-w-0"
+    />
+    <span
+      v-else
+      dir="auto"
+      class="min-w-0 break-words underline-offset-2 group-hover/card-list-item:underline"
+      >{{ name }}</span
+    >
+  </span>
+</template>

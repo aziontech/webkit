@@ -768,100 +768,261 @@ describe('PromptInput', () => {
       const trigger = await findByTestId('prompt-input-model-picker')
       expect(trigger).toHaveTextContent('Sol 6.1')
       expect(trigger).toHaveTextContent('Low')
-      expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+      expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
       await userEvent.click(trigger)
-      await userEvent.click(await screen.findByRole('button', { name: 'Terra 6.1' }))
-      await userEvent.click(screen.getByRole('button', { name: 'High' }))
-      expect(screen.getByRole('button', { name: 'Terra 6.1' })).toHaveAttribute(
-        'aria-pressed',
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      expect(panel.getByRole('menuitemradio', { name: /^Sol 6\.1/ })).toHaveAttribute(
+        'aria-checked',
         'true'
       )
+      expect(panel.getByText('Everyday')).toBeTruthy()
+      await userEvent.click(panel.getByRole('menuitem', { name: 'Terra 6.1' }))
       expect(scope.model!.value).toBe('terra')
+      await userEvent.click(trigger)
+      const modeRow = await screen.findByTestId('prompt-input-model-picker__mode')
+      expect(modeRow).toHaveTextContent('Effort')
+      expect(modeRow).toHaveTextContent('Low')
+      await userEvent.click(modeRow)
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'High' }))
       expect(scope.mode!.value).toBe('high')
+      await nextTick()
+      expect(trigger).toHaveTextContent('Terra 6.1')
+      expect(trigger).toHaveTextContent('High')
+    })
+
+    it('lists the favorites first, groups the rest by provider under More models, and renders the provider icon on the trigger', async () => {
+      const { findByTestId, scope } = composer(
+        { model: 'gemini-4', favorites: ['gemini-4'] },
+        (scope) => ({
+          slots: {
+            end: () =>
+              h(P.ModelPicker, {
+                ...bind(scope, 'model'),
+                ...bind(scope, 'favorites', 'favoriteKeys'),
+                providers: [
+                  { value: 'google', label: 'Google', icon: 'az az-gemini' },
+                  { value: 'anthropic', label: 'Anthropic', icon: 'az az-claude' }
+                ],
+                models: [
+                  { value: 'gemini-4', label: 'Gemini 4 Neon', provider: 'google', shortcut: '⌘1' },
+                  {
+                    value: 'claude-4',
+                    label: 'Claude Sonnet 4',
+                    provider: 'anthropic',
+                    shortcut: '⌘2'
+                  }
+                ]
+              })
+          }
+        })
+      )
+      const trigger = await findByTestId('prompt-input-model-picker')
+      expect(trigger.querySelector('.az-gemini')).toBeTruthy()
+      await userEvent.click(trigger)
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      expect(panel.getByRole('menuitemradio', { name: 'Gemini 4 Neon, Favorite' })).toBeTruthy()
+      expect(panel.queryByRole('menuitem', { name: 'Claude Sonnet 4' })).toBeNull()
+      expect(panel.getByText('⌘1')).toHaveAttribute('data-shortcut')
+      expect(panel.getByText('⌘1')).toHaveAttribute('aria-hidden', 'true')
+      await userEvent.click(await screen.findByTestId('prompt-input-model-picker__more'))
+      const claude = await screen.findByRole('menuitem', { name: 'Claude Sonnet 4' })
+      expect(claude.closest('[role=group]')).toHaveAccessibleName('Anthropic')
+      await userEvent.click(claude)
+      expect(scope.model!.value).toBe('claude-4')
+      await nextTick()
+      expect(trigger.querySelector('.az-claude')).toBeTruthy()
+      await userEvent.click(trigger)
+      const reopened = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      expect(reopened.getByRole('menuitemradio', { name: 'Claude Sonnet 4' })).toBeTruthy()
       await keys.keyboard('{Escape}')
     })
 
-    it('filters models by provider and search, and renders the provider icon on the trigger', async () => {
-      const { findByTestId, scope } = composer({ model: 'gemini-4', mode: 'medium' }, (scope) => ({
+    it('lists every model with no favorites and hides More models', async () => {
+      const { findByTestId } = composer({ model: 'sol', favorites: [] }, (scope) => ({
         slots: {
           end: () =>
             h(P.ModelPicker, {
               ...bind(scope, 'model'),
-              ...bind(scope, 'mode', 'mode'),
-              providers: [
-                { value: 'google', label: 'Google', icon: 'az az-gemini' },
-                { value: 'anthropic', label: 'Anthropic', icon: 'az az-claude' }
-              ],
+              ...bind(scope, 'favorites', 'favoriteKeys'),
               models: [
-                { value: 'gemini-4', label: 'Gemini 4 Neon', provider: 'google', shortcut: '⌘1' },
-                {
-                  value: 'claude-4',
-                  label: 'Claude Sonnet 4',
-                  provider: 'anthropic',
-                  shortcut: '⌘2'
-                }
-              ],
-              modes: [{ value: 'medium', label: 'Medium' }]
+                { value: 'sol', label: 'Sol 6.1' },
+                { value: 'terra', label: 'Terra 6.1' }
+              ]
             })
         }
       }))
-      const trigger = await findByTestId('prompt-input-model-picker')
-      expect(trigger.querySelector('.az-gemini')).toBeTruthy()
-      await userEvent.click(trigger)
-      await userEvent.click(await screen.findByRole('button', { name: 'Anthropic' }))
-      const panel = within(screen.getByTestId('prompt-input-model-picker__panel'))
-      expect(panel.queryByRole('button', { name: /Gemini 4 Neon/ })).toBeNull()
-      expect(panel.getByText('⌘2').classList.contains('pointer-coarse:hidden')).toBe(true)
-      await userEvent.click(panel.getByRole('button', { name: 'Claude Sonnet 4' }))
-      expect(scope.model!.value).toBe('claude-4')
-      await nextTick()
-      expect(trigger.querySelector('.az-claude')).toBeTruthy()
+      await userEvent.click(await findByTestId('prompt-input-model-picker'))
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      expect(panel.getByRole('menuitem', { name: 'Terra 6.1' })).toBeTruthy()
+      expect(screen.queryByTestId('prompt-input-model-picker__more')).toBeNull()
+      expect(screen.queryByTestId('prompt-input-model-picker__mode')).toBeNull()
       await keys.keyboard('{Escape}')
     })
 
-    it('stars models into the favorites and filters the list to them from the rail', async () => {
+    it('stars a model from the menu by pointer or keyboard, keeps the menu open and the order until it closes', async () => {
       const { findByTestId, scope } = composer({ model: 'sol', favorites: [] }, (scope) => ({
         slots: {
           end: () =>
             h(P.ModelPicker, {
               ...bind(scope, 'model'),
               ...bind(scope, 'favorites', 'favoriteKeys'),
-              providers: [{ value: 'acme', label: 'Acme AI', icon: 'az az-sparkles' }],
               models: [
-                { value: 'sol', label: 'Sol 6.1', provider: 'acme' },
-                { value: 'terra', label: 'Terra 6.1', provider: 'acme' }
+                { value: 'sol', label: 'Sol 6.1' },
+                { value: 'terra', label: 'Terra 6.1' },
+                { value: 'luna', label: 'Luna 5' }
               ]
             })
         }
       }))
-      await userEvent.click(await findByTestId('prompt-input-model-picker'))
-      const panel = within(await screen.findByTestId('prompt-input-model-picker__panel'))
-      expect(panel.getByRole('group', { name: 'Providers' })).toBeTruthy()
-      const favoritesFilter = panel.getByRole('button', { name: 'Favorites' })
-      await userEvent.click(favoritesFilter)
-      expect(favoritesFilter).toHaveAttribute('aria-pressed', 'true')
-      expect(panel.getByText('No favorites yet')).toBeTruthy()
-      await userEvent.click(favoritesFilter)
-      expect(favoritesFilter).toHaveAttribute('aria-pressed', 'false')
-      const star = panel.getByRole('button', { name: 'Add to favorites: Terra 6.1' })
-      expect(star).toHaveAttribute('aria-pressed', 'false')
+      const trigger = await findByTestId('prompt-input-model-picker')
+      await userEvent.click(trigger)
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      const terra = panel.getByRole('menuitem', { name: 'Terra 6.1' })
+      const star = within(terra).getByTestId('prompt-input-model-picker__favorite')
+      expect(star).toHaveAttribute('aria-hidden', 'true')
+      expect(star).toHaveAttribute('title', expect.stringMatching(/^Add to favorites/))
       await userEvent.click(star)
       expect(scope.favorites!.value).toEqual(['terra'])
-      await nextTick()
+      expect(scope.model!.value).toBe('sol')
+      expect(screen.getByTestId('prompt-input-model-picker__menu__panel')).toBeVisible()
+      expect(star).toHaveAttribute('data-favorite')
+      expect(terra).toHaveAccessibleName('Terra 6.1, Favorite')
+      expect(announced()).toBe('Terra 6.1 added to favorites')
       expect(
-        panel.getByRole('button', { name: 'Remove from favorites: Terra 6.1' })
-      ).toHaveAttribute('aria-pressed', 'true')
-      await userEvent.click(favoritesFilter)
-      expect(panel.queryByRole('button', { name: 'Sol 6.1' })).toBeNull()
-      expect(panel.getByRole('button', { name: 'Terra 6.1' })).toBeTruthy()
-      await userEvent.click(panel.getByRole('button', { name: 'Remove from favorites: Terra 6.1' }))
-      expect(scope.favorites!.value).toEqual([])
+        Array.from(
+          screen
+            .getByTestId('prompt-input-model-picker__menu__panel')
+            .querySelectorAll('[data-slot=dropdown-menu-item]'),
+          (item) => item.textContent?.trim().split(',')[0]
+        )
+      ).toEqual(['Sol 6.1', 'Terra 6.1', 'Luna 5'])
+      const luna = panel.getByRole('menuitem', { name: 'Luna 5' })
+      const shortcut = luna.getAttribute('aria-keyshortcuts')
+      expect(shortcut).toMatch(/^(Meta|Control)\+D$/)
+      luna.focus()
+      const modifier = shortcut!.startsWith('Meta') ? 'Meta' : 'Control'
+      await keys.keyboard(`{${modifier}>}d{/${modifier}}`)
+      expect(scope.favorites!.value).toEqual(['terra', 'luna'])
+      expect(scope.model!.value).toBe('sol')
+      await keys.keyboard('{Escape}')
+      await userEvent.click(trigger)
+      const reopened = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      expect(reopened.getByRole('menuitem', { name: 'Terra 6.1, Favorite' })).toBeTruthy()
+      expect(reopened.getByRole('menuitem', { name: 'Luna 5, Favorite' })).toBeTruthy()
+      expect(reopened.getByRole('menuitemradio', { name: 'Sol 6.1' })).toBeTruthy()
+      expect(screen.queryByTestId('prompt-input-model-picker__more')).toBeNull()
       await keys.keyboard('{Escape}')
     })
 
-    it('opens the phone dialog from the icon-only trigger with provider sections', async () => {
+    it('drops the favorite shortcut when keyboard shortcuts are off', async () => {
+      render(
+        defineComponent({
+          setup: () => () =>
+            h(ConfigProvider, { keyboardShortcuts: false }, () =>
+              h(
+                PromptInput,
+                { modelValue: '' },
+                {
+                  end: () =>
+                    h(P.ModelPicker, {
+                      modelValue: 'sol',
+                      models: [
+                        { value: 'sol', label: 'Sol 6.1' },
+                        { value: 'terra', label: 'Terra 6.1' }
+                      ]
+                    })
+                }
+              )
+            )
+        })
+      )
+      await userEvent.click(await screen.findByTestId('prompt-input-model-picker'))
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      const terra = panel.getByRole('menuitem', { name: 'Terra 6.1' })
+      expect(terra).not.toHaveAttribute('aria-keyshortcuts')
+      expect(within(terra).getByTestId('prompt-input-model-picker__favorite')).toHaveAttribute(
+        'title',
+        'Add to favorites'
+      )
+      await keys.keyboard('{Escape}')
+    })
+
+    it('groups the mode description, the mode badges and the toggles in the mode sub-menu', async () => {
       const { findByTestId, scope } = composer(
-        { model: 'sol', mode: 'high', favorites: ['terra'] },
+        { model: 'sol', mode: 'low', toggles: [] },
+        (scope) => ({
+          slots: {
+            end: () =>
+              h(P.ModelPicker, {
+                ...bind(scope, 'model'),
+                ...bind(scope, 'mode', 'mode'),
+                ...bind(scope, 'toggles', 'toggleKeys'),
+                modeLabel: 'Effort',
+                modeDescription: 'More effort gives more complete answers.',
+                models: [{ value: 'sol', label: 'Sol 6.1' }],
+                modes: [
+                  { value: 'low', label: 'Low', description: 'Recommended' },
+                  {
+                    value: 'max',
+                    label: 'Max',
+                    description: '3.5× usage',
+                    severity: 'warning',
+                    icon: 'az az-triangle-alert'
+                  }
+                ],
+                toggles: [{ value: 'ultracode', label: 'Ultracode' }]
+              })
+          }
+        })
+      )
+      await userEvent.click(await findByTestId('prompt-input-model-picker'))
+      await userEvent.click(await screen.findByTestId('prompt-input-model-picker__mode'))
+      expect(
+        await screen.findByTestId('prompt-input-model-picker__mode-description')
+      ).toHaveTextContent('More effort gives more complete answers.')
+      expect(screen.getByRole('group', { name: 'Effort' })).toHaveAccessibleDescription(
+        'More effort gives more complete answers.'
+      )
+      const max = screen.getByRole('menuitem', { name: /^Max/ })
+      expect(within(max).getByText('3.5× usage').closest('[data-severity]')).toHaveAttribute(
+        'data-severity',
+        'warning'
+      )
+      const ultracode = screen.getByRole('menuitemcheckbox', { name: 'Ultracode' })
+      expect(ultracode).toHaveAttribute('aria-checked', 'false')
+      await userEvent.click(ultracode)
+      expect(scope.toggles!.value).toEqual(['ultracode'])
+      await nextTick()
+      expect(ultracode).toHaveAttribute('aria-checked', 'true')
+      expect(screen.getByTestId('prompt-input-model-picker__menu__panel')).toBeTruthy()
+      await keys.keyboard('{Escape}')
+      await keys.keyboard('{Escape}')
+    })
+
+    it('puts the toggles in the menu itself when there are no modes', async () => {
+      const { findByTestId, scope } = composer({ model: 'sol', toggles: ['fast'] }, (scope) => ({
+        slots: {
+          end: () =>
+            h(P.ModelPicker, {
+              ...bind(scope, 'model'),
+              ...bind(scope, 'toggles', 'toggleKeys'),
+              models: [{ value: 'sol', label: 'Sol 6.1' }],
+              toggles: [{ value: 'fast', label: 'Fast mode' }]
+            })
+        }
+      }))
+      await userEvent.click(await findByTestId('prompt-input-model-picker'))
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__menu__panel'))
+      const fast = panel.getByRole('menuitemcheckbox', { name: 'Fast mode' })
+      expect(fast).toHaveAttribute('aria-checked', 'true')
+      await userEvent.click(fast)
+      expect(scope.toggles!.value).toEqual([])
+      await keys.keyboard('{Escape}')
+    })
+
+    it('opens the phone drawer from the labelled pill with provider sections', async () => {
+      const { findByTestId, scope } = composer(
+        { model: 'sol', mode: 'high', favorites: ['terra'], toggles: [] },
         (scope) => ({
           slots: {
             end: () =>
@@ -878,16 +1039,19 @@ describe('PromptInput', () => {
                   { value: 'low', label: 'Low' },
                   { value: 'high', label: 'High' }
                 ],
-                modeLabel: 'Effort'
+                modeLabel: 'Effort',
+                toggles: [{ value: 'ultracode', label: 'Ultracode' }],
+                ...bind(scope, 'toggles', 'toggleKeys')
               })
           }
         })
       )
       const compact = await findByTestId('prompt-input-model-picker__compact')
       expect(compact).toHaveAccessibleName('Model: Sol 6.1, High')
-      expect(compact.textContent?.trim()).toBe('')
+      expect(compact).toHaveTextContent('Sol 6.1')
+      expect(compact).toHaveTextContent('High')
       await userEvent.click(compact)
-      const sheet = within(await screen.findByTestId('prompt-input-model-picker__dialog'))
+      const sheet = within(await screen.findByTestId('prompt-input-model-picker__drawer'))
       const favorites = within(sheet.getByRole('region', { name: 'Favorites' }))
       expect(favorites.getByRole('button', { name: 'Terra 6.1' })).toBeTruthy()
       const acme = within(sheet.getByRole('region', { name: 'Acme AI' }))
@@ -898,6 +1062,8 @@ describe('PromptInput', () => {
       expect(scope.favorites!.value).toEqual(['terra', 'sol'])
       await userEvent.click(sheet.getByRole('radio', { name: 'Low' }))
       expect(scope.mode!.value).toBe('low')
+      await userEvent.click(sheet.getByRole('switch', { name: 'Ultracode' }))
+      expect(scope.toggles!.value).toEqual(['ultracode'])
       await userEvent.type(sheet.getByRole('searchbox'), 'terra')
       expect(acme.queryByRole('button', { name: 'Sol 6.1' })).toBeNull()
       await keys.keyboard('{Escape}')
@@ -952,7 +1118,7 @@ describe('PromptInput', () => {
       expect(panel.getByText('Allow commands and edits without prompts.')).toBeTruthy()
       expect(announced()).toBe('Full access. Allow commands and edits without prompts.')
       expect(trigger).toHaveAccessibleName('Permissions: Full access')
-      expect(screen.getByTestId('prompt-input-model-picker__panel')).toBeTruthy()
+      expect(screen.getByTestId('prompt-input-model-picker__menu__panel')).toBeTruthy()
       await keys.keyboard('{Escape}')
       await keys.keyboard('{Escape}')
     })

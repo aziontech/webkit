@@ -33,9 +33,9 @@ The share of settled settings while the run goes on, named "Deploy progress", wi
 
 Small, named "Filter deploys by status": All, Remaining n (deploying and queued), Failed n, Done n. It shows while the run goes on and after a failure; a run where everything succeeded has nothing to filter, so it hides. An empty filter shows a small `EmptyState` ("Nothing failed.").
 
-### E. Rows — `Item`, `OutcomeIcon`, `Spinner`, `Tag`, `EmptyState` (required)
+### E. Rows — `Item`, `OutcomeIcon`, `StatusIndicator`, `EmptyState` (required)
 
-An `Item.List` with one small `Item variant="outline"` per Deployment Setting: its name, the environments and projects it reaches, and, when it failed, the reason in danger text. A queued or running row leads with the settings glyph; a settled row leads with a small `OutcomeIcon`. On the end side a `Spinner` while deploying and a status `Tag`: Queued, Deploying, Done, Failed.
+An `Item.List` with one small `Item variant="outline"` per Deployment Setting: its name, the environments and projects it reaches, and, when it failed, the reason in danger text. A queued or running row leads with the settings glyph; a settled row leads with a small `OutcomeIcon`. On the end side a `StatusIndicator`: Queued, Deploying (its dot turns to a spinner), Done, Failed.
 
 ### F. Footer — `PanelFooter`, `Button` (required)
 
@@ -109,17 +109,17 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
-- **Tags:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
+- **Status:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, the progressive verb with `…`.
 
 ## Accessibility
 
 - The dialog traps focus and is named by its title and described by the tally.
 - The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
-- `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
+- `OutcomeIcon` names its outcome; the `StatusIndicator` gives the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
 - Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
-- Motion: the marks honour reduced motion and the `Spinner` stops under it.
+- Motion: the marks honour reduced motion and the Deploying spinner stops under it.
 
 ## States
 
@@ -130,7 +130,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 
 ## Related
 
-- `state/state-async-submit` — the toast rule this block follows.
-- `create/create-deploy-drawer` — the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
-- `create/create-release-impact` — what a release reaches, before it runs.
-- `OutcomeIcon` — the settled mark.
+- `state/state-async-submit`: the toast rule this block follows.
+- `create/create-deploy-drawer`: the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
+- `create/create-release-impact`: what a release reaches, before it runs.
+- `OutcomeIcon`: the settled mark.

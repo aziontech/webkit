@@ -4,10 +4,14 @@
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import InputGroupAddon from '@aziontech/ui/input-group-addon'
+  import InputGroupInput from '@aziontech/ui/input-group-input'
+  import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Kbd from '@aziontech/ui/kbd'
   import Select from '@aziontech/ui/select'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
+  import Tooltip from '@aziontech/ui/tooltip'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -32,6 +36,20 @@
   import DeployVariableField from './deploy-variable-field.vue'
   import DiscardDialog from './discard-dialog.vue'
 
+  /** What Deploy hands the page once every required value is filled. */
+  export interface DeployFormSubmission {
+    /** The Git account the repository is created in. */
+    scope: string
+    /** The repository the template is cloned into. */
+    repoName: string
+    /** The repository is public. */
+    isPublic: boolean
+    /** The build preset; empty when the form shows none. */
+    preset: string
+    /** Every setting, build setting and variable value, by name. */
+    values: Record<string, string>
+  }
+
   export interface DeployFormProps {
     /** The way the page was reached, the first crumb. Left out, the page's own. */
     crumb?: string
@@ -55,6 +73,10 @@
     defaultBuildOpen?: boolean
     /** The template settings are loading: Skeleton bands stand in for them and Deploy is disabled. */
     loading?: boolean
+    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    account?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
   }
 
   const props = withDefaults(defineProps<DeployFormProps>(), {
@@ -68,8 +90,24 @@
     detectedPreset: '',
     defaultSubmitted: false,
     defaultBuildOpen: false,
-    loading: false
+    loading: false,
+    account: undefined,
+    accountSrc: ''
   })
+
+  const emit = defineEmits<{
+    /** Back to Creation Center was pressed and leaving was confirmed. */
+    back: [event: MouseEvent | KeyboardEvent]
+    /** Deploy was pressed with every required value filled. */
+    deploy: [event: MouseEvent | KeyboardEvent, submission: DeployFormSubmission]
+    /** Browse templates was pressed. */
+    browse: [event: MouseEvent]
+  }>()
+
+  const slots = defineSlots<{
+    /** Replaces the form under the preview card once the page took over, such as the build logs after Deploy. */
+    default?(): unknown
+  }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const settings = computed(() => props.settings ?? sampleSettings)
@@ -97,7 +135,9 @@
     values
   }))
 
-  const onLeave = () => guard.confirmLeave()
+  const onLeave = async (event: MouseEvent | KeyboardEvent) => {
+    if (await guard.confirmLeave()) emit('back', event)
+  }
 
   const isMissing = (field: { name: string; required: boolean }) =>
     field.required && !(values[field.name] || '').trim()
@@ -115,11 +155,28 @@
     submitted.value && !repoName.value.trim() ? 'Repository name is required.' : ''
   )
 
-  const deploy = () => {
+  const complete = computed(
+    () =>
+      Boolean(repoName.value.trim()) &&
+      ![...settings.value, ...sampleBuildSettings, ...variables.value].some(isMissing)
+  )
+
+  const deploy = (event: MouseEvent | KeyboardEvent) => {
     submitted.value = true
     if (sampleBuildSettings.some(isMissing)) buildOpen.value = 'build'
     if (variables.value.some(isMissing)) variablesOpen.value = 'variables'
-    focusFirstInvalid(panelEl.value)
+    if (!complete.value) {
+      focusFirstInvalid(panelEl.value)
+      return
+    }
+    guard.commit()
+    emit('deploy', event, {
+      scope: scope.value,
+      repoName: repoName.value.trim(),
+      isPublic: isPublic.value,
+      preset: preset.value,
+      values: { ...values }
+    })
   }
 
   useShortcuts({
@@ -127,7 +184,7 @@
     label: 'Deploy',
     group: 'Page',
     element: panelEl,
-    when: () => !props.loading,
+    when: () => !props.loading && !slots.default,
     handler: deploy
   })
 
@@ -144,262 +201,271 @@
   <CreateDeployTemplate
     :crumb="crumb"
     :template="template"
+    :account="account"
+    :account-src="accountSrc"
     @back="onLeave"
   >
-    <div
-      ref="panelEl"
-      data-phase="form"
-      class="flex w-full flex-col items-center gap-(--spacing-xl)"
-    >
-      <Card class="w-full">
-        <template #default>
-          <div class="flex flex-col gap-(--spacing-lg)">
-            <DeployHeading />
+    <slot>
+      <div
+        ref="panelEl"
+        data-phase="form"
+        class="flex w-full flex-col items-center gap-(--spacing-xl)"
+      >
+        <Card class="w-full">
+          <template #default>
+            <div class="flex flex-col gap-(--spacing-lg)">
+              <DeployHeading />
 
-            <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
-              <Field>
-                <Field.Label>Scope</Field.Label>
-                <Select
-                  :options="sampleScopes"
-                  v-model="scope"
-                  size="large"
-                  placeholder="Select a scope"
+              <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
+                <Field>
+                  <Field.Label>Scope</Field.Label>
+                  <Select
+                    :options="sampleScopes"
+                    v-model="scope"
+                    size="large"
+                    placeholder="Select a scope"
+                  >
+                    <Select.Trigger>
+                      <template #leading>
+                        <i
+                          class="az az-github leading-none"
+                          aria-hidden="true"
+                        />
+                      </template>
+                    </Select.Trigger>
+                    <Select.Content />
+                  </Select>
+                </Field>
+
+                <Field
+                  required
+                  :invalid="Boolean(repoNameError)"
                 >
-                  <Select.Trigger />
-                  <Select.Content />
-                </Select>
-              </Field>
+                  <Field.Label for="repoName">{{
+                    isPublic ? 'Public repository name' : 'Private repository name'
+                  }}</Field.Label>
+                  <InputGroupRoot
+                    size="large"
+                    :invalid="Boolean(repoNameError)"
+                  >
+                    <InputGroupInput
+                      id="repoName"
+                      v-model="repoName"
+                      placeholder="my-repository"
+                    />
+                    <InputGroupAddon>
+                      <Tooltip
+                        :content="
+                          isPublic
+                            ? 'Anyone can see the code. Turn it off to keep the repository private.'
+                            : 'Only people you give access can see the code.'
+                        "
+                      >
+                        <Switch
+                          v-model="isPublic"
+                          variant="privacy"
+                          aria-label="Public repository"
+                        />
+                      </Tooltip>
+                    </InputGroupAddon>
+                  </InputGroupRoot>
+                  <Field.Error v-if="repoNameError">{{ repoNameError }}</Field.Error>
+                </Field>
+              </div>
 
-              <Field
-                required
-                :invalid="Boolean(repoNameError)"
-              >
-                <Field.Label for="repoName">Repository name</Field.Label>
-                <Input
-                  id="repoName"
-                  v-model="repoName"
-                  size="large"
-                  placeholder="my-repository"
-                />
-                <Field.Error v-if="repoNameError">{{ repoNameError }}</Field.Error>
-              </Field>
-
-              <Field
-                orientation="horizontal"
-                class="sm:col-span-2"
-              >
-                <Switch
-                  v-model="isPublic"
-                  variant="privacy"
-                />
-                <Field.Content>
-                  <Field.Label>Public repository</Field.Label>
-                  <Field.Description>
-                    {{
-                      isPublic
-                        ? 'Anyone can see the code. Turn it off to keep the repository private.'
-                        : 'Only people you give access can see the code.'
-                    }}
-                  </Field.Description>
-                </Field.Content>
-              </Field>
-            </div>
-
-            <Transition
-              mode="out-in"
-              enter-active-class="animate-content-enter motion-reduce:animate-none"
-            >
-              <div
-                v-if="loading"
-                class="flex flex-col gap-(--spacing-lg)"
-                aria-busy="true"
+              <Transition
+                mode="out-in"
+                enter-active-class="animate-content-enter motion-reduce:animate-none"
               >
                 <div
-                  v-for="row in 3"
-                  :key="row"
-                  class="flex flex-col gap-(--spacing-xs)"
-                  aria-hidden="true"
+                  v-if="loading"
+                  class="flex flex-col gap-(--spacing-lg)"
+                  aria-busy="true"
                 >
-                  <Skeleton
-                    width="30%"
-                    height="var(--size-4)"
-                  />
-                  <Skeleton height="var(--size-10)" />
-                  <Skeleton
-                    width="55%"
-                    height="var(--size-3)"
-                  />
+                  <div
+                    v-for="row in 3"
+                    :key="row"
+                    class="flex flex-col gap-(--spacing-xs)"
+                    aria-hidden="true"
+                  >
+                    <Skeleton
+                      width="30%"
+                      height="var(--size-4)"
+                    />
+                    <Skeleton height="var(--size-10)" />
+                    <Skeleton
+                      width="55%"
+                      height="var(--size-3)"
+                    />
+                  </div>
+                  <span
+                    class="sr-only"
+                    role="status"
+                  >
+                    Loading the template settings.
+                  </span>
                 </div>
-                <span
-                  class="sr-only"
-                  role="status"
+                <div
+                  v-else
+                  class="flex flex-col gap-(--spacing-lg)"
                 >
-                  Loading the template settings.
-                </span>
-              </div>
-              <div
-                v-else
-                class="flex flex-col gap-(--spacing-lg)"
-              >
-                <template v-if="settings.length">
-                  <h3 class="text-heading-2xs text-(--text-default)">Template settings</h3>
-                  <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
-                    <Field
-                      v-for="field in settings"
-                      :key="field.name"
-                      :required="field.required"
-                      :invalid="Boolean(errorOf(field))"
+                  <template v-if="settings.length">
+                    <h3 class="text-heading-2xs text-(--text-default)">Template settings</h3>
+                    <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
+                      <Field
+                        v-for="field in settings"
+                        :key="field.name"
+                        :required="field.required"
+                        :invalid="Boolean(errorOf(field))"
+                      >
+                        <Field.Label>{{ field.label }}</Field.Label>
+                        <Input
+                          v-model="values[field.name]"
+                          size="large"
+                          :placeholder="field.placeholder"
+                        />
+                        <Field.Error v-if="errorOf(field)">{{ errorOf(field) }}</Field.Error>
+                        <Field.Description v-else-if="field.description">{{
+                          field.description
+                        }}</Field.Description>
+                      </Field>
+                    </div>
+                  </template>
+
+                  <div class="flex flex-col gap-(--spacing-xs)">
+                    <div
+                      class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
                     >
-                      <Field.Label>{{ field.label }}</Field.Label>
-                      <Input
-                        v-model="values[field.name]"
-                        size="large"
-                        :placeholder="field.placeholder"
-                      />
-                      <Field.Error v-if="errorOf(field)">{{ errorOf(field) }}</Field.Error>
-                      <Field.Description v-else-if="field.description">{{
-                        field.description
-                      }}</Field.Description>
-                    </Field>
-                  </div>
-                </template>
-
-                <div class="flex flex-col gap-(--spacing-xs)">
-                  <div
-                    class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-                  >
-                    <div class="-mb-px">
-                      <Accordion
-                        v-model="buildOpen"
-                        type="single"
-                        collapsible
-                        size="large"
-                        icon-position="leading"
-                      >
-                        <Accordion.Item value="build">
-                          <Accordion.Trigger>
-                            <span class="text-label-sm text-(--text-default)"
-                              >Build and output settings</span
-                            >
-                          </Accordion.Trigger>
-                          <Accordion.Content>
-                            <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-                              <BuildPresetField
-                                v-if="showPreset"
-                                v-model="preset"
-                                :detected-preset="detectedPreset"
-                              />
-                              <div
-                                class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
+                      <div class="-mb-px">
+                        <Accordion
+                          v-model="buildOpen"
+                          type="single"
+                          collapsible
+                          size="large"
+                          icon-position="leading"
+                        >
+                          <Accordion.Item value="build">
+                            <Accordion.Trigger>
+                              <span class="text-label-sm text-(--text-default)"
+                                >Build and output settings</span
                               >
-                                <Field
-                                  v-for="field in sampleBuildSettings"
-                                  :key="field.name"
-                                  :required="field.required"
-                                  :invalid="Boolean(errorOf(field))"
+                            </Accordion.Trigger>
+                            <Accordion.Content>
+                              <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+                                <BuildPresetField
+                                  v-if="showPreset"
+                                  v-model="preset"
+                                  :detected-preset="detectedPreset"
+                                />
+                                <div
+                                  class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
                                 >
-                                  <Field.Label>{{ field.label }}</Field.Label>
-                                  <Input
-                                    v-model="values[field.name]"
-                                    size="large"
-                                    :placeholder="field.placeholder"
-                                  />
-                                  <Field.Error v-if="errorOf(field)">{{
-                                    errorOf(field)
-                                  }}</Field.Error>
-                                  <Field.Description v-else-if="field.description">{{
-                                    field.description
-                                  }}</Field.Description>
-                                </Field>
+                                  <Field
+                                    v-for="field in sampleBuildSettings"
+                                    :key="field.name"
+                                    :required="field.required"
+                                    :invalid="Boolean(errorOf(field))"
+                                  >
+                                    <Field.Label>{{ field.label }}</Field.Label>
+                                    <Input
+                                      v-model="values[field.name]"
+                                      size="large"
+                                      :placeholder="field.placeholder"
+                                    />
+                                    <Field.Error v-if="errorOf(field)">{{
+                                      errorOf(field)
+                                    }}</Field.Error>
+                                    <Field.Description v-else-if="field.description">{{
+                                      field.description
+                                    }}</Field.Description>
+                                  </Field>
+                                </div>
                               </div>
-                            </div>
-                          </Accordion.Content>
-                        </Accordion.Item>
-                      </Accordion>
+                            </Accordion.Content>
+                          </Accordion.Item>
+                        </Accordion>
+                      </div>
                     </div>
-                  </div>
-                  <div
-                    v-if="variables.length"
-                    class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-                  >
-                    <div class="-mb-px">
-                      <Accordion
-                        v-model="variablesOpen"
-                        type="single"
-                        collapsible
-                        size="large"
-                        icon-position="leading"
-                      >
-                        <Accordion.Item value="variables">
-                          <Accordion.Trigger>
-                            <span class="text-label-sm text-(--text-default)"
-                              >Environment variables</span
-                            >
-                          </Accordion.Trigger>
-                          <Accordion.Content>
-                            <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-                              <DeployVariableField
-                                v-for="field in variables"
-                                :key="field.name"
-                                v-model="values[field.name]"
-                                :field="field"
-                                :error="errorOf(field)"
-                              />
-                              <p class="text-body-xs text-(--text-muted)">
-                                These values are passed to the build of {{ templateName }}.
-                              </p>
-                            </div>
-                          </Accordion.Content>
-                        </Accordion.Item>
-                      </Accordion>
+                    <div
+                      v-if="variables.length"
+                      class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
+                    >
+                      <div class="-mb-px">
+                        <Accordion
+                          v-model="variablesOpen"
+                          type="single"
+                          collapsible
+                          size="large"
+                          icon-position="leading"
+                        >
+                          <Accordion.Item value="variables">
+                            <Accordion.Trigger>
+                              <span class="text-label-sm text-(--text-default)"
+                                >Environment variables</span
+                              >
+                            </Accordion.Trigger>
+                            <Accordion.Content>
+                              <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+                                <DeployVariableField
+                                  v-for="field in variables"
+                                  :key="field.name"
+                                  v-model="values[field.name]"
+                                  :field="field"
+                                  :error="errorOf(field)"
+                                />
+                                <p class="text-body-xs text-(--text-muted)">
+                                  These values are passed to the build of {{ templateName }}.
+                                </p>
+                              </div>
+                            </Accordion.Content>
+                          </Accordion.Item>
+                        </Accordion>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </Transition>
-          </div>
-        </template>
-
-        <template #footer>
-          <div class="flex w-full justify-end">
-            <div class="max-sm:w-full">
-              <Button
-                v-if="loading"
-                key="loading"
-                class="w-full"
-                label="Deploy"
-                variant="primary"
-                size="large"
-                disabled
-              />
-              <Button
-                v-else
-                key="ready"
-                class="w-full"
-                variant="primary"
-                size="large"
-                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-                @click="deploy"
-              >
-                Deploy
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
+              </Transition>
             </div>
-          </div>
-        </template>
-      </Card>
+          </template>
 
-      <Button
-        label="Browse templates"
-        variant="outline"
-        size="medium"
-      />
-    </div>
+          <template #footer>
+            <Button
+              v-if="loading"
+              key="loading"
+              class="w-full"
+              label="Deploy"
+              variant="primary"
+              size="large"
+              disabled
+            />
+            <Button
+              v-else
+              key="ready"
+              class="w-full"
+              variant="primary"
+              size="large"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              @click="deploy"
+            >
+              Deploy
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </template>
+        </Card>
+
+        <Button
+          label="Browse templates"
+          variant="outline"
+          size="medium"
+          @click="(event: MouseEvent) => emit('browse', event)"
+        />
+      </div>
+    </slot>
   </CreateDeployTemplate>
   <DiscardDialog
     :guard="guard"

@@ -21,9 +21,11 @@
     loading: boolean
     /** No event matches; Download CSV is disabled. */
     exportDisabled: boolean
+    /** Shows the table preferences; the timeline has no columns to choose. */
+    showPreferences?: boolean
   }
 
-  defineProps<ActivityControlsProps>()
+  withDefaults(defineProps<ActivityControlsProps>(), { showPreferences: true })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -78,6 +80,7 @@
         />
       </Tooltip>
       <CollectionPreferences
+        v-if="showPreferences"
         v-bind="preferencesProps"
         title="Table preferences"
       />

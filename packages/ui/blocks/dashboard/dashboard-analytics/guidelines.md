@@ -28,7 +28,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading and period — `PageHeader`, `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 Title `Analytics` and one sentence on what the page shows, over the rest of the page in the standard
 `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label`
@@ -106,36 +106,37 @@ part of each interval instead of flat lines on the 2xx scale (Line stays one tog
 `Requests by country` as labeled horizontal bars. The series take the categorical role in declaration
 order; reserve the status role for a series whose color means a state.
 
-### K. Table search — `Input` (optional)
+### K. Table filter — `PropertyFilter` (optional)
 
-Searches `Top hosts` (`Search hosts or services`). It filters this table only, so it sits inside the
-card, not in the page header.
+Filters `Top hosts` (`Filter hosts or services`) with free-text tokens over the table columns, the
+same model as the Applications list. It filters this table only, so it sits inside the card, alone
+in its row and growing to its width, not in the page header.
 
 ### L. Top hosts — `DataTable` (required)
 
-A searchable, paginated table of hosts with tabular figures, right-aligned numbers.
+A filterable, paginated table of hosts with tabular figures, right-aligned numbers.
 
 ### M. Empty regions — `EmptyState` (required)
 
 Each card keeps its box with its own empty state: `No traffic yet` /
 `Metrics appear here once a service serves requests.` for charts, and `No matching rows` /
-`Change the search.` when the table search matches nothing.
+`Change or clear the filters.` when the table filter matches nothing.
 
 ### N. Product and period — `PageHeader` (optional)
 
 In the Metrics variant one page holds the dashboards of several products. A `PageTabs` strip of `Tabs.Trigger`s under the `PageHeader` switches the product (`Applications`, `Functions`, `Firewall`, `DNS`, `Data stream`); each product brings its own four tiles and four cards, and the header description changes with it. One `Select` in the header actions (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`), named `Period` by its `aria-label`, drives every tile, card and the comparison label of the deltas (`vs previous 7 days`). The interval of the points follows the period: 5 minutes for an hour, 2 hours for a day, a day for a week, 3 days for a month. The period stays when the product changes.
 
-### O. Sub-dashboards and breakdowns — `ToggleGroup`, `Input`, `DataTable`, `EmptyState` (optional)
+### O. Sub-dashboards and breakdowns — `ToggleGroup`, `PropertyFilter`, `DataTable`, `EmptyState` (optional)
 
 In the Metrics variant a product with more than one dashboard shows a medium `ToggleGroup` under the
 product tabs, named `<Product> dashboards`. Applications offers `Overview`, `Status codes` and
 `Request breakdown`; Firewall offers `Overview` and `Denied sources`. A dashboard picks which cards
-it shows and adds breakdown cards: a full-width `ChartCard` with a search `Input` and a paginated
-`DataTable` (five rows, sorted columns). The status breakdown adds a second `ToggleGroup` that
-filters by status class (`All`, `2xx`, `3xx`, `4xx`, `5xx`). Changing the product returns to its
+it shows and adds breakdown cards: a full-width `ChartCard` with a `PropertyFilter` and a paginated
+`DataTable` (five rows, sorted columns). The status breakdown's filter adds a `Status class`
+property (`2xx`, `3xx`, `4xx`, `5xx`) beside free text; a `ToggleGroup` never filters a table. Changing the product returns to its
 Overview; the period stays.
 
-In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters`, and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters` (the PropertyFilter `v-model:query`), and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
 
 ### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
 
@@ -147,7 +148,7 @@ The header actions hold the `Period` `Select` and an outlined Refresh `IconButto
 Refresh emits `refresh` and fakes no reload: the page fetches again and passes `refetching`, which
 holds the charts at reduced opacity until the new figures arrive.
 
-### Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `Input`, `EmptyState` (optional)
+### Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `PropertyFilter`, `EmptyState` (optional)
 
 Variant Usage only: what the account's projects consumed in the period, against the previous period.
 Title `Data usage`. Six tiles: `Requests`, `Data transferred`, `Jobs run`, `Images processed`,
@@ -157,7 +158,7 @@ Title `Data usage`. Six tiles: `Requests`, `Data transferred`, `Jobs run`, `Imag
 `Data transferred, this period vs previous` draws `This period` and `Previous period` as two series of
 the same metric (the current period declared first, so it takes the first series color), with the Line
 or Bar `ToggleGroup`; `Data transferred by project` is a labeled horizontal bar chart, largest first;
-`Usage by project` is a searchable (`Search projects`), paginated `DataTable` of requests and data
+`Usage by project` is a filterable (`Filter projects`), paginated `DataTable` of requests and data
 transferred per project. The empty copy is `No usage yet` /
 `Usage appears here once a project serves requests.`
 
@@ -184,7 +185,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `loading`         | `boolean`                        | The period is loading: every tile, chart and the table hold a `Skeleton`, Expand and Export CSV disable.                                               |
 | `error`           | `string`                         | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                        |
 | `refetching`      | `boolean`                        | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity.                       |
-| `defaultSearch`   | `string`                         | The Top hosts search the overview opens with.                                                                                                          |
+| `defaultSearch`   | `string`                         | The free-text filter token Top hosts opens with.                                                                                                       |
 
 | Event           | Payload   | When                             |
 | --------------- | --------- | -------------------------------- |
@@ -268,13 +269,13 @@ Then delete `sample.ts` and its import.
 - Let one period drive every region.
 - Keep the period when the product tab changes, so the reader compares products over the same window.
 - Give each product the same grammar: four tiles, then cards of two per row.
-- Distinguish "nothing recorded" from "nothing matches the search" in the empty copy.
+- Distinguish "nothing recorded" from "nothing matches the filter" in the empty copy.
 
 ## Don't
 
 - Don't give a card its own period selector.
 - Don't offer Line or Bar on a ranked breakdown; bars are the only form there.
-- Don't put more than one search on the page header; table search belongs to its table.
+- Don't put more than one filter on the page header; a table filter belongs to its table.
 - Don't use status colors for categorical series such as countries or hosts.
 - Don't sum a rate or a percentile in a legend total; Metrics turns totals off for those cards.
 - Don't nest product tabs inside a card; the product is a page-level choice.
@@ -287,19 +288,19 @@ Then delete `sample.ts` and its import.
 - **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
 - **Hint:** one sentence ending with a period. `Requests that ended in a server error. A rise is a regression.`
 - **Menu items:** verb first. `Copy query`, `Export CSV`.
-- **Overview:** footer links read `Open <Product> dashboard`; breakdown searches name what they match (`Search addresses, networks or countries`).
+- **Overview:** footer links read `Open <Product> dashboard`; breakdown filters name what they match (`Filter addresses, networks or countries`).
 - **Toasts:** `Query copied.` / `Paste it into any GraphQL client that sends your token.`; `The query could not be copied.`; `CSV exported.` with the file name.
 - **Metrics:** title `Real-time metrics`; tab labels are product names; the aggregation names the math in muted text (`Sum`, `Median`, `Percentile`).
 - **Usage:** title `Data usage`, description `What your projects consumed in the period, against the previous period.`; card titles say what is compared (`Data transferred, this period vs previous`); series `This period`, `Previous period`.
 - **Empty state:** `No traffic yet` / `Metrics appear here once a service serves requests.`
-- **No-match state:** `No matching rows` / `Change the search.`
+- **No-match state:** `No matching rows` / `Change or clear the filters.`
 
 ## Accessibility
 
 - Every icon-only control has an `aria-label` that names its card, plus a `Tooltip`.
 - The expanded `Dialog` traps focus, closes on Escape and returns focus to the Expand button; its title and description name the card.
 - The `ToggleGroup` is labelled with the card it controls.
-- The search `Input` has an `aria-label` equal to its placeholder, since there is no visible label.
+- Each table `PropertyFilter` has an `aria-label` equal to its placeholder, since there is no visible label.
 - Figures use `tabular-nums`; deltas carry a sign and a word, not color alone.
 - The product strip is a tab list (`PageTabs`); the region under it is named after the product and the period (`Functions metrics, Last 24 hours`).
 - Charts expose their table twin and keyboard model through `Chart`; do not replace them with a bare SVG.
@@ -315,15 +316,15 @@ Then delete `sample.ts` and its import.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
-- `dashboard/dashboard-breakdown` — when the total is money split by category.
-- `dashboard/dashboard-health-score` — real-user web vitals and banded scores.
-- `account/account-change-plan-drawer` — where usage limits are changed.
-- `dashboard/dashboard-configurable` — when the reader arranges the cards.
-- `dashboard/dashboard-service-monitoring` — latency percentiles and an alert rail.
-- `ChartCard` / `StatTile` — the card and tile every dashboard shares.
-- `view/view-events-explorer` — the events behind these numbers, row by row.
-- `edit/edit-resource` (DataStream) — where the streams counted under Data stream are set up.
+- `dashboard/dashboard-breakdown`: when the total is money split by category.
+- `dashboard/dashboard-health-score`: real-user web vitals and banded scores.
+- `account/account-change-plan-drawer`: where usage limits are changed.
+- `dashboard/dashboard-configurable`: when the reader arranges the cards.
+- `dashboard/dashboard-service-monitoring`: latency percentiles and an alert rail.
+- `ChartCard` / `StatTile`: the card and tile every dashboard shares.
+- `view/view-events-explorer`: the events behind these numbers, row by row.
+- `edit/edit-resource` (DataStream): where the streams counted under Data stream are set up.

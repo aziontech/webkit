@@ -5,8 +5,11 @@ import DetailDeploymentLogs, {
   type DeploymentLogsStep
 } from '../../../../blocks/detail/detail-deployment-logs/detail-deployment-logs.vue'
 import CreateFlowCard from '../../../../blocks/detail/detail-deployment-logs/parts/create-flow-card.vue'
+import DeploymentPage from '../../../../blocks/detail/detail-deployment-logs/parts/deployment-page.vue'
 import {
   sampleCreateFlowFailedSteps,
+  sampleDeploymentFailedSteps,
+  sampleDeploymentTarget,
   sampleFailedSteps,
   sampleSteps,
   sampleSucceededSteps
@@ -68,10 +71,10 @@ describe('detail/detail-deployment-logs', () => {
     )
   })
 
-  it('tags the [ERROR] and 409 lines of a failed step as errors, never warnings', () => {
+  it('tags the failure lines of a failed step with the error level, never warnings', () => {
     const view = render(DeploymentLogsFailed)
     const failures = [...view.container.querySelectorAll('[data-testid$="__line"]')].filter((row) =>
-      /\[ERROR\]|409 Conflict/.test(row.textContent ?? '')
+      /rejected the configuration|finalized with errors|409 Conflict/.test(row.textContent ?? '')
     )
     expect(failures.length).toBeGreaterThan(0)
     for (const row of failures) expect(row.getAttribute('data-level')).toBe('error')
@@ -182,9 +185,62 @@ describe('detail/detail-deployment-logs', () => {
     expect(within(header).getByRole('status').textContent).toMatch(/Completed\s*Deployed in 9s/)
   })
 
-  it('DeploymentQueued shows a not-started state with no view switch', () => {
+  it('the deployment page shows the target it is given and reports Redeploy', async () => {
+    const view = render(DeploymentPage, {
+      props: {
+        severity: 'danger',
+        message: 'The deployment failed.',
+        redeployable: true,
+        author: 'Jane Doe',
+        createdOn: '2026-11-10T11:00:00Z',
+        status: { severity: 'danger', label: 'Error' },
+        duration: '48s',
+        environment: 'Preview',
+        trigger: { label: 'Console', icon: 'az az-desktop', command: 'Azion Console' },
+        storageVersion: {
+          label: '20260730140211',
+          to: '/storage/storefront-assets?version=20260730140211'
+        },
+        steps: sampleDeploymentFailedSteps,
+        target: {
+          ...sampleDeploymentTarget,
+          domain: 'shop.example.com',
+          service: { label: 'storefront', to: '/workloads/storefront' },
+          bucket: { label: 'storefront-assets', to: '/storage/storefront-assets' },
+          settings: {
+            ...sampleDeploymentTarget.settings,
+            label: 'acme-storefront',
+            sharedWith: ['acme-store', 'image-optimizer']
+          }
+        }
+      }
+    })
+    expect(view.getByText('shop.example.com')).toBeTruthy()
+    expect(view.getByText('storefront')).toBeTruthy()
+    expect(view.getByRole('link', { name: 'storefront-assets' }).getAttribute('href')).toBe(
+      '/storage/storefront-assets'
+    )
+    expect(
+      view
+        .getByRole('link', { name: 'Version 20260730140211 of storefront-assets' })
+        .getAttribute('href')
+    ).toBe('/storage/storefront-assets?version=20260730140211')
+    expect(view.getByText('storefront').classList.contains('underline')).toBe(false)
+    expect(view.getByText('acme-storefront')).toBeTruthy()
+    expect(view.getByText('Shared by 3 workloads')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: /Deployment Settings/ }))
+    expect(
+      view.getByText(
+        'This setting is shared, so a deploy with it also goes to acme-store and image-optimizer.'
+      )
+    ).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))
+    expect(view.emitted('redeploy')).toHaveLength(1)
+  })
+
+  it('DeploymentQueued shows the log loading state while it waits, with no view switch', () => {
     const view = render(DeploymentQueued)
-    expect(view.container.textContent).toContain('Queued, not started')
+    expect(view.container.textContent).toContain('Waiting for a runner…')
     expect(view.queryByLabelText('Log view')).toBeNull()
   })
 

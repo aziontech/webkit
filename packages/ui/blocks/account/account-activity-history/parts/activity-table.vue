@@ -14,10 +14,8 @@
   } from '@aziontech/ui/use-collection'
   import { ref } from 'vue'
 
-  import type {
-    ActivityHistoryCategory,
-    ActivityHistoryEvent
-  } from '../account-activity-history.vue'
+  import type { ActivityHistoryEvent } from '../account-activity-history.vue'
+  import { categoryIconOf } from '../lib/category-icons'
 
   export interface ActivityTableProps {
     /** The table bindings from the collection. */
@@ -33,14 +31,6 @@
   const emit = defineEmits<{
     clear: [event: MouseEvent]
   }>()
-
-  const categoryIcons: Record<ActivityHistoryCategory, string> = {
-    'Sign-in': 'az az-log-in',
-    Security: 'az az-shield',
-    Deploy: 'az az-cloud-upload',
-    Users: 'az az-users',
-    Billing: 'az az-credit-card'
-  }
 
   const activityTableEl = ref<TableExposed<ActivityHistoryEvent> | null>(null)
 
@@ -64,7 +54,7 @@
         <template #cell-category="{ value }">
           <Tag
             :label="value"
-            :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
+            :icon="categoryIconOf(value)"
             severity="neutral"
             size="small"
           />
@@ -84,7 +74,7 @@
               <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <Tag
                   :label="row.category"
-                  :icon="categoryIcons[row.category] ?? 'az az-tag'"
+                  :icon="categoryIconOf(row.category)"
                   severity="neutral"
                   size="small"
                 />

@@ -104,6 +104,36 @@ describe('AppLayout', () => {
     ])
   })
 
+  it('places navigation-panel under the header, before the content, and drops it while compact', async () => {
+    const panelLayout = (width: number) => ({
+      render: () =>
+        h('div', { style: { width: `${width}px`, height: '600px' } }, [
+          h(
+            AppLayout,
+            { style: { height: '600px' } },
+            {
+              header: () => h('header', 'Header'),
+              'navigation-panel': () => h('nav', { 'aria-label': 'Section' }, 'section links'),
+              default: () => h('main', 'page')
+            }
+          )
+        ])
+    })
+    const wide = render(panelLayout(1200))
+    const panel = wide.getByTestId('app-layout__navigation-panel')
+    const content = wide.getByTestId('app-layout__content')
+
+    expect(within(panel).getByRole('navigation', { name: 'Section' })).toBeTruthy()
+    expect(
+      wide.getByText('Header').compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(panel.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    wide.unmount()
+
+    const narrow = render(panelLayout(500))
+    await waitFor(() => expect(narrow.queryByTestId('app-layout__navigation-panel')).toBeNull())
+  })
+
   it('lets a consumer override data-testid', () => {
     const { getByTestId } = render(h(AppLayout, { 'data-testid': 'shell' }))
     expect(getByTestId('shell')).toBeTruthy()

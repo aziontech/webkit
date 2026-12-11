@@ -8,7 +8,7 @@
       href: 'https://www.azion.com/en/documentation/products/cache/real-time-purge/',
       description: 'Removes a cached object from every data center in a few seconds.',
       site: 'Azion',
-      icon: 'az az-azion'
+      icon: 'az az-azion text-(--primary)'
     },
     {
       title: 'HTTP Caching (RFC 9111)',
@@ -20,7 +20,7 @@
       href: 'https://www.azion.com/en/documentation/',
       description: 'Set the TTL of each path and how query strings build the cache key.',
       site: 'Azion',
-      icon: 'az az-azion'
+      icon: 'az az-azion text-(--primary)'
     }
   ]
 

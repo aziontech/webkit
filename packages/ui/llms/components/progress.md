@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- A placeholder for content that is still loading → use `skeleton`.
-- A busy state inside a button or another compact control → use `spinner` (or the control's own `loading` prop).
-- A discrete state with no quantity, such as Active or Failed → use `status-indicator`.
+- A placeholder for content that is still loading: use `skeleton`.
+- A busy state inside a button or another compact control: use `spinner` (or the control's own `loading` prop).
+- A discrete state with no quantity, such as Active or Failed: use `status-indicator`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [skeleton](skeleton.md) — reserves the layout of loading content instead of showing task progress.
-- [spinner](spinner.md) — compact, always-indeterminate busy glyph.
-- [status-indicator](status-indicator.md) — labelled dot for a settled or transitional state.
+- [skeleton](skeleton.md): reserves the layout of loading content instead of showing task progress.
+- [spinner](spinner.md): compact, always-indeterminate busy glyph.
+- [status-indicator](status-indicator.md): labelled dot for a settled or transitional state.
 
 ## Props
 

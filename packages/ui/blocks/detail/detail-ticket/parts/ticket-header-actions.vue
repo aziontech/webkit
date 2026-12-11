@@ -49,6 +49,7 @@
         <Avatar
           v-for="viewer in shown"
           :key="viewer.email"
+          :src="viewer.avatar"
           :label="viewer.name"
           :alt="viewer.name"
           :presence="viewer.presence"

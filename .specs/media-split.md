@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 8cd62f704e4d652d1da76535300523c82247517f0b1964efe7ffeae7fe236de2
+checksum: 4ef37c1bc50da3bec777d107711663d372992690cb164ee6d387f71894d3b0c0
 created: 2026-09-22
 last_updated: 2026-11-24
 ---
@@ -13,43 +13,43 @@ last_updated: 2026-11-24
 
 ## Purpose
 
-A two-column band pairing a block of copy with a piece of media — a screenshot, diagram or short video — each holding half the frame. It is the workhorse section of a product page: one claim, one picture of the claim, repeated down the page with the sides alternating.
+A two-column band pairing a block of copy with a piece of media (a screenshot, diagram or short video) each holding half the frame. It is the workhorse section of a product page: one claim, one picture of the claim, repeated down the page with the sides alternating.
 
 It is a **sub-section**, not a section header, and its typography says so: the headline is `heading-md` against `module-header`'s `heading-xl`, because these bands sit _inside_ a section that a `module-header` has already opened. A band that needs the larger weight is opening a section, and wants `module-header`.
 
 Typographic weight and heading level are separate choices. The band sets its headline at `heading-md`, or `heading-xl` when `size` is `large`; `headingLevel` decides whether that headline is an `h2` or an `h3`, so a band nested under a section that already has its own `h2` does not open a second one at the same level.
 
-The seam between the two cells is the grid's own one-pixel gap over a rule fill, so neither cell draws a border and the hairline lands in the same place whichever side the media is on — horizontal while the band is stacked, vertical once it splits. `divided` drops it for a band whose two halves should read as one plate.
+The seam between the two cells is the grid's own one-pixel gap over a rule fill, so neither cell draws a border and the hairline lands in the same place whichever side the media is on: horizontal while the band is stacked, vertical once it splits. `divided` drops it for a band whose two halves should read as one plate.
 
-Whether the band ever splits is `orientation`'s call. `horizontal` is the band proper: it splits on its own width, not the screen's — stacked while the band is narrower than 60rem, two equal cells once it is 60rem wide — so a band in a narrow column (a docs preview, a sidebar layout) stacks while a full-width one splits. `vertical` holds the stacked form at every width, and `variant` then picks whether the media sits above the copy or below it rather than left or right — the shape a band takes in a column too narrow to carry two halves.
+Whether the band ever splits is `orientation`'s call. `horizontal` is the band proper: it splits on its own width, not the screen's (stacked while the band is narrower than 60rem, two equal cells once it is 60rem wide) so a band in a narrow column (a docs preview, a sidebar layout) stacks while a full-width one splits. `vertical` holds the stacked form at every width, and `variant` then picks whether the media sits above the copy or below it rather than left or right: the shape a band takes in a column too narrow to carry two halves.
 
 ## When to use
 
-- Rendering page JSON, or you need a whole band with no custom content → the section (`media-split-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`media-split`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`media-split-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`media-split`).
 - Use MediaSplit (primitive) to pair copy with one piece of media in a hand-built SFC.
 - To pair one capability's explanation with a screenshot or diagram of it.
 - Down a product page, alternating `variant` so consecutive bands mirror each other.
 - With `framed` off inside a page column that already draws the frame, and on when the band stands alone.
 - With `heading-level="3"` whenever a `module-header` has already opened the section the band sits in.
-- With `orientation="vertical"` in a column too narrow for two halves — a page aside, a grid cell — where the band would otherwise squeeze both.
+- With `orientation="vertical"` in a column too narrow for two halves (a page aside, a grid cell) where the band would otherwise squeeze both.
 - Whenever the media carries as much of the message as the copy does.
 
 ## When NOT to use
 
-- For copy with no media → use `module-header`, which is the header band.
-- For one claim beside its picture or scene placed from page JSON → use `media-split-section`.
-- For the closing ask → use `call-to-action`; for a mid-page announcement → use `call-to-action` with `variant="announcement"`.
-- For several short claims side by side → use `feature-item` in a `card-grid`.
-- For a picture with no explanation → use `illustration` directly.
+- For copy with no media: use `module-header`, which is the header band.
+- For one claim beside its picture or scene placed from page JSON: use `media-split-section`.
+- For the closing ask: use `call-to-action`; for a mid-page announcement: use `call-to-action` with `variant="announcement"`.
+- For several short claims side by side: use `feature-item` in a `card-grid`.
+- For a picture with no explanation: use `illustration` directly.
 
 ## Related
 
-- `module-header` — the copy-only section header.
-- `feature-item` — the smaller unit when a page needs several claims rather than one.
-- `illustration` — the media itself; a scene dropped in the `media` slot is what the band's ground is drawn for.
-- `texture` — the material the media half is grounded with; compose it yourself when a band needs a different one.
-- `registration-frame` — the frame the band is drawn with. With `framed` on, or inside a `split-stack`, each of the band's two cells is its own `registration-frame`.
-- `split-stack` — the run that stacks these bands; inside it every band frames its two cells, left and right, under the rules the stack draws.
+- `module-header`: the copy-only section header.
+- `feature-item`: the smaller unit when a page needs several claims rather than one.
+- `illustration`: the media itself; a scene dropped in the `media` slot is what the band's ground is drawn for.
+- `texture`: the material the media half is grounded with; compose it yourself when a band needs a different one.
+- `registration-frame`: the frame the band is drawn with. With `framed` on, or inside a `split-stack`, each of the band's two cells is its own `registration-frame`.
+- `split-stack`: the run that stacks these bands; inside it every band frames its two cells, left and right, under the rules the stack draws.
 
 ## Best practices
 
@@ -57,13 +57,13 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - A run of bands goes in a `split-stack`, not in a frame per band: the stack draws each band's rules and the band frames its two cells. Leave `framed` off there, or the band draws a second set of rules over the stack's.
 
 - Alternate `variant` down a page so consecutive bands mirror; two identical bands in a row read as one.
-- Reach for `orientation="vertical"` when the column is too narrow to carry two halves, not to vary the rhythm of a wide page — a vertical band across a full-width page reads as a card that lost its grid.
-- Composed into a grid of cells, the band fills the cell it is given: the copy column floors its actions, so a row of vertical bands lines up on its buttons. Let the grid own the seams there — `divided` off, `framed` off.
+- Reach for `orientation="vertical"` when the column is too narrow to carry two halves, not to vary the rhythm of a wide page: a vertical band across a full-width page reads as a card that lost its grid.
+- Composed into a grid of cells, the band fills the cell it is given: the copy column floors its actions, so a row of vertical bands lines up on its buttons. Let the grid own the seams there: `divided` off, `framed` off.
 - Keep the seam unless the two halves are meant to read as one thing: `divided` off on a `surface` fill is a single plate with a picture in it, and on a `canvas` fill it is two cells that merely touch.
-- Keep the copy to a headline and a short paragraph — the media is the other half of the argument, not decoration beside a wall of text.
+- Keep the copy to a headline and a short paragraph: the media is the other half of the argument, not decoration beside a wall of text.
 - Give the media a real `alt` that says what it shows, not what it is. "Deployment succeeded in 1.2s" beats "screenshot".
-- Reach for an official `illustration` scene before a screenshot: it is vector, it follows the canvas the library is drawn on, and its transparent ground is what the band's lattice is there for. `src` is the plain-picture path — a raster covers the ground rather than sitting on it.
-- Use the `media` slot when the media is not a plain image — a video, a chart or a composed figure belongs there rather than in `src`.
+- Reach for an official `illustration` scene before a screenshot: it is vector, it follows the canvas the library is drawn on, and its transparent ground is what the band's lattice is there for. `src` is the plain-picture path: a raster covers the ground rather than sitting on it.
+- Use the `media` slot when the media is not a plain image: a video, a chart or a composed figure belongs there rather than in `src`.
 - Let the band's own ground carry a scene with a transparent canvas: an `illustration` needs nothing behind it. Quiet or kill the lattice from the call site with `--texture-ink`, which the layer inherits from the band's root; a media element that paints its own opaque backdrop covers it anyway.
 
 ## Usage
@@ -152,19 +152,19 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - `data-variant` mirrors the `variant` prop and drives which column the media occupies
 - `data-media` is present when the band has media (either `src` or the `media` slot), and is what switches the band between one and two columns
 - `data-orientation` mirrors the `orientation` prop; `vertical` holds the stacked layout at every width, so the band never reaches two columns and `variant` decides which cell is on top instead of which is on the right
-- With `framed` on, or when the band sits inside a `split-stack`, each cell — the copy and the media — is its own `registration-frame` with no rules and all four registration marks, so the band reads as two frames, left and right, and every corner of each half is ticked, including both sides of the seam. `framed` adds the band's top and bottom rules around them; inside a `split-stack` the stack draws those. Below the split the same two frames stack, and their marks flank the horizontal seam
-- `data-divided` mirrors the `divided` prop and is what draws the seam — the grid's own gap over a rule fill. With it off the grid closes the gap and the two cells meet on their own fills
-- Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so the copy — which carries the actions — stays first in DOM and in tab order either way
+- With `framed` on, or when the band sits inside a `split-stack`, each cell (the copy and the media) is its own `registration-frame` with no rules and all four registration marks, so the band reads as two frames, left and right, and every corner of each half is ticked, including both sides of the seam. `framed` adds the band's top and bottom rules around them; inside a `split-stack` the stack draws those. Below the split the same two frames stack, and their marks flank the horizontal seam
+- `data-divided` mirrors the `divided` prop and is what draws the seam: the grid's own gap over a rule fill. With it off the grid closes the gap and the two cells meet on their own fills
+- Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so the copy (which carries the actions) stays first in DOM and in tab order either way
 - When neither `src` nor the `media` slot is given, the copy column spans the full width rather than leaving an empty half
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has something to sit on and the seam stays the only hard line. `texture="none"` leaves the cell bare; no media, no layer
-- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges — off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
+- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges: off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
 - `data-media-fill` mirrors the `mediaFill` prop. `surface` paints the media cell `var(--bg-surface)`, so the asset sits on its own plate one step off the page; `canvas` paints it `var(--bg-canvas)` and, with `divided` off, the whole band sits on the page
 - `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand
 - `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` gathers the stack and its actions on the cell's vertical middle. The text stays flush with the leading edge either way
-- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner — `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
+- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner, `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
 - An unsafe `mediaHref` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: no `data-media-href`, no link, and a click on the band follows nothing.
-- A band carrying `mediaHref` is clickable as a whole: the pointer turns to `cursor-pointer`, and a click anywhere outside a control follows the URL — in a new tab with `Cmd`/`Ctrl` held, and not at all while the reader is selecting text or when a consumer's own `click` listener called `preventDefault()`. Links and buttons inside the band keep their own destinations. The keyboard path is the media cell's link, so the band adds no tab stop
-- Hovering a band carrying `mediaHref` lights every link in the `actions` slot as if it were hovered itself — its hover overlay shows and a trailing icon nudges forward — and pressing the band shows their active overlay, so the band and its action read as one target. Actions rendered as `<button>` are left alone
+- A band carrying `mediaHref` is clickable as a whole: the pointer turns to `cursor-pointer`, and a click anywhere outside a control follows the URL, in a new tab with `Cmd`/`Ctrl` held, and not at all while the reader is selecting text or when a consumer's own `click` listener called `preventDefault()`. Links and buttons inside the band keep their own destinations. The keyboard path is the media cell's link, so the band adds no tab stop
+- Hovering a band carrying `mediaHref` lights every link in the `actions` slot as if it were hovered itself (its hover overlay shows and a trailing icon nudges forward) and pressing the band shows their active overlay, so the band and its action read as one target. Actions rendered as `<button>` are left alone
 
 ## Motion & Animations
 
@@ -202,11 +202,11 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable to the band; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
-- Keyboard map: none of its own — `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set. When a link in the `actions` slot already points at `mediaHref`, the media cell's link takes `tabindex="-1"`, so one destination is one tab stop. The band-wide click is a pointer convenience over that link, not a second tab stop.
+- Keyboard map: none of its own, `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set. When a link in the `actions` slot already points at `mediaHref`, the media cell's link takes `tabindex="-1"`, so one destination is one tab stop. The band-wide click is a pointer convenience over that link, not a second tab stop.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the band is static.
-- Touch target — the band composes no control of its own; the buttons its `actions` pattern calls for are the default 40 px size, the package's touch floor (never `small`, 28 px, in a marketing band).
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the band is static.
+- Touch target: the band composes no control of its own; the buttons its `actions` pattern calls for are the default 40 px size, the package's touch floor (never `small`, 28 px, in a marketing band).
 
 ## Right-to-left
 
@@ -217,13 +217,13 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 
 ## Examples
 
-- Default — the band with an official `illustration` scene in the `media` slot, which is what the ground is drawn for; filling `src` in the Controls swaps the scene for a plain image
-- Variants — composite story rendering both `variant` values one under the other, as a page would alternate them
-- Textures — composite story over the `texture` axis, every material one under the other with the same scene on it, so the step between them is the only difference; the band that reads `none` is the bare cell, and the `dots` band takes `texture-size="small"` so the pitch axis is shown where it reads
-- Orientations — composite story over the `orientation` axis: the horizontal band, then the vertical one in a narrow column with `variant="media-start"`, so the axis and what `variant` means on it are shown together
-- Undivided — state story pairing a band with its seam and the same band with `divided` off on a `surface` fill, which is the form that reads as one plate
-- MediaLink — state story pairing a plain band with one carrying `mediaHref` and an outlined link action, so the linked band's cursor, chevron affordance and action hover are shown against the band that has none
-- Actions — the band's action pattern, one band carrying a single `secondary` button and one carrying the `secondary` + `outline` pair, both at the default 40px size; the first band carries none, because the slot is optional and a band that ends on its copy is the common case
+- Default: the band with an official `illustration` scene in the `media` slot, which is what the ground is drawn for; filling `src` in the Controls swaps the scene for a plain image
+- Variants: composite story rendering both `variant` values one under the other, as a page would alternate them
+- Textures: composite story over the `texture` axis, every material one under the other with the same scene on it, so the step between them is the only difference; the band that reads `none` is the bare cell, and the `dots` band takes `texture-size="small"` so the pitch axis is shown where it reads
+- Orientations: composite story over the `orientation` axis: the horizontal band, then the vertical one in a narrow column with `variant="media-start"`, so the axis and what `variant` means on it are shown together
+- Undivided: state story pairing a band with its seam and the same band with `divided` off on a `surface` fill, which is the form that reads as one plate
+- MediaLink: state story pairing a plain band with one carrying `mediaHref` and an outlined link action, so the linked band's cursor, chevron affordance and action hover are shown against the band that has none
+- Actions: the band's action pattern, one band carrying a single `secondary` button and one carrying the `secondary` + `outline` pair, both at the default 40px size; the first band carries none, because the slot is optional and a band that ends on its copy is the common case
 
 ## Constraints — DO NOT
 

@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@testing-library/vue'
+import { render, screen, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -168,9 +168,14 @@ describe('Timestamp', () => {
     expect(rows[3]).toHaveTextContent(String(raw))
     for (const name of ['Copy UTC', 'Copy Time zone', 'Copy Relative', 'Copy Raw value'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Copy UTC' })).toHaveFocus())
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(armed).toHaveFocus()
+    expect(panel()).not.toBeNull()
 
     await user.keyboard('{Escape}')
-    expect(panel()).toBeNull()
+    await waitFor(() => expect(panel()).toBeNull())
     expect(armed).toHaveFocus()
     expect(armed).toHaveAttribute('aria-expanded', 'false')
 

@@ -69,9 +69,9 @@ export interface DeployFormVariable {
 }
 
 export const sampleScopes: SelectOptionItem[] = [
-  { label: 'jane-doe', value: 'jane-doe' },
-  { label: 'acme', value: 'acme' },
-  { label: 'acme-templates', value: 'acme-templates' }
+  { label: 'jane-doe', value: 'jane-doe', icon: 'az az-github' },
+  { label: 'acme', value: 'acme', icon: 'az az-github' },
+  { label: 'acme-templates', value: 'acme-templates', icon: 'az az-github' }
 ]
 
 export const samplePresets: SelectOptionItem[] = [

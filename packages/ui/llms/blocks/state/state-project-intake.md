@@ -124,10 +124,10 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 ## Related
 
-- `state/state-first-use` — an empty list page that can also render the drop target.
-- `create/create-hub` — a creation hub that renders the drop target and Initializing.
-- `dashboard/dashboard-home` — Home and its empty state, which render both surfaces.
-- `state/state-async-submit` — how the deploy that follows reports back.
+- `state/state-first-use`: an empty list page that can also render the drop target.
+- `create/create-hub`: a creation hub that renders the drop target and Initializing.
+- `dashboard/dashboard-home`: Home and its empty state, which render both surfaces.
+- `state/state-async-submit`: how the deploy that follows reports back.
 
 ## Variants
 

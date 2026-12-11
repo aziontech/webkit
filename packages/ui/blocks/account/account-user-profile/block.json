@@ -4,7 +4,7 @@
   "title": "Blocks/Account/AccountUserProfile",
   "stability": "preview",
   "surface": "app",
-  "summary": "An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, role `Tag`) sits over `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 1192px it is a column beside the tabs, with a `KeyValueList` summary on Overview. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a docked `SaveBar`; loading draws `Skeleton`s, a failure a danger `Alert`.",
+  "summary": "An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, accent role `Tag`) opens it, then flush, sticky `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 876px the tab content sits beside a sticky rail: an Account details `KeyValueList` (User ID and email with `CopyButton`, time zone, website, join year, last sign-in, profile updated) and below it a Sign-in and security card. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a `SaveBar` fixed at the bottom of the page; loading draws `Skeleton`s, a failure a danger `Alert`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"

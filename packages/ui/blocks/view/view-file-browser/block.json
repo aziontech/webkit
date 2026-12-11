@@ -3,7 +3,7 @@
   "name": "ViewFileBrowser",
   "title": "Blocks/View/ViewFileBrowser",
   "surface": "app",
-  "summary": "The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, New folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "The file browser a storage resource opens on. A header row carries the folder path as a `Breadcrumb` that starts at the storage name, with the primary Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned to it; below it the controls row every list uses: the table's `PropertyFilter`, the Refresh and Download CSV IconButtons, the Columns menu and the view settings, all on `useCollection` preferences. Then one flush `Card` holding a borderless `DataTable`. Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a filter that matches nothing shows No matching files with Clear filters; inside a folder the .. row always remains. Selected files show a `SelectionBar` docked at the bottom of the page. Built from `Card`, `DataTable`, `PropertyFilter`, `IconButton`, `Tooltip`, `DropdownMenu`, `Popover`, `Breadcrumb`, `SplitButton`, `SelectionBar`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main; the list of storages it opens from is `view/view-table`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -47,13 +47,16 @@
     "parts/folder-search-row.vue",
     "parts/move-dialog.vue",
     "parts/new-folder-dialog.vue",
-    "parts/selection-bar.vue",
-    "parts/storage-title.vue",
     "parts/transfer-card.vue",
     "parts/upload-dialog.vue",
-    "parts/files-toolbar.vue",
     "parts/page-drop-zone.vue",
-    "use-view-file-browser.ts"
+    "use-view-file-browser.ts",
+    "composables/use-wide-viewport.ts",
+    "parts/columns-menu.vue",
+    "parts/path-header.vue",
+    "parts/view-settings.vue",
+    "composables/use-file-table-view.ts",
+    "parts/move-selection-bar.vue"
   ],
   "variants": [
     {

@@ -31,13 +31,13 @@ An outlined medium `Button` reading Deploy inside `DrawerTrigger`, on the servic
 
 `PanelBody` holds one `fieldset` of `SettingsGroup` bands, each with a title and a `hint`: Resources, Project, Environment, Projects impacted on a service; Resources and Environment on a project. The order is the order of the decision: what, where, then what else it reaches. While the deploy targets load, `Skeleton` blocks stand in for Resources and Environment; a failed load is a danger `Alert` with Retry; a build in progress is one row with its version `Tag` and a `Spinner` in place of Resources.
 
-### D. Resources card — `Card`, `Separator`, `Item`, `Tag`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
+### D. Resources card — `Card`, `Separator`, `Item`, `StatusIndicator`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
 
-`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a small `Tag` reading Ready, or a warning tag when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `Tag`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and tag), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
+`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a `StatusIndicator` reading Ready, or a warning No ready version when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `StatusIndicator`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and status), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
 
-### E. Dependencies — `Accordion`, `Item`, `Tag`, `DropdownMenu` (required)
+### E. Dependencies — `Accordion`, `Item`, `StatusIndicator`, `Tag`, `DropdownMenu` (required)
 
-A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
+A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its Ready `StatusIndicator`, its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
 
 ### F. Project — `ToggleGroup`, `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `DropdownMenu` (required on a service)
 
@@ -188,7 +188,8 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Footer summary:** "1 change goes live in Production." or "3 changes go live in Production."
 - **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Retry".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
-- **Tags:** one or two words, e.g. "Ready", "Active", "Last used", "Selected", "New".
+- **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
+- **Tags:** one or two words, e.g. "Last used", "Selected", "New", "Shared".
 - **In progress:** the progressive verb with `…`, e.g. "Building…".
 - **Run toast:** "Deploying web-app…" with "<version> to <environments>. It keeps running if you leave."; the outcome "web-app is live in Production." or "web-app wasn't deployed." with what failed and that nothing changed; actions "Edit" and "Redeploy".
 - **Locks and reach:** "<settings> is Strict, so <service> stays bound to <environment>."; "Also deploys"; "<settings> is shared, so it deploys at one version."
@@ -208,7 +209,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - The Shared tag sits in a focusable wrapper so its `Tooltip` opens from the keyboard, and its name already says who else references it.
 - A disabled Deploy is described by the footer line that explains why (`aria-describedby`).
 - Run progress and outcome reach screen readers through the toast region, so the user hears them from any page.
-- Glyphs in rows are decorative and carry `aria-hidden="true"`; tags give the state in words.
+- Glyphs in rows are decorative and carry `aria-hidden="true"`; the `StatusIndicator` and the tags give the state in words.
 
 ## States
 
@@ -226,11 +227,11 @@ When the page already has its own Deploy button (a version page header, a save b
 
 ## Related
 
-- `create/create-drawer` — the drawer that creates items rather than deploying.
-- `create/create-deploy-progress-dialog` — where a multi-target deploy goes after `handoff`.
-- `detail/detail-deployment-logs` — the run a deploy streams once it starts.
-- `state/state-async-submit` — the toast and outcome rule every deploy started here follows.
-- `detail/detail-deployment-logs` — the logs of a deploy after it ran.
-- `detail/detail-version` — what a version contains before it is deployed.
-- `create/create-resource-picker` — the Existing or New pattern the Project section follows.
-- `SettingsGroup` — the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
+- `create/create-drawer`: the drawer that creates items rather than deploying.
+- `create/create-deploy-progress-dialog`: where a multi-target deploy goes after `handoff`.
+- `detail/detail-deployment-logs`: the run a deploy streams once it starts.
+- `state/state-async-submit`: the toast and outcome rule every deploy started here follows.
+- `detail/detail-deployment-logs`: the logs of a deploy after it ran.
+- `detail/detail-version`: what a version contains before it is deployed.
+- `create/create-resource-picker`: the Existing or New pattern the Project section follows.
+- `SettingsGroup`: the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.

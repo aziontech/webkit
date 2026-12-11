@@ -22,19 +22,19 @@
 
 ## Don’t
 
-- A bordered box of related content with a title, a body and a footer → use `card`.
-- One record of a resource list shown as cards, with selection and fields → use `card-list` (with `useCollection`).
-- One tier of a pricing comparison → use `pricing-card`.
-- A single row of title, description, media and actions → use `item`.
+- A bordered box of related content with a title, a body and a footer: use `card`.
+- One record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- One tier of a pricing comparison: use `pricing-card`.
+- A single row of title, description, media and actions: use `item`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [card](card.md) — the content box this tile was split from; shares its surface tokens.
-- [tag](tag.md) — renders the badges and the Installed state.
-- [third-party-logo](third-party-logo.md) — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
-- [card-list](card-list.md) — the resource list in card form, with selection.
-- `view/view-marketplace` — the block that lays these tiles out in a filtered grid.
+- [card](card.md): the content box this tile was split from; shares its surface tokens.
+- [tag](tag.md): renders the badges and the Installed state.
+- [third-party-logo](third-party-logo.md): draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
+- [card-list](card-list.md): the resource list in card form, with selection.
+- `view/view-marketplace`: the block that lays these tiles out in a filtered grid.
 
 ## Props
 

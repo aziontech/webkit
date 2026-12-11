@@ -31,7 +31,7 @@ Title `Experience score` with one sentence on what it measures. Actions hold the
 
 ### B. Period — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 `Last hour`, `Last 24 hours`, `Last 7 days`, labelled `Period`. Empty states name the period back to
 the reader.
@@ -69,12 +69,12 @@ A line of the overall score per hour beside the figure and the top cause of poor
 ### I. Rankings — `BarList` (required)
 
 Score per application and per location, sorted lowest first, because the reader looks for the worst.
-Each row names its top cause (`Video calls · packet loss`).
+Each row names its top cause (`Video calls: packet loss`).
 
 ### J. Hourly strips — `Tracker` (required)
 
 One strip per application, one block per hour colored by band, with an `aria-label`
-(`Video calls, score per hour`) and a label on each block (`08:00 · 35 · Poor`). Under the strips,
+(`Video calls, score per hour`) and a label on each block (`08:00, 35, Poor`). Under the strips,
 the first and last hour mark the time axis. The band at the end of each row comes from the same
 thresholds as the score per application (`Video calls` at 48 is `Poor`), never from a separate field.
 
@@ -119,7 +119,7 @@ The block takes its records through props and emits every action; it fetches not
 | Prop / model     | Type                     | What it does                                                                                                                    |
 | ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `overall`        | `HealthScoreOverall`     | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                     |
-| `applications`   | `BarListItem[]`          | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
+| `applications`   | `BarListItem[]`          | Score per application, lowest first; the cause goes in the name (`Video calls: packet loss`).                                   |
 | `locations`      | `BarListItem[]`          | Score per location, the same shape.                                                                                             |
 | `hourly`         | `HealthScoreHourlyRow[]` | One tracker row per application with one block per hour.                                                                        |
 | `incidents`      | `HealthScoreIncident[]`  | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
@@ -177,7 +177,7 @@ Then delete `sample.ts` and its import.
 
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
-- **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
+- **Cause:** subject, a colon, the cause in lowercase. `CRM: slow DNS lookups`.
 - **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`Interaction to next paint`); the aside of a trend tile is the period name (`Last 24 hours`).
 - **Empty state:** name the period. `No open incidents in the last 24 hours` / `An incident opens when an application or a location stays poor for several samples in a row.`
 
@@ -199,6 +199,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-service-monitoring` — the raw latency and error metrics.
-- `dashboard/dashboard-alerts` — when incidents are triaged as alerts by severity.
-- `Tracker` — hour-by-hour status strips.
+- `dashboard/dashboard-service-monitoring`: the raw latency and error metrics.
+- `dashboard/dashboard-alerts`: when incidents are triaged as alerts by severity.
+- `Tracker`: hour-by-hour status strips.

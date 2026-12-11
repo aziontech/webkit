@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import LogViewer, {
     type LogViewerStep,
     type LogViewerStepStatus,
     type LogViewerStepsView
   } from '@aziontech/ui/log-viewer'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
@@ -16,11 +15,13 @@
     status: { severity: StatusIndicatorSeverity; label: string }
     /** How long the run took. */
     duration: string
-    /** The steps of the run; left empty, the card reads not started. */
+    /** The steps of the run; left empty, the log has no lines yet. */
     steps: LogViewerStep[]
+    /** The run waits for a runner, so the empty log shows its loading state. */
+    queued?: boolean
   }
 
-  const props = defineProps<DeploymentLogsCardProps>()
+  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), { queued: false })
 
   const STEP_TAGS: Partial<Record<LogViewerStepStatus, { label: string; severity: TagSeverity }>> =
     {
@@ -34,6 +35,7 @@
   ]
 
   const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
+  const running = computed(() => props.steps.some((step) => step.status === 'running'))
 
   const logViewer = ref<LogViewerStepsView>('phased')
   const openStep = ref((failedStep.value ?? props.steps.at(-1))?.id)
@@ -60,7 +62,7 @@
           class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)"
         >
           <StatusIndicator
-            v-if="failedStep"
+            v-if="failedStep || !duration"
             v-bind="status"
           />
           <span
@@ -79,31 +81,31 @@
     </template>
 
     <template #default>
-      <div
+      <LogViewer
         v-if="!steps.length"
-        class="py-(--spacing-xl)"
+        :lines="[]"
+        :bordered="false"
+        :copyable="false"
+        :loading="queued"
+        loading-label="Waiting for a runner…"
       >
-        <EmptyState
-          icon="az az-clock"
-          title="Queued, not started"
-          description="The steps appear here as soon as the deployment starts running."
-        />
-      </div>
+        <LogViewer.Content />
+      </LogViewer>
       <LogViewer.Steps
         v-else
         v-model:view="logViewer"
         v-model:open-step="openStep"
         :steps="steps"
         :view-switch="false"
+        :progress="running"
       >
         <template
           v-if="failedStep"
           #step-meta="{ step }"
         >
-          <Tag
+          <StatusIndicator
             v-if="STEP_TAGS[step.status]"
             v-bind="STEP_TAGS[step.status]"
-            size="small"
           />
         </template>
         <template

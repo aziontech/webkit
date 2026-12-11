@@ -1,11 +1,11 @@
 # DashboardAnalytics (`dashboard/dashboard-analytics`)
 
-> The analytics dashboard pattern: KPI tiles, charts and a table that all read the same period, so one change of range moves every region together: the Period Select in the PageHeader actions sets the comparison of every delta and the period in each exported CSV name. A StatTileGroup of four StatTiles (requests, data transferred, success rate and status 5xx, each with a sparkline and its change against the previous period) sits over a 12-column grid of ChartCards. Requests over time spans the grid as an area Chart, status codes as a multi-series line and requests by country as labeled horizontal bars share a row, and a searchable, paginated DataTable of top hosts closes it. Every card carries the same header: title with a Hint, the aggregation as muted text and the variation Tag, a Line or Bar ToggleGroup for time series, an Expand IconButton that opens the card in a large Dialog, and a DropdownMenu whose Copy query copies the card's GraphQL query and Export CSV downloads its rows, each confirmed by a toast. Built from `PageHeader`, `StatTileGroup`, `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Tag`, `Hint`, `ToggleGroup`, `IconButton`, `Tooltip`, `DropdownMenu`, `Dialog`, `toast`, `Input` and `EmptyState`. The Usage variant applies the same grammar to consumption: six usage tiles, this period against the previous one, a ranking of projects and a table of usage per project. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The analytics dashboard pattern: KPI tiles, charts and a table that all read the same period, so one change of range moves every region together: the Period Select in the PageHeader actions sets the comparison of every delta and the period in each exported CSV name. A StatTileGroup of four StatTiles (requests, data transferred, success rate and status 5xx, each with a sparkline and its change against the previous period) sits over a 12-column grid of ChartCards. Requests over time spans the grid as an area Chart, status codes as a multi-series line and requests by country as labeled horizontal bars share a row, and a paginated DataTable of top hosts with its own PropertyFilter closes it. Every card carries the same header: title with a Hint, the aggregation as muted text and the variation Tag, a Line or Bar ToggleGroup for time series, an Expand IconButton that opens the card in a large Dialog, and a DropdownMenu whose Copy query copies the card's GraphQL query and Export CSV downloads its rows, each confirmed by a toast. Built from `PageHeader`, `StatTileGroup`, `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Tag`, `Hint`, `ToggleGroup`, `IconButton`, `Tooltip`, `DropdownMenu`, `Dialog`, `toast`, `PropertyFilter` and `EmptyState`. The Usage variant applies the same grammar to consumption: six usage tiles, this period against the previous one, a ranking of projects and a table of usage per project. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [InputGroup](../../components/input-group.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -40,7 +40,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading and period — `PageHeader`, `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 Title `Analytics` and one sentence on what the page shows, over the rest of the page in the standard
 `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label`
@@ -118,36 +118,37 @@ part of each interval instead of flat lines on the 2xx scale (Line stays one tog
 `Requests by country` as labeled horizontal bars. The series take the categorical role in declaration
 order; reserve the status role for a series whose color means a state.
 
-### K. Table search — `Input` (optional)
+### K. Table filter — `PropertyFilter` (optional)
 
-Searches `Top hosts` (`Search hosts or services`). It filters this table only, so it sits inside the
-card, not in the page header.
+Filters `Top hosts` (`Filter hosts or services`) with free-text tokens over the table columns, the
+same model as the Applications list. It filters this table only, so it sits inside the card, alone
+in its row and growing to its width, not in the page header.
 
 ### L. Top hosts — `DataTable` (required)
 
-A searchable, paginated table of hosts with tabular figures, right-aligned numbers.
+A filterable, paginated table of hosts with tabular figures, right-aligned numbers.
 
 ### M. Empty regions — `EmptyState` (required)
 
 Each card keeps its box with its own empty state: `No traffic yet` /
 `Metrics appear here once a service serves requests.` for charts, and `No matching rows` /
-`Change the search.` when the table search matches nothing.
+`Change or clear the filters.` when the table filter matches nothing.
 
 ### N. Product and period — `PageHeader` (optional)
 
 In the Metrics variant one page holds the dashboards of several products. A `PageTabs` strip of `Tabs.Trigger`s under the `PageHeader` switches the product (`Applications`, `Functions`, `Firewall`, `DNS`, `Data stream`); each product brings its own four tiles and four cards, and the header description changes with it. One `Select` in the header actions (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`), named `Period` by its `aria-label`, drives every tile, card and the comparison label of the deltas (`vs previous 7 days`). The interval of the points follows the period: 5 minutes for an hour, 2 hours for a day, a day for a week, 3 days for a month. The period stays when the product changes.
 
-### O. Sub-dashboards and breakdowns — `ToggleGroup`, `Input`, `DataTable`, `EmptyState` (optional)
+### O. Sub-dashboards and breakdowns — `ToggleGroup`, `PropertyFilter`, `DataTable`, `EmptyState` (optional)
 
 In the Metrics variant a product with more than one dashboard shows a medium `ToggleGroup` under the
 product tabs, named `<Product> dashboards`. Applications offers `Overview`, `Status codes` and
 `Request breakdown`; Firewall offers `Overview` and `Denied sources`. A dashboard picks which cards
-it shows and adds breakdown cards: a full-width `ChartCard` with a search `Input` and a paginated
-`DataTable` (five rows, sorted columns). The status breakdown adds a second `ToggleGroup` that
-filters by status class (`All`, `2xx`, `3xx`, `4xx`, `5xx`). Changing the product returns to its
+it shows and adds breakdown cards: a full-width `ChartCard` with a `PropertyFilter` and a paginated
+`DataTable` (five rows, sorted columns). The status breakdown's filter adds a `Status class`
+property (`2xx`, `3xx`, `4xx`, `5xx`) beside free text; a `ToggleGroup` never filters a table. Changing the product returns to its
 Overview; the period stays.
 
-In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters`, and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters` (the PropertyFilter `v-model:query`), and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
 
 ### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
 
@@ -159,7 +160,7 @@ The header actions hold the `Period` `Select` and an outlined Refresh `IconButto
 Refresh emits `refresh` and fakes no reload: the page fetches again and passes `refetching`, which
 holds the charts at reduced opacity until the new figures arrive.
 
-### Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `Input`, `EmptyState` (optional)
+### Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `PropertyFilter`, `EmptyState` (optional)
 
 Variant Usage only: what the account's projects consumed in the period, against the previous period.
 Title `Data usage`. Six tiles: `Requests`, `Data transferred`, `Jobs run`, `Images processed`,
@@ -169,7 +170,7 @@ Title `Data usage`. Six tiles: `Requests`, `Data transferred`, `Jobs run`, `Imag
 `Data transferred, this period vs previous` draws `This period` and `Previous period` as two series of
 the same metric (the current period declared first, so it takes the first series color), with the Line
 or Bar `ToggleGroup`; `Data transferred by project` is a labeled horizontal bar chart, largest first;
-`Usage by project` is a searchable (`Search projects`), paginated `DataTable` of requests and data
+`Usage by project` is a filterable (`Filter projects`), paginated `DataTable` of requests and data
 transferred per project. The empty copy is `No usage yet` /
 `Usage appears here once a project serves requests.`
 
@@ -196,7 +197,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `loading`         | `boolean`                        | The period is loading: every tile, chart and the table hold a `Skeleton`, Expand and Export CSV disable.                                               |
 | `error`           | `string`                         | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                        |
 | `refetching`      | `boolean`                        | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity.                       |
-| `defaultSearch`   | `string`                         | The Top hosts search the overview opens with.                                                                                                          |
+| `defaultSearch`   | `string`                         | The free-text filter token Top hosts opens with.                                                                                                       |
 
 | Event           | Payload   | When                             |
 | --------------- | --------- | -------------------------------- |
@@ -280,13 +281,13 @@ Then delete `sample.ts` and its import.
 - Let one period drive every region.
 - Keep the period when the product tab changes, so the reader compares products over the same window.
 - Give each product the same grammar: four tiles, then cards of two per row.
-- Distinguish "nothing recorded" from "nothing matches the search" in the empty copy.
+- Distinguish "nothing recorded" from "nothing matches the filter" in the empty copy.
 
 ## Don't
 
 - Don't give a card its own period selector.
 - Don't offer Line or Bar on a ranked breakdown; bars are the only form there.
-- Don't put more than one search on the page header; table search belongs to its table.
+- Don't put more than one filter on the page header; a table filter belongs to its table.
 - Don't use status colors for categorical series such as countries or hosts.
 - Don't sum a rate or a percentile in a legend total; Metrics turns totals off for those cards.
 - Don't nest product tabs inside a card; the product is a page-level choice.
@@ -299,19 +300,19 @@ Then delete `sample.ts` and its import.
 - **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
 - **Hint:** one sentence ending with a period. `Requests that ended in a server error. A rise is a regression.`
 - **Menu items:** verb first. `Copy query`, `Export CSV`.
-- **Overview:** footer links read `Open <Product> dashboard`; breakdown searches name what they match (`Search addresses, networks or countries`).
+- **Overview:** footer links read `Open <Product> dashboard`; breakdown filters name what they match (`Filter addresses, networks or countries`).
 - **Toasts:** `Query copied.` / `Paste it into any GraphQL client that sends your token.`; `The query could not be copied.`; `CSV exported.` with the file name.
 - **Metrics:** title `Real-time metrics`; tab labels are product names; the aggregation names the math in muted text (`Sum`, `Median`, `Percentile`).
 - **Usage:** title `Data usage`, description `What your projects consumed in the period, against the previous period.`; card titles say what is compared (`Data transferred, this period vs previous`); series `This period`, `Previous period`.
 - **Empty state:** `No traffic yet` / `Metrics appear here once a service serves requests.`
-- **No-match state:** `No matching rows` / `Change the search.`
+- **No-match state:** `No matching rows` / `Change or clear the filters.`
 
 ## Accessibility
 
 - Every icon-only control has an `aria-label` that names its card, plus a `Tooltip`.
 - The expanded `Dialog` traps focus, closes on Escape and returns focus to the Expand button; its title and description name the card.
 - The `ToggleGroup` is labelled with the card it controls.
-- The search `Input` has an `aria-label` equal to its placeholder, since there is no visible label.
+- Each table `PropertyFilter` has an `aria-label` equal to its placeholder, since there is no visible label.
 - Figures use `tabular-nums`; deltas carry a sign and a word, not color alone.
 - The product strip is a tab list (`PageTabs`); the region under it is named after the product and the period (`Functions metrics, Last 24 hours`).
 - Charts expose their table twin and keyboard model through `Chart`; do not replace them with a bare SVG.
@@ -327,18 +328,18 @@ Then delete `sample.ts` and its import.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
-- `dashboard/dashboard-breakdown` — when the total is money split by category.
-- `dashboard/dashboard-health-score` — real-user web vitals and banded scores.
-- `account/account-change-plan-drawer` — where usage limits are changed.
-- `dashboard/dashboard-configurable` — when the reader arranges the cards.
-- `dashboard/dashboard-service-monitoring` — latency percentiles and an alert rail.
-- `ChartCard` / `StatTile` — the card and tile every dashboard shares.
-- `view/view-events-explorer` — the events behind these numbers, row by row.
-- `edit/edit-resource` (DataStream) — where the streams counted under Data stream are set up.
+- `dashboard/dashboard-breakdown`: when the total is money split by category.
+- `dashboard/dashboard-health-score`: real-user web vitals and banded scores.
+- `account/account-change-plan-drawer`: where usage limits are changed.
+- `dashboard/dashboard-configurable`: when the reader arranges the cards.
+- `dashboard/dashboard-service-monitoring`: latency percentiles and an alert rail.
+- `ChartCard` / `StatTile`: the card and tile every dashboard shares.
+- `view/view-events-explorer`: the events behind these numbers, row by row.
+- `edit/edit-resource` (DataStream): where the streams counted under Data stream are set up.
 
 ## Variants
 
@@ -346,12 +347,12 @@ Then delete `sample.ts` and its import.
 - `Loading` — While the first response loads, every tile, chart and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.
 - `Refetching` — The period reloads over figures already shown (a new period, a Refresh): the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity, so nothing jumps to a Skeleton.
 - `Empty` — No traffic in the period. The tiles show a dash with no delta or trend, and each card keeps its box with an EmptyState that says nothing was recorded.
-- `HostsNoMatch` — A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.
+- `HostsNoMatch` — A Top hosts free-text filter token that matches no host or service: every other card keeps its figures, and the table keeps its header and PropertyFilter over No matching rows.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table with search and an All, 2xx, 3xx, 4xx, 5xx status-class filter) and Request breakdown (an IP address table with search); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
+- `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table whose PropertyFilter takes free text and a 2xx, 3xx, 4xx, 5xx Status class property) and Request breakdown (an IP address table with a PropertyFilter); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
 - `Expanded` — The Requests over time card opened from its Expand button: a large Dialog with the card title and its description, the Line or Bar ToggleGroup shared with the card, and the chart at a 420px plot (the table card opens with ten rows per page). Closing it returns focus to Expand. Every card's menu works: Copy query copies the card's GraphQL query and Export CSV downloads its rows, each confirmed by a toast.
 - `MetricsOverview` — The real-time metrics landing page across products: a Period Select and a Refresh button in the page header, six StatTiles (requests, data transferred, cache offload, status 5xx, requests denied, function invocations) with sparkline and change, and six highlight ChartCards from Applications, Firewall and Functions. Each card keeps the full header (Sum Tag, Line or Bar ToggleGroup, Expand into a large Dialog, Copy query and Export CSV) and ends in a footer Link to its product dashboard (Open Applications dashboard).
-- `Usage` — Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a searchable, paginated DataTable of requests and data transferred per project.
+- `Usage` — Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a filterable, paginated DataTable of requests and data transferred per project.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-analytics", { variant })`, or the file under `blocks/dashboard/dashboard-analytics/variants/`.
 
@@ -362,6 +363,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import Alert from '@aziontech/ui/alert'
   import type { ChartLabel, ChartSeries } from '@aziontech/ui/chart'
   import Hint from '@aziontech/ui/hint'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -481,7 +483,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
-    /** The Top hosts search the overview opens with. */
+    /** The free-text filter token Top hosts opens with. */
     defaultSearch?: string
   }
 
@@ -569,7 +571,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
   })
   const activeIndex = ref<number | null>(null)
-  const search = ref(props.defaultSearch)
+  const query = ref<PropertyFilterQuery>({
+    tokens: props.defaultSearch ? [{ operator: ':', value: props.defaultSearch }] : [],
+    operation: 'and'
+  })
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
     requests: () => seriesRows(requests.value, labels.value),
@@ -757,10 +762,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           @select="(_event, value) => onCardOption('hosts', value)"
         >
           <SearchTable
-            v-model:search="search"
+            v-model:query="query"
             :rows="hosts"
             :columns="hostColumns"
-            search-label="Search hosts or services"
+            filter-label="Filter hosts or services"
             :format-count="formatters.count"
             :loading="loading"
             :aria-busy="refetching || undefined"
@@ -1616,6 +1621,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Link from '@aziontech/ui/link'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
@@ -1726,44 +1732,51 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
             :aria-label="`Chart form for ${title}`"
           />
         </span>
-        <Tooltip
-          v-if="expandable"
-          content="Expand"
-        >
-          <IconButton
-            icon="az az-app-window"
-            variant="ghost"
-            size="small"
-            :aria-label="`Expand ${title}`"
-            :disabled="blank"
-            @click="(event: MouseEvent) => emit('expand', event)"
-          />
-        </Tooltip>
-        <DropdownMenu
-          side="bottom"
-          align="end"
-          @select="(event, value) => emit('select', event, value)"
-        >
-          <DropdownMenu.Trigger>
-            <IconButton
-              icon="az az-ellipsis"
-              variant="ghost"
-              size="small"
-              :aria-label="`More options for ${title}`"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              value="query"
-              label="Copy query"
-            />
-            <DropdownMenu.Item
-              value="export"
-              label="Export CSV"
-              :disabled="exportDisabled"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
+        <div class="shrink-0">
+          <component
+            :is="expandable ? InputGroup : 'div'"
+            v-bind="expandable ? { size: 'small' } : {}"
+          >
+            <Tooltip
+              v-if="expandable"
+              content="Expand"
+            >
+              <IconButton
+                icon="az az-app-window"
+                variant="ghost"
+                size="small"
+                :aria-label="`Expand ${title}`"
+                :disabled="blank"
+                @click="(event: MouseEvent) => emit('expand', event)"
+              />
+            </Tooltip>
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => emit('select', event, value)"
+            >
+              <DropdownMenu.Trigger>
+                <IconButton
+                  icon="az az-ellipsis"
+                  :variant="expandable ? 'ghost' : 'outline'"
+                  size="small"
+                  :aria-label="`More options for ${title}`"
+                />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="query"
+                  label="Copy query"
+                />
+                <DropdownMenu.Item
+                  value="export"
+                  label="Export CSV"
+                  :disabled="exportDisabled"
+                />
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </component>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>
@@ -1859,7 +1872,6 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
       </span>
       <Select
         :options="choices"
-        variant="ghost"
         v-model="period"
         size="medium"
         :display-value="periodLabel"
@@ -1902,18 +1914,20 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
-  import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import PropertyFilter, {
+    type FilteringProperty,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/property-filter'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
   export interface SearchTableProps {
     /** The rows; each has an id and a requests count. */
     rows: object[]
-    /** The table columns. */
+    /** The table columns; free text searches their fields. */
     columns: TableColumn[]
-    /** Placeholder and accessible name of the search field. */
-    searchLabel: string
+    /** Placeholder and accessible name of the filter. */
+    filterLabel: string
     /** Writes the requests count of a row. */
     formatCount: (value: number) => string
     /** The rows are loading. */
@@ -1922,34 +1936,32 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     emptyTitle?: string
     /** Description of the empty state when there are no rows. */
     emptyDescription?: string
-    /** The options of the filter toggle beside the search; empty hides it. */
-    filters?: ToggleGroupOption[]
-    /** Accessible name of the filter toggle. */
-    filterLabel?: string
+    /** The properties the filter offers beside free text; empty keeps free text only. */
+    filterProperties?: FilteringProperty[]
   }
 
   const props = withDefaults(defineProps<SearchTableProps>(), {
     loading: false,
     emptyTitle: '',
     emptyDescription: '',
-    filters: () => [],
-    filterLabel: ''
+    filterProperties: () => []
   })
 
-  const search = defineModel<string>('search', { default: '' })
-  const filter = defineModel<string>('filter', { default: 'all' })
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
+  })
 
-  const onFilter = (value: string | number | undefined) => {
-    filter.value = value === undefined ? 'all' : String(value)
+  const filtering = computed(() => query.value.tokens.length > 0)
+  const clearFilters = () => {
+    query.value = { tokens: [], operation: 'and' }
   }
 
-  const noMatch = () =>
-    props.filters.length ? 'Change the search or the status class.' : 'Change the search.'
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        props.filterProperties,
         props.columns.flatMap((column) => column.accessorKey ?? [])
       )
     )
@@ -1958,30 +1970,17 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <div class="min-w-36 grow basis-(--container-3xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          :placeholder="searchLabel"
-          :aria-label="searchLabel"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="filterProperties"
+          :total-count="matchingRows.length"
+          :show-clear="loading || matchingRows.length > 0"
+          :placeholder="filterLabel"
+          :aria-label="filterLabel"
+        />
       </div>
-      <ToggleGroup
-        v-if="filters.length"
-        :model-value="filter"
-        :options="filters"
-        size="medium"
-        :aria-label="filterLabel"
-        @update:model-value="onFilter"
-      />
     </div>
 
     <div class="min-w-0">
@@ -2010,17 +2009,17 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
             size="small"
             icon="az az-search"
             title="No matching rows"
-            :description="noMatch()"
+            description="Change or clear the filters."
           >
             <template
-              v-if="search"
+              v-if="filtering"
               #actions
             >
               <Button
-                label="Clear search"
+                label="Clear filters"
                 variant="outline"
                 size="small"
-                @click="search = ''"
+                @click="clearFilters"
               />
             </template>
           </EmptyState>

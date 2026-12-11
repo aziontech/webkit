@@ -45,10 +45,18 @@ export interface AppNavItem {
 
 /** A titled section of the navigation tree. */
 export interface AppNavGroup {
+  /** Stable identity of the section; the activity bar opens it by this key. */
+  id?: string
   /** Header text; omit for an unlabeled block. */
   label?: string
+  /** Glyph class of the section's button in an activity bar. */
+  icon?: string
+  /** Pins the section's button to the foot of an activity bar, apart from the product sections (Settings). */
+  pinned?: boolean
   /** Rows of the section. */
   items: AppNavItem[]
+  /** Labelled sections inside this one: an activity bar opens them under this section's button, and the rail lists them in its place. */
+  groups?: AppNavGroup[]
 }
 
 /** A link target. */
@@ -58,12 +66,20 @@ export interface AppLinkTarget {
 }
 
 interface AppRouteRecord {
+  path?: string
   components?: Record<string, unknown> | null
+  children?: readonly unknown[]
+}
+
+interface AppRoute {
+  path: string
+  params?: Record<string, unknown>
+  matched?: AppRouteRecord[]
 }
 
 interface AppRouter {
   push: (to: string) => unknown
-  currentRoute: Ref<{ path: string; matched?: AppRouteRecord[] }>
+  currentRoute: Ref<AppRoute>
 }
 
 export interface UseAppNavigationReturn {
@@ -105,17 +121,36 @@ export function useAppNavigation(): UseAppNavigationReturn {
 
   const currentPath = computed(() => (router ? router.currentRoute.value.path : locationPath.value))
 
-  const pageOf = (path: string, views: Record<string, unknown> | null | undefined) => ({
-    path,
-    page: views?.['default'] ?? null,
-    overlay: Object.keys(views ?? {}).length > 1
-  })
-  let shown = pageOf('', null)
+  const ancestorTypes = new Set<unknown>()
+  for (let parent = instance?.parent; parent; parent = parent.parent) ancestorTypes.add(parent.type)
+
+  const nestedPageOf = (route: AppRoute | undefined): string | null => {
+    const matched = route?.matched ?? []
+    let depth = -1
+    matched.forEach((record, index) => {
+      if (ancestorTypes.has(record.components?.['default'])) depth = index
+    })
+    const record = matched[depth + 1]
+    if (!record?.children?.length || matched.length < depth + 3) return null
+    const keys = [...(record.path ?? '').matchAll(/:(\w+)/g)].map((match) => match[1] ?? '')
+    return JSON.stringify([record.path, keys.map((key) => route?.params?.[key] ?? null)])
+  }
+
+  const pageOf = (path: string, route: AppRoute | undefined) => {
+    const views = route?.matched?.at(-1)?.components
+    return {
+      path,
+      page: views?.['default'] ?? null,
+      overlay: Object.keys(views ?? {}).length > 1,
+      nested: nestedPageOf(route)
+    }
+  }
+  let shown = pageOf('', undefined)
   const currentPage = computed(() => {
-    const route = router?.currentRoute.value
-    const next = pageOf(currentPath.value, route?.matched?.at(-1)?.components)
+    const next = pageOf(currentPath.value, router?.currentRoute.value)
     const samePage =
-      next.page !== null && next.page === shown.page && (next.overlay || shown.overlay)
+      (next.page !== null && next.page === shown.page && (next.overlay || shown.overlay)) ||
+      (next.nested !== null && next.nested === shown.nested)
     if (!samePage) shown = next
     else shown = { ...next, path: shown.path }
     return shown.path
@@ -141,6 +176,13 @@ export function useAppNavigation(): UseAppNavigationReturn {
 
   return { currentPath: readonly(currentPath), currentPage: readonly(currentPage), hrefOf, follow }
 }
+
+export const navSections = (groups: AppNavGroup[]): AppNavGroup[] =>
+  groups.flatMap((group) =>
+    group.groups
+      ? [...(group.items.length ? [{ ...group, groups: undefined }] : []), ...group.groups]
+      : [group]
+  )
 
 export const navLeaves = (items: AppNavItem[]): AppNavItem[] =>
   items.flatMap((item) => {

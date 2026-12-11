@@ -34,7 +34,7 @@ macOS, `Ctrl` on Windows, Linux and ChromeOS.
 People can turn keyboard shortcuts off, and every shortcut obeys. The Azion Console
 stores the choice through the user preferences API and passes it to `ConfigProvider` at the root:
 
-```vue
+```vue App.vue
 <ConfigProvider :keyboard-shortcuts="preferences.keyboardShortcuts">
   <RouterView />
 </ConfigProvider>
@@ -53,7 +53,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 - Put focus in the first field when a task opens. A form `Dialog` or `Drawer` already moves focus
   into its content; on a create page, call the field's own `focus()` once on mount:
 
-  ```vue
+  ```vue create-page.vue
   <script setup>
     import Input from '@aziontech/ui/input'
     import PageHeader from '@aziontech/ui/page-header'
@@ -79,7 +79,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   starts at the top of its content. The `PageHeader` `h1` already carries `tabindex="-1"` and draws
   no ring, so a router or the page only calls `focus()` on it (`title-id` gives it an id):
 
-  ```vue
+  ```vue list-page.vue
   <script setup>
     import PageHeader from '@aziontech/ui/page-header'
     import { onMounted } from 'vue'
@@ -105,7 +105,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   on `⌘ S` (`Ctrl S`) after it stops the browser's own save and lists the shortcut under `?`. Save
   only when there are unsaved changes, and show the key on the Save button with `Kbd`:
 
-  ```vue
+  ```vue settings-page.vue
   <script setup>
     import Button from '@aziontech/ui/button'
     import Kbd from '@aziontech/ui/kbd'
@@ -209,19 +209,19 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 
 ## Enforcement
 
-- **Inside Azion UI components** — focus trap and restore, `Esc` closing one layer, arrow-key
+- **Inside Azion UI components**: focus trap and restore, `Esc` closing one layer, arrow-key
   movement and `Enter` / `Space` on rows are asserted by each component's browser test (`Dialog`,
   `Drawer`, `Popover`, `DropdownMenu`, `Command`, `DataTable`, `Tree`).
-- **On Azion UI blocks and demos** — the `keyboard` check of the styled visual suite drives every
+- **On Azion UI blocks and demos**: the `keyboard` check of the styled visual suite drives every
   block and demo screen in a real browser: focus on open, `Esc`, the shortcuts in this table, the
   `?` list, and no single-key shortcut firing inside a field.
-- **In your app** — `/azion-ui-verify` runs the same keyboard pass over the routes you built, and
+- **In your app**: `/azion-ui-verify` runs the same keyboard pass over the routes you built, and
   review (`/azion-ui-ux-heuristics`) holds the rest.
-- **The on/off switch** — `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves
+- **The on/off switch**: `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves
   `⌘ K`, `⌘ S`, `/` and the menu commands do nothing, the `?` list is empty and no `Kbd` or
   `aria-keyshortcuts` is left.
-- **Form dialogs and drawers** — `form-dialog-shortcut.test.mjs` (the toolkit tests) fails a
+- **Form dialogs and drawers**: `form-dialog-shortcut.test.mjs` (the toolkit tests) fails a
   `Dialog` or `Drawer` in a block or an example whose `<form>` has a submit button without
   `meta+enter` bound in its file and a `Kbd` on that button.
-- **`⌘ K`** — `azion-ui/require-header-search` (ESLint) flags a `Meta+K` / `Control+K` shortcut
+- **`⌘ K`**: `azion-ui/require-header-search` (ESLint) flags a `Meta+K` / `Control+K` shortcut
   outside `SearchTrigger`.

@@ -25,9 +25,9 @@ export interface ResourceNode extends AccountHierarchyResource {
 }
 
 export const types: Record<AccountHierarchyResourceType, ResourceTypeMeta> = {
-  organization: { label: 'Organization', icon: 'az az-building', variant: 'accent' },
-  group: { label: 'Group', icon: 'az az-users', severity: 'info' },
-  workspace: { label: 'Workspace', icon: 'az az-layout-grid', severity: 'neutral' }
+  organization: { label: 'Organization', icon: 'az az-building', severity: 'neutral' },
+  group: { label: 'Group', icon: 'az az-users', severity: 'neutral' },
+  workspace: { label: 'Workspace', icon: 'az az-folder', severity: 'neutral' }
 }
 
 const statusSeverities: Record<AccountHierarchyResourceStatus, TagSeverity> = {
@@ -88,5 +88,21 @@ export const descendantsIn = (
       }
   }
   walk(id)
+  return out
+}
+
+export const ancestorsIn = (
+  items: AccountHierarchyResource[],
+  id: string
+): AccountHierarchyResource[] => {
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const out: AccountHierarchyResource[] = []
+  let parentId = byId.get(id)?.parentId ?? null
+  while (parentId) {
+    const parent = byId.get(parentId)
+    if (!parent || out.includes(parent)) break
+    out.unshift(parent)
+    parentId = parent.parentId
+  }
   return out
 }

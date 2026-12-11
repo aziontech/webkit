@@ -336,7 +336,7 @@ export function scanVue(source, file) {
   return [...findings, ...scanTypes(script, file, lineOf)]
 }
 
-const FENCE = /^([ \t]*)```(vue|html|template)\s*\n([\s\S]*?)^[ \t]*```/gm
+const FENCE = /^([ \t]*)```(vue|html|template)(?:[ \t]+[^\n`]*)?[ \t]*\n([\s\S]*?)^[ \t]*```/gm
 const NEGATION = /\b(never|not|instead of|wrong|don't|do not|deprecated|renamed|was)\b|❌|✗/i
 
 export function scanMarkdown(source, file) {

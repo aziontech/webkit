@@ -154,6 +154,38 @@ describe('FeatureTilesSection', () => {
     expect(getAllByTestId(TILE_TESTID)[0]?.querySelector('img')).toBeNull()
   })
 
+  it('draws a tile with a widget as its product visual, ahead of an illustration', async () => {
+    const { findByTestId, queryByTestId } = band({
+      tiles: [
+        {
+          widget: 'workload-deploy',
+          illustration: 'branches',
+          title: 'Build at AI speed.',
+          description: 'Go from commit to a live URL in minutes.'
+        }
+      ]
+    })
+
+    const mockup = await findByTestId('console-mockup')
+    expect(mockup.getAttribute('data-name')).toBe('workload-deploy')
+    expect(queryByTestId('illustration')).toBeNull()
+  })
+
+  it('has no a11y violations with widget tiles', async () => {
+    const { container, findByTestId } = band({
+      tiles: [
+        {
+          widget: 'waf-threat',
+          title: 'Secure by default.',
+          description: 'Every workload runs isolated, with WAF and rate limits.'
+        }
+      ]
+    })
+
+    await findByTestId('console-mockup')
+    await expectNoA11yViolations(container)
+  })
+
   it('renders a tile without an illustration with no media', () => {
     const { getAllByTestId, queryByTestId } = band({
       tiles: [

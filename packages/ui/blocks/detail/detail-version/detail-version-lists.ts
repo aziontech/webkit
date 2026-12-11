@@ -1,4 +1,5 @@
 import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
+import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
 
 import type { CacheSetting } from './detail-version-cache'
 
@@ -12,6 +13,8 @@ export interface DeviceGroup {
   userAgent: string
   /** Who changed it last. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it changed last, as an ISO 8601 string. */
   modifiedAt: string
 }
@@ -40,6 +43,8 @@ export interface FunctionInstance {
   active: boolean
   /** Who changed it last. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it changed last, as an ISO 8601 string. */
   modifiedAt: string
 }
@@ -77,3 +82,28 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   /** The version is not an editable draft: no add action and a read-only drawer. */
   readonly?: boolean
 }
+
+export function filterProperties(
+  columns: { accessorKey?: string; header?: unknown }[],
+  rows: Record<string, unknown>[]
+): FilteringProperty[] {
+  return columns.flatMap((column) => {
+    const key = column.accessorKey
+    if (!key || typeof column.header !== 'string') return []
+    if (key === 'modifiedAt') return [{ key, label: column.header, type: 'date' as const }]
+    const raw = rows.map((row) => row[key]).filter((value) => value !== undefined)
+    if (raw.some((value) => typeof value === 'boolean')) return []
+    const values = [...new Set(raw.map(String))].filter(Boolean)
+    const options =
+      values.length > 1 && values.length <= 8
+        ? values.sort((a, b) => a.localeCompare(b)).map((value) => ({ value }))
+        : undefined
+    return [{ key, label: column.header, ...(options ? { options } : {}) }]
+  })
+}
+
+export function isFiltered(query: PropertyFilterQuery): boolean {
+  return query.tokens.length > 0 || (query.groups ?? []).some((group) => group.tokens.length > 0)
+}
+
+export const emptyFilter = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })

@@ -3,7 +3,13 @@
 
   import { accountInitials } from '../onboarding-form-data'
 
-  defineProps<{ previewName: string; ownerName: string; email: string; accentColors: string[] }>()
+  defineProps<{
+    previewName: string
+    ownerName: string
+    email: string
+    avatar?: string
+    accentColors: string[]
+  }>()
 
   const PREVIEW_FIGURE_CLASS =
     'pointer-events-none absolute inset-y-0 start-0 m-0 flex w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) ' +
@@ -127,6 +133,8 @@
               class="mt-auto flex min-w-0 shrink-0 items-center gap-(--spacing-xs) border-t-(length:--border-width-default) border-(--border-muted) pt-(--spacing-md)"
             >
               <Avatar
+                :src="avatar"
+                :alt="ownerName || email.split('@')[0]"
                 :label="accountInitials(ownerName || email)"
                 size="medium"
                 variant="square"
@@ -147,7 +155,7 @@
                   {{ ownerName ? 'Hello, ' + ownerName : 'Hello' }}
                 </p>
                 <p class="truncate text-body-sm text-(--text-muted)">
-                  My Workspace · no projects yet
+                  My Workspace, no projects yet
                 </p>
               </div>
 

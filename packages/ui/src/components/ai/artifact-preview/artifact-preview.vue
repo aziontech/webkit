@@ -17,7 +17,7 @@
     title: string
     /** One line on what it is or does. */
     description?: string
-    /** Facts that help recognize it: size, rows, language (`2.4 KB · JSON`). */
+    /** Facts that help recognize it: size, rows, language (`2.4 KB, JSON`). */
     meta?: string
     /** Icon class for the file type. */
     icon?: string
@@ -88,14 +88,8 @@
           v-if="description || meta"
           class="m-0 truncate text-body-xs text-(--text-muted)"
         >
-          <span v-if="description">{{ description }}</span>
-          <span
-            v-if="description && meta"
-            aria-hidden="true"
-          >
-            ·
-          </span>
-          <span v-if="meta">{{ meta }}</span>
+          <span v-if="description">{{ description }}</span
+          ><template v-if="description && meta">, </template><span v-if="meta">{{ meta }}</span>
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-(--spacing-2xs)">

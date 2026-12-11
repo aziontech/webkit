@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: 4a79212aee3cbae170af2286dc6a77961dfb4b2877bddd2d8866cc437f5a7c1e
+checksum: d38fe43ec81eb632fdfced618576dfce530ff6b2c14c8f1efc00213d9f21f7e8
 created: 2026-06-30
 last_updated: 2026-12-04
 ---
@@ -27,15 +27,15 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## When NOT to use
 
-- A single action → use `button`.
-- A menu with no default action → use `dropdown-menu`.
-- Picking one of a few visible, mutually exclusive options → use `toggle-group`.
+- A single action: use `button`.
+- A menu with no default action: use `dropdown-menu`.
+- Picking one of a few visible, mutually exclusive options: use `toggle-group`.
 
 ## Related
 
-- `button` — the primary segment; `variant` here is limited to `primary`, `secondary` and `outline`.
-- `dropdown-menu` — the overlay menu the toggle composes; use it alone when there is no default action.
-- `icon-button` — the chevron toggle segment.
+- `button`: the primary segment; `variant` here is limited to `primary`, `secondary` and `outline`.
+- `dropdown-menu`: the overlay menu the toggle composes; use it alone when there is no default action.
+- `icon-button`: the chevron toggle segment.
 
 ## Best practices
 
@@ -188,15 +188,15 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Examples
 
-Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
+Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
 - Default
-- Types — composite story rendering every `variant` value side-by-side.
-- Sizes — composite story rendering every `size` value side-by-side.
-- Loading — `loading` prop demonstrated: the whole control takes the disabled status (spinner on the primary segment, toggle disabled, menu blocked).
-- Disabled — `disabled` prop demonstrated.
-- UpdateLabelOnSelect — `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
-- DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
+- Types: composite story rendering every `variant` value side-by-side.
+- Sizes: composite story rendering every `size` value side-by-side.
+- Loading: `loading` prop demonstrated: the whole control takes the disabled status (spinner on the primary segment, toggle disabled, menu blocked).
+- Disabled: `disabled` prop demonstrated.
+- UpdateLabelOnSelect: `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
+- DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
 
 ## Constraints — DO NOT
 

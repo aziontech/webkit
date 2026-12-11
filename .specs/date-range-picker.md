@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 20
 template: 2
-checksum: c6620633abefef0fb8c8e0bcef7c29a346ed4433b9a56d26c9f87e0d3f86829c
+checksum: 9d073ed5217e63e34d6d7f2eaca57a12e0ed3dda1f6cefc72cb3e82534909951
 created: 2026-11-11
 last_updated: 2026-12-05
 ---
@@ -16,9 +16,9 @@ last_updated: 2026-12-05
 
 A time range for queries over time: logs, events, traces and metrics. After the Console Kit date-time range (quick ranges, a custom duration, absolute range with times, a range that ends now, previous and next, auto refresh, the time zone) and Cloudscape's date range picker. The value is one of three shapes:
 
-- **relative** — `{ type: 'relative', amount: 15, unit: 'minute' }`, read as "the last 15 minutes" and re-resolved against the clock on every query, so a live view keeps moving. With `snap: true` the start is rounded down to the start of the unit in the time zone: `{ amount: 1, unit: 'day', snap: true }` is **Today** (midnight to now), `unit: 'week'` is **This week** (from Sunday, like the month grid).
-- **absolute** — `{ type: 'absolute', start, end }`, two ISO 8601 instants.
-- **since** — `{ type: 'since', start }`, an ISO 8601 start and an end that is always now ("from the incident until now").
+- **relative**: `{ type: 'relative', amount: 15, unit: 'minute' }`, read as "the last 15 minutes" and re-resolved against the clock on every query, so a live view keeps moving. With `snap: true` the start is rounded down to the start of the unit in the time zone: `{ amount: 1, unit: 'day', snap: true }` is **Today** (midnight to now), `unit: 'week'` is **This week** (from Sunday, like the month grid).
+- **absolute**: `{ type: 'absolute', start, end }`, two ISO 8601 instants.
+- **since**: `{ type: 'since', start }`, an ISO 8601 start and an end that is always now ("from the incident until now").
 
 The trigger prints `Last 15 minutes`, `Today`, the absolute range in the selected time zone with its UTC offset (`Nov 10, 16:00 – 17:00 (UTC+00:00)`; the date is printed once when both ends are on the same day), or `Nov 10, 2026, 9:30 – now`. It never cuts the text off: a long value wraps onto a second line. The panel switches between Relative (first) and Absolute. Absolute has two views of one draft. It opens on the **calendar view**: the `DatePicker` month grid with only the weeks the month needs (five rows for most months; click a start day and an end day; its caption has Month and Year selects between the previous and next month arrows). A blue link-variant button under it, **Enter dates** (pencil icon), swaps the grid for the **fields view**: the Start and End rows, each label before its date and time on one line, typed or picked (each time field a `Combobox` that takes a typed time or lists the day in 30-minute steps, plus the current time when it falls between two, opened under the field and scrolled to the current time; the times are hidden with `showTime` off); there the link reads **Show calendar** and swaps back. Days picked on the grid fill the fields and typed values show on the grid. When the picker also offers relative ranges, an **End at now** checkbox sits beside the link in both views and makes a `since` range. Relative shows the quick ranges first, two columns when there is room (read down the first column, then the second), then, directly under them with no divider, a blue link-variant **Custom range** button (sliders icon; the custom duration in use is printed beside it); choosing it replaces the quick ranges with the Duration and Unit fields and a **Back to quick ranges** button, so the form stays out of the way until someone asks for it (owner decision RV-P2-1: the custom range reads as an action, not as one more quick range). The default quick ranges are Today, This week, Last minute, Last 5, 15 and 30 minutes, Last hour, Last 24 hours, Last 7, 30 and 90 days and Last year; `relativeOptions` replaces them. The panel opens on Relative unless the committed value is absolute or `since` (then Absolute). The panel does not name the time zone: the page states it beside the picker, always visible (`Times in UTC` or a Time zone select in the toolbar, see `blocks/view/events-explorer`), and the trigger of an absolute range carries its UTC offset. With `showTimeZone` the panel shows the time zone selector above Apply (a `Combobox`: type a city or a zone to filter the list), for a page that has no toolbar of its own to hold it. The footer starts with a compact **Refresh every** select, a ghost `Select` with a refresh glyph and a short label (`↻ 5 min`; Off, 10 sec … 1 hr; **5 minutes** by default), before Cancel and Apply on both tabs; it sets the auto-refresh interval whenever the panel offers relative ranges (`showRefresh` turns it off). Every select in the panel (Unit, Refresh every, the calendar's Month and Year) is the Azion UI `Select`, never a native `select`. The panel commits only on Apply; Cancel and Escape drop the draft. Absolute boundaries are typed as wall-clock time in the selected zone and stored as instants, so the same value reads correctly in every zone. With `showStep`, Previous and Next move the range by its own length. On a phone (below 640 px) the panel is a full-width sheet at the bottom of the screen. Every range stays inside limits the page can set: `min` (unset: the start of the day five years ago), `max` (unset: the end of today; a later date allows future dates, for a maintenance window or an alert schedule) and `maxDuration` (unset: any length). They disable the days, months and years outside them in the calendar, drop the quick ranges that do not fit, and refuse a typed range or a custom duration that does not fit with a message. Date math uses `Intl` and the native `Date` only.
 
@@ -33,17 +33,17 @@ The trigger prints `Last 15 minutes`, `Today`, the absolute range in the selecte
 
 ## When NOT to use
 
-- A single date or a date and time → use `date-picker`.
-- A fixed list of named intervals and nothing custom → use `select` or `toggle-group`.
+- A single date or a date and time: use `date-picker`.
+- A fixed list of named intervals and nothing custom: use `select` or `toggle-group`.
 
 ## Related
 
-- `date-picker` — the trigger control, the panel, the month grid, the date and time fields and the time zone selector come from its internal parts, so both pickers look and behave the same. Split: DatePicker picks one date (optionally with a time); DateRangePicker owns every range and keeps a relative window relative.
-- `timestamp` — displays a moment in time; both read the `ConfigProvider` `timeZone`.
-- `config-provider` — its `timeZone` is the zone the picker formats in while `v-model:time-zone` is unbound.
-- `field` — inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.
-- `property-filter` — the query bar it sits next to in an events toolbar.
-- `chart` — the histogram whose brush usually writes an absolute range back into this picker.
+- `date-picker`: the trigger control, the panel, the month grid, the date and time fields and the time zone selector come from its internal parts, so both pickers look and behave the same. Split: DatePicker picks one date (optionally with a time); DateRangePicker owns every range and keeps a relative window relative.
+- `timestamp`: displays a moment in time; both read the `ConfigProvider` `timeZone`.
+- `config-provider`: its `timeZone` is the zone the picker formats in while `v-model:time-zone` is unbound.
+- `field`: inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.
+- `property-filter`: the query bar it sits next to in an events toolbar.
+- `chart`: the histogram whose brush usually writes an absolute range back into this picker.
 
 ## Best practices
 
@@ -123,7 +123,7 @@ Types (exported from the component): `DateRangeUnit = 'second' | 'minute' | 'hou
 
 ## Slots
 
-_none_ — the trigger, the panel and its two tabs are fixed parts.
+_none_: the trigger, the panel and its two tabs are fixed parts.
 
 ## States
 
@@ -244,7 +244,7 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 - No truncation at any width: the trigger is inline and capped at its container (`max-w-full`); its value wraps (`overflow-wrap: anywhere`) and the trigger grows taller (its height is a minimum), with the UTC offset kept on one line. The panel's labels, quick ranges and field values are never cut off (checked at 320, 390 and 1280 px in `src/test/date-picker-readability.test.ts`).
 - Container query: the quick ranges are one column below 15 rem of list width and two columns from there (`@container` on the fieldset); the two columns fill top to bottom, half the ranges each (rounded up in the first).
 - Desktop (from 640 px): an anchored popover exactly as thin as the month grid on both tabs (seven day cells of the size token plus `--spacing-sm` on each side: 276 px at `medium`), capped at the viewport minus `--spacing-sm` on each side, scrolling inside itself when taller than the viewport. The Absolute/Relative switch and the footer (Refresh every, Cancel, Apply, and the zone selector with `showTimeZone`) stay fixed and only the tab body between them scrolls; the Absolute tab shows either the calendar or the fields, never both, so every view of both tabs, Apply included, fits without scrolling on a 1280 × 720 laptop and a 390 × 664 phone (`src/test/date-picker-readability.test.ts`). The time list opens under its field as a `Combobox` list, so it never widens the panel (checked in `src/test/date-picker-readability.test.ts`).
-- Phone (below 640 px, `max-sm:`): a sheet — full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, padded for the home indicator (`safe-area-inset-bottom`), over a `--bg-backdrop` layer; the footer keeps Refresh every at the start edge and Cancel and Apply at the end edge.
+- Phone (below 640 px, `max-sm:`): a sheet: full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, padded for the home indicator (`safe-area-inset-bottom`), over a `--bg-backdrop` layer; the footer keeps Refresh every at the start edge and Cancel and Apply at the end edge.
 - Touch: options, selects and step buttons are 44 px on `pointer: coarse`; the trigger and the step buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to 44 px tall; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
@@ -256,10 +256,10 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 
 ## Examples
 
-- Default — a relative range, with `@refresh` handled (auto refresh is on by default).
-- Absolute, RelativeOnly, WithStep, TimeZone, UntilNow, AutoRefresh — justified: each documents one of the range modes (absolute, relative, a range that ends now), stepping, the time zone contract or the auto-refresh contract, which have no `variant`/`size` axis.
-- Limits, FutureDates — justified: Limits shows `maxDuration` (90 days) over the default bounds (five years back to today); FutureDates shows a later `max` that allows a future range (a maintenance window, the token expiry and alert schedule case). Neither is a `variant`/`size` axis.
-- Disabled — a disabled picker with a committed range (state example for the `disabled` prop).
+- Default: a relative range, with `@refresh` handled (auto refresh is on by default).
+- Absolute, RelativeOnly, WithStep, TimeZone, UntilNow, AutoRefresh: justified: each documents one of the range modes (absolute, relative, a range that ends now), stepping, the time zone contract or the auto-refresh contract, which have no `variant`/`size` axis.
+- Limits, FutureDates: justified: Limits shows `maxDuration` (90 days) over the default bounds (five years back to today); FutureDates shows a later `max` that allows a future range (a maintenance window, the token expiry and alert schedule case). Neither is a `variant`/`size` axis.
+- Disabled: a disabled picker with a committed range (state example for the `disabled` prop).
 
 ## Constraints — DO NOT
 

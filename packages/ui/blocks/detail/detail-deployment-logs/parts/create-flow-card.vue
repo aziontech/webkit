@@ -7,7 +7,7 @@
     type LogViewerStepsView
   } from '@aziontech/ui/log-viewer'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed } from 'vue'
 
@@ -144,7 +144,7 @@
               v-if="settled"
               class="flex shrink-0 whitespace-nowrap"
             >
-              <Tag
+              <StatusIndicator
                 :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
                 :severity="failedStep ? 'danger' : 'success'"
               />
@@ -152,10 +152,9 @@
           </div>
         </template>
         <template #step-meta="{ step }">
-          <Tag
+          <StatusIndicator
             v-if="stepTags[step.status]"
             v-bind="stepTags[step.status]"
-            size="small"
           />
         </template>
         <template

@@ -26,7 +26,9 @@ const readsLeftToRight = (el: Element, first: string, last: string): boolean => 
 const nameOf = (cell: Element | null) => {
   if (!cell) return ''
   const copy = cell.cloneNode(true) as Element
-  copy.querySelectorAll('[data-slot="narrow-summary"]').forEach((summary) => summary.remove())
+  copy
+    .querySelectorAll('[data-slot="narrow-summary"], [data-testid="table-cell-link__description"]')
+    .forEach((summary) => summary.remove())
   return copy.textContent?.trim() ?? ''
 }
 
@@ -107,18 +109,17 @@ describe('view/view-file-browser block', () => {
     const view = render(ViewFileBrowser)
     await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('access.log'))
-    await fireEvent.click(view.getByRole('button', { name: 'Go up to the parent folder' }))
+    await fireEvent.click(view.getByRole('button', { name: '..' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
   })
 
-  it('tells a search miss apart from an empty folder and clears it', async () => {
+  it('tells a filter miss apart from an empty folder and clears it', async () => {
     const view = render(ViewFileBrowser)
-    const search = view.getByPlaceholderText('Search in folder')
-    await fireEvent.update(search, 'kubernetes')
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter files' }), 'kubernetes{Enter}')
     await waitFor(() => expect(view.getByText('No matching files')).toBeTruthy())
     expect(view.queryByText('This folder is empty')).toBeNull()
     expect(view.queryByTestId('data-table-pagination')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
     expect(view.getByTestId('data-table-pagination')).toBeTruthy()
   })
@@ -180,7 +181,7 @@ describe('view/view-file-browser block', () => {
       const time = view.container.querySelector('time')!
       expect(time.getAttribute('dir')).toBe('auto')
       const folder = view.getAllByRole('button').find((b) => b.textContent?.trim().endsWith('/'))!
-      expect(getComputedStyle(folder).direction).toBe('ltr')
+      expect(getComputedStyle(folder.querySelector('[dir]')!).direction).toBe('ltr')
     } finally {
       document.documentElement.removeAttribute('dir')
     }

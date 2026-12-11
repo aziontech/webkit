@@ -44,12 +44,14 @@ export const animate = {
   'fade-out': 'fadeOut 220ms ease-in-out',
   'page-enter': `pageEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE}`,
   'content-enter': `contentEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} var(--content-enter-delay, 0s) backwards`,
+  'content-enter-from-end': `contentEnterFromEnd ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} backwards`,
+  'content-enter-from-start': `contentEnterFromStart ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} backwards`,
   'popup-scale-in': `popupScaleIn ${MODERATE_01} ${PRODUCTIVE_ENTRANCE}`,
   'popup-scale-out': `popupScaleOut ${FAST_02} ${PRODUCTIVE_EXIT}`,
-  'slide-in-start': `slideInStart ${MODERATE_02} ${PRODUCTIVE_ENTRANCE}`,
-  'slide-out-start': `slideOutStart ${MODERATE_01} ${PRODUCTIVE_EXIT}`,
-  'slide-in-end': `slideInEnd ${MODERATE_02} ${PRODUCTIVE_ENTRANCE}`,
-  'slide-out-end': `slideOutEnd ${MODERATE_01} ${PRODUCTIVE_EXIT}`,
+  'slide-in-start': `slideInStart ${SLOW_01} ${EXPRESSIVE_ENTRANCE}`,
+  'slide-out-start': `slideOutStart ${MODERATE_02} ${EXPRESSIVE_EXIT}`,
+  'slide-in-end': `slideInEnd ${SLOW_01} ${EXPRESSIVE_ENTRANCE}`,
+  'slide-out-end': `slideOutEnd ${MODERATE_02} ${EXPRESSIVE_EXIT}`,
   'progress-indeterminate': `progressIndeterminate ${SLOW_04} ${PRODUCTIVE_ENTRANCE} infinite`,
   'progress-indeterminate-short': `progressIndeterminateShort ${SLOW_04} ${EXPRESSIVE_ENTRANCE} ${SLOW_03} infinite`,
   'autoplay-progress': `autoplayProgress ${SLOW_04} linear forwards`,
@@ -63,13 +65,13 @@ export const animate = {
 export const useWhen = {
   spin: 'Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle).',
   shimmer:
-    'Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. Not on real text or on a running step, which shows a Spinner.',
+    'Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. A few components also sweep it over their own text while work runs: the Reasoning label while the model thinks, the ResponseLoading text, and the running step of AgentActivity (its title) and LogViewer.Steps (its description). Nowhere else.',
   'progress-indeterminate':
     'Owned by the Progress component (<Progress indeterminate />): the primary sweep of a linear bar whose end is unknown. Never by hand.',
   'progress-indeterminate-short':
     'Owned by the Progress component: the secondary short sweep that follows progress-indeterminate. Never by hand.',
   'status-pulse':
-    'A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).',
+    'A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).',
   blink:
     'The caret while text is being typed or streamed (StreamingResponse); it stops when the typing does. A typing loop that never ends needs a visible pause control. A caret that is only decoration is blink-settle.',
   'blink-settle':
@@ -97,6 +99,10 @@ export const useWhen = {
     'A page arriving on a route change, on the CONTENT ZONE only, never the shell: ConsoleLayout and the docs shell already do it, so a block rendered inside them adds nothing. A full page without a shell (create, onboarding, sign-in, error pages) puts it on its <main>, keyed on the route path. Never on a tab panel. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal.',
   'content-enter':
     'Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode="out-in", enter-active-class="animate-content-enter motion-reduce:animate-none"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay.',
+  'content-enter-from-end':
+    'Content of a later tab or step sliding in from the end edge while the tab bar stays still: the tab panel of Tabs, the content under PageTabs, the next Wizard step. Pick the side with useEnterFrom (@aziontech/ui/use-enter-from) and set it as data-enter-from on the entering element; flips with the reading direction. Never on first paint (a Transition without appear).',
+  'content-enter-from-start':
+    'The mirror of content-enter-from-end: content of an earlier tab or step sliding in from the start edge.',
   'autoplay-progress':
     'The hairline that fills while a rotating band (QuoteTabs, MediaTabs, ArticleHighlightSection) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start.',
   'flow-dash':

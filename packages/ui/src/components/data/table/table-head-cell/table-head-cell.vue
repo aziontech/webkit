@@ -37,6 +37,10 @@
     principal?: boolean
     /** Pins the column to the start or end edge of the scroll container. */
     frozen?: TableHeadCellFrozen
+    /** Renders the grip that asks to move this column; the grip reports the gesture and the table moves the column. */
+    movable?: boolean
+    /** Draws a line on the header's end edge, for a table that rules its columns; the last header of the row never draws one. */
+    divided?: boolean
     /** Renders a drag-to-resize handle on the right edge. */
     resizable?: boolean
     /** Whether this column is currently being resized (drag active). */
@@ -52,6 +56,8 @@
     grow: undefined,
     principal: false,
     frozen: undefined,
+    movable: false,
+    divided: false,
     resizable: false,
     resizing: false,
     resizeHandler: undefined
@@ -59,6 +65,8 @@
 
   const emit = defineEmits<{
     sort: [direction: TableSortDirection]
+    'move-start': [event: PointerEvent]
+    'move-keydown': [event: KeyboardEvent]
   }>()
 
   defineSlots<{
@@ -80,6 +88,8 @@
   const labelId = useId()
   const sortById = useId()
   const sortStateId = useId()
+  const moveById = useId()
+  const moveHintId = useId()
   const rootEl = ref<HTMLElement | null>(null)
 
   const growAttr = computed<number | null>(() =>
@@ -110,13 +120,37 @@
 
   useElementListener(rootEl, 'click', toggleSort)
 
+  const gripShown = computed<boolean>(
+    () => props.movable && props.type !== 'checkbox' && props.type !== 'action'
+  )
+
+  const MOVE_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+
+  const onGripPointerdown = (event: PointerEvent) => {
+    if (event.button !== 0 || event.pointerType === 'touch') return
+    emit('move-start', event)
+  }
+
+  const onGripKeydown = (event: KeyboardEvent) => {
+    if (MOVE_KEYS.includes(event.key)) emit('move-keydown', event)
+  }
+
   const ROOT_CLASS =
-    'group/head relative flex h-11 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
+    'group/head relative flex h-12 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
-    'data-[compact]:h-9 data-[compact]:px-(--spacing-xs) ' +
+    'data-[sortable]:transition-colors data-[sortable]:duration-moderate-01 data-[sortable]:ease-out motion-reduce:transition-none ' +
+    'data-[sortable]:hover:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] data-[sortable]:hover:text-(--text-default) ' +
+    'data-[column-shift]:transition-[translate] data-[column-shift]:duration-moderate-01 data-[column-shift]:ease-productive-entrance ' +
+    'data-[sortable]:data-[column-shift]:transition-[translate] data-[sortable]:data-[column-shift]:ease-productive-entrance ' +
+    'motion-reduce:data-[column-shift]:transition-none motion-reduce:data-[sortable]:data-[column-shift]:transition-none ' +
+    'data-[column-dragging]:z-3 data-[column-dragging]:bg-(--bg-surface-raised) ' +
+    'data-[column-dragging]:[--table-drag-glow:color-mix(in_srgb,var(--text-default)_24%,transparent)] ' +
+    'data-[column-dragging]:shadow-[inset_1px_0_0_var(--border-default),inset_-1px_0_0_var(--border-default),-8px_0_12px_-8px_var(--table-drag-glow),8px_0_12px_-8px_var(--table-drag-glow)] ' +
+    'data-[divided]:not-last:border-e-(length:--border-width-default) data-[divided]:not-last:border-solid data-[divided]:border-(--border-default) ' +
+    'data-[compact]:h-9 ' +
     'text-label-sm text-(--text-muted) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
-    'data-[align=end]:justify-end data-[align=end]:data-[sortable]:flex-row-reverse ' +
+    'data-[align=end]:justify-end data-[align=end]:data-[sortable]:flex-row-reverse data-[align=end]:data-[sortable]:justify-start ' +
     'data-[grow=1]:flex-[1_0_5rem] data-[grow=2]:flex-[2_0_5rem] data-[grow=3]:flex-[3_0_5rem] ' +
     'data-[grow=2]:min-w-(--size-44) data-[grow=3]:min-w-(--size-44) data-[grow=2]:contain-inline-size data-[grow=3]:contain-inline-size ' +
     'data-[principal]:max-w-[max(var(--size-48),50cqi)] ' +
@@ -133,16 +167,21 @@
     'rtl:group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-l ' +
     'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))]'
 
-  const SORT_CLASS =
-    'flex h-full shrink-0 items-center justify-center opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
-    'motion-reduce:transition-none group-hover/head:opacity-100 focus-within:opacity-100 ' +
-    'group-data-[sort=ascending]/head:opacity-100 group-data-[sort=descending]/head:opacity-100'
+  const SORT_CLASS = 'flex h-full shrink-0 items-center justify-center'
+
+  const GRIP_CLASS =
+    'relative -ms-(--spacing-2xs) flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--shape-control) ' +
+    'bg-transparent text-(--text-muted) transition-colors duration-moderate-01 ease-out motion-reduce:transition-none ' +
+    'hover:bg-(--bg-hover) hover:text-(--text-default) active:cursor-grabbing focus-ring pointer-coarse:hidden ' +
+    "before:absolute before:inset-y-0 before:-inset-x-1 before:content-[''] " +
+    'group-data-[align=end]/head:group-data-[sortable]/head:order-last'
 
   const RESIZE_CLASS =
     'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
-    "before:absolute before:inset-y-2 before:end-0 before:w-[2px] before:rounded-full before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
-    'before:ease-productive-entrance motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
-    'data-[resizing]:before:bg-(--ring-color)'
+    "before:absolute before:inset-y-0 before:end-0 before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
+    'before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
+    'data-[resizing]:before:bg-(--ring-color) ' +
+    'group-data-[row-end]/head:hidden group-data-[row-end]/head:group-data-[overflow-start]/scroll:block group-data-[row-end]/head:group-data-[overflow-end]/scroll:block'
 </script>
 
 <template>
@@ -157,6 +196,8 @@
     :data-align="align"
     :data-grow="growAttr"
     :data-frozen="frozen ?? null"
+    :data-movable="gripShown || null"
+    :data-divided="divided || null"
     :data-principal="(growAttr !== null && principal) || null"
     :data-compact="compact || null"
     :aria-sort="ariaSort"
@@ -164,9 +205,38 @@
   >
     <slot v-if="type === 'checkbox' || type === 'action'" />
     <template v-else>
+      <button
+        v-if="gripShown"
+        type="button"
+        data-column-grip
+        :data-testid="`${testId}__grip`"
+        :aria-labelledby="`${moveById} ${labelId}`"
+        :aria-describedby="moveHintId"
+        :class="GRIP_CLASS"
+        @click.stop
+        @pointerdown="onGripPointerdown"
+        @keydown="onGripKeydown"
+      >
+        <i
+          aria-hidden="true"
+          class="az az-grip-vertical"
+        />
+      </button>
+      <span
+        v-if="gripShown"
+        :id="moveById"
+        hidden
+        >{{ t('tableHeadCell.move') }}</span
+      >
+      <span
+        v-if="gripShown"
+        :id="moveHintId"
+        hidden
+        >{{ t('tableHeadCell.moveHint') }}</span
+      >
       <span
         :id="labelId"
-        class="min-w-0 flex-1 truncate text-[length:inherit]"
+        class="min-w-0 flex-1 truncate text-[length:inherit] group-data-[align=end]/head:flex-initial"
         ><slot
       /></span>
       <span

@@ -49,23 +49,26 @@ them.
 
 ## 1. Mechanics: the hard bans
 
-| Ban                                        | Why                                                                                      | Instead                                                                             |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Em dash and en dash** (`—`, `–`)         | Splices two thoughts into one unreadable line, and reads as unfinished editing           | A period, a comma, or a colon. Two sentences are two sentences                      |
-| **Ampersand** (`&`)                        | Not a word; noise in a label                                                             | `and`                                                                               |
-| **Parentheses in labels**                  | Flattens hierarchy: the aside competes with the name of the field                        | Move the aside to the field description, or to a `Alert` above the group            |
-| **Bold inside running text**               | Emphasis mid sentence fights the typography scale and reads as shouting                  | One idea per sentence. If it deserves prominence it deserves its own heading or tag |
-| **Feedback or consequence in a label**     | The reader has to parse a warning while looking for the field name                       | `Alert` before the inputs it governs                                                |
-| **Exclamation marks and decorative emoji** | Infrastructure product, technical register                                               | State the fact                                                                      |
-| **`please`, `sorry`, `oops`, `whoops`**    | Padding, and it apologizes instead of resolving                                          | Say what happened and what to do next                                               |
-| **`simply`, `just`, `easy`, `quick`**      | Tells the reader their difficulty is their fault                                         | Delete the word; the sentence is already shorter                                    |
-| **ALL CAPS for emphasis**                  | Only the overline token and acronyms are uppercase                                       | Sentence case                                                                       |
-| **A colon ending a field label**           | The input already shows where the value goes                                             | `Version`, never `Version:`                                                         |
-| **`...` (three periods)**                  | Not an ellipsis                                                                          | The single character `…`, and only for genuine in-progress state (`Deploying…`)     |
-| **Copy that names a layout position**      | The position changes at other widths, and in a drawer or bottom sheet it is simply false | Name the thing, not where it sits (`in Deployment settings`, not `on the right`)    |
+| Ban                                        | Why                                                                                               | Instead                                                                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Em dash and en dash** (`—`, `–`)         | Splices two thoughts into one unreadable line, and reads as unfinished editing                    | A period, a comma, or a colon. Two sentences are two sentences                                                                                            |
+| **A typed separator** (`·`, a spaced `-`)  | A symbol between two facts says nothing about how they relate, and a screen reader reads it aloud | A colon for a subject and its detail (`CRM: slow DNS lookups`), a comma between separate facts (`Jane Doe, 2 hours ago`), a word (`Shared by 3 services`) |
+| **Ampersand** (`&`)                        | Not a word; noise in a label                                                                      | `and`                                                                                                                                                     |
+| **Parentheses in labels**                  | Flattens hierarchy: the aside competes with the name of the field                                 | Move the aside to the field description, or to a `Alert` above the group                                                                                  |
+| **Bold inside running text**               | Emphasis mid sentence fights the typography scale and reads as shouting                           | One idea per sentence. If it deserves prominence it deserves its own heading or tag                                                                       |
+| **Feedback or consequence in a label**     | The reader has to parse a warning while looking for the field name                                | `Alert` before the inputs it governs                                                                                                                      |
+| **Exclamation marks and decorative emoji** | Infrastructure product, technical register                                                        | State the fact                                                                                                                                            |
+| **`please`, `sorry`, `oops`, `whoops`**    | Padding, and it apologizes instead of resolving                                                   | Say what happened and what to do next                                                                                                                     |
+| **`simply`, `just`, `easy`, `quick`**      | Tells the reader their difficulty is their fault                                                  | Delete the word; the sentence is already shorter                                                                                                          |
+| **ALL CAPS for emphasis**                  | Only the overline token and acronyms are uppercase                                                | Sentence case                                                                                                                                             |
+| **A colon ending a field label**           | The input already shows where the value goes                                                      | `Version`, never `Version:`                                                                                                                               |
+| **`...` (three periods)**                  | Not an ellipsis                                                                                   | The single character `…`, and only for genuine in-progress state (`Deploying…`)                                                                           |
+| **Copy that names a layout position**      | The position changes at other widths, and in a drawer or bottom sheet it is simply false          | Name the thing, not where it sits (`in Deployment settings`, not `on the right`)                                                                          |
 
 Punctuation that stays: the hyphen inside compound words (`real-time`, `read-only`, `pre-selected`),
 the period at the end of a full sentence, the colon that introduces a list or a value.
+A row of separate elements (an error page's code and request ID, a profile's facts) may keep a middle
+dot drawn between the elements, `aria-hidden`, never typed inside a string.
 
 **Terminal punctuation.** Full sentences take a period, including toasts, descriptions, messages, and
 validation text. Fragments do not: labels, buttons, headings, nav items, table headers, tags, and
@@ -85,7 +88,7 @@ Three exceptions, and only three:
    `Object Storage`, `SQL Database`, `Variables`. The same word lowercases **inside a sentence**,
    where it means the generic thing rather than the entity: `Select a network list` refers to an item,
    `Network Lists` is the page that holds them. It does **not** lowercase in a create action, where
-   the noun is the entity being brought into existence and the label has to match the page it opens —
+   the noun is the entity being brought into existence and the label has to match the page it opens:
    `Create Network List`, not `Create network list`. See section 5.
    A label built from data (a generic list, create or delete screen for many resources) keeps this
    rule by storing each noun in every form the copy needs (`Network List` for the entity,
@@ -241,13 +244,13 @@ whoever built the page. Three shapes were in use across the Console for the same
 - **Never a bare noun.** `Connector` under a plus icon is not a label. The icon is not the verb.
 - **Never `New`.** `New Workload` and `New release` use the banned verb from section 4.
 - **The object keeps its entity capitalization, in both rows.** The noun after the verb names a
-  Console entity — the thing the sidebar, the page title and the breadcrumb already name — so it is
+  Console entity (the thing the sidebar, the page title and the breadcrumb already name) so it is
   written the way that entity is written: `Create Workload`, `Create Network List`,
   `Add Cache Settings`, `Add Functions Instance`. Acronyms stay uppercase: `Create WAF Rule Set`.
   This is the **product-name exception in section 2**, not a departure from it; a create label is one
   of the few places sentence case does not reach, because every word after the verb belongs to an
-  entity's name. It also keeps a module page and a tab inside it reading as one system —
-  `Create Application` over `Add Cache Settings` — instead of splitting on a casing rule the reader
+  entity's name. It also keeps a module page and a tab inside it reading as one system:
+  `Create Application` over `Add Cache Settings`: instead of splitting on a casing rule the reader
   has no way to see.
 - **Sentence case still governs everything that is not the entity.** A verb that takes no entity is
   sentence case like any other button (`Create and deploy`), and a repeater control inside a form

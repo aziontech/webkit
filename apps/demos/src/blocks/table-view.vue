@@ -12,14 +12,16 @@
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { avatarOf } from '../lib/people'
+  import { tablePreferences } from '../lib/table-preferences'
   import { sampleResources } from './table-view.sample'
   import CollectionControls from './table-view-collection-controls.vue'
 
@@ -86,6 +88,9 @@
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
@@ -134,10 +139,7 @@
       }
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-    preferences: {
-      storageKey: 'resources-table',
-      defaults: { columns: [{ id: 'id', visible: false }] }
-    },
+    preferences: tablePreferences('resources-table', { columns: [{ id: 'id', visible: false }] }),
     url: true
   })
 
@@ -153,8 +155,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Resources"
         description="View and manage your resources."
@@ -179,8 +181,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -191,7 +193,10 @@
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <Alert
               v-if="error"
               severity="danger"
@@ -203,10 +208,12 @@
               key="card-1"
               v-else-if="status === 'empty' && !loading"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-box"
                   title="No resources yet"
                   description="Create a resource to start serving traffic on your domains."
@@ -227,6 +234,7 @@
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DataTable
@@ -260,11 +268,10 @@
                       "
                       :noun="{ one: 'domain', other: 'domains' }"
                       copyable
-                      wrap-lines
                     />
                   </template>
                   <template #cell-status="{ value }">
-                    <TableCellStatus
+                    <StatusIndicator
                       :label="value"
                       :severity="value === 'Live' ? 'success' : 'neutral'"
                     />
@@ -273,6 +280,7 @@
                     <TableCellTime
                       :value="row.modifiedAt"
                       :author="row.owner"
+                      :avatar-src="avatarOf(row.owner)"
                     />
                   </template>
                   <template #cell-actions="{ row }">

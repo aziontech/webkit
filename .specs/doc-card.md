@@ -4,16 +4,16 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: d2570162b914e153023ca6e61119ed067bd96fc2eea72351494950369d91e188
+checksum: bea474f0dcac0d0fa71e7de05d9e16324a084f19868ee51acadc2fad3ede6bcb
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-12-03
 ---
 
 # DocCard — Component Spec
 
 ## Purpose
 
-One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement — never a dead link.
+One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link.
 
 ## When to use
 
@@ -23,14 +23,14 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 ## When NOT to use
 
-- When each entry needs a sentence to be understood — use `DocItem` rows, one column, so every description is read at the page's own measure instead of squeezed into a cell.
-- For a single call to action at the end of a page — that is a button, not a card.
-- For an application surface — use `Card`, which is the console's carded surface.
+- When each entry needs a sentence to be understood: use `DocItem` rows, one column, so every description is read at the page's own measure instead of squeezed into a cell.
+- For a single call to action at the end of a page: that is a button, not a card.
+- For an application surface: use `Card`, which is the console's carded surface.
 
 ## Related
 
-- `DocCardGroup` — the frame and grid this is a cell of; a card outside one has no cell ring.
-- `DocItem` — the row counterpart. A card claims a whole tile; a row claims one line.
+- `DocCardGroup`: the frame and grid this is a cell of; a card outside one has no cell ring.
+- `DocItem`: the row counterpart. A card claims a whole tile; a row claims one line.
 
 ## Best practices
 
@@ -82,7 +82,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` — the last two only when the card is a link
+- Visual states: `default`, `hover` and `focus-visible`, the last two only when the card is a link
 - The root element switches on data, not on an `as` prop: an anchor when `href` is set, a plain block otherwise
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the card's edge)
 
@@ -120,7 +120,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 - Visible focus: a linked card takes `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the anchor root.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it. A card with no `href` is not focusable and not announced as interactive.
-- ARIA: the accessible name is the card's own title text — the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
+- ARIA: the accessible name is the card's own title text, the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - Touch target: the whole tile is the hit area, comfortably over 40×40 px.
@@ -135,8 +135,8 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 ## Examples
 
-- Default — a single linked card with a glyph, copy and a call-to-action row.
-- Variants — composite story covering the axes that change the anatomy: with and without an eyebrow, with a slotted mark instead of a font glyph, an external destination, and a non-linked card. Justified in writing here because the root element itself changes with `href`, which no single-arg story can show.
+- Default: a single linked card with a glyph, copy and a call-to-action row.
+- Variants: composite story covering the axes that change the anatomy: with and without an eyebrow, with a slotted mark instead of a font glyph, an external destination, and a non-linked card. Justified in writing here because the root element itself changes with `href`, which no single-arg story can show.
 
 ## Constraints — DO NOT
 

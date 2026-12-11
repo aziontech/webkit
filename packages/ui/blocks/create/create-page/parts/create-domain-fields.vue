@@ -60,8 +60,8 @@
 
   defineExpose({ form, validate, values })
 
-  const DNSSEC_DESCRIPTION =
-    "Signs this domain's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider."
+  const DNSSEC_DESCRIPTION = 'Signs answers so resolvers can detect spoofing.'
+  const DNSSEC_HINT = 'After you enable it, add the key tag and digest to your domain provider.'
 </script>
 
 <template>
@@ -155,6 +155,7 @@
           <SettingsRow
             title="DNSSEC"
             :description="DNSSEC_DESCRIPTION"
+            :hint="DNSSEC_HINT"
             variant="compact"
           >
             <Switch

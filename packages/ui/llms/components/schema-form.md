@@ -32,20 +32,20 @@
 ## Don’t
 
 - A schema known at build time, an OpenAPI request body included (a resource's create page, settings tab, create drawer or rule drawer) → start from the block (`create/create-page`, `edit/edit-resource`, `create/create-drawer`, `edit/edit-rule-builder`) and write each `field` by hand with the control its value takes. An OpenAPI schema is not a form design.
-- A form with a fixed, designed layout (settings sections, create pages) → compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
-- Rows of key/value pairs the user adds and removes → use `attribute-editor`.
-- Editing the schema itself, or raw JSON → use `code-editor`.
-- A single choice or value → use the control directly inside a `field`.
+- A form with a fixed, designed layout (settings sections, create pages): compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
+- Rows of key/value pairs the user adds and removes: use `attribute-editor`.
+- Editing the schema itself, or raw JSON: use `code-editor`.
+- A single choice or value: use the control directly inside a `field`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [field](field.md) — the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
-- [input](input.md), `select`, `switch`, `textarea`, `password-input` — the controls it renders per type and format.
-- [combobox](combobox.md), `multi-select` — the controls of a field whose choices come from `ui[path].options`.
-- [accordion](accordion.md) — folds a collapsed section.
-- [attribute-editor](attribute-editor.md) — user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
-- [code-editor](code-editor.md) — the JSON view of the same value, when the user prefers to type it.
+- [field](field.md): the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
+- [input](input.md), `select`, `switch`, `textarea`, `password-input`: the controls it renders per type and format.
+- [combobox](combobox.md), `multi-select`: the controls of a field whose choices come from `ui[path].options`.
+- [accordion](accordion.md): folds a collapsed section.
+- [attribute-editor](attribute-editor.md): user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
+- [code-editor](code-editor.md): the JSON view of the same value, when the user prefers to type it.
 
 ## Props
 

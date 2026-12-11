@@ -8,7 +8,7 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import { useCodeBlockLines } from './composables/use-code-block-lines'
   import { useCodeBlockMotion } from './composables/use-code-block-motion'
-  import { resolveFileIcon } from './lib/file-icon'
+  import { languageIcon, resolveFileIcon } from './lib/file-icon'
   import { languageName, stripShellPrompts } from './lib/language-name'
   import type { CodeBlockLineChange } from './lib/line-decorations'
   import CodeBlockLines from './parts/code-block-lines.vue'
@@ -70,6 +70,8 @@
     diffView?: CodeBlockDiffView
     /** Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). */
     size?: CodeBlockSize
+    /** Fills a flex column that has its own height: no height cap, and the code scrolls inside the column. */
+    fill?: boolean
   }
 
   const props = withDefaults(defineProps<CodeBlockProps>(), {
@@ -86,7 +88,8 @@
     animateLines: false,
     bordered: true,
     diffView: 'unified',
-    size: 'small'
+    size: 'small',
+    fill: false
   })
 
   const emit = defineEmits<{
@@ -178,8 +181,23 @@
   )
 
   const activeFileIcon = computed(() =>
-    resolveFileIcon(activeTab.value?.language, activeTab.value?.fileIcon)
+    resolveFileIcon(
+      activeTab.value?.language,
+      activeTab.value?.fileIcon,
+      activeTab.value?.fileName || activeTab.value?.label
+    )
   )
+
+  const labelIcon = computed(() => {
+    if (isOutput.value) return 'az az-align-left'
+    const tab = activeTab.value
+    return (
+      tab?.fileIcon ||
+      languageIcon(undefined, props.title) ||
+      languageIcon(tab?.language, tab?.fileName || tab?.label) ||
+      'az az-code'
+    )
+  })
 
   const contentWidth = ref(0)
   let sizeObserver: ResizeObserver | null = null
@@ -239,7 +257,8 @@
   })
 
   const CONTENT_CLASS =
-    'relative flex max-h-[var(--code-block-max-height,320px)] min-h-0 shrink flex-col overflow-hidden'
+    'relative flex max-h-[var(--code-block-max-height,320px)] min-h-0 shrink flex-col overflow-hidden ' +
+    'group-data-[fill]/code-block:max-h-none group-data-[fill]/code-block:flex-1'
 
   const LABEL_CLASS =
     'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden bg-inherit ps-(--spacing-lg) pe-(--spacing-sm) ' +
@@ -248,7 +267,7 @@
   const ROOT_CLASS =
     'group/code-block flex h-[var(--code-block-height,auto)] w-full @container flex-col overflow-clip rounded-(--shape-control) bg-(--bg-surface) ' +
     'data-[bordered]:border data-[bordered]:border-(--border-default) ' +
-    'data-[type=output]:bg-(--bg-canvas)'
+    'data-[type=output]:bg-(--bg-canvas) data-[fill]:min-h-0'
 </script>
 
 <template>
@@ -260,6 +279,7 @@
     :data-copy-gutter="copyGutter || null"
     :data-type="type"
     :data-size="size"
+    :data-fill="fill || null"
     :data-testid="testId"
     data-slot="code-block"
   >
@@ -270,7 +290,7 @@
     >
       <span class="text-label-code-sm flex size-4 shrink-0 items-center justify-center">
         <i
-          :class="cn('text-(--text-muted)', isOutput ? 'az az-align-left' : 'az az-code')"
+          :class="cn('text-(--text-muted)', labelIcon)"
           aria-hidden="true"
         />
       </span>
@@ -364,7 +384,7 @@
     >
       <div
         v-if="copyGutter"
-        class="absolute end-0 top-0 z-2 bg-(--bg-surface) pe-(--spacing-sm) ps-(--spacing-xs) pt-(--spacing-sm) data-[single-line]:top-1/2 data-[single-line]:-translate-y-1/2 data-[single-line]:pt-0"
+        class="absolute end-0 top-0 z-2 pe-(--spacing-sm) pt-(--spacing-sm) data-[single-line]:top-1/2 data-[single-line]:-translate-y-1/2 data-[single-line]:pt-0"
         :data-single-line="isSingleLine || null"
         :data-testid="`${testId}__copy-anchor`"
       >
@@ -381,11 +401,9 @@
       <ScrollArea
         orientation="both"
         :class="
-          cn(
-            'min-h-0 min-w-0 flex-1 py-(--spacing-sm) in-data-[copy-gutter]:me-10',
-            'focus-visible:ring-offset-(--bg-surface)'
-          )
+          cn('min-h-0 min-w-0 flex-1 py-(--spacing-sm)', 'focus-visible:ring-offset-(--bg-surface)')
         "
+        :data-single-line="isSingleLine || null"
         :data-testid="`${testId}__scroll`"
       >
         <div
@@ -393,7 +411,7 @@
           :role="showTabHeader ? 'tabpanel' : undefined"
           :id="showTabHeader ? panelId : undefined"
           :aria-labelledby="showTabHeader ? `${uid}-tab-${activeTabIndex}` : undefined"
-          class="min-w-full w-max data-[split]:w-full"
+          class="min-w-full w-max data-[split]:w-full group-data-[fill]/code-block:flex group-data-[fill]/code-block:min-h-full group-data-[fill]/code-block:flex-col"
           :data-split="isSplit || null"
           :data-testid="`${testId}__panel`"
         >

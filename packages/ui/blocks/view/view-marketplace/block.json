@@ -3,7 +3,7 @@
   "name": "ViewMarketplace",
   "title": "Blocks/View/ViewMarketplace",
   "surface": "app",
-  "summary": "The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer`: name and publisher in the header, the description, `KeyValueList` (publisher, category, context, version, last update, and the applications it runs on once it runs on one), an Overview of what installing adds, the permissions it needs, and the install form, a required Application `Field` with a `Select` of the applications it is not on yet. Install is an async run (`state/state-async-submit`): the button shows `loading`, a progress toast follows the user, and the outcome lands as a toast and an inline `Alert` in the drawer; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer` (`v-model:activeKey`, the id of the open integration; empty is closed). Its header carries the logo, the name, by the publisher and the state (Available, Installing on <application>, Installed, Installed everywhere) beside the actions: Configure once it runs somewhere, and Install, or Install on another once installed, a `DropdownMenu` of the applications with the ones that already run it disabled. The body is two columns once the panel is wide enough: the content (the inline outcome `Alert`, the description, Overview and Permissions) and, sticky while it scrolls, a `KeyValueList` of Status, Installed on, Publisher, Category, Context, Version, Updated and Documentation. Install is an async run (`state/state-async-submit`): the Install button shows `loading` and the header says Installing, the outcome lands as an inline `Alert` in the drawer, and once the drawer closes a toast follows the person; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -42,22 +42,27 @@
   "variants": [
     {
       "name": "Detail",
-      "summary": "The detail drawer open on Request Signer: details, overview, permissions and the install form.",
+      "summary": "The drawer open on Request Signer: Available in the header with the primary Install menu, the description, Overview and Permissions beside the sticky details.",
       "file": "variants/detail.vue"
     },
     {
       "name": "Installing",
-      "summary": "Install is running on storefront: the button shows loading, the field is disabled and the progress toast says it keeps running if the panel closes.",
+      "summary": "Install is running on storefront: the header reads Installing on storefront, the Install button shows loading and the details say Installing.",
       "file": "variants/installing.vue"
     },
     {
       "name": "Installed",
-      "summary": "The install succeeded: the success Alert in the drawer, the Installed tag on the tile, Configure in the footer and the success toast with Configure and Open application.",
+      "summary": "The install succeeded on storefront: the success Alert at the top of the content, the Installed tag, Configure beside Install on another, storefront under Installed on, and the success toast once the drawer closes.",
       "file": "variants/installed.vue"
     },
     {
+      "name": "AlreadyInstalled",
+      "summary": "An integration that already runs on storefront (Waiting Room): the Installed tag, Configure and the outlined Install on another menu, with storefront disabled in it.",
+      "file": "variants/already-installed.vue"
+    },
+    {
       "name": "InstallError",
-      "summary": "The install failed on checkout: the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent failure toast with Edit and Reinstall.",
+      "summary": "The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.",
       "file": "variants/install-error.vue"
     },
     {
@@ -72,12 +77,12 @@
     },
     {
       "name": "SolutionPage",
-      "summary": "The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` tags each application Installed or Update available. Install and Update are async runs that end in a toast with Configure and Open application.",
+      "summary": "The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.",
       "file": "variants/solution-page.vue"
     },
     {
       "name": "Configure",
-      "summary": "The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) in `SettingsGroup`s, errors after Save with a summary `Alert`, and a `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.",
+      "summary": "The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.",
       "file": "variants/configure.vue"
     }
   ]

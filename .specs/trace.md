@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: a3b887013d3a050a95cd2322bcf71a3d5bd6f30f16ee0ee4ceac5f55b90f4f35
+checksum: 35fe4b71d48c51246587e9b1c6054f9f0463b08a900ceb57dab932329db966bf
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-A span waterfall: one row per span of a run (a function invocation, a request through several services), indented under the span it ran inside and drawn as a bar placed against the run's own clock. The rows form a tree grid that expands and collapses, a search narrows them to the spans whose name or service matches, and selecting a row opens its details (service, start, duration, share of the run, outcome message and attributes) under the waterfall. It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` — moments inside it, drawn as markers on its bar and listed in its details — and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path — the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point — and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
+A span waterfall: one row per span of a run (a function invocation, a request through several services), indented under the span it ran inside and drawn as a bar placed against the run's own clock. The rows form a tree grid that expands and collapses, a search narrows them to the spans whose name or service matches, and selecting a row opens its details (service, start, duration, share of the run, outcome message and attributes) under the waterfall. It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` (moments inside it, drawn as markers on its bar and listed in its details) and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path (the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point) and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
 
 ## When to use
 
@@ -25,18 +25,18 @@ A span waterfall: one row per span of a run (a function invocation, a request th
 
 ## When NOT to use
 
-- A list of log lines with levels → use `log-viewer`.
-- Durations to compare across many items with no parent/child relation → use `bar-list` or `chart`.
-- Status history of a service over days → use `tracker`.
-- A hierarchy without time → use `tree`.
+- A list of log lines with levels: use `log-viewer`.
+- Durations to compare across many items with no parent/child relation: use `bar-list` or `chart`.
+- Status history of a service over days: use `tracker`.
+- A hierarchy without time: use `tree`.
 - In a docs Markdown page or the site's page JSON. Trace is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it explores one run (expand, search, select a span for its details), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site explains where the time went with a `FlowDiagram` or a `Chart`.
 
 ## Related
 
-- `log-viewer` — the run's log lines, shown under the trace on the same clock.
-- `tree` — the same expand and collapse model without the time axis.
-- `bar-list` — ranked durations without nesting.
-- `key-value-list` — the facts of the run above the trace.
+- `log-viewer`: the run's log lines, shown under the trace on the same clock.
+- `tree`: the same expand and collapse model without the time axis.
+- `bar-list`: ranked durations without nesting.
+- `key-value-list`: the facts of the run above the trace.
 
 ## Best practices
 
@@ -116,7 +116,7 @@ The three models above emit their `update:*` events.
 
 ## Slots
 
-_none_ — the search, the axis, the rows and the details are fixed parts.
+_none_: the search, the axis, the rows and the details are fixed parts.
 
 ## States
 
@@ -235,16 +235,16 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 
 ## Examples
 
-- Default — a successful run, every span expanded.
-- WithError — a failed run with the error bubbling to its parents.
-- Selected — a selected span with its details and attributes.
-- Empty — a trace with no spans, and the no-match state with Clear search; justified because both states use EmptyState.
-- Loading — placeholder rows while the spans load; justified because `loading` is a state the consumer triggers.
-- Error — a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
-- Zoom — `zoomable` with `v-model:range`: a long run zoomed into its first steps, with Reset zoom; justified because zooming needs its own canvas (a zoomed window).
-- CriticalPath — `highlightCriticalPath` on a run whose work fans out in parallel, with a span on the path selected so its self time and time on the path show; justified because the path only reads on a run with parallel branches, which no other example has.
-- Views — `v-model:view` bound by the page and opened on the timeline, so the choice outlives the trace; justified because the view model is the one prop no other example binds.
-- SpanEvents — spans with `events` drawn as markers and `highlightSlowest` flagging the longest step, the slowest span selected so its events show in the details; justified because markers and the slowest flag need their own canvas.
+- Default: a successful run, every span expanded.
+- WithError: a failed run with the error bubbling to its parents.
+- Selected: a selected span with its details and attributes.
+- Empty: a trace with no spans, and the no-match state with Clear search; justified because both states use EmptyState.
+- Loading: placeholder rows while the spans load; justified because `loading` is a state the consumer triggers.
+- Error: a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
+- Zoom: `zoomable` with `v-model:range`: a long run zoomed into its first steps, with Reset zoom; justified because zooming needs its own canvas (a zoomed window).
+- CriticalPath: `highlightCriticalPath` on a run whose work fans out in parallel, with a span on the path selected so its self time and time on the path show; justified because the path only reads on a run with parallel branches, which no other example has.
+- Views: `v-model:view` bound by the page and opened on the timeline, so the choice outlives the trace; justified because the view model is the one prop no other example binds.
+- SpanEvents: spans with `events` drawn as markers and `highlightSlowest` flagging the longest step, the slowest span selected so its events show in the details; justified because markers and the slowest flag need their own canvas.
 
 ## Constraints — DO NOT
 

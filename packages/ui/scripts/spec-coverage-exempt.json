@@ -1,1 +1,4 @@
-{}
+{
+  "table::state:data-column-dragging": "Set by DataTable while a column is dragged, never by a Table prop; asserted in data-table/data-table-column-move.test.ts.",
+  "table::state:data-column-shift": "Set by DataTable on the cells that slide during a column move, never by a Table prop; asserted in data-table/data-table-column-move.test.ts."
+}

@@ -4,7 +4,7 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 8
-checksum: 03568e1c71a66a13f950ed6147eadcf972fa4c1394ff6626af760f20f9747e24
+checksum: 29feb187664f6cd6224ae563a73c19c59b7f47bc0258bc1755e6273c6f6e0f3a
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=8869-10008
   node_id: 8869:10008
@@ -16,34 +16,34 @@ last_updated: 2026-11-17
 
 ## Purpose
 
-The empty registration frame that divides two page sections. On a page with no margins between sections, this frame _is_ the gap: it holds the vertical air, and its own two rules are what separate the sections it sits between — which is why it is a frame and not an empty `div`. `size` picks how much air, on a three-step scale built from the theme's own spacing tokens.
+The empty registration frame that divides two page sections. On a page with no margins between sections, this frame _is_ the gap: it holds the vertical air, and its own two rules are what separate the sections it sits between, which is why it is a frame and not an empty `div`. `size` picks how much air, on a three-step scale built from the theme's own spacing tokens.
 
 ## When to use
 
 - Use Spacer only between marketing page sections inside Container; in product UI use Separator.
 - Between two stacked page sections on a full-bleed, framed layout.
 - Wherever a page needs breathing room that still reads as part of the frame instead of as empty margin.
-- To change the weight of one break without touching its neighbours — a `large` gap before a new part of the page, `small` between two bands that belong together.
+- To change the weight of one break without touching its neighbours: a `large` gap before a new part of the page, `small` between two bands that belong together.
 
 ## When NOT to use
 
-- To space two elements inside a section → use the layout's own `gap-(--spacing-*)` utility.
-- To draw a single separating line with no air → use `separator` instead.
-- When the gap must hold content (a headline, a CTA) → use `module-header`, or a `registration-frame` you fill yourself.
+- To space two elements inside a section: use the layout's own `gap-(--spacing-*)` utility.
+- To draw a single separating line with no air: use `separator` instead.
+- When the gap must hold content (a headline, a CTA): use `module-header`, or a `registration-frame` you fill yourself.
 
 ## Related
 
-- `registration-frame` — the frame this component configures; reach for it directly when the gap needs content or different rules.
-- `texture` — the layer that paints the ruling, composed here at its `lines` kind.
-- `module-header` — the framed header that usually follows a gap; it owns no vertical air of its own beyond its padding, so the gaps around it are what set the page's rhythm.
-- `separator` — a hairline with no vertical air.
+- `registration-frame`: the frame this component configures; reach for it directly when the gap needs content or different rules.
+- `texture`: the layer that paints the ruling, composed here at its `lines` kind.
+- `module-header`: the framed header that usually follows a gap; it owns no vertical air of its own beyond its padding, so the gaps around it are what set the page's rhythm.
+- `separator`: a hairline with no vertical air.
 
 ## Best practices
 
 - Pick the step by what the break means, not by how the page happens to look: `medium` is the ordinary break between sections, `large` opens a new part of the page, `small` keeps two related bands close.
 - On the Blog, the gap right after the `title-band` hero (`size="medium"`) is `small`, so the article highlight reads as part of the opening.
 - Do not override the height from the call site. The steps are multiples of `--spacing-2xl`, so they already scale with the viewport; a hand-set height freezes one break out of the page rhythm.
-- Keep one step per break — stacking two gaps to reach a bigger one draws an extra pair of rules.
+- Keep one step per break: stacking two gaps to reach a bigger one draws an extra pair of rules.
 - The gap draws its own bottom rule, so the `module` that follows it passes `divided` as `false`: two rules never share one seam.
 - Let it carry the shared rule: it renders `flush`, so its top rule is subtracted and the section above supplies it instead of doubling it. It still ticks every corner (`marks="all"`): the shared rule is given away, the registration mark is not.
 - Reach for `hatch` here rather than on a section header: the gap is the one band with no copy of its own, so the texture gives the break identity without sitting behind a headline.
@@ -112,18 +112,18 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the gap holds no content and no interactive surface.
-- Keyboard map: none — the gap is not focusable and is skipped by `Tab`.
+- Visible focus: not applicable: the gap holds no content and no interactive surface.
+- Keyboard map: none: the gap is not focusable and is skipped by `Tab`.
 - ARIA: no role and no accessible name; the frame's rules and corner marks are decoration inherited from `registration-frame`, which marks them `aria-hidden="true"`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — no text; the rules are non-informational decoration.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, no interactive control.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): no text; the rules are non-informational decoration.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, no interactive control.
 
 ## Examples
 
-- Default — one gap between two stub sections, so the shared rules and the vertical air are both visible (justified: an empty frame rendered alone shows nothing; the neighbours are what the story is about)
-- Sizes — composite story rendering every `size` value between stub sections
-- Hatch — the `hatch` texture on (mutually-exclusive boolean state of the `hatch` prop)
+- Default: one gap between two stub sections, so the shared rules and the vertical air are both visible (justified: an empty frame rendered alone shows nothing; the neighbours are what the story is about)
+- Sizes: composite story rendering every `size` value between stub sections
+- Hatch: the `hatch` texture on (mutually-exclusive boolean state of the `hatch` prop)
 
 ## Constraints — DO NOT
 

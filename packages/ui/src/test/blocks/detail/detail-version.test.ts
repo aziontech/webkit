@@ -142,12 +142,15 @@ describe('detail/detail-version', () => {
     expect(history.getAttribute('href')).toBe('/resources/1784552864/versions/AK7D0ZX4')
   })
 
-  it('tells a search with no match apart from an empty list', async () => {
+  it('tells a filter with no match apart from an empty list', async () => {
     const view = render(DeviceGroups)
     const root = view.container as HTMLElement
-    await fireEvent.update(view.getByRole('textbox', { name: 'Search device groups' }), 'zzz-none')
+    await userEvent.type(
+      view.getByRole('combobox', { name: 'Filter device groups' }),
+      'zzz-none{Enter}'
+    )
     await waitFor(() => expect(root.textContent).toContain('No matching device groups'))
-    await fireEvent.click(buttonByText('Clear search', root))
+    await fireEvent.click(buttonByText('Clear filters', root))
     await waitFor(() => expect(root.textContent).not.toContain('No matching device groups'))
   })
 })
@@ -209,17 +212,22 @@ describe('detail-version#CacheSettings', () => {
 
 describe('detail-version resource names', () => {
   it.each(['source', 'device-groups', 'cache-settings', 'functions-instances'])(
-    'keeps the full name of every linked row in a title in %s',
+    'opens every linked row from its name in %s, which reads as text and names itself in full on hover',
     async (variant) => {
       const { default: Variant } = (await import(
         `../../../../blocks/detail/detail-version/variants/${variant}.vue`
       )) as { default: Component }
       const { container } = render(Variant)
-      const links = Array.from(container.querySelectorAll<HTMLElement>('td [data-variant="link"]'))
+      expect(container.querySelector('td [data-variant="link"]')).toBeNull()
+      const links = Array.from(
+        container.querySelectorAll<HTMLElement>('td button[data-testid="table-cell-link__link"]')
+      )
       expect(links.length).toBeGreaterThan(0)
-      for (const link of links) {
-        expect(link.getAttribute('title')).toBe(link.textContent?.trim())
-      }
+      const name = links[0]!.textContent!.trim()
+      await userEvent.hover(links[0]!)
+      await waitFor(() =>
+        expect(document.body.querySelector('[role=tooltip]')?.textContent).toContain(name)
+      )
     }
   )
 })

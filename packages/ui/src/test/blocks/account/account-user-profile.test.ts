@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -119,7 +119,7 @@ describe('account/account-user-profile', () => {
     await userEvent.clear(first)
     await userEvent.type(first, 'Janet')
     await waitFor(() => expect(saveBar()).not.toBeNull())
-    await fireEvent.click(view.getByRole('button', { name: /Save changes/ }))
+    await fireEvent.click(view.getByRole('button', { name: 'Save' }))
     const payload = view.emitted<unknown[]>('save')!.at(-1)![0] as {
       profile: { firstName: string }
     }
@@ -221,7 +221,7 @@ describe('account/account-user-profile', () => {
     await userEvent.type(email, 'jane.doe')
     await userEvent.clear(view.getByLabelText('First name'))
     await waitFor(() => expect(saveBar()).not.toBeNull())
-    await fireEvent.click(view.getByRole('button', { name: /Save changes/ }))
+    await fireEvent.click(view.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(view.getByText('Enter your first name.')).toBeTruthy())
     expect(view.getByText(/Enter an email address/)).toBeTruthy()
     expect(view.emitted('save')).toBeUndefined()
@@ -263,6 +263,19 @@ describe('account/account-user-profile', () => {
       ).toBe('true')
     )
     expect(view.queryByRole('button', { name: 'Review security' })).toBeNull()
+  })
+
+  it('keeps the account details rail beside every tab, with a copyable user ID', async () => {
+    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const rail = view.getByRole('complementary', { name: 'Profile summary' })
+    expect(within(rail).getByText(sampleProfile.id)).toBeTruthy()
+    expect(within(rail).getByRole('button', { name: 'Copy user ID' })).toBeTruthy()
+    expect(within(rail).getByRole('button', { name: 'Copy email' })).toBeTruthy()
+    expect(within(rail).getByText('Last sign-in')).toBeTruthy()
+    const header = view.container.querySelector('header') as HTMLElement
+    const tabs = view.getAllByRole('tab')[0]!
+    expect(header.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await expectNoA11yViolations(view.container)
   })
 
   it('replaces the page with a danger alert that retries', async () => {

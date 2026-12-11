@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 33b17a6f5f9b4b1ee2902897797483c4f66d77387451ae6f3033a01aec66a2e6
+checksum: e751e0573f6d09d5448141ff8151d54fb5486ada81d3d5233c926851f8ba689e
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -31,16 +31,16 @@ example).
 ## When NOT to use
 
 - A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Retry, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
-- A whole page that cannot be shown (missing route, no access, server failure) → use the `state/state-error-page` block.
-- A field that failed validation → use `field` with its error message.
+- A whole page that cannot be shown (missing route, no access, server failure): use the `state/state-error-page` block.
+- A field that failed validation: use `field` with its error message.
 - Errors thrown in click or submit handlers you can catch yourself: catch them where you call the action and show the outcome with `toast` or `alert`.
 
 ## Related
 
-- `alert` — the built-in fallback; also what a failed request shows inside a region that rendered fine.
-- `empty-state` — a common custom fallback for a card-sized region.
-- `skeleton` — what the region shows while it loads; the boundary only covers the failed case.
-- `toast` — reports the outcome of an action; never use it for a region that failed to render.
+- `alert`: the built-in fallback; also what a failed request shows inside a region that rendered fine.
+- `empty-state`: a common custom fallback for a card-sized region.
+- `skeleton`: what the region shows while it loads; the boundary only covers the failed case.
+- `toast`: reports the outcome of an action; never use it for a region that failed to render.
 
 ## Best practices
 
@@ -103,7 +103,7 @@ example).
 
 ## Motion & Animations
 
-_none_ — the swap between region and fallback is instant. The built-in `Alert` owns its own dismiss transition, which the boundary does not use.
+_none_: the swap between region and fallback is instant. The built-in `Alert` owns its own dismiss transition, which the boundary does not use.
 
 ## Tokens
 
@@ -160,8 +160,8 @@ _none_ — the swap between region and fallback is instant. The built-in `Alert`
 
 ## Examples
 
-- Default — a card region with a control that makes it fail, showing the built-in fallback and Retry.
-- Custom fallback — the `fallback` slot with a small `EmptyState`. Justified as its own story because the slot replaces the whole fallback, which no args delta can show.
+- Default: a card region with a control that makes it fail, showing the built-in fallback and Retry.
+- Custom fallback: the `fallback` slot with a small `EmptyState`. Justified as its own story because the slot replaces the whole fallback, which no args delta can show.
 
 ## Constraints — DO NOT
 

@@ -30,6 +30,21 @@ visual as one is built; the catalog records it as `replacedBy` (for example
 `improve-application-performance-and-reliability` → `real-time-metrics-performance-score`), and a
 page that still names an illustration should switch to its replacement.
 
+The illustrations that still render share one box standard, measured at the canvas size:
+
+| Part      | Standard                                                                                                                                                                                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Border    | 1.5px inside the box, a corner gradient (bright at the corners, faint along the sides); white at 10% on a neutral tile or pill, white at 20% with the sides at 50% on a neutral box 120px or longer (a panel, so its frame reads complete), the primary at full strength on the one box the copy talks about |
+| Icon tile | 32, 48 or 64px; the primary tile 48, 64 or 96px. Where tiles overlap, the Azion tile is in front                                                                                                                                                                                                             |
+| Corners   | Tiles 6, 8, 12 and 16px by size; a pill 6px, a card 8px, a panel 12px                                                                                                                                                                                                                                        |
+| Glyph     | Half its tile; the Azion mark 0.4 of it                                                                                                                                                                                                                                                                      |
+| Connector | 1px dashed, `2 2`, horizontal and vertical runs only, with 8px rounded elbows and T-junctions off a trunk; no curves, diagonals or arrowheads. Orange on the primary path, `--illustration-danger` on a blocked one                                                                                          |
+| Mark      | A data point or a connector end under 12px keeps a solid 1px stroke, orange or white; it is not a box and takes no gradient                                                                                                                                                                                  |
+| Text      | Proto Mono for labels; Roboto Mono for code (paths, commands, hosts, records, status codes)                                                                                                                                                                                                                  |
+| Shadow    | None                                                                                                                                                                                                                                                                                                         |
+
+The corner gradient is the one gradient the illustrations keep; the other kinds stay flat.
+
 ### Product visual categories
 
 The product visuals are filed by the platform resource they show, and Marketing › Assets › Product

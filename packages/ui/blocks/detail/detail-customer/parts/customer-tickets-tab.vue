@@ -3,8 +3,8 @@
   import Countdown from '@aziontech/ui/countdown'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Link from '@aziontech/ui/link'
   import PriorityTag from '@aziontech/ui/priority-tag'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
@@ -59,16 +59,15 @@
       <span class="sr-only">{{ name ? `Tickets from ${name}` : 'Tickets' }}</span>
     </template>
     <template #cell-subject="{ row }">
-      <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+      <div class="flex min-w-0 items-center gap-(--spacing-xs)">
         <span class="shrink-0 text-body-sm text-(--text-muted)">#{{ row.id }}</span>
-        <Link
-          class="min-w-0"
+        <TableCellLink
           :label="row.subject"
           :href="`/tickets/${row.id}`"
-          size="small"
+          destination="Tickets"
           @click="(event: MouseEvent) => emit('open-ticket', event, row)"
         />
-      </span>
+      </div>
     </template>
     <template #cell-status="{ row }">
       <TableCellStatus

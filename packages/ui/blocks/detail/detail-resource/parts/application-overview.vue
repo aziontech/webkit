@@ -2,12 +2,14 @@
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import Timestamp from '@aziontech/ui/timestamp'
 
   import { application as APP, applicationFacts as facts } from '../sample'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
   const emit = defineEmits<{
@@ -18,9 +20,6 @@
     [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
     [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
   ]
-
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 </script>
 
 <template>
@@ -40,56 +39,72 @@
           :container="false"
         />
 
-        <dl
-          class="m-0 grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) p-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
-        >
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">Deployment</dt>
-            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Link
-                :label="APP.deployment"
-                :href="`/deployments/${APP.deployment}`"
-                size="small"
-              />
-              <Tag
-                label="Production"
-                severity="neutral"
-                size="small"
-                class="shrink-0"
-              />
-            </dd>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">Status</dt>
-            <dd class="m-0 flex min-h-7 items-center">
-              <StatusIndicator
-                severity="success"
-                label="Ready"
-              />
-            </dd>
-          </div>
-          <div
+        <SummaryFacts>
+          <SummaryFact
+            label="Deployment"
+            class="lg:col-span-2"
+          >
+            <TableCellLink
+              :label="APP.deployment"
+              :href="APP.deploymentHref"
+              destination="Deployments"
+            />
+            <Tag
+              label="Production"
+              severity="neutral"
+              size="small"
+              class="shrink-0"
+            />
+          </SummaryFact>
+          <SummaryFact
+            label="Status"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <StatusIndicator
+              severity="success"
+              label="Ready"
+            />
+          </SummaryFact>
+          <SummaryFact
             v-for="fact in facts"
             :key="fact.label"
-            class="flex min-w-0 flex-col gap-(--spacing-2xs)"
+            :label="fact.label"
           >
-            <dt class="text-label-sm text-(--text-muted)">{{ fact.label }}</dt>
-            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Avatar
-                v-if="fact.author"
-                :label="fact.author"
-                size="small"
-              />
+            <template v-if="fact.createdAt">
               <span
-                class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
-                :data-code="fact.code || null"
-                >{{
-                  fact.createdAt ? `${ago(fact.createdAt)} by ${fact.author}` : fact.value
-                }}</span
+                data-testid="resource-detail__created"
+                class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm"
               >
-            </dd>
-          </div>
-        </dl>
+                <Avatar
+                  :src="fact.authorAvatar"
+                  :alt="fact.author"
+                  :label="fact.author"
+                  size="small"
+                  variant="square"
+                  class="shrink-0"
+                />
+                <span
+                  dir="auto"
+                  class="truncate text-(--text-default)"
+                  >{{ fact.author }}</span
+                >
+                <span class="shrink-0 text-(--text-muted)">
+                  <Timestamp
+                    :value="fact.createdAt"
+                    format="relative"
+                  />
+                </span>
+              </span>
+            </template>
+            <span
+              v-else
+              class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
+              :data-code="fact.code || null"
+              >{{ fact.value }}</span
+            >
+          </SummaryFact>
+        </SummaryFacts>
 
         <div
           class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"

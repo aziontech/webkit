@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=6482-17218
   node_id: 6482:17218
-checksum: 27ffc009368653cdf7fcfbdce9f7b517bf79016b62984721fac8a1d5869d6c92
+checksum: cdbc18d5a100c13ce4d4f2bde57751091abb54011ba594764fdc7aec6e24391f
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-12-10
 ---
 
 # Eyebrow — Component Spec
@@ -26,18 +26,18 @@ Overline is the short uppercase label set above a headline to name the section, 
 
 ## When NOT to use
 
-- The header has a headline, description and actions → use `module-header` (or `hero-title` for the hero), which already renders its `eyebrow` through Eyebrow.
-- The text is a status, count or category attached to an item → use `tag` or `badge`.
-- The text is the heading itself → use a real heading element; Eyebrow renders a `div` and is not a heading.
-- The text is a keyboard shortcut → use `kbd`.
-- The text is a field label → use `Field.Label`.
+- The header has a headline, description and actions: use `module-header` (or `hero-title` for the hero), which already renders its `eyebrow` through Eyebrow.
+- The text is a status, count or category attached to an item: use `tag` or `badge`.
+- The text is the heading itself: use a real heading element; Eyebrow renders a `div` and is not a heading.
+- The text is a keyboard shortcut: use `kbd`.
+- The text is a field label: use `Field.Label`.
 
 ## Related
 
-- `module-header` — the framed section header; renders its `eyebrow` as an Eyebrow with `prefix="//"` and `cursor`.
-- `hero-title` — the hero copy block; renders its `eyebrow` as an Eyebrow closed by the cursor, with `single-line` turned off.
-- `tag` — a compact label attached to an item, not a heading companion.
-- `badge` — a compact count or status indicator.
+- `module-header`: the framed section header; renders its `eyebrow` as an Eyebrow with `prefix="//"` and `cursor`.
+- `hero-title`: the hero copy block; renders its `eyebrow` as an Eyebrow closed by the cursor, with `single-line` turned off.
+- `tag`: a compact label attached to an item, not a heading companion.
+- `badge`: a compact count or status indicator.
 
 ## Best practices
 
@@ -45,7 +45,7 @@ Overline is the short uppercase label set above a headline to name the section, 
 - Turn `single-line` off only when the label can be longer than its container (narrow columns, translated copy); the label then wraps under `text-pretty`, which avoids a lone word on the last line.
 - Use a `prefix` from the preset set only (`//`, `<>`, `</>`); the prefix is decorative and hidden from screen readers (`aria-hidden="true"`), so never put meaning in it.
 - `//` marks marketing section headers (`module-header`, `call-to-action`, `media-split`, `hero-section`); `<>` / `</>` only for a band about code. No prefix in app or docs.
-- No colour mark (dash, bar) before the eyebrow (EB-1).
+- No colour mark (dash, bar) before the eyebrow (EB-1); the label itself is the logo orange and the prefix the text colour (EB-2).
 - Use `cursor` for one eyebrow per view at most; it blinks four times and then stays solid, and never blinks under reduced motion.
 - Keep the semantic heading in the element after the Eyebrow; the Eyebrow itself carries no heading role.
 
@@ -105,7 +105,7 @@ Overline is the short uppercase label set above a headline to name the section, 
 | --------------------------- | ----------------------------------------------------------- |
 | typography (prefix, label)  | `.text-overline-md` with `font-medium`                      |
 | text (prefix)               | `var(--text-default)` (`text-(--text-default)`)             |
-| text (label)                | `var(--text-default)`; no orange mark (EB-1)                |
+| text (label)                | `var(--primary)`, the logo orange (`text-(--primary)`, EB-2) |
 | cursor surface              | `var(--brand-blue)`, the brand blue in both themes          |
 | cursor size                 | `w-1` · `h-5`                                               |
 | gap (prefix, label, cursor) | `var(--spacing-2xs)` (`me-` on the prefix, `ms-` on the cursor) |
@@ -119,10 +119,10 @@ Overline is the short uppercase label set above a headline to name the section, 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the component renders no focusable element.
+- Visible focus: not applicable: the component renders no focusable element.
 - Keyboard map: none; the component is not interactive.
 - ARIA: no role; the root is a plain `div` and the label is read as text. The prefix `span` is decorative and carries `aria-hidden="true"`, so only the label is announced; the cursor `span` is empty and contributes no text.
-- Contrast: the prefix and the label use `var(--text-default)` (≥4.5:1 on every surface); every part passes WCAG 2 AA with no exception (owner decision 2026-11-22).
+- Contrast: the prefix uses `var(--text-default)` (≥4.5:1 on every surface). The label is the logo orange `var(--primary)`: it passes WCAG 2 AA in dark (about 6.3:1 on the canvas) and is an owner-accepted exception in light (about 3.1:1), listed in `rules/azion-ui-tokens.md` § Contrast and `src/test/a11y-accepted.json` (owner decision EB-2, 2026-12-10).
 - `motion-reduce:animate-none` on the cursor's `animate-blink-settle`.
 - Pause, Stop, Hide (WCAG 2.2.2): the cursor blinks four times and stops by itself after 4 seconds, resting solid, so it needs no pause control.
 - Touch target: not applicable (non-interactive).
@@ -130,8 +130,8 @@ Overline is the short uppercase label set above a headline to name the section, 
 ## Examples
 
 - Default
-- Prefixes — every preset `prefix` (`//`, `<>`, `</>`) side by side. Justified: `prefix` is a string union rather than a `kind`, and the three glyphs are the component's main visual axis.
-- Cursor — the blinking cursor with and without a prefix. Justified: `cursor` adds an animated element that the Default story does not show.
+- Prefixes: every preset `prefix` (`//`, `<>`, `</>`) side by side. Justified: `prefix` is a string union rather than a `kind`, and the three glyphs are the component's main visual axis.
+- Cursor: the blinking cursor with and without a prefix. Justified: `cursor` adds an animated element that the Default story does not show.
 
 ## Constraints — DO NOT
 

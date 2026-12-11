@@ -16,16 +16,16 @@
   "Any calendar-aligned daily intensity heatmap with up to 366 days where selecting a day filters activity details."
  ],
  "avoidWhen": [
-  "Uptime or pass/fail severity history across discrete periods → use `tracker`.",
-  "A continuous measured trend over time (requests/sec, latency, bandwidth) → use `chart` or `spark-chart`.",
-  "Comparing totals across named categories → use `bar-list`.",
-  "Picking a single date or date range in a form → use `date-picker` or `date-range-picker`."
+  "Uptime or pass/fail severity history across discrete periods: use `tracker`.",
+  "A continuous measured trend over time (requests/sec, latency, bandwidth): use `chart` or `spark-chart`.",
+  "Comparing totals across named categories: use `bar-list`.",
+  "Picking a single date or date range in a form: use `date-picker` or `date-range-picker`."
  ],
  "related": [
-  "`tracker` — 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.",
-  "`timeline` — chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.",
-  "`stat-tile-group` — summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).",
-  "`card` — the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome."
+  "`tracker`: 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.",
+  "`timeline`: chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.",
+  "`stat-tile-group`: summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).",
+  "`card`: the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome."
  ],
  "bestPractices": [
   "Supply ISO date strings (`YYYY-MM-DD`) in `items`; days without an entry render as level `0` (zero activity) so the calendar grid stays continuous.",

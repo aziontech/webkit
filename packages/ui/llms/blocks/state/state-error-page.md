@@ -146,12 +146,12 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 ## Related
 
-- `state/state-edge-error-page` — the error pages Azion's edge serves to visitors of customer sites.
-- `shell/shell-console` — the shell around every state but SessionExpired.
-- `state/state-first-use` — an empty list, which is not an error.
-- `state/state-form-validation` (SectionRejected) — a server rejection scoped to a form section.
-- `state/state-async-submit` — the outcome of a build or deploy.
-- `auth/auth-sign-in` — the sign-in screens.
+- `state/state-edge-error-page`: the error pages Azion's edge serves to visitors of customer sites.
+- `shell/shell-console`: the shell around every state but SessionExpired.
+- `state/state-first-use`: an empty list, which is not an error.
+- `state/state-form-validation` (SectionRejected): a server rejection scoped to a form section.
+- `state/state-async-submit`: the outcome of a build or deploy.
+- `auth/auth-sign-in`: the sign-in screens.
 
 ## Variants
 

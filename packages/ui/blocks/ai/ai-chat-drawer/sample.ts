@@ -64,7 +64,7 @@ export const sampleStreamingMessages: AiChatMessage[] = [
       {
         title: 'Troubleshooting 502 responses',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Observe'
+        description: 'Azion documentation: Observe'
       }
     ]
   })
@@ -80,12 +80,12 @@ export const sampleInterruptedMessages: AiChatMessage[] = [
       {
         title: 'Real-Time Purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Cache'
+        description: 'Azion documentation: Cache'
       },
       {
         title: 'Azion CLI: purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · CLI'
+        description: 'Azion documentation: CLI'
       }
     ]
   })
@@ -120,7 +120,7 @@ const cacheKeySources: SourcesItem[] = [
   {
     title: 'Cache settings',
     href: 'https://www.azion.com/en/documentation/',
-    description: 'Azion documentation · Cache'
+    description: 'Azion documentation: Cache'
   },
   {
     title: 'aziontech/azion',
@@ -131,7 +131,7 @@ const cacheKeySources: SourcesItem[] = [
   {
     title: 'HTTP Caching',
     href: 'https://www.w3.org/Protocols/',
-    description: 'W3C · HTTP'
+    description: 'W3C: HTTP'
   }
 ]
 
@@ -147,22 +147,21 @@ export const sampleLongThread: AiChatMessage[] = history.flatMap(
 )
 
 export const sampleLongThreadFollowUps: SuggestionGroupItem[] = [
-  { id: 'apply', label: 'Apply the allowlist to storefront', icon: 'az az-bolt' },
-  { id: 'ratio', label: 'How much would the hit ratio improve?', icon: 'az az-chart-line' }
+  { id: 'apply', label: 'Apply the allowlist to storefront' },
+  { id: 'ratio', label: 'How much would the hit ratio improve?' }
 ]
 
 export const sampleSuggestions: SuggestionGroupItem[] = [
   {
     id: 'errors',
-    label: 'Why is storefront answering with 502 errors?',
-    icon: 'az az-triangle-alert'
+    label: 'Why is storefront answering with 502 errors?'
   },
-  { id: 'purge', label: 'How do I purge the cache of one URL?', icon: 'az az-bolt' },
-  { id: 'domains', label: 'Which domains does storefront answer on?', icon: 'az az-globe' }
+  { id: 'purge', label: 'How do I purge the cache of one URL?' },
+  { id: 'domains', label: 'Which domains does storefront answer on?' }
 ]
 
 export const sampleProviders: PromptInputMenuOption[] = [
-  { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
+  { value: 'azion', label: 'Azion AI', icon: 'az az-azion text-(--primary)' },
   { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
   { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
   { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
@@ -230,19 +229,19 @@ export const sampleModels: PromptInputMenuOption[] = [
     value: 'auto',
     label: 'Azion Auto',
     provider: 'azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     description: 'AI Gateway router'
   }
 ]
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
+  { value: 'medium', label: 'Medium', description: 'Recommended' },
   { value: 'high', label: 'High' }
 ]
 
 export const sampleContexts: PromptInputMenuOption[] = [
-  { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
+  { value: 'storefront', label: 'storefront', description: 'Workload: Production' },
   { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
 ]
 
@@ -279,9 +278,9 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
-export const sampleSpeeds: PromptInputMenuOption[] = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+export const sampleToggles: PromptInputMenuOption[] = [
+  { value: 'ultracode', label: 'Ultracode' },
+  { value: 'fast', label: 'Fast mode' }
 ]
 
 export interface SampleWorkloadMetrics {

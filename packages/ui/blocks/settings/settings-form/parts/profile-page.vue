@@ -325,7 +325,6 @@
       v-model:open="deleteOpen"
       variant="danger"
       title="Delete account"
-      size="medium"
       confirm-label="Delete account"
       :confirmation-phrase="savedName"
       :loading="deleting"

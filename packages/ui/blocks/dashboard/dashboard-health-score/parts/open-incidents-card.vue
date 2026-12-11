@@ -82,10 +82,10 @@
             />
           </Item.Media>
           <Item.Content>
-            <Item.Title>{{ incident.name }} · {{ incident.cause }}</Item.Title>
+            <Item.Title>{{ incident.name }}: {{ incident.cause }}</Item.Title>
             <Item.Description>
-              {{ incident.scope }} · {{ incident.devices }} devices, {{ incident.share }}% of
-              samples · Opened
+              {{ incident.scope }}, {{ incident.devices }} devices, {{ incident.share }}% of
+              samples. Opened
               <time :datetime="incident.opened">{{ incident.openedLabel }}</time>
             </Item.Description>
           </Item.Content>

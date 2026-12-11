@@ -7,7 +7,7 @@ spec_version: 3
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-04
-checksum: b9b1a2cb4ba992d717dd494d9cf77c1d095fa645f9b091f686fcd3dd33e5b407
+checksum: 23a01a9643571b46da59a9f54b3451512040ee61c20e32d420fce86126363fdf
 ---
 
 # LanguageSelect — Component Spec
@@ -23,16 +23,16 @@ A searchable picker for the interface language, built like the country picker in
 
 ## When NOT to use
 
-- Two or three languages that must stay visible side by side on a toolbar → use `toggle-group`.
-- Picking a country (for a phone number, an address) → use `phone-input` or `select`.
-- Setting the language of Azion UI's own strings → that is `config-provider`'s `locale`; bind this picker's `v-model` to it.
+- Two or three languages that must stay visible side by side on a toolbar: use `toggle-group`.
+- Picking a country (for a phone number, an address): use `phone-input` or `select`.
+- Setting the language of Azion UI's own strings: that is `config-provider`'s `locale`; bind this picker's `v-model` to it.
 
 ## Related
 
-- `config-provider` — takes the picked tag as `locale` and translates everything below it.
-- `select` — the picker this component is built on; use it directly for any other list of choices.
-- `phone-input` — the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws the flags round.
-- `field` — wraps the picker with a label and a description when it sits in a form.
+- `config-provider`: takes the picked tag as `locale` and translates everything below it.
+- `select`: the picker this component is built on; use it directly for any other list of choices.
+- `phone-input`: the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws the flags round.
+- `field`: wraps the picker with a label and a description when it sits in a form.
 
 ## Best practices
 
@@ -40,7 +40,7 @@ A searchable picker for the interface language, built like the country picker in
 - Name languages in their own language (`Português (Brasil)`, not `Portuguese (Brazil)`): a reader who cannot read the current language still finds theirs.
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
-- A tag with no region takes the flag of its likely region (`en` → `US`, `ar` → `EG`); set `country` when that is not the one you mean (`ar` → `SA`).
+- A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
 - Use `variant="ghost"` in a header, a toolbar or a footer, never the field: a field outline next to the toolbar's buttons draws two border colours in one row. Use the default `outline` in a form, where the field outline is the control's boundary (WCAG 1.4.11).
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
@@ -84,7 +84,7 @@ A searchable picker for the interface language, built like the country picker in
 | `searchPlaceholder` | `string`                         | `''`                                     | false    | Placeholder and accessible name of the search box. Empty uses the locale catalog (`Search language`).                                                                                                                                                                                          |
 | `emptyTitle`        | `string`                         | `''`                                     | false    | Shown in the list when no language matches the search. Empty uses the locale catalog (`No language found.`).                                                                                                                                                                                   |
 
-Notes on the built-in `options`: `[{ value: 'en', label: 'English' }, { value: 'pt-BR', label: 'Português (Brasil)' }, { value: 'es', label: 'Español' }]`, the three locales `@aziontech/ui/locales/*` ships under those same tags (English is built in). `ConfigProvider` finds a catalog by the tag, then by the tag cut from the right (`en-GB` → `en`), then by the language, so a regional variant reads its language's catalog unless it registers its own. `LanguageSelectOption` and `LanguageSelectVariant` are exported from the component. The flag comes from `country`, else the tag's two-letter region (`pt-BR`, `fr-CA`), else the tag's likely region (`Intl.Locale.prototype.maximize`: `en` → `US`); a tag none of these resolves shows no flag. An option with no `label` is named by `Intl.DisplayNames` in its own language, first letter upper-cased (`fr-CA` → `Français (Canada)`).
+Notes on the built-in `options`: `[{ value: 'en', label: 'English' }, { value: 'pt-BR', label: 'Português (Brasil)' }, { value: 'es', label: 'Español' }]`, the three locales `@aziontech/ui/locales/*` ships under those same tags (English is built in). `ConfigProvider` finds a catalog by the tag, then by the tag cut from the right (`en-GB` > `en`), then by the language, so a regional variant reads its language's catalog unless it registers its own. `LanguageSelectOption` and `LanguageSelectVariant` are exported from the component. The flag comes from `country`, else the tag's two-letter region (`pt-BR`, `fr-CA`), else the tag's likely region (`Intl.Locale.prototype.maximize`: `en` > `US`); a tag none of these resolves shows no flag. An option with no `label` is named by `Intl.DisplayNames` in its own language, first letter upper-cased (`fr-CA` > `Français (Canada)`).
 
 ## v-model
 
@@ -94,7 +94,7 @@ Notes on the built-in `options`: `[{ value: 'en', label: 'English' }, { value: '
 
 ## Events
 
-_none_ — the only event is `update:modelValue`, emitted by the `v-model` above.
+_none_: the only event is `update:modelValue`, emitted by the `v-model` above.
 
 ## Slots
 
@@ -117,7 +117,7 @@ _none_ — the only event is `update:modelValue`, emitted by the `v-model` above
 
 ## Motion & Animations
 
-_none_ — motion is owned by `Select` (trigger colour transitions and the dropdown open/close).
+_none_: motion is owned by `Select` (trigger colour transitions and the dropdown open/close).
 
 ## Tokens
 
@@ -182,12 +182,12 @@ _none_ — motion is owned by `Select` (trigger colour transitions and the dropd
 
 The examples in `packages/ui/examples/language-select/` render on the docs site (`/components/language-select`):
 
-- Default — the full field with the built-in languages inside a `Field` with a `Field.Label` (a settings form), wired to a `ConfigProvider` so a line of Azion UI text under it changes language.
-- Variants — `variant="ghost"` in a header row beside a search trigger and an outlined icon button, next to the `outline` field: where each form belongs.
-- Options — a consumer list of languages and regional variants, each named in its own language (`en`, `en-CA`, `en-GB`, `es`, `es-AR`, … `pt-PT`), some with no `label` so the component names them; justified because `options`, the derived label, the short code and the flag-from-region rule change what the picker offers.
-- Right-to-left — the compact switcher and the field under `dir="rtl"` with `ar-SA` picked; justified because the flag, the code and the name swap sides and the code keeps its order.
-- Sizes — every `size` side by side, for both variants.
-- Disabled — `disabled`.
+- Default: the full field with the built-in languages inside a `Field` with a `Field.Label` (a settings form), wired to a `ConfigProvider` so a line of Azion UI text under it changes language.
+- Variants: `variant="ghost"` in a header row beside a search trigger and an outlined icon button, next to the `outline` field: where each form belongs.
+- Options: a consumer list of languages and regional variants, each named in its own language (`en`, `en-CA`, `en-GB`, `es`, `es-AR`, … `pt-PT`), some with no `label` so the component names them; justified because `options`, the derived label, the short code and the flag-from-region rule change what the picker offers.
+- Right-to-left: the compact switcher and the field under `dir="rtl"` with `ar-SA` picked; justified because the flag, the code and the name swap sides and the code keeps its order.
+- Sizes: every `size` side by side, for both variants.
+- Disabled: `disabled`.
 
 ## Constraints — DO NOT
 

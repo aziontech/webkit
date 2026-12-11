@@ -1,6 +1,6 @@
 # Illustration
 
-> Renders an **official product illustration** — one of the scenes that ships with this package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the names keep rendering so live pages do not break, but no new page takes one and no new scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` — `--illustration-*` roles that alias the global tokens — so the one export follows light and dark like the rest of the page.
+> Renders an **official product illustration**: one of the scenes that ships with this package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the names keep rendering so live pages do not break, but no new page takes one and no new scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` (`--illustration-*` roles that alias the global tokens) so the one export follows light and dark like the rest of the page.
 
 - Import: `import Illustration from '@aziontech/ui/illustration'`
 - Category: content · Surface: app · Structure: monolithic
@@ -24,19 +24,19 @@
 
 ## Don’t
 
-- A single glyph is enough → use an icon from `@aziontech/icons` (`<i class="az az-…">`).
-- The artwork is a brand mark (a client logo, a framework mark) → those are brand assets, not illustrations.
-- The whole component is "no data here, with a title and an action" → use `empty-state`, which already owns that layout and may embed an `Illustration`.
-- The graphic is a live data visualization → that is a chart, not an illustration.
-- The scene you need is not in the registry → no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
+- A single glyph is enough: use an icon from `@aziontech/icons` (`<i class="az az-…">`).
+- The artwork is a brand mark (a client logo, a framework mark): those are brand assets, not illustrations.
+- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout and may embed an `Illustration`.
+- The graphic is a live data visualization: that is a chart, not an illustration.
+- The scene you need is not in the registry: no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [empty-state](empty-state.md) — the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
-- [flow-diagram](flow-diagram.md) — a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
-- [skeleton](skeleton.md) — the loading placeholder; an illustration is never a loading state.
-- [brand](brand.md) — the Azion mark; an illustration never draws it.
+- [empty-state](empty-state.md): the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
+- [flow-diagram](flow-diagram.md): a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
+- [skeleton](skeleton.md): the loading placeholder; an illustration is never a loading state.
+- [brand](brand.md): the Azion mark; an illustration never draws it.
 
 ## Props
 
@@ -51,22 +51,22 @@
 
 ## States
 
-- Visual states: `default` — an illustration is decorative and has no `hover`, `focus-visible`, `disabled`, `loading`, or `active` state, and is never interactive.
+- Visual states: `default`: an illustration is decorative and has no `hover`, `focus-visible`, `disabled`, `loading`, or `active` state, and is never interactive.
 - Most scenes are drawn on the one 592×300 canvas, so they line up with each other in a grid; a few tiles and crops (listed with their canvas in `src/assets/illustrations/frames.ts`, which the component test checks against every SVG) keep the canvas they were drawn on. The root is in the page from the first render, before the scene's SVG loads, and declares the canvas that scene was drawn on as its intrinsic `width`/`height` from the start (592×300 for the placeholder and every scene on the shared canvas), so the box has its final size and nothing below it moves when the scene arrives. It renders at its container's width at that aspect ratio. Until a scene is painted the empty root stays decorative (`aria-hidden`), and takes its `ariaLabel` once the scene is drawn. A call site that wants it smaller caps it with a class.
-- A `name` that resolves to no scene — empty, or not in the registry — renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
-- While a registered scene's SVG is still resolving, the frame already on screen stays — the placeholder never flashes in front of a scene that is about to arrive.
+- A `name` that resolves to no scene (empty, or not in the registry) renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
+- While a registered scene's SVG is still resolving, the frame already on screen stays: the placeholder never flashes in front of a scene that is about to arrive.
 - Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio. Artwork that runs off an edge on purpose keeps the full frame.
-- Every instance scopes the SVG's internal ids, so two scenes — or two copies of one — on the same page never resolve each other's gradients, masks or filters.
+- Every instance scopes the SVG's internal ids, so two scenes (or two copies of one) on the same page never resolve each other's gradients, masks or filters.
 
 ## Accessibility
 
-- Visible focus: _not applicable_ — an illustration is never focusable or interactive, so it declares no focus ring.
-- Keyboard map: _none_ — no interactive elements, nothing in the tab order.
+- Visible focus: _not applicable_: an illustration is never focusable or interactive, so it declares no focus ring.
+- Keyboard map: _none_: no interactive elements, nothing in the tab order.
 - ARIA: the root is an inline `<svg>`. With no `ariaLabel` it carries `aria-hidden="true"` and no role, so assistive tech skips a purely decorative graphic; with an `ariaLabel` it carries `role="img"` and the label as its `aria-label`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information — no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
-- Touch target ≥40×40 px: _not applicable_ — nothing here is a target.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information: no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
+- Touch target ≥40×40 px: _not applicable_, nothing here is a target.
 
 ## Examples
 

@@ -16,17 +16,17 @@
   "Show a stored score or an average of scores as stars in a ticket, a table cell or a review list (`readonly`)."
  ],
  "avoidWhen": [
-  "A good / bad (thumbs up / thumbs down) answer → use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.",
-  "A score on a scale wider than 10 or a continuous value → use `Slider` or `NumberInput`.",
-  "A choice between named options (plans, channels) → use `RadioGroup`.",
-  "A score shown as a number or a bar (NPS breakdown, a meter) → use `StatTile` or `Progress`."
+  "A good / bad (thumbs up / thumbs down) answer: use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.",
+  "A score on a scale wider than 10 or a continuous value: use `Slider` or `NumberInput`.",
+  "A choice between named options (plans, channels): use `RadioGroup`.",
+  "A score shown as a number or a bar (NPS breakdown, a meter): use `StatTile` or `Progress`."
  ],
  "related": [
-  "`radio-group` — the same native radio pattern, for picking one labelled option instead of a score.",
-  "`toggle-group` — two or three compact options such as good / bad.",
-  "`chat-message-feedback` — thumbs up / thumbs down under an AI chat answer.",
-  "`field` — wraps the rating with its label, description and error; the label names the group.",
-  "`slider` — a number on a wide or continuous scale."
+  "`radio-group`: the same native radio pattern, for picking one labelled option instead of a score.",
+  "`toggle-group`: two or three compact options such as good / bad.",
+  "`chat-message-feedback`: thumbs up / thumbs down under an AI chat answer.",
+  "`field`: wraps the rating with its label, description and error; the label names the group.",
+  "`slider`: a number on a wide or continuous scale."
  ],
  "bestPractices": [
   "Name the group: put it in a `Field` with a `Field.Title`, or set `aria-label` on the root (\"Rate this conversation\").",

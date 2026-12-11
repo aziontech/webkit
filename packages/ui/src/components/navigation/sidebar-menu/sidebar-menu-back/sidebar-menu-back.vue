@@ -5,6 +5,7 @@
   import * as en from '../../../../locales/en'
   import { cn } from '../../../../utils/cn'
   import { useSidebarMenuContext } from '../composables/use-sidebar-menu-context'
+  import { useSidebarMenuTip } from '../composables/use-sidebar-menu-tip'
 
   defineOptions({
     name: 'SidebarMenuBack',
@@ -43,18 +44,21 @@
       : t('sidebarMenu.back')
   )
 
+  const { rail, tip } = useSidebarMenuTip(text)
+
   const ROOT_CLASS =
-    'group relative flex h-8 w-fit max-w-full shrink-0 items-center gap-(--spacing-2xs) ' +
-    'mb-(--spacing-sm) ' +
-    'rounded-(--shape-control) px-(--spacing-sm) ' +
+    'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) ' +
+    'rounded-(--shape-control) border-y border-transparent bg-clip-padding forced-colors:border-y-0 ' +
+    'pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-2xs) ' +
     'text-(--text-default) ' +
     "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] before:transition-opacity " +
     'before:duration-fast-02 before:ease-productive-entrance ' +
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 after:content-[''] after:transition-opacity " +
     'after:duration-fast-02 after:ease-productive-entrance ' +
-    'hover:before:opacity-100 active:after:opacity-100 ' +
+    'hover:before:opacity-100 focus-visible:before:opacity-100 active:after:opacity-100 ' +
     'motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
-    'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]'
+    'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))] ' +
+    'data-[rail]:size-8 data-[rail]:justify-center data-[rail]:p-0!'
 
   const rootClass = computed(() => cn(ROOT_CLASS, attrs.class as string | undefined))
 
@@ -68,23 +72,42 @@
     v-if="isVisible"
     :to="ctx.backHost.value"
   >
-    <button
-      :ref="registerElement"
-      data-slot="sidebar-menu-back"
-      v-bind="$attrs"
-      type="button"
-      :data-testid="testId"
-      :class="rootClass"
-      @click="ctx.pop()"
+    <div
+      :data-rail="rail ? '' : undefined"
+      class="relative mb-(--spacing-sm) w-full shrink-0 data-[rail]:flex data-[rail]:justify-center"
     >
-      <i
-        class="az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) rtl:-scale-x-100"
-        aria-hidden="true"
-        :data-testid="`${testId}__icon`"
-      />
-      <span class="min-w-0 truncate text-label-md">
-        <slot>{{ text }}</slot>
-      </span>
-    </button>
+      <component
+        :is="tip.is"
+        v-bind="tip.props"
+      >
+        <button
+          :ref="registerElement"
+          data-slot="sidebar-menu-back"
+          v-bind="$attrs"
+          type="button"
+          :data-testid="testId"
+          :data-rail="rail ? '' : undefined"
+          :class="rootClass"
+          @click="ctx.pop()"
+        >
+          <span
+            class="relative flex size-8 shrink-0 items-center justify-center"
+            aria-hidden="true"
+          >
+            <i
+              class="az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) group-hover:text-(--text-default) group-focus-visible:text-(--text-default) rtl:-scale-x-100"
+              aria-hidden="true"
+              :data-testid="`${testId}__icon`"
+            />
+          </span>
+          <span
+            :data-rail="rail ? '' : undefined"
+            class="relative min-w-0 flex-1 truncate text-start text-label-md data-[rail]:sr-only"
+          >
+            <slot>{{ text }}</slot>
+          </span>
+        </button>
+      </component>
+    </div>
   </Teleport>
 </template>

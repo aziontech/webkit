@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -37,7 +37,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` bound with `
 
 ### C. Team table — `Card`, `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
 
-`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission reads `All permissions`. Members as a number, Status as `TableCellStatus` (Active, Inactive).
+`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
 
 ### D. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
@@ -59,13 +59,13 @@ On the Edit team page, a Members section above the matrix: an Add member `Combob
 
 ### H. Delete team and save — `ConfirmDialog`, `Button` (EditTeam)
 
-A Delete team section at the end of the form opens a `ConfirmDialog` that says how many members lose what the team grants; the confirm button spins while the request runs. The `SaveBar` says `You have unsaved changes.` and offers Discard and Save changes only once something differs from the saved team; unchanged, it offers Back to teams and a disabled Save changes. On both pages the form registers with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`; the app installs it once with `installLeaveGuard(router)`): with unsaved changes, every route change (Cancel, Back to teams, the back button, the breadcrumb, a rail row) and a reload or tab close first open the `Unsaved changes` dialog (Keep editing or Discard changes); nothing typed is lost silently. The block intercepts no click and never sets `window.location`.
+A Delete team section at the end of the form opens a `ConfirmDialog` that says how many members lose what the team grants; the confirm button spins while the request runs. On Edit team the floating `SaveBar` appears only once something differs from the saved team: it says `You have unsaved changes.` and offers Discard and Save. On both pages the form registers with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`; the app installs it once with `installLeaveGuard(router)`): with unsaved changes, every route change (Cancel, Back to teams, the back button, the breadcrumb, a rail row) and a reload or tab close first open the `Unsaved changes` dialog (Keep editing or Discard changes); nothing typed is lost silently. The block intercepts no click and never sets `window.location`.
 
 ### I. Creation frame — `IconButton` (CreateTeam)
 
 Variant CreateTeam only; it adds `AppHeader`, `Brand` and `Breadcrumb`.
 
-Creating a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team` or `Edit team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region. Edit team is not a flow but a resource page: it renders in the default slot of `ConsoleLayout` (rail and header from the layout, no `main` of its own), sets the trail `Teams and permissions` › the team name with `ConsoleLayout.Breadcrumb`, and keeps the same `SaveBar`.
+Creating a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team` or `Edit team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region. Edit team is not a flow but a resource page: it renders in the default slot of `ConsoleLayout` (rail and header from the layout, no `main` of its own), sets the trail `Teams and permissions` › the team name with `ConsoleLayout.Breadcrumb`, and saves like a settings page: a floating `SaveBar` (You have unsaved changes., Discard, Save with ⌘ S) slides in once the team differs from what was saved, and leaves after a save or a Discard.
 
 ### J. Permission matrix — `EmptyState` (CreateTeam, EditTeam)
 
@@ -138,7 +138,7 @@ Then delete `sample.ts` and its import.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
-- **Edit:** the page title is `Edit team`, the save button `Save changes`; `Team "Developers" updated.` after saving.
+- **Edit:** the page title is `Edit team`, the save button `Save`; `Team "Developers" updated.` after saving.
 - **Members:** `Add member`, `Search users of this account`, `Remove <name>`; `Choose a user to add.` when Add is pressed with nothing chosen.
 - **Delete:** `Delete team`; `The 12 members of “Developers” lose the permissions it grants, unless another team grants them.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -156,30 +156,30 @@ Then delete `sample.ts` and its import.
 - The team rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter edits the focused team as the row menu's Edit does, and Delete or Backspace opens the delete dialog. After a delete, focus lands on the next row.
 - Create team opens with focus in the Name field.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits Create team from any field, the same as Create.
-- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
+- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save; with no changes there is no bar and it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
 - Default: `teams` holds five teams (one with every permission, one inactive with no members) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, duplicate and delete wired.
-- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region, as on Edit team. A filter with no match shows a small `EmptyState` with Clear filter.
-- EditTeam: in the same creation frame, a saved team with three members and six permissions; add and remove members, Discard, Save changes with a success toast, Delete team behind a `ConfirmDialog`.
+- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region. A filter with no match shows a small `EmptyState` with Clear filter.
+- EditTeam: in the same creation frame, a saved team with three members and six permissions; add and remove members, Discard, Save with a success toast, Delete team behind a `ConfirmDialog`.
 - Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
 - Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `create/create-page` — the create page frame of the CreateTeam variant.
-- `account/account-users` — invites people and assigns teams per person.
-- `account/account-activity-history` — where role and team changes are audited.
-- `account/account-personal-tokens` — tokens act with the permissions of the person who created them.
+- `view/view-table`: the list page this one follows.
+- `create/create-page`: the create page frame of the CreateTeam variant.
+- `account/account-users`: invites people and assigns teams per person.
+- `account/account-activity-history`: where role and team changes are audited.
+- `account/account-personal-tokens`: tokens act with the permissions of the person who created them.
 
 ## Variants
 
 - `Default` — primary (the code below)
 - `CreateTeam` — The Create team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a small `EmptyState` with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.
-- `EditTeam` — The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.
+- `EditTeam` — The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, its bands as flush `Card`s of `SettingsRow` and member `Item` rows, and a floating `SaveBar` with Discard and Save that appears only once something changed.
 - `Empty` — No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.
 - `Loading` — The first load: the controls row and the table's loading rows.
 - `Error` — The teams did not load: a danger Alert with Retry replaces the table; Retry loads them.
@@ -345,6 +345,9 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
   const loadFailed = computed(() => Boolean(props.error))
   const refreshing = computed(() => props.loading && items.value.length > 0)
+  const noRows = computed(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const pending = ref<TeamPermissionsTeam | null>(null)
   const deleteOpen = ref(false)
@@ -374,8 +377,8 @@ Each variant is the same screen in another state: `get_block("account/account-te
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Teams and permissions"
         description="A team is a named set of permissions. A person's role decides what they can do on the account; their teams decide which resources they reach."
@@ -400,7 +403,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
         <header
           v-if="!loadFailed && (loading || status !== 'empty')"
           class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -446,156 +449,158 @@ Each variant is the same screen in another state: `get_block("account/account-te
           </div>
         </header>
 
-        <TeamsLoadError
-          v-if="loadFailed"
-          key="blocked"
-          :error="error"
-          @retry="(event) => emit('retry', event)"
-        />
-
-        <Card
-          key="card-1"
-          v-else-if="!loading && status === 'empty'"
-          :padded="false"
+        <section
+          :data-empty="noRows || undefined"
+          class="flex min-h-0 flex-col data-[empty]:flex-1"
         >
-          <template #default>
-            <EmptyState
-              size="medium"
-              icon="az az-users"
-              title="No teams yet"
-              description="Create a team for each role in your organization, then add people to it."
-            >
-              <template #actions>
-                <Button
-                  label="Create team"
-                  icon="az az-plus"
-                  variant="secondary"
-                  size="small"
-                  href="/account/teams/new"
-                />
-              </template>
-            </EmptyState>
-          </template>
-        </Card>
+          <TeamsLoadError
+            v-if="loadFailed"
+            key="blocked"
+            :error="error"
+            @retry="(event) => emit('retry', event)"
+          />
 
-        <Card
-          key="card-2"
-          v-else
-          :padded="false"
-        >
-          <template #default>
-            <DataTable
-              ref="teamsTableEl"
-              v-bind="tableProps"
-              :loading="loading"
-              sortable
-              :bordered="false"
-              aria-label="Teams"
-              @row-click="onRowOpen"
-              @row-remove="(event, row) => onAction(event, 'delete', row)"
-            >
-              <template #cell-name="{ row }">
-                <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <Avatar
-                    :label="row.name"
+          <Card
+            key="card-1"
+            v-else-if="!loading && status === 'empty'"
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <EmptyState
+                size="medium"
+                class="flex-1"
+                icon="az az-users"
+                title="No teams yet"
+                description="Create a team for each role in your organization, then add people to it."
+              >
+                <template #actions>
+                  <Button
+                    label="Create team"
+                    icon="az az-plus"
+                    variant="secondary"
                     size="small"
-                    variant="square"
+                    href="/account/teams/new"
                   />
-                  <div class="flex min-w-0 flex-col">
-                    <TableCellLink
+                </template>
+              </EmptyState>
+            </template>
+          </Card>
+
+          <Card
+            key="card-2"
+            v-else
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <DataTable
+                ref="teamsTableEl"
+                v-bind="tableProps"
+                :loading="loading"
+                sortable
+                :bordered="false"
+                aria-label="Teams"
+                @row-click="onRowOpen"
+                @row-remove="(event, row) => onAction(event, 'delete', row)"
+              >
+                <template #cell-name="{ row }">
+                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                    <Avatar
                       :label="row.name"
-                      :href="`/account/teams/${row.id}`"
-                      destination="Team settings"
+                      size="small"
+                      variant="square"
                     />
-                    <span class="truncate text-body-xs text-(--text-muted)">{{
-                      row.description
-                    }}</span>
-                    <div
-                      aria-hidden="true"
-                      data-slot="narrow-summary"
-                      class="mt-(--spacing-2xs) sm:hidden"
-                    >
-                      <TableCellStatus
-                        :label="row.status"
-                        :severity="statusSeverity(row.status)"
+                    <div class="flex min-w-0 flex-col">
+                      <TableCellLink
+                        :label="row.name"
+                        :href="`/account/teams/${row.id}`"
+                        destination="Team settings"
                       />
+                      <span class="truncate text-body-xs text-(--text-muted)">{{
+                        row.description
+                      }}</span>
+                      <div
+                        aria-hidden="true"
+                        data-slot="narrow-summary"
+                        class="mt-(--spacing-2xs) sm:hidden"
+                      >
+                        <TableCellStatus
+                          :label="row.status"
+                          :severity="statusSeverity(row.status)"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </template>
-              <template #cell-permissionNames="{ value }">
-                <TableCellTags
-                  v-if="value.length < allPermissions.length"
-                  :items="value"
-                />
-                <span
-                  v-else
-                  class="text-body-sm text-(--text-default)"
-                  >All permissions</span
-                >
-              </template>
-              <template #cell-members="{ value }">
-                <span class="tabular-nums">{{ value }}</span>
-              </template>
-              <template #cell-status="{ value }">
-                <TableCellStatus
-                  :label="value"
-                  :severity="statusSeverity(value)"
-                />
-              </template>
-              <template #header-actions>
-                <span class="sr-only">Actions</span>
-              </template>
-              <template #cell-actions="{ row }">
-                <TableCellActions
-                  :name="row.name"
-                  @select="(event, value) => onAction(event, value, row)"
-                >
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="edit"
-                      label="Edit"
-                    />
-                    <DropdownMenu.Item
-                      value="duplicate"
-                      label="Duplicate"
-                    />
-                  </DropdownMenu.Group>
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="delete"
-                      label="Delete"
-                      severity="danger"
-                    />
-                  </DropdownMenu.Group>
-                </TableCellActions>
-              </template>
-              <template #empty>
-                <EmptyState
-                  size="small"
-                  icon="az az-search"
-                  title="No matching teams"
-                  description="No team matches these filters."
-                >
-                  <template #actions>
-                    <Button
-                      label="Clear filters"
-                      variant="outline"
-                      size="small"
-                      @click="clearFilters"
-                    />
-                  </template>
-                </EmptyState>
-              </template>
-              <template #pagination>
-                <DataTablePagination
-                  v-bind="paginationProps"
-                  manual
-                />
-              </template>
-            </DataTable>
-          </template>
-        </Card>
+                </template>
+                <template #cell-permissionNames="{ value }">
+                  <TableCellTags
+                    :items="value.length < allPermissions.length ? value : ['All permissions']"
+                  />
+                </template>
+                <template #cell-members="{ value }">
+                  <span class="tabular-nums">{{ value }}</span>
+                </template>
+                <template #cell-status="{ value }">
+                  <TableCellStatus
+                    :label="value"
+                    :severity="statusSeverity(value)"
+                  />
+                </template>
+                <template #header-actions>
+                  <span class="sr-only">Actions</span>
+                </template>
+                <template #cell-actions="{ row }">
+                  <TableCellActions
+                    :name="row.name"
+                    @select="(event, value) => onAction(event, value, row)"
+                  >
+                    <DropdownMenu.Group>
+                      <DropdownMenu.Item
+                        value="edit"
+                        label="Edit"
+                      />
+                      <DropdownMenu.Item
+                        value="duplicate"
+                        label="Duplicate"
+                      />
+                    </DropdownMenu.Group>
+                    <DropdownMenu.Group>
+                      <DropdownMenu.Item
+                        value="delete"
+                        label="Delete"
+                        severity="danger"
+                      />
+                    </DropdownMenu.Group>
+                  </TableCellActions>
+                </template>
+                <template #empty>
+                  <EmptyState
+                    size="small"
+                    icon="az az-search"
+                    title="No matching teams"
+                    description="No team matches these filters."
+                  >
+                    <template #actions>
+                      <Button
+                        label="Clear filters"
+                        variant="outline"
+                        size="small"
+                        @click="clearFilters"
+                      />
+                    </template>
+                  </EmptyState>
+                </template>
+                <template #pagination>
+                  <DataTablePagination
+                    v-bind="paginationProps"
+                    manual
+                  />
+                </template>
+              </DataTable>
+            </template>
+          </Card>
+        </section>
       </section>
     </div>
 
@@ -618,6 +623,13 @@ Each variant is the same screen in another state: `get_block("account/account-te
 ## `sample.ts`
 
 ```ts
+import ellaGrantAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import dylanRossAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import chloeParkAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import finnWalshAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import avaWilsonAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import brianHughesAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { TeamPermissionsTeam } from './account-team-permissions.vue'
 import type { EditTeamRecord, EditTeamUser } from './parts/edit-team-page.vue'
 
@@ -697,12 +709,12 @@ export const sampleTeams: TeamPermissionsTeam[] = [
 ]
 
 export const sampleAccountUsers: EditTeamUser[] = [
-  { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
-  { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
-  { email: 'chloe.park@example.com', name: 'Chloe Park' },
-  { email: 'dylan.ross@example.com', name: 'Dylan Ross' },
-  { email: 'ella.grant@example.com', name: 'Ella Grant' },
-  { email: 'finn.walsh@example.com', name: 'Finn Walsh' }
+  { email: 'ava.wilson@example.com', name: 'Ava Wilson', avatar: avaWilsonAvatar },
+  { email: 'brian.hughes@example.com', name: 'Brian Hughes', avatar: brianHughesAvatar },
+  { email: 'chloe.park@example.com', name: 'Chloe Park', avatar: chloeParkAvatar },
+  { email: 'dylan.ross@example.com', name: 'Dylan Ross', avatar: dylanRossAvatar },
+  { email: 'ella.grant@example.com', name: 'Ella Grant', avatar: ellaGrantAvatar },
+  { email: 'finn.walsh@example.com', name: 'Finn Walsh', avatar: finnWalshAvatar }
 ]
 
 export const sampleEditedTeam: EditTeamRecord = {
@@ -930,13 +942,15 @@ export const sampleEditedTeam: EditTeamRecord = {
   import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
-  import Field from '@aziontech/ui/field'
+  import FieldError from '@aziontech/ui/field-error'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
@@ -952,6 +966,8 @@ export const sampleEditedTeam: EditTeamRecord = {
   export interface EditTeamUser {
     email: string
     name: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** The saved team the form edits, and the values Save sends. */
@@ -1108,36 +1124,47 @@ export const sampleEditedTeam: EditTeamRecord = {
                 label="General"
                 hint="The name is the only required field."
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-col gap-(--spacing-lg)">
-                      <Field
+                    <Item.List>
+                      <SettingsRow
+                        title="Name"
                         required
-                        :invalid="!!errors.name"
+                        description="Usually the role or the area the team is responsible for."
                       >
-                        <Field.Label for="team-name">Name</Field.Label>
-                        <Input
-                          id="team-name"
-                          v-model="form.name"
-                          placeholder="Developers"
-                          autocomplete="off"
-                          @update:model-value="errors.name = ''"
-                        />
-                        <Field.Description
-                          >Usually the role or the area the team is responsible
-                          for.</Field.Description
-                        >
-                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
-                      </Field>
-                      <Field>
-                        <Field.Label for="team-description">Description</Field.Label>
+                        <div class="flex w-full flex-col gap-(--spacing-xs)">
+                          <Input
+                            id="team-name"
+                            v-model="form.name"
+                            class="w-full"
+                            aria-label="Name"
+                            placeholder="Developers"
+                            autocomplete="off"
+                            required
+                            :invalid="!!errors.name"
+                            :aria-describedby="errors.name ? 'team-name-error' : undefined"
+                            @update:model-value="errors.name = ''"
+                          />
+                          <FieldError
+                            v-if="errors.name"
+                            id="team-name-error"
+                            >{{ errors.name }}</FieldError
+                          >
+                        </div>
+                      </SettingsRow>
+                      <SettingsRow
+                        title="Description"
+                        description="What the team is for, shown in the teams list."
+                        variant="stacked"
+                      >
                         <Textarea
                           id="team-description"
                           v-model="form.description"
+                          aria-label="Description"
                           :rows="3"
                         />
-                      </Field>
-                    </div>
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -1146,82 +1173,93 @@ export const sampleEditedTeam: EditTeamRecord = {
                 label="Members"
                 :hint="`People in this team get its permissions. ${members.length} ${members.length === 1 ? 'member' : 'members'}.`"
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-col gap-(--spacing-md)">
-                      <Field :invalid="!!errors.member">
-                        <Field.Label for="team-add-member">Add member</Field.Label>
-                        <div class="flex flex-wrap items-start gap-(--spacing-xs)">
-                          <div class="min-w-0 grow basis-(--container-3xs)">
-                            <Combobox
-                              id="team-add-member"
-                              v-model="candidate"
-                              :options="candidateOptions"
-                              :allow-custom="false"
-                              :invalid="!!errors.member"
-                              placeholder="Search users of this account"
-                              empty-title="Everyone in this account is already a member."
-                              @update:model-value="errors.member = ''"
+                    <Item.List aria-label="Members">
+                      <SettingsRow
+                        title="Add member"
+                        description="Only users of this account can join. Invite new people from Users."
+                        variant="stacked"
+                      >
+                        <div class="flex w-full flex-col gap-(--spacing-xs)">
+                          <div class="flex flex-wrap items-start gap-(--spacing-xs)">
+                            <div class="min-w-0 grow basis-(--container-3xs)">
+                              <Combobox
+                                id="team-add-member"
+                                v-model="candidate"
+                                aria-label="Add member"
+                                :options="candidateOptions"
+                                :allow-custom="false"
+                                :invalid="!!errors.member"
+                                :aria-describedby="
+                                  errors.member ? 'team-add-member-error' : undefined
+                                "
+                                placeholder="Search users of this account"
+                                empty-title="Everyone in this account is already a member."
+                                @update:model-value="errors.member = ''"
+                              />
+                            </div>
+                            <Button
+                              type="button"
+                              label="Add"
+                              variant="outline"
+                              size="medium"
+                              icon="az az-plus"
+                              @click="addMember"
                             />
                           </div>
-                          <Button
-                            type="button"
-                            label="Add"
-                            variant="outline"
-                            size="medium"
-                            icon="az az-plus"
-                            @click="addMember"
-                          />
+                          <FieldError
+                            v-if="errors.member"
+                            id="team-add-member-error"
+                            >{{ errors.member }}</FieldError
+                          >
                         </div>
-                        <Field.Description
-                          >Only users of this account can join. Invite new people from
-                          Users.</Field.Description
-                        >
-                        <Field.Error v-if="errors.member">{{ errors.member }}</Field.Error>
-                      </Field>
-
-                      <ul
-                        v-if="members.length"
-                        aria-label="Members"
-                        class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
-                      >
-                        <li
+                      </SettingsRow>
+                      <template v-if="members.length">
+                        <Item
                           v-for="email in members"
                           :key="email"
-                          class="flex items-center gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) first:border-t-0"
+                          size="small"
                         >
-                          <Avatar
-                            :label="initials(userByEmail(email)?.name ?? email)"
-                            size="small"
-                            variant="square"
-                          />
-                          <span class="flex min-w-0 flex-1 flex-col">
-                            <span
-                              data-member-name
-                              class="truncate text-label-sm text-(--text-default)"
-                              >{{ userByEmail(email)?.name ?? email }}</span
-                            >
-                            <span class="truncate text-body-xs text-(--text-muted)">{{
-                              email
-                            }}</span>
-                          </span>
-                          <IconButton
-                            :id="`team-member-remove-${email}`"
-                            icon="az az-x"
-                            variant="ghost"
-                            size="small"
-                            :aria-label="`Remove ${userByEmail(email)?.name ?? email}`"
-                            @click="removeMember(email)"
-                          />
-                        </li>
-                      </ul>
-                      <p
+                          <Item.Media>
+                            <Avatar
+                              :src="userByEmail(email)?.avatar"
+                              :alt="userByEmail(email)?.name ?? email"
+                              :label="initials(userByEmail(email)?.name ?? email)"
+                              size="small"
+                              variant="square"
+                            />
+                          </Item.Media>
+                          <Item.Content>
+                            <Item.Title>
+                              <span data-member-name>{{ userByEmail(email)?.name ?? email }}</span>
+                            </Item.Title>
+                            <Item.Description>{{ email }}</Item.Description>
+                          </Item.Content>
+                          <Item.Actions>
+                            <IconButton
+                              :id="`team-member-remove-${email}`"
+                              icon="az az-x"
+                              variant="ghost"
+                              size="small"
+                              :aria-label="`Remove ${userByEmail(email)?.name ?? email}`"
+                              @click="removeMember(email)"
+                            />
+                          </Item.Actions>
+                        </Item>
+                      </template>
+                      <Item
                         v-else
-                        class="m-0 rounded-(--shape-control) border border-dashed border-(--border-muted) px-(--spacing-md) py-(--spacing-lg) text-center text-body-sm text-(--text-muted)"
+                        size="small"
                       >
-                        No members. The team grants nothing until someone joins it.
-                      </p>
-                    </div>
+                        <Item.Content>
+                          <Item.Description
+                            >No members. The team grants nothing until someone joins
+                            it.</Item.Description
+                          >
+                        </Item.Content>
+                      </Item>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -1237,21 +1275,24 @@ export const sampleEditedTeam: EditTeamRecord = {
                 label="Delete team"
                 hint="Members lose the permissions this team grants. Their user accounts stay."
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-wrap items-center justify-between gap-(--spacing-md)">
-                      <p class="m-0 text-body-sm text-(--text-default)">
-                        Deleting cannot be undone.
-                      </p>
-                      <Button
-                        type="button"
-                        label="Delete team"
-                        variant="danger"
-                        size="medium"
-                        icon="az az-trash"
-                        @click="deleteOpen = true"
-                      />
-                    </div>
+                    <Item.List>
+                      <SettingsRow
+                        title="Delete this team"
+                        description="Deleting cannot be undone."
+                        variant="compact"
+                      >
+                        <Button
+                          type="button"
+                          label="Delete team"
+                          variant="danger"
+                          size="medium"
+                          icon="az az-trash"
+                          @click="deleteOpen = true"
+                        />
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -1259,50 +1300,45 @@ export const sampleEditedTeam: EditTeamRecord = {
           </div>
         </div>
 
-        <SaveBar
-          variant="centered"
-          shortcut="meta+s"
-          @save="onSaveShortcut"
+        <Transition
+          enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+          enter-from-class="translate-y-2 opacity-0"
+          leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+          leave-to-class="translate-y-2 opacity-0"
         >
-          <template v-if="dirty">You have unsaved changes.</template>
-          <template #actions>
-            <Button
-              key="discard"
-              v-if="dirty"
-              type="button"
-              label="Discard"
-              variant="outline"
-              size="medium"
-              :disabled="submitting"
-              @click="discard"
-            />
-            <Button
-              key="back"
-              v-else
-              type="button"
-              label="Back to teams"
-              variant="outline"
-              size="medium"
-              href="/account/teams"
-            />
-            <Button
-              variant="primary"
-              size="medium"
-              type="submit"
-              :disabled="!dirty"
-              :loading="submitting"
-              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-            >
-              Save changes
-              <Kbd
-                meta
-                size="small"
-                aria-hidden="true"
-                >S</Kbd
+          <SaveBar
+            v-if="dirty || submitting"
+            shortcut="meta+s"
+            @save="onSaveShortcut"
+          >
+            You have unsaved changes.
+            <template #actions>
+              <Button
+                type="button"
+                label="Discard"
+                variant="outline"
+                size="medium"
+                :disabled="submitting"
+                @click="discard"
+              />
+              <Button
+                variant="primary"
+                size="medium"
+                type="submit"
+                :loading="submitting"
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
-            </Button>
-          </template>
-        </SaveBar>
+                Save
+                <Kbd
+                  meta
+                  size="small"
+                  aria-hidden="true"
+                  >S</Kbd
+                >
+              </Button>
+            </template>
+          </SaveBar>
+        </Transition>
       </form>
     </div>
 
@@ -1693,8 +1729,9 @@ export const sampleEditedTeam: EditTeamRecord = {
 ```ts
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
+  import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
 
   const active = defineModel<boolean>({ required: true })
@@ -1705,14 +1742,20 @@ export const sampleEditedTeam: EditTeamRecord = {
     label="Status"
     hint="Inactive teams keep their permissions but grant nothing to their members."
   >
-    <Card>
+    <Card :padded="false">
       <template #default>
-        <Field orientation="horizontal">
-          <Field.Label>
-            <span class="text-label-md">Active</span>
-          </Field.Label>
-          <Switch v-model="active" />
-        </Field>
+        <Item.List>
+          <SettingsRow
+            title="Active"
+            description="Members get the team's permissions while it is active."
+            variant="compact"
+          >
+            <Switch
+              v-model="active"
+              aria-label="Active"
+            />
+          </SettingsRow>
+        </Item.List>
       </template>
     </Card>
   </SettingsGroup>

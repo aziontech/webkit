@@ -8,6 +8,7 @@ const HIDDEN_CLONE_STYLE: [string, string][] = [
   ['width', 'max-content'],
   ['max-width', 'none'],
   ['min-width', '0'],
+  ['contain', 'none'],
   ['visibility', 'hidden'],
   ['pointer-events', 'none']
 ]

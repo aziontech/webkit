@@ -134,7 +134,7 @@
       :id="pendingId"
       :data-testid="`${testId}__pending`"
       dir="auto"
-      class="max-w-(--size-24) truncate text-label-sm text-(--text-default)"
+      class="max-w-(--size-24) truncate px-(--spacing-xs) text-label-sm text-(--text-default)"
       >{{ pendingLabel }}</span
     >
     <DropdownMenu

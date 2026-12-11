@@ -1,3 +1,9 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+
 import type {
   DetailTicketActivity,
   DetailTicketAgent,
@@ -15,15 +21,34 @@ const ago = (ms: number) => new Date(sampleNow.getTime() - ms)
 const ahead = (ms: number) => new Date(sampleNow.getTime() + ms)
 
 export const sampleAgents: DetailTicketAgent[] = [
-  { name: 'Jane Doe', handle: 'jane.doe', email: 'jane.doe@example.com', presence: 'online' },
-  { name: 'John Smith', handle: 'john.smith', email: 'john.smith@example.com', presence: 'away' },
+  {
+    name: 'Jane Doe',
+    handle: 'jane.doe',
+    email: 'jane.doe@example.com',
+    presence: 'online',
+    avatar: janeDoeAvatar
+  },
+  {
+    name: 'John Smith',
+    handle: 'john.smith',
+    email: 'john.smith@example.com',
+    presence: 'away',
+    avatar: johnSmithAvatar
+  },
   {
     name: 'Priya Patel',
     handle: 'priya.patel',
     email: 'priya.patel@example.com',
-    presence: 'busy'
+    presence: 'busy',
+    avatar: priyaPatelAvatar
   },
-  { name: 'Sam Lee', handle: 'sam.lee', email: 'sam.lee@example.com', presence: 'online' }
+  {
+    name: 'Sam Lee',
+    handle: 'sam.lee',
+    email: 'sam.lee@example.com',
+    presence: 'online',
+    avatar: samLeeAvatar
+  }
 ]
 
 export const sampleViewers: DetailTicketAgent[] = sampleAgents.filter(
@@ -47,7 +72,9 @@ export const sampleRequester: DetailTicketRequester = {
   name: 'Alex Morgan',
   email: 'alex.morgan@example.com',
   organization: 'Acme Inc.',
-  otherTickets: 4
+  otherTickets: 4,
+  avatar: alexMorganAvatar,
+  profileHref: '/customers/cus_1042'
 }
 
 const customer = { author: 'Alex Morgan', from: 'customer' as const }

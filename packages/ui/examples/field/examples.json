@@ -39,7 +39,7 @@
     },
     {
       "name": "Validation",
-      "summary": "Validated on submit from one `errors` object; each `Field` reads its own entry. Required fields show `*`; the optional phone is unmarked. A failed submit moves focus to the first invalid field, the same rule `SchemaForm` applies.",
+      "summary": "Validated on submit from one `errors` object; each `Field` reads its own entry. Required fields show the Required tag; the optional phone is unmarked. A failed submit moves focus to the first invalid field, the same rule `SchemaForm` applies.",
       "file": "validation.vue"
     }
   ]

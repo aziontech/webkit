@@ -56,32 +56,32 @@ export const sampleOverall: HealthScoreOverall = {
 export const sampleApplications: BarListItem[] = [
   {
     id: 'video-calls',
-    name: 'Video calls · packet loss',
+    name: 'Video calls: packet loss',
     value: 48
   },
   {
     id: 'file-storage',
-    name: 'File storage · slow server response',
+    name: 'File storage: slow server response',
     value: 64
   },
   {
     id: 'crm',
-    name: 'CRM · slow DNS lookups',
+    name: 'CRM: slow DNS lookups',
     value: 73
   },
   {
     id: 'mail',
-    name: 'Mail · Wi-Fi signal',
+    name: 'Mail: Wi-Fi signal',
     value: 83
   },
   {
     id: 'chat',
-    name: 'Chat · Wi-Fi signal',
+    name: 'Chat: Wi-Fi signal',
     value: 89
   },
   {
     id: 'docs',
-    name: 'Docs · high latency',
+    name: 'Docs: high latency',
     value: 93
   }
 ]
@@ -89,27 +89,27 @@ export const sampleApplications: BarListItem[] = [
 export const sampleLocations: BarListItem[] = [
   {
     id: 'travel',
-    name: 'Travel · high latency',
+    name: 'Travel: high latency',
     value: 58
   },
   {
     id: 'home',
-    name: 'Home · Wi-Fi signal',
+    name: 'Home: Wi-Fi signal',
     value: 71
   },
   {
     id: 'south-branch',
-    name: 'South branch · packet loss',
+    name: 'South branch: packet loss',
     value: 76
   },
   {
     id: 'north-branch',
-    name: 'North branch · slow DNS lookups',
+    name: 'North branch: slow DNS lookups',
     value: 84
   },
   {
     id: 'main-office',
-    name: 'Main office · slow server response',
+    name: 'Main office: slow server response',
     value: 89
   }
 ]
@@ -132,122 +132,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'video-calls-00:00',
         severity: 'warning',
-        label: '00:00 · 62 · Fair'
+        label: '00:00, 62, Fair'
       },
       {
         id: 'video-calls-01:00',
         severity: 'warning',
-        label: '01:00 · 57 · Fair'
+        label: '01:00, 57, Fair'
       },
       {
         id: 'video-calls-02:00',
         severity: 'warning',
-        label: '02:00 · 54 · Fair'
+        label: '02:00, 54, Fair'
       },
       {
         id: 'video-calls-03:00',
         severity: 'warning',
-        label: '03:00 · 60 · Fair'
+        label: '03:00, 60, Fair'
       },
       {
         id: 'video-calls-04:00',
         severity: 'warning',
-        label: '04:00 · 61 · Fair'
+        label: '04:00, 61, Fair'
       },
       {
         id: 'video-calls-05:00',
         severity: 'warning',
-        label: '05:00 · 55 · Fair'
+        label: '05:00, 55, Fair'
       },
       {
         id: 'video-calls-06:00',
         severity: 'warning',
-        label: '06:00 · 56 · Fair'
+        label: '06:00, 56, Fair'
       },
       {
         id: 'video-calls-07:00',
         severity: 'warning',
-        label: '07:00 · 62 · Fair'
+        label: '07:00, 62, Fair'
       },
       {
         id: 'video-calls-08:00',
         severity: 'danger',
-        label: '08:00 · 35 · Poor'
+        label: '08:00, 35, Poor'
       },
       {
         id: 'video-calls-09:00',
         severity: 'danger',
-        label: '09:00 · 30 · Poor'
+        label: '09:00, 30, Poor'
       },
       {
         id: 'video-calls-10:00',
         severity: 'danger',
-        label: '10:00 · 34 · Poor'
+        label: '10:00, 34, Poor'
       },
       {
         id: 'video-calls-11:00',
         severity: 'danger',
-        label: '11:00 · 38 · Poor'
+        label: '11:00, 38, Poor'
       },
       {
         id: 'video-calls-12:00',
         severity: 'danger',
-        label: '12:00 · 33 · Poor'
+        label: '12:00, 33, Poor'
       },
       {
         id: 'video-calls-13:00',
         severity: 'danger',
-        label: '13:00 · 30 · Poor'
+        label: '13:00, 30, Poor'
       },
       {
         id: 'video-calls-14:00',
         severity: 'danger',
-        label: '14:00 · 36 · Poor'
+        label: '14:00, 36, Poor'
       },
       {
         id: 'video-calls-15:00',
         severity: 'danger',
-        label: '15:00 · 37 · Poor'
+        label: '15:00, 37, Poor'
       },
       {
         id: 'video-calls-16:00',
         severity: 'danger',
-        label: '16:00 · 32 · Poor'
+        label: '16:00, 32, Poor'
       },
       {
         id: 'video-calls-17:00',
         severity: 'danger',
-        label: '17:00 · 31 · Poor'
+        label: '17:00, 31, Poor'
       },
       {
         id: 'video-calls-18:00',
         severity: 'warning',
-        label: '18:00 · 61 · Fair'
+        label: '18:00, 61, Fair'
       },
       {
         id: 'video-calls-19:00',
         severity: 'warning',
-        label: '19:00 · 60 · Fair'
+        label: '19:00, 60, Fair'
       },
       {
         id: 'video-calls-20:00',
         severity: 'warning',
-        label: '20:00 · 54 · Fair'
+        label: '20:00, 54, Fair'
       },
       {
         id: 'video-calls-21:00',
         severity: 'warning',
-        label: '21:00 · 57 · Fair'
+        label: '21:00, 57, Fair'
       },
       {
         id: 'video-calls-22:00',
         severity: 'warning',
-        label: '22:00 · 62 · Fair'
+        label: '22:00, 62, Fair'
       },
       {
         id: 'video-calls-23:00',
         severity: 'warning',
-        label: '23:00 · 58 · Fair'
+        label: '23:00, 58, Fair'
       }
     ]
   },
@@ -259,122 +259,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'file-storage-00:00',
         severity: 'warning',
-        label: '00:00 · 72 · Fair'
+        label: '00:00, 72, Fair'
       },
       {
         id: 'file-storage-01:00',
         severity: 'warning',
-        label: '01:00 · 68 · Fair'
+        label: '01:00, 68, Fair'
       },
       {
         id: 'file-storage-02:00',
         severity: 'warning',
-        label: '02:00 · 73 · Fair'
+        label: '02:00, 73, Fair'
       },
       {
         id: 'file-storage-03:00',
         severity: 'warning',
-        label: '03:00 · 76 · Fair'
+        label: '03:00, 76, Fair'
       },
       {
         id: 'file-storage-04:00',
         severity: 'warning',
-        label: '04:00 · 70 · Fair'
+        label: '04:00, 70, Fair'
       },
       {
         id: 'file-storage-05:00',
         severity: 'warning',
-        label: '05:00 · 69 · Fair'
+        label: '05:00, 69, Fair'
       },
       {
         id: 'file-storage-06:00',
         severity: 'warning',
-        label: '06:00 · 75 · Fair'
+        label: '06:00, 75, Fair'
       },
       {
         id: 'file-storage-07:00',
         severity: 'warning',
-        label: '07:00 · 74 · Fair'
+        label: '07:00, 74, Fair'
       },
       {
         id: 'file-storage-08:00',
         severity: 'danger',
-        label: '08:00 · 49 · Poor'
+        label: '08:00, 49, Poor'
       },
       {
         id: 'file-storage-09:00',
         severity: 'warning',
-        label: '09:00 · 51 · Fair'
+        label: '09:00, 51, Fair'
       },
       {
         id: 'file-storage-10:00',
         severity: 'warning',
-        label: '10:00 · 56 · Fair'
+        label: '10:00, 56, Fair'
       },
       {
         id: 'file-storage-11:00',
         severity: 'warning',
-        label: '11:00 · 52 · Fair'
+        label: '11:00, 52, Fair'
       },
       {
         id: 'file-storage-12:00',
         severity: 'danger',
-        label: '12:00 · 48 · Poor'
+        label: '12:00, 48, Poor'
       },
       {
         id: 'file-storage-13:00',
         severity: 'warning',
-        label: '13:00 · 53 · Fair'
+        label: '13:00, 53, Fair'
       },
       {
         id: 'file-storage-14:00',
         severity: 'warning',
-        label: '14:00 · 56 · Fair'
+        label: '14:00, 56, Fair'
       },
       {
         id: 'file-storage-15:00',
         severity: 'warning',
-        label: '15:00 · 50 · Fair'
+        label: '15:00, 50, Fair'
       },
       {
         id: 'file-storage-16:00',
         severity: 'danger',
-        label: '16:00 · 49 · Poor'
+        label: '16:00, 49, Poor'
       },
       {
         id: 'file-storage-17:00',
         severity: 'warning',
-        label: '17:00 · 54 · Fair'
+        label: '17:00, 54, Fair'
       },
       {
         id: 'file-storage-18:00',
         severity: 'warning',
-        label: '18:00 · 75 · Fair'
+        label: '18:00, 75, Fair'
       },
       {
         id: 'file-storage-19:00',
         severity: 'warning',
-        label: '19:00 · 69 · Fair'
+        label: '19:00, 69, Fair'
       },
       {
         id: 'file-storage-20:00',
         severity: 'warning',
-        label: '20:00 · 70 · Fair'
+        label: '20:00, 70, Fair'
       },
       {
         id: 'file-storage-21:00',
         severity: 'warning',
-        label: '21:00 · 76 · Fair'
+        label: '21:00, 76, Fair'
       },
       {
         id: 'file-storage-22:00',
         severity: 'warning',
-        label: '22:00 · 73 · Fair'
+        label: '22:00, 73, Fair'
       },
       {
         id: 'file-storage-23:00',
         severity: 'warning',
-        label: '23:00 · 68 · Fair'
+        label: '23:00, 68, Fair'
       }
     ]
   },
@@ -386,122 +386,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'crm-00:00',
         severity: 'warning',
-        label: '00:00 · 76 · Fair'
+        label: '00:00, 76, Fair'
       },
       {
         id: 'crm-01:00',
         severity: 'success',
-        label: '01:00 · 81 · Good'
+        label: '01:00, 81, Good'
       },
       {
         id: 'crm-02:00',
         severity: 'success',
-        label: '02:00 · 84 · Good'
+        label: '02:00, 84, Good'
       },
       {
         id: 'crm-03:00',
         severity: 'warning',
-        label: '03:00 · 78 · Fair'
+        label: '03:00, 78, Fair'
       },
       {
         id: 'crm-04:00',
         severity: 'warning',
-        label: '04:00 · 77 · Fair'
+        label: '04:00, 77, Fair'
       },
       {
         id: 'crm-05:00',
         severity: 'success',
-        label: '05:00 · 83 · Good'
+        label: '05:00, 83, Good'
       },
       {
         id: 'crm-06:00',
         severity: 'success',
-        label: '06:00 · 82 · Good'
+        label: '06:00, 82, Good'
       },
       {
         id: 'crm-07:00',
         severity: 'warning',
-        label: '07:00 · 76 · Fair'
+        label: '07:00, 76, Fair'
       },
       {
         id: 'crm-08:00',
         severity: 'warning',
-        label: '08:00 · 63 · Fair'
+        label: '08:00, 63, Fair'
       },
       {
         id: 'crm-09:00',
         severity: 'warning',
-        label: '09:00 · 68 · Fair'
+        label: '09:00, 68, Fair'
       },
       {
         id: 'crm-10:00',
         severity: 'warning',
-        label: '10:00 · 64 · Fair'
+        label: '10:00, 64, Fair'
       },
       {
         id: 'crm-11:00',
         severity: 'warning',
-        label: '11:00 · 60 · Fair'
+        label: '11:00, 60, Fair'
       },
       {
         id: 'crm-12:00',
         severity: 'warning',
-        label: '12:00 · 65 · Fair'
+        label: '12:00, 65, Fair'
       },
       {
         id: 'crm-13:00',
         severity: 'warning',
-        label: '13:00 · 68 · Fair'
+        label: '13:00, 68, Fair'
       },
       {
         id: 'crm-14:00',
         severity: 'warning',
-        label: '14:00 · 62 · Fair'
+        label: '14:00, 62, Fair'
       },
       {
         id: 'crm-15:00',
         severity: 'warning',
-        label: '15:00 · 61 · Fair'
+        label: '15:00, 61, Fair'
       },
       {
         id: 'crm-16:00',
         severity: 'warning',
-        label: '16:00 · 66 · Fair'
+        label: '16:00, 66, Fair'
       },
       {
         id: 'crm-17:00',
         severity: 'warning',
-        label: '17:00 · 67 · Fair'
+        label: '17:00, 67, Fair'
       },
       {
         id: 'crm-18:00',
         severity: 'warning',
-        label: '18:00 · 77 · Fair'
+        label: '18:00, 77, Fair'
       },
       {
         id: 'crm-19:00',
         severity: 'warning',
-        label: '19:00 · 78 · Fair'
+        label: '19:00, 78, Fair'
       },
       {
         id: 'crm-20:00',
         severity: 'success',
-        label: '20:00 · 84 · Good'
+        label: '20:00, 84, Good'
       },
       {
         id: 'crm-21:00',
         severity: 'success',
-        label: '21:00 · 81 · Good'
+        label: '21:00, 81, Good'
       },
       {
         id: 'crm-22:00',
         severity: 'warning',
-        label: '22:00 · 76 · Fair'
+        label: '22:00, 76, Fair'
       },
       {
         id: 'crm-23:00',
         severity: 'success',
-        label: '23:00 · 80 · Good'
+        label: '23:00, 80, Good'
       }
     ]
   },
@@ -513,122 +513,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'mail-00:00',
         severity: 'success',
-        label: '00:00 · 93 · Good'
+        label: '00:00, 93, Good'
       },
       {
         id: 'mail-01:00',
         severity: 'success',
-        label: '01:00 · 89 · Good'
+        label: '01:00, 89, Good'
       },
       {
         id: 'mail-02:00',
         severity: 'success',
-        label: '02:00 · 85 · Good'
+        label: '02:00, 85, Good'
       },
       {
         id: 'mail-03:00',
         severity: 'success',
-        label: '03:00 · 90 · Good'
+        label: '03:00, 90, Good'
       },
       {
         id: 'mail-04:00',
         severity: 'success',
-        label: '04:00 · 93 · Good'
+        label: '04:00, 93, Good'
       },
       {
         id: 'mail-05:00',
         severity: 'success',
-        label: '05:00 · 87 · Good'
+        label: '05:00, 87, Good'
       },
       {
         id: 'mail-06:00',
         severity: 'success',
-        label: '06:00 · 86 · Good'
+        label: '06:00, 86, Good'
       },
       {
         id: 'mail-07:00',
         severity: 'success',
-        label: '07:00 · 91 · Good'
+        label: '07:00, 91, Good'
       },
       {
         id: 'mail-08:00',
         severity: 'warning',
-        label: '08:00 · 78 · Fair'
+        label: '08:00, 78, Fair'
       },
       {
         id: 'mail-09:00',
         severity: 'warning',
-        label: '09:00 · 72 · Fair'
+        label: '09:00, 72, Fair'
       },
       {
         id: 'mail-10:00',
         severity: 'warning',
-        label: '10:00 · 73 · Fair'
+        label: '10:00, 73, Fair'
       },
       {
         id: 'mail-11:00',
         severity: 'warning',
-        label: '11:00 · 79 · Fair'
+        label: '11:00, 79, Fair'
       },
       {
         id: 'mail-12:00',
         severity: 'warning',
-        label: '12:00 · 76 · Fair'
+        label: '12:00, 76, Fair'
       },
       {
         id: 'mail-13:00',
         severity: 'warning',
-        label: '13:00 · 71 · Fair'
+        label: '13:00, 71, Fair'
       },
       {
         id: 'mail-14:00',
         severity: 'warning',
-        label: '14:00 · 75 · Fair'
+        label: '14:00, 75, Fair'
       },
       {
         id: 'mail-15:00',
         severity: 'warning',
-        label: '15:00 · 79 · Fair'
+        label: '15:00, 79, Fair'
       },
       {
         id: 'mail-16:00',
         severity: 'warning',
-        label: '16:00 · 74 · Fair'
+        label: '16:00, 74, Fair'
       },
       {
         id: 'mail-17:00',
         severity: 'warning',
-        label: '17:00 · 71 · Fair'
+        label: '17:00, 71, Fair'
       },
       {
         id: 'mail-18:00',
         severity: 'success',
-        label: '18:00 · 91 · Good'
+        label: '18:00, 91, Good'
       },
       {
         id: 'mail-19:00',
         severity: 'success',
-        label: '19:00 · 92 · Good'
+        label: '19:00, 92, Good'
       },
       {
         id: 'mail-20:00',
         severity: 'success',
-        label: '20:00 · 86 · Good'
+        label: '20:00, 86, Good'
       },
       {
         id: 'mail-21:00',
         severity: 'success',
-        label: '21:00 · 86 · Good'
+        label: '21:00, 86, Good'
       },
       {
         id: 'mail-22:00',
         severity: 'success',
-        label: '22:00 · 92 · Good'
+        label: '22:00, 92, Good'
       },
       {
         id: 'mail-23:00',
         severity: 'success',
-        label: '23:00 · 91 · Good'
+        label: '23:00, 91, Good'
       }
     ]
   },
@@ -640,122 +640,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'chat-00:00',
         severity: 'success',
-        label: '00:00 · 94 · Good'
+        label: '00:00, 94, Good'
       },
       {
         id: 'chat-01:00',
         severity: 'success',
-        label: '01:00 · 98 · Good'
+        label: '01:00, 98, Good'
       },
       {
         id: 'chat-02:00',
         severity: 'success',
-        label: '02:00 · 93 · Good'
+        label: '02:00, 93, Good'
       },
       {
         id: 'chat-03:00',
         severity: 'success',
-        label: '03:00 · 90 · Good'
+        label: '03:00, 90, Good'
       },
       {
         id: 'chat-04:00',
         severity: 'success',
-        label: '04:00 · 96 · Good'
+        label: '04:00, 96, Good'
       },
       {
         id: 'chat-05:00',
         severity: 'success',
-        label: '05:00 · 97 · Good'
+        label: '05:00, 97, Good'
       },
       {
         id: 'chat-06:00',
         severity: 'success',
-        label: '06:00 · 91 · Good'
+        label: '06:00, 91, Good'
       },
       {
         id: 'chat-07:00',
         severity: 'success',
-        label: '07:00 · 92 · Good'
+        label: '07:00, 92, Good'
       },
       {
         id: 'chat-08:00',
         severity: 'success',
-        label: '08:00 · 86 · Good'
+        label: '08:00, 86, Good'
       },
       {
         id: 'chat-09:00',
         severity: 'success',
-        label: '09:00 · 83 · Good'
+        label: '09:00, 83, Good'
       },
       {
         id: 'chat-10:00',
         severity: 'warning',
-        label: '10:00 · 78 · Fair'
+        label: '10:00, 78, Fair'
       },
       {
         id: 'chat-11:00',
         severity: 'success',
-        label: '11:00 · 82 · Good'
+        label: '11:00, 82, Good'
       },
       {
         id: 'chat-12:00',
         severity: 'success',
-        label: '12:00 · 86 · Good'
+        label: '12:00, 86, Good'
       },
       {
         id: 'chat-13:00',
         severity: 'success',
-        label: '13:00 · 81 · Good'
+        label: '13:00, 81, Good'
       },
       {
         id: 'chat-14:00',
         severity: 'warning',
-        label: '14:00 · 78 · Fair'
+        label: '14:00, 78, Fair'
       },
       {
         id: 'chat-15:00',
         severity: 'success',
-        label: '15:00 · 84 · Good'
+        label: '15:00, 84, Good'
       },
       {
         id: 'chat-16:00',
         severity: 'success',
-        label: '16:00 · 85 · Good'
+        label: '16:00, 85, Good'
       },
       {
         id: 'chat-17:00',
         severity: 'success',
-        label: '17:00 · 80 · Good'
+        label: '17:00, 80, Good'
       },
       {
         id: 'chat-18:00',
         severity: 'success',
-        label: '18:00 · 91 · Good'
+        label: '18:00, 91, Good'
       },
       {
         id: 'chat-19:00',
         severity: 'success',
-        label: '19:00 · 97 · Good'
+        label: '19:00, 97, Good'
       },
       {
         id: 'chat-20:00',
         severity: 'success',
-        label: '20:00 · 96 · Good'
+        label: '20:00, 96, Good'
       },
       {
         id: 'chat-21:00',
         severity: 'success',
-        label: '21:00 · 90 · Good'
+        label: '21:00, 90, Good'
       },
       {
         id: 'chat-22:00',
         severity: 'success',
-        label: '22:00 · 93 · Good'
+        label: '22:00, 93, Good'
       },
       {
         id: 'chat-23:00',
         severity: 'success',
-        label: '23:00 · 98 · Good'
+        label: '23:00, 98, Good'
       }
     ]
   },
@@ -767,122 +767,122 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
       {
         id: 'docs-00:00',
         severity: 'success',
-        label: '00:00 · 97 · Good'
+        label: '00:00, 97, Good'
       },
       {
         id: 'docs-01:00',
         severity: 'success',
-        label: '01:00 · 93 · Good'
+        label: '01:00, 93, Good'
       },
       {
         id: 'docs-02:00',
         severity: 'success',
-        label: '02:00 · 98 · Good'
+        label: '02:00, 98, Good'
       },
       {
         id: 'docs-03:00',
         severity: 'success',
-        label: '03:00 · 100 · Good'
+        label: '03:00, 100, Good'
       },
       {
         id: 'docs-04:00',
         severity: 'success',
-        label: '04:00 · 95 · Good'
+        label: '04:00, 95, Good'
       },
       {
         id: 'docs-05:00',
         severity: 'success',
-        label: '05:00 · 94 · Good'
+        label: '05:00, 94, Good'
       },
       {
         id: 'docs-06:00',
         severity: 'success',
-        label: '06:00 · 99 · Good'
+        label: '06:00, 99, Good'
       },
       {
         id: 'docs-07:00',
         severity: 'success',
-        label: '07:00 · 100 · Good'
+        label: '07:00, 100, Good'
       },
       {
         id: 'docs-08:00',
         severity: 'success',
-        label: '08:00 · 84 · Good'
+        label: '08:00, 84, Good'
       },
       {
         id: 'docs-09:00',
         severity: 'success',
-        label: '09:00 · 85 · Good'
+        label: '09:00, 85, Good'
       },
       {
         id: 'docs-10:00',
         severity: 'success',
-        label: '10:00 · 91 · Good'
+        label: '10:00, 91, Good'
       },
       {
         id: 'docs-11:00',
         severity: 'success',
-        label: '11:00 · 88 · Good'
+        label: '11:00, 88, Good'
       },
       {
         id: 'docs-12:00',
         severity: 'success',
-        label: '12:00 · 83 · Good'
+        label: '12:00, 83, Good'
       },
       {
         id: 'docs-13:00',
         severity: 'success',
-        label: '13:00 · 87 · Good'
+        label: '13:00, 87, Good'
       },
       {
         id: 'docs-14:00',
         severity: 'success',
-        label: '14:00 · 91 · Good'
+        label: '14:00, 91, Good'
       },
       {
         id: 'docs-15:00',
         severity: 'success',
-        label: '15:00 · 86 · Good'
+        label: '15:00, 86, Good'
       },
       {
         id: 'docs-16:00',
         severity: 'success',
-        label: '16:00 · 83 · Good'
+        label: '16:00, 83, Good'
       },
       {
         id: 'docs-17:00',
         severity: 'success',
-        label: '17:00 · 89 · Good'
+        label: '17:00, 89, Good'
       },
       {
         id: 'docs-18:00',
         severity: 'success',
-        label: '18:00 · 100 · Good'
+        label: '18:00, 100, Good'
       },
       {
         id: 'docs-19:00',
         severity: 'success',
-        label: '19:00 · 94 · Good'
+        label: '19:00, 94, Good'
       },
       {
         id: 'docs-20:00',
         severity: 'success',
-        label: '20:00 · 95 · Good'
+        label: '20:00, 95, Good'
       },
       {
         id: 'docs-21:00',
         severity: 'success',
-        label: '21:00 · 100 · Good'
+        label: '21:00, 100, Good'
       },
       {
         id: 'docs-22:00',
         severity: 'success',
-        label: '22:00 · 99 · Good'
+        label: '22:00, 99, Good'
       },
       {
         id: 'docs-23:00',
         severity: 'success',
-        label: '23:00 · 93 · Good'
+        label: '23:00, 93, Good'
       }
     ]
   }

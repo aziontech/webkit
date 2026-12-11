@@ -3,5 +3,8 @@
 </script>
 
 <template>
-  <AccountDeploymentSettings :default-draft="{ bindingPolicy: 'FLEXIBLE' }" />
+  <AccountDeploymentSettings
+    tab="defaults"
+    :default-draft="{ bindingPolicy: 'FLEXIBLE' }"
+  />
 </template>

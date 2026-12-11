@@ -65,17 +65,17 @@
   "A list of standards or analyst firms (SOC, PCI DSS, Gartner, Forrester)."
  ],
  "avoidWhen": [
-  "The Azion logo → use `Brand`.",
-  "A card network beside a payment method → use `PaymentBrand`.",
-  "A person or an account → use `Avatar`.",
-  "A product icon or a UI glyph → use an icon from `@aziontech/icons`.",
-  "A grid of client marks → use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot."
+  "The Azion logo: use `Brand`.",
+  "A card network beside a payment method: use `PaymentBrand`.",
+  "A person or an account: use `Avatar`.",
+  "A product icon or a UI glyph: use an icon from `@aziontech/icons`.",
+  "A grid of client marks: use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot."
  ],
  "related": [
-  "`brand` — the Azion lockup; `ThirdPartyLogo` is everyone else's.",
-  "`payment-brand` — card-network plates, drawn in tokens.",
-  "`logo-wall` — the grid that lays marks out; `ThirdPartyLogo` draws one mark.",
-  "`avatar` — a person's or an organization's picture with initials."
+  "`brand`: the Azion lockup; `ThirdPartyLogo` is everyone else's.",
+  "`payment-brand`: card-network plates, drawn in tokens.",
+  "`logo-wall`: the grid that lays marks out; `ThirdPartyLogo` draws one mark.",
+  "`avatar`: a person's or an organization's picture with initials."
  ],
  "bestPractices": [
   "Pass a registry entry as it stands: `name`, `src` from `logo`, `src-light` from `logoLight`, `artwork` from `artwork`. The registry knows which theme each file is drawn for.",

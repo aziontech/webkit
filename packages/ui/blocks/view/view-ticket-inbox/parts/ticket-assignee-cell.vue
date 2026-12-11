@@ -17,6 +17,7 @@
     class="flex min-w-0 items-center gap-(--spacing-xs)"
   >
     <Avatar
+      :src="ticket.assigneeAvatar"
       :label="ticket.assignee"
       :alt="ticket.assignee"
       :presence="ticket.assigneePresence"

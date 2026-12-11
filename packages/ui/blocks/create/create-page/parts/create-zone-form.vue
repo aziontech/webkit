@@ -180,8 +180,8 @@
 
   onMounted(() => nameEl.value?.focus())
 
-  const DNSSEC_DESCRIPTION =
-    "Signs this zone's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider."
+  const DNSSEC_DESCRIPTION = 'Signs answers so resolvers can detect spoofing.'
+  const DNSSEC_HINT = 'After you enable it, add the key tag and digest to your domain provider.'
 </script>
 
 <template>
@@ -286,7 +286,8 @@
                   />
                 </Item.Title>
                 <Item.Description>
-                  <span class="text-label-code-sm">{{ record.value }}</span> · TTL
+                  <span class="text-label-code-sm">{{ record.value }}</span
+                  >, TTL
                   {{ record.ttl }}
                 </Item.Description>
               </Item.Content>
@@ -337,6 +338,7 @@
             <SettingsRow
               title="DNSSEC"
               :description="DNSSEC_DESCRIPTION"
+              :hint="DNSSEC_HINT"
               variant="compact"
             >
               <Switch

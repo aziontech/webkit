@@ -151,12 +151,15 @@
       </form>
 
       <div class="flex flex-col items-start gap-(--spacing-xs)">
-        <Button
-          type="button"
-          :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
-          variant="link"
-          @click="switchMethod"
-        />
+        <span class="text-body-sm">
+          <Button
+            type="button"
+            :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
+            variant="link"
+            inline
+            @click="switchMethod"
+          />
+        </span>
         <span class="text-body-sm">
           <Link
             inline

@@ -16,17 +16,17 @@
   "Any set of a few related images a person wants to look at one by one and download."
  ],
  "avoidWhen": [
-  "One stored file with its name, size and type, in a file browser — use `FilePreview`.",
-  "A row of marketing cards or images that scrolls sideways — use `Carousel`.",
-  "A picture you already have at a known size inside text or a card — a plain `img` is enough.",
-  "Files attached to a prompt before it is sent — use `FileTokenGroup`."
+  "One stored file with its name, size and type, in a file browser: use `FilePreview`.",
+  "A row of marketing cards or images that scrolls sideways: use `Carousel`.",
+  "A picture you already have at a known size inside text or a card: a plain `img` is enough.",
+  "Files attached to a prompt before it is sent: use `FileTokenGroup`."
  ],
  "related": [
-  "`Dialog` — the viewer that opens one image larger.",
-  "`Skeleton` — the placeholder per expected image while images generate.",
-  "`EmptyState` — the error state, the empty state and an image that fails to load in the viewer.",
-  "`FilePreview` — one stored file with a type-aware body.",
-  "`ChatMessage` — the message an image gallery sits in."
+  "`Dialog`: the viewer that opens one image larger.",
+  "`Skeleton`: the placeholder per expected image while images generate.",
+  "`EmptyState`: the error state, the empty state and an image that fails to load in the viewer.",
+  "`FilePreview`: one stored file with a type-aware body.",
+  "`ChatMessage`: the message an image gallery sits in."
  ],
  "bestPractices": [
   "Pass `alt` from what the image shows (a model's revised prompt is a good source); an image with no `alt` is named by its position (\"Image 2 of 4\").",

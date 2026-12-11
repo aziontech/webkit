@@ -68,7 +68,7 @@
   }
 
   const TRIGGER_CLASS =
-    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
+    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
     'focus-ring'
 </script>
@@ -80,7 +80,7 @@
     data-slot="tool-call"
     :data-status="status"
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
-    class="flex w-full flex-col gap-(--spacing-2xs)"
+    class="flex w-full flex-col"
   >
     <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
       <button
@@ -108,7 +108,7 @@
       </button>
       <div
         v-else
-        class="flex min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) text-(--text-muted)"
+        class="flex min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
       >
         <i
           class="az az-wrench shrink-0 text-(--text-muted)"
@@ -132,42 +132,52 @@
       </span>
     </div>
     <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
+      enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="grid-rows-[0fr] opacity-0"
+      enter-to-class="grid-rows-[1fr] opacity-100"
+      leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-from-class="grid-rows-[1fr] opacity-100"
+      leave-to-class="grid-rows-[0fr] opacity-0"
     >
       <div
         v-if="expandable()"
         v-show="isOpen"
         :id="panelId"
         :data-testid="`${testId}__details`"
-        class="flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+        class="grid"
       >
-        <section
-          v-if="slots.input"
-          :aria-labelledby="`${uid}-input`"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h4
-            :id="`${uid}-input`"
-            class="m-0 text-label-sm text-(--text-muted)"
+        <div class="min-h-0 overflow-hidden">
+          <div
+            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
           >
-            {{ t('toolCall.input') }}
-          </h4>
-          <slot name="input" />
-        </section>
-        <section
-          v-if="slots.output"
-          :aria-labelledby="`${uid}-output`"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h4
-            :id="`${uid}-output`"
-            class="m-0 text-label-sm text-(--text-muted)"
-          >
-            {{ t('toolCall.output') }}
-          </h4>
-          <slot name="output" />
-        </section>
+            <section
+              v-if="slots.input"
+              :aria-labelledby="`${uid}-input`"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <h4
+                :id="`${uid}-input`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('toolCall.input') }}
+              </h4>
+              <slot name="input" />
+            </section>
+            <section
+              v-if="slots.output"
+              :aria-labelledby="`${uid}-output`"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <h4
+                :id="`${uid}-output`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('toolCall.output') }}
+              </h4>
+              <slot name="output" />
+            </section>
+          </div>
+        </div>
       </div>
     </Transition>
   </div>

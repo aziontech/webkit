@@ -87,10 +87,12 @@ describe('Reasoning', () => {
     expect(trigger.classList.contains('relative')).toBe(true)
   })
 
-  it('pairs the pulsing glyph with a reduced-motion escape', () => {
-    const { container } = render(Reasoning, { props: { streaming: true }, slots })
-    const glyph = container.querySelector('.az-sparkles') as HTMLElement
-    expect(glyph.className).toContain('motion-reduce:animate-none')
+  it('pairs the shimmering label with a reduced-motion escape', () => {
+    const { getByTestId } = render(Reasoning, { props: { streaming: true }, slots })
+    const label = getByTestId('reasoning__label')
+    expect(label.hasAttribute('data-streaming')).toBe(true)
+    expect(label.className).toContain('motion-safe:animate-shimmer')
+    expect(label.className).toContain('motion-reduce:animate-none')
   })
 
   it('has no axe violations open and closed', async () => {

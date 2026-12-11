@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 68e0697ea3fdf0008d918f6404db2ef7270799f563182812ef8e3eaa92232abe
+checksum: 9bc690fb0be360244f50917841df4cb8ef25cf34e64599ea3a9a33139cb85987
 created: 2026-11-15
 last_updated: 2026-12-04
 ---
@@ -31,17 +31,17 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 
 ## When NOT to use
 
-- People read, sort, filter, select and act on records but do not edit cells → use `data-table` (or a hand-composed `table`).
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- One record edited field by field → use a form with `field` controls.
-- Key and value pairs shown for reading → use `key-value-list`.
+- People read, sort, filter, select and act on records but do not edit cells: use `data-table` (or a hand-composed `table`).
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- One record edited field by field: use a form with `field` controls.
+- Key and value pairs shown for reading: use `key-value-list`.
 
 ## Related
 
-- `data-table` — the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.
-- `table` — the parts and tokens DataGrid shares its look with.
-- `attribute-editor` — a few rows of the same fields inside a form.
-- `collection-preferences` — the display preferences of a list; DataGrid's column widths are dragged in place instead.
+- `data-table`: the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.
+- `table`: the parts and tokens DataGrid shares its look with.
+- `attribute-editor`: a few rows of the same fields inside a form.
+- `collection-preferences`: the display preferences of a list; DataGrid's column widths are dragged in place instead.
 
 ## Best practices
 
@@ -267,9 +267,9 @@ Fixed sizes (no token exists for them): cell and header height `min-h-10` (40 px
 
 This component has no `variant`/`size`, so the canonical Types/Sizes examples do not apply.
 
-- Default — a customers grid with text, select, number and boolean columns, the first column frozen, where a range is copied with Ctrl+C and pasted elsewhere with Ctrl+V (or a block pasted from a spreadsheet); justified as the baseline.
-- Row Selection — `selectable` with the toolbar's Add row and Delete rows wired to `row-add` / `row-remove`; justified because the add and delete hooks and the checkbox column are distinct behaviours.
-- Readonly — `readonly` while a save runs: the cursor and copy work, no editor opens; justified because `readonly` is a state the grid owns.
+- Default: a customers grid with text, select, number and boolean columns, the first column frozen, where a range is copied with Ctrl+C and pasted elsewhere with Ctrl+V (or a block pasted from a spreadsheet); justified as the baseline.
+- Row Selection: `selectable` with the toolbar's Add row and Delete rows wired to `row-add` / `row-remove`; justified because the add and delete hooks and the checkbox column are distinct behaviours.
+- Readonly: `readonly` while a save runs: the cursor and copy work, no editor opens; justified because `readonly` is a state the grid owns.
 
 ## Constraints — DO NOT
 

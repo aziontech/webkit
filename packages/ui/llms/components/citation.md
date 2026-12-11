@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- A link the reader is meant to follow as part of the prose → a normal link.
-- Footnotes in documentation → `doc-prose` conventions.
+- A link the reader is meant to follow as part of the prose: a normal link.
+- Footnotes in documentation: `doc-prose` conventions.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [sources](sources.md) — the pill and panel that list every source of the response.
-- [streaming-response](streaming-response.md) — renders citations from `[n]` in Markdown.
-- [hover-card](hover-card.md) — the card a chip opens.
+- [sources](sources.md): the pill and panel that list every source of the response.
+- [streaming-response](streaming-response.md): renders citations from `[n]` in Markdown.
+- [hover-card](hover-card.md): the card a chip opens.
 
 ## Props
 
@@ -100,7 +100,7 @@ source block, shared with the `Sources` panel)._
       href: 'https://www.azion.com/en/documentation/',
       description: 'Removes a cached object from every data center in a few seconds.',
       site: 'Azion',
-      icon: 'az az-azion',
+      icon: 'az az-azion text-(--primary)',
       publisher: 'Azion Technologies',
       publishedAt: '2026-03-02'
     },

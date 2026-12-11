@@ -6,7 +6,7 @@ Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widge
 
 73 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
 
-Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMockup](../components/console-mockup.md), [DocMarkdown](../components/doc-markdown.md), [FeatureScrollSection](../components/feature-scroll-section.md), [FeatureTabsSection](../components/feature-tabs-section.md), [FeatureWidgetsSection](../components/feature-widgets-section.md), [GenerativeView](../components/generative-view.md), [MediaSplitSection](../components/media-split-section.md), [MediaSplitStackSection](../components/media-split-stack-section.md), [SitePage](../components/site-page.md).
+Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMockup](../components/console-mockup.md), [DocMarkdown](../components/doc-markdown.md), [FeatureScrollSection](../components/feature-scroll-section.md), [FeatureTabsSection](../components/feature-tabs-section.md), [FeatureTilesSection](../components/feature-tiles-section.md), [FeatureWidgetsSection](../components/feature-widgets-section.md), [GenerativeView](../components/generative-view.md), [MediaSplitSection](../components/media-split-section.md), [MediaSplitStackSection](../components/media-split-stack-section.md), [SitePage](../components/site-page.md).
 
 ## Usage
 

@@ -1,28 +1,30 @@
 <script setup lang="ts">
-  import type { FilterMenuField } from '@aziontech/ui/filter-menu'
-  import FilterMenu from '@aziontech/ui/filter-menu-root'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
+  import { eventPeriods } from '../lib/event-log'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface EventsToolbarProps {
-    /** The fields of the filter menu. */
-    menuFields: FilterMenuField[]
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
+    /** A custom period, as the chart names it; empty while a preset period is applied. */
+    customPeriodLabel: string
     /** IANA time zone the times are written in. */
     timeZone: string
     /** A request is in flight. */
     loading: boolean
     /** Download CSV is not available yet. */
     exportDisabled: boolean
-    /** Nothing is loaded to filter: the filter and the search show, disabled. */
+    /** Nothing is loaded to filter: the filter and the period show, disabled. */
     disabled?: boolean
   }
 
-  withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
+  const props = withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -30,48 +32,71 @@
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
-  const search = defineModel<string>('search', { required: true })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const searchEl = ref<InstanceType<typeof Input> | null>(null)
-  useShortcuts({
-    keys: '/',
-    label: 'Focus search',
-    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
-    handler: () => searchEl.value?.focus()
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
+
+  const periodOptions = computed(() =>
+    eventPeriods
+      .filter((option) => !option.custom || props.customPeriodLabel)
+      .map((option) => ({
+        value: String(option.value),
+        label: option.custom ? props.customPeriodLabel : option.label,
+        disabled: option.custom
+      }))
+  )
+
+  const period = computed<string>({
+    get: () => {
+      const [value] = filters.value.period ?? []
+      if (value && typeof value === 'object') return 'custom'
+      return typeof value === 'string' ? value : '24h'
+    },
+    set: (next) => {
+      if (!next || next === 'custom') return
+      filters.value = { ...filters.value, period: [next] }
+    }
   })
+
+  const periodLabel = (value: string) =>
+    periodOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
-  <header class="flex flex-wrap items-center gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
-    <div class="flex min-w-0 grow basis-(--container-3xs) items-center gap-(--spacing-xs)">
-      <FilterMenu
-        v-model="filters"
-        :fields="menuFields"
+  <header class="flex flex-wrap items-start gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
+    <div class="flex min-w-0 grow basis-(--container-2xs)">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :show-operations="false"
         :disabled="disabled"
-        class="shrink-0"
-        data-testid="filter-button"
+        placeholder="Filter events, hosts, paths or addresses"
+        aria-label="Filter events"
+        class="w-full"
+        data-testid="events-filter"
       />
-      <div class="flex min-w-36 grow basis-(--container-2xs)">
-        <Input
-          ref="searchEl"
-          v-model="search"
-          size="medium"
-          :disabled="disabled"
-          placeholder="Search events, hosts, paths or addresses"
-          :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-          aria-label="Search events"
-          class="w-full"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
-      </div>
     </div>
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+      <div class="w-44 shrink-0">
+        <Select
+          v-model="period"
+          :options="periodOptions"
+          :display-value="periodLabel"
+          size="medium"
+          :disabled="disabled"
+          aria-label="Period"
+          data-testid="events-period"
+        >
+          <Select.Trigger>
+            <template #leading>
+              <i
+                class="az az-calendar text-(--text-muted)"
+                aria-hidden="true"
+              />
+            </template>
+          </Select.Trigger>
+          <Select.Content />
+        </Select>
+      </div>
       <span
         class="text-label-sm inline-flex items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted)"
         data-testid="events-time-zone"

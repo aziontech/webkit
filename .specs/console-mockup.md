@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: fad16009fb64864207541ed38775fef7ca1a95bbbc35e2d491b80938b9d22389
+checksum: 017b9b1e43cd7b41a0b8792c44d3bc5ae8c598982a34859d8c8f5c70c27ef752
 created: 2026-10-23
 last_updated: 2026-12-05
 ---
@@ -26,15 +26,15 @@ Draws one of the **official console widgets**: a scaled, inert mock of an Azion 
 
 ## When NOT to use
 
-- The screen you need is not in the registry → add it to the registry inside Azion UI (drawn in the internal `ConsoleMockupShell` frame). Do not approximate it at the call site.
-- A live, working screen at a device size → use `browser-frame`.
-- A static product concept drawing → use `illustration`.
-- A screenshot or clip in documentation → use `doc-frame`.
+- The screen you need is not in the registry: add it to the registry inside Azion UI (drawn in the internal `ConsoleMockupShell` frame). Do not approximate it at the call site.
+- A live, working screen at a device size: use `browser-frame`.
+- A static product concept drawing: use `illustration`.
+- A screenshot or clip in documentation: use `doc-frame`.
 
 ## Related
 
-- `illustration` — the same closed-registry pattern for static scenes.
-- `texture` — the texture a full-screen widget grounds itself with through `texture`.
+- `illustration`: the same closed-registry pattern for static scenes.
+- `texture`: the texture a full-screen widget grounds itself with through `texture`.
 
 ## Best practices
 
@@ -93,11 +93,11 @@ Which widget takes which prop:
 
 ## Events
 
-_No events — a widget is a picture; nothing in it reports activation._
+_No events: a widget is a picture; nothing in it reports activation._
 
 ## Slots
 
-_No slots — a widget is a closed drawing selected by `name`._
+_No slots: a widget is a closed drawing selected by `name`._
 
 ## States
 
@@ -108,7 +108,7 @@ _No slots — a widget is a closed drawing selected by `name`._
 - Loading: the widget's code is loaded on demand, and the plating registry with the window part beside it. The root keeps its size while it loads and draws nothing until the widget (and its window) arrives, so a framed fragment is never drawn bare first. A `name` change clears the current widget at once, so the root never shows the earlier widget under the new `data-name`, whether the new load is still in flight or has failed.
 - A `name` outside the registry (from untyped code), or a widget chunk that fails to load, warns in development only (`import.meta.env.DEV`) and leaves the root empty; it never throws.
 - A plating prop the loaded widget does not read warns in development only, once per load, and changes nothing.
-- `workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs replay their scene (the deployment, the CLI session, the agent transcript) over and over while they are active and on screen, so each carries a pause control outside its inert figure: an `IconButton` (`<root testid>__pause`) above the frame, at its top end corner (`functions-start`: its top start corner, clear of a host's own control at the end). `playing` → the scene runs and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the scene stops on its settled picture (the full log, session or transcript) and the control reads "Play animation" (`common.playAnimation`, icon `az-play`); play starts the scene again from its first step. Under `prefers-reduced-motion: reduce` it starts paused; the viewer's own choice then wins over the preference.
+- `workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs replay their scene (the deployment, the CLI session, the agent transcript) over and over while they are active and on screen, so each carries a pause control outside its inert figure: an `IconButton` (`<root testid>__pause`) above the frame, at its top end corner (`functions-start`: its top start corner, clear of a host's own control at the end). `playing` > the scene runs and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` > the scene stops on its settled picture (the full log, session or transcript) and the control reads "Play animation" (`common.playAnimation`, icon `az-play`); play starts the scene again from its first step. Under `prefers-reduced-motion: reduce` it starts paused; the viewer's own choice then wins over the preference.
 - `cursor` off: no collaborator cursor or name tag is drawn; the fragment's controls still open, highlight and settle on their beat.
 - Each widget owns its entrance (a `ConsoleMockupShell` replay when `active` turns on) and, for fragments, its beat while `hovered` is set. The root drives `hovered`: under `motion="play"` (the default) it pulses on and off (about 4.8 s on, 1.6 s off) while the root is in view and `active`, so every fragment, the looping list fragments included, plays on any device; under `motion="hover"` it passes the host's `hovered` through on a device that can hover and pulses on one that cannot; under `motion="still"` it holds `hovered` on with every move instant, which draws the last beat. A fragment beat stops on its last frame within five seconds of `hovered` turning on. Under reduced motion every widget is drawn in its settled state, the same picture as `still`; the root carries `data-motion` (`play`, `hover` or `still`) and turns off CSS animations and transitions inside while still.
 
@@ -183,12 +183,12 @@ The root's own tokens are the padding and fade color of the window it draws arou
 
 ## Examples
 
-- Default — a framed widget (`workloads-list`) in a panel host, with Controls.
-- Types — composite story rendering `variant="window"` and `variant="bare"` side by side on one framed widget, and on one fragment.
-- Library — every registered widget in the cell that hosts it on the site. **Justified addition:** `name` is the main public API and its values are a closed registry, so this story is the only place a consumer can see what `name` accepts. It is not snapshotted (`visual: false`): fragments run timers and the registry resolves lazily, so its pixels are not deterministic; Default and Types carry the pixel contract.
+- Default: a framed widget (`workloads-list`) in a panel host, with Controls.
+- Types: composite story rendering `variant="window"` and `variant="bare"` side by side on one framed widget, and on one fragment.
+- Library: every registered widget in the cell that hosts it on the site. **Justified addition:** `name` is the main public API and its values are a closed registry, so this story is the only place a consumer can see what `name` accepts. It is not snapshotted (`visual: false`): fragments run timers and the registry resolves lazily, so its pixels are not deterministic; Default and Types carry the pixel contract.
 
-- Still fragment — a fragment with `:cursor="false"` beside the same fragment with its collaborator cursor. **Justified addition:** `cursor` is a render path none of the other stories turns off.
-- Markdown — a `<ConsoleMockup name="…" />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Still fragment: a fragment with `:cursor="false"` beside the same fragment with its collaborator cursor. **Justified addition:** `cursor` is a render path none of the other stories turns off.
+- Markdown: a `<ConsoleMockup name="…" />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 There is no `Sizes` story (no `size` prop) and no `Loading` / `Disabled` story (neither prop is declared).
 

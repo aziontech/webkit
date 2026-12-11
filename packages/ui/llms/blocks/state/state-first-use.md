@@ -179,11 +179,11 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Related
 
-- `view/view-table` — the list this block stands in for once the first item exists, and the home of the no-match state.
-- `create/create-hub` — every create entry point across resource kinds.
-- `create/create-deploy-template` — where the Catalog template promo leads.
-- `state/state-project-intake` — the drop target and upload overlay an empty page can also render.
-- `state/state-page-skeleton` — the skeleton painted before the page knows whether the list is empty.
+- `view/view-table`: the list this block stands in for once the first item exists, and the home of the no-match state.
+- `create/create-hub`: every create entry point across resource kinds.
+- `create/create-deploy-template`: where the Catalog template promo leads.
+- `state/state-project-intake`: the drop target and upload overlay an empty page can also render.
+- `state/state-page-skeleton`: the skeleton painted before the page knows whether the list is empty.
 
 ## Variants
 
@@ -278,14 +278,16 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     />
     <div
       v-else
-      class="flex flex-col items-start gap-(--spacing-lg)"
+      :data-fill="!promos.length || undefined"
+      class="flex flex-col items-start gap-(--spacing-lg) data-[fill]:flex-1"
     >
       <Card
         :padded="false"
-        class="w-full"
+        class="w-full flex-1"
       >
         <template #default>
           <EmptyState
+            class="flex-1"
             icon="az az-box"
             :title="title"
             :description="description"

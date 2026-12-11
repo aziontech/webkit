@@ -1,27 +1,41 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import FieldError from '@aziontech/ui/field-error'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
-  import PasswordInput from '@aziontech/ui/password-input'
-  import Select from '@aziontech/ui/select'
-  import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
-  import { sampleProviders, sampleSavedKeys } from './settings-api-key.sample'
-  import ApiKeyActions from './settings-api-key-api-key-actions.vue'
-  import ApiKeyStatusRow from './settings-api-key-api-key-status-row.vue'
+  import { sampleGroups, sampleSavedKeys } from './settings-api-key.sample'
+  import KeyDialog from './settings-api-key-key-dialog.vue'
+  import ProviderRow from './settings-api-key-provider-row.vue'
 
   /** An external service or integration the reader can connect with an API key. */
   export interface SettingsApiKeyProvider {
     /** Provider id the app's key store uses, such as github or openai. */
     value: string
-    /** Provider name shown in the list. */
+    /** Provider name shown in the row. */
     label: string
+    /** One sentence on what the key unlocks. */
+    description: string
+    /** Colour logo class, such as az-color az-github. */
+    icon: string
   }
+
+  /** A labelled section of providers. */
+  export interface SettingsApiKeyGroup {
+    /** Stable id of the section. */
+    key: string
+    /** Section heading. */
+    title: string
+    /** One sentence under the heading. */
+    description: string
+    /** The providers listed in the section. */
+    providers: SettingsApiKeyProvider[]
+  }
+
+  /** The last test of a saved key. */
+  export type SettingsApiKeyStatus = 'pending' | 'running' | 'success' | 'error'
 
   /** A provider that has a saved key. */
   export interface SettingsApiKeySavedKey {
@@ -29,10 +43,14 @@
     provider: string
     /** The masked tail of the key; the key itself never reaches the page. */
     masked: string
+    /** When the key was saved, as an ISO 8601 date. */
+    addedAt: string
+    /** The last test of the key: pending (not tested), running, success or error. */
+    status: SettingsApiKeyStatus
   }
 
-  /** The test of the picked provider's key. */
-  export type SettingsApiKeyStatus = 'pending' | 'running' | 'success' | 'error'
+  /** What a provider row asks for. */
+  export type SettingsApiKeyAction = 'add' | 'replace' | 'test' | 'remove'
 
   /** What a save sends: the provider and the key the reader typed. */
   export interface SettingsApiKeySaveValue {
@@ -47,125 +65,130 @@
     title?: string
     /** One-sentence purpose shown under the page heading. */
     description?: string
-    /** The providers or integrations the reader can connect with a key. Left out, the sample renders. */
-    providers?: SettingsApiKeyProvider[]
+    /** The provider sections. Left out, the sample renders. */
+    groups?: SettingsApiKeyGroup[]
     /** One entry per provider with a saved key; an empty list is the empty state. Left out, the sample renders. */
     savedKeys?: SettingsApiKeySavedKey[]
-    /** The test of the picked provider's key; reset it to pending when the provider changes. */
-    status?: SettingsApiKeyStatus
-    /** The save is in flight: the controls lock and the submit button spins. */
+    /** A save is in flight: the key dialog locks and its submit button spins. */
     loading?: boolean
-    /** Why the test (with status error) or else the save failed, shown in a danger alert. */
+    /** Why the last save failed, shown in the key dialog. */
     error?: string
-    /** Where the key is kept, shown under the key field. */
+    /** Where keys are kept, shown under the key field. */
     storageNote?: string
   }
 
   const props = withDefaults(defineProps<SettingsApiKeyProps>(), {
     title: 'Integration keys',
-    description: 'Connect external services and integrations with your own API keys.',
-    providers: undefined,
+    description: 'Connect the services your workspace uses with your own API keys.',
+    groups: undefined,
     savedKeys: undefined,
-    status: 'pending',
     loading: false,
     error: '',
     storageNote:
-      'Encrypted and stored for your workspace; sent only with requests to the selected provider.'
+      'Encrypted and stored for your workspace; sent only with requests to this provider.'
   })
 
   const emit = defineEmits<{
     save: [event: Event, value: SettingsApiKeySaveValue]
-    test: [event: MouseEvent, provider: string]
+    test: [event: MouseEvent | KeyboardEvent, provider: string]
     remove: [event: MouseEvent, provider: string]
   }>()
 
-  const provider = defineModel<string>('provider', { default: '' })
-  /** The key the reader is typing; it starts empty and clears once the saved key changes. */
+  /** Provider id whose key dialog is open; empty closes it. */
+  const editingKey = defineModel<string>('editingKey', { default: '' })
+  /** The key the reader is typing; it starts empty and clears once the save lands. */
   const draft = defineModel<string>('apiKey', { default: '' })
 
   const titleId = useId()
-  const noteId = useId()
-  const errorId = useId()
-
-  const providerList = computed(() => props.providers ?? sampleProviders)
-  const savedList = computed(() => props.savedKeys ?? sampleSavedKeys)
-
-  const picked = computed({
-    get: () => provider.value || providerList.value[0]?.value || '',
-    set: (next: string) => {
-      provider.value = next
-    }
-  })
-  const pickedLabel = computed(
-    () => providerList.value.find((option) => option.value === picked.value)?.label ?? picked.value
-  )
-  const labelOf = (value: string) =>
-    providerList.value.find((option) => option.value === value)?.label ?? ''
-  const saved = computed(() => savedList.value.find((entry) => entry.provider === picked.value))
-
-  const submitted = ref(false)
-  const keyInputEl = ref<InstanceType<typeof PasswordInput> | null>(null)
+  const pageEl = ref<HTMLElement | null>(null)
   const removeOpen = ref(false)
-  const removing = ref(false)
+  const removeProvider = ref('')
+  const removing = ref('')
 
-  const saving = computed(() => props.loading)
-  const testing = computed(() => Boolean(saved.value) && props.status === 'running')
-  const draftEmpty = computed(() => !draft.value.trim())
-  const testFailed = computed(() => props.status === 'error')
+  const groupList = computed(() => props.groups ?? sampleGroups)
+  const savedList = computed(() => props.savedKeys ?? sampleSavedKeys)
+  const savedOf = (provider: string) => savedList.value.find((entry) => entry.provider === provider)
+  const providerOf = (value: string) =>
+    groupList.value.flatMap((group) => group.providers).find((entry) => entry.value === value)
 
-  const keyPlaceholder = computed(() => (saved.value ? `Replace ${saved.value.masked}` : ''))
-
-  const focusKey = () => nextTick(() => keyInputEl.value?.focus())
-
-  watch(
-    () => saved.value?.masked,
-    (next, before) => {
-      if (next && next !== before && draft.value) {
-        draft.value = ''
-        submitted.value = false
-        focusKey()
-      }
-      if (!next && before && removing.value) {
-        removing.value = false
-        focusKey()
-      }
+  const dialogOpen = computed({
+    get: () => Boolean(editingKey.value),
+    set: (next: boolean) => {
+      if (!next) editingKey.value = ''
     }
-  )
-
-  watch(draft, () => {
-    if (!draftEmpty.value) submitted.value = false
   })
+  const dialogTarget = computed(() => providerOf(editingKey.value))
+  const dialogSaved = computed(() => savedOf(editingKey.value))
+  const removeLabel = computed(() => providerOf(removeProvider.value)?.label ?? '')
 
-  const onSubmit = (event: Event) => {
-    if (saving.value) return
-    if (draftEmpty.value) {
-      submitted.value = true
-      focusKey()
-      return
-    }
-    emit('save', event, { provider: picked.value, key: draft.value.trim() })
+  const focusRow = async (provider: string) => {
+    await nextTick()
+    await new Promise(requestAnimationFrame)
+    Array.from(
+      pageEl.value?.querySelectorAll<HTMLButtonElement>(`[data-provider="${provider}"] button`) ??
+        []
+    )
+      .find((button) => button.offsetParent !== null)
+      ?.focus()
   }
 
-  const onTest = (event: MouseEvent) => {
-    if (saving.value || testing.value) return
-    emit('test', event, picked.value)
+  watch(
+    () => props.loading,
+    (now, before) => {
+      if (!before || now || props.error || !editingKey.value) return
+      const provider = editingKey.value
+      draft.value = ''
+      editingKey.value = ''
+      focusRow(provider)
+    }
+  )
+
+  watch(
+    () => removing.value && savedOf(removing.value),
+    (stillSaved) => {
+      if (!removing.value || stillSaved) return
+      focusRow(removing.value)
+      removing.value = ''
+    }
+  )
+
+  const onAction = (
+    event: MouseEvent | KeyboardEvent,
+    provider: string,
+    action: SettingsApiKeyAction
+  ) => {
+    if (action === 'test') {
+      emit('test', event, provider)
+      return
+    }
+    if (action === 'remove') {
+      removeProvider.value = provider
+      removeOpen.value = true
+      return
+    }
+    editingKey.value = provider
+  }
+
+  const onSave = (event: Event, key: string) => {
+    emit('save', event, { provider: editingKey.value, key })
   }
 
   const onConfirmRemove = (event: MouseEvent) => {
-    removing.value = true
+    removing.value = removeProvider.value
     removeOpen.value = false
-    emit('remove', event, picked.value)
+    emit('remove', event, removeProvider.value)
   }
 </script>
 
 <template>
-  <form
+  <section
     class="flex flex-1 flex-col"
     :aria-labelledby="titleId"
-    novalidate
-    @submit.prevent="onSubmit"
   >
-    <div class="layout-column-form layout-boundary flex flex-1 flex-col">
+    <div
+      ref="pageEl"
+      class="layout-column-form layout-boundary flex flex-1 flex-col"
+    >
       <PageHeader
         :title="title"
         :description="description"
@@ -173,97 +196,54 @@
         :title-id="titleId"
       />
 
-      <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-        <Subheader
-          title="Connection"
-          size="small"
-        />
-        <Card :padded="false">
-          <template #default>
-            <Item.List>
-              <SettingsRow
-                title="Provider"
-                description="The integration or service the key belongs to."
-              >
-                <div class="flex w-full items-center justify-end">
-                  <Select
-                    :options="providerList"
-                    v-model="picked"
-                    size="large"
-                    class="w-full"
-                    :disabled="saving || testing"
-                    :display-value="labelOf"
-                  >
-                    <Select.Trigger aria-label="Provider" />
-                    <Select.Content />
-                  </Select>
-                </div>
-              </SettingsRow>
-              <SettingsRow
-                title="API key"
-                required
-              >
-                <template #description>
-                  <span :id="noteId">{{ storageNote }}</span>
-                </template>
-                <div class="flex w-full flex-col gap-(--spacing-xs)">
-                  <PasswordInput
-                    ref="keyInputEl"
-                    v-model="draft"
-                    monospace
-                    autocomplete="off"
-                    aria-label="API key"
-                    required
-                    :placeholder="keyPlaceholder"
-                    :aria-describedby="submitted && draftEmpty ? `${noteId} ${errorId}` : noteId"
-                    :invalid="submitted && draftEmpty"
-                    :disabled="saving"
-                  />
-                  <FieldError
-                    v-if="submitted && draftEmpty"
-                    :id="errorId"
-                    >Enter an API key.</FieldError
-                  >
-                </div>
-              </SettingsRow>
-              <ApiKeyStatusRow
-                :saved="saved"
-                :status="status"
-              />
-            </Item.List>
-          </template>
-          <template #footer>
-            <ApiKeyActions
-              :saved="Boolean(saved)"
-              :saving="saving"
-              :testing="testing"
-              :draft-empty="draftEmpty"
-              @remove="removeOpen = true"
-              @test="onTest"
-            />
-          </template>
-        </Card>
-
-        <Alert
-          v-if="error"
-          severity="danger"
-          :title="testFailed ? `The key didn't work.` : `The key wasn't saved.`"
-          :action-label="testFailed && saved ? 'Enter a new key' : ''"
-          @action="focusKey"
+      <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
+        <section
+          v-for="group in groupList"
+          :key="group.key"
+          class="flex flex-col gap-(--layout-group-gap)"
         >
-          {{ error }}
-        </Alert>
-      </section>
+          <Subheader
+            :title="group.title"
+            :description="group.description"
+            size="small"
+          />
+          <Card :padded="false">
+            <template #default>
+              <div class="@container">
+                <Item.List :aria-label="group.title">
+                  <ProviderRow
+                    v-for="provider in group.providers"
+                    :key="provider.value"
+                    :provider="provider"
+                    :saved="savedOf(provider.value)"
+                    @action="(event, action) => onAction(event, provider.value, action)"
+                  />
+                </Item.List>
+              </div>
+            </template>
+          </Card>
+        </section>
+      </div>
     </div>
+
+    <KeyDialog
+      v-model:open="dialogOpen"
+      v-model:api-key="draft"
+      :provider="dialogTarget"
+      :saved="dialogSaved"
+      :saving="loading"
+      :error="error"
+      :storage-note="storageNote"
+      @submit="onSave"
+    />
 
     <ConfirmDialog
       v-model:open="removeOpen"
       variant="danger"
-      size="small"
-      :title="`Remove the ${pickedLabel} key?`"
-      :description="`Features and integrations that use ${pickedLabel} stop working until you save a new key.`"
+      :title="`Remove the ${removeLabel} key?`"
+      :description="`Features and integrations that use ${removeLabel} stop working until you add a new key.`"
       confirm-label="Remove key"
       @confirm="onConfirmRemove"
     />
-  </form>
+  </section>
 </template>

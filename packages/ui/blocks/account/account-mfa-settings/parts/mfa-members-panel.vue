@@ -94,6 +94,7 @@
     propertyFilterProps,
     preferencesProps,
     matchingItems,
+    status,
     clearFilters
   } = useCollection({
     items: rows,
@@ -105,6 +106,9 @@
   })
 
   const membersTableEl = ref<TableExposed<MemberRow> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => membersTableEl.value?.exportCsv({ filename: 'mfa-status.csv' })
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: MemberRow) => {
@@ -114,7 +118,10 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div
+    :data-empty="empty || undefined"
+    class="flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
     <header
       v-if="!loadFailed"
       class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -193,6 +200,7 @@
       key="card-2"
       v-else
       :padded="false"
+      class="flex-1"
     >
       <template #default>
         <DataTable
@@ -206,6 +214,8 @@
           <template #cell-name="{ row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Avatar
+                :src="row.avatar"
+                :alt="row.name"
                 :label="row.name"
                 size="small"
                 variant="square"

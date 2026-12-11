@@ -6,37 +6,37 @@ status: implemented
 spec_version: 3
 created: 2026-09-26
 last_updated: 2026-11-18
-checksum: 14096de72750bc17c7505cc235604a7d1b6a07c95b76800487fbce8904d5bfa1
+checksum: 07c74ce6d21194c383022a49ebb06a34eab0df81b1f1a4ce2b75c15479fddc44
 ---
 
 # Band Stack — Component Spec
 
 ## Purpose
 
-A run of framed bands that follow one another down the page, each one drawn as two registration frames — its left half and its right half — sharing a hairline with the next. With `sticky` on, each band pins under the site header a step lower than the band before it, so the run piles up as the reader scrolls and every band already read stays visible as a ledge above the one being read.
+A run of framed bands that follow one another down the page, each one drawn as two registration frames (its left half and its right half) sharing a hairline with the next. With `sticky` on, each band pins under the site header a step lower than the band before it, so the run piles up as the reader scrolls and every band already read stays visible as a ledge above the one being read.
 
-The component owns the band rules, the shared hairlines and the pin offsets, and by default every band is split into two frames: a `media-split` composed into the stack frames its copy cell and its media cell as two `registration-frame`es, left and right, each with its four marks. The bands themselves are whatever the consumer composes into the default slot — each direct child becomes one band. It carries no copy, heading or media of its own.
+The component owns the band rules, the shared hairlines and the pin offsets, and by default every band is split into two frames: a `media-split` composed into the stack frames its copy cell and its media cell as two `registration-frame`es, left and right, each with its four marks. The bands themselves are whatever the consumer composes into the default slot: each direct child becomes one band. It carries no copy, heading or media of its own.
 
 ## When to use
 
 - Use SplitStack (primitive) for several full bands in sequence; `sticky` piles them under the header.
-- For a run of peer bands — three to six `media-split`s, one per solution or capability — that should read as one sequence.
+- For a run of peer bands (three to six `media-split`s, one per solution or capability) that should read as one sequence.
 - With `sticky`, when the run is the page's centrepiece and the reader should feel each band land on the last.
 - Without `sticky`, to frame a run of bands with one shared hairline between neighbours, with no pinning.
 
 ## When NOT to use
 
-- For a run where the scroll position should decide which claim is open beside one media pane → use `media-scroll`.
-- For peer claims a reader jumps between at will → use `media-tabs`.
-- For a single band → frame it with `registration-frame` directly, or set `framed` on the `media-split`.
-- For a grid of cards → use `card-grid`.
+- For a run where the scroll position should decide which claim is open beside one media pane: use `media-scroll`.
+- For peer claims a reader jumps between at will: use `media-tabs`.
+- For a single band: frame it with `registration-frame` directly, or set `framed` on the `media-split`.
+- For a grid of cards: use `card-grid`.
 
 ## Related
 
-- `media-split` — the band this stack holds, typically at `size="large"`. Inside the stack it frames its own two cells, so leave its `framed` off.
-- `media-scroll` — the scroll-driven sibling: one pinned frame whose open claim follows the scroll, instead of bands that pile up.
-- `registration-frame` — the frame each band is drawn in.
-- `spacer` — the spacer usually above the stack; pass `flush` so the first band does not draw a second rule under it.
+- `media-split`: the band this stack holds, typically at `size="large"`. Inside the stack it frames its own two cells, so leave its `framed` off.
+- `media-scroll`: the scroll-driven sibling: one pinned frame whose open claim follows the scroll, instead of bands that pile up.
+- `registration-frame`: the frame each band is drawn in.
+- `spacer`: the spacer usually above the stack; pass `flush` so the first band does not draw a second rule under it.
 
 ## Best practices
 
@@ -44,7 +44,7 @@ The component owns the band rules, the shared hairlines and the pin offsets, and
 - Give every band the same height class (`media-split` `size="large"`, same `align`), so the ledges line up as the pile grows.
 - Pass `flush` when the element directly above the stack already draws a rule (a `spacer`, another frame), so the first band does not draw a second one.
 - Give each band an opaque fill (`media-split` paints its own cells). A pinned band covers the one before it, and a transparent band shows the one underneath through it.
-- Compose `media-split`s as the bands. The two frames are the band's own cells, so a child that is not a `media-split` carries no marks unless it frames itself — wrap it in a `registration-frame` with `borders="none"`.
+- Compose `media-split`s as the bands. The two frames are the band's own cells, so a child that is not a `media-split` carries no marks unless it frames itself: wrap it in a `registration-frame` with `borders="none"`.
 - Render the bands with `v-for` directly in the default slot; each direct child is one band, so a wrapper element around them collapses the run into a single band.
 
 ## Usage
@@ -102,13 +102,13 @@ The component owns the band rules, the shared hairlines and the pin offsets, and
 - Visual states: `default`
 - `data-sticky` mirrors the `sticky` prop and is what pins the bands: from `lg` up each band is `position: sticky`, its `top` the site header's height plus one `var(--spacing-md)` step per band before it. Below `lg` the bands stack in normal flow with no pinning, because a pinned pile of full-width bands leaves a phone no room to read
 - `data-flush` mirrors the `flush` prop; the first band's frame then draws no top rule
-- Each band is a `registration-frame` with its top and bottom rules and no marks of its own. The stack provides a context that tells a `media-split` band to frame its two cells, left and right, each with all four registration marks, so every band reads as two frames and both sides of its seam are ticked. Every band after the first pulls up one pixel so neighbouring rules overlap into a single hairline, while each band still owns its top rule — the rule a pinned band shows when it covers the one before it
+- Each band is a `registration-frame` with its top and bottom rules and no marks of its own. The stack provides a context that tells a `media-split` band to frame its two cells, left and right, each with all four registration marks, so every band reads as two frames and both sides of its seam are ticked. Every band after the first pulls up one pixel so neighbouring rules overlap into a single hairline, while each band still owns its top rule: the rule a pinned band shows when it covers the one before it
 - The pin offset is owned by the component, not the page: the stack pins below the site header's `3.5rem` bar, and a page sets nothing to get it
 - Later bands paint over earlier ones in DOM order, so the pile grows downward with no `z-index` of its own
 
 ## Motion & Animations
 
-_none_ — pinning follows the scroll position; the component declares no transition or animation.
+_none_: pinning follows the scroll position; the component declares no transition or animation.
 
 ## Tokens
 
@@ -127,16 +127,16 @@ _none_ — pinning follows the scroll position; the component declares no transi
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable to the stack; controls inside each band keep their own `focus-visible` ring.
-- Keyboard map: none of its own — `Tab` moves through each band's controls in DOM order, band by band.
+- Keyboard map: none of its own, `Tab` moves through each band's controls in DOM order, band by band.
 - ARIA: the stack is a plain `div` with no role; each band keeps its own semantics (`media-split` is a `section` named by its heading).
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): not applicable — the stack draws only rules; each band owns its text contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the stack declares no motion. Pinning is scroll position, not animation.
-- Touch target — not applicable; the stack composes no control of its own.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): not applicable, the stack draws only rules; each band owns its text contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the stack declares no motion. Pinning is scroll position, not animation.
+- Touch target, not applicable; the stack composes no control of its own.
 
 ## Examples
 
-- Default — three `media-split` bands at `size="large"`, not pinned, so the two frames of each band and the shared hairlines are the only thing on show.
-- Sticky — the same run with `sticky` and `flush` on. It sets `parameters.layout: 'fullscreen'`; a story cannot scroll itself, so the canvas shows the resting state and the reader scrolls the Docs page to see the pile form.
+- Default: three `media-split` bands at `size="large"`, not pinned, so the two frames of each band and the shared hairlines are the only thing on show.
+- Sticky: the same run with `sticky` and `flush` on. It sets `parameters.layout: 'fullscreen'`; a story cannot scroll itself, so the canvas shows the resting state and the reader scrolls the Docs page to see the pile form.
 
 ## Constraints — DO NOT
 

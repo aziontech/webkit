@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 47776d5748b8a17b8b69e92297414c1999e5848ef76b49bcc9d8c8da0bfe678b
+checksum: 191e0f9e2252d60255482e28e8671b0604b955d21e8808a70bbdbeca650ec59c
 created: 2026-09-22
 last_updated: 2026-12-04
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 
 A horizontally scrollable track of cards with snap points and a pair of step controls. It is built on native scrolling and CSS scroll snap rather than a carousel runtime, so it is draggable, swipeable and keyboard-scrollable by default, and it never moves on its own.
 
-The unit is Carousel, then a `Carousel.Item` card, then its content — usually a `quote` or a `feature-item`. Two layouts, set on the root with `variant`: `strip` (the default) sets the cards edge to edge with no gutter — each draws its own hairline and the next one overlaps it by a pixel, so the row reads as one ruled strip; `cards` separates them with a gutter and rounds each one, so the row reads as a set of standalone cards. Each card takes its width from its own `size`, never from a class. The track fades at whichever end still has cards past it.
+The unit is Carousel, then a `Carousel.Item` card, then its content: usually a `quote` or a `feature-item`. Two layouts, set on the root with `variant`: `strip` (the default) sets the cards edge to edge with no gutter, each draws its own hairline and the next one overlaps it by a pixel, so the row reads as one ruled strip; `cards` separates them with a gutter and rounds each one, so the row reads as a set of standalone cards. Each card takes its width from its own `size`, never from a class. The track fades at whichever end still has cards past it.
 
 An optional `header` slot shares the row the step controls sit in: the band's title goes at the start and the controls move to the end, so a titled carousel needs no hand-built row around it.
 
@@ -25,21 +25,21 @@ An optional `header` slot shares the row the step controls sit in: the band's ti
 - Use Carousel when the reader steps through cards themself.
 - When a set of cards, quotes, logos or figures is longer than the row it sits in and the reader chooses how far to go.
 - For a peek-and-swipe row on narrow screens where a grid would stack into a very long column.
-- Whenever the content is browsable rather than essential — a reader must never have to scroll a carousel to reach something they need.
+- Whenever the content is browsable rather than essential: a reader must never have to scroll a carousel to reach something they need.
 
 ## When NOT to use
 
-- For content the reader must see → lay it out as a grid; anything past the first slide can be missed.
-- For a vertical list → use `item` with `ItemGroup`.
-- For a framed grid of unequal cells → use `bento-grid`.
-- For a set of figures that fits the row → use `stats` or `logo-wall`, which wrap instead of scrolling.
+- For content the reader must see: lay it out as a grid; anything past the first slide can be missed.
+- For a vertical list: use `item` with `ItemGroup`.
+- For a framed grid of unequal cells: use `bento-grid`.
+- For a set of figures that fits the row: use `stats` or `logo-wall`, which wrap instead of scrolling.
 
 ## Related
 
-- `bento-grid` — the framed grid, when everything should be visible at once.
-- `logo-wall` — a wrapping grid of marks; reach for the carousel only when the wall is too long.
-- `feature-item` — the usual slide content.
-- `scroll-area` — the console's styled scroll container; this one owns snap points and step controls.
+- `bento-grid`: the framed grid, when everything should be visible at once.
+- `logo-wall`: a wrapping grid of marks; reach for the carousel only when the wall is too long.
+- `feature-item`: the usual slide content.
+- `scroll-area`: the console's styled scroll container; this one owns snap points and step controls.
 
 ## Best practices
 
@@ -83,9 +83,9 @@ An optional `header` slot shares the row the step controls sit in: the band's ti
 
 ## Sub-components
 
-- `carousel-item/carousel-item.vue` — one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
-- `carousel-previous/carousel-previous.vue` — context-aware control that steps the track back; disables itself at the start.
-- `carousel-next/carousel-next.vue` — context-aware control that steps the track forward; disables itself at the end.
+- `carousel-item/carousel-item.vue`: one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
+- `carousel-previous/carousel-previous.vue`: context-aware control that steps the track back; disables itself at the start.
+- `carousel-next/carousel-next.vue`: context-aware control that steps the track forward; disables itself at the end.
 
 The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
 
@@ -159,11 +159,11 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the track and both controls carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
-- Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track — the keyboard, the wheel, touch and the step controls all still reach every slide.
+- Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track: the keyboard, the wheel, touch and the step controls all still reach every slide.
 - ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). Tests: `carousel.test.ts` › names each slide N of M; each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
 - `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
-- Touch target ≥40×40 px — each step control is a 40×40 button.
+- Touch target ≥40×40 px: each step control is a 40×40 button.
 - WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -191,9 +191,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 - Default
-- Peek — narrow quote cards that overflow the row so one lands under the trailing fade (justified: a carousel whose content fits shows no scrolling and no enabled control, so the default alone never exercises the component's purpose)
-- Titled cards — `variant="cards"` with the band's title in the `header` slot and the controls at the end of the title row (justified: the header slot and the card layout are the two behaviours the default does not show)
-- Markdown — three `<Quote />` slides in `<CarouselItem>` tags inside a `<Carousel>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Peek: narrow quote cards that overflow the row so one lands under the trailing fade (justified: a carousel whose content fits shows no scrolling and no enabled control, so the default alone never exercises the component's purpose)
+- Titled cards: `variant="cards"` with the band's title in the `header` slot and the controls at the end of the title row (justified: the header slot and the card layout are the two behaviours the default does not show)
+- Markdown: three `<Quote />` slides in `<CarouselItem>` tags inside a `<Carousel>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

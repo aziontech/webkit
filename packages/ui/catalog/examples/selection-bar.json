@@ -1,0 +1,14 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "Three files picked in a table: the bar docks at the bottom of the column on the inverted surface with a large shadow, with the count, Clear selection, and Move and Delete at the end.",
+   "file": "examples/selection-bar/default.vue"
+  },
+  {
+   "name": "With select all",
+   "summary": "The whole page of tickets is picked, so the start slot offers Select all 128 tickets; the actions count the selection, and Clear selection resets both.",
+   "file": "examples/selection-bar/with-select-all.vue"
+  }
+ ]
+}

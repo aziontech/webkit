@@ -8,6 +8,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
@@ -252,10 +253,9 @@
                     <span class="truncate text-label-md text-(--text-default)">
                       {{ entry.name }}
                     </span>
-                    <Tag
+                    <StatusIndicator
                       label="Inactive"
                       severity="neutral"
-                      size="small"
                       class="shrink-0"
                     />
                   </span>

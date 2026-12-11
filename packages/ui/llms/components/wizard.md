@@ -1,6 +1,6 @@
 # Wizard
 
-> A multi-step create flow in one surface. It puts the step rail on the start side, the current step's header and fields in the content column, and a fixed footer with Cancel, Previous and Next. On the last step, Next becomes the submit action. It owns the order, which steps can be reached and where focus goes. The consumer owns the fields, the validation and the request. It differs from its siblings by owning the **whole flow**. `stepper` is only the rail and leaves layout, actions and gating to the caller. `tabs` switches between peer views that have no order and no completion.
+> A multi-step create flow that fills the page below its creation header. It puts the step rail in a full-height column on the start side, and beside it a content column that scrolls on its own: the page heading (the `header` slot), the current step's header and fields, and an action row with Previous at the start and Next at the end in a bar fixed at the bottom of the view, the content fading into it as it scrolls. Leaving the flow belongs to the page (the creation header's back control and `Escape`), so the wizard has no Cancel. On the last step, Next becomes the submit action. It owns the order, which steps can be reached and where focus goes. The consumer owns the fields, the validation and the request. It differs from its siblings by owning the **whole flow**. `stepper` is only the rail and leaves layout, actions and gating to the caller. `tabs` switches between peer views that have no order and no completion.
 
 - Import: `import WizardRoot from '@aziontech/ui/wizard-root'`
 - Compound import (dot notation, not tree-shakeable): `import Wizard from '@aziontech/ui/wizard'`
@@ -9,48 +9,50 @@
 
 ## When to use
 
-- Use Wizard for any ordered multi-step create: Stepper + step content + Cancel/Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
+- Use Wizard for any ordered multi-step create: Stepper + step content + Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
 - Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the
 - The reader has to finish a step before moving on. Validation runs on Next and can stop the move.
 - The flow needs a review step before the final submit, and earlier steps must stay reachable to fix
 
 ## Do
 
-- Put the wizard inside one scroll container (the console `main`); its footer sticks to that container's bottom on `--bg-canvas`. On another surface (a `Card`) set `--wizard-footer-background` to that surface on your own element around the wizard (`<div class="[--wizard-footer-background:var(--bg-surface)]">`; the variable inherits, and a class on the `Wizard` itself is a style override), so the stuck footer does not paint a canvas band.
+- Make the wizard the flex child that fills the page below the creation header (a `flex h-dvh flex-col` page with the wizard in a `flex min-h-0 flex-1 flex-col` `main`): the rail runs the full height, the content column scrolls on its own, fading its edge when more of the step lies past it, and the footer bar stays fixed below it. In a box with a set height (a `Card`, a drawer body) it takes that height the same way; in a box with no set height it grows with its step and the footer bar follows the step.
 - Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a
 - Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For
 - Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` +
 - The rail reaches every step the reader has already reached, forward too. A forward jump does not
 - Give every step a title that names the decision (`Settings`, `Review`) and keep it short. The same
 - Make the last step a review of the answers when the resource is costly to change after creation, and
-- Bind `loading` to the submit request. It disables Cancel, Previous and the rail, so the handler needs no
+- Put the page heading (a `PageHeader` naming the create) in the `header` slot, so it sits in the
+- Leave the flow from the page: the creation header's back control and `Escape` (`useEscapeToCancel`),
+- Bind `loading` to the submit request. It disables Previous and the rail, so the handler needs no
 - Mark a step `optional` only when Next works with every field in it empty.
 - Always pass `ariaLabel` naming the task (`Create application`). Without it, the root is an
-- The wizard sets no page width. Place it inside the page's create container
+- The wizard sets its own content width (`.layout-column-form` with the page's side inset). Place it
 
 ## Don’t
 
-- A short form that fits one screen. A wizard adds clicks without adding clarity → use a plain form
-- A confirmation or a single decision → use `dialog`.
-- Peer views with no order and no completion → use `tabs`.
-- A custom multi-step layout where the caller needs its own actions or a different arrangement → compose
-- Numbered instructions inside documentation → use `doc-steps` (`DocSteps.Step`).
+- A short form that fits one screen. A wizard adds clicks without adding clarity: use a plain form
+- A confirmation or a single decision: use `dialog`.
+- Peer views with no order and no completion: use `tabs`.
+- A custom multi-step layout where the caller needs its own actions or a different arrangement: compose
+- Numbered instructions inside documentation: use `doc-steps` (`DocSteps.Step`).
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [stepper](stepper.md) — the rail this component composes. Reach for it alone when the footer and gating must be
-- [tabs](tabs.md) — unordered peer views with no completion state.
-- [dialog](dialog.md) — a single, short decision on an overlay.
-- [drawer](drawer.md) — a single-step create or edit form beside the page.
-- [alert](alert.md) — the inline error to show inside a step when Next is blocked.
+- [stepper](stepper.md): the rail this component composes. Reach for it alone when the footer and gating must be
+- [tabs](tabs.md): unordered peer views with no completion state.
+- [dialog](dialog.md): a single, short decision on an overlay.
+- [drawer](drawer.md): a single-step create or edit form beside the page.
+- [alert](alert.md): the inline error to show inside a step when Next is blocked.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `submitLabel` | `string` | `''` | false | Label of the primary action on the last step, where Next becomes the submit action. Empty uses the locale catalog (`Create`). |
-| `loading` | `boolean` | `false` | false | Submit in progress: the primary action shows its loading state, and Cancel, Previous and every rail step are disabled. |
+| `loading` | `boolean` | `false` | false | Submit in progress: the primary action shows its loading state, and Previous and every rail step are disabled. |
 | `ariaLabel` | `string` | `''` | false | Accessible name for the wizard region. Name the task, for example Create application. |
 | `modelValue` | `number \| undefined` | `undefined` | false | Two-way value (`v-model`). |
 
@@ -60,13 +62,13 @@
 | --- | --- | --- |
 | `next` | `(event: MouseEvent, step: number)` | Fired when Next is activated on any step but the last, **before** the wizard advances. `step` is the zero-based index of the step being left, which is the one to validate. Cancelable: if a handler calls `event.preventDefault()` synchronously, the wizard stays on `step`. Otherwise it writes `step + 1` to the `v-model` index. Not fired by Previous or by rail jumps, which only reach steps the reader has already reached. |
 | `submit` | `(event: MouseEvent)` | Fired when the primary action is activated on the last step. The wizard changes no state. The consumer starts the request and binds `loading`. Not fired while `loading`. |
-| `cancel` | `(event: MouseEvent)` | Fired when Cancel is activated. The wizard changes no state, and the consumer decides where to go. Not fired while `loading`. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | The `Wizard.Step` children, in the order they are numbered and navigated. |
+| `header` | — | The page heading (a `PageHeader` naming the create), in the content column above the steps. It scrolls with them. |
 
 ## Sub-component imports
 
@@ -104,32 +106,38 @@ The root composes, and does not re-implement:
   An `optional` step passes the word `Optional` as the `Stepper.Step` description, so it sits directly under the title. The rail's `v-model`
   is the active index as a string, and a rail activation writes `Number(value)` back to the `v-model` index.
 
-- `Button` (`@aziontech/ui/button`) for the three footer actions, all at the house default size
-  (`large`, 40px):
-  - Cancel is `variant="ghost"`, at the start of the footer.
-  - Previous is `variant="outline"`, at the end, so the filled primary action is the only filled button in the footer. It is not rendered (`v-if`, not hidden) on step 1.
-  - Next is `variant="primary"`, at the end. On the last step its label becomes `submitLabel`, it emits
+- `ScrollArea` (`@aziontech/ui/scroll-area`) with `fade` for the content column, so the step scrolls
+  on its own and fades the edge that has more content past it.
+
+- `Button` (`@aziontech/ui/button`) for the two footer actions, both `size="medium"` (32px), the size
+  of a create page's actions:
+  - Previous is `variant="outline"`, at the start of the footer, so the filled primary action is the only filled button in the footer. It is not rendered (`v-if`, not hidden) on step 1.
+  - Next is `variant="primary"`, at the end (`ms-auto`). On the last step its label becomes `submitLabel`, it emits
     `submit` instead of `next`, and it carries `loading`.
 
-- `wizard-step/wizard-step.vue` — one step: its header and its content. It registers itself with the
+- `wizard-step/wizard-step.vue`: one step: its header and its content. It registers itself with the
   root on mount and reads back its zero-based index, the total, and whether it is the active step. It
   always renders its own root (a `<div role="group">` labelled by its heading), so document-order
   registration works. When inactive, that root is `hidden` and its content is not mounted (`v-if`).
   When active, it renders:
-  - The header: the counter `Step {n} of {N}` as a plain muted body-text paragraph (sentence case, not an
-    overline kicker) with an id from `useId()`.
+  - The header: the counter `Step {n} of {N}` as a visually hidden paragraph (`sr-only`) with an id from
+    `useId()`; the rail shows the position on screen, and the root's progress line does when the rail hides.
   - The title as an `<h2 tabindex="-1">` with `aria-describedby` pointing at the counter, followed by
     `Optional` when `optional` is set.
   - The `description` paragraph, only when non-empty.
   - Below the header, the default slot inside a `<Transition>` that fades it in.
   - When it becomes active after the initial render, it moves focus to its heading.
-  - Props: `title?: string` (default `''` — what this step decides, in the reader's words; shown in the
-    rail and as the step heading), `description?: string` (default `''` — one line under the heading
-    saying what the step is for; omitted when empty), `optional?: boolean` (default `false` — marks the
+  - Props: `title?: string` (default `''`: what this step decides, in the reader's words; shown in the
+    rail and as the step heading), `description?: string` (default `''`: one line under the heading
+    saying what the step is for; omitted when empty), `optional?: boolean` (default `false`: marks the
     step as skippable: shows `Optional` beside the title in the rail and in the header),
-    `invalid?: boolean` (default `false` — the step holds an error: the rail shows it in the error
-    state and the step root carries `data-invalid`).
-  - Slot: `default` — the step's content (fields, review summary).
+    `invalid?: boolean` (default `false`: the step holds an error: the rail shows it in the error
+    state and the step root carries `data-invalid`), `type?: WizardStepType` (default `'form'`;
+    `'form' | 'choice'`: a `form` step shows its header and the Next action; a `choice` step is
+    answered by picking, so its header is visually hidden (`sr-only`, still the group's name and the
+    focus target), its content starts at the top, and the root hides the `header` slot and the primary
+    action while it is on screen).
+  - Slot: `default`: the step's content (fields, review summary).
   - `data-testid` fallback: `wizard-step` (consumer `data-testid` wins).
 
 Resulting layout (no per-component `package.json`; the root `packages/ui/package.json#exports`
@@ -183,22 +191,21 @@ State matrix:
 
 | State         | Trigger                               | Renders                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| first step    | `modelValue === 0`                    | Previous is not rendered. The footer shows Cancel at the start and Next at the end.                                                                                                                                                                                                                                                                                                  |
-| middle step   | `0 < modelValue < N − 1`              | Cancel, Previous and Next.                                                                                                                                                                                                                                                                                                                                                           |
+| first step    | `modelValue === 0`                    | Previous is not rendered. The footer shows Next at the end.                                                                                                                                                                                                                                                                                                  |
+| middle step   | `0 < modelValue < N − 1`              | Previous at the start and Next at the end.                                                                                                                                                                                                                                                                                                                                                           |
 | last step     | `modelValue === N − 1`                | The primary action reads `submitLabel` and emits `submit`.                                                                                                                                                                                                                                                                                                                           |
 | single step   | `N === 1`                             | Previous is not rendered, and the primary action is the submit action from the start.                                                                                                                                                                                                                                                                                                |
-| loading       | `loading`                             | The primary `Button` gets `loading` (spinner + `aria-busy`, click suppressed). Cancel and Previous are `disabled`, and every `Stepper.Step` is `disabled`.                                                                                                                                                                                                                           |
+| loading       | `loading`                             | The primary `Button` gets `loading` (spinner + `aria-busy`, click suppressed). Previous is `disabled`, and every `Stepper.Step` is `disabled`.                                                                                                                                                                                                                           |
 | next blocked  | `next` handler calls `preventDefault` | The wizard stays on the step. The consumer renders the reason inside the step's slot.                                                                                                                                                                                                                                                                                                |
 | invalid step  | `Wizard.Step` `invalid`               | The step root carries `data-invalid`. Its rail step carries `data-invalid` and renders the `Stepper.Step` `error` state: the danger dot with the warning glyph and the screen-reader word `Needs attention`.                                                                                                                                                                         |
 | step reached  | the `v-model` index once held a step  | That step and every step before it stay reachable from the rail after the reader goes back.                                                                                                                                                                                                                                                                                          |
-| narrow box    | wizard box under `@2xl`               | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, announced through `useAnnouncer`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below.                            |
-| narrow footer | wizard box under `@sm` (408 px)       | The footer wraps: Cancel and Previous share the first row (Cancel at the start, Previous at the end) and the primary action takes the full width on its own row below, so a long `submitLabel` is never cut off. The order on screen is the DOM and focus order: Cancel, Previous, primary.                                                                                          |
-| long step     | the step runs past the scroll box     | The footer sticks to the bottom of the nearest scroll container (`sticky bottom-0 z-10` on `--wizard-footer-background`, which falls back to `--bg-canvas`, `--spacing-md` above and below the buttons), so Cancel, Previous and Next stay reachable without scrolling to the end. A field the reader tabs to scrolls clear of it (`scroll-mb-32` on the step's focusable controls). |
+| narrow box    | wizard box under `@2xl`               | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, announced through `useAnnouncer`, `data-testid="<testid>__progress"`) at the top of the content column, the only counter on screen (the step header's counter is visually hidden at every width); the step title follows it and the footer stays below.                            |
+| narrow footer | the labels do not fit on one row      | The footer keeps Previous at the start and the primary action at the end; when a long `submitLabel` does not fit beside Previous the row wraps and the primary action moves to its own row, still at the end, so it is never cut off. The order on screen is the DOM and focus order: Previous, primary.                                                                                          |
+| long step     | the step runs past the scroll box     | The content column is a `ScrollArea` with `fade`: it scrolls on its own and masks the edge that still has content past it, by the distance left (at most 64px), so the last field never ends on a hard cut. The footer is a fixed bar below it (`shrink-0`, `--bg-canvas` with a top rule in `--border-default`, `--spacing-md` above and below the buttons), never over the step, so Previous and Next stay reachable without scrolling to the end and a field's error is never hidden behind them. A field the reader tabs to scrolls clear of the fade (the scroll area's `scroll-padding`). |
+| step change   | the `v-model` index changes after mount | The content column scrolls back to its top, so the page heading and the new step's header show first. |
+| choice step   | the active `Wizard.Step` has `type="choice"` | The step is answered by picking inside it (a chooser that sets the `v-model` index itself), so the root hides the `header` slot and the primary action, and the step's header is visually hidden; the content brings its own heading. Previous stays when the step is not the first; on the first step the footer is not rendered. |
 
-Layout from `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box): a row with the rail column (`@2xl/wizard:w-(--container-3xs) @2xl/wizard:shrink-0`) on the start
-side and the content column (`min-w-0 flex-1`) beside it. The content column stacks the active step,
-then the footer. The footer is a row with Cancel at the start and Previous + Next grouped at the end,
-separated from the content by a top border, and sticks to the bottom of the scroll container while the step is longer than the view. The footer row wraps (`flex-wrap`, the Previous + Next group too) rather than overflow, and under `@sm` of the wizard box it stacks as the narrow footer state describes.
+The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a flex column or any box with a set height. From `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box) the rail column sits on the start side: full height, `w-(--container-3xs)`, a `border-e` in `--border-default` at `--border-width-default`, `--spacing-md` inline and `--layout-section-gap` block padding, scrolling on its own when the steps outrun it. Beside it the content column (`min-w-0 flex-1 flex-col`) stacks a `ScrollArea` with `fade` (`flex-1`, `data-testid="<testid>__content"`) over the footer bar. The scroll area holds a form column (`layout-column-form layout-boundary-inline`, `--layout-section-gap` above and below) that stacks the `header` slot (`--layout-section-gap` below it when given), the progress line and the active step. The footer bar (`shrink-0`, `data-testid="<testid>__bar"`) spans the content column with `--bg-canvas` and a top rule in `--border-default` at `--border-width-default`, and holds the same form column with a row of Previous at the start and the primary action at the end; it stays fixed at the bottom of the view because the scroll area takes the rest of the height, and the scroll area's fade dissolves the step into it. The footer row wraps (`flex-wrap`) rather than overflow.
 
 - Server render and hydration: steps register from their own setup, after the root has rendered, so until mount the root does not use the step count. The step shown, `data-active-step` and Previous follow the requested `v-model` index (clamped at 0), and the primary action reads Next; on mount the index is clamped to the registered steps and the last step reads the submit label. The server HTML and the first client render therefore match.
 
@@ -209,8 +216,8 @@ separated from the content by a top border, and sticks to the bottom of the scro
 focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic focus target
   (`tabindex="-1"`), not a control, so it is out of the Tab order and draws no ring.
 - Keyboard map:
-  - `Tab` order: the enabled rail steps (every step up to the furthest one reached), then the step
-    content, then the footer (Cancel, Previous, Next/submit).
+  - `Tab` order: the enabled rail steps (every step up to the furthest one reached), then the `header`
+    slot, the step content, then the footer (Previous, Next/submit).
   - `Enter` / `Space` on an enabled rail step jumps to it, back or forward.
   - `Enter` / `Space` on a footer button activates it.
   - Disabled rail steps and actions are skipped by `Tab`.
@@ -231,7 +238,7 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
     render announces nothing (only a change is spoken).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled actions while `loading`
 - `motion-reduce:transition-none` on the step-content transition; the composed parts carry their own
-- Touch target ≥40×40 px: the footer buttons are `large` (40px), and the rail steps are full-width rows
+- Touch target ≥40×40 px: the footer buttons are `medium` (32px) and reach 44px on a coarse pointer (owned by `Button`), and the rail steps are full-width rows
   at least 40px tall (owned by `Stepper.Step`)
 
 ## Right-to-left
@@ -244,7 +251,7 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
 ## Responsive
 
 - Container queries: `@container/wizard` on the root. From `@2xl` (752 px) the rail sits beside the content; below it the rail hides and the root shows `Step n of N`.
-- Footer: one row from `@sm` (408 px) of the wizard box, wrapping when the labels do not fit. Below `@sm` the Previous + Next group joins the footer row (`@max-sm/wizard:contents`), Cancel and Previous share the first row and the primary action goes full width (`@max-sm/wizard:w-full`) on the row below. The order is the DOM order, so focus and reading order match the screen, and `start` / `end` follow the text direction.
+- Footer: one row with Previous at the start and the primary action at the end (`ms-auto`), wrapping when the labels do not fit, with the primary action kept at the end. The order is the DOM order, so focus and reading order match the screen, and `start` / `end` follow the text direction.
 - Reflow: no horizontal scroll and no clipped action at 320 px; the footer carries `data-testid="<testid>__footer"`.
 
 ## Examples

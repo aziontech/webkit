@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: f27078adc250a052c45ca5c6aa46531b29361c30ed683af645b210aaff186ea0
+checksum: 73b06a944ba83b30f8f9f0e2c42974483d1ee463d11d6e596aff3e74983c7885
 created: 2026-11-23
 last_updated: 2026-11-23
 ---
@@ -27,18 +27,18 @@ Countdown shows the time left until a deadline as a compact tag: the SLA badge o
 
 ## When NOT to use
 
-- A moment in the past or future with no urgency (created at, last deployed) → use `timestamp` (`format="relative"`).
-- A generic status or category label → use `tag`.
-- A count on an icon or a tab → use `badge`.
-- The severity of a security finding → use `severity-tag`.
-- The status of a running job or deployment → use `status-indicator`.
-- A date the person picks → use `date-picker`.
+- A moment in the past or future with no urgency (created at, last deployed): use `timestamp` (`format="relative"`).
+- A generic status or category label: use `tag`.
+- A count on an icon or a tab: use `badge`.
+- The severity of a security finding: use `severity-tag`.
+- The status of a running job or deployment: use `status-indicator`.
+- A date the person picks: use `date-picker`.
 
 ## Related
 
-- `timestamp` — the same parsing and relative phrasing for a moment with no deadline; pair them when people need the exact due date beside the countdown.
-- `tag` — Countdown renders through Tag (`severity` neutral, warning or danger, with an icon); use Tag directly for a label that does not depend on time.
-- `config-provider` — `now` fixes the reference time (examples, tests, server render); `locale` sets the language of the phrase.
+- `timestamp`: the same parsing and relative phrasing for a moment with no deadline; pair them when people need the exact due date beside the countdown.
+- `tag`: Countdown renders through Tag (`severity` neutral, warning or danger, with an icon); use Tag directly for a label that does not depend on time.
+- `config-provider`: `now` fixes the reference time (examples, tests, server render); `locale` sets the language of the phrase.
 - Look-alikes: Countdown imports `Tag` and the Timestamp parsing, so `check:look-alikes` reads it as reuse of both, not as a second tag or a second timestamp; `badge` (a count) and `severity-tag` (a findings scale) share no job with it.
 
 ## Best practices
@@ -185,11 +185,11 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 ## Examples
 
-- Default — the three states side by side with a fixed `now`: remaining (`Due in 5h`), warning (`Due in 45m`) and overdue (`Overdue by 15m`), each labelled `First reply`.
-- Paused — a paused SLA next to a running one, as a ticket header shows it while it waits on the customer.
-- Expiry — `type="expiry"` for a certificate, an API key and a trial: `Expires in 30 days`, `Expires tomorrow`, `Expired yesterday`.
-- Sizes — `small` and `medium`.
-- Ticket list — Countdown in a small table of tickets (Acme sample data) with the first-reply SLA per row. Justified addition: the SLA column is the job it is built for, and only a composed list shows several states at once.
+- Default: the three states side by side with a fixed `now`: remaining (`Due in 5h`), warning (`Due in 45m`) and overdue (`Overdue by 15m`), each labelled `First reply`.
+- Paused: a paused SLA next to a running one, as a ticket header shows it while it waits on the customer.
+- Expiry: `type="expiry"` for a certificate, an API key and a trial: `Expires in 30 days`, `Expires tomorrow`, `Expired yesterday`.
+- Sizes: `small` and `medium`.
+- Ticket list: Countdown in a small table of tickets (Acme sample data) with the first-reply SLA per row. Justified addition: the SLA column is the job it is built for, and only a composed list shows several states at once.
 
 ## Constraints — DO NOT
 

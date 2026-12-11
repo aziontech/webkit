@@ -2,6 +2,7 @@
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Button from '@aziontech/ui/button'
   import PageHeader from '@aziontech/ui/page-header'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
   import { ref } from 'vue'
@@ -22,10 +23,9 @@
       <i class="az az-box" />
     </template>
     <template #meta>
-      <Tag
+      <StatusIndicator
         label="Active"
         severity="success"
-        size="small"
       />
       <Tag
         label="production"

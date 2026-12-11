@@ -1,7 +1,6 @@
 import type { ChartColor, ChartSeries } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { FilteringProperty } from '@aziontech/ui/property-filter'
-import type { ToggleGroupOption } from '@aziontech/ui/toggle-group'
 
 import { type MetricFormat, metricQuery } from './analytics-report'
 
@@ -92,7 +91,7 @@ const statusBreakdown: Breakdown = {
   id: 'status-upstream',
   title: 'Status and upstream status',
   hint: 'Requests per status code returned to the user and the status the origin answered with.',
-  search: 'Search status codes',
+  search: 'Filter status codes',
   classes: true,
   columns: [
     breakdownColumn('status', 'Status'),
@@ -127,7 +126,7 @@ const addressBreakdown: Breakdown = {
   id: 'addresses',
   title: 'IP address information',
   hint: 'Requests per client address, with its network, country and region.',
-  search: 'Search addresses, networks or countries',
+  search: 'Filter addresses, networks or countries',
   columns: [
     breakdownColumn('remoteAddress', 'IP address'),
     breakdownColumn('asn', 'Network'),
@@ -162,7 +161,7 @@ const sourceBreakdown: Breakdown = {
   id: 'sources',
   title: 'Top denied sources',
   hint: 'Client addresses the firewall denied most often, with their network and main threat.',
-  search: 'Search addresses, networks or threats',
+  search: 'Filter addresses, networks or threats',
   columns: [
     breakdownColumn('remoteAddress', 'IP address'),
     breakdownColumn('asn', 'Network'),
@@ -189,12 +188,13 @@ const sourceBreakdown: Breakdown = {
   }))
 }
 
-export const statusClasses: ToggleGroupOption[] = [
-  { label: 'All', value: 'all' },
-  { label: '2xx', value: '2' },
-  { label: '3xx', value: '3' },
-  { label: '4xx', value: '4' },
-  { label: '5xx', value: '5' }
+export const statusClassProperties: FilteringProperty[] = [
+  {
+    key: 'statusClass',
+    label: 'Status class',
+    operators: ['=', '!='],
+    options: ['2', '3', '4', '5'].map((value) => ({ value, label: `${value}xx` }))
+  }
 ]
 
 export const sampleMetricsFilters: FilteringProperty[] = [

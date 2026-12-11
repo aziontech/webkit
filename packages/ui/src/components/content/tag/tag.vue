@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { inAppPath } from '../../../utils/safe-href'
   import type { Severity } from '../../../utils/severity'
   import { labelDirection } from '../../../utils/text-direction'
 
@@ -30,6 +31,8 @@
     size?: TagSize
     /** Azion icon class for the leading icon. */
     icon?: string
+    /** In-app path of the record the tag names (a version of a resource); set, the tag renders as an anchor that opens it. */
+    href?: string
   }
 
   const props = withDefaults(defineProps<TagProps>(), {
@@ -37,7 +40,8 @@
     variant: 'primary',
     severity: undefined,
     size: 'medium',
-    icon: ''
+    icon: '',
+    href: ''
   })
 
   defineSlots<{
@@ -47,6 +51,8 @@
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tag')
+
+  const link = computed(() => inAppPath(props.href))
 
   const SEVERITIES: readonly TagSeverity[] = ['neutral', 'info', 'success', 'warning', 'danger']
   const VARIANTS: readonly TagVariant[] = ['primary', 'accent', 'contrast']
@@ -69,13 +75,17 @@
     'data-[severity=neutral]:text-(--text-default) ' +
     'data-[variant=accent]:bg-(--accent) data-[variant=accent]:text-(--accent-foreground) data-[variant=contrast]:bg-(--bg-contrast) data-[variant=contrast]:text-(--text-contrast) ' +
     'data-[severity=success]:bg-(--success) data-[severity=success]:text-(--success-foreground) data-[severity=info]:bg-(--info) data-[severity=info]:text-(--info-foreground) ' +
-    'data-[severity=warning]:bg-(--warning) data-[severity=warning]:text-(--warning-foreground) data-[severity=danger]:bg-(--danger) data-[severity=danger]:text-(--danger-foreground)'
+    'data-[severity=warning]:bg-(--warning) data-[severity=warning]:text-(--warning-foreground) data-[severity=danger]:bg-(--danger) data-[severity=danger]:text-(--danger-foreground) ' +
+    'no-underline underline-offset-2 outline-none focus-ring-offset data-[link]:hover:underline'
 </script>
 
 <template>
-  <span
+  <component
+    :is="link ? 'a' : 'span'"
     data-slot="tag"
     v-bind="$attrs"
+    :href="link ?? undefined"
+    :data-link="link ? true : null"
     :data-testid="testId"
     :data-severity="resolvedSeverity"
     :data-variant="resolvedVariant"
@@ -97,5 +107,5 @@
     >
       {{ label }}
     </span>
-  </span>
+  </component>
 </template>

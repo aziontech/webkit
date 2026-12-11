@@ -1,0 +1,57 @@
+{
+ "models": [
+  "modelValue"
+ ],
+ "props": [
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Form field name shared by the three radios; the chosen mode submits under it. Empty uses a generated name."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the three cards and applies the disabled look."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the group when no Field label names it. Empty uses the locale catalog (`Theme`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "ThemePickerValue",
+   "default": "'system'",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "purpose": "ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it (GitHub's \"Theme preferences\", Vercel's and Linear's \"Interface theme\"). The Light card draws its preview under `data-theme=\"light\"` and the Dark card under `data-theme=\"dark\"`, whatever the page theme; the System card draws the light drawing with the dark one over its inline-end half. It renders a `RadioGroup` root with `orientation=\"horizontal\"` and `variant=\"card\"` (the card spacing and stretched row; no `RadioGroup.Item` is rendered, so the variant only sets the layout), which owns the group role, the shared form `name`, the Field wiring and the `disabled` state, and draws each card as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering the card. `RadioGroup.Item` with `variant=\"card\"` cannot hold the preview: its label row sizes to its text, so a full-width drawing collapses. ThemePicker reflects and emits the mode through `v-model` and applies no global side effect, as ThemeSwitcher does, which stays the compact control of app chrome (the account menu, a site header); its value type is ThemeSwitcher's, so one app value binds both.",
+ "useWhen": [
+  "Use ThemePicker for the theme choice on a settings or onboarding page, where the person decides once and reads the result; in app chrome (an account menu, a header) use ThemeSwitcher.",
+  "An Appearance section of account, organization or onboarding settings."
+ ],
+ "avoidWhen": [
+  "The quick theme toggle in a header, footer or account menu: use `theme-switcher`.",
+  "Any other choice of one among a few options: use `radio-group` (with `variant=\"card\"` for cards).",
+  "A colour choice: use `color-swatch-picker`."
+ ],
+ "related": [
+  "`theme-switcher`: the same three modes as an icon-only segmented control, for app chrome; `ThemePickerValue` is the same union as `ThemeSwitcherValue`. The two share a purpose by design (the owner kept ThemeSwitcher for the account-menu shortcut); `check:look-alikes` judges the pair, and if it reports it, both read their modes from one shared module.",
+  "The selected card fill is `--bg-selected`, the documented selected pair with `--border-selected`, not the `--primary-selected` the RadioGroup card uses.",
+  "`radio-group`: ThemePicker renders its root and builds its cards on `useRadioGroupContext`, so the keyboard, form and Field behaviour are RadioGroup's.",
+  "`settings-row`: the row a ThemePicker sits in on a settings page; use `variant=\"stacked\"` so the three cards get the full width."
+ ],
+ "bestPractices": [
+  "Bind with `v-model` and apply the mode in the app (a `data-theme` attribute on the document, resolving `system` from `prefers-color-scheme`), and persist it on the app side.",
+  "Keep one theme control per screen: a settings page uses ThemePicker, the account menu keeps its ThemeSwitcher shortcut, and both bind the same app value.",
+  "Inside a `SettingsRow`, pass `aria-label` equal to the row title; inside a `Field`, the `Field.Label` names the group through `aria-labelledby`.",
+  "Set `name` when the form posts natively."
+ ]
+}

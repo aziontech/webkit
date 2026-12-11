@@ -7,17 +7,33 @@
     type ConsoleLayoutAccount,
     type ConsoleLayoutNavGroup
   } from '@aziontech/ui/console-layout-root'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import ConversationHistory, {
+    type ConversationHistoryItem
+  } from '@aziontech/ui/conversation-history'
   import HighlightButton from '@aziontech/ui/highlight-button'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
-  import { computed } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
-  import { sampleAccount, sampleNavigation, sampleRecents } from './sample'
+  import AccountMenu from './parts/account-menu.vue'
+  import SidebarAgentSetup from './parts/sidebar-agent-setup.vue'
+  import SidebarLimits from './parts/sidebar-limits.vue'
+  import {
+    sampleAccount,
+    sampleAgentPrompt,
+    sampleChats,
+    sampleChatsNow,
+    sampleLimits,
+    sampleNavigation,
+    sampleRecents,
+    sampleSwitchAccounts,
+    sampleWorkspaceKey,
+    type ShellConsoleLimit,
+    type ShellConsoleSwitchAccount
+  } from './sample'
 
   /** A page the search palette lists under Recents. */
   export interface ShellConsoleRecent {
@@ -44,6 +60,16 @@
     activeId?: string
     /** The trail of the current page, for example from route meta; a page may replace it with `ConsoleLayout.Breadcrumb`. */
     breadcrumbs?: BreadcrumbItemData[]
+    /** The AI chats the AI panel lists. Left out, the sample chats render. */
+    chats?: ConversationHistoryItem[]
+    /** The plan's metered resources, shown in the Plan usage popover at the foot of the sidebar. Left out, the sample limits render; an empty list hides the item. */
+    limits?: ShellConsoleLimit[]
+    /** Where the Plan usage item leads: the app's usage page. */
+    usageHref?: string
+    /** The prompt the Set up your coding agent button copies, above Plan usage at the foot of the sidebar. Left out, the sample prompt; an empty string hides the button. */
+    agentPrompt?: string
+    /** The account tree (organizations, groups and workspaces) behind the account menu's Organization row and its sub-menu. Left out, the sample tree renders; an empty list hides the row. */
+    hierarchy?: ShellConsoleSwitchAccount[]
   }
 
   const props = withDefaults(defineProps<ShellConsoleProps>(), {
@@ -52,7 +78,12 @@
     account: () => sampleAccount,
     recents: () => sampleRecents,
     activeId: undefined,
-    breadcrumbs: () => []
+    breadcrumbs: () => [],
+    chats: () => sampleChats,
+    limits: () => sampleLimits,
+    usageHref: '/settings/usage',
+    agentPrompt: sampleAgentPrompt,
+    hierarchy: () => sampleSwitchAccounts
   })
 
   const emit = defineEmits<{
@@ -62,11 +93,32 @@
     create: [event: MouseEvent | KeyboardEvent]
     /** Any other palette value (`recent:<id>`, `action:<id>`) for the app to route. */
     'search-select': [event: MouseEvent | KeyboardEvent, value: string]
-    /** Any other account menu value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`). */
+    /** Any other account menu value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`; from the Organization sub-menu `organization:<id>`, `switch-account`, `manage-resources`, `create-organization`). */
     'account-select': [event: MouseEvent | KeyboardEvent, value: string]
+    /** New chat in the AI panel: the app opens an empty conversation. */
+    'chat-create': [event: MouseEvent]
+    /** Upgrade plan in Plan usage: the app opens its plans. */
+    upgrade: [event: MouseEvent]
+    /** Set up your coding agent at the foot of the sidebar copied its prompt. */
+    'agent-prompt-copy': [event: MouseEvent | KeyboardEvent, value: string]
   }>()
 
   const toolsOpen = defineModel<boolean>('toolsOpen', { default: false })
+
+  /** Whether the rail is expanded on wide layouts; false collapses it to its icon rail. */
+  const navigationOpen = defineModel<boolean>('navigationOpen', { default: true })
+
+  /** The navigation group open in the panel beside the activity bar (`ai` for the chats); empty follows the current page. */
+  const activityKey = defineModel<string>('activityKey', { default: '' })
+
+  /** The chat open in the AI panel; null starts a new one. */
+  const activeChatKey = defineModel<string | null>('activeChatKey', { default: null })
+
+  /** Id of the account in `hierarchy` the console works in; the account menu's Organization row names its organization and it. Left out, the sample workspace. */
+  const workspaceKey = defineModel<string>('workspaceKey', { default: sampleWorkspaceKey })
+
+  /** Whether Set up your coding agent shows at the foot of the sidebar; Dismiss sets it to false, so persist it to remove the button for good. */
+  const agentSetup = defineModel<boolean>('agentSetup', { default: true })
 
   defineSlots<{
     /** The page body; a stand-in list page when empty. */
@@ -77,6 +129,8 @@
     'header-leading'(props: { compact: boolean }): unknown
     /** Content under the wordmark in the rail. */
     'sidebar-header'(props: { compact: boolean }): unknown
+    /** Pinned content at the foot of the sidebar, in place of Set up your coding agent and Plan usage; rail is true while the sidebar is collapsed and the content sits in the icon bar. */
+    'sidebar-secondary'(props: { rail: boolean; compact: boolean }): unknown
     /** Flash messages above the page body. */
     notifications(): unknown
     /** The tools region beside the content. */
@@ -96,10 +150,16 @@
     else emit('search-select', event, String(value))
   }
 
+  const secondaryEl = ref<HTMLElement | null>(null)
+
+  const onAgentSetupClose = async () => {
+    agentSetup.value = false
+    await nextTick()
+    secondaryEl.value?.querySelector<HTMLElement>('button, a[href]')?.focus()
+  }
+
   const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'logout') emit('sign-out', event)
-    else if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
-      theme.value = value.slice('theme:'.length) as typeof theme.value
     else emit('account-select', event, String(value))
   }
 </script>
@@ -111,7 +171,10 @@
     :active-id="activeId"
     :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
+    v-model:navigation-open="navigationOpen"
+    v-model:activity-key="activityKey"
     :tools-label="toolsLabel"
+    activity-bar
     @search-select="onSearchSelect"
     @account-select="onAccountSelect"
   >
@@ -123,6 +186,56 @@
         name="sidebar-header"
         :compact="compact"
       />
+    </template>
+
+    <template #activity-panel="{ id }">
+      <ConversationHistory
+        v-if="id === 'ai'"
+        v-model="activeChatKey"
+        aria-label="AI chats"
+        :items="chats"
+        :now="sampleChatsNow"
+        creatable
+        show-time
+        @create="(event) => emit('chat-create', event)"
+      />
+    </template>
+
+    <template
+      v-if="$slots['sidebar-secondary'] || limits.length || (agentPrompt && agentSetup)"
+      #sidebar-secondary="{ rail, compact }"
+    >
+      <slot
+        name="sidebar-secondary"
+        :rail="rail"
+        :compact="compact"
+      >
+        <div
+          v-if="!compact && rail"
+          ref="secondaryEl"
+          class="flex flex-col items-center gap-(--spacing-xs)"
+        >
+          <SidebarAgentSetup
+            v-if="agentPrompt && agentSetup && !navigationOpen"
+            :prompt="agentPrompt"
+            rail
+            @copy="(event, value) => emit('agent-prompt-copy', event, value)"
+            @close="onAgentSetupClose"
+          />
+          <SidebarLimits
+            v-if="limits.length"
+            :limits="limits"
+            :href="usageHref"
+            @upgrade="(event) => emit('upgrade', event)"
+          />
+        </div>
+        <SidebarAgentSetup
+          v-else-if="!compact && agentPrompt && agentSetup"
+          :prompt="agentPrompt"
+          @copy="(event, value) => emit('agent-prompt-copy', event, value)"
+          @close="onAgentSetupClose"
+        />
+      </slot>
     </template>
 
     <template
@@ -228,131 +341,12 @@
     </template>
 
     <template #account-menu>
-      <DropdownMenu.Group>
-        <template #header>
-          <div class="flex min-w-0 flex-col">
-            <span class="truncate text-label-md text-(--text-default)">{{ account.name }}</span>
-            <span class="truncate text-body-xs text-(--text-muted)">{{ account.email }}</span>
-          </div>
-        </template>
-        <DropdownMenu.Item
-          value="profile"
-          label="Your profile"
-        >
-          <template #trailing>
-            <i
-              class="az az-user"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="settings"
-          label="Account settings"
-        >
-          <template #trailing>
-            <i
-              class="az az-settings"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="personal-tokens"
-          label="Personal tokens"
-        >
-          <template #trailing>
-            <i
-              class="az az-key"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group label="Theme">
-        <DropdownMenu.Item
-          value="theme:system"
-          label="System"
-          type="radio"
-          :selected="theme === 'system'"
-        >
-          <template #trailing>
-            <i
-              class="az az-desktop"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:dark"
-          label="Dark"
-          type="radio"
-          :selected="theme === 'dark'"
-        >
-          <template #trailing>
-            <i
-              class="az az-moon"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:light"
-          label="Light"
-          type="radio"
-          :selected="theme === 'light'"
-        >
-          <template #trailing>
-            <i
-              class="az az-sun"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group>
-        <DropdownMenu.Item
-          value="docs"
-          label="Docs"
-        >
-          <template #trailing>
-            <i
-              class="az az-book"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="logout"
-          label="Log out"
-        >
-          <template #trailing>
-            <i
-              class="az az-log-out rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group>
-        <DropdownMenu.Item
-          value="upgrade"
-          label="Upgrade to Pro"
-        >
-          <template #trailing>
-            <i
-              class="az az-sparkles"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <div class="flex justify-center px-(--spacing-xs) py-(--spacing-2xs)">
-          <StatusIndicator
-            severity="success"
-            label="All systems operational"
-          />
-        </div>
-      </DropdownMenu.Group>
+      <AccountMenu
+        v-model:theme="theme"
+        :account="account"
+        :hierarchy="hierarchy"
+        :workspace-key="workspaceKey"
+      />
     </template>
 
     <template

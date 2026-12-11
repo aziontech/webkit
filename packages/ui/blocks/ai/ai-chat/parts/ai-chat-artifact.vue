@@ -21,7 +21,7 @@
     ref="canvasEl"
     v-model:version="version"
     :title="title"
-    :meta="`SQL · ${lines} lines`"
+    :meta="`SQL, ${lines} lines`"
     type="code"
     :versions="versions.length"
     :copy-value="code"

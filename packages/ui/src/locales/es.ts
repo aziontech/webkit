@@ -13,6 +13,10 @@ export const es: Messages = {
     phraseMismatch: 'El texto no coincide con {phrase}. Escríbelo exactamente para confirmar.'
   },
   agentQuestion: {
+    pickAnswer: 'Elige una respuesta.',
+    enterAnswer: 'Escribe una respuesta.',
+    previous: 'Atrás',
+    progress: 'Pregunta {index} de {count}',
     submit: 'Enviar',
     yes: 'Sí',
     no: 'No',
@@ -137,11 +141,13 @@ export const es: Messages = {
     model: 'Modelo',
     mode: 'Modo',
     searchModels: 'Buscar modelos...',
-    providers: 'Proveedores',
+    moreModels: 'Más modelos',
     favorites: 'Favoritos',
     addFavorite: 'Añadir a favoritos',
     removeFavorite: 'Quitar de favoritos',
-    noFavorites: 'Aún no hay favoritos',
+    favorite: 'Favorito',
+    favoriteAdded: '{model} añadido a favoritos',
+    favoriteRemoved: '{model} quitado de favoritos',
     access: 'Permisos',
     context: 'Elegir contexto',
     contextRemove: 'Quitar contexto',
@@ -185,6 +191,7 @@ export const es: Messages = {
   },
   sources: {
     label: 'Fuentes',
+    extra: '+{count}',
     cited: 'Citas',
     more: 'Más',
     count: {
@@ -472,6 +479,7 @@ export const es: Messages = {
     home: 'Inicio de Azion',
     openNavigation: 'Abrir navegación',
     accountMenu: 'Menú de la cuenta',
+    activityBar: 'Secciones',
     accountMenuFor: '{initials}, {name}, menú de la cuenta',
     searchPlaceholder: 'Buscar páginas y comandos',
     noMatch: 'Ninguna página o comando coincide con la búsqueda.',
@@ -1344,7 +1352,9 @@ export const es: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    move: 'Mover',
+    moveHint: 'Arrastra o pulsa Flecha izquierda o Flecha derecha para mover.'
   },
   tableRefreshButton: {
     label: 'Actualizar'
@@ -1411,6 +1421,12 @@ export const es: Messages = {
     keyReserved: 'Las claves no pueden empezar con "{prefix}".',
     keyInvalid: 'Usa solo letras, números, espacios y + - = . _ : / @.',
     tooLong: 'Usa {max} caracteres o menos.'
+  },
+  themePicker: {
+    label: 'Tema',
+    light: 'Claro',
+    dark: 'Oscuro',
+    system: 'Sistema'
   },
   themeSwitcher: {
     label: 'Tema',
@@ -1522,7 +1538,7 @@ export const es: Messages = {
     over: '{name} por {label}',
     danger: '{name}, en riesgo',
     warning: '{name}, con una alerta',
-    viewport: 'Diagrama con desplazamiento',
+    viewport: 'Lienzo del diagrama',
     stepLink: '{name} (paso {step})',
     connectsTo: 'Conecta con {names}',
     layout: 'Diseño del diagrama',
@@ -1533,6 +1549,17 @@ export const es: Messages = {
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     fit: 'Ajustar el diagrama',
+    zoom: 'Zoom',
+    resetZoom: 'Restablecer zoom, ahora {level}',
+    focusSelection: 'Acercar al nodo seleccionado',
+    arrange: 'Organizar',
+    undo: 'Deshacer el último movimiento',
+    lock: 'Fijar los nodos en su lugar',
+    snap: 'Ajustar a la cuadrícula',
+    menu: 'Acciones del diagrama',
+    zoomTo: 'Acercar a {name}',
+    putBack: 'Devolver {name} a su lugar',
+    actualSize: 'Zoom al 100 %',
     emptyTitle: 'Aún no hay nada conectado.',
     loading: 'Cargando el diagrama',
     errorTitle: 'No se pudo cargar el diagrama',
@@ -1620,7 +1647,6 @@ export const es: Messages = {
   wizard: {
     stepOf: 'Paso {step} de {total}',
     optional: 'Opcional',
-    cancel: 'Cancelar',
     previous: 'Anterior',
     next: 'Siguiente',
     submit: 'Crear'
@@ -1652,6 +1678,14 @@ export const es: Messages = {
   },
   saveBar: {
     saveShortcut: 'Guardar cambios'
+  },
+  selectionBar: {
+    selected: {
+      one: '{count} seleccionado',
+      other: '{count} seleccionados'
+    },
+    clear: 'Borrar selección',
+    label: 'Acciones de la selección'
   },
   shortcutsDialog: {
     title: 'Atajos de teclado',
@@ -1699,7 +1733,9 @@ export const es: Messages = {
     reorderLocked: 'Quita el orden para reordenar las filas.',
     reorderMoved: '{name} movido a la posición {position} de {total}.',
     reorderDropped: '{name} soltado en la posición {position} de {total}.',
-    reorderCancelled: 'Reordenación cancelada.'
+    reorderCancelled: 'Reordenación cancelada.',
+    columnMoved: '{name} se movió a la posición {position} de {total}.',
+    columnMoveCancelled: 'Movimiento cancelado.'
   },
   markdownEditor: {
     label: 'Mensaje',

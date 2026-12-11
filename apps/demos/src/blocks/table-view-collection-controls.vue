@@ -1,14 +1,19 @@
 <script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import IconButton from '@aziontech/ui/icon-button'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
   import type {
+    CollectionColumnPreference,
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
 
-  withDefaults(
+  import type { ColumnGroup } from './table-view.column-groups'
+  import ColumnsMenu from './table-view-columns-menu.vue'
+  import ViewSettings from './table-view-view-settings.vue'
+  import CardsViewSettings from './view-card-view-settings.vue'
+
+  const props = withDefaults(
     defineProps<{
       propertyFilterProps: CollectionPropertyFilterProps
       preferencesProps: CollectionPreferencesProps
@@ -16,14 +21,28 @@
       loading?: boolean
       disabled?: boolean
       downloadDisabled?: boolean
+      columnGroups?: ColumnGroup[]
+      cards?: boolean
     }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
+    {
+      loading: false,
+      disabled: false,
+      downloadDisabled: false,
+      columnGroups: undefined,
+      cards: false
+    }
   )
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const setColumns = (columns: CollectionColumnPreference[]) =>
+    props.preferencesProps['onUpdate:preferences']({ columns })
+
+  const resetColumns = () =>
+    props.preferencesProps['onUpdate:preferences']({ columns: undefined, columnWidths: undefined })
 </script>
 
 <template>
@@ -64,10 +83,26 @@
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
+      <ColumnsMenu
+        :columns="preferencesProps.columns"
+        :groups="columnGroups"
+        :model-value="preferencesProps.preferences.columns"
         :disabled="disabled"
+        @update:model-value="setColumns"
+      />
+      <CardsViewSettings
+        v-if="cards"
+        :preferences="preferencesProps.preferences"
+        :disabled="disabled"
+        @update:preferences="preferencesProps['onUpdate:preferences']"
+        @reset="resetColumns"
+      />
+      <ViewSettings
+        v-else
+        :preferences="preferencesProps.preferences"
+        :disabled="disabled"
+        @update:preferences="preferencesProps['onUpdate:preferences']"
+        @reset="resetColumns"
       />
     </div>
   </header>

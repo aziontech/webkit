@@ -2,7 +2,6 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Select from '@aziontech/ui/select'
-  import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
@@ -28,69 +27,63 @@
 </script>
 
 <template>
-  <SettingsGroup
-    label="New service defaults"
-    anchor="new-service-defaults"
-    hint="What the Deployment Setting created with the next service starts with."
-  >
-    <Card :padded="false">
-      <template #default>
-        <Item.List>
-          <SettingsRow
-            title="Binding policy"
-            description="Whether a version locks the resource IDs it shipped with. Changing it does not touch the settings that already exist."
+  <Card :padded="false">
+    <template #default>
+      <Item.List>
+        <SettingsRow
+          title="Binding policy"
+          description="Whether a version locks the resource IDs it shipped with. Changing it does not touch the settings that already exist."
+        >
+          <Skeleton
+            v-if="firstLoad"
+            height="2.5rem"
+          />
+          <Select
+            :options="BINDING_POLICIES"
+            v-else
+            v-model="form.bindingPolicy"
+            size="large"
+            class="w-full"
+            :disabled="saving"
+            :display-value="bindingLabel"
           >
-            <Skeleton
-              v-if="firstLoad"
-              height="2.5rem"
-            />
-            <Select
-              :options="BINDING_POLICIES"
-              v-else
-              v-model="form.bindingPolicy"
-              size="large"
-              class="w-full"
-              :disabled="saving"
-              :display-value="bindingLabel"
-            >
-              <Select.Trigger aria-label="Binding policy" />
-              <Select.Content />
-            </Select>
-          </SettingsRow>
-          <SettingsRow
-            title="Deployment policy"
-            description="Single serves one version and a deploy replaces it; Versioned gives each version its own URL. An environment can only use a setting that matches its own."
+            <Select.Trigger aria-label="Binding policy" />
+            <Select.Content />
+          </Select>
+        </SettingsRow>
+        <SettingsRow
+          title="Deployment policy"
+          description="Single serves one version and a deploy replaces it; Versioned gives each version its own URL. An environment can only use a setting that matches its own."
+        >
+          <Skeleton
+            v-if="firstLoad"
+            height="2.5rem"
+          />
+          <Select
+            :options="DEPLOYMENT_POLICIES"
+            v-else
+            v-model="form.deploymentPolicy"
+            size="large"
+            class="w-full"
+            :disabled="saving"
+            :display-value="deploymentLabel"
           >
-            <Skeleton
-              v-if="firstLoad"
-              height="2.5rem"
-            />
-            <Select
-              :options="DEPLOYMENT_POLICIES"
-              v-else
-              v-model="form.deploymentPolicy"
-              size="large"
-              class="w-full"
-              :disabled="saving"
-              :display-value="deploymentLabel"
-            >
-              <Select.Trigger aria-label="Deployment policy" />
-              <Select.Content />
-            </Select>
-          </SettingsRow>
-          <SettingsRow
-            title="Apply to existing Deployment Settings"
-            description="Give every setting this account already holds the binding policy above when you save. Default is never changed."
-            variant="compact"
-          >
-            <Switch
-              v-model="form.applyToExisting"
-              :disabled="saving || firstLoad"
-              aria-label="Apply to existing Deployment Settings"
-            />
-          </SettingsRow>
-        </Item.List>
-      </template>
-    </Card>
-  </SettingsGroup>
+            <Select.Trigger aria-label="Deployment policy" />
+            <Select.Content />
+          </Select>
+        </SettingsRow>
+        <SettingsRow
+          title="Apply to existing Deployment Settings"
+          description="Give every setting this account already holds the binding policy above when you save. Default is never changed."
+          variant="compact"
+        >
+          <Switch
+            v-model="form.applyToExisting"
+            :disabled="saving || firstLoad"
+            aria-label="Apply to existing Deployment Settings"
+          />
+        </SettingsRow>
+      </Item.List>
+    </template>
+  </Card>
 </template>

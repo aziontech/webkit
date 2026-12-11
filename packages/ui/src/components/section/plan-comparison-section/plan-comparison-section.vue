@@ -189,11 +189,11 @@
 
   const PLAN_HEADER_CELL_CLASS =
     'sticky top-(--layout-sticky-top) z-20 border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
-    'lg:p-(--spacing-lg) font-normal max-lg:data-folded:hidden'
+    'lg:p-(--spacing-lg) [font-weight:inherit] max-lg:data-folded:hidden'
 
   const ROW_HEADER_CELL_CLASS =
     'border-(--border-default) px-(--spacing-sm) py-(--spacing-md) text-start align-middle ' +
-    'lg:px-(--spacing-lg) text-label-md font-normal text-(--text-muted) ' +
+    'lg:px-(--spacing-lg) text-label-md text-(--text-muted) ' +
     'group-data-lead/row:text-(--text-default) ' +
     'group-data-ruled/row:border-t ' +
     'group-data-closing/row:border-b'
@@ -227,7 +227,7 @@
         <tr>
           <th
             scope="col"
-            class="sticky top-(--layout-sticky-top) z-20 border-b border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) text-start align-top lg:p-(--spacing-lg) font-normal"
+            class="sticky top-(--layout-sticky-top) z-20 border-b border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) text-start align-top lg:p-(--spacing-lg) [font-weight:inherit]"
           >
             <span class="text-overline-md text-(--text-muted) max-lg:sr-only">{{
               columnLabel
@@ -320,7 +320,7 @@
               scope="rowgroup"
               :colspan="columns.length + 1"
               :data-ruled="sectionIndex > 0 || null"
-              class="border-b border-(--border-default) p-(--spacing-sm) pt-(--spacing-xl) text-start lg:p-(--spacing-lg) lg:pt-(--spacing-xl) font-normal data-ruled:border-t"
+              class="border-b border-(--border-default) p-(--spacing-sm) pt-(--spacing-xl) text-start lg:p-(--spacing-lg) lg:pt-(--spacing-xl) [font-weight:inherit] data-ruled:border-t"
             >
               <Eyebrow
                 v-if="section.eyebrow"

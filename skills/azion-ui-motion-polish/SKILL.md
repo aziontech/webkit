@@ -12,7 +12,7 @@ enforced_by: [azion-ui-motion, azion-ui-accessibility, ui-verify]
 ## Purpose
 
 Apply motion that feels native to the design system: token-driven, fast, accessible, and limited to
-properties the compositor can animate cheaply. Motion should confirm an action or guide attention —
+properties the compositor can animate cheaply. Motion should confirm an action or guide attention:
 never decorate.
 
 ## How to use
@@ -29,9 +29,9 @@ never decorate.
 
 Never guess a duration, curve, or utility name. Resolve them the same way every time:
 
-- Ask the **Azion UI MCP** — it lists the `animate-*` utilities and the `duration-*` / `ease-*` / `curve`
+- Ask the **Azion UI MCP**: it lists the `animate-*` utilities and the `duration-*` / `ease-*` / `curve`
   tokens that ship in `@aziontech/theme`.
-- If a utility or token name is not one the MCP lists, it does not exist — do not invent a
+- If a utility or token name is not one the MCP lists, it does not exist: do not invent a
   `duration-[…]` or an inline `cubic-bezier`.
 
 ## When to invoke
@@ -66,7 +66,7 @@ For `animate-popup-scale-in/out`, set `--popup-origin` per instance to match the
 A conditionally rendered region never animates by itself — wrap the `v-if` in a Vue `Transition`
 and hand the phases to the catalogued pair:
 
-```vue
+```vue app-layout.vue
 <Transition
   enter-active-class="animate-slide-in-start motion-reduce:animate-none"
   leave-active-class="animate-slide-out-start motion-reduce:animate-none"
@@ -95,7 +95,7 @@ appearing. So height is measured and pinned **only for the length of the move**,
 Two ways to drive it. Use the **observer** when the content resizes continuously (a field appears,
 a Skeleton swaps for a button):
 
-```js
+```js auth-card.vue
 // The measured element is INSIDE the one being sized and never gets a height of
 // its own — otherwise the wrapper animating to it feeds straight back into the read.
 const cardContent = ref(null)
@@ -111,7 +111,7 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect())
 ```
 
-```vue
+```vue auth-card.vue
 <!-- Padding lives OUTSIDE the sized box: the read is content-box, so padding on the
      animated element is counted out of the height it travels to and clips by 2× the step. -->
 <div class="p-(--spacing-lg)">
@@ -127,7 +127,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 Use the **measure-mutate-measure** form when the change is discrete (a wizard step, a panel level):
 
-```js
+```js create-wizard.vue
 const from = node.offsetHeight // still auto — this is what the user is looking at
 mutate()
 await nextTick()
@@ -164,7 +164,7 @@ A grid track cannot be transitioned from `auto`, but it **can** from `0fr` to `1
 whole recipe: put the appearing content in a single-column grid, animate the track, and let the
 element's own `auto` width follow.
 
-```vue
+```vue filter-chip.vue
 <span
   class="grid grid-cols-[0fr] transition-[grid-template-columns] duration-moderate-01 ease-productive-entrance data-[shown]:grid-cols-[1fr] motion-reduce:transition-none"
   :data-shown="applied || null"
@@ -188,7 +188,7 @@ A screen that is a composition — a form beside an illustration, a card beside 
 from its parts instead of fading in as one flat block: each part travels in from **its own outer
 edge**, one leading and the other a beat behind.
 
-```js
+```js onboarding-page.vue
 const ENTER = `${duration['slow-01']} ${curve['expressive-entrance']}`
 const leadStyle = { transition: `opacity ${ENTER}, translate ${ENTER}, transform ${ENTER}` }
 const followStyle = { ...leadStyle, transitionDelay: duration['fast-01'] }
@@ -202,7 +202,7 @@ onMounted(() => {
 })
 ```
 
-```vue
+```vue onboarding-page.vue
 <div
   :data-entered="entered || null"
   :style="leadStyle"
@@ -244,7 +244,7 @@ per-app copy is a copy that drifts, and the reasoning below is already baked int
 `ConsoleLayout` already carries `animate-page-enter` on its `<main>`; write it yourself only on the
 content zone of a shell you own (the focused creation shell):
 
-```vue
+```vue creation-shell.vue
 <!-- the content zone of a shell you own -->
 <div :key="route.path" class="animate-page-enter motion-reduce:animate-none overflow-auto">
   <slot />
@@ -302,7 +302,7 @@ standing**. Three shapes this goes wrong in:
 
 ### Route and step transitions
 
-```vue
+```vue App.vue
 <RouterView v-slot="{ Component, route }">
   <Transition
     mode="out-in"
@@ -433,13 +433,13 @@ End with: `motion clean` or `N violations`.
 ## Definition of Done
 
 - [ ] Only `animate-*` utilities and `duration-*` / `ease-*` / `curve` tokens are used.
-- [ ] Only `transform` / `opacity` animate — plus the two sanctioned size recipes, each in
+- [ ] Only `transform` / `opacity` animate, plus the two sanctioned size recipes, each in
       the exact shape above.
 - [ ] Every `transition-[…]` names the property the utility actually sets (`translate` / `scale`,
       not `transform`).
 - [ ] Interaction feedback ≤ 150ms; entrance `ease-out`, exit `ease-in`. A first-paint entrance is
       exempt (`slow-01` + expressive) and runs once, on mount only.
-- [ ] Any animated height releases back to `auto` — on `transitionend` **and** a fallback timer —
+- [ ] Any animated height releases back to `auto`: on `transitionend` **and** a fallback timer,
       and clips only while it moves.
 - [ ] Motion was **measured, not eyeballed**: sample the animated property across
       `requestAnimationFrame` and confirm interpolated frames between start and end. A snap and a

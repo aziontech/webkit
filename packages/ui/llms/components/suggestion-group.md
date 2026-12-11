@@ -9,30 +9,30 @@
 
 ## When to use
 
-- The empty state of an assistant, to show what it can do (vertical, ideally up to three, each with an icon).
-- After a broad response, to narrow it (horizontal chips, ideally up to three, most likely first, each with an icon).
+- The empty state of an assistant, to show what it can do (vertical, ideally up to three).
+- After a broad response, to narrow it (horizontal chips, ideally up to three, most likely first).
 - A follow-up question with predefined answers.
 
 ## Do
 
 - Ideally three or fewer, ordered by likelihood.
-- Always include an icon on every item (the component falls back to `az az-sparkles` when `icon` is omitted).
+- Leave out the icon: the prompt's words carry it. An item draws a glyph only when it names one in `icon`, and nothing otherwise.
 - Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.
 - Disable the group while a response is generating.
 - Remove follow-ups once the reader sends anything else.
 
 ## Don’t
 
-- Navigation or filters → `tabs`, `toggle-group`, `property-filter`.
-- Choices that are a form value → `radio-group`.
-- More than three options → keep the set focused or let the reader type; the prompt input stays available.
+- Navigation or filters: `tabs`, `toggle-group`, `property-filter`.
+- Choices that are a form value: `radio-group`.
+- More than three options: keep the set focused or let the reader type; the prompt input stays available.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [prompt-input](prompt-input.md) — the open-ended alternative that must stay reachable.
-- [empty-state](empty-state.md) — hosts the vertical support prompts before the first message.
-- [chip](chip.md), `button` — visual cousins; prompts are their own control because they send text.
+- [prompt-input](prompt-input.md): the open-ended alternative that must stay reachable.
+- [empty-state](empty-state.md): hosts the vertical support prompts before the first message.
+- [chip](chip.md), `button`: visual cousins; prompts are their own control because they send text.
 
 ## Props
 
@@ -41,7 +41,7 @@
 | `items` | `SuggestionGroupItem[]` | `[]` | false | Up to five prompts, most likely first. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
-| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. |
 | `disabled` | `boolean` | `false` | false | Disables every prompt, while a response is being generated. |
 
 ## Events
@@ -99,9 +99,9 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 
   const sent = ref('')
   const items = [
-    { id: 'ttl', label: 'What TTL should my images use?', icon: 'az az-image' },
-    { id: 'wildcard', label: 'How do I purge a whole folder?', icon: 'az az-bolt' },
-    { id: 'origin', label: 'Why does the origin still get requests?', icon: 'az az-globe' }
+    { id: 'ttl', label: 'What TTL should my images use?' },
+    { id: 'wildcard', label: 'How do I purge a whole folder?' },
+    { id: 'origin', label: 'Why does the origin still get requests?' }
   ]
 </script>
 
@@ -129,9 +129,9 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
   import SuggestionGroup from '@aziontech/ui/suggestion-group'
 
   const items = [
-    { id: 'deploy', label: 'Deploy a Next.js app from GitHub', icon: 'az az-github' },
-    { id: 'waf', label: 'Protect my site with a WAF', icon: 'az az-shield' },
-    { id: 'cache', label: 'Explain why my cache hit ratio dropped', icon: 'az az-chart-line' }
+    { id: 'deploy', label: 'Deploy a Next.js app from GitHub' },
+    { id: 'waf', label: 'Protect my site with a WAF' },
+    { id: 'cache', label: 'Explain why my cache hit ratio dropped' }
   ]
 </script>
 
@@ -152,9 +152,9 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
   import SuggestionGroup from '@aziontech/ui/suggestion-group'
 
   const items = [
-    { id: 'deploy', label: 'Deploy a Next.js app from GitHub', icon: 'az az-github' },
-    { id: 'waf', label: 'Protect my site with a WAF', icon: 'az az-shield' },
-    { id: 'cache', label: 'Explain why my cache hit ratio dropped', icon: 'az az-chart-line' }
+    { id: 'deploy', label: 'Deploy a Next.js app from GitHub' },
+    { id: 'waf', label: 'Protect my site with a WAF' },
+    { id: 'cache', label: 'Explain why my cache hit ratio dropped' }
   ]
 </script>
 

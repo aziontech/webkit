@@ -1,16 +1,24 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Kbd from '@aziontech/ui/kbd'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
+  import type { ThemePickerValue } from '@aziontech/ui/theme-picker'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, nextTick, ref, watch } from 'vue'
-  import { onBeforeRouteLeave } from 'vue-router'
 
   import {
     sampleNotifications,
@@ -30,7 +38,7 @@
     UserProfileTab,
     UserProfileYearActivity
   } from './account-user-profile.user-profile-model'
-  import { profileFieldErrors } from './account-user-profile.user-profile-model'
+  import { profileFieldErrors, USER_PROFILE_TABS } from './account-user-profile.user-profile-model'
   import ProfileAbout from './account-user-profile-profile-about.vue'
   import ProfileBioTab from './account-user-profile-profile-bio-tab.vue'
   import ProfileHeader from './account-user-profile-profile-header.vue'
@@ -48,12 +56,12 @@
     securityPolicy?: UserProfileSecurityPolicy
     /** Notification routing, digests and alerts. */
     notifications?: UserProfileNotificationSettings
-    /** Theme and keyboard shortcut preferences. */
+    /** Keyboard shortcut and reduced motion preferences. */
     preferences?: UserProfilePreferences
     /** The profile is loading. */
     loading?: boolean
-    /** Load failure; replaces the page with a danger Alert and Retry. */
-    error?: string
+    /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -65,6 +73,21 @@
     loading: false,
     error: ''
   })
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view this profile",
+          description: "Ask an account owner for access to this user's profile."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Profile not found',
+          description: 'This user no longer exists or you followed an old link.'
+        }
+  )
 
   const emit = defineEmits<{
     save: [payload: UserProfileSavePayload]
@@ -79,8 +102,11 @@
 
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
+  /** The console theme of this browser; applied on change, outside Save. */
+  const theme = defineModel<ThemePickerValue>('theme', { default: 'system' })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const { enterFrom } = useEnterFrom(USER_PROFILE_TABS, activeTab)
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -118,8 +144,6 @@
   const guard = useUnsavedChanges(snapshot, { onDiscard: () => discard() })
   const leaveDialog = guard.dialogProps
   const leaveLabels = guard.labels
-
-  onBeforeRouteLeave(() => guard.confirmLeave())
 
   watch(
     () => props.profile,
@@ -210,44 +234,50 @@
 <template>
   <div
     ref="rootEl"
-    class="layout-column layout-boundary @container/profile flex min-w-0 flex-col"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
     @focusin="onFocusin"
   >
-    <Alert
-      v-if="error && !loading"
-      severity="danger"
-      title="Your profile didn't load"
-      :label="error"
-      action-label="Retry"
-      @action="emit('retry', $event)"
-    />
     <div
-      v-else
-      class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"
+      v-if="error && !loading"
+      class="layout-column layout-boundary flex min-w-0 flex-col"
     >
-      <aside
-        aria-label="Profile summary"
-        class="flex min-w-0 flex-col gap-(--spacing-lg) @5xl/profile:sticky @5xl/profile:top-(--spacing-lg) @5xl/profile:col-start-1 @5xl/profile:row-start-2 @5xl/profile:self-start"
+      <Alert
+        v-if="errorKind === 'generic'"
+        severity="danger"
+        title="Your profile didn't load"
+        :label="errorMessage"
+        action-label="Retry"
+        @action="emit('retry', $event)"
+      />
+      <Card
+        key="blocked"
+        v-else
+        :padded="false"
+        data-testid="account-user-profile__blocked"
+        :data-type="errorKind"
+      >
+        <EmptyState
+          size="medium"
+          :icon="errorState.icon"
+          :title="errorState.title"
+          :description="errorState.description"
+        />
+      </Card>
+    </div>
+    <template v-else>
+      <div
+        class="layout-column layout-boundary min-w-0 pt-(--layout-section-gap) pb-(--spacing-md)"
       >
         <ProfileHeader
           :profile="profile"
           :loading="loading"
         />
-        <div
-          v-if="activeTab === 'overview'"
-          class="hidden @5xl/profile:block"
+      </div>
+      <div class="sticky top-0 z-10 bg-(--bg-canvas)">
+        <PageTabs
+          v-model="activeTab"
+          column="data"
         >
-          <ProfileAbout
-            :profile="profile"
-            :policy="securityPolicy"
-            :loading="loading"
-            @open-tab="(_event, tab) => (activeTab = tab)"
-          />
-        </div>
-      </aside>
-
-      <div class="min-w-0 @5xl/profile:col-span-2 @5xl/profile:row-start-1">
-        <PageTabs v-model="activeTab">
           <Tabs.Trigger
             value="overview"
             label="Overview"
@@ -270,103 +300,137 @@
           />
         </PageTabs>
       </div>
-
-      <div
-        :data-measure="activeTab === 'overview' ? null : 'form'"
-        class="flex min-w-0 flex-col gap-(--layout-group-gap) data-[measure=form]:max-w-(--layout-measure-form) @5xl/profile:col-start-2 @5xl/profile:row-start-2"
+      <Transition
+        mode="out-in"
+        enter-active-class="
+          data-[enter-from=end]:animate-content-enter-from-end
+          data-[enter-from=start]:animate-content-enter-from-start
+          not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+        "
+        @enter="onPanelEnter"
       >
         <div
-          role="tabpanel"
-          :aria-labelledby="panelLabel"
-          class="flex min-w-0 flex-col"
+          :key="activeTab"
+          :data-enter-from="enterFrom ?? undefined"
+          class="layout-column layout-boundary @container/profile min-w-0 flex-1 py-(--layout-section-gap)"
         >
-          <Transition
-            mode="out-in"
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
-            @enter="onPanelEnter"
+          <div
+            class="grid min-w-0 grid-cols-1 gap-(--layout-section-gap) @3xl/profile:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
           >
-            <Skeleton
-              v-if="loading && activeTab !== 'overview'"
-              width="100%"
-              height="20rem"
-            />
-            <ProfileOverview
-              v-else-if="activeTab === 'overview'"
-              v-model:selected-year="selectedYear"
-              :years="years"
-              :loading="loading"
-            />
-            <ProfileBioTab
-              v-else-if="activeTab === 'profile'"
-              v-model:form="profileForm"
-              :errors="fieldErrors"
-              @upload-avatar="emit('upload-avatar', $event)"
-              @remove-avatar="emit('remove-avatar', $event)"
-            />
-            <ProfileSecurityTab
-              v-else-if="activeTab === 'security'"
-              v-model:form="securityForm"
-              :policy="securityPolicy"
-              @manage-tokens="emit('manage-tokens', $event)"
-              @change-password="(event, change) => emit('change-password', event, change)"
-              @mfa-change="emit('mfa-change', $event)"
-            />
-            <ProfileNotificationsTab
-              v-else-if="activeTab === 'notifications'"
-              v-model:form="notificationForm"
-              :emails="profile.alternateEmails"
-              @view-watched="emit('view-watched', $event)"
-            />
-            <ProfilePreferencesTab
-              v-else
-              v-model:form="preferencesForm"
-            />
-          </Transition>
-        </div>
-
-        <SaveBar
-          v-if="dirty"
-          variant="docked"
-          :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
-          @save="save"
-        >
-          You have unsaved changes.
-          <template #actions>
-            <Button
-              type="button"
-              label="Discard"
-              variant="outline"
-              size="medium"
-              @click="discard"
-            />
-            <Button
-              type="button"
-              variant="primary"
-              size="medium"
-              :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts && shortcutsEnabled
-                  ? 'Meta+S Control+S'
-                  : undefined
-              "
-              @click="save"
+            <div
+              role="tabpanel"
+              :aria-labelledby="panelLabel"
+              class="flex min-w-0 flex-col"
             >
-              Save changes
-              <span
-                v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
-                class="inline-flex pointer-coarse:hidden"
+              <Transition
+                mode="out-in"
+                enter-active-class="
+                  data-[enter-from=end]:animate-content-enter-from-end
+                  data-[enter-from=start]:animate-content-enter-from-start
+                  not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+                "
+                @enter="onPanelEnter"
               >
-                <Kbd
-                  meta
-                  size="small"
-                  aria-hidden="true"
-                  >S</Kbd
-                >
-              </span>
-            </Button>
-          </template>
-        </SaveBar>
-      </div>
-    </div>
+                <Skeleton
+                  v-if="loading && activeTab !== 'overview'"
+                  width="100%"
+                  height="20rem"
+                />
+                <ProfileOverview
+                  v-else-if="activeTab === 'overview'"
+                  v-model:selected-year="selectedYear"
+                  :years="years"
+                  :loading="loading"
+                />
+                <ProfileBioTab
+                  v-else-if="activeTab === 'profile'"
+                  v-model:form="profileForm"
+                  :errors="fieldErrors"
+                  @upload-avatar="emit('upload-avatar', $event)"
+                  @remove-avatar="emit('remove-avatar', $event)"
+                />
+                <ProfileSecurityTab
+                  v-else-if="activeTab === 'security'"
+                  v-model:form="securityForm"
+                  :policy="securityPolicy"
+                  @manage-tokens="emit('manage-tokens', $event)"
+                  @change-password="(event, change) => emit('change-password', event, change)"
+                  @mfa-change="emit('mfa-change', $event)"
+                />
+                <ProfileNotificationsTab
+                  v-else-if="activeTab === 'notifications'"
+                  v-model:form="notificationForm"
+                  :emails="profile.alternateEmails"
+                  @view-watched="emit('view-watched', $event)"
+                />
+                <ProfilePreferencesTab
+                  v-else
+                  v-model:form="preferencesForm"
+                  v-model:theme="theme"
+                />
+              </Transition>
+            </div>
+            <aside
+              aria-label="Profile summary"
+              class="min-w-0 @3xl/profile:sticky @3xl/profile:top-[calc(3.5rem+var(--spacing-md))] @3xl/profile:self-start"
+            >
+              <ProfileAbout
+                :profile="profile"
+                :policy="securityPolicy"
+                :active-tab="activeTab"
+                :loading="loading"
+                @open-tab="(_event, tab) => (activeTab = tab)"
+              />
+            </aside>
+          </div>
+        </div>
+      </Transition>
+    </template>
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
+    >
+      <SaveBar
+        v-if="dirty"
+        :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
+        @save="save"
+      >
+        You have unsaved changes.
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            @click="discard"
+          />
+          <Button
+            type="button"
+            variant="primary"
+            size="medium"
+            :aria-keyshortcuts="
+              preferencesForm.keyboardShortcuts && shortcutsEnabled ? 'Meta+S Control+S' : undefined
+            "
+            @click="save"
+          >
+            Save
+            <span
+              v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
+              class="inline-flex pointer-coarse:hidden"
+            >
+              <Kbd
+                meta
+                size="small"
+                aria-hidden="true"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
     <ConfirmDialog v-bind="leaveDialog">
       <template #actions>
         <Button

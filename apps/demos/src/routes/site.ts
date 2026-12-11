@@ -15,6 +15,12 @@ const routes: RouteRecordRaw[] = [
         meta: { ...SITE_SHELL, title: 'Website' }
       },
       {
+        path: 'azion',
+        name: 'site-azion-home',
+        component: () => import('../pages/site/site-azion-home-page.vue'),
+        meta: { ...SITE_SHELL, title: 'Azion home' }
+      },
+      {
         path: 'pricing',
         name: 'site-pricing',
         component: () => import('../pages/site/site-pricing-page.vue'),

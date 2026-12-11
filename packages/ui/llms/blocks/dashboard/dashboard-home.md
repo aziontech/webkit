@@ -1,11 +1,11 @@
 # DashboardHome (`dashboard/dashboard-home`)
 
-> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.
+> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, under it a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag), and under the band a five-column resources grid with the Workloads, Applications, Domains and Recents panels, every row a whole-row `Item` link to the resource led by its product icon (the history icon in Recents), each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill. Its default slot holds one page section under the panels (the traffic dashboard of dashboard/dashboard-configurable with `headingLevel` 2); filled, Home scrolls as one page instead of fitting the screen.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: [Alert](../../components/alert.md), `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Tag](../../components/tag.md), [ThirdPartyLogo](../../components/third-party-logo.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-console-layout`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -13,8 +13,8 @@
 home; home page; home dashboard; console home; usage overview; página inicial; início do console; first access; home empty state; new account home; welcome screen; first run; brand-new account; getting started home; primeiro acesso; tela de boas-vindas; home vazia; classic overview; overview dashboard; account summary; recent activity; monthly usage; visão geral; account landing overview
 
 The Console's Home page: the first screen a signed-in user lands on. Its job
-is to get them back to work fast. For an account that owns resources it shows a short usage band and
-the resources they touch most (projects, resources, domains, recents), every row a link. For a
+is to get them back to work fast. For an account that owns resources it shows
+a short usage band under the greeting, then the resources they touch most (workloads, applications, domains, recents), every row a link. For a
 brand-new account it becomes the first-access screen: a greeting, the command prompt and three doors
 to a first project, a first domain and a coding agent. It is not an analytics page; detail lives on
 each resource's own dashboard.
@@ -38,47 +38,34 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Control labels — `Tooltip` (required)
-
-Names the icon-only `Dismiss` control on the agent card.
-
-### B. Icon-only controls — `IconButton` (required)
-
-Dismiss on the agent card, with an `aria-label` that names its target (`Dismiss agent setup`).
-
-### C. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
+### A. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
 
 Four chartless tiles joined in one `StatTileGroup` card (the group draws the surface and the dividers),
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
-`Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows four figures by default and at most five
-(pass `tiles`; a sixth and later are not drawn); the rest belongs on a dashboard. With five tiles the
-agent card moves under the band until the widest screens (`2xl`), so each tile keeps room for its figure.
+`Hint` is focusable, so keyboard and touch readers reach the definition. The band runs the full width
+of the page, under the greeting and above the resource panels: at `xl` the panels fill the rest of the screen. Home shows four figures by default and at most five (pass `tiles`; a sixth and later are
+not drawn); the rest belongs on a dashboard. The coding agent setup lives in the shell's sidebar
+(`shell/shell-console`), not on Home.
 
-### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
+### B. Resource rows — `Item`, `Link`, `EmptyState` (required)
 
-A whole-card link (`Item` with `href` to the agent setup page): the agent marks, `Set up your coding agent` and one sentence. Each mark is a
-decorative `ThirdPartyLogo` at `size="small"` in a bordered tile; a mono mark takes `variant="current"` and the
-tile's text colour, a coloured one `variant="color"`. Its dismiss `IconButton` sits outside the button
-so the two controls never nest.
-
-### E. Resource rows — `Item`, `Link`, `EmptyState` (required)
-
-The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
+The `Workloads`, `Applications`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
 heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
-to it at the end of the heading row (named `View all projects`). Every row is an `Item` with `href` to the resource
-(`/projects/4410203040`), so the whole row is one link with its own hover and focus ring; edit and
+to it at the end of the heading row (named `View all workloads`). Every row is an `Item` with `href` to the resource
+(`/workloads/4410203040`), so the whole row is one link with its own hover and focus ring, and it opens with
+its product icon, the same glyph as the product in the navigation (`az-workloads`, `az-applications`,
+`az-domains`); a Recents row shows the history icon (`az-history`), then its `typeLabel`. Inside the `Item.List` the rows stay square so the dividers run straight, and the hover fill takes the `--shape-control` radius. Edit and
 delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
 for Recents).
 
-### F. Failure — `Alert` (required)
+### C. Failure — `Alert` (required)
 
 When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
-### G. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
+### D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
-Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
+Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `TableCellStatus`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
 resource panels. A main column and, from `xl`, an aside rail of `--container-xs` beside it (below
 `xl` the aside follows the main column).
 
@@ -86,7 +73,7 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   aside (label, figure, unit; no delta and no sparkline), and the window they cover as a muted caption
   aligned to the end (`Jul 14, 2026, 6:56 PM – Jul 14, 2026, 7:56 PM UTC`).
 - **Resources**: an `h2` with a `Hint`, then an unpadded `Card` around a compact `DataTable` of the
-  resources changed last (name, domain as `TableCellLink`, status as a small `Tag`, `TableCellTime`
+  resources changed last (name, domain as `TableCellLink`, status as a `TableCellStatus`, `TableCellTime`
   with the author, `TableCellActions`), and a `View all DNS zones` `Link` in the card footer.
 - **Recent activity**: an unpadded `Card` around a compact `DataTable` of the last five operations
   (date, operation, type, resource, author email); `Created` and `Deleted` read as small success and
@@ -96,12 +83,12 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   version) with Previous and Next `IconButton`s and position dots in the footer; the position is
   announced politely (`Template 2 of 3: Image optimizer`).
 
-### H. Loading — `Skeleton` (required)
+### E. Loading — `Skeleton` (required)
 
 While Home's data loads (`loading`), each usage tile holds a skeleton figure and each panel keeps its
 heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive.
 
-### I. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
+### F. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
 When the account owns nothing (every panel list is `[]`), the page becomes the first-access screen:
 the greeting over `Let's build something new.`, a `SearchTrigger` that opens the layout's command
@@ -115,34 +102,36 @@ is an outlined `Copy prompt` `Button`.
 
 The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels, units and hints live in `home-metrics.ts` and the panel headings in the SFC; pass `tiles` to change the tiles.
 
-| Prop                  | Type                              | What it does                                                                                                                    |
-| --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `userName`            | `string`                          | The first name in the greeting.                                                                                                 |
-| `greeting`            | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
-| `tiles`               | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
-| `metrics`             | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
-| `projects`            | `HomeDashboardResource[]`         | The Projects panel rows, each with its `href` and preset icon.                                                                  |
-| `resources`           | `HomeDashboardResource[]`         | The Resources panel rows.                                                                                                       |
-| `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
-| `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
-| `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
-| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
-| `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
-| `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
-| `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| Prop                 | Type                              | What it does                                                                                                                    |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `userName`           | `string`                          | The first name in the greeting.                                                                                                 |
+| `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
+| `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
+| `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
+| `workloads`          | `HomeDashboardResource[]`         | The Workloads panel rows, each with its `href`.                                                                                 |
+| `applications`       | `HomeDashboardResource[]`         | The Applications panel rows.                                                                                                    |
+| `domains`            | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
+| `recents`            | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`.                                        |
+| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
+| `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
+| `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-| Event               | Payload         | When                                                                             |
-| ------------------- | --------------- | -------------------------------------------------------------------------------- |
-| `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
-| `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
-| `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
-| `register-domain`   | `(event, name)` | Register under an available domain.                                              |
-| `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
+| Slot      | What it holds                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | One page section under the resource panels, such as `dashboard/dashboard-configurable` with `headingLevel` 2. Filled, the populated Home stops fitting the screen at `xl`: the panels take their rows' height and the root scrolls as one page. The first-access screen does not render it. |
 
-Every row, panel heading and the agent card are links (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
+| Event             | Payload         | When                                                                             |
+| ----------------- | --------------- | -------------------------------------------------------------------------------- |
+| `retry`           | `(event)`       | Retry in the page's error alert.                                                 |
+| `create-project`  | `(event)`       | Create project on the first-access screen.                                       |
+| `check-domain`    | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `register-domain` | `(event, name)` | Register under an available domain.                                              |
+| `copy-prompt`     | `(event)`       | Copy prompt on the agent door.                                                   |
+
+Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
@@ -164,8 +153,8 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
   <DashboardHome
     :user-name="data?.user.firstName"
     :metrics="data?.usage"
-    :projects="data?.projects ?? []"
-    :resources="data?.resources ?? []"
+    :workloads="data?.workloads ?? []"
+    :applications="data?.applications ?? []"
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
@@ -184,7 +173,6 @@ Then delete `sample.ts` and its import.
 
 - Greet by first name in a muted heading; it is the only personal line on the page.
 - Make every resource row a single link (`Item` with `href`) and keep row actions on the resource's page.
-- Let the user dismiss the agent card for good.
 - Show the first-access screen, not a grid of empty panels, when the account owns nothing.
 - Open the layout's palette from the first-access prompt with `useConsoleLayout({ optional: true })` and `layout?.openSearch()` (the body also renders alone, in its preview and test, where the call returns `null`); never wrap `useConsoleLayout()` in `try` / `catch`, and never mount a second `Command`.
 - Mark the populated page root with `data-layout-fill` and let it scroll, so the panels scroll their rows at `xl` and the page scrolls as one below it.
@@ -196,7 +184,6 @@ Then delete `sample.ts` and its import.
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are
   numbers, and the string `'false'` is truthy.
-- Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
 
 ## Copy
@@ -204,7 +191,6 @@ Then delete `sample.ts` and its import.
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
-- **Agent card:** imperative title plus one sentence. `Set up your coding agent` / `Give your editor a prompt that teaches it to build and deploy here.`
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
 - **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Retry.
 - **Prompt label:** `Search resources, pages and commands`.
@@ -216,22 +202,23 @@ Then delete `sample.ts` and its import.
 - Every icon-only control has an `aria-label` and a `Tooltip`.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
-- Entrance animations and the card's dismiss transition honour `prefers-reduced-motion`.
+- Entrance animations honour `prefers-reduced-motion`.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): usage band, agent card, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
+- Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
 ## Related
 
-- `shell/shell-console` — the shell Home renders inside.
-- `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
-- `state/state-first-use` — the state-first-use state of one resource list.
-- `dashboard/dashboard-analytics` — where usage detail lives.
+- `shell/shell-console`: the shell Home renders inside.
+- `state/state-page-skeleton`: the Overview and Onboarding wires that hold Home while it loads.
+- `state/state-first-use`: the state-first-use state of one resource list.
+- `dashboard/dashboard-analytics`: where usage detail lives.
+- `dashboard/dashboard-configurable`: the traffic dashboard Home can hold in its default slot.
 
 ## Variants
 
@@ -255,12 +242,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import HomePanels from './parts/home-panels.vue'
   import HomeUsageBand from './parts/home-usage-band.vue'
   import {
+    sampleApplications,
     sampleDomains,
     sampleMetrics,
-    sampleProjects,
     sampleRecents,
-    sampleResources,
-    sampleUserName
+    sampleUserName,
+    sampleWorkloads
   } from './sample'
 
   /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
@@ -300,10 +287,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     href: string
     /** The kind of resource, shown before the name in Recents. */
     typeLabel?: string
-    /** Icon class of the project preset, shown before the name in Projects. */
-    presetIcon?: string
-    /** Name of the project preset, the icon's title. */
-    presetLabel?: string
+    /** Icon class of the resource's product, shown before the name. Left out, the panel's product icon renders. The Recents panel always shows its history icon. */
+    icon?: string
   }
 
   /** The availability answer for a domain the reader typed. */
@@ -325,10 +310,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
-    /** Rows of the Projects panel. */
-    projects?: HomeDashboardResource[]
-    /** Rows of the Resources panel. */
-    resources?: HomeDashboardResource[]
+    /** Rows of the Workloads panel. */
+    workloads?: HomeDashboardResource[]
+    /** Rows of the Applications panel. */
+    applications?: HomeDashboardResource[]
     /** Rows of the Domains panel. */
     domains?: HomeDashboardResource[]
     /** Rows of the Recents panel, most recent first. */
@@ -349,8 +334,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     tiles: undefined,
     metrics: undefined,
     comparison: 'vs previous 24 hours',
-    projects: undefined,
-    resources: undefined,
+    workloads: undefined,
+    applications: undefined,
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
@@ -367,21 +352,36 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     'copy-prompt': [event: MouseEvent]
   }>()
 
-  const agentSetup = defineModel<boolean>('agentSetup', { default: true })
+  defineSlots<{
+    /** A page section under the resource panels, such as a traffic dashboard. Filled, Home scrolls as one page instead of fitting the viewport. */
+    default(): unknown
+  }>()
 
-  type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
+  type PanelKey = 'workloads' | 'applications' | 'domains' | 'recents'
 
   const panelDefinitions: {
     key: PanelKey
     label: string
     path: string
     recent: boolean
-    marked: boolean
+    icon: string
   }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+    {
+      key: 'workloads',
+      label: 'Workloads',
+      path: '/workloads',
+      recent: false,
+      icon: 'az az-workloads'
+    },
+    {
+      key: 'applications',
+      label: 'Applications',
+      path: '/applications',
+      recent: false,
+      icon: 'az az-applications'
+    },
+    { key: 'domains', label: 'Domains', path: '', recent: false, icon: 'az az-domains' },
+    { key: 'recents', label: 'Recents', path: '', recent: true, icon: 'az az-history' }
   ]
 
   const failed = computed(() => props.error !== '')
@@ -399,8 +399,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   )
 
   const lists = computed<Record<PanelKey, HomeDashboardResource[]>>(() => ({
-    projects: fallback(props.projects, sampleProjects, []),
-    resources: fallback(props.resources, sampleResources, []),
+    workloads: fallback(props.workloads, sampleWorkloads, []),
+    applications: fallback(props.applications, sampleApplications, []),
     domains: fallback(props.domains, sampleDomains, []),
     recents: fallback(props.recents, sampleRecents, [])
   }))
@@ -438,10 +438,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     />
 
     <div
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
+      :data-fit="$slots['default'] ? null : ''"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:data-[fit]:min-h-0 xl:data-[fit]:flex-1"
     >
       <HomeUsageBand
-        v-model:agent-setup="agentSetup"
         :tiles="tiles"
         :comparison="comparison"
         :loading="loading"
@@ -452,6 +452,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         :loading="loading"
         :error="error"
       />
+    </div>
+    <div
+      v-if="$slots['default']"
+      data-testid="dashboard-home__section"
+      class="layout-section-start min-w-0 shrink-0"
+    >
+      <slot />
     </div>
   </div>
 
@@ -483,73 +490,86 @@ export const sampleMetrics: HomeDashboardMetrics = {
   'data-offload': { value: 70, delta: -1.5 }
 }
 
+const WORKLOAD_ICON = 'az az-workloads'
+const APPLICATION_ICON = 'az az-applications'
+const DOMAIN_ICON = 'az az-domains'
+
 const marketingSite: HomeDashboardResource = {
   id: '4410203040',
   name: 'marketing-site',
-  href: '/projects/4410203040',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-astro',
-  presetLabel: 'Astro'
+  href: '/workloads/4410203040',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
 const docsSite: HomeDashboardResource = {
   id: '6630405070',
   name: 'docs-site',
-  href: '/projects/6630405070',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-nextjs',
-  presetLabel: 'Next.js'
+  href: '/workloads/6630405070',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
 const blackFriday: HomeDashboardResource = {
   id: '5520304060',
   name: 'black-friday-2026',
-  href: '/projects/5520304060',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-nextjs',
-  presetLabel: 'Next.js'
+  href: '/workloads/5520304060',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
-const resourceOne: HomeDashboardResource = {
+const acmeStore: HomeDashboardResource = {
   id: '1020655',
-  name: 'resource-01',
-  href: '/resources/1020655',
-  typeLabel: 'Resource'
+  name: 'acme-store',
+  href: '/applications/1020655',
+  typeLabel: 'Application',
+  icon: APPLICATION_ICON
 }
 
 const appDomain: HomeDashboardResource = {
   id: 'domain-1020655',
   name: 'app.example.com',
   href: '/domains/domain-1020655',
-  typeLabel: 'Domain'
+  typeLabel: 'Domain',
+  icon: DOMAIN_ICON
 }
 
-export const sampleProjects: HomeDashboardResource[] = [
+export const sampleWorkloads: HomeDashboardResource[] = [
   marketingSite,
   docsSite,
   blackFriday,
   {
     id: '2041778390',
     name: 'hello-world',
-    href: '/projects/2041778390',
-    typeLabel: 'Project',
-    presetIcon: 'az-color az-javascript',
-    presetLabel: 'JavaScript'
+    href: '/workloads/2041778390',
+    typeLabel: 'Workload',
+    icon: WORKLOAD_ICON
   },
   {
     id: '1784552864',
     name: 'web-app',
-    href: '/projects/1784552864',
-    typeLabel: 'Project',
-    presetIcon: 'az-color az-vue',
-    presetLabel: 'Vue'
+    href: '/workloads/1784552864',
+    typeLabel: 'Workload',
+    icon: WORKLOAD_ICON
   }
 ]
 
-export const sampleResources: HomeDashboardResource[] = [
-  resourceOne,
-  { id: '1031410003', name: 'resource-02', href: '/resources/1031410003', typeLabel: 'Resource' },
-  { id: '1031410001', name: 'resource-03', href: '/resources/1031410001', typeLabel: 'Resource' }
+export const sampleApplications: HomeDashboardResource[] = [
+  acmeStore,
+  {
+    id: '1031410003',
+    name: 'site-assets',
+    href: '/applications/1031410003',
+    typeLabel: 'Application',
+    icon: APPLICATION_ICON
+  },
+  {
+    id: '1031410001',
+    name: 'api-gateway',
+    href: '/applications/1031410001',
+    typeLabel: 'Application',
+    icon: APPLICATION_ICON
+  }
 ]
 
 export const sampleDomains: HomeDashboardResource[] = [
@@ -558,24 +578,27 @@ export const sampleDomains: HomeDashboardResource[] = [
     id: 'domain-1031410003',
     name: '*.preview.example.com',
     href: '/domains/domain-1031410003',
-    typeLabel: 'Domain'
+    typeLabel: 'Domain',
+    icon: DOMAIN_ICON
   },
   {
     id: 'domain-1031410001',
     name: 'www.example.com',
     href: '/domains/domain-1031410001',
-    typeLabel: 'Domain'
+    typeLabel: 'Domain',
+    icon: DOMAIN_ICON
   },
   {
     id: 'domain-1031410002',
     name: 'api.example.com',
     href: '/domains/domain-1031410002',
-    typeLabel: 'Domain'
+    typeLabel: 'Domain',
+    icon: DOMAIN_ICON
   }
 ]
 
 export const sampleRecents: HomeDashboardResource[] = [
-  resourceOne,
+  acmeStore,
   appDomain,
   marketingSite,
   docsSite,
@@ -1080,8 +1103,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     path: string
     /** The panel lists recently opened resources. */
     recent: boolean
-    /** The rows carry the project preset icon. */
-    marked: boolean
+    /** Icon class shown before each row whose resource names no icon of its own. */
+    icon: string
     /** The rows. */
     resources: HomeDashboardResource[]
   }
@@ -1098,7 +1121,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   defineProps<HomePanelsProps>()
 
   const CARD_GRID_CLASS =
-    'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
+    'grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
@@ -1160,30 +1183,20 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
             >
               <Item.Content>
                 <Item.Title class="w-full">
-                  <template v-if="panel.recent">
-                    <span
-                      class="flex shrink-0 items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      <i class="az az-history text-body-xs leading-none text-(--text-muted)" />
-                    </span>
-                    <span class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
-                      >{{ resource.typeLabel }} /</span
-                    >
-                  </template>
-
                   <span
-                    v-else-if="panel.marked"
                     class="flex shrink-0 items-center justify-center"
                     aria-hidden="true"
                   >
                     <i
-                      v-if="resource.presetIcon"
-                      :class="resource.presetIcon"
-                      class="text-body-lg leading-none"
-                      :title="resource.presetLabel"
+                      :class="panel.recent ? panel.icon : resource.icon || panel.icon"
+                      class="text-body-md leading-none text-(--text-muted)"
                     />
                   </span>
+                  <span
+                    v-if="panel.recent"
+                    class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
+                    >{{ resource.typeLabel }} /</span
+                  >
                   <span
                     class="min-w-0 truncate text-label-md text-(--text-default)"
                     dir="auto"
@@ -1223,19 +1236,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
 ```ts
 <script setup lang="ts">
-  import claudeMark from '@aziontech/ui/assets/claude-symbol-color.svg'
-  import codexMark from '@aziontech/ui/assets/codex-symbol-mono.svg'
-  import cursorMark from '@aziontech/ui/assets/cursor-symbol-mono.svg'
-  import geminiMark from '@aziontech/ui/assets/gemini-symbol-color.svg'
-  import Card from '@aziontech/ui/card'
   import Hint from '@aziontech/ui/hint'
-  import IconButton from '@aziontech/ui/icon-button'
-  import Item from '@aziontech/ui/item-root'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
-  import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
 
   import type { HomeMetricDefinition } from '../home-metrics'
 
@@ -1248,7 +1251,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   }
 
   export interface HomeUsageBandProps {
-    /** The usage tiles, in the order they render; a fifth moves the agent card under them until the widest screens. */
+    /** The usage tiles, in the order they render. */
     tiles: HomeUsageTile[]
     /** What every delta compares against. */
     comparison: string
@@ -1258,133 +1261,37 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     error: string
   }
 
-  const props = defineProps<HomeUsageBandProps>()
-
-  const crowded = computed(() => props.tiles.length > 4)
-
-  const agentSetup = defineModel<boolean>('agentSetup', { required: true })
-
-  const agentMarks = [
-    { name: 'Claude', src: claudeMark, mono: false },
-    { name: 'Codex', src: codexMark, mono: true },
-    { name: 'Gemini', src: geminiMark, mono: false },
-    { name: 'Cursor', src: cursorMark, mono: true }
-  ]
-
-  const AGENT_STACK_CLASS =
-    'flex items-center [&>*:not(:first-child)]:-ms-(--spacing-xs) [&>*:not(:first-child)]:transition-[margin-left] ' +
-    '[&>*:not(:first-child)]:duration-moderate-01 [&>*:not(:first-child)]:ease-productive-entrance ' +
-    'group-hover/item:[&>*:not(:first-child)]:-ms-1.5 group-focus-visible/item:[&>*:not(:first-child)]:-ms-1.5 ' +
-    'motion-reduce:[&>*:not(:first-child)]:transition-none'
-
-  const AGENT_MARK_CLASS =
-    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised) ' +
-    'text-(--text-default)'
+  defineProps<HomeUsageBandProps>()
 </script>
 
 <template>
   <aside
-    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:items-stretch xl:gap-(--layout-section-gap)"
-    :class="crowded ? '2xl:flex-row' : 'xl:flex-row'"
-    :data-crowded="crowded || null"
+    class="w-full min-w-0 shrink-0"
     aria-label="Usage"
   >
-    <div class="min-w-0 xl:flex-1">
-      <div
-        v-if="error"
-        data-slot="unavailable-band"
-        aria-hidden="true"
-        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
-      />
-      <StatTileGroup v-else>
-        <StatTile
-          v-for="metric in tiles"
-          :key="metric.label"
-          :label="metric.label"
-          :value="metric.value"
-          :unit="metric.unit"
-          :delta="metric.delta"
-          :delta-label="comparison"
-          :loading="loading"
-          :error="error"
-        >
-          <template #aside>
-            <Hint :content="metric.hint" />
-          </template>
-        </StatTile>
-      </StatTileGroup>
-    </div>
-
-    <Transition
-      leave-active-class="transition-[scale,translate,opacity] duration-moderate-01 ease-productive-exit motion-reduce:transition-none"
-      leave-to-class="scale-95 translate-y-(--spacing-xs) opacity-0"
-    >
-      <div
-        v-if="agentSetup"
-        class="relative w-full shrink-0"
-        :class="
-          crowded
-            ? '2xl:w-[30%] 2xl:max-w-(--container-xs)'
-            : 'xl:w-[30%] xl:max-w-(--container-xs)'
-        "
+    <div
+      v-if="error"
+      data-slot="unavailable-band"
+      aria-hidden="true"
+      class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+    />
+    <StatTileGroup v-else>
+      <StatTile
+        v-for="metric in tiles"
+        :key="metric.label"
+        :label="metric.label"
+        :value="metric.value"
+        :unit="metric.unit"
+        :delta="metric.delta"
+        :delta-label="comparison"
+        :loading="loading"
+        :error="error"
       >
-        <Card
-          :padded="false"
-          class="w-full"
-        >
-          <template #default>
-            <Item
-              href="/agents/setup"
-              class="h-full"
-            >
-              <span class="flex min-w-0 flex-col items-start gap-(--spacing-md)">
-                <span
-                  :class="AGENT_STACK_CLASS"
-                  aria-hidden="true"
-                >
-                  <span
-                    v-for="agent in agentMarks"
-                    :key="agent.name"
-                    :class="AGENT_MARK_CLASS"
-                  >
-                    <ThirdPartyLogo
-                      :name="agent.name"
-                      :src="agent.src"
-                      :variant="agent.mono ? 'current' : 'color'"
-                      decorative
-                      size="small"
-                    />
-                  </span>
-                </span>
-
-                <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span class="text-heading-2xs text-(--text-default)"
-                    >Set up your coding agent</span
-                  >
-                  <span class="text-pretty text-body-sm text-(--text-muted)"
-                    >Give your editor a prompt that teaches it to build and deploy here.</span
-                  >
-                </span>
-              </span>
-            </Item>
-          </template>
-        </Card>
-        <div class="absolute end-(--spacing-xs) top-(--spacing-xs)">
-          <Tooltip
-            content="Dismiss"
-            side="top"
-          >
-            <IconButton
-              icon="az az-x"
-              variant="ghost"
-              size="small"
-              aria-label="Dismiss agent setup"
-              @click="agentSetup = false"
-            />
-          </Tooltip>
-        </div>
-      </div>
-    </Transition>
+        <template #aside>
+          <Hint :content="metric.hint" />
+        </template>
+      </StatTile>
+    </StatTileGroup>
   </aside>
 </template>
 ```

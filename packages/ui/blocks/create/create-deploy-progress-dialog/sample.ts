@@ -6,16 +6,16 @@ const settings = [
   {
     id: 'production-settings',
     name: 'production-settings',
-    environments: 'Production and Preview · 3 projects'
+    environments: 'Production and Preview, 3 projects'
   },
   {
     id: 'storefront-settings',
     name: 'storefront-settings',
-    environments: 'Production · 2 projects'
+    environments: 'Production, 2 projects'
   },
-  { id: 'docs-settings', name: 'docs-settings', environments: 'Production · 1 project' },
-  { id: 'staging-settings', name: 'staging-settings', environments: 'Staging · 2 projects' },
-  { id: 'preview-settings', name: 'preview-settings', environments: 'Preview · 1 project' }
+  { id: 'docs-settings', name: 'docs-settings', environments: 'Production, 1 project' },
+  { id: 'staging-settings', name: 'staging-settings', environments: 'Staging, 2 projects' },
+  { id: 'preview-settings', name: 'preview-settings', environments: 'Preview, 1 project' }
 ]
 
 export const sampleRunningItems: DeployProgressDialogItem[] = settings.map((entry, index) => ({

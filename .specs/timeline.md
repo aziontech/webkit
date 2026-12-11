@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: b2132dba7b495252bfce0bfd1b6d0ffe1ad220f1be92e579502cef11d99c8797
+checksum: 4b09f3c886037aa836d4d1a2b7785354cf71554886017ab5e062287b936f396c
 created: 2026-11-23
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 ---
 
 # Timeline — Component Spec
@@ -28,23 +28,23 @@ It is read-only and has no current position: unlike `Stepper` it does not move a
 
 ## When NOT to use
 
-- A searchable, sortable log of many records or a whole account (filter by user, export as CSV) → use `data-table` (the `account/account-activity-history` block).
-- Moving the reader through the ordered steps of a task, with a current step → use `stepper`.
-- The timed spans of one request or invocation → use `trace`.
-- Streaming build or runtime log lines with levels → use `log-viewer` (`log-viewer-steps` for known steps).
-- The state of a service across many periods at a glance (uptime) → use `tracker`.
-- The current state of one resource → use `status-indicator`.
-- The messages of an AI conversation → use `chat-message`; a timeline lists events about a record, not the messages themselves.
-- An agent's progress while it works → use `agent-activity`.
+- A searchable, sortable log of many records or a whole account (filter by user, export as CSV): use `data-table` (the `account/account-activity-history` block).
+- Moving the reader through the ordered steps of a task, with a current step: use `stepper`.
+- The timed spans of one request or invocation: use `trace`.
+- Streaming build or runtime log lines with levels: use `log-viewer` (`log-viewer-steps` for known steps).
+- The state of a service across many periods at a glance (uptime): use `tracker`.
+- The current state of one resource: use `status-indicator`.
+- The messages of an AI conversation: use `chat-message`; a timeline lists events about a record, not the messages themselves.
+- An agent's progress while it works: use `agent-activity`.
 
 ## Related
 
-- `timestamp` — every item's `time` renders through it, so the reader can open the exact UTC and local value and copy it.
-- `status-indicator` — the current state of the record, usually in the detail header above its timeline.
-- `outcome-icon` — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
-- `avatar` — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
-- `stepper` — the look-alike: a vertical rail of dots too, but for steps the reader moves through.
-- `empty-state` — what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
+- `timestamp`: every item's `time` renders through it, so the reader can open the exact UTC and local value and copy it.
+- `status-indicator`: the current state of the record, usually in the detail header above its timeline.
+- `outcome-icon`: a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
+- `avatar`: the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
+- `stepper`: the look-alike: a vertical rail of dots too, but for steps the reader moves through.
+- `empty-state`: what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
 
 ## Best practices
 
@@ -86,7 +86,7 @@ import Timeline from '@aziontech/ui/timeline'
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and each part from its own entry:
+Tree-shaking alternative: the standalone root and each part from its own entry:
 
 ```vue
 <script setup>
@@ -102,7 +102,7 @@ The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
-- `timeline-item/timeline-item.vue` — one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
+- `timeline-item/timeline-item.vue`: one event: `<li data-slot="timeline-item">` > the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
   - Props:
 
     | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
@@ -115,10 +115,10 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
     | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                                 |
 
   - Events: _none_.
-  - Slots: `default` — content under the description (a quoted comment, a link, a small key-value list); `marker` — replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box.
+  - Slots: `default`: content under the description (a quoted comment, a link, a small key-value list); `marker`: replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box; `title`: replaces the `title` text, for a title that links to the record (a `Link` with `inline`), keeping its place before the meta.
   - Marker precedence: the `marker` slot, then `icon`, then the dot.
   - `data-testid` fallback `timeline-item`; inner `${testId}__title`, `${testId}__marker`. A consumer `data-testid` wins.
-- `timeline-group/timeline-group.vue` — the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
+- `timeline-group/timeline-group.vue`: the events of one period: `<li data-slot="timeline-group">` > the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
   - Props:
 
     | Prop    | Type     | Default | Required | JSDoc                                                                     |
@@ -126,7 +126,7 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
     | `label` | `string` | `''`    | false    | The period's header ("Today", "November 21, 2026"), formatted by the app. |
 
   - Events: _none_.
-  - Slots: `default` — the `Timeline.Item` children of this period.
+  - Slots: `default`: the `Timeline.Item` children of this period.
   - The line joins the items of one group; a group's label starts a new run of the line.
   - `data-testid` fallback `timeline-group`; inner `${testId}__label`. A consumer `data-testid` wins.
 
@@ -201,7 +201,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 
 ## Motion & Animations
 
-_none_ — the timeline is static. The loading placeholders use `Skeleton`'s own shimmer, which is suppressed under reduced motion.
+_none_: the timeline is static. The loading placeholders use `Skeleton`'s own shimmer, which is suppressed under reduced motion.
 
 ## Tokens
 
@@ -281,14 +281,14 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Examples
 
-- Default — the activity of one support ticket, newest first: SLA breached (danger, icon), status changed, assigned to an agent with a note in the default slot, ticket opened by the customer. File `default.vue`.
-- Groups — a deployment history grouped by day with `Timeline.Group`, each deploy's outcome as its severity. File `groups.vue`.
-- Severities — composite example, one item per `severity` value, dot and icon markers side by side. File `severities.vue`.
-- Sizes — composite example, the same three events at `small` and `medium`. File `sizes.vue`.
-- Loading — the placeholder items while the history loads. File `loading.vue`.
-- Empty — a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns (roadmap 1.11).
-- Error — a history that failed to load, with its message and Try again. File `error.vue`. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
-- With marker — the `marker` slot holding an `Avatar` of each actor (an audit trail where the people matter). File `with-marker.vue`. Justified: the slot is the only way to show a picture or an `OutcomeIcon` as the marker, and it is not visible in any other example.
+- Default: the activity of one support ticket, newest first: SLA breached (danger, icon), status changed, assigned to an agent with a note in the default slot, ticket opened by the customer. File `default.vue`.
+- Groups: a deployment history grouped by day with `Timeline.Group`, each deploy's outcome as its severity. File `groups.vue`.
+- Severities: composite example, one item per `severity` value, dot and icon markers side by side. File `severities.vue`.
+- Sizes: composite example, the same three events at `small` and `medium`. File `sizes.vue`.
+- Loading: the placeholder items while the history loads. File `loading.vue`.
+- Empty: a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns (roadmap 1.11).
+- Error: a history that failed to load, with its message and Try again. File `error.vue`. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
+- With marker: the `marker` slot holding an `Avatar` of each actor (an audit trail where the people matter). File `with-marker.vue`. Justified: the slot is the only way to show a picture or an `OutcomeIcon` as the marker, and it is not visible in any other example.
 
 ## Constraints — DO NOT
 

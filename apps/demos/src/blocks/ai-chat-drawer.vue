@@ -18,6 +18,7 @@
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
+    type AiChatAnswer,
     type AiChatConnection,
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -49,7 +50,9 @@
   import DrawerChatComposer from './ai-chat-drawer-drawer-chat-composer.vue'
   import DrawerChatHeader from './ai-chat-drawer-drawer-chat-header.vue'
   import DrawerChatStart from './ai-chat-drawer-drawer-chat-start.vue'
-  import WorkloadOverview from './ai-chat-drawer-workload-overview.vue'
+  import WorkloadOverview, {
+    type WorkloadOverviewData
+  } from './ai-chat-drawer-workload-overview.vue'
 
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -102,6 +105,8 @@
     contexts?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** The workload the page shows behind the drawer; left out, the sample workload shows. */
+    workload?: WorkloadOverviewData
   }
 
   const props = withDefaults(defineProps<AiChatDrawerProps>(), {
@@ -129,7 +134,8 @@
     models: undefined,
     modes: undefined,
     contexts: undefined,
-    toolOptions: undefined
+    toolOptions: undefined,
+    workload: undefined
   })
 
   const emit = defineEmits<{
@@ -156,7 +162,7 @@
       reply: (message: McpAppFrameMessage) => void
     ]
     'load-more': [event: Event]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'answer-tool': [event: Event, answer: AiChatToolAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
@@ -197,7 +203,7 @@
   const files = ref<PromptInputFile[]>([])
   const composerEl = ref<InstanceType<typeof DrawerChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
 
   const turns = computed(() =>
     props.messages.filter((message) => message.role === 'user' || message.role === 'assistant')
@@ -316,10 +322,11 @@
 <template>
   <div
     :data-drawer-open="open || null"
-    class="w-full lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
+    class="flex w-full flex-1 flex-col data-layout-fill:min-h-0 lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
   >
     <WorkloadOverview
       :open="open"
+      :workload="workload"
       @open="open = true"
     />
 

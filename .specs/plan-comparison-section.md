@@ -6,14 +6,14 @@ status: implemented
 spec_version: 12
 created: 2026-11-05
 last_updated: 2026-11-23
-checksum: e391a7431f96c4d00a26e36a03365a08433c5ef47369c86223e25858d138530e
+checksum: 7c7667ff71b5c290b9602a0f451704e851a91e89f921b4cbfb176219a1b35d5e
 ---
 
 # PlanComparisonSection — Component Spec
 
 ## Purpose
 
-The feature-by-feature matrix under the plan cards on Pricing: one column per plan with its name and action button pinned in the header while the page scrolls, one band per product with an overline, a title and a lead, and one row per feature saying what each plan includes — an included mark, a not-included mark, or the allowance as text. The recommended plan carries an accent bar, and below the large breakpoint the table folds to one plan picked from a searchable select. It is a page section — the site places it from a `{ _id: 'plan-comparison-section', props }` entry and binds `props` straight onto it — and it composes `module`, `select`, `input`, `button`, `hint`, `tooltip`, `eyebrow`, `tag` and `link`.
+The feature-by-feature matrix under the plan cards on Pricing: one column per plan with its name and action button pinned in the header while the page scrolls, one band per product with an overline, a title and a lead, and one row per feature saying what each plan includes, an included mark, a not-included mark, or the allowance as text. The recommended plan carries an accent bar, and below the large breakpoint the table folds to one plan picked from a searchable select. It is a page section: the site places it from a `{ _id: 'plan-comparison-section', props }` entry and binds `props` straight onto it, and it composes `module`, `select`, `input`, `button`, `hint`, `tooltip`, `eyebrow`, `tag` and `link`.
 
 ## When to use
 
@@ -21,13 +21,13 @@ The feature-by-feature matrix under the plan cards on Pricing: one column per pl
 
 ## When NOT to use
 
-- To compare Azion with one competitor → use `competitor-comparison-section`.
-- For price cards with a billing-period toggle → use `pricing-plans-section`.
+- To compare Azion with one competitor: use `competitor-comparison-section`.
+- For price cards with a billing-period toggle: use `pricing-plans-section`.
 
 ## Related
 
-- `pricing-plans-section` — the plan cards this matrix sits under.
-- `competitor-comparison-section` — Azion against one competitor.
+- `pricing-plans-section`: the plan cards this matrix sits under.
+- `competitor-comparison-section`: Azion against one competitor.
 
 ## Best practices
 
@@ -155,14 +155,14 @@ _none_
 - Keyboard map: `Tab` reaches the picker (below `lg`), each plan button, each hint glyph and the closing link; the picker's keyboard map is `select`'s and its search field takes typing while the list is open; `Enter` or `Space` on a hint glyph opens its note and `Escape` closes it, returning focus to the glyph (`hint`'s map).
 - ARIA: the table carries a `caption`, `scope="col"` plan heads, a `scope="rowgroup"` head opening each band `tbody` and each category `tbody`, and a `scope="row"` head per feature, so each value is announced with its row and plan. The included and not-included marks are `aria-hidden` and carry their label as `sr-only` text (the tooltip repeats it for pointer users); each hint glyph is named `About <label>` from the locale catalog; the picker's search field is named `Search <picker name>` and its no-match line is a `status`; the accent bar is decorative; the plan names stay readable to screen readers below `lg`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text colours are the tokens above.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the composed controls carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px — the plan buttons and the picker are `large`.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the composed controls carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px: the plan buttons and the picker are `large`.
 - Reflow: below `lg` (one plan column beside the row labels) the header cells, the section headings and the row labels use `var(--spacing-sm)` side padding instead of `var(--spacing-lg)`, so the two columns fit a 640px box at 200% zoom; from `lg` the padding is unchanged.
 
 ## Examples
 
 - Default
-- Hints and marks — rows with a `hint` note, included and not-included marks with their tooltips, and a table that ends without a closing link, so the last row draws the closing rule.
+- Hints and marks: rows with a `hint` note, included and not-included marks with their tooltips, and a table that ends without a closing link, so the last row draws the closing rule.
 
 ## Constraints — DO NOT
 

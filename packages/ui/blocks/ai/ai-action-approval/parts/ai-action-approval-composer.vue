@@ -42,7 +42,7 @@
     { value: 'high', label: 'High' }
   ]
   const contexts: PromptInputMenuOption[] = [
-    { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
+    { value: 'storefront', label: 'storefront', description: 'Workload, Production' },
     { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
   ]
   const tools: PromptInputMenuOption[] = [
@@ -96,13 +96,6 @@
       />
     </template>
     <template #end>
-      <PromptInputModelPicker
-        v-model="modelKey"
-        v-model:mode="modeKey"
-        :models="models"
-        :modes="modes"
-        mode-label="Effort"
-      />
       <PromptInputDictateButton />
     </template>
     <template #footer>
@@ -110,6 +103,13 @@
         v-model="contextKey"
         :options="contexts"
         placeholder="Choose project"
+      />
+      <PromptInputModelPicker
+        v-model="modelKey"
+        v-model:mode="modeKey"
+        :models="models"
+        :modes="modes"
+        mode-label="Effort"
       />
     </template>
   </PromptInput>

@@ -17,7 +17,7 @@
   },
   {
    "name": "HostsNoMatch",
-   "summary": "A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.",
+   "summary": "A Top hosts free-text filter token that matches no host or service: every other card keeps its figures, and the table keeps its header and PropertyFilter over No matching rows.",
    "file": "blocks/dashboard/dashboard-analytics/variants/hosts-no-match.vue"
   },
   {
@@ -27,7 +27,7 @@
   },
   {
    "name": "Metrics",
-   "summary": "Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table with search and an All, 2xx, 3xx, 4xx, 5xx status-class filter) and Request breakdown (an IP address table with search); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.",
+   "summary": "Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table whose PropertyFilter takes free text and a 2xx, 3xx, 4xx, 5xx Status class property) and Request breakdown (an IP address table with a PropertyFilter); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.",
    "file": "blocks/dashboard/dashboard-analytics/variants/metrics.vue"
   },
   {
@@ -42,7 +42,7 @@
   },
   {
    "name": "Usage",
-   "summary": "Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a searchable, paginated DataTable of requests and data transferred per project.",
+   "summary": "Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a filterable, paginated DataTable of requests and data transferred per project.",
    "file": "blocks/dashboard/dashboard-analytics/variants/usage.vue"
   }
  ],

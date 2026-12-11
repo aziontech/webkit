@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: 65de79dcf80d076efa9bdb7582e010efc0127d3284721bcfc875d31aa80964af
+checksum: fcfc1139df805d74fea7eb0ad3922075a83d13e0297a906fa3639f8ee524b0f5
 created: 2026-08-10
 last_updated: 2026-12-04
 ---
@@ -23,19 +23,19 @@ Click-open note (a "toggletip") on a small muted `az az-circle-info` glyph. A cl
 
 ## When NOT to use
 
-- Information needed to fill the field → `field-description`, which stays on screen.
-- Naming a control or expanding an abbreviation → `tooltip`.
-- Help longer than three sentences, steps or several links → `help-panel`.
-- Validation messages → `field-error`.
+- Information needed to fill the field: `field-description`, which stays on screen.
+- Naming a control or expanding an abbreviation: `tooltip`.
+- Help longer than three sentences, steps or several links: `help-panel`.
+- Validation messages: `field-error`.
 
 ## Related
 
-- `field-description` — level A, the default: a short muted line under the field that is always visible.
-- `tooltip` — level B: names a control or expands an abbreviation in a few words (about 80 characters at most).
-- `help-panel` — level D: page-level help in the console's tools region, opened from an "Info" link after the page title.
-- `popover` — the overlay Hint composes; use it for interactive content.
-- `Field.Label`, `settings-row`, `settings-group` — render a Hint from their `hint` prop.
-- `/azion-ui-in-product-help` — the consumer skill that picks the level of help.
+- `field-description`: level A, the default: a short muted line under the field that is always visible.
+- `tooltip`: level B: names a control or expands an abbreviation in a few words (about 80 characters at most).
+- `help-panel`: level D: page-level help in the console's tools region, opened from an "Info" link after the page title.
+- `popover`: the overlay Hint composes; use it for interactive content.
+- `Field.Label`, `settings-row`, `settings-group`: render a Hint from their `hint` prop.
+- `/azion-ui-in-product-help`: the consumer skill that picks the level of help.
 
 ## Best practices
 
@@ -141,8 +141,8 @@ The panel's open/close motion belongs to `popover` and is specified there.
 ## Examples
 
 - Default
-- Placements — composite example over the `side` axis, rendering the four sides side by side (closed; click each glyph to open it). Justified because `side` is the component's only variant axis.
-- With link — a field label with a Hint whose note links to the docs (`href`). Justified because the link is the one optional part of the panel.
+- Placements: composite example over the `side` axis, rendering the four sides side by side (closed; click each glyph to open it). Justified because `side` is the component's only variant axis.
+- With link: a field label with a Hint whose note links to the docs (`href`). Justified because the link is the one optional part of the panel.
 
 ## Constraints — DO NOT
 

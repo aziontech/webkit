@@ -123,3 +123,60 @@ describe('a copyable link in a wide cell', () => {
     expect(copy.left - more.right).toBeLessThan(24)
   })
 })
+
+describe('a long value in a column with a minWidth', () => {
+  const measuredColumns: TableColumn[] = [
+    { accessorKey: 'name', header: 'Name', principal: true, minWidth: 240 },
+    { accessorKey: 'cache', header: 'Browser cache', minWidth: 140 }
+  ]
+
+  const mountMeasured = async (width: number) => {
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h('div', { style: { width: `${width}px` } }, [
+            h(DataTable, {
+              data: rows,
+              columns: measuredColumns,
+              rowKey: 'id',
+              ariaLabel: 'Cache settings'
+            })
+          ])
+      })
+    )
+    await nextTick()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const viewport = view.getByTestId('data-table__viewport')
+    const heads = view.getAllByRole('columnheader')
+    const nameText = Array.from(view.container.querySelectorAll<HTMLElement>('td .truncate')).find(
+      (el) => el.textContent === LONG_NAME
+    )!
+    return { viewport, heads, nameText }
+  }
+
+  it('fits the table in its box and truncates the value when the content is wider', async () => {
+    const { viewport, heads, nameText } = await mountMeasured(600)
+    expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth + 1)
+    expect(heads.at(-1)!.getBoundingClientRect().right).toBeLessThanOrEqual(
+      viewport.getBoundingClientRect().right + 0.5
+    )
+    expect(nameText.scrollWidth).toBeGreaterThan(nameText.clientWidth)
+  })
+
+  it('scrolls at the declared floors, never at the content width, when the floors do not fit', async () => {
+    const { viewport, heads, nameText } = await mountMeasured(300)
+    const row = heads[0]!.parentElement!.getBoundingClientRect().width
+    expect(row).toBeGreaterThanOrEqual(380 - 0.5)
+    expect(row).toBeLessThan(nameText.scrollWidth)
+    expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth)
+    expect(nameText.scrollWidth).toBeGreaterThan(nameText.clientWidth)
+  })
+
+  it('shows the whole value and ends the last column at the edge when the table has room', async () => {
+    const { viewport, heads, nameText } = await mountMeasured(1600)
+    expect(nameText.scrollWidth).toBeLessThanOrEqual(nameText.clientWidth)
+    expect(
+      Math.abs(heads.at(-1)!.getBoundingClientRect().right - viewport.getBoundingClientRect().right)
+    ).toBeLessThanOrEqual(1)
+  })
+})

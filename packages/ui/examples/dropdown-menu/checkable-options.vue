@@ -5,9 +5,11 @@
 
   const columns = reactive({ status: true, region: true, updated: false })
   const density = ref('comfortable')
+  const autoRefresh = ref(false)
 
   const onSelect = (event, value) => {
     if (value in columns) columns[value] = !columns[value]
+    else if (value === 'auto-refresh') autoRefresh.value = !autoRefresh.value
     else density.value = String(value)
   }
 </script>
@@ -40,6 +42,15 @@
         label="Last updated"
         type="checkbox"
         :selected="columns.updated"
+      />
+    </DropdownMenu.Group>
+
+    <DropdownMenu.Group>
+      <DropdownMenu.Item
+        value="auto-refresh"
+        label="Auto-refresh"
+        type="switch"
+        :selected="autoRefresh"
       />
     </DropdownMenu.Group>
 

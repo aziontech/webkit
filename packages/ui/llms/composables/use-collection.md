@@ -4,7 +4,7 @@ Composable `@aziontech/ui/use-collection`. The signatures and option tables belo
 
 ```ts
 import { useCollection, matchesQuery, matchesText, parseFilterText, tokenText, historyAdapter, routerAdapter } from '@aziontech/ui/use-collection'
-import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
+import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, CollectionView, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
 ```
 
 ## `useCollection`
@@ -137,8 +137,20 @@ What a person can change about a collection, saved per collection.
 | `columns` | `CollectionColumnPreference[]` | no |  |
 | `wrapLines` | `boolean` | no |  |
 | `striped` | `boolean` | no |  |
+| `columnLines` | `boolean` | no |  |
 | `density` | `CollectionDensity` | no |  |
 | `columnWidths` | `Record<string, number>` | no |  |
+| `resizableColumns` | `boolean` | no |  |
+| `movableColumns` | `boolean` | no |  |
+| `view` | `CollectionView` | no |  |
+
+## `CollectionView`
+
+Layout a collection renders its items in.
+
+```ts
+type CollectionView = 'list' | 'cards'
+```
 
 ## `PreferencesStorage`
 
@@ -241,6 +253,10 @@ The column fields `useCollection` reads; a Table column satisfies it.
 | `hideable` | `boolean` | no |  |
 | `type` | `'default' \| 'action'` | no |  |
 | `width` | `number` | no |  |
+| `minWidth` | `number` | no |  |
+| `resizable` | `boolean` | no |  |
+| `movable` | `boolean` | no |  |
+| `divided` | `boolean` | no |  |
 
 ## `CollectionExportParams`
 
@@ -366,6 +382,7 @@ type CollectionStatus = 'loading' | 'error' | 'empty' | 'no-match' | 'ready'
 | `onUpdate:selectedKeys` | `(value: string[] \| undefined) => void` | yes |  |
 | `onUpdate:columnVisibility` | `(value: Record<string, boolean> \| undefined) => void` | yes |  |
 | `onColumnResize` | `(event: Event, column: { id: string; width: number }) => void` | yes |  |
+| `onColumnMove` | `( event: Event, column: { id: string; from: number; to: number; order: string[] } ) => void` | yes |  |
 
 ## `CollectionTextFilterProps`
 

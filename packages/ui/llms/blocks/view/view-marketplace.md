@@ -1,18 +1,18 @@
 # ViewMarketplace (`view/view-marketplace`)
 
-> The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer`: name and publisher in the header, the description, `KeyValueList` (publisher, category, context, version, last update, and the applications it runs on once it runs on one), an Overview of what installing adds, the permissions it needs, and the install form, a required Application `Field` with a `Select` of the applications it is not on yet. Install is an async run (`state/state-async-submit`): the button shows `loading`, a progress toast follows the user, and the outcome lands as a toast and an inline `Alert` in the drawer; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer` (`v-model:activeKey`, the id of the open integration; empty is closed). Its header carries the logo, the name, by the publisher and the state (Available, Installing on <application>, Installed, Installed everywhere) beside the actions: Configure once it runs somewhere, and Install, or Install on another once installed, a `DropdownMenu` of the applications with the ones that already run it disabled. The body is two columns once the panel is wide enough: the content (the inline outcome `Alert`, the description, Overview and Permissions) and, sticky while it scrolls, a `KeyValueList` of Status, Installed on, Publisher, Category, Context, Version, Updated and Documentation. Install is an async run (`state/state-async-submit`): the Install button shows `loading` and the header says Installing, the outcome lands as an inline `Alert` in the drawer, and once the drawer closes a toast follows the person; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-marketplace")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellStatus`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellStatus`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
 
 marketplace; integration catalog; integrations marketplace; install an integration; browse integrations; extensions catalog; plugin catalog; app store page; integration detail; installed integrations; configure integration; marketplace de integrações; catálogo de integrações; instalar integração; loja de extensões
 
-The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; one drawer holds the detail and the install; the install reports by toast wherever the person is.
+The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; the integration opens in a drawer over the catalog, with its state and the install in the drawer's header; the install reports inline in the drawer and by toast once it closes.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -51,31 +51,38 @@ A `ul` grid, one to three tiles a row by width, of `IntegrationCard`: the logo, 
 
 When `status` is `no-match`, the grid gives way to a medium `EmptyState` with the filter-slash glyph, "No matching integrations", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`.
 
-### F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
+### F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody` (required)
 
-A large right `Drawer` controlled by `v-model:open`. Its content is a `form` named `Install <name>` with `novalidate`. `PanelHeader` holds the logo, the name as `DrawerTitle`, "by" the publisher and the drawer's own close button. `PanelBody` scrolls; `PanelFooter` holds, at the end, Configure (outlined, a link to the integration's settings) when it is installed somewhere, and the primary submit while an application is left: Install, or Reinstall while the application that just failed is still chosen. It is the drawer's only submit.
+A large right `Drawer` over the catalog, so the list, the filter and the scroll stay put. `v-model:activeKey` holds the id of the open integration (empty is closed); an app that wants a URL per integration binds it to the route. The drawer opens with focus on its title block (marked `data-autofocus` with `tabindex="-1"`), so the body stays scrolled to its top, and closing it returns focus to the tile.
 
-### G. Install outcome — `Alert` (required)
+### G. Drawer header — `Tag`, `StatusIndicator`, `Button`, `DropdownMenu` (required)
 
-The inline half of the state-async-submit outcome, at the top of the drawer: a success `Alert` naming the application ("Rate Guard is installed on storefront. It runs from the next request."), or a danger `Alert` with the server's reason and a Choose another application action that moves focus to the Application `Select` (the recovery a full or unfit application calls for); trying the same application again is the footer's Reinstall, so the drawer never shows two submits. Nothing shows while idle or running; the button and the toast carry the running state.
+`PanelHeader` holds, at the start, the logo square, the name as `DrawerTitle` with the state beside it, and "by" the publisher; at the end, the actions, which wrap under the title when the panel is narrow; then the drawer's own close button. The state is always text: an `Available` neutral `Tag`, `Installing on <application>` as a loading `StatusIndicator`, `Installed` as a success `Tag`, or `Installed everywhere` once no application is left. The actions follow it, one primary at a time:
 
-### H. Integration facts — `KeyValueList` (required)
+| State                          | Actions                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| Installed nowhere              | Install (primary, a menu)                                                        |
+| Installing                     | Install `loading`; the menu is disabled                                          |
+| Installed on some              | Configure (outlined link to its settings), Install on another (outlined, a menu) |
+| Installed on every application | Configure (primary)                                                              |
 
-A two-column `KeyValueList` named "Integration details": Publisher (in `bdi`), Category, Context, Version, Updated and, once it runs on an application, Installed on (the applications); an integration installed nowhere leaves the row out.
+Install is a `DropdownMenu` (trailing chevron) of every application; the ones that already run the integration show disabled with Already installed as the reason, so choosing an application is the install and nothing installs twice. The permissions are in the drawer before the person opens the menu.
 
-Under the facts, an "Overview" `h3` over what installing adds to the application, at `text-body-sm` like the rest of the drawer. The publisher's description already sits under the header, so the Overview never repeats it. Then a "Permissions" `h3` with the list of what the integration may read or add, each line led by a check glyph.
+### H. Content — `Alert` (required)
 
-### I. Install form — `Field`, `Select` (required)
+`PanelBody` scrolls and, once the panel is wider than `--container-md` (`@md/panel`), splits into two columns, the content (3fr) and the details (2fr); narrower, the details follow the content. The content opens with the inline half of the state-async-submit outcome: a success `Alert` naming the application ("Rate Guard is installed on storefront. It runs from the next request."), or a danger `Alert` titled with the failure, the server's reason as its text and Reinstall as its action (the same application again; another application is the header menu). Nothing shows while idle or running; the header carries the running state. Then the publisher's description, an "Overview" `h3` over what installing adds to the application, and a "Permissions" `h3` with the list of what the integration may read or add, each line led by a check mark in `--success-mark`.
 
-An "Install" `h3` ("Install on another application" once installed somewhere) over a required `Field` labelled Application with a `Select` of the applications it is not installed on yet. Submitting without a choice marks the `Field` invalid and shows `Field.Error` ("Select the application to install Rate Guard on."); otherwise `Field.Description` says where it runs. While the run lasts the `Field` is disabled. When no application is left, the field gives way to one sentence and the footer drops Install.
+### I. Integration facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
+
+The second column is an `aside` named Integration details holding a one-column `KeyValueList` that stays in view while the content scrolls (`@md/panel:sticky` at the top of the body): Status (a `StatusIndicator`: Not installed, Installing, Installed), Installed on (the applications, or No application yet), Publisher (in `bdi`), Category, Context, Version, Updated, and Documentation (a `Link` that opens the integration's docs in a new tab).
 
 ### J. Solution page — `Card`, `Select`, `Field`, `KeyValueList` (optional)
 
-The drawer's content as a page, for the integration's own URL (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table` and `Tag`). A `Link` back to Marketplace, the `PageHeader`, then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `Tag` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application). The page takes `installs` (`SolutionInstall[]`) and `running` (the application a run is on) and emits `install` (application, updating); the app runs it, raises the toasts and passes the new `installs`. The variant simulates the run.
+The drawer's content as a page, for an integration with docs of its own (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table`, `Tag` and `StatusIndicator`). A `Link` back to Marketplace, the `PageHeader`, then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `StatusIndicator` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application). The page takes `installs` (`SolutionInstall[]`) and `running` (the application a run is on) and emits `install` (application, updating); the app runs it, raises the toasts and passes the new `installs`. The variant simulates the run.
 
 ### K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 
-The settings of one installed integration on one application (the variant renders `parts/configure-page.vue`, which adds `SettingsGroup`, `Item`, `SettingsRow`, `Switch`, `Input` and `SaveBar`). `SettingsGroup`s group them; an on/off setting is a compact `SettingsRow` in an `Item.List`, the rest are `Field`s. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before Save; after it a danger `Alert` above and a `Field.Error` per field, focus on the first. Changes raise a `SaveBar` with Discard and Save. Saving settings is not a deploy, so the toast has no Edit or Redeploy.
+The settings of one installed integration on one application (the variant renders `parts/configure-page.vue`, which adds `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch`, `Input`, `Select` and `SaveBar`). Each `SettingsGroup` holds a flush `Card` with an `Item.List` of `SettingsRow`s, so a line separates every setting: the on/off setting is a compact row, Capacity, Queue page title and Session length are field rows. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before Save; after it a danger `Alert` above and a `FieldError` under each field, focus on the first. Changes raise the floating `SaveBar` with Discard and Save, the one every settings page uses. Saving settings is not a deploy, so the toast has no Edit or Redeploy.
 
 `parts/configure-page.vue` takes `settings` (`WaitingRoomSettings`, the saved values; a new value after a save resets what Discard returns to) and `loading`, and emits `submit` with the values; the app saves, confirms with the success toast and passes the saved `settings` back. The variant simulates the save.
 
@@ -85,28 +92,29 @@ While `loading` is set, the Featured row and the heading of All integrations giv
 
 ### Install toast — through `toast`
 
-Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with the drawer open, the inline `Alert` and the Install button carry the run, so no toast covers the form; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure and Open application. Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer with the same choice) and Reinstall. Leaving the page dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with it open, the header and the inline `Alert` carry the run, so no toast covers them; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure (reopens the drawer) and Open application. Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer) and Reinstall. Leaving the block dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
 
-| Prop                   | Type                       | What it does                                                                                                 |
-| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `integrations`         | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser.                    |
-| `applications`         | `string[]`                 | The applications an integration can be installed on; the drawer's `Select` lists the ones it is not on yet.  |
-| `loading`              | `boolean`                  | The catalog is loading: the search disables and six skeleton tiles hold the grid.                            |
-| `installing`           | `boolean`                  | The install request is in flight: Install spins, the field locks and the progress toast shows.               |
-| `error`                | `string`                   | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast.              |
-| `installedApplication` | `string`                   | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
-| `defaultText`          | `string`                   | Search text the filter starts with, shown as a free-text token.                                              |
-| `defaultIntegration`   | `string`                   | Id of the integration whose drawer starts open.                                                              |
-| `defaultApplication`   | `string`                   | Application the install field starts with.                                                                   |
+| Prop                   | Type                       | What it does                                                                                                              |
+| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `integrations`         | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser.                                 |
+| `applications`         | `string[]`                 | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled.           |
+| `loading`              | `boolean`                  | The catalog is loading: the search disables and six skeleton tiles hold the grid.                                         |
+| `installing`           | `boolean`                  | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
+| `error`                | `string`                   | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast.                           |
+| `installedApplication` | `string`                   | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast.              |
+| `defaultText`          | `string`                   | Search text the filter starts with, shown as a free-text token.                                                           |
+| `activeKey`            | `string` (`v-model`)       | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL.                   |
+| `defaultApplication`   | `string`                   | Application a run already in flight, failed or finished was started on.                                                   |
 
-| Event     | Payload                                 | When                                                          |
-| --------- | --------------------------------------- | ------------------------------------------------------------- |
-| `select`  | `(event, integration)`                  | A tile, or its Install or Configure button, opens the drawer. |
-| `install` | `(event, { integration, application })` | Install (or Reinstall) with an application chosen.            |
+| Event              | Payload                                 | When                                                          |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------- |
+| `select`           | `(event, integration)`                  | A tile, or its Install or Configure button, opens the drawer. |
+| `update:activeKey` | `string`                                | The drawer opens on an integration, or closes.                |
+| `install`          | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall.      |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -156,17 +164,18 @@ Then delete `sample.ts` and its import.
 - Use `IntegrationCard` for every integration tile, with the installed state as the `installed` prop and one action in the `actions` slot.
 - Hide the Featured row while any filter is set.
 - Keep templates out of this page: a template starts a project, so it lives in `view/view-template-browser`.
-- Open the detail in a drawer so the catalog, the filter and the scroll stay put.
-- Show the permissions before the install form, and the target as a required field.
+- Open the integration in a drawer so the catalog, the filter and the scroll stay put; give its header the state and the install, and its body the content beside the sticky details.
+- Show the permissions in the drawer before Install, and the target as a menu of applications with the installed ones disabled.
 - Treat install as an async run: `loading` on Install, a progress toast, then the outcome as a toast and an inline `Alert`, with actions that fit an integration (Configure, Open application; Edit, Reinstall).
 - Keep the failure toast until the person closes it.
 
 ## Don't
 
-- Don't install from the tile in one click; the person must pick the application and see the permissions.
+- Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
+- Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
 - Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
-- Don't show Install for an application that already runs the integration; filter it out of the `Select`.
+- Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
 - Don't use `featured` for every integration tile; it marks the short Featured row only.
@@ -177,33 +186,32 @@ Then delete `sample.ts` and its import.
 - **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".
 - **Tile action:** "Install" or "Configure"; its `aria-label` adds the name.
-- **Drawer:** the name, "by <publisher>", "Overview", "Permissions", "Install" or "Install on another application", the field "Application" with "Select an application".
-- **Validation:** "Select the application to install <name> on."
-- **Progress toast:** "Installing <name> on <application>…" / "It keeps running if you close this panel."
+- **Drawer:** the name, "by <publisher>", the state "Available", "Installing on <application>", "Installed" or "Installed everywhere", the actions "Configure", "Install" or "Install on another", the sections "Overview" and "Permissions", the details "Status", "Installed on" ("No application yet"), "Publisher", "Category", "Context", "Version", "Updated", "Documentation" ("Read the docs"); a disabled application reads "Already installed".
+- **Progress toast:** "Installing <name> on <application>…" / "It keeps running while you work elsewhere."
 - **Success:** toast "<name> is installed on <application>." / "It runs from the next request to the application.", actions "Configure" and "Open application"; the inline `Alert` says the same in one line.
-- **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` carries the reason and "Choose another application", and the footer submit reads "Reinstall".
+- **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` is titled the same, carries the reason and "Reinstall".
 - **No match:** "No matching integrations", "No integration matches this search. Remove a filter to widen the results.", "Clear filters".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
 
 - The layout owns the one `main` landmark; the `PageHeader` title is the only `h1`, each section heading an `h2`, each tile name an `h3`.
+- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it. It opens with focus on its title block, not on an action, so the body stays scrolled to its top. The details are a named `aside` landmark.
 - Each tile's target is a real button named by the integration; the action button sits above it and is named with the integration, so "Install" is never ambiguous in a list.
 - The Installed state is text in a `Tag`, never colour alone.
 - `/` focuses the integrations search from anywhere on the page, except while typing in a field.
-- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it; its form has an accessible name. It opens with focus on its title block (the name and publisher, marked `data-autofocus` with `tabindex="-1"`), not on the Application field near the bottom, so the body stays scrolled to its top and Version and Updated stay in view; Tab reaches Application.
-- The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
+- The Install menu is a `DropdownMenu`: arrows move, `Enter` installs on the application, `Esc` closes and returns focus to Install; a disabled application keeps its reason readable.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
-- Detail: `defaultIntegration="request-signer"`; the drawer is open on Request Signer with its details, overview, permissions and the install form.
-- Installing: `installing`, with `defaultApplication="storefront"`; Install is running on storefront; the button is `loading`, the field disabled and the progress toast says it keeps running.
-- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
-- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent toast with Edit and Reinstall.
+- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and an application in its Install menu emits `install`; `installing`, `error` and `installedApplication` show its outcome.
+- Detail: `activeKey="request-signer"`; the drawer on Request Signer, Available, with the primary Install menu, the content and the sticky details.
+- Installing: `installing`, with `defaultApplication="storefront"`; the header reads Installing on storefront, Install is `loading` and the details say Installing.
+- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure and Install on another, storefront under Installed on; once the drawer closes, the success toast with Configure and Open application.
+- AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
+- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
 - Loading: `loading`; the search is disabled and six `Skeleton` integration tiles hold the grid in a band that is `aria-busy`.
 - SolutionPage: Waiting Room as a page, storefront on 1.3.0 (Update available) and checkout on 1.4.0.
@@ -211,23 +219,24 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-template-browser` — the one template catalog, grouped by category, with a filter and a README preview.
-- `create/create-deploy-template` — where a template's Deploy leads.
-- `state/state-async-submit` — the toast and inline outcome every install follows.
-- `state/state-form-validation` (SectionRejected) — the field, section and toast placement of a form error.
-- `IntegrationCard` and `useCollection` — see `skills/azion-ui-lists`.
+- `view/view-template-browser`: the one template catalog, grouped by category, with a filter and a README preview.
+- `create/create-deploy-template`: where a template's Deploy leads.
+- `state/state-async-submit`: the toast and inline outcome every install follows.
+- `state/state-form-validation` (SectionRejected): the field, section and toast placement of a form error.
+- `IntegrationCard` and `useCollection`: see `skills/azion-ui-lists`.
 
 ## Variants
 
 - `Default` — primary (the code below)
-- `Detail` — The detail drawer open on Request Signer: details, overview, permissions and the install form.
-- `Installing` — Install is running on storefront: the button shows loading, the field is disabled and the progress toast says it keeps running if the panel closes.
-- `Installed` — The install succeeded: the success Alert in the drawer, the Installed tag on the tile, Configure in the footer and the success toast with Configure and Open application.
-- `InstallError` — The install failed on checkout: the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent failure toast with Edit and Reinstall.
+- `Detail` — The drawer open on Request Signer: Available in the header with the primary Install menu, the description, Overview and Permissions beside the sticky details.
+- `Installing` — Install is running on storefront: the header reads Installing on storefront, the Install button shows loading and the details say Installing.
+- `Installed` — The install succeeded on storefront: the success Alert at the top of the content, the Installed tag, Configure beside Install on another, storefront under Installed on, and the success toast once the drawer closes.
+- `AlreadyInstalled` — An integration that already runs on storefront (Waiting Room): the Installed tag, Configure and the outlined Install on another menu, with storefront disabled in it.
+- `InstallError` — The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.
 - `NoMatch` — The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium EmptyState offers Clear filters.
 - `Loading` — The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.
-- `SolutionPage` — The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` tags each application Installed or Update available. Install and Update are async runs that end in a toast with Configure and Open application.
-- `Configure` — The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) in `SettingsGroup`s, errors after Save with a summary `Alert`, and a `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.
+- `SolutionPage` — The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.
+- `Configure` — The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.
 
 Each variant is the same screen in another state: `get_block("view/view-marketplace", { variant })`, or the file under `blocks/view/view-marketplace/variants/`.
 
@@ -293,7 +302,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     applications?: string[]
     /** The catalog is loading: the search disables and skeleton tiles hold the grid. */
     loading?: boolean
-    /** The install request is in flight: Install spins, the field locks and the progress toast shows. */
+    /** The install request is in flight: Install spins in the drawer and the progress toast follows once it closes. */
     installing?: boolean
     /** Why the last install failed, shown in the danger alert and the failure toast with Reinstall. */
     error?: string
@@ -301,9 +310,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     installedApplication?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
-    /** Id of the integration whose drawer starts open. */
-    defaultIntegration?: string
-    /** Application the install field starts with. */
+    /** Application a run already in flight, failed or finished was started on. */
     defaultApplication?: string
   }
 
@@ -315,13 +322,19 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     error: '',
     installedApplication: '',
     defaultText: '',
-    defaultIntegration: '',
     defaultApplication: ''
   })
 
   const emit = defineEmits<{
     select: [event: MouseEvent, integration: MarketplaceIntegration]
     install: [event: Event, payload: MarketplaceInstall]
+  }>()
+
+  const activeKey = defineModel<string>('activeKey', { default: '' })
+
+  defineSlots<{
+    /** The catalog's page header; left out, the block's own title, description and Documentation link. */
+    header(): unknown
   }>()
 
   const CONTEXTS: Record<MarketplaceContext, string> = {
@@ -395,48 +408,52 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     filtersActive.value ? items.value : items.value.filter((item) => !item.featured)
   )
 
-  const detailOpen = ref(props.defaultIntegration !== '')
-  const application = ref(props.defaultApplication)
-
-  const { selected, available, applicationInvalid, run, openDetail, install } = useViewMarketplace({
+  const { selected, run, install } = useViewMarketplace({
     catalog,
-    applications,
-    detailOpen,
-    application,
-    defaultIntegration: props.defaultIntegration,
+    activeKey,
+    defaultApplication: props.defaultApplication,
     installing: () => props.installing,
     error: () => props.error,
     installedApplication: () => props.installedApplication,
     onInstall: (event, payload) => emit('install', event, payload)
   })
 
+  const detailOpen = computed({
+    get: () => activeKey.value !== '',
+    set: (next: boolean) => {
+      if (!next) activeKey.value = ''
+    }
+  })
+
   const onSelect = (event: MouseEvent, item: MarketplaceIntegration) => {
-    openDetail(item.id)
+    activeKey.value = item.id
     emit('select', event, item)
   }
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
-      <PageHeader
-        title="Marketplace"
-        description="Find integrations that run on your applications."
-      >
-        <template #actions>
-          <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
-            icon="az az-book"
-            variant="outline"
-            size="medium"
-            href="https://example.com/docs/marketplace"
-            target="_blank"
-          />
-        </template>
-      </PageHeader>
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
+      <slot name="header">
+        <PageHeader
+          title="Marketplace"
+          description="Find integrations that run on your applications."
+        >
+          <template #actions>
+            <Button
+              label="Documentation"
+              aria-label="Documentation (opens in a new tab)"
+              icon="az az-book"
+              variant="outline"
+              size="medium"
+              href="https://example.com/docs/marketplace"
+              target="_blank"
+            />
+          </template>
+        </PageHeader>
+      </slot>
 
-      <div class="layout-section-start">
+      <div class="layout-section-start flex flex-1 flex-col">
         <Transition
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"
@@ -457,7 +474,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
           </section>
           <div
             v-else
-            class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
+            class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
           >
             <FeaturedIntegrations
               v-if="!filtersActive"
@@ -467,7 +484,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
             />
 
             <section
-              class="flex min-w-0 flex-col gap-(--layout-group-gap)"
+              class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
               aria-labelledby="marketplace-all"
             >
               <h2
@@ -486,6 +503,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
                 :heading-level="3"
                 v-if="status === 'no-match'"
                 size="medium"
+                class="flex-1"
                 icon="az az-filter-off"
                 title="No matching integrations"
                 description="No integration matches this search. Remove a filter to widen the results."
@@ -508,6 +526,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
                   v-for="item in gridItems"
                   :key="item.id"
                   class="flex min-w-0"
+                  :data-integration="item.id"
                 >
                   <IntegrationCard
                     class="w-full"
@@ -540,14 +559,11 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     <IntegrationDrawer
       v-if="selected"
       v-model:open="detailOpen"
-      v-model:application="application"
       :integration="selected"
       :context-label="CONTEXTS[selected.context]"
-      :available="available"
-      :installing="installing"
-      :invalid="applicationInvalid"
+      :applications="applications"
       :run="run"
-      @submit="install"
+      @install="install"
     />
   </div>
 </template>
@@ -752,7 +768,8 @@ export const sampleWaitingRoomSettings = {
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Field from '@aziontech/ui/field'
+  import Card from '@aziontech/ui/card'
+  import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -878,127 +895,163 @@ export const sampleWaitingRoomSettings = {
         <Alert
           v-if="Object.keys(errors).length"
           severity="danger"
+          class="mb-(--layout-group-gap)"
           label="Some settings need a fix before they can be saved."
         />
 
         <SettingsGroup
           label="Queue"
           hint="When the queue starts and what visitors see while they wait."
+          anchor="queue"
         >
-          <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
-            <Item.List>
-              <SettingsRow
-                title="Queue visitors"
-                description="Off lets every visitor in and keeps the settings below."
-                variant="compact"
-              >
-                <Switch
-                  v-model="form.enabled"
-                  aria-label="Queue visitors"
-                  :disabled="saving"
-                />
-              </SettingsRow>
-            </Item.List>
-            <Field
-              required
-              :invalid="Boolean(errors.capacity)"
-              :disabled="saving || !form.enabled"
-            >
-              <Field.Label>Capacity</Field.Label>
-              <Input
-                v-model="form.capacity"
-                size="large"
-                inputmode="numeric"
-                autocomplete="off"
-              />
-              <Field.Error v-if="errors.capacity">{{ errors.capacity }}</Field.Error>
-              <Field.Description v-else
-                >Requests per second let through. Above it, new visitors wait in
-                line.</Field.Description
-              >
-            </Field>
-            <Field
-              required
-              :invalid="Boolean(errors.title)"
-              :disabled="saving || !form.enabled"
-            >
-              <Field.Label>Queue page title</Field.Label>
-              <Input
-                v-model="form.title"
-                size="large"
-                autocomplete="off"
-              />
-              <Field.Error v-if="errors.title">{{ errors.title }}</Field.Error>
-            </Field>
-          </div>
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Queue visitors"
+                  description="Off lets every visitor in and keeps the settings below."
+                  variant="compact"
+                >
+                  <Switch
+                    v-model="form.enabled"
+                    aria-label="Queue visitors"
+                    :disabled="saving"
+                  />
+                </SettingsRow>
+                <SettingsRow
+                  title="Capacity"
+                  required
+                  description="Requests per second let through. Above it, new visitors wait in line."
+                >
+                  <div class="flex w-full flex-col gap-(--spacing-xs)">
+                    <Input
+                      id="waiting-room-capacity"
+                      v-model="form.capacity"
+                      size="large"
+                      class="w-full"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label="Capacity"
+                      required
+                      :invalid="Boolean(errors.capacity)"
+                      :aria-describedby="errors.capacity ? 'waiting-room-capacity-error' : undefined"
+                      :disabled="saving || !form.enabled"
+                    />
+                    <FieldError
+                      v-if="errors.capacity"
+                      id="waiting-room-capacity-error"
+                      >{{ errors.capacity }}</FieldError
+                    >
+                  </div>
+                </SettingsRow>
+                <SettingsRow
+                  title="Queue page title"
+                  required
+                  description="The heading visitors read while they wait."
+                >
+                  <div class="flex w-full flex-col gap-(--spacing-xs)">
+                    <Input
+                      id="waiting-room-title"
+                      v-model="form.title"
+                      size="large"
+                      class="w-full"
+                      autocomplete="off"
+                      aria-label="Queue page title"
+                      required
+                      :invalid="Boolean(errors.title)"
+                      :aria-describedby="errors.title ? 'waiting-room-title-error' : undefined"
+                      :disabled="saving || !form.enabled"
+                    />
+                    <FieldError
+                      v-if="errors.title"
+                      id="waiting-room-title-error"
+                      >{{ errors.title }}</FieldError
+                    >
+                  </div>
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
         </SettingsGroup>
 
         <SettingsGroup
           label="Sessions"
           hint="How long a visitor who got in keeps their place."
+          anchor="sessions"
         >
-          <Field :disabled="saving || !form.enabled">
-            <Field.Label>Session length</Field.Label>
-            <Select
-              v-model="form.session"
-              size="large"
-            >
-              <Select.Trigger class="w-full" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in SESSION_OPTIONS"
-                  :key="option.value"
-                  :value="option.value"
-                  >{{ option.label }}</Select.Item
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Session length"
+                  description="Shorter sessions free places sooner when visitors leave."
                 >
-              </Select.Content>
-            </Select>
-            <Field.Description
-              >Shorter sessions free places sooner when visitors leave.</Field.Description
-            >
-          </Field>
+                  <Select
+                    v-model="form.session"
+                    size="large"
+                    class="w-full"
+                    :disabled="saving || !form.enabled"
+                  >
+                    <Select.Trigger
+                      class="w-full"
+                      aria-label="Session length"
+                    />
+                    <Select.Content>
+                      <Select.Item
+                        v-for="option in SESSION_OPTIONS"
+                        :key="option.value"
+                        :value="option.value"
+                        >{{ option.label }}</Select.Item
+                      >
+                    </Select.Content>
+                  </Select>
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
         </SettingsGroup>
       </form>
 
-      <SaveBar
-        v-if="dirty"
-        shortcut="meta+s"
-        @save="onSaveShortcut"
+      <Transition
+        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="translate-y-2 opacity-0"
+        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-to-class="translate-y-2 opacity-0"
       >
-        Waiting Room settings changed, not saved yet.
-        <template #actions>
-          <Button
-            type="button"
-            label="Discard"
-            variant="outline"
-            size="medium"
-            :disabled="saving"
-            @click="discard"
-          />
-          <Button
-            type="button"
-            variant="primary"
-            size="medium"
-            :loading="saving"
-            @click="save"
-            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-          >
-            Save
-            <span
-              v-if="shortcutsEnabled"
-              class="pointer-coarse:hidden"
-              aria-hidden="true"
-              data-testid="shortcut-hint"
+        <SaveBar
+          v-if="dirty || saving"
+          shortcut="meta+s"
+          @save="onSaveShortcut"
+        >
+          Waiting Room settings changed, not saved yet.
+          <template #actions>
+            <Button
+              type="button"
+              label="Discard"
+              variant="outline"
+              size="medium"
+              :disabled="saving"
+              @click="discard"
+            />
+            <Button
+              type="button"
+              variant="primary"
+              size="medium"
+              :loading="saving"
+              @click="save"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
+              Save
               <Kbd
                 meta
                 size="small"
+                aria-hidden="true"
                 >S</Kbd
               >
-            </span>
-          </Button>
-        </template>
-      </SaveBar>
+            </Button>
+          </template>
+        </SaveBar>
+      </Transition>
     </div>
   </div>
 </template>
@@ -1013,28 +1066,28 @@ export const sampleWaitingRoomSettings = {
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Field from '@aziontech/ui/field'
-  import Kbd from '@aziontech/ui/kbd'
+  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import Select from '@aziontech/ui/select'
-  import {
-    toAriaKeyshortcuts,
-    useShortcuts,
-    useShortcutsEnabled
-  } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { MarketplaceIntegration } from '../view-marketplace.vue'
 
-  export interface IntegrationDrawerRun {
-    /** idle, running, succeeded or failed. */
-    state: string
-    /** The application of the last run. */
+  /** Where the last install run stands. */
+  export type IntegrationRunState = 'idle' | 'running' | 'succeeded' | 'failed'
+
+  export interface IntegrationRun {
+    /** Id of the integration the run installs. */
+    key: string
+    /** Where the run stands. */
+    state: IntegrationRunState
+    /** The application of the run. */
     application: string
-    /** Why the last run failed. */
+    /** Why the run failed. */
     reason: string
   }
 
@@ -1043,49 +1096,55 @@ export const sampleWaitingRoomSettings = {
     integration: MarketplaceIntegration
     /** Display text of where it runs. */
     contextLabel: string
-    /** The applications it can still be installed on. */
-    available: string[]
-    /** The install request is in flight. */
-    installing?: boolean
-    /** The application field shows its error. */
-    invalid?: boolean
-    /** The last install run. */
-    run: IntegrationDrawerRun
+    /** Every application the account can install on. */
+    applications: string[]
+    /** The last install run of this integration; idle when none ran. */
+    run: IntegrationRun
   }
 
-  const props = withDefaults(defineProps<IntegrationDrawerProps>(), {
-    installing: false,
-    invalid: false
-  })
+  const props = defineProps<IntegrationDrawerProps>()
 
   const emit = defineEmits<{
-    submit: [event: Event]
+    install: [event: Event, application: string]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
-  const application = defineModel<string>('application', { default: '' })
 
-  const installEl = ref<HTMLElement | null>(null)
-  const formEl = ref<HTMLFormElement | null>(null)
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const PERMISSIONS = [
+    'Read the application’s rules',
+    'Add a function instance to the application',
+    'Add one rule that runs the function'
+  ]
 
-  const submitLabel = computed(() =>
-    props.run.state === 'failed' && application.value === props.run.application
-      ? 'Reinstall'
-      : 'Install'
+  const installed = computed(() => props.integration.installedOn)
+  const running = computed(() => props.run.state === 'running')
+  const available = computed(() =>
+    props.applications.filter((app) => !installed.value.includes(app))
   )
 
-  const chooseApplication = () =>
-    installEl.value?.querySelector<HTMLElement>('[role="combobox"], button')?.focus()
-
-  useShortcuts({
-    keys: 'meta+enter',
-    label: () => submitLabel.value,
-    group: 'Drawer',
-    element: formEl,
-    when: () => open.value && props.available.length > 0 && !props.installing,
-    handler: () => formEl.value?.requestSubmit()
+  const stateTag = computed(() => {
+    if (installed.value.length && !available.value.length)
+      return { label: 'Installed everywhere', severity: 'success' as const }
+    if (installed.value.length) return { label: 'Installed', severity: 'success' as const }
+    return { label: 'Available', severity: 'neutral' as const }
   })
+
+  const menuItems = computed(() =>
+    props.applications.map((app) => ({
+      value: app,
+      label: app,
+      icon: 'az az-app-window',
+      disabled: installed.value.includes(app),
+      disabledReason: installed.value.includes(app) ? 'Already installed' : ''
+    }))
+  )
+
+  const onSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) =>
+    emit('install', event, String(value))
+
+  const onReinstall = (event: MouseEvent) => emit('install', event, props.run.application)
+
+  const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
 </script>
 
 <template>
@@ -1095,14 +1154,8 @@ export const sampleWaitingRoomSettings = {
     side="end"
   >
     <DrawerContent>
-      <form
-        ref="formEl"
-        class="flex min-h-0 flex-1 flex-col"
-        :aria-label="`Install ${integration.name}`"
-        novalidate
-        @submit.prevent="(event: Event) => emit('submit', event)"
-      >
-        <PanelHeader class="w-full">
+      <PanelHeader class="w-full">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-(--spacing-sm)">
           <div class="flex min-w-0 items-center gap-(--spacing-sm)">
             <span
               class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
@@ -1114,62 +1167,103 @@ export const sampleWaitingRoomSettings = {
               />
             </span>
             <div
-              class="flex min-w-0 flex-col outline-none"
+              class="flex min-w-0 flex-col gap-(--spacing-2xs) outline-none"
               tabindex="-1"
               data-autofocus
             >
-              <DrawerTitle>{{ integration.name }}</DrawerTitle>
+              <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+                <DrawerTitle>{{ integration.name }}</DrawerTitle>
+                <StatusIndicator
+                  v-if="running"
+                  severity="info"
+                  :label="`Installing on ${run.application}`"
+                  loading
+                />
+                <Tag
+                  v-else
+                  :label="stateTag.label"
+                  :severity="stateTag.severity"
+                  size="small"
+                  :icon="installed.length ? 'az az-check' : ''"
+                />
+              </div>
               <span class="text-body-xs text-(--text-muted)"
                 >by <bdi>{{ integration.vendor }}</bdi></span
               >
             </div>
           </div>
-        </PanelHeader>
 
-        <PanelBody>
-          <div class="flex flex-col gap-(--layout-section-gap)">
+          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
+            <Button
+              v-if="installed.length"
+              label="Configure"
+              icon="az az-settings"
+              :variant="available.length ? 'outline' : 'primary'"
+              size="medium"
+              :href="`/marketplace/${integration.id}/configure`"
+            />
+            <DropdownMenu
+              v-if="available.length"
+              :items="menuItems"
+              :disabled="running"
+              side="bottom"
+              align="end"
+              @select="onSelect"
+            >
+              <DropdownMenu.Trigger>
+                <Button
+                  :label="installed.length ? 'Install on another' : 'Install'"
+                  :aria-label="
+                    installed.length
+                      ? `Install ${integration.name} on another application`
+                      : `Install ${integration.name}`
+                  "
+                  icon="az az-chevron-down"
+                  icon-position="trailing"
+                  :variant="installed.length ? 'outline' : 'primary'"
+                  size="medium"
+                  :loading="running"
+                  :loading-label="`Installing ${integration.name}`"
+                />
+              </DropdownMenu.Trigger>
+            </DropdownMenu>
+          </div>
+        </div>
+      </PanelHeader>
+
+      <PanelBody>
+        <div
+          class="grid min-w-0 grid-cols-1 gap-(--layout-section-gap) @md/panel:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @md/panel:items-start"
+        >
+          <div
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+            data-testid="integration-drawer__content"
+          >
             <Alert
-              key="alert-1"
               v-if="run.state === 'succeeded'"
+              key="installed"
               severity="success"
               :label="`${integration.name} is installed on ${run.application}. It runs from the next request.`"
             />
             <Alert
-              key="alert-2"
               v-else-if="run.state === 'failed'"
+              key="failed"
               severity="danger"
-              :label="`${integration.name} wasn't installed on ${run.application}. ${run.reason}`"
-              :action-label="available.length ? 'Choose another application' : ''"
-              @action="chooseApplication"
+              :title="`${integration.name} wasn't installed on ${run.application}`"
+              :label="run.reason"
+              action-label="Reinstall"
+              @action="onReinstall"
             />
 
             <p class="m-0 text-body-sm text-(--text-muted)">{{ integration.description }}</p>
 
-            <KeyValueList
-              :columns="2"
-              aria-label="Integration details"
-            >
-              <KeyValueList.Item label="Publisher"
-                ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
-              >
-              <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
-              <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
-              <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
-              <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
-              <KeyValueList.Item
-                v-if="integration.installedOn.length"
-                label="Installed on"
-                >{{ integration.installedOn.join(', ') }}</KeyValueList.Item
-              >
-            </KeyValueList>
-
             <section
-              class="flex flex-col gap-(--layout-group-gap)"
+              class="flex flex-col gap-(--spacing-xs)"
               aria-labelledby="integration-overview"
             >
               <h3
                 id="integration-overview"
-                class="text-heading-2xs text-(--text-default)"
+                :class="HEADING_CLASS"
               >
                 Overview
               </h3>
@@ -1180,114 +1274,63 @@ export const sampleWaitingRoomSettings = {
             </section>
 
             <section
-              class="flex flex-col gap-(--layout-group-gap)"
+              class="flex flex-col gap-(--spacing-xs)"
               aria-labelledby="integration-permissions"
             >
               <h3
                 id="integration-permissions"
-                class="text-heading-2xs text-(--text-default)"
+                :class="HEADING_CLASS"
               >
                 Permissions
               </h3>
               <ul class="m-0 flex list-none flex-col gap-(--spacing-sm) p-0">
                 <li
-                  v-for="permission in [
-                    'Read the application’s rules',
-                    'Add a function instance to the application',
-                    'Add one rule that runs the function'
-                  ]"
+                  v-for="permission in PERMISSIONS"
                   :key="permission"
                   class="flex items-center gap-(--spacing-sm) text-body-sm text-(--text-muted)"
                 >
                   <i
-                    class="az az-check shrink-0 text-(--success-foreground)"
+                    class="az az-check shrink-0 text-(--success-mark)"
                     aria-hidden="true"
                   />
                   {{ permission }}
                 </li>
               </ul>
             </section>
-
-            <section
-              ref="installEl"
-              class="flex flex-col gap-(--layout-group-gap)"
-              aria-labelledby="integration-install"
-            >
-              <h3
-                id="integration-install"
-                class="text-heading-2xs text-(--text-default)"
-              >
-                {{ integration.installedOn.length ? 'Install on another application' : 'Install' }}
-              </h3>
-              <Field
-                v-if="available.length"
-                :invalid="invalid"
-                :disabled="installing"
-                required
-              >
-                <Field.Label>Application</Field.Label>
-                <Select
-                  v-model="application"
-                  size="medium"
-                  placeholder="Select an application"
-                >
-                  <Select.Trigger class="w-full" />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="app in available"
-                      :key="app"
-                      :value="app"
-                      >{{ app }}</Select.Item
-                    >
-                  </Select.Content>
-                </Select>
-                <Field.Error v-if="invalid">
-                  Select the application to install {{ integration.name }} on.
-                </Field.Error>
-                <Field.Description v-else>
-                  The integration runs on every request to this application.
-                </Field.Description>
-              </Field>
-              <p
-                v-else
-                class="m-0 text-body-sm text-(--text-muted)"
-              >
-                {{ integration.name }} is installed on every application.
-              </p>
-            </section>
           </div>
-        </PanelBody>
 
-        <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              v-if="integration.installedOn.length"
-              label="Configure"
-              icon="az az-settings"
-              variant="outline"
-              size="medium"
-              :href="`/marketplace/${integration.id}/configure`"
-            />
-            <Button
-              key="button-2"
-              v-if="available.length"
-              variant="primary"
-              size="medium"
-              type="submit"
-              :loading="installing"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ submitLabel }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
-        </PanelFooter>
-      </form>
+          <aside
+            class="min-w-0 @md/panel:sticky @md/panel:top-0"
+            aria-label="Integration details"
+          >
+            <KeyValueList>
+              <KeyValueList.Item label="Status">
+                <StatusIndicator
+                  :severity="running ? 'info' : installed.length ? 'success' : 'neutral'"
+                  :label="running ? 'Installing' : installed.length ? 'Installed' : 'Not installed'"
+                  :loading="running"
+                />
+              </KeyValueList.Item>
+              <KeyValueList.Item label="Installed on">{{
+                installed.length ? installed.join(', ') : 'No application yet'
+              }}</KeyValueList.Item>
+              <KeyValueList.Item label="Publisher"
+                ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
+              >
+              <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
+              <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
+              <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
+              <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
+              <KeyValueList.Item label="Documentation">
+                <TableCellLink
+                  :href="`https://example.com/docs/marketplace/${integration.id}`"
+                  label="Read the docs"
+                />
+              </KeyValueList.Item>
+            </KeyValueList>
+          </aside>
+        </div>
+      </PanelBody>
     </DrawerContent>
   </Drawer>
 </template>
@@ -1308,36 +1351,39 @@ export const sampleWaitingRoomSettings = {
       :key="tile"
       class="flex min-w-0"
     >
-      <Card class="w-full">
+      <Card
+        class="w-full"
+        :padded="false"
+      >
         <template #default>
-          <div class="flex flex-col gap-(--spacing-md)">
-            <div class="flex items-start gap-(--spacing-md)">
+          <div class="flex flex-1 flex-col gap-(--spacing-sm) p-(--spacing-md)">
+            <Skeleton
+              width="2.5rem"
+              height="2.5rem"
+            />
+            <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
               <Skeleton
-                width="2.5rem"
-                height="2.5rem"
+                width="50%"
+                height="1rem"
               />
-              <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xs)">
-                <Skeleton
-                  width="50%"
-                  height="1rem"
-                />
-                <Skeleton height="0.875rem" />
-                <Skeleton
-                  width="75%"
-                  height="0.875rem"
-                />
-              </div>
-            </div>
-            <div class="flex items-center justify-between">
+              <Skeleton height="0.875rem" />
               <Skeleton
-                width="5rem"
-                height="1.25rem"
-              />
-              <Skeleton
-                width="4.5rem"
-                height="2rem"
+                width="75%"
+                height="0.875rem"
               />
             </div>
+          </div>
+          <div
+            class="flex min-h-12 items-center justify-between border-t border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+          >
+            <Skeleton
+              width="5rem"
+              height="1.25rem"
+            />
+            <Skeleton
+              width="4.5rem"
+              height="1.75rem"
+            />
           </div>
         </template>
       </Card>
@@ -1358,6 +1404,7 @@ export const sampleWaitingRoomSettings = {
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
@@ -1645,10 +1692,9 @@ export const sampleWaitingRoomSettings = {
                           v-if="option.installed"
                           #tag
                         >
-                          <Tag
+                          <StatusIndicator
                             :label="option.outdated ? 'Update available' : 'Installed'"
                             :severity="option.outdated ? 'warning' : 'success'"
-                            size="small"
                           />
                         </template>
                       </Select.Item>
@@ -1732,6 +1778,7 @@ export const sampleWaitingRoomSettings = {
         v-for="item in items"
         :key="item.id"
         class="flex w-[85%] min-w-0 shrink-0 snap-start md:w-auto"
+        :data-integration="item.id"
       >
         <IntegrationCard
           class="w-full"
@@ -1767,63 +1814,51 @@ import { toast } from '@aziontech/ui/toast'
 import {
   computed,
   type ComputedRef,
-  type DeepReadonly,
   type MaybeRefOrGetter,
   onMounted,
   onScopeDispose,
   reactive,
-  readonly,
   type Ref,
   ref,
   toValue,
   watch
 } from 'vue'
 
-import type { IntegrationDrawerRun } from './parts/integration-drawer.vue'
+import type { IntegrationRun } from './parts/integration-drawer.vue'
 import type { MarketplaceInstall, MarketplaceIntegration } from './view-marketplace.vue'
 
 export interface UseViewMarketplaceOptions {
   /** The catalog the page shows; a finished install adds its application to the item. */
   catalog: Ref<MarketplaceIntegration[]>
-  /** The applications an integration can be installed on. */
-  applications: MaybeRefOrGetter<string[]>
-  /** Whether the detail drawer is open. */
-  detailOpen: Ref<boolean>
-  /** The application picked in the install field. */
-  application: Ref<string>
-  /** Id of the integration the drawer starts on. */
-  defaultIntegration: string
+  /** Id of the integration whose drawer is open; empty while it is closed. */
+  activeKey: Ref<string>
+  /** Application the run starts on, for a page that opens on a run already in flight. */
+  defaultApplication: string
   /** The install request is in flight. */
   installing: MaybeRefOrGetter<boolean>
   /** Why the last install failed. */
   error: MaybeRefOrGetter<string>
   /** The application the last install succeeded on. */
   installedApplication: MaybeRefOrGetter<string>
-  /** Sends a valid install request. */
+  /** Sends an install request. */
   onInstall: (event: Event, payload: MarketplaceInstall) => void
 }
 
 export interface UseViewMarketplaceReturn {
-  /** The integration the drawer shows. */
+  /** The integration the drawer shows, kept while it closes. */
   selected: ComputedRef<MarketplaceIntegration | undefined>
-  /** The applications the selected integration can still be installed on. */
-  available: ComputedRef<string[]>
-  /** The application field shows its error. */
-  applicationInvalid: ComputedRef<boolean>
-  /** The last install run. */
-  run: DeepReadonly<IntegrationDrawerRun>
-  /** Opens the drawer on an integration, resetting the form when it changes. */
-  openDetail: (id: string) => void
-  /** Validates the form, then sends the install. */
-  install: (event: Event) => void
+  /** The last run of the open integration; idle when it has none. */
+  run: ComputedRef<IntegrationRun>
+  /** Sends the install of the open integration on one application. */
+  install: (event: Event, application: string) => void
 }
 
 const INSTALL_TOAST = 'marketplace-install'
 
 const announceRun = (
   item: MarketplaceIntegration,
-  run: IntegrationDrawerRun,
-  configure: () => void,
+  run: IntegrationRun,
+  open: () => void,
   reinstall: (event: MouseEvent) => void
 ) => {
   const { application, reason } = run
@@ -1838,7 +1873,7 @@ const announceRun = (
       id: INSTALL_TOAST,
       closable: true,
       actions: [
-        { label: 'Configure', onClick: configure },
+        { label: 'Configure', onClick: open },
         { label: 'Open application', onClick: () => toast.dismiss(INSTALL_TOAST) }
       ]
     })
@@ -1849,7 +1884,7 @@ const announceRun = (
       duration: 0,
       closable: true,
       actions: [
-        { label: 'Edit', onClick: configure },
+        { label: 'Edit', onClick: open },
         { label: 'Reinstall', onClick: (event: MouseEvent) => reinstall(event) }
       ]
     })
@@ -1859,64 +1894,6 @@ interface InstallResults {
   running: () => void
   succeeded: (application: string) => void
   failed: (reason: string) => void
-}
-
-interface InstallRunnerState {
-  selected: ComputedRef<MarketplaceIntegration | undefined>
-  picked: Ref<string>
-  showErrors: Ref<boolean>
-  detailOpen: Ref<boolean>
-  run: IntegrationDrawerRun
-  configure: () => void
-  install: (event: Event) => void
-}
-
-const installRunner = (state: InstallRunnerState): InstallResults & { announce: () => void } => {
-  const { selected, picked, showErrors, detailOpen, run, configure, install } = state
-  let announced = false
-  const announce = () => {
-    const item = selected.value
-    if (!item || detailOpen.value || run.state === 'idle') {
-      toast.dismiss(INSTALL_TOAST)
-      return
-    }
-    if (announced && run.state !== 'running') return
-    announced = run.state !== 'running'
-    announceRun(item, run, configure, install)
-  }
-
-  const showRunning = () => {
-    const item = selected.value
-    if (!item) return
-    const application = picked.value
-    announced = false
-    Object.assign(run, { state: 'running', application, reason: '' })
-    announce()
-  }
-
-  const showSucceeded = (application: string) => {
-    const item = selected.value
-    if (!item) return
-    if (!item.installedOn.includes(application))
-      item.installedOn = [...item.installedOn, application]
-    picked.value = ''
-    showErrors.value = false
-    announced = false
-    Object.assign(run, { state: 'succeeded', application, reason: '' })
-    announce()
-  }
-
-  const showFailed = (reason: string) => {
-    const item = selected.value
-    if (!item) return
-    const application = run.application || picked.value
-    picked.value = application
-    announced = false
-    Object.assign(run, { state: 'failed', application, reason })
-    announce()
-  }
-
-  return { announce, running: showRunning, succeeded: showSucceeded, failed: showFailed }
 }
 
 const followInstall = (options: UseViewMarketplaceOptions, show: InstallResults) => {
@@ -1949,56 +1926,82 @@ const followInstall = (options: UseViewMarketplaceOptions, show: InstallResults)
 }
 
 export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewMarketplaceReturn {
-  const { catalog, detailOpen, application: picked } = options
+  const { catalog, activeKey } = options
 
-  const selectedId = ref(options.defaultIntegration || 'request-signer')
-  const selected = computed<MarketplaceIntegration | undefined>(
-    () => catalog.value.find((item) => item.id === selectedId.value) ?? catalog.value[0]
+  const find = (id: string) => catalog.value.find((item) => item.id === id)
+  const shownKey = ref(activeKey.value)
+  watch(activeKey, (next) => {
+    if (next) shownKey.value = next
+  })
+  const selected = computed(() => (shownKey.value ? find(shownKey.value) : undefined))
+
+  const state = reactive<IntegrationRun>({
+    key: activeKey.value,
+    state: 'idle',
+    application: options.defaultApplication,
+    reason: ''
+  })
+  const runItem = computed(() => find(state.key))
+
+  const run = computed<IntegrationRun>(() =>
+    selected.value && state.key === selected.value.id
+      ? { ...state }
+      : { key: selected.value?.id ?? '', state: 'idle', application: '', reason: '' }
   )
-  const available = computed(() =>
-    toValue(options.applications).filter((app) => !selected.value?.installedOn.includes(app))
-  )
 
-  const showErrors = ref(false)
-  const applicationInvalid = computed(() => showErrors.value && !picked.value)
-
-  const run = reactive<IntegrationDrawerRun>({ state: 'idle', application: '', reason: '' })
-
-  const openDetail = (id: string) => {
-    if (selectedId.value !== id) {
-      selectedId.value = id
-      picked.value = ''
-      showErrors.value = false
-      Object.assign(run, { state: 'idle', application: '', reason: '' })
+  let announced = false
+  const announce = () => {
+    const item = runItem.value
+    if (!item || activeKey.value === state.key || state.state === 'idle') {
+      toast.dismiss(INSTALL_TOAST)
+      return
     }
-    detailOpen.value = true
+    if (announced && state.state !== 'running') return
+    announced = state.state !== 'running'
+    announceRun(item, state, openRun, reinstall)
   }
 
-  const configure = () => {
+  const settle = (next: Partial<IntegrationRun>) => {
+    announced = false
+    Object.assign(state, next)
+    announce()
+  }
+
+  const send = (event: Event, item: MarketplaceIntegration, application: string) => {
+    if (!application || toValue(options.installing)) return
+    Object.assign(state, { key: item.id, application })
+    options.onInstall(event, { integration: item, application })
+  }
+
+  function openRun() {
     toast.dismiss(INSTALL_TOAST)
-    openDetail(selectedId.value)
+    activeKey.value = state.key
   }
 
-  const install = (event: Event) => {
-    showErrors.value = true
-    const integration = selected.value
-    if (!integration || !picked.value || toValue(options.installing)) return
-    options.onInstall(event, { integration, application: picked.value })
+  function reinstall(event: Event) {
+    const item = runItem.value
+    if (item) send(event, item, state.application)
   }
 
-  const show = installRunner({ selected, picked, showErrors, detailOpen, run, configure, install })
-  watch(detailOpen, show.announce)
-  followInstall(options, show)
+  const install = (event: Event, application: string) => {
+    const item = selected.value
+    if (item) send(event, item, application)
+  }
 
+  followInstall(options, {
+    running: () => settle({ state: 'running', reason: '' }),
+    succeeded: (application) => {
+      const item = runItem.value
+      if (item && !item.installedOn.includes(application))
+        item.installedOn = [...item.installedOn, application]
+      settle({ state: 'succeeded', application, reason: '' })
+    },
+    failed: (reason) => settle({ state: 'failed', reason })
+  })
+
+  watch(activeKey, announce)
   onScopeDispose(() => toast.dismiss(INSTALL_TOAST))
 
-  return {
-    selected,
-    available,
-    applicationInvalid,
-    run: readonly(run),
-    openDetail,
-    install
-  }
+  return { selected, run, install }
 }
 ```

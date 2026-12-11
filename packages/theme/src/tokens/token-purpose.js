@@ -204,7 +204,7 @@ export const tokenPurpose = {
   'text-label-code-md': 'A monospace label such as a file name bar.',
   'text-label-code-lg': 'A large monospace label.',
   'text-heading-code-md':
-    'A 24px monospace code the reader compares or copies by eye, such as a device code.',
+    'A 24px Proto Mono code the reader compares or copies by eye, such as a device code.',
   'text-body-lg': 'Lead paragraphs.',
   'text-body-md': 'Body copy.',
   'text-body-prose-md': 'Long-form prose at a relaxed line height.',

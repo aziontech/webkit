@@ -28,14 +28,14 @@
   "A card or a header names one item of many and the reader may want the full list without leaving the screen."
  ],
  "avoidWhen": [
-  "The list is the content of the page → render it as a `Table` or an `Item` list.",
-  "The reader picks from the list → use `Select`, `Combobox` or `MultiSelect`.",
-  "A single count without a list behind it → use `Badge`."
+  "The list is the content of the page: render it as a `Table` or an `Item` list.",
+  "The reader picks from the list: use `Select`, `Combobox` or `MultiSelect`.",
+  "A single count without a list behind it: use `Badge`."
  ],
  "related": [
-  "`table` — `TableCellTags` and `TableCellLink` put this chip after the values they fit.",
-  "`tag` — the chip is a small secondary `Tag`.",
-  "`popover` — the list opens in a `Popover`."
+  "`table`: `TableCellTags` and `TableCellLink` put this chip after the values they fit.",
+  "`tag`: the chip is a small secondary `Tag`.",
+  "`popover`: the list opens in a `Popover`."
  ],
  "bestPractices": [
   "Show the first item (or as many as fit) beside the chip; the chip counts only the hidden ones, and `items` passes only those.",

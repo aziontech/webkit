@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput — never a text Input that asks for a format). Use for any field, even one. Also: one Form Layout spacing reference (xs inside a field, lg between fields/rows) shared by five form types (Drawer, nested Drawer, Dialog, ItemGroup settings, Card with independent saves) that differ only in container + save model, with two internal layouts (Cards + ItemGroups / Fields separated) composing inside each. Every field carries a real label (never a placeholder-as-label), errors are tied to the control via aria-describedby, and related fields group in a real <fieldset>/<legend>; validated only on submit with the field's own invalid state as the feedback (required is static and draws no colour) — no custom error-summary block, no Alert callout for field validation. The a11y companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking + toast).
 status: active
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -28,16 +28,16 @@ only in colour, a field that never says it was required. This pattern fixes the 
 built on `@aziontech/ui` so it is operable by keyboard, understandable by a screen reader, and
 recoverable when it rejects input. It is the a11y companion to `/azion-ui-ux-heuristics`
 (which establishes the states) and [Loading, empty and error states](../azion-ui-states/SKILL.md) (which locks the scope and
-toasts request errors) — this pattern owns **layout, labels, grouping, validation semantics, and submit**.
+toasts request errors): this pattern owns **layout, labels, grouping, validation semantics, and submit**.
 
 There are **two ways to lay out a form**, and both are first-class:
 
-- **Approach A — Cards + ItemGroups.** Sections are a `SettingsGroup` over a flush `Card` wrapping
+- **Approach A: Cards + ItemGroups.** Sections are a `SettingsGroup` over a flush `Card` wrapping
   an `Item.List`; every field is one `SettingsRow` (name/guidance on the left, control on the right). This is the default for
-  **grouped, settings-style, or list-like** forms — an account settings page, a resource's config or
+  **grouped, settings-style, or list-like** forms: an account settings page, a resource's config or
   create page, a create drawer.
-- **Approach B — Fields separated.** Standalone `Field` triads (label, control, description) stacked in a column. This is for
-  **short, focused, single-purpose** forms — a sign-in flow, a rename or delete-confirmation dialog, a
+- **Approach B: Fields separated.** Standalone `Field` triads (label, control, description) stacked in a column. This is for
+  **short, focused, single-purpose** forms: a sign-in flow, a rename or delete-confirmation dialog, a
   short create drawer, a single step in a wizard.
 
 Pick one per form; don't mix row-fields and stacked-fields in the same section.
@@ -69,10 +69,10 @@ a control bare only when no label belongs next to it. Which control a value take
 "Pick the control from the kind of value" below.
 
 - **`Field` (preferred):** `<Field>` + `<Field.Label>` + the control + `<Field.Description>` /
-  `<Field.Error>`. State lives on the Field — `<Field required :invalid :disabled>` — and the control
+  `<Field.Error>`. State lives on the Field (`<Field required :invalid :disabled>`) and the control
   reads its `id`, `aria-describedby`, `aria-invalid`, `disabled` and `required` from it; `Field.Label`
   points `for` at the control and shows the Required marker; `Field.Description` takes its tone
-  (disabled → invalid → helper) from the Field. The accessible-name / error-association rules
+  (disabled: invalid: helper) from the Field. The accessible-name / error-association rules
   below are satisfied **by construction**.
 - **Extra help on a field:** `Field.Description` first (always visible); detail some people want goes in
   `<Field.Label hint="…">`, a Hint glyph that opens a short note on click. Never a typed `?`, a boxed icon
@@ -85,7 +85,7 @@ a control bare only when no label belongs next to it. Which control a value take
 - **Checkbox and switch cards** (a bordered option with a title and description): `<Field.Label>` wrapping a
   horizontal `<Field>` with the control and `<Field.Content>` (`Field.Title` + `Field.Description`).
   Group cards with `<Field.Set>` + `<Field.Legend>`, never inside another `Field`.
-- **Loose (the bare control):** only when the label lives elsewhere — a control in an `Item.Actions`
+- **Loose (the bare control):** only when the label lives elsewhere: a control in an `Item.Actions`
   cell whose `Item.Title` names it, a table cell, a toolbar. Then **you** own the `aria-label` /
   `aria-describedby` per the rules below.
 - **Types come from the binding.** `Select` and `MultiSelect` take their value type from the bound
@@ -96,7 +96,7 @@ a control bare only when no label belongs next to it. Which control a value take
   empty `<Select.Content />`: without them it renders no control. `Input`, `Textarea` and `PasswordInput` expose `focus()`: type the ref
   `ref<InstanceType<typeof Input> | null>(null)` and call `field.value?.focus()`, never `$el.querySelector`.
 
-```vue
+```vue create-page.vue
 <!-- ✅ Preferred — the Field owns label + description + validation wiring -->
 <Field required :invalid="!!errors.name">
   <Field.Label>Application name</Field.Label>
@@ -181,7 +181,7 @@ only at submit and loses the keyboard, locale and time zone handling the real co
 - **Not sure a control exists?** Ask the Azion UI MCP `suggest_component` with the kind of value ("date
   and time", "phone number") before you reach for `Input`; `Input` is the answer only for free text.
 
-```vue
+```vue create-token.vue
 <!-- ❌ Wrong: the person must know and type ISO 8601, and the model is text -->
 <Field>
   <Field.Label>Expires at</Field.Label>
@@ -189,7 +189,7 @@ only at submit and loses the keyboard, locale and time zone handling the real co
 </Field>
 ```
 
-```vue
+```vue create-token.vue
 <script setup lang="ts">
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import Field from '@aziontech/ui/field'
@@ -310,7 +310,7 @@ schedule runs in), bind `v-model:time-zone`: the trigger, the grid, the time fie
 all read in that zone while `v-model` stays the same instant. Name the zone beside the field (an
 `abbr` with the zone id as its `title`, or a Time zone `Select`), as `DateRangePicker` asks of the page.
 
-```vue
+```vue create-task.vue
 <script setup lang="ts">
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import Field from '@aziontech/ui/field'
@@ -341,7 +341,7 @@ A period is one `DateRangePicker` (`@aziontech/ui/date-range-picker`). In a form
 ranges only; its value is `{ type: 'absolute', start, end }` with ISO strings, ready to send.
 Relative ranges (`Last 24 hours`) belong to filters and dashboards, not to a stored period.
 
-```vue
+```vue billing-page.vue
 <script setup lang="ts">
   import DateRangePicker, { type DateRangeValue } from '@aziontech/ui/date-range-picker'
   import Field from '@aziontech/ui/field'
@@ -380,7 +380,7 @@ create gets its own band instead: the `create/create-resource-picker` block (Exi
 slot, Load more and `Create <noun>` in its `#footer`, and `display-value` names the chosen resource
 even when the current page of results does not hold it (an edit form opens on a saved ID).
 
-```vue
+```vue organization-picker.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
@@ -491,7 +491,7 @@ loading row, and each option's `description` carries the secondary text. `search
 keystroke, so debounce it; keep the chosen option in `options`, or the field falls back to showing
 the raw value.
 
-```vue
+```vue assignee-picker.vue
 <script setup lang="ts">
   import Combobox, { type ComboboxOption } from '@aziontech/ui/combobox'
   import Field from '@aziontech/ui/field'
@@ -585,18 +585,18 @@ legitimate text field for an ID; the rule skips those names, and a
 ## Label association — every control names itself (both approaches)
 
 The one non-negotiable both layouts share: every control has a **programmatic accessible name**, its
-error is **tied to it**, and related controls are **grouped** — so a screen reader announces the field,
+error is **tied to it**, and related controls are **grouped**, so a screen reader announces the field,
 its state, and the group it belongs to. The mechanics differ per approach, the contract does not:
 
 - **A real label, never a placeholder.** Approach B (and a composed `Select`) wires a real `<label for>`
-  to the control `id` — a `Field.Label` inside a `Field` does it for you (a `Select` inside a `Field`
+  to the control `id`: a `Field.Label` inside a `Field` does it for you (a `Select` inside a `Field`
   gets the id on its trigger); a `Field.Label` set apart from its control points `for` at
   `Select.Trigger`'s `id` (labelling the wrapper labels nothing). Approach A (ItemGroup) uses
   `Item.Title` as the field name and gives the control an `aria-label`. A placeholder is **never** the
-  label — it disappears on input and is not a reliable accessible name.
+  label: it disappears on input and is not a reliable accessible name.
 - **Errors associated via `aria-describedby`.** The message carries an `id` and the control points
   `aria-describedby` at it, so it is announced when focus lands; `required` / `:invalid` set
-  `aria-required` / `aria-invalid` — don't hand-roll them. Inside a `Field`, `Field.Description` /
+  `aria-required` / `aria-invalid`: don't hand-roll them. Inside a `Field`, `Field.Description` /
   `Field.Error` register themselves and the control is described by them automatically; in an ItemGroup
   you set `aria-describedby` on the control and the `id` on the `<FieldError>` yourself.
 - **Groups in `<fieldset>` + `<legend>`.** Each section is a native `<fieldset>` with a `<legend>`
@@ -607,7 +607,7 @@ The sections below show each mechanism in place; this is the contract they satis
 
 ## Form Layout — the spacing reference
 
-Every form sits on the same **Form Layout**: the shared spacing spec for field rows and columns — the
+Every form sits on the same **Form Layout**: the shared spacing spec for field rows and columns, the
 gutter between columns, the vertical rhythm between rows, and the label-to-control spacing. **This is the
 reference.** The _form types_ below only change the **container** the form lives in and its **save
 model**; the two internal layouts (Approach A / B) compose inside any of them. The spacing itself never
@@ -620,19 +620,20 @@ if a form seems to need a different rhythm, it's in the wrong container.
 
 | Between                                               | Token          | px                                   |
 | ----------------------------------------------------- | -------------- | ------------------------------------ |
-| Label → control → FieldDescription (inside one field) | `--spacing-xs` | 8 — already baked into every `Field` |
-| Field → field (and row → row)                         | `--spacing-lg` | 24                                   |
-| Section → section                                     | `--spacing-lg` | 24                                   |
-| Section title → its card (`SettingsGroup`)            | `--spacing-md` | 16 — owned by the component          |
+| Label > control > FieldDescription (inside one field) | `--spacing-xs` | 8 — already baked into every `Field` |
+| Field > field (and row > row)                         | `--spacing-lg` | 24                                   |
+| Section > section                                     | `--spacing-lg` | 24                                   |
+| Section title > its card (`SettingsGroup`)            | `--spacing-md` | 16 — owned by the component          |
 | Compact modal body (Dialog / Drawer)                  | `--spacing-md` | 16 — the **only** allowed tightening |
 
-### Hierarchy (top → down, never inverted)
+### Hierarchy (top > down, never inverted)
 
-form title (`text-heading-*` — `PageHeader` on a page, a `Card` title / `text-title-sm`
-in a contained card, `DialogTitle` / `text-title-lg` in a modal) → form description (`text-body-sm text-(--text-muted)`)
-→ section title (`SettingsGroup`, `text-heading-2xs`) or sub-heading (`text-heading-xs`) → **field label** (`Field.Label`,
-which carries the Required marker) → control → **helper** (`Field.Description` guidance, then `Field.Error` for the invalid
-feedback). A label is never smaller than its helper; a section title is never smaller than a field label.
+form title (`text-heading-*`: `PageHeader` on a page, a `Card` title / `text-title-sm`
+in a contained card, `DialogTitle` / `text-title-lg` in a modal): form description (`text-body-sm text-(--text-muted)`)
+
+> section title (`SettingsGroup`, `text-heading-2xs`) or sub-heading (`text-heading-xs`) > **field label** (`Field.Label`,
+> which carries the Required marker): control > **helper** (`Field.Description` guidance, then `Field.Error` for the invalid
+> feedback). A label is never smaller than its helper; a section title is never smaller than a field label.
 
 ## Form types — container and save model
 
@@ -640,7 +641,7 @@ Every form sits on the same **Form Layout** (above); a _type_ only changes the *
 lives in and its **save model**. Approach A / B still applies inside each one. There are **five form
 contexts** in Azion products:
 
-- **Drawer form.** In-context creation — the user is working inside a resource and adds an item that
+- **Drawer form.** In-context creation: the user is working inside a resource and adds an item that
   only exists in it (a rule, an origin, a domain, a record) _without leaving the page they're on_. A
   first-level resource started from its own module creates on a page, not here
   ([Create flows](../azion-ui-create-surface/SKILL.md); variables are the one exception). A `large` drawer ([Navigation](../azion-ui-navigation/SKILL.md), Drawers). One scoped save (the drawer's primary
@@ -648,7 +649,7 @@ contexts** in Azion products:
   Approach A for grouped/config-heavy creates (one flush ItemGroup, or several `SettingsGroup` bands),
   Approach B for short ones.
 
-- **Missing-resource drawer.** A form whose field needs a resource that does not exist yet — a workload
+- **Missing-resource drawer.** A form whose field needs a resource that does not exist yet: a workload
   being created needs a digital certificate the reader has not made. The field offers `Create <noun>`,
   and a drawer holding **that resource's own create form** opens over the form, creates it and selects
   it back. A must, for first-level resources too: never send the reader to another page to create it
@@ -656,27 +657,27 @@ contexts** in Azion products:
   from a drawer it is the nested drawer below.
 
 - **Nested drawer.** A drawer form whose Select points at a resource or an item that may not exist
-  yet — the origin a new rule sends requests to, or the certificate a new domain needs.
+  yet: the origin a new rule sends requests to, or the certificate a new domain needs.
   Rather than sending the user away to create it (losing the parent form's in-progress state), a
   "Create …" quick-add opens a **second, smaller drawer** (`medium` over the parent's `large`, never a third) stacked over the first; on save the new item is
-  appended to the Select's options and selected back into the parent. **Each drawer is its own form** —
+  appended to the Select's options and selected back into the parent. **Each drawer is its own form**:
   its own scoped save, its own `submitting` flag, its own `<fieldset>`; the two never share a lock.
   Approach A inside each. Documented below. A first-level resource (a Certificate, a Function, a
   Firewall) creates here too, with the same fields as its create page. Only a resource whose creation
   takes several steps (a repository import, a provisioning wizard) opens its create page in a new tab
   instead, and the field offers `Refresh`.
 
-- **Dialog form.** Small, focused, usually confirmational or destructive — e.g. removing a resource.
+- **Dialog form.** Small, focused, usually confirmational or destructive: e.g. removing a resource.
   Few (or zero) fields, a single confirm action. A yes-or-no decision is `ConfirmDialog`
   (`@aziontech/ui/confirm-dialog`); a typed confirmation puts its field in the default slot and
   keeps the confirm `disabled` until it matches. Approach B (stacked fields). A destructive confirm
   typically gates its action on a typed phrase (error prevention) rather than surfacing a required-error.
 
 - **ItemGroup settings.** Account-level configuration surfaces built from `Item` rows (Approach A). The
-  rows organize **either as multiple Cards** (grouped by topic — e.g. Billing split into Plan, Payment,
+  rows organize **either as multiple Cards** (grouped by topic: e.g. Billing split into Plan, Payment,
   Invoices; each card titled by a `SettingsGroup`, see Approach A § _Section title_) **or as a
   single flush block** (all rows in one container, for shorter or flat settings). Used for Billing,
-  Integrations, Account Settings — "define and manage personal account preferences and profile config".
+  Integrations, Account Settings: "define and manage personal account preferences and profile config".
   The read-only cards beside them are components too, never a hand-written `dl` or `ul`: plan
   facts (Plan Price, Billing Period, Next Invoice) are `KeyValueList variant="split"`
   (`@aziontech/ui/key-value-list`, label at the start, value at the end of each row), and
@@ -688,9 +689,9 @@ contexts** in Azion products:
   submit. Approach A inside each card.
 
 **Save model follows partitioning, not the container type.** A form that is one logical unit has **one
-save** — a Drawer, a Dialog, or an ItemGroup (whether a single flush block **or** several
+save**: a Drawer, a Dialog, or an ItemGroup (whether a single flush block **or** several
 `SettingsGroup` bands, like Account Settings; the sections group the topic, not the save). A form deliberately split
-into independently-committed cards — the **Card with independent saves** type — has **one save per
+into independently-committed cards (the **Card with independent saves** type) has **one save per
 card**, each locking off its own `submitting` flag (the [Loading, empty and error states](../azion-ui-states/SKILL.md) contract).
 
 Each form type has its pattern in the `azion-ui` MCP (`get_block`): the Drawer form and the Nested
@@ -711,7 +712,7 @@ top of the body, the fields, an optional inline note, and the card's **own save 
 `Card`'s footer is centered by default, so a full-width `justify-between` child puts a "Learn more"
 link on the left and Save on the right. Canonical pattern:
 
-```vue
+```vue settings-page.vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
@@ -805,104 +806,67 @@ link on the left and Save on the right. Canonical pattern:
 
 ### Example — Dialog form (destructive confirm)
 
-A modal for a short, blocking decision. Compose `Dialog` + `DialogContent` (it renders the overlay and the close button itself)
-with the `Panel*` regions; the body uses the compact `--spacing-md` rhythm. The primary (destructive)
-action stays disabled until the user types the exact confirmation phrase — error prevention, not a toast.
-Canonical pattern:
+A modal for a short, blocking decision is a `ConfirmDialog`, never a `Dialog` with a hand-written
+field. The unsaved-changes guard stays at the default `small` width, three actions included
+(`useUnsavedChanges` always sets it). A delete whose body holds a warning alert, a paragraph and
+the typed name takes `size="medium"`, and so does a body holding a form or code. Pass the
+resource name as `confirmation-phrase`: the dialog shows the name in a `CopyText` so it copies in
+one click, renders the field, and keeps the destructive action disabled until the text matches:
+error prevention, not a toast. Canonical pattern:
 
-```vue
+```vue delete-application-dialog.vue
 <script setup>
-  import Button from '@aziontech/ui/button'
-  import DialogRoot from '@aziontech/ui/dialog-root'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogTitle from '@aziontech/ui/dialog-title'
-  import Input from '@aziontech/ui/input'
   import Alert from '@aziontech/ui/alert'
-  import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
-  import PanelHeader from '@aziontech/ui/panel-header'
-  import { computed, ref } from 'vue'
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { ref } from 'vue'
 
   const open = ref(false)
-  const phrase = 'azion-ui-docs-dev'
-  const confirmation = ref('')
-  const canDelete = computed(() => confirmation.value.trim() === phrase)
+  const deleting = ref(false)
 
   const remove = () => {
-    if (!canDelete.value) return
+    deleting.value = true
     open.value = false
-    confirmation.value = ''
+    deleting.value = false
   }
 </script>
 
 <template>
-  <DialogRoot
+  <ConfirmDialog
     v-model:open="open"
+    title="Delete application"
     size="medium"
+    confirm-label="Delete application"
+    confirmation-phrase="acme-store"
+    :loading="deleting"
+    @confirm="remove"
   >
-    <DialogContent>
-      <PanelHeader class="w-full">
-        <DialogTitle>Delete Application</DialogTitle>
-      </PanelHeader>
-
-      <!-- compact modal body: --spacing-md between blocks, on your own wrapper -->
-      <PanelBody>
-        <div class="flex flex-col gap-(--spacing-md)">
-          <Alert
-            severity="warning"
-            label="Once confirmed, this action can't be reversed."
-          />
-          <p class="m-0 text-body-sm text-(--text-muted)">
-            The selected Application will be deleted, along with all associated settings or
-            instances.
-          </p>
-          <label
-            for="confirm-delete"
-            class="text-body-sm text-(--text-default)"
-          >
-            To confirm, type "{{ phrase }}" in the box below:
-          </label>
-          <Input
-            id="confirm-delete"
-            v-model="confirmation"
-            autocomplete="off"
-            class="w-full"
-          />
-        </div>
-      </PanelBody>
-
-      <PanelFooter>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              label="Cancel"
-              variant="outline"
-              @click="open = false"
-            />
-          </div>
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              label="Delete"
-              variant="danger"
-              :disabled="!canDelete"
-              @click="remove"
-            />
-          </div>
-        </div>
-      </PanelFooter>
-    </DialogContent>
-  </DialogRoot>
+    <template #trigger>
+      <Button
+        label="Delete application"
+        variant="danger"
+        size="medium"
+      />
+    </template>
+    <div class="flex flex-col gap-(--spacing-md)">
+      <Alert
+        severity="warning"
+        label="Once confirmed, this action can't be reversed."
+      />
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        The application will be deleted, along with all associated settings or instances.
+      </p>
+    </div>
+  </ConfirmDialog>
 </template>
 ```
 
 ### Example — Nested drawer (create a missing resource inline)
 
-A drawer form whose `Select` points at a resource or an item that the user may not have created yet. Rather than sending them away to make it — and losing everything they've typed in the parent —
+A drawer form whose `Select` points at a resource or an item that the user may not have created yet. Rather than sending them away to make it, and losing everything they've typed in the parent:
 a "Create …" affordance in the `Select`'s footer opens a **second, smaller drawer** on top. The child
 creates the item, appends it to the `Select`'s options, selects it back into the parent, and closes; the
-parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add Rule → Origin →
+parent form is exactly as the user left it. This is the pattern behind _Rules Engine > Add Rule > Origin >
 Create Origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
 origin both live inside the storefront resource, so both create in a drawer.
 
@@ -928,7 +892,7 @@ Three decisions make it safe:
 
 Canonical pattern:
 
-```vue
+```vue add-rule-drawer.vue
 <script setup>
   // PARENT large drawer adds a Rule with a Select of the resource's Origins; the CHILD medium drawer creates one.
   const origins = ref([{ value: 'origin-api', label: 'api-backend' }])
@@ -1046,13 +1010,13 @@ Rules:
 - **Close the dropdown before opening the child.** Control the parent `Select`'s open state
   (`v-model:open`) and set it `false` in the same handler that opens the child, so the popup doesn't linger
   under the new drawer.
-- **On the child's save, wire the resource back into the parent** — append it to the `Select`'s options,
+- **On the child's save, wire the resource back into the parent**: append it to the `Select`'s options,
   set the parent's model to the new value, clear the parent's error for that field, `toast.success`, close
   the child. The parent form keeps everything else the user had typed.
 - **The child creates whatever the field is missing**, an item of the parent's resource or a
   first-level resource, with that resource's own create form. Only a multi-step create opens its page
   in a new tab instead.
-- **No `z-*` overrides** — the child drawer portals over the parent and `Select.Content` already sits
+- **No `z-*` overrides**: the child drawer portals over the parent and `Select.Content` already sits
   above every drawer.
 - Everything else follows the **Drawer form** rules: Approach A ItemGroup sections inside each drawer,
   validation on submit only (`Item.Title` as the label, `FieldError` under the control), Enter submits
@@ -1066,7 +1030,7 @@ field reads as a divided row inside one box. Each row is a `SettingsRow`
 (`@aziontech/ui/settings-row`): the field's name and guidance on the left, the control on the right.
 Sections stack at the section gap; the first one takes no top margin.
 
-**In a SettingsRow, `title` IS the label.** Do **not** use `<Field.Label>` inside a row — the field name is
+**In a SettingsRow, `title` IS the label.** Do **not** use `<Field.Label>` inside a row: the field name is
 `title`, its guidance is `description`, and the control carries an `aria-label` with the same text for
 its accessible name. `<Field.Label>` is reserved for **Fields separated** (Approach B) and composed `Select`
 fields, where there is a real `<label for>` wired to a control `id`.
@@ -1090,7 +1054,7 @@ box to restack or re-centre it.
 
 Canonical pattern:
 
-```vue
+```vue application-settings.vue
 <script setup>
   import Card from '@aziontech/ui/card'
   import FieldError from '@aziontech/ui/field-error'
@@ -1152,24 +1116,125 @@ Canonical pattern:
 
 Rules:
 
-- **`SettingsGroup` + `Card :padded="false"` + `Item.List`** — one box per band, dividers from the
+- **`SettingsGroup` + `Card :padded="false"` + `Item.List`**: one box per band, dividers from the
   list, no box-in-box. The card is header-less (only its default slot); the band's title is the section's.
 - **Every row is a `SettingsRow`.** Do not hand-write the `Item` / `Item.Content` / `Item.Actions`
   markup of a settings row; the row owns its density (`Item size="small"`) and the control placement.
 - **`title` is the label; the control takes an `aria-label`** with the same text. No `<Field.Label>` inside a
-  row — the control takes `required` from the first render, and validation feedback is its own
+  row: the control takes `required` from the first render, and validation feedback is its own
   `:invalid` on submit.
 - **The validation message renders as a `FieldError` under the control**, in the row's default slot
   after the control, shown only after a failed submit and linked to the control via
-  `aria-describedby`. This is still the field saying what it needs, on the field — **not** a summary
+  `aria-describedby`. This is still the field saying what it needs, on the field: **not** a summary
   block or a `Alert` callout. `description` stays as the always-on guidance on the left.
 - **`required` is static; `invalid` is the only error state.** Set `required` on the control from the
   first render (it sets `aria-required` and draws no colour). A failed submit sets `:invalid` for any
-  blocking problem — an empty required value or a malformed one — and the `<FieldError>` says what to
+  blocking problem (an empty required value or a malformed one) and the `<FieldError>` says what to
   enter (`Enter a name.`, `This field is required.`). Only then does the field turn red. The same holds
   for `Select` / `MultiSelect`: static `required`, `:invalid` bound to the error.
 - **Richer controls that don't fit a one-line row** (a radio group, a block of `Field` choice cards,
   a list editor) use `variant="stacked"`, not a squeezed right column.
+
+### A default the user overrides — disabled field + Override switch
+
+A setting the platform fills on its own (a build command, an install command, an output directory, a
+development command) is not an empty field the user must fill. The row shows the default and asks the
+user to take it over on purpose:
+
+```vue build-configuration.vue
+<SettingsRow
+  title="Build command"
+  hint="The command that builds the application."
+  variant="stacked"
+>
+  <div class="flex w-full min-w-0 items-center gap-(--spacing-sm)">
+    <Input
+      :model-value="form.buildCommandOverride ? form.buildCommand : ''"
+      size="large"
+      class="min-w-0 flex-1"
+      aria-label="Build command"
+      placeholder="platform build"
+      :disabled="!form.buildCommandOverride"
+      :spellcheck="false"
+      autocomplete="off"
+      @update:model-value="form.buildCommand = $event"
+    />
+    <label class="flex shrink-0 cursor-pointer items-center gap-(--spacing-xs) text-label-sm text-(--text-default)">
+      Override
+      <Switch
+        v-model="form.buildCommandOverride"
+        aria-label="Override build command"
+      />
+    </label>
+  </div>
+</SettingsRow>
+```
+
+- **Off, the field is `disabled` and empty, and the default is its `placeholder`.** The default is
+  what runs, so it reads as the field's hint, never as a value the user seems to have typed. This is
+  the dependency case of `disabled` (the Override switch is the lock), not `readonly`.
+- **On, the field is enabled; left empty, the default still runs.** Save the override flag and the
+  value apart, so turning Override off restores the default without losing what was typed.
+- **The switch follows the field, with the visible word `Override`.** Wrap both in one `label`; the
+  `Switch` takes `aria-label="Override <setting>"`, which starts with the visible word.
+- **What the setting does goes in `hint`**, the help glyph beside the title, and the row is
+  `variant="stacked"` so the field takes the full measure. Every overridable row of the band looks
+  the same.
+- **The field takes the sans face.** A command the user types here is an editable value; `monospace` is
+  for values to read and copy (an ID, a token, a generated command in a `readonly` field).
+
+### A value with a comparison — InputGroup with a Select
+
+When a value is matched rather than equal (pushes to the branches that _start with_ `release/`), the
+comparison is part of the field: one `InputGroup` with a glyph in an `InputGroup.Addon`, a `Select`
+for the comparison and the value after it.
+
+```vue production-branch.vue
+<SettingsRow
+  title="Production branch"
+  hint="Pushes to the matching branches build and deploy to Production."
+  variant="stacked"
+>
+  <InputGroup
+    size="large"
+    class="w-full"
+  >
+    <InputGroup.Addon aria-hidden="true">
+      <i class="az az-git-branch" />
+    </InputGroup.Addon>
+    <Select
+      v-model="form.productionBranchMatch"
+      :options="[
+        { value: 'is', label: 'Branch is' },
+        { value: 'starts-with', label: 'Branch starts with' },
+        { value: 'matches', label: 'Branch matches' }
+      ]"
+      size="large"
+      aria-label="Production branch match"
+      class="max-w-44 shrink-0"
+    >
+      <Select.Trigger />
+      <Select.Content />
+    </Select>
+    <Input
+      v-model="form.productionBranch"
+      size="large"
+      class="min-w-0 flex-1"
+      aria-label="Production branch"
+      monospace
+      :spellcheck="false"
+      autocomplete="off"
+    />
+  </InputGroup>
+</SettingsRow>
+```
+
+- **The option labels read as the start of a sentence** (`Branch is`, `Branch starts with`), so the
+  group reads left to right as one rule. The exact match is the default.
+- **One group, one border.** Never a `Select` and an `Input` side by side as two fields: the
+  `InputGroup` draws one frame and the seams between its parts.
+- **A name typed exactly as the system stores it** (a branch, a path) takes `monospace` and
+  `:spellcheck="false"`.
 
 ### Section title — the SettingsGroup heading
 
@@ -1181,7 +1246,7 @@ copy-link appears in the gutter on hover or focus). An Advanced band whose defau
 
 Rules:
 
-- **Do not also set a `Card` `title`** on the card inside a band — the band's title would double it.
+- **Do not also set a `Card` `title`** on the card inside a band: the band's title would double it.
 - **A help button beside the title goes in the `info` slot** (`SettingsGroup` and `Subheader` both
   have one): an `IconButton` `az az-circle-help`, `variant="ghost"`, `size="small"`, named after the
   topic (`Help: Advanced`), that opens the page's `HelpPanel`. The slot sits outside the h2 and, on a
@@ -1190,24 +1255,24 @@ Rules:
 - **A band with a description line and its own actions** (Billing's Payment methods with Add payment
   method) is a `Subheader` (`@aziontech/ui/subheader`) over its card, not a
   `SettingsGroup`.
-- **`SettingsGroup` vs `Card` title — pick by role.** A `SettingsGroup` titles a _band of a larger
-  page_. A **`Card` `title`** (in the card header) names a _self-contained card that is the form_ — the
+- **`SettingsGroup` vs `Card` title: pick by role.** A `SettingsGroup` titles a _band of a larger
+  page_. A **`Card` `title`** (in the card header) names a _self-contained card that is the form_: the
   "Card with its own save" / Contained form. Never use both on one card.
 
 ## Approach B — Fields separated (short focused forms)
 
 A field is a **triad**: a visible label, the control, and a description. Ship it as a
-`Field` (`@aziontech/ui/field`) — it renders the triad and wires the a11y for you: the label's `for`
+`Field` (`@aziontech/ui/field`): it renders the triad and wires the a11y for you: the label's `for`
 matches the control `id`, the description is linked via `aria-describedby`, `required` sets
 `aria-required`, and `invalid` sets `aria-invalid`. Stack the fields in a single column (`Field.Group`
 gives the `--spacing-lg` rhythm).
 
-`required` is **static** — set it on the `Field` from the first render. `Field.Label` shows the Required
-marker (a lone `*`, hidden from screen readers) from it and the control gets `required` / `aria-required`; it draws no
+`required` is **static**: set it on the `Field` from the first render. `Field.Label` shows the Required
+marker (a neutral small `Tag` reading "Required", hidden from screen readers) from it and the control gets `required` / `aria-required`; it draws no
 colour. A failed submit sets the Field's `:invalid` for any blocking problem, empty or malformed, and a
 `Field.Error` says what to enter. Canonical pattern:
 
-```vue
+```vue create-page.vue
 <script setup>
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
@@ -1241,10 +1306,10 @@ marker.
 
 ### Required and optional
 
-- **Mark the required fields, leave the optional ones plain.** `required` on the `Field` draws the `*`
-  after the label; an optional field has no `required` and no marker. Do not write "(optional)" or
-  "(required)" into the label text.
-- **Screen readers hear "required" from the control, not from the `*`.** The `*` is `aria-hidden`. A
+- **Mark the required fields, leave the optional ones plain.** `required` on the `Field` draws the Required
+  tag after the label; an optional field has no `required` and no marker. Do not write "(optional)" or
+  "(required)" into the label text, and do not add your own Required tag: the `Field` draws it.
+- **Screen readers hear "required" from the control, not from the tag.** The Required tag is `aria-hidden`. A
   text box, combobox, checkbox, switch or radio group carries `required` / `aria-required`; a control
   whose role cannot (the `DatePicker` and `DateRangePicker` trigger buttons, the `FileDropzone` and
   `TagEditor` groups) is described by the `Field`'s hidden "Required" text instead. Both come from the
@@ -1274,7 +1339,7 @@ Parts of the `Field` compound (ask the Azion UI MCP `suggest_component`, or read
 Rules:
 
 - **Never a bare `Input` / `Textarea` next to a floating `<p>` "label".** Wrap it in a `Field`.
-  A placeholder is **not** a label — it vanishes on input and is not a reliable accessible name.
+  A placeholder is **not** a label: it vanishes on input and is not a reliable accessible name.
 - **The description is the guidance region.** Feed it the field's guidance; on a failed submit set the
   Field's `:invalid` (for an empty required value or a malformed one) and render the message in a
   `Field.Error` beside it. `required` stays static and never colours the field.
@@ -1289,7 +1354,7 @@ element is the **trigger** (a `role="combobox"` `<button>`), and `Select`'s `$at
 wrapper `<div>`, _not_ the button. So the `Field.Label`'s `for` and the `id` must go on **`<Select.Trigger>`**.
 Pointing `<label for>` at the `<Select>` wrapper labels nothing. This holds in **both** approaches.
 
-```vue
+```vue account-settings.vue
 <!-- `required` is static; a failed submit sets `invalid` and shows a FieldError. -->
 <Field.Label for="app-country" required>Country</Field.Label>
 <Select
@@ -1311,16 +1376,16 @@ Rules:
 
 - **`Field.Label for` === `Select.Trigger id`.** Same string, and it must be the trigger's.
 - **`Select` already sets `aria-required` / `aria-invalid`** on the trigger from its `required` /
-  `invalid` props — pass the props, don't hand-roll the aria.
+  `invalid` props: pass the props, don't hand-roll the aria.
 
 ## Grouping — a real `<fieldset>` + `<legend>`
 
 Each section is a **group of related controls**. Give it programmatic grouping with a native
-`<fieldset>` and an `sr-only` `<legend>` (the visible section title — the `SettingsGroup` title or `Card title`
-— already names it, so it isn't drawn twice). A `<fieldset>` also disables its whole subtree in one
+`<fieldset>` and an `sr-only` `<legend>` (the visible section title: the `SettingsGroup` title or `Card title`
+already names it, so it isn't drawn twice). A `<fieldset>` also disables its whole subtree in one
 attribute, which is how you lock the scope on submit.
 
-```vue
+```vue account-settings.vue
 <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0" :disabled="submitting">
   <legend class="sr-only">Account settings</legend>
   <!-- sections: Card + Item.List (Approach A) OR stacked Fields (Approach B) -->
@@ -1330,7 +1395,7 @@ attribute, which is how you lock the scope on submit.
 Rules:
 
 - **`<legend>` is the fieldset's first child**, and `sr-only` when a visible title already shows it.
-- **Related radios/checkboxes are their own group** — a set of checkboxes is a `<fieldset>` whose
+- **Related radios/checkboxes are their own group**: a set of checkboxes is a `<fieldset>` whose
   `<legend>` is the question; the choice cards are the options. A set of radios is one `RadioGroup`
   (a `radiogroup` named by `aria-label`, or by the `Field.Legend` of the `Field.Set` around it). `Field.Set` + `Field.Legend` render that
   native `<fieldset>` + `<legend>` without browser chrome.
@@ -1363,21 +1428,21 @@ there. `Input` takes `type`, `autocomplete` and `spellcheck` on its `<input>`; `
 - A page that edits saved values (a profile, account settings, anything with a `SaveBar`) is not a
   sign-in: its name, email and link fields set `autocomplete="off"`, so no password manager offers to
   sign in or overwrite them. Only a change-password card keeps `current-password` / `new-password`.
-- **Never block paste** — not in passwords, not in one-time codes, not in confirmation fields.
+- **Never block paste**, not in passwords, not in one-time codes, not in confirmation fields.
 - Do not block keystrokes in a numeric field: accept the input and validate on submit.
 - Trim the value before validating: input methods and autofill add trailing spaces.
 - A field that is not a credential never uses a reserved name (`password`, `email`) that makes a
   password manager offer itself.
 
-Validation runs **on submit, once** — not on every keystroke, not on blur. The **feedback is the
-field's own state plus an on-field `FieldError`** — there is **no separate error-summary block and no
+Validation runs **on submit, once**, not on every keystroke, not on blur. The **feedback is the
+field's own state plus an on-field `FieldError`**: there is **no separate error-summary block and no
 `Alert` callout** for field validation; the field says what it needs, where it is.
 
 **`required` is static; `invalid` is the error.** Two settings, two jobs:
 
-- **`required`** → set from the first render (on the `Field`, or on the control when there is no
+- **`required`**: set from the first render (on the `Field`, or on the control when there is no
   `Field`). It shows the Required marker on `Field.Label`, sets `aria-required` and draws no colour.
-- **`invalid`** → set by a failed submit for **any** blocking problem: an empty required value or a
+- **`invalid`**: set by a failed submit for **any** blocking problem: an empty required value or a
   malformed one. The field turns red and a `FieldError` / `Field.Error` says what to enter.
 
 On a failed submit, **move focus to the first field in error** so keyboard and screen-reader users
@@ -1388,10 +1453,10 @@ Store a real message that says what to enter, so the `FieldError` has something 
 
 **Where a field has a `Field.Label`, its Required marker shows from the first render**, so the user knows
 the field is mandatory before touching it. Only the red `invalid` state is revealed on submit. An
-**ItemGroup** has no `Field.Label`, so it has no visible marker — the control still takes `required`,
+**ItemGroup** has no `Field.Label`, so it has no visible marker: the control still takes `required`,
 and a failed submit shows the `FieldError`.
 
-```js
+```js account-settings.vue
 const errors = reactive({ name: '', country: '' }) // "" = valid; populated ONLY by validate()
 const fieldRefs = reactive({ name: null, country: null }) // :ref="(el) => (fieldRefs.name = el)" on each control
 
@@ -1428,13 +1493,13 @@ const submit = async () => {
 
 Rules:
 
-- **`<form novalidate @submit.prevent>`** — own the validation; the native bubble UI is inconsistent
+- **`<form novalidate @submit.prevent>`**: own the validation; the native bubble UI is inconsistent
   and unstyleable.
 - **Validate on submit only.** No live validation while the user types the first time.
 - **The feedback is `:invalid` bound to the error** (for an empty required value or a malformed one),
   appearing only after a failed submit and clearing as the user edits
   (`@update:model-value="errors.x = ''"`). `required` is static and draws no colour. Colour is never the
-  only signal — the error icon and message text are the non-colour cue.
+  only signal: the error icon and message text are the non-colour cue.
 - **The message lives on the field, as a `FieldError`.** In **Fields separated** it is a `Field.Error`
   inside the Field; in an **ItemGroup** it is a `<FieldError>` rendered under the control (see
   Approach A). Its text is its default slot, in `--text-danger` after an `az az-circle-alert` icon.
@@ -1445,34 +1510,59 @@ Rules:
   request/API failures only (see [Loading, empty and error states](../azion-ui-states/SKILL.md)).
 
 > **A server rejection scoped to one field is a different case**, and it is the one place a `Alert`
-> is right. The value is not malformed — the API rejected it (a referenced object was deleted, a name
+> is right. The value is not malformed: the API rejected it (a referenced object was deleted, a name
 > is already taken), so it takes **both** surfaces: a `Alert` inside that field's own section _and_
 > the field's red `invalid` state. On a
-> long form, scroll-anchor the erroring section. The full placement table — field, section `Alert`,
-> toast, auth card, background-job toast — is **[Errors](../azion-ui-errors/SKILL.md)**.
+> long form, scroll-anchor the erroring section. The full placement table: field, section `Alert`,
+> toast, auth card, background-job toast: is **[Errors](../azion-ui-errors/SKILL.md)**.
 
 ## Submission — native submit, one locked scope, sticky actions
 
 The primary action drives the native submit so **Enter submits**. While the request runs, **one flag
-locks the whole scope** — this is [Loading, empty and error states](../azion-ui-states/SKILL.md) **Pattern 1**; this pattern **references it, does not
+locks the whole scope**: this is [Loading, empty and error states](../azion-ui-states/SKILL.md) **Pattern 1**; this pattern **references it, does not
 re-derive it**. Save shows `:loading`, and **every field the action reads takes `:disabled` off the same
-flag**. On a long form, the actions live in a **sticky bar** — `SaveBar`
-(`@aziontech/ui/save-bar`) — so Save/Cancel are always reachable. A create page uses
+flag**. On a long form, the actions live in a **sticky bar**: `SaveBar`
+(`@aziontech/ui/save-bar`), so Save/Cancel are always reachable. A create page uses
 `variant="centered"` (Cancel and Create in a raised card centred at the bottom of the form, always
-shown, at every width — never a hand-built sticky pill); an in-page form saved as one unit uses
+shown, at every width: never a hand-built sticky pill); an in-page form saved as one unit uses
 `variant="plain"` (always shown, on the form column); a full-page wizard step uses
 `variant="fade"` (no border, Back in `#leading`, the step's submit in `#actions`); a settings page
 mounts the default `floating` bar only while the form is dirty or saving, with the status sentence
 in its default slot.
 
+**The floating bar sits beside the page column, never inside it.** The column
+(`layout-column-form`, `layout-boundary`) holds the heading and the form; the `Transition` with the
+`SaveBar` is its sibling one level up, at the scroll region. There its border and fill run edge to
+edge and its content lines up with every other settings bar (a resource's Settings tab, a
+workload's Settings, a function's Settings). Inside the column the bar takes the column's width and
+side inset and reads as a second, narrower bar. Every settings and resource tab says the same thing:
+`You have unsaved changes.`, and `Saving changes…` while the save runs. The `dirty` mark goes on the
+tab the form lives in, read from the same `isDirty` that shows the bar.
+
+```vue build-tab.vue
+<div>
+  <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
+    <Subheader title="Build" size="small" />
+    <form>…</form>
+  </div>
+  <Transition …>
+    <SaveBar v-if="dirty || saving" shortcut="meta+s" @save="save">
+      <span v-if="saving">Saving changes…</span>
+      <template v-else>You have unsaved changes.</template>
+      <template #actions>…</template>
+    </SaveBar>
+  </Transition>
+</div>
+```
+
 **Bind `:disabled` on the controls, not only the `<fieldset>`.** A native `<fieldset :disabled>` blocks
 _interaction_ for the whole subtree, but Azion UI controls (`Select`, `Switch`, `Input`, …)
-render their **disabled visual** from their own `disabled` prop — a fieldset alone leaves them looking
+render their **disabled visual** from their own `disabled` prop: a fieldset alone leaves them looking
 active mid-submit. Keep the `<fieldset :disabled="submitting">` as the native safety net **and** pass
 `:disabled="submitting"` to each `Field` (it disables the control inside) or to each bare control. Multi-save forms
 (Card with independent saves) bind each card's controls to _that card's_ flag.
 
-```vue
+```vue edit-page.vue
 <SaveBar variant="plain">
   <template #actions>
     <Button type="button" label="Cancel" variant="outline" size="medium" :disabled="submitting" @click="cancel" />
@@ -1484,15 +1574,15 @@ active mid-submit. Keep the `<fieldset :disabled="submitting">` as the native sa
 Rules:
 
 - **Enter must submit.** Give the primary `Button` `type="submit"` and handle the save in the form's
-  `@submit.prevent` — never also in the Button's `@click`, or it runs twice. Every other `Button`
+  `@submit.prevent`: never also in the Button's `@click`, or it runs twice. Every other `Button`
   keeps the default `type="button"`. `disabled` and `loading` block the submit, Enter included. The
   submit `Button` must sit inside the `<form>`: when the footer lives outside it, move the `<form>` up
   to wrap the footer too. No hidden `sr-only` submit button.
 - **Lock off one flag.** `<fieldset :disabled="submitting">` + `:disabled="submitting"` on **every**
   control + Save `:loading="submitting"`; guard the handler and release in `finally` (this IS
-  [Loading, empty and error states](../azion-ui-states/SKILL.md) Pattern 1 — the fieldset is the native lock, the per-control
+  [Loading, empty and error states](../azion-ui-states/SKILL.md) Pattern 1: the fieldset is the native lock, the per-control
   `:disabled` is what makes Azion UI `Select`/`Switch`/`Input` show the disabled visual).
-- **Report the request result where the user is looking** — `toast.success` on the happy path,
+- **Report the request result where the user is looking**: `toast.success` on the happy path,
   `toast.error` with a Retry on failure. Field errors stay inline.
 
 ### Form errors — the server rejects one section (`state/state-form-validation`, SectionRejected)
@@ -1522,7 +1612,7 @@ Every edit form keeps a saved baseline and asks before its edits are lost. Do no
 `JSON.stringify` baselines, `beforeunload` listeners or per-page `onBeforeRouteLeave` hooks: install
 the app-wide guard once (`installLeaveGuard(router)` in `main.ts`) and register each form with it.
 
-```js
+```js edit-page.vue
 import ConfirmDialog from '@aziontech/ui/confirm-dialog'
 import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
 
@@ -1557,10 +1647,10 @@ const guard = useLeaveGuard(() => form, {
 
 ## Read-only vs disabled — a value the user cannot change
 
-A value the user can see but must never edit — a client ID, an account ID, a generated key, a
-creation date, an e-mail that only support can change — is **read-only**, not disabled:
+A value the user can see but must never edit: a client ID, an account ID, a generated key, a
+creation date, an e-mail that only support can change: is **read-only**, not disabled:
 
-```vue
+```vue account-settings.vue
 <Field>
   <Field.Label>Client ID</Field.Label>
   <Input v-model="clientId" readonly monospace :spellcheck="false" />
@@ -1594,27 +1684,27 @@ A `Field.Description` in a disabled `Field` (it takes the disabled tone: a lock 
 whose only job is to explain **why a field is disabled** and how to lift the lock. It is **not**
 validation feedback and it is **not** required by the submit lock. Two cases:
 
-- **Submit lock — you don't need a helper, and you get none.** The `:disabled="submitting"` applied to
+- **Submit lock: you don't need a helper, and you get none.** The `:disabled="submitting"` applied to
   every control during a save is transient (it clears in `finally`) and the Save button's `:loading`
   already says the form is busy. **Don't add a disabled-reason helper just because fields are locked
   mid-submit.** A `Field` that already has a guidance `Field.Description` keeps showing it (its tone
   flips to `disabled`, so the lock glyph joins it for the ~1s of the request); one with **no**
-  description renders **no helper row at all** — the field writes no copy of its own, so nothing appears and
+  description renders **no helper row at all**: the field writes no copy of its own, so nothing appears and
   disappears under the field mid-save. Do **not** invent a lock explanation for a lock that lasts a
   second.
 
-- **Persistent disable — use the disabled helper when the reason isn't obvious.** When a field is
+- **Persistent disable: use the disabled helper when the reason isn't obvious.** When a field is
   disabled by a **dependency** (a plan tier, a toggle that must be on first, a mode that doesn't apply),
-  the disabled `FieldDescription` is the right, optional tool — e.g. _"Enable HTTPS support to choose HTTPS
+  the disabled `FieldDescription` is the right, optional tool: e.g. _"Enable HTTPS support to choose HTTPS
   ports."_ It gives the user the context to understand and lift the lock. In an **ItemGroup** that
   context usually already lives in `Item.Description` (e.g. a disabled "HTTPS Ports" row whose
   description reads _"Applies when the Application serves HTTPS traffic."_), so a separate disabled
-  helper is redundant — add one only when it says something the description doesn't.
+  helper is redundant: add one only when it says something the description doesn't.
 
 Rules:
 
-- **The submit lock needs no disabled-reason helper** — it's transient and the Save `:loading` covers it.
-- **A disabled helper is optional and explains the dependency**, never validation — it answers only
+- **The submit lock needs no disabled-reason helper**: it's transient and the Save `:loading` covers it.
+- **A disabled helper is optional and explains the dependency**, never validation: it answers only
   "why is this locked and how do I unlock it".
 - **Don't fabricate a disabled explanation for a transient lock.** Reserve the disabled helper for a
   persistent, non-obvious dependency.
@@ -1628,7 +1718,7 @@ Rules:
 | Settings page, resource config, many grouped fields, a Create drawer     | **A — Cards + ItemGroups** (`Item.List`, `size="small"`)                               |
 | Login, rename, a short 1–3 field dialog, one wizard step                 | **B — Fields separated** (`Field` stacked)                                             |
 | A section mixes a couple of simple rows with a radio block               | **A**, with the radio block as a full-width child inside its `Item`                    |
-| A page's field needs a resource not created yet (workload → certificate) | **Missing-resource drawer** — `large`, the resource's own create form, selects it back |
+| A page's field needs a resource not created yet (workload > certificate) | **Missing-resource drawer** — `large`, the resource's own create form, selects it back |
 | A drawer's Select needs a resource or an item not created yet            | **Nested drawer** — quick-add opens a second drawer; each drawer its own scoped save   |
 | The missing resource creates in several steps (repository import)        | Its create page in a new tab, and a `Refresh` option on the field                      |
 
@@ -1661,18 +1751,18 @@ End with: `form is accessible` or `N gaps — fix before polish`.
 
 ## References
 
-- [Showing API data](../azion-ui-api-data/SKILL.md) — a `Select` or `MultiSelect` whose options come from an API: server search,
+- [Showing API data](../azion-ui-api-data/SKILL.md): a `Select` or `MultiSelect` whose options come from an API: server search,
   selected values that are not in the loaded page, names instead of IDs, revalidated options.
 - `Field` and its parts, `FieldDescription`, `Item`, `Card`, `Select`, `Button` import paths: ask the
-  Azion UI MCP `suggest_component`, or read `node_modules/@aziontech/ui/catalog.json` (`imports`) —
+  Azion UI MCP `suggest_component`, or read `node_modules/@aziontech/ui/catalog.json` (`imports`):
   every key is a real subpath.
 - Companion skills: `/azion-ui-ux-heuristics` (states + inline error placement), [Loading, empty and error states](../azion-ui-states/SKILL.md)
   (lock-the-scope + toast for request errors), and [Errors](../azion-ui-errors/SKILL.md) (where every failure goes: the
-  field, a section `Alert`, a toast, the auth card — including the signed-out screens, which never
+  field, a section `Alert`, a toast, the auth card: including the signed-out screens, which never
   toast).
 - Token catalog (spacing, colour, shape, typography): the `@aziontech/theme` tokens (the `--*` CSS
   variables it ships; the Azion UI MCP lists them).
-- Compose only Azion UI components and theme tokens — no external UI libraries, no hex/rgb colours, no
+- Compose only Azion UI components and theme tokens: no external UI libraries, no hex/rgb colours, no
   component-local CSS.
 
 ## How to check it works
@@ -1688,7 +1778,7 @@ End with: `form is accessible` or `N gaps — fix before polish`.
   label lives elsewhere, and then the `aria-label` + `aria-describedby` are wired by hand.
 - The form type fits the flow (Drawer / nested Drawer / Dialog / ItemGroup settings / Card with
   independent saves), and the **save model follows partitioning**: one save for a logical unit (Drawer,
-  Dialog, or an ItemGroup — single block _or_ multiple `SettingsGroup` bands); one save per card only
+  Dialog, or an ItemGroup: single block _or_ multiple `SettingsGroup` bands); one save per card only
   for the Card-with-independent-saves type.
 - Every field that needs another resource offers `Create <noun>` when it may not exist yet; the
   drawer creates it and selects it back, so the reader never leaves the form to create it.
@@ -1697,21 +1787,21 @@ End with: `form is accessible` or `N gaps — fix before polish`.
   `RadioGroup` or `Select` with human labels, references to other resources in a searchable picker
   labelled with the thing (never an `Input` asking for an ID), money and percentages in a
   `NumberInput` with the unit in the label, known structures in `AttributeEditor` / `TagEditor`.
-- A **nested drawer** keeps parent and child as independent forms — each its own `submitting` flag,
+- A **nested drawer** keeps parent and child as independent forms: each its own `submitting` flag,
   `<fieldset :disabled>`, and Save `:loading`; the parent `Select` is controlled with a sentinel
   quick-add; the child creates the missing resource or item with its own create form and wires it
   back into the parent on save; no `z-*` overrides on the drawers or popups.
 - Field spacing follows the macro rule: `--spacing-xs` inside a field, `--spacing-lg` between fields
   and sections (`--spacing-md` only in a compact modal body). No one-off gaps.
-- Hierarchy is not inverted: title → description → section title → field label → control → helper.
+- Hierarchy is not inverted: title: description: section title: field label: control: helper.
 - Section titling matches role: a multi-Card ItemGroup titles each band with a `SettingsGroup`
   over a header-less flush `Card`; a self-contained card that _is_ the form
   uses the `Card` `title` in its header. Never both on one card.
 - The form uses **one** layout: Cards + ItemGroups (`Item.List` of `SettingsRow` rows) or
-  Fields separated (`Field` stacked) — not a mix within a section.
+  Fields separated (`Field` stacked), not a mix within a section.
 - Field naming matches the type: in an **ItemGroup**, `Item.Title` is the label and the control
   takes an `aria-label` (no `<Field.Label>` inside an `Item`); in **Fields separated**, a real `Field.Label`
-  with `for`→`id`, and a `Select` labels its trigger. No bare
+  with `for` > `id`, and a `Select` labels its trigger. No bare
   control with a floating `<p>` label, no placeholder-as-label.
 - `required` is static from the first render (on the `Field`, or on the control when there is no
   `Field`), so a `Field.Label` shows the Required marker before any submit; it draws no colour.

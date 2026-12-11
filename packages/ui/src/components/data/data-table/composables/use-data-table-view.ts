@@ -152,6 +152,8 @@ export function useDataTableView(host: DataTableViewHost): DataTableView {
     stackable: () => props.stackable,
     headers: core.headers,
     resizeWidths: resize.resizeWidths,
+    shareWidths: resize.shareWidths,
+    resizingColumnId: resize.resizingColumnId,
     autoWidths: resize.autoWidths,
     floorWidths: resize.floorWidths
   })
@@ -247,7 +249,8 @@ const EMPTY_VIEW: DataTableColumnView = {
   style: undefined,
   cellClass: undefined,
   stackedField: false,
-  principal: false
+  principal: false,
+  divided: false
 }
 
 const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
@@ -259,6 +262,7 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     hasSlot: (name: string): boolean => host.slotsVersion.value >= 0 && Boolean(host.slots[name]),
     t: host.t,
     table: core.table,
+    emitColumnMove: host.emit.columnMove,
     props,
     stacked: parts.stacked,
     treeActive: computed(core.tree),

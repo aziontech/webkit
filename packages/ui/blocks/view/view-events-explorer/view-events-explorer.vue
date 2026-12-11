@@ -14,6 +14,7 @@
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
   import { useEventsExplorerDocument } from './composables/use-events-explorer-document'
+  import { useEventsExplorerFilter } from './composables/use-events-explorer-filter'
   import { useEventsExplorerFormat } from './composables/use-events-explorer-format'
   import {
     defaultFieldsWidth,
@@ -27,7 +28,6 @@
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
   import FieldsPanel from './parts/fields-panel.vue'
-  import FilterChips from './parts/filter-chips.vue'
   import LogSummary from './parts/log-summary.vue'
 
   /** Severity of an event; it colors the level tag and stacks the volume chart. */
@@ -206,7 +206,22 @@
 
   const format = useEventsExplorerFormat(() => props.timeZone)
   const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
-  const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
+  const { matchedEvents, eventFields, eventFieldCategories } = log
+  const {
+    query: filterQuery,
+    properties: filterProperties,
+    filtered: filterActive,
+    clear: clearFilters
+  } = useEventsExplorerFilter(
+    { filters, exclusions, search },
+    eventFields,
+    log.sourceEvents,
+    format
+  )
+  const customPeriodLabel = computed(() => {
+    const [period] = filters.value.period ?? []
+    return period && typeof period === 'object' ? format.formatPeriod(period) : ''
+  })
   const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
   const busy = computed(() => props.loading || log.samplePending.value)
 
@@ -275,21 +290,15 @@
       >
         <EventsToolbar
           v-model:filters="filters"
-          v-model:search="search"
-          :menu-fields="menuFields"
+          v-model:query="filterQuery"
+          :properties="filterProperties"
+          :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
           :loading="busy"
           :export-disabled="!tableEl"
           :disabled="!!error"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
-        />
-
-        <FilterChips
-          v-model:filters="filters"
-          :menu-fields="menuFields"
-          :exclusion-chips="exclusionChips"
-          @remove-exclusion="log.removeExclusion"
         />
       </slot>
     </header>
@@ -303,30 +312,50 @@
         aria-label="Events explorer"
         class="min-h-0 min-w-0 flex-1"
       >
+        <Resizable.Pane
+          v-if="showFieldsPanel"
+          v-model:basis="fieldsWidth"
+          v-model:open="fieldsOpen"
+          collapsible
+          :min="200"
+          :max="480"
+          aria-label="Fields"
+        >
+          <FieldsPanel
+            v-model:filters="filters"
+            v-model:open="fieldsOpen"
+            :fields="eventFields"
+            :categories="eventFieldCategories"
+            :events="matchedEvents"
+            :shown-columns="shownColumns"
+            :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
+            @toggle-column="toggleColumn"
+          />
+        </Resizable.Pane>
+        <Resizable.Handle
+          v-if="showFieldsPanel && fieldsOpen"
+          key="fields-handle"
+          aria-label="Resize the fields panel"
+        />
         <Resizable.Pane aria-label="Events">
           <div class="flex h-full min-h-0 min-w-0 flex-1">
-            <div
-              v-if="showFieldsPanel"
-              key="fields-panel"
-              class="contents [--sidebar-width:var(--container-2xs)]"
-            >
-              <FieldsPanel
-                v-model:filters="filters"
-                v-model:open="fieldsOpen"
-                v-model:width="fieldsWidth"
-                :fields="eventFields"
-                :categories="eventFieldCategories"
-                :events="matchedEvents"
-                :shown-columns="shownColumns"
-                :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
-                @toggle-column="toggleColumn"
-              />
-            </div>
-
             <div
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
+              <Tooltip
+                v-if="showFieldsPanel && !fieldsOpen"
+                content="Show the fields panel"
+                class="mb-(--spacing-sm) self-start"
+              >
+                <IconButton
+                  icon="az az-panel-left-open"
+                  variant="ghost"
+                  size="small"
+                  aria-label="Show the fields panel"
+                  @click="fieldsOpen = true"
+                />
+              </Tooltip>
               <EventsError
                 :error="error"
                 @retry="(event: MouseEvent) => emit('retry', event)"
@@ -345,7 +374,25 @@
                 :format-label="format.formatEventClock"
                 :chart-label="volume.chartLabel.value"
                 @select-range="volume.selectVolume"
-              />
+              >
+                <template
+                  v-if="showFieldsPanel"
+                  #leading
+                >
+                  <Tooltip
+                    :content="fieldsOpen ? 'Hide the fields panel' : 'Show the fields panel'"
+                  >
+                    <IconButton
+                      :icon="fieldsOpen ? 'az az-panel-left-close' : 'az az-panel-left-open'"
+                      variant="ghost"
+                      size="small"
+                      :aria-label="fieldsOpen ? 'Hide the fields panel' : 'Show the fields panel'"
+                      :aria-pressed="fieldsOpen"
+                      @click="fieldsOpen = !fieldsOpen"
+                    />
+                  </Tooltip>
+                </template>
+              </LogSummary>
 
               <EventsTable
                 ref="tableEl"
@@ -363,17 +410,18 @@
                 :loading-more="loadingMore"
                 :loading="busy"
                 :no-traffic="noTraffic"
-                :searching="Boolean(search.trim())"
+                :filtered="filterActive"
                 :format-clock="format.formatEventClockSeconds"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
-                @clear-search="search = ''"
+                @clear-filters="clearFilters"
               />
             </div>
           </div>
         </Resizable.Pane>
         <Resizable.Handle
           v-if="documentPaneExpanded"
+          key="document-handle"
           aria-label="Resize the event panel"
         />
         <Resizable.Pane

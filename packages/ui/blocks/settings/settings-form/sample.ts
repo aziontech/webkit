@@ -82,11 +82,6 @@ export const profileFonts = [
   { value: 'instrument-sans', label: 'Instrument Sans' },
   { value: 'hedvig-letters-sans', label: 'Hedvig Letters Sans' }
 ]
-export const profileAppearances = [
-  { label: 'System', value: 'system' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' }
-]
 
 /** The values of the Profile variant's form. */
 export interface ProfileAccountForm {

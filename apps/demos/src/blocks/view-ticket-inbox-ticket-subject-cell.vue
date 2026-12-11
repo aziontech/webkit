@@ -2,8 +2,8 @@
   import Avatar from '@aziontech/ui/avatar'
   import Countdown from '@aziontech/ui/countdown'
   import PriorityTag from '@aziontech/ui/priority-tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
 
   import { slaPaused, statusSeverity } from './view-ticket-inbox.ticket-fields'
   import type { TicketInboxTicket } from './view-ticket-inbox.vue'
@@ -39,6 +39,8 @@
       </div>
       <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)">
         <Avatar
+          :src="ticket.requesterAvatar"
+          :alt="ticket.requester"
           :label="ticket.requester"
           size="small"
           aria-hidden="true"
@@ -58,7 +60,7 @@
         data-testid="ticket-triage"
         class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
       >
-        <TableCellStatus
+        <StatusIndicator
           :label="ticket.status"
           :severity="statusSeverity[ticket.status]"
         />

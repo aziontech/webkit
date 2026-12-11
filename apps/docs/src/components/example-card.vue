@@ -1,12 +1,13 @@
 <script setup lang="ts">
+  import CodeBlock from '@aziontech/ui/code-block'
   import DocProse from '@aziontech/ui/doc-prose'
-  import { type Component, computed, nextTick, onMounted, onScopeDispose, ref } from 'vue'
+  import { type Component, computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
 
+  import { centerChildren } from '../lib/center-preview'
   import { scheduleMount } from '../lib/mount-queue'
   import { cached, keys } from '../lib/route-data'
   import type { Highlighted } from '../lib/types'
-  import { spacedTitle } from '../lib/words'
-  import CodeView from './code-view.vue'
+  import { sentenceTitle } from '../lib/words'
   import RawHtml from './raw-html.vue'
 
   const props = withDefaults(
@@ -30,10 +31,55 @@
       : undefined
   )
   const stageEl = ref<HTMLElement | null>(null)
+  const frameEl = ref<HTMLElement | null>(null)
+  const centered = ref(false)
   const shown = ref(false)
   const near = ref(!props.deferCode)
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
+  let frame = 0
+
+  const sourceTabs = computed(() =>
+    source.value
+      ? [
+          {
+            label: props.example.file,
+            value: 'source',
+            code: source.value.code,
+            language: 'vue',
+            fileName: `examples/${props.dir}/${props.example.file}`,
+            fileIcon: 'az-color az-vue'
+          }
+        ]
+      : []
+  )
+
+  const dataTabs = computed(() =>
+    data.value && props.example.json
+      ? [
+          {
+            label: props.example.json,
+            value: 'data',
+            code: data.value.code,
+            language: 'json',
+            fileName: `examples/${props.dir}/${props.example.json}`
+          }
+        ]
+      : []
+  )
+
+  watch(
+    () => Boolean(live.value && shown.value),
+    async (ready) => {
+      if (!ready || centered.value) return
+      await nextTick()
+      frame = requestAnimationFrame(() => {
+        if (!frameEl.value) return
+        centerChildren(frameEl.value)
+        centered.value = true
+      })
+    }
+  )
 
   onMounted(() => {
     if (!stageEl.value || typeof IntersectionObserver !== 'function') {
@@ -71,9 +117,10 @@
   onScopeDispose(() => {
     observer?.disconnect()
     cancel?.()
+    cancelAnimationFrame(frame)
   })
 
-  const title = computed(() => spacedTitle(props.example.name))
+  const title = computed(() => sentenceTitle(props.example.name))
 </script>
 
 <template>
@@ -106,26 +153,30 @@
     <div class="flex flex-col gap-(--spacing-sm)">
       <div
         ref="stageEl"
-        class="flex min-h-40 min-w-0 items-center justify-center overflow-auto rounded-(--shape-card) [--layout-sticky-top:0px] border border-(--border-default) bg-(--bg-canvas) p-(--spacing-lg) [contain-intrinsic-size:auto_10rem] [content-visibility:auto]"
+        class="flex min-h-40 min-w-0 items-center-safe justify-center-safe overflow-auto rounded-(--shape-card) [--layout-sticky-top:0px] border border-(--border-default) bg-(--bg-canvas) p-(--spacing-md) [contain-intrinsic-size:auto_10rem] [content-visibility:auto]"
         :data-example="`${dir}/${example.file}`"
       >
-        <div class="w-full min-w-0">
+        <div
+          ref="frameEl"
+          :data-centered="centered || null"
+          class="w-full min-w-0 data-centered:grid data-centered:place-items-center"
+        >
           <component
             :is="live"
             v-if="live && shown"
           />
         </div>
       </div>
-      <CodeView
-        v-if="source && near"
-        :source="source"
-        :label="`examples/${dir}/${example.file}`"
+      <CodeBlock
+        v-if="sourceTabs.length && near"
+        :tabs="sourceTabs"
+        default-value="source"
       />
-      <CodeView
-        key="code-view-2"
-        v-if="data && example.json && near"
-        :source="data"
-        :label="`examples/${dir}/${example.json}`"
+      <CodeBlock
+        v-if="dataTabs.length && near"
+        key="code-block-data"
+        :tabs="dataTabs"
+        default-value="data"
       />
     </div>
   </section>

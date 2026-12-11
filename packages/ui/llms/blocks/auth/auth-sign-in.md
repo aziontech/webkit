@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `johnSmithAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -323,7 +323,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Social buttons are `type="button"` so Enter in the email field submits the email, not a provider.
 
 - MFA: the code field is named by its label (`Authentication code`, `Recovery code`), keeps its help text, and shows the reason in its `Field.Error` when rejected; the QR code is an image named after the account, and the setup key is real text.
-- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` named by its heading (`Acme Deploy will be able to`), each scope a `listitem` with a decorative glyph; the request details are a `KeyValueList` named `Request details`.
+- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` in a flush `Card` (`:padded="false"`), named by its heading (`Acme Deploy will be able to`), each scope a `listitem` led by a small decorative circle check; the request details are a `KeyValueList` named `Request details`.
 
 ## States
 
@@ -349,11 +349,11 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Related
 
-- `top-bar/top-bar-auth` — the signed-out bar this block renders at the top.
-- `account/account-onboarding-form` — where a new account goes after it verifies its email.
-- `state/state-page-skeleton` — the session wire painted while an expired session signs out, before this screen.
-- `state/state-form-validation` — the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
-- `PasswordRequirements` — the live password checklist used on sign up and reset.
+- `top-bar/top-bar-auth`: the signed-out bar this block renders at the top.
+- `account/account-onboarding-form`: where a new account goes after it verifies its email.
+- `state/state-page-skeleton`: the session wire painted while an expired session signs out, before this screen.
+- `state/state-form-validation`: the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
+- `PasswordRequirements`: the live password checklist used on sign up and reset.
 
 ## Steps
 
@@ -774,9 +774,16 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
 ## `sample.ts`
 
 ```ts
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-9.jpg'
+
 import type { AuthScope } from './parts/scope-list.vue'
 
-export const signedInAccount = { name: 'Jane Doe', initials: 'JD', email: 'jane.doe@example.com' }
+export const signedInAccount = {
+  name: 'John Smith',
+  initials: 'JS',
+  email: 'john.smith@example.com',
+  avatar: johnSmithAvatar
+}
 
 export const oauthClient = {
   name: 'Acme Deploy',
@@ -789,19 +796,16 @@ export const oauthClient = {
 export const oauthScopes: AuthScope[] = [
   {
     id: 'profile',
-    icon: 'az az-user',
     title: 'Read your profile',
     description: 'Your name, email address and avatar.'
   },
   {
     id: 'workloads:read',
-    icon: 'az az-globe',
     title: 'Read your workloads',
     description: 'Names, domains and status. Not their settings or secrets.'
   },
   {
     id: 'applications:deploy',
-    icon: 'az az-upload',
     title: 'Deploy your applications',
     description: 'Create and publish new versions of the applications in this account.'
   }
@@ -819,13 +823,11 @@ export const deviceRequest = {
 export const deviceScopes: AuthScope[] = [
   {
     id: 'workloads:read',
-    icon: 'az az-globe',
     title: 'Read your workloads',
     description: 'Names, domains and status.'
   },
   {
     id: 'applications:deploy',
-    icon: 'az az-upload',
     title: 'Deploy your applications',
     description: 'Create and publish new versions from the terminal.'
   }
@@ -1585,6 +1587,13 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
 
+  export interface AuthCardProps {
+    /** Widens the card for a body that lists details, such as the scopes an app asks for. */
+    wide?: boolean
+  }
+
+  withDefaults(defineProps<AuthCardProps>(), { wide: false })
+
   defineSlots<{
     /** What the card holds, padding included. */
     default(): unknown
@@ -1593,14 +1602,19 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 
 <template>
   <div class="flex w-full flex-col items-center">
-    <Card
-      class="w-full max-w-(--container-sm)"
-      :padded="false"
+    <div
+      :data-wide="wide || null"
+      class="w-full max-w-(--container-sm) data-[wide]:max-w-(--container-md)"
     >
-      <template #default>
-        <slot />
-      </template>
-    </Card>
+      <Card
+        class="w-full"
+        :padded="false"
+      >
+        <template #default>
+          <slot />
+        </template>
+      </Card>
+    </div>
   </div>
 </template>
 ```
@@ -2074,12 +2088,15 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         @update:model-value="error = ''"
       />
 
-      <Button
-        type="button"
-        :label="copy.forgotPassword"
-        variant="link"
-        @click="(event: MouseEvent) => emit('forgot-password', event)"
-      />
+      <span class="text-body-sm">
+        <Button
+          type="button"
+          :label="copy.forgotPassword"
+          variant="link"
+          inline
+          @click="(event: MouseEvent) => emit('forgot-password', event)"
+        />
+      </span>
     </div>
   </div>
 </template>
@@ -2200,28 +2217,26 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
 <template>
   <div class="flex flex-col gap-(--spacing-xs)">
-    <div class="flex items-center gap-(--spacing-xs)">
-      <p class="text-body-sm text-(--text-default)">
-        {{ copy.didNotReceive }}
-      </p>
+    <p class="text-body-sm text-(--text-default)">
+      {{ copy.didNotReceive }}
       <Button
         type="button"
         :label="copy.resendEmail"
         variant="link"
+        inline
         @click="(event: MouseEvent) => emit('resend', event)"
       />
-    </div>
-    <div class="flex items-center gap-(--spacing-xs)">
-      <p class="text-body-sm text-(--text-default)">
-        {{ copy.alreadyOpened }}
-      </p>
+    </p>
+    <p class="text-body-sm text-(--text-default)">
+      {{ copy.alreadyOpened }}
       <Button
         type="button"
         :label="copy.setNewPassword"
         variant="link"
+        inline
         @click="(event: MouseEvent) => emit('open-reset', event)"
       />
-    </div>
+    </p>
   </div>
 </template>
 ```
@@ -2308,7 +2323,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
   export interface SignedInAsProps {
     /** The account that is signed in. */
-    account: { name: string; initials: string; email: string }
+    account: { name: string; initials: string; email: string; avatar?: string }
     /** Switch account is not available, while an answer is in flight or after it. */
     disabled?: boolean
   }
@@ -2318,13 +2333,15 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
 <template>
   <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
-    <h2 class="text-label-md text-(--text-muted)">Signed in as</h2>
+    <h2 class="text-label-md text-(--text-default)">Signed in as</h2>
     <Item
       variant="outline"
       size="small"
     >
       <Item.Media>
         <Avatar
+          :src="account.avatar"
+          :alt="account.name"
           :label="account.initials"
           size="medium"
         />
@@ -2366,14 +2383,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
 ```ts
 <script setup lang="ts">
+  import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
 
   /** One permission the app asks for. */
   export interface AuthScope {
     /** The scope id. */
     id: string
-    /** The icon class of the scope. */
-    icon: string
     /** What the scope allows. */
     title: string
     /** The detail of what the scope allows. */
@@ -2396,29 +2412,31 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   <div class="flex flex-col gap-(--spacing-xs)">
     <h2
       :id="headingId"
-      class="text-label-md text-(--text-muted)"
+      class="text-label-md text-(--text-default)"
     >
       {{ client }} will be able to
     </h2>
-    <Item.List :aria-labelledby="headingId">
-      <Item
-        v-for="scope in scopes"
-        :key="scope.id"
-        size="small"
-        role="listitem"
-      >
-        <Item.Media type="icon">
-          <i
-            :class="scope.icon"
-            aria-hidden="true"
-          />
-        </Item.Media>
-        <Item.Content>
-          <Item.Title>{{ scope.title }}</Item.Title>
-          <Item.Description>{{ scope.description }}</Item.Description>
-        </Item.Content>
-      </Item>
-    </Item.List>
+    <Card :padded="false">
+      <Item.List :aria-labelledby="headingId">
+        <Item
+          v-for="scope in scopes"
+          :key="scope.id"
+          size="small"
+          role="listitem"
+        >
+          <Item.Media>
+            <i
+              class="az az-circle-check text-body-sm text-(--success-mark)"
+              aria-hidden="true"
+            />
+          </Item.Media>
+          <Item.Content>
+            <Item.Title>{{ scope.title }}</Item.Title>
+            <Item.Description>{{ scope.description }}</Item.Description>
+          </Item.Content>
+        </Item>
+      </Item.List>
+    </Card>
   </div>
 </template>
 ```
@@ -2756,12 +2774,15 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       </form>
 
       <div class="flex flex-col items-start gap-(--spacing-xs)">
-        <Button
-          type="button"
-          :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
-          variant="link"
-          @click="switchMethod"
-        />
+        <span class="text-body-sm">
+          <Button
+            type="button"
+            :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
+            variant="link"
+            inline
+            @click="switchMethod"
+          />
+        </span>
         <span class="text-body-sm">
           <Link
             inline
@@ -3093,7 +3114,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 </script>
 
 <template>
-  <AuthCard>
+  <AuthCard wide>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       aria-labelledby="oauth-consent-title"
@@ -3140,11 +3161,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         :scopes="scopes"
       />
 
-      <p class="text-body-sm text-(--text-muted)">
+      <p class="text-body-sm break-words text-(--text-muted)">
         Allowing sends you back to
-        <span class="text-body-code-sm break-words text-(--text-default)">{{
-          client.redirect
-        }}</span
+        <Link
+          inline
+          :href="client.redirect"
+          target="_blank"
+          >{{ client.redirect }}</Link
         >. You can revoke access at any time in
         <Link
           inline
@@ -3197,7 +3220,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import SignedInAs from './signed-in-as.vue'
 
   const CODE_BOX_CLASS =
-    'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)'
+    'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) p-(--spacing-md)'
 
   const entering = ref(false)
   const code = ref('')
@@ -3248,7 +3271,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 </script>
 
 <template>
-  <AuthCard>
+  <AuthCard wide>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       aria-labelledby="device-authorization-title"
@@ -3380,11 +3403,12 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
         <p
           v-if="!settled"
-          class="flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
+          class="flex flex-wrap items-center justify-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
         >
           Code does not match?
           <Button
             variant="link"
+            inline
             label="Enter the code"
             @click="enterCode"
           />

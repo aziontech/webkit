@@ -1,0 +1,85 @@
+{
+ "name": "selection-bar",
+ "binding": "SelectionBar",
+ "import": "@aziontech/ui/selection-bar",
+ "treeShakeableImport": "@aziontech/ui/selection-bar",
+ "category": "data",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The bar that holds the bulk actions of a multiple selection in a list, a table or a file browser. It docks to the bottom of the scroll region the list sits in, as an inverted panel with a large shadow centred over the content, so the count, Clear selection and the actions stay in reach while the reader scrolls and picks rows. It shows only while something is selected: the page renders it with `v-if` on the count. It is not a `save-bar` variant: it counts items, owns Clear selection, speaks the count and sits on the inverted surface, where the save bar holds the status of a form.",
+ "setup": null,
+ "useWhen": [
+  "A table, card list or file browser with row checkboxes: render the bar while one or more items are selected, with the actions that apply to all of them (Move, Delete, Assign, Change status).",
+  "A list whose header checkbox selects the page: put `Select all N items` (bound to `selectAllMatching`) in the `start` slot."
+ ],
+ "avoidWhen": [
+  "A single selection (a radio list, a picked row that opens a detail): the action belongs to the row or the detail.",
+  "Unsaved changes of a form: use `save-bar`.",
+  "Actions that do not depend on a selection (Create, Export all, Refresh): keep them in the page header or the table toolbar."
+ ],
+ "related": [
+  "`data-table` and `table`: the row checkboxes and `selectedKeys` the bar counts.",
+  "`save-bar`: the other bar docked at the bottom of a page, for a form.",
+  "`button`, `dropdown-menu` and `confirm-dialog`: the bulk actions in the `actions` slot.",
+  "`toast`: the confirmation after a bulk action; it stacks above the bar."
+ ],
+ "bestPractices": [
+  "Render the bar with `v-if=\"selectedKeys.length\"` as the last child of the page column (or of the pane the list scrolls in), so it docks to the bottom of that region and never covers the last row once scrolled to the end.",
+  "Label every action with the count or the object it acts on (`Move`, `Delete 3 rows`, `Assign (3)`), and disable an action that does not apply to the selection with `disabledReason`.",
+  "Actions in the bar are `size=\"small\"` buttons; destructive ones open a `ConfirmDialog` that repeats the count.",
+  "Do not draw a selection bar by hand in the table toolbar (a raised row with `N selected` and Clear selection): that is this component.",
+  "After a bulk action, clear the selection and confirm in a toast.",
+  "When Clear selection is pressed or a bulk action finishes, the bar unmounts with focus inside it: the page moves focus back to the list (the table's header checkbox) after the next render, so focus never drops to the page body."
+ ],
+ "props": [
+  {
+   "name": "count",
+   "type": "number",
+   "default": "—",
+   "required": "true",
+   "doc": "How many items are selected; the bar shows it and speaks it when it changes."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the bar. Empty uses the locale catalog (Selection actions)."
+  }
+ ],
+ "events": [
+  {
+   "name": "clear",
+   "payload": "(event: MouseEvent)",
+   "notes": "Clear selection was pressed; the page empties its selection, which unmounts the bar, and moves focus back to the list (the table's header checkbox) after the next render."
+  }
+ ],
+ "slots": [
+  {
+   "name": "start",
+   "scope": "—",
+   "notes": "Controls after the count and before Clear selection, such as Select all N items."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The bulk actions at the inline end of the bar, as `size=\"small\"` buttons and menus."
+  }
+ ],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/selection-bar/default.vue"
+  },
+  {
+   "name": "With select all",
+   "file": "examples/selection-bar/with-select-all.vue"
+  }
+ ],
+ "docs": "components/selection-bar.md"
+}

@@ -104,7 +104,7 @@
                 <Tooltip :content="`Actions for ${oneLine(item.sql)}`">
                   <IconButton
                     icon="az az-ellipsis"
-                    variant="ghost"
+                    variant="outline"
                     size="small"
                     :aria-label="`Actions for ${oneLine(item.sql)}`"
                   />

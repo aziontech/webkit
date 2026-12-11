@@ -1,6 +1,6 @@
 # Investor Marks Section
 
-> The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a "visit website" line. It is a page section — the site places it from a `{ _id: 'investor-marks-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame` and `bento-grid`.
+> The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a "visit website" line. It is a page section (the site places it from a `{ _id: 'investor-marks-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame` and `bento-grid`.
 
 - Import: `import InvestorMarksSection from '@aziontech/ui/investor-marks-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -17,12 +17,12 @@
 
 ## Don’t
 
-- For client marks → use `client-mosaic-section` or `logo-wall-section`.
+- For client marks: use `client-mosaic-section` or `logo-wall-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [bento-grid](bento-grid.md) — the grid the marks are laid in.
+- [bento-grid](bento-grid.md): the grid the marks are laid in.
 
 ## Props
 
@@ -46,7 +46,7 @@
 - ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)"; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
-- Touch target ≥40×40 px — each link is a full 12rem-tall cell.
+- Touch target ≥40×40 px: each link is a full 12rem-tall cell.
 
 ## Right-to-left
 

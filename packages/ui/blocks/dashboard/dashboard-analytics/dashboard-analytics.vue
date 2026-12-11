@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import type { ChartLabel, ChartSeries } from '@aziontech/ui/chart'
   import Hint from '@aziontech/ui/hint'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -121,7 +122,7 @@
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
-    /** The Top hosts search the overview opens with. */
+    /** The free-text filter token Top hosts opens with. */
     defaultSearch?: string
   }
 
@@ -209,7 +210,10 @@
     statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
   })
   const activeIndex = ref<number | null>(null)
-  const search = ref(props.defaultSearch)
+  const query = ref<PropertyFilterQuery>({
+    tokens: props.defaultSearch ? [{ operator: ':', value: props.defaultSearch }] : [],
+    operation: 'and'
+  })
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
     requests: () => seriesRows(requests.value, labels.value),
@@ -397,10 +401,10 @@
           @select="(_event, value) => onCardOption('hosts', value)"
         >
           <SearchTable
-            v-model:search="search"
+            v-model:query="query"
             :rows="hosts"
             :columns="hostColumns"
-            search-label="Search hosts or services"
+            filter-label="Filter hosts or services"
             :format-count="formatters.count"
             :loading="loading"
             :aria-busy="refetching || undefined"

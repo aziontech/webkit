@@ -8,10 +8,12 @@ import {
   buildComponent,
   buildTokens,
   dropToolingSections,
+  fenceFile,
   firstSentence,
   markdown,
   markdownParts,
   pairWord,
+  paragraphs,
   renderGuidelinesFile,
   renderMarkdownFile,
   SPEC_SECTIONS,
@@ -361,13 +363,70 @@ test('the Generative UI page renders its tree example, the A2UI mapping and its 
     nodes.map((node) => node.component),
     ['StatTileGroup', 'KeyValueList', 'Button']
   )
-  assert.match(tree.html, /StatTile/)
   const pairs = parts.flatMap((part) => ('pair' in part ? [part.pair] : []))
   assert.equal(pairs.length, 1)
   assert.equal(pairs[0]?.type, 'guidance')
   assert.match(pairs[0]?.do ?? '', /allow-list/)
   assert.match(pairs[0]?.dont ?? '', /v-html/)
   const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
-  assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<code>Button<\/code>/)
+  assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<a href="\/components\/button">Button<\/a>/)
   assert.ok(toc.some((heading) => heading.id === 'a2ui'))
+})
+
+test('How it is built splits into paragraphs of two sentences, never inside code or after e.g.', () => {
+  assert.deepEqual(paragraphs('One. Two `a. B` still two. Three, e.g. Four. Five.'), [
+    'One. Two `a. B` still two.',
+    'Three, e.g. Four. Five.'
+  ])
+})
+
+test('a component or block named in code becomes a link with its name, unless it is a value', async () => {
+  const md = await markdown('/x/.specs/attribute-editor.md', { linkNames: true })
+  const html = md.renderInline(
+    'Use `tag-editor`, see `edit/edit-rule-builder`, the `link` variant, here `attribute-editor`.'
+  )
+  assert.match(html, /<a href="\/components\/tag-editor">TagEditor<\/a>/)
+  assert.match(html, /<a href="\/blocks\/edit\/edit-rule-builder">/)
+  assert.match(html, /<code>link<\/code> variant/)
+  assert.match(html, /here AttributeEditor\./)
+})
+
+test('a component named in PascalCase links too, and its own name stays plain', async () => {
+  const md = await markdown('/x/.specs/attribute-editor.md', { linkNames: true })
+  const html = md.renderInline(
+    'Wrap it in `Drawer`; this is `AttributeEditor`; `Select.Item` stays.'
+  )
+  assert.match(html, /<a href="\/components\/drawer">Drawer<\/a>/)
+  assert.match(html, /this is AttributeEditor;/)
+  assert.match(html, /<code>Select\.Item<\/code>/)
+})
+
+test('a guideline heading keeps its name, and its parts move to a line below it', async () => {
+  const md = await markdown('/x/guidelines.md', { headingIds: true, linkNames: true })
+  const html = md.render('### A. Drawer and trigger — `Drawer`, `Button` (required)\n')
+  assert.match(html, /<h3 id="a-drawer-and-trigger-drawer-button-required">/)
+  assert.match(html, /<span>Drawer and trigger<\/span>/)
+  assert.match(
+    html,
+    /<\/h3>\n?<p data-docs-parts="">Required, built from <a href="\/components\/drawer">Drawer<\/a>, <a href="\/components\/button">Button<\/a><\/p>/
+  )
+})
+
+test('a fence names its file after the language, bare or as a title', () => {
+  assert.deepEqual(fenceFile('vue create-page.vue'), { lang: 'vue', file: 'create-page.vue' })
+  assert.deepEqual(fenceFile('ts title="vite.config.ts"'), { lang: 'ts', file: 'vite.config.ts' })
+  assert.deepEqual(fenceFile('bash'), { lang: 'bash' })
+  assert.deepEqual(fenceFile(''), { lang: 'txt' })
+})
+
+test('a block guideline snippet that renders the block is named after its page', async () => {
+  const file = fileURLToPath(
+    new URL('packages/ui/blocks/account/account-billing/guidelines.md', REPO_URL)
+  )
+  const doc = await renderGuidelinesFile(file)
+  const files = doc.sections
+    .flatMap((section) => section.parts)
+    .flatMap((part) => ('code' in part && part.code.lang === 'vue' ? [part.code.file] : []))
+  assert.ok(files.length > 0)
+  assert.deepEqual([...new Set(files)], ['billing-page.vue'])
 })

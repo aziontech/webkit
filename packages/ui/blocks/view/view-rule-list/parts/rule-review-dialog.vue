@@ -75,7 +75,7 @@
                 :key="line.key"
                 class="text-body-sm text-(--text-muted)"
               >
-                <span class="font-medium text-(--text-default)">{{ line.name }}</span>
+                <span class="text-(--text-default)">{{ line.name }}</span>
                 {{ line.text }}.
               </li>
             </ul>

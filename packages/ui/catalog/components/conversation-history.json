@@ -248,13 +248,13 @@
   "The left rail or a drawer of a chat page."
  ],
  "avoidWhen": [
-  "Messages of the open conversation → `Conversation`.",
-  "Navigation between product areas → `Sidebar` or `NavigationMenu`.",
-  "A searchable table of records → `TableRoot`."
+  "Messages of the open conversation: `Conversation`.",
+  "Navigation between product areas: `Sidebar` or `NavigationMenu`.",
+  "A searchable table of records: `TableRoot`."
  ],
  "related": [
-  "`conversation` — shows the conversation the history selects.",
-  "`drawer` — holds the history on narrow screens."
+  "`conversation`: shows the conversation the history selects.",
+  "`drawer`: holds the history on narrow screens."
  ],
  "bestPractices": [
   "Title each conversation from its first prompt, short.",

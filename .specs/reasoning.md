@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 9f84139042e6b6b459aec7e105d8b90bfa05e1e006864c50ac50fff682732217
+checksum: b948e04ad0d1c7358430695f14671b65100ece17a706b868fac283c28cc760aa
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Reasoning — Component Spec
@@ -16,7 +16,7 @@ last_updated: 2026-11-27
 ## Purpose
 
 Shows the model's thinking before its response (Cloudscape Thinking pattern, AI Elements Reasoning):
-a disclosure whose label reads `Thinking` (pulsing) while the model reasons and `Thought for 14
+a disclosure whose label reads `Thinking` (shimmering) while the model reasons and `Thought for 14
 seconds` once it is done, with the trace inside. Collapsed by default in a chat, where the response is
 the main content. The duration comes from the server (`duration`) or is measured from `streaming`
 turning on to turning off, rounded to whole seconds. An optional `Skip thinking` lets the reader ask
@@ -59,15 +59,11 @@ for the response now.
 </template>
 ```
 
-## Sub-components
-
-_None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking)._
-
 ## Props
 
 | Prop          | Type      | Default     | Required | JSDoc                                                                                                                                 |
 | ------------- | --------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `streaming`   | `boolean` | `false`     | false    | The model is still reasoning: the label reads `Thinking` and pulses; when it turns false the label shows how long it took.            |
+| `streaming`   | `boolean` | `false`     | false    | The model is still reasoning: the label reads `Thinking` and shimmers; when it turns false the label shows how long it took.         |
 | `duration`    | `number`  | `undefined` | false    | Seconds the reasoning took, when the server reports it. Without it the component measures from `streaming` turning on to turning off. |
 | `defaultOpen` | `boolean` | `false`     | false    | Initial open state when uncontrolled; collapsed is the default in a chat, where the response is the main content.                     |
 | `skippable`   | `boolean` | `false`     | false    | Offers `Skip thinking` while streaming, for a model that can answer before it finishes reasoning.                                     |
@@ -99,9 +95,9 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 
 | Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
 | ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| streaming glyph    | `animate-status-pulse`                                                          | `status-pulse`        | `motion-reduce:animate-none`    |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
+| streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
+| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-[grid-template-rows]` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 | label color hover  | `transition-colors`                                                             | `fast-02`             | `motion-reduce:transition-none` |
 
 ## Tokens
@@ -140,7 +136,7 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 ## Right-to-left
 
 - Layout: `border-s` / `ps-` put the trace rule on the inline start.
-- Icons: sparkles and chevron-down are not mirrored.
+- Icons: the chevron-right turns 90° to open, and the opposite way in right-to-left (`rtl:data-[state=open]:-rotate-90`).
 - Keyboard: none.
 - User data: none.
 

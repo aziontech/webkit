@@ -1,12 +1,13 @@
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
-import type { Router } from 'vue-router'
+import { type Router, RouterView } from 'vue-router'
 
 import { testRouter, withRouter } from '../../test/test-router'
 import {
   matchActiveId,
   navPaletteGroups,
+  navSections,
   toMenuGroups,
   useAppNavigation,
   type UseAppNavigationReturn
@@ -179,5 +180,101 @@ describe('useAppNavigation currentPage', () => {
     expect(currentPage.value).toBe('/resources/1')
     await router.replace('/resources/2')
     expect(currentPage.value).toBe('/resources/2')
+  })
+
+  it('keeps the page across the child routes of one nested page, and moves on when its params change', async () => {
+    const view = (name: string) => ({ name, render: () => h('div') })
+    const router = await testRouter('/resources/1', [
+      { path: '/resources', component: view('Table') },
+      {
+        path: '/resources/:id',
+        component: view('Resource'),
+        children: [
+          { path: '', component: view('Overview') },
+          { path: 'edit', component: view('Settings') }
+        ]
+      }
+    ])
+    const { currentPage } = setup(router)
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/1/edit')
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/1')
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/2/edit')
+    expect(currentPage.value).toBe('/resources/2/edit')
+    await router.replace('/resources')
+    expect(currentPage.value).toBe('/resources')
+  })
+
+  it('reads the page one level under the route that renders the layout', async () => {
+    let api: UseAppNavigationReturn | undefined
+    const probe = defineComponent({
+      setup() {
+        api = useAppNavigation()
+        return () => h('div')
+      }
+    })
+    const shell = defineComponent({
+      name: 'Shell',
+      setup: () => () => h('div', [h(probe), h(RouterView)])
+    })
+    const view = (name: string) => ({ name, render: () => h('div') })
+    const router = await testRouter('/app/resources', [
+      {
+        path: '/app',
+        component: shell,
+        children: [
+          { path: 'resources', component: view('Table') },
+          { path: 'workloads', component: view('Workloads') },
+          {
+            path: 'resources/:id',
+            component: view('Resource'),
+            children: [
+              { path: '', component: view('Overview') },
+              { path: 'edit', component: view('Settings') }
+            ]
+          }
+        ]
+      }
+    ])
+    render(RouterView, withRouter(router))
+    const currentPage = api!.currentPage
+    expect(currentPage.value).toBe('/app/resources')
+    await router.replace('/app/workloads')
+    expect(currentPage.value).toBe('/app/workloads')
+    await router.replace('/app/resources/1')
+    expect(currentPage.value).toBe('/app/resources/1')
+    await router.replace('/app/resources/1/edit')
+    expect(currentPage.value).toBe('/app/resources/1')
+    await router.replace('/app/resources')
+    expect(currentPage.value).toBe('/app/resources')
+  })
+})
+
+describe('navSections', () => {
+  it('lists the labelled groups of a group in its place, after its own rows', () => {
+    const profile = { id: 'profile', label: 'Profile' }
+    const billing = { id: 'billing', label: 'Billing' }
+    const home = { id: 'home', label: 'Home' }
+
+    expect(
+      navSections([
+        { id: 'overview', label: 'Overview', items: [home] },
+        {
+          id: 'settings',
+          label: 'Settings',
+          items: [],
+          groups: [
+            { label: 'Account', items: [profile] },
+            { label: 'Organization', items: [billing] }
+          ]
+        }
+      ]).map((group) => [group.label, group.items.map((item) => item.id)])
+    ).toEqual([
+      ['Overview', ['home']],
+      ['Account', ['profile']],
+      ['Organization', ['billing']]
+    ])
   })
 })

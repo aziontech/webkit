@@ -2,12 +2,12 @@
  "variants": [
   {
    "name": "UnsavedChanges",
-   "summary": "The binding policy default changed from Strict to Flexible: the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.",
+   "summary": "Opens on Service defaults with the binding policy changed from Strict to Flexible: the tab shows its unsaved dot and the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.",
    "file": "blocks/account/account-deployment-settings/variants/unsaved-changes.vue"
   },
   {
    "name": "Empty",
-   "summary": "An account with no service yet: All services shows a small EmptyState and the Deployment Settings table holds only Default.",
+   "summary": "An account with no service yet: the Services tab shows a small EmptyState and the Deployment Settings table holds only Default.",
    "file": "blocks/account/account-deployment-settings/variants/empty.vue"
   },
   {

@@ -6,7 +6,7 @@
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-ticket")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `FieldError`, [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MarkdownEditor](../../components/markdown-editor.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `FieldError`, [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MarkdownEditor](../../components/markdown-editor.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -179,10 +179,10 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Related
 
-- `create/create-page` — the house create page this one follows.
-- `view/view-ticket-inbox` — the queue whose Create ticket opens this page.
-- `state/state-form-validation` — every submit outcome of a create form.
-- `create/create-drawer` — a create inside a resource, kept beside its list.
+- `create/create-page`: the house create page this one follows.
+- `view/view-ticket-inbox`: the queue whose Create ticket opens this page.
+- `state/state-form-validation`: every submit outcome of a create form.
+- `create/create-drawer`: a create inside a resource, kept beside its list.
 
 ## Variants
 
@@ -245,6 +245,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     name: string
     /** Email address, unique per contact. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** A team tickets can be routed to. */
@@ -265,6 +267,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     presence: AvatarPresence | ''
     /** The groups the agent works in. */
     groupIds: string[]
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** The ticket a create sends. */
@@ -592,6 +596,13 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   CreateTicketAgent,
   CreateTicketContact,
@@ -600,8 +611,18 @@ import type {
 } from './create-ticket.vue'
 
 export const sampleContacts: CreateTicketContact[] = [
-  { id: 'contact-alex-morgan', name: 'Alex Morgan', email: 'alex.morgan@example.com' },
-  { id: 'contact-chris-taylor', name: 'Chris Taylor', email: 'chris.taylor@example.com' },
+  {
+    id: 'contact-alex-morgan',
+    name: 'Alex Morgan',
+    email: 'alex.morgan@example.com',
+    avatar: alexMorganAvatar
+  },
+  {
+    id: 'contact-chris-taylor',
+    name: 'Chris Taylor',
+    email: 'chris.taylor@example.com',
+    avatar: chrisTaylorAvatar
+  },
   { id: 'contact-morgan-lee', name: 'Morgan Lee', email: 'morgan.lee@example.com' },
   { id: 'contact-taylor-kim', name: 'Taylor Kim', email: 'taylor.kim@example.com' },
   { id: 'contact-jordan-rivera', name: 'Jordan Rivera', email: 'jordan.rivera@example.org' },
@@ -619,11 +640,30 @@ export const sampleAgents: CreateTicketAgent[] = [
     id: 'agent-jane-doe',
     name: 'Jane Doe',
     presence: 'online',
-    groupIds: ['technical', 'accounts']
+    groupIds: ['technical', 'accounts'],
+    avatar: janeDoeAvatar
   },
-  { id: 'agent-john-smith', name: 'John Smith', presence: 'away', groupIds: ['technical'] },
-  { id: 'agent-priya-patel', name: 'Priya Patel', presence: 'busy', groupIds: ['billing'] },
-  { id: 'agent-sam-lee', name: 'Sam Lee', presence: 'offline', groupIds: ['billing', 'accounts'] }
+  {
+    id: 'agent-john-smith',
+    name: 'John Smith',
+    presence: 'away',
+    groupIds: ['technical'],
+    avatar: johnSmithAvatar
+  },
+  {
+    id: 'agent-priya-patel',
+    name: 'Priya Patel',
+    presence: 'busy',
+    groupIds: ['billing'],
+    avatar: priyaPatelAvatar
+  },
+  {
+    id: 'agent-sam-lee',
+    name: 'Sam Lee',
+    presence: 'offline',
+    groupIds: ['billing', 'accounts'],
+    avatar: samLeeAvatar
+  }
 ]
 
 export const sampleTagOptions: string[] = [
@@ -982,6 +1022,9 @@ export function ticketErrors(
     }))
   )
 
+  const avatarOf = (email: string) =>
+    props.contacts.find((contact) => contact.email === email)?.avatar ?? ''
+
   defineExpose({
     /** Moves focus to the first requester control. */
     focus: () => (newContact.value ? nameEl.value?.focus() : focusSearch()),
@@ -1022,6 +1065,7 @@ export function ticketErrors(
           <TicketPersonOption
             :name="option.label ?? option.value"
             :detail="option.value"
+            :avatar="avatarOf(option.value)"
           />
         </template>
       </Combobox>
@@ -1122,24 +1166,24 @@ export function ticketErrors(
     detail?: string
     /** Whether the person is reachable now; empty when unknown or for a team. */
     presence?: AvatarPresence | ''
-    /** Draws a square mark, for a team rather than a person. */
-    team?: boolean
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   withDefaults(defineProps<TicketPersonOptionProps>(), {
     detail: '',
     presence: '',
-    team: false
+    avatar: ''
   })
 </script>
 
 <template>
   <span class="flex min-w-0 items-center gap-(--spacing-xs)">
     <Avatar
+      :src="avatar"
       :label="name"
       :alt="name"
       :presence="presence"
-      :variant="team ? 'square' : 'circle'"
       size="small"
     />
     <span class="flex min-w-0 flex-col">
@@ -1475,6 +1519,7 @@ export function ticketErrors(
       }))
   )
   const presenceOf = (id: string) => props.agents.find((agent) => agent.id === id)?.presence ?? ''
+  const avatarOf = (id: string) => props.agents.find((agent) => agent.id === id)?.avatar ?? ''
 
   watch(groupId, () => {
     if (!assigneeOptions.value.some((option) => option.value === assigneeId.value))
@@ -1506,10 +1551,7 @@ export function ticketErrors(
               :disabled="disabled"
             >
               <template #option="{ option }">
-                <TicketPersonOption
-                  :name="option.label ?? option.value"
-                  team
-                />
+                <TicketPersonOption :name="option.label ?? option.value" />
               </template>
             </Combobox>
           </SettingsRow>
@@ -1534,6 +1576,7 @@ export function ticketErrors(
                   :name="option.label ?? option.value"
                   :detail="option.description"
                   :presence="presenceOf(option.value)"
+                  :avatar="avatarOf(option.value)"
                 />
               </template>
             </Combobox>

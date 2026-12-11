@@ -6,6 +6,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { ref } from 'vue'
 
@@ -46,8 +47,8 @@
     loading: boolean
     /** No event exists at all. */
     noTraffic: boolean
-    /** A search is typed. */
-    searching: boolean
+    /** A filter or a search is set. */
+    filtered: boolean
     /** Writes the clock time of the folded Event cell. */
     formatClock: (date: unknown) => string
   }
@@ -57,7 +58,7 @@
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
     'load-more': [event: Event]
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
   }>()
 
   const page = defineModel<number>('page', { required: true })
@@ -101,15 +102,17 @@
         </template>
 
         <template #cell-detail="{ row }">
-          <IconButton
-            :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
-            variant="ghost"
-            size="small"
-            :aria-label="`Open event: ${row.message}, ${row.time}`"
-            :aria-expanded="row.id === selectedKey"
-            :data-open-event="row.id === selectedKey || undefined"
-            @click.stop="emit('open', $event, row)"
-          />
+          <Tooltip content="Open event">
+            <IconButton
+              :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
+              variant="ghost"
+              size="small"
+              :aria-label="`Open event: ${row.message}, ${row.time}`"
+              :aria-expanded="row.id === selectedKey"
+              :data-open-event="row.id === selectedKey || undefined"
+              @click.stop="emit('open', $event, row)"
+            />
+          </Tooltip>
         </template>
 
         <template #cell-time="{ value }">
@@ -187,19 +190,19 @@
             description="Events appear here as soon as traffic reaches this workspace's resources."
           />
           <EmptyState
-            v-else-if="searching"
+            v-else-if="filtered"
             key="no-match"
             size="small"
-            icon="az az-search"
-            title="No events match this search"
-            description="Clear the search, or widen the period to cover more of the log."
+            icon="az az-filter-off"
+            title="No events match these filters"
+            description="Nothing matches these filters. Clear them, or widen the period to cover more of the log."
           >
             <template #actions>
               <Button
-                label="Clear search"
+                label="Clear filters"
                 variant="outline"
                 size="small"
-                @click="(event: MouseEvent) => emit('clear-search', event)"
+                @click="(event: MouseEvent) => emit('clear-filters', event)"
               />
             </template>
           </EmptyState>

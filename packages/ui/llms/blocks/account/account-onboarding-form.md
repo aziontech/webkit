@@ -1,16 +1,16 @@
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a `Card` holding a `Wizard` (the step line, the step heading, the step's fields and the Cancel / Previous / Next footer, Next gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Wizard`, `Field` with `Input`, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `Field` with `Input`, `Select` and `Checkbox`, `Link` and `Alert`. A full page routed outside ConsoleLayout.
+> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `Field` with `Input`, `Select` and `Checkbox`, `Link` and `Alert`. A full page routed outside ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-shortcuts`, `utils/focus-invalid`, [Wizard](../../components/wizard.md)
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
 
-onboarding; onboarding form; signup onboarding; create organization; organization setup; choose plan step; multi-step onboarding; onboarding wizard; welcome flow; first access setup; cadastro da organização; criar organização; onboarding da conta; onboarding stepper
+onboarding; onboarding form; signup onboarding; create organization; organization setup; choose plan step; multi-step onboarding; onboarding wizard; welcome flow; first access setup; cadastro da organização; criar organização; onboarding da conta; onboarding stepper; onboarding progress bar
 
 The `/signup/onboarding` screen, frame included. A new user has an account but no organization yet, and needs to create one with as few questions as possible: one step at a time in a card (organization, plan, profile), with a live wireframe beside it from `lg` showing the app the organization will open into, named and colored by what they type. It is a full page with its own focused header: the app routes it outside `ConsoleLayout`, never into the layout's default slot.
 
@@ -37,15 +37,15 @@ In the bar, inside `AppHeader.Brand` linked home through its `href` with `aria-l
 
 ### C. Actions — `Button` (required)
 
-Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
+Documentation in the bar. The step's actions sit at the bottom of the card: Back (`outline`) from step 2 on, and Continue (`primary`, filling the rest of the row, the form's submit button), which becomes `Create organization` on the last step.
 
 ### D. Step card — `Card` (required)
 
-Flush card capped at `--container-xl`, holding the `Wizard`.
+Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`composables/use-card-height.ts`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
 
-### E. Steps — `Wizard` (required)
+### E. Progress — `Progress` (required)
 
-One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
+A `small` flat bar across the top edge of the card, `value` the open step (1 to 3) on `max` 3, named `Step 1 of 3`. Under it, inside a `form` labelled by the heading: the `Step 1 of 3` line (`text-label-sm`, muted), the step heading (`h1`, `text-heading-sm`) and its description (`text-body-sm`, muted), then the step's fields and the footer. The steps are Create your organization, Select your plan, Tell us about your work (`onboardingSteps` in `onboarding-form-data.ts`). Continue is gated on the open step: while a required answer is missing it shows why and moves focus to the first invalid field.
 
 ### F. Fields — `Field` (required)
 
@@ -57,15 +57,15 @@ Large; full name with `autocomplete="name"`.
 
 ### H. Group label — `Field.Legend` (required)
 
-`Organization mark`, the `type="label"` legend of the `fieldset` that holds the radio cards.
+`Organization mark`, the `type="label"` legend of the `fieldset` that holds the mark and its swatches.
 
-### I. Mark picker — `RadioGroup` with `variant="card"` (required)
+### I. Mark picker — `ColorSwatchPicker` (required)
 
-Seven colors, `aria-label="Organization mark"`, each card showing the generated mark.
+Seven color swatches, `aria-label="Organization mark"`, the same picker as the Accent color of `settings/settings-general`. Each color in `accents` carries its swatch `color` (a `-mark` or chart token, bright on both themes) and the three marble `colors`.
 
 ### J. Mark — `Avatar` (required)
 
-Square avatars: `pattern="marble"` seeded by the organization name with the card's `colors` in each radio card, the same marble in the selected colors for the organization in the wireframe, and initials for the workspace. Never hand-build the SVG or pass it as `src`.
+Square avatars: `pattern="marble"` seeded by the organization name in the selected color's `colors`, `large`, beside the swatches from `sm` up (decorative, `aria-hidden`; below `sm` the row holds only the swatches, so all seven fit on one line), the same marble in the selected colors for the organization in the wireframe, and initials for the workspace. Never hand-build the SVG or pass it as `src`.
 
 ### K. Picker hint — `FieldDescription`, `FieldError` (required)
 
@@ -73,7 +73,7 @@ Under the picker: `Generated from the organization's name. Select its color.`
 
 ### L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `Separator`, `Link` (required)
 
-The plans are full-width `RadioGroup` cards, each with its name `Tag` and price. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed.
+The plans are full-width `RadioGroup` cards (`parts/plan-step.vue`), one per row: what the person is working on and the plan's description at the start, its name `Tag` over its price at the end. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed, which also moves on to the last step.
 
 ### M. Work step — `Switch`, `Alert` (required)
 
@@ -95,7 +95,6 @@ The block takes the signed-in account, the plans and the create request's state 
 | Event         | Payload           | When                                                                                           |
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
-| `cancel`      | `(event)`         | Cancel; the answers are already cleared and the form is back on the first step.                |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
 
 To go live, render the block from a route that owns the request and pass what it returns:
@@ -110,7 +109,7 @@ To go live, render the block from a route that owns the request and pass what it
   const creating = ref(false)
   const createError = ref('')
 
-  const create = async (_event: MouseEvent, values: OnboardingFormValues) => {
+  const create = async (_event: Event, values: OnboardingFormValues) => {
     creating.value = true
     createError.value = ''
     try {
@@ -132,7 +131,6 @@ To go live, render the block from a route that owns the request and pass what it
     :loading="creating"
     :error="createError"
     @submit="create"
-    @cancel="router.push('/login')"
   />
 </template>
 ```
@@ -141,16 +139,16 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
-- Validate on Next, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Next.
+- Validate on Continue, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Continue.
 - Explain the step under its heading before the fields (what an organization is, that it is created once).
-- Keep every value when the user goes to the previous step; the three steps share one component state.
+- Keep every value when the user goes Back; the three steps share one component state.
 - Hide the wireframe below `lg`; it is decoration (`aria-hidden`).
 
 ## Don't
 
 - Don't toast on this screen; a server failure creating the organization lands in one `Alert` in the card, as on the auth screens.
 - Don't ask for anything the console can ask later.
-- Don't build the step counter, heading or footer by hand; the `Wizard` owns them.
+- Don't swap the bar for a stepper rail: three short steps read as one task, and the bar with `Step 1 of 3` says how far along it is.
 
 ## Copy
 
@@ -161,10 +159,11 @@ Then delete `sample.ts` and its import.
 
 ## Accessibility
 
-- The page `h1` is visually hidden (`Set up your organization`); each step heading is the Wizard's `h2`, and the Wizard moves focus to it on every step change.
-- A Next that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
+- The step heading is the page `h1`; it labels the `form` and takes focus on every step change, so the new step is read out.
+- The `Progress` bar is named `Step 1 of 3` and its value follows the step.
+- Enter in a field submits the form, the same as Continue.
+- A Continue that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
 - The fields sit in a `fieldset` with a hidden legend.
-- The Wizard's `Step 1 of 3` line is a polite live region, so the step change is announced.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
@@ -175,10 +174,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `top-bar/top-bar-auth` — the bar this screen renders.
-- `auth/auth-sign-in` — the screen before it.
-- `account/account-change-plan-drawer` — the upgrade drawer the Plan step opens.
-- `state/state-first-use` — what the new organization lands on.
+- `top-bar/top-bar-auth`: the bar this screen renders.
+- `auth/auth-sign-in`: the screen before it.
+- `account/account-change-plan-drawer`: the upgrade drawer the Plan step opens.
+- `state/state-first-use`: what the new organization lands on.
 
 ## Steps
 
@@ -189,7 +188,7 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Organization` — primary (the code below)
-- `Plan` — Step 2 of 3: the three plans as full-width rows; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed.
+- `Plan` — Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.
 - `Profile` — Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.
 
 Each variant is the same screen in another state: `get_block("account/account-onboarding-form", { variant })`, or the file under `blocks/account/account-onboarding-form/variants/`.
@@ -203,17 +202,18 @@ Each variant is the same screen in another state: `get_block("account/account-on
   import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
   import { type PlanFeatureListItem } from '@aziontech/ui/plan-feature-list'
-  import RadioGroup from '@aziontech/ui/radio-group-root'
-  import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import Progress from '@aziontech/ui/progress'
+  import { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import Wizard from '@aziontech/ui/wizard'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
-  import { accents, blankAddress, blankCard } from './onboarding-form-data'
+  import { useCardHeight } from './composables/use-card-height'
+  import { accents, blankAddress, blankCard, onboardingSteps } from './onboarding-form-data'
   import OrganizationPreview from './parts/organization-preview.vue'
   import OrganizationStep from './parts/organization-step.vue'
+  import PlanStep from './parts/plan-step.vue'
   import ProfileStep from './parts/profile-step.vue'
   import UpgradeDrawer from './parts/upgrade-drawer.vue'
   import { sampleAccount, samplePlans } from './sample'
@@ -273,6 +273,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
   export interface OnboardingFormAccount {
     /** Sign-in address, shown in the wireframe and used when no full name is typed. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The account address the upgrade drawer reuses by default. */
     address: OnboardingFormAddress
     /** Last four digits of the card on file. */
@@ -334,8 +336,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
   })
 
   const emit = defineEmits<{
-    submit: [event: MouseEvent, values: OnboardingFormValues]
-    cancel: [event: MouseEvent]
+    submit: [event: Event, values: OnboardingFormValues]
   }>()
 
   const step = defineModel<number>('step', { default: 0 })
@@ -392,9 +393,28 @@ Each variant is the same screen in another state: `get_block("account/account-on
     if (!isOpen) pendingPlanId.value = ''
   }
 
+  const steps = onboardingSteps
+  const current = computed(() => steps[step.value] ?? steps[0])
+  const lastStep = computed(() => step.value === steps.length - 1)
+  const titleId = useId()
+  const { enterFrom } = useEnterFrom(
+    () => steps.map((item) => item.id),
+    () => current.value.id
+  )
+  const titleEl = ref<HTMLElement | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(formEl)
+
+  const goTo = async (next: number) => {
+    step.value = next
+    await nextTick()
+    titleEl.value?.focus()
+  }
+
   const confirmUpgrade = () => {
     plan.value = pendingPlanId.value
     onOpenChange(false)
+    if (!lastStep.value) void goTo(step.value + 1)
   }
 
   const usage = ref<string | undefined>(props.defaultValues.usage)
@@ -404,7 +424,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
   const creating = computed(() => props.loading)
   const outcome = ref('')
 
-  const createOrganization = (event: MouseEvent) => {
+  const createOrganization = (event: Event) => {
     if (creating.value) return
     profileSubmitted.value = true
     outcome.value = ''
@@ -423,14 +443,43 @@ Each variant is the same screen in another state: `get_block("account/account-on
     })
   }
 
-  const wizardEl = ref<HTMLElement | null>(null)
+  const stepValid = (position: number) => {
+    if (position === 0) {
+      organizationSubmitted.value = true
+      return Boolean(fullName.value.trim() && organizationName.value.trim())
+    }
+    if (position === 1) {
+      planSubmitted.value = true
+      return Boolean(plan.value)
+    }
+    return true
+  }
+
+  const onSubmit = (event: Event) => {
+    if (creating.value) return
+    if (!stepValid(step.value)) {
+      void focusFirstInvalid(formEl.value)
+      return
+    }
+    if (lastStep.value) {
+      createOrganization(event)
+      return
+    }
+    void goTo(step.value + 1)
+  }
+
+  const back = () => {
+    if (creating.value || step.value === 0) return
+    void goTo(step.value - 1)
+  }
+
   const FIRST_FIELD = 'input:not([type=hidden]):not([disabled]), textarea:not([disabled])'
 
   onMounted(() => {
     if (props.error) outcome.value = 'failed'
     if (!props.autofocus) return
     void nextTick(() => {
-      const fields = [...(wizardEl.value?.querySelectorAll<HTMLElement>(FIRST_FIELD) ?? [])]
+      const fields = [...(formEl.value?.querySelectorAll<HTMLElement>(FIRST_FIELD) ?? [])]
       fields.find((field) => field.getClientRects().length > 0)?.focus()
     })
   })
@@ -449,34 +498,6 @@ Each variant is the same screen in another state: `get_block("account/account-on
       outcome.value = props.error ? 'failed' : 'created'
     }
   )
-
-  const onNext = (event: MouseEvent, position: number) => {
-    if (position === 0) {
-      organizationSubmitted.value = true
-      if (!fullName.value.trim() || !organizationName.value.trim()) event.preventDefault()
-    }
-    if (position === 1) {
-      planSubmitted.value = true
-      if (!plan.value) event.preventDefault()
-    }
-    if (event.defaultPrevented) void focusFirstInvalid(wizardEl.value)
-  }
-
-  const startOver = (event: MouseEvent) => {
-    fullName.value = ''
-    organizationName.value = ''
-    accent.value = 'orange'
-    organizationSubmitted.value = false
-    plan.value = undefined
-    planSubmitted.value = false
-    usage.value = undefined
-    role.value = undefined
-    session.value = false
-    profileSubmitted.value = false
-    outcome.value = ''
-    step.value = 0
-    emit('cancel', event)
-  }
 </script>
 
 <template>
@@ -517,132 +538,138 @@ Each variant is the same screen in another state: `get_block("account/account-on
             :padded="false"
             class="w-full"
           >
-            <template #default>
+            <Progress
+              :value="step + 1"
+              :max="steps.length"
+              size="small"
+              class="shrink-0"
+              :aria-label="`Step ${step + 1} of ${steps.length}`"
+            />
+
+            <div class="p-(--spacing-md)">
               <div
-                ref="wizardEl"
-                class="p-(--spacing-md) [--wizard-footer-background:var(--bg-surface)]"
+                :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
+                :data-resizing="resizing || null"
+                class="transition-[height] duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
+                @transitionend.self="onTransitionend"
               >
-                <h1 class="sr-only">Set up your organization</h1>
-                <Wizard
-                  v-model="step"
-                  aria-label="Set up your organization"
-                  submit-label="Create organization"
-                  :loading="creating"
-                  @next="onNext"
-                  @submit="createOrganization"
-                  @cancel="startOver"
+                <form
+                  ref="formEl"
+                  class="flex flex-col gap-(--spacing-lg)"
+                  :aria-labelledby="titleId"
+                  novalidate
+                  @submit.prevent="onSubmit"
                 >
-                  <Wizard.Step
-                    title="Create your organization"
-                    description="Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards."
+                  <header class="flex flex-col gap-(--spacing-xs)">
+                    <div class="flex flex-col gap-(--spacing-2xs)">
+                      <p class="text-label-sm text-(--text-muted)">
+                        Step {{ step + 1 }} of {{ steps.length }}
+                      </p>
+                      <h1
+                        :id="titleId"
+                        ref="titleEl"
+                        tabindex="-1"
+                        class="text-heading-sm text-(--text-default) focus:outline-none"
+                      >
+                        {{ current.title }}
+                      </h1>
+                    </div>
+                    <p class="text-body-sm text-(--text-muted)">{{ current.description }}</p>
+                  </header>
+
+                  <div
+                    :key="current.id"
+                    :data-enter-from="enterFrom ?? undefined"
+                    class="flex flex-col gap-(--spacing-lg) data-[enter-from=end]:animate-content-enter-from-end data-[enter-from=start]:animate-content-enter-from-start motion-reduce:animate-none"
                   >
                     <OrganizationStep
+                      v-if="current.id === 'organization'"
                       v-model:full-name="fullName"
                       v-model:organization-name="organizationName"
                       v-model:accent="accent"
                       :submitted="organizationSubmitted"
-                      :preview-name="previewName"
                     />
-                  </Wizard.Step>
-                  <Wizard.Step
-                    title="Select your plan"
-                    description="What you are building decides the plan. You can change it later from Billing. Nothing here is locked in."
-                  >
-                    <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-                      <legend class="sr-only">Select your plan</legend>
-
-                      <div>
-                        <div class="flex flex-col gap-(--spacing-xs)">
-                          <RadioGroup
-                            :model-value="pendingPlanId || plan"
-                            variant="card"
-                            orientation="horizontal"
-                            :options="plans"
-                            aria-label="Plan"
-                            @update:model-value="selectPlan"
-                          >
-                            <template #tag="{ option }">
-                              <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-                                <Tag
-                                  :label="option.name"
-                                  :variant="option.variant"
-                                  :severity="option.severity"
-                                  size="small"
-                                />
-                                <span
-                                  dir="auto"
-                                  class="text-label-sm text-(--text-muted)"
-                                >
-                                  {{ option.price }}
-                                </span>
-                              </div>
-                            </template>
-                          </RadioGroup>
-
-                          <FieldError v-if="planSubmitted && !plan"
-                            >Select a plan to continue.</FieldError
-                          >
-
-                          <UpgradeDrawer
-                            v-model:period="period"
-                            v-model:card="card"
-                            v-model:editing="editing"
-                            v-model:address="address"
-                            :open="upgradeOpen"
-                            :upgrade="upgrade"
-                            @update:open="onOpenChange"
-                            @confirm="confirmUpgrade"
+                    <PlanStep
+                      v-else-if="current.id === 'plan'"
+                      :plans="plans"
+                      :selected="pendingPlanId || plan"
+                      :invalid="planSubmitted && !plan"
+                      @select="selectPlan"
+                    />
+                    <template v-else>
+                      <Alert
+                        v-if="outcome === 'failed'"
+                        key="failed"
+                        severity="danger"
+                        size="small"
+                        :label="error"
+                      >
+                        <template #actions>
+                          <Button
+                            label="Retry"
+                            variant="secondary"
+                            size="small"
+                            @click="createOrganization"
                           />
-                        </div>
-                      </div>
-                    </fieldset>
-                  </Wizard.Step>
-                  <Wizard.Step
-                    title="Tell us about your work"
-                    description="Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do."
-                  >
-                    <Alert
-                      v-if="outcome === 'failed'"
-                      key="failed"
-                      severity="danger"
-                      size="small"
-                      :label="error"
-                    >
-                      <template #actions>
-                        <Button
-                          label="Retry"
-                          variant="secondary"
-                          size="small"
-                          @click="createOrganization"
-                        />
-                      </template>
-                    </Alert>
-                    <Alert
-                      v-else-if="outcome === 'created'"
-                      key="created"
-                      severity="success"
-                      size="small"
-                      label="Organization created."
-                    />
+                        </template>
+                      </Alert>
+                      <Alert
+                        v-else-if="outcome === 'created'"
+                        key="created"
+                        severity="success"
+                        size="small"
+                        label="Organization created."
+                      />
 
-                    <ProfileStep
-                      v-model:usage="usage"
-                      v-model:role="role"
-                      v-model:session="session"
-                      :submitted="profileSubmitted"
-                      :creating="creating"
+                      <ProfileStep
+                        v-model:usage="usage"
+                        v-model:role="role"
+                        v-model:session="session"
+                        :submitted="profileSubmitted"
+                        :creating="creating"
+                      />
+                    </template>
+                  </div>
+
+                  <div class="flex items-center gap-(--spacing-sm)">
+                    <Button
+                      v-if="step > 0"
+                      label="Back"
+                      variant="outline"
+                      size="large"
+                      :disabled="creating"
+                      @click="back"
                     />
-                  </Wizard.Step>
-                </Wizard>
+                    <Button
+                      :label="lastStep ? 'Create organization' : 'Continue'"
+                      size="large"
+                      type="submit"
+                      class="flex-1"
+                      :loading="creating"
+                    />
+                  </div>
+                </form>
               </div>
-            </template>
+            </div>
           </Card>
+
+          <UpgradeDrawer
+            v-model:period="period"
+            v-model:card="card"
+            v-model:editing="editing"
+            v-model:address="address"
+            :open="upgradeOpen"
+            :upgrade="upgrade"
+            @update:open="onOpenChange"
+            @confirm="confirmUpgrade"
+          />
         </div>
 
         <OrganizationPreview
           :preview-name="previewName"
           :owner-name="ownerName"
           :email="email"
+          :avatar="account.avatar"
           :accent-colors="accentColors"
         />
       </div>
@@ -654,12 +681,14 @@ Each variant is the same screen in another state: `get_block("account/account-on
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
 import type { OnboardingFormAccount, OnboardingFormPlan } from './account-onboarding-form.vue'
 
 export const sampleAccount: OnboardingFormAccount = {
   email: 'myemail@example.com',
+  avatar: janeDoeAvatar,
   address: {
     country: 'United States',
     postalCode: '94105',
@@ -797,6 +826,7 @@ export interface Accent {
   value: string
   label: string
   ariaLabel: string
+  color: string
   colors: string[]
 }
 
@@ -805,42 +835,49 @@ export const accents: Accent[] = [
     value: 'orange',
     label: 'Orange',
     ariaLabel: 'Orange mark',
+    color: 'var(--primary)',
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
     value: 'yellow',
     label: 'Yellow',
     ariaLabel: 'Yellow mark',
+    color: 'var(--warning-mark)',
     colors: ['var(--warning)', 'var(--warning)', 'var(--warning-mark)']
   },
   {
     value: 'red',
     label: 'Red',
     ariaLabel: 'Red mark',
+    color: 'var(--danger-mark)',
     colors: ['var(--danger)', 'var(--danger)', 'var(--danger-mark)']
   },
   {
     value: 'green',
     label: 'Green',
     ariaLabel: 'Green mark',
+    color: 'var(--success-mark)',
     colors: ['var(--success)', 'var(--success)', 'var(--success-mark)']
   },
   {
     value: 'blue',
     label: 'Blue',
     ariaLabel: 'Blue mark',
+    color: 'var(--info-mark)',
     colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
   },
   {
     value: 'violet',
     label: 'Violet',
     ariaLabel: 'Violet mark',
+    color: 'var(--chart-series-3)',
     colors: ['var(--chart-series-3)', 'var(--chart-series-3)', 'var(--chart-series-8)']
   },
   {
     value: 'gray',
     label: 'Gray',
     ariaLabel: 'Gray mark',
+    color: 'var(--text-muted)',
     colors: ['var(--bg-selected)', 'var(--text-muted)', 'var(--text-disabled)']
   }
 ]
@@ -903,6 +940,77 @@ export const roleOptions = [
   { value: 'team_lead', label: 'Team lead' },
   { value: 'other', label: 'Other' }
 ]
+
+/** One step of the onboarding card. */
+export interface OnboardingStep {
+  id: 'organization' | 'plan' | 'profile'
+  title: string
+  description: string
+}
+
+export const onboardingSteps: OnboardingStep[] = [
+  {
+    id: 'organization',
+    title: 'Create your organization',
+    description:
+      'Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards.'
+  },
+  {
+    id: 'plan',
+    title: 'Select your plan',
+    description:
+      'What you are building decides the plan. You can change it later from Billing. Nothing here is locked in.'
+  },
+  {
+    id: 'profile',
+    title: 'Tell us about your work',
+    description:
+      'Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do.'
+  }
+]
+```
+
+## `composables/use-card-height.ts`
+
+```ts
+import { onMounted, onScopeDispose, readonly, type Ref, ref } from 'vue'
+
+export interface UseCardHeightReturn {
+  /** The measured height in pixels; 0 before the first measure. */
+  height: Readonly<Ref<number>>
+  /** The height is easing to a new value. */
+  resizing: Readonly<Ref<boolean>>
+  /** Ends the resize when the height transition ends. */
+  onTransitionend: () => void
+}
+
+export function useCardHeight(contentEl: Ref<HTMLElement | null>): UseCardHeightReturn {
+  const height = ref(0)
+  const resizing = ref(false)
+  let resizeObserver: ResizeObserver | null = null
+
+  const onResize = ([entry]: ResizeObserverEntry[]) => {
+    const next = Math.round(entry.contentRect.height)
+    if (height.value && next !== height.value) resizing.value = true
+    height.value = next
+  }
+
+  onMounted(() => {
+    if (typeof ResizeObserver === 'undefined' || !contentEl.value) return
+    resizeObserver = new ResizeObserver(onResize)
+    resizeObserver.observe(contentEl.value)
+  })
+
+  onScopeDispose(() => {
+    resizeObserver?.disconnect()
+  })
+
+  const onTransitionend = () => {
+    resizing.value = false
+  }
+
+  return { height: readonly(height), resizing: readonly(resizing), onTransitionend }
+}
 ```
 
 ## `parts/organization-preview.vue`
@@ -913,7 +1021,13 @@ export const roleOptions = [
 
   import { accountInitials } from '../onboarding-form-data'
 
-  defineProps<{ previewName: string; ownerName: string; email: string; accentColors: string[] }>()
+  defineProps<{
+    previewName: string
+    ownerName: string
+    email: string
+    avatar?: string
+    accentColors: string[]
+  }>()
 
   const PREVIEW_FIGURE_CLASS =
     'pointer-events-none absolute inset-y-0 start-0 m-0 flex w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) ' +
@@ -1037,6 +1151,8 @@ export const roleOptions = [
               class="mt-auto flex min-w-0 shrink-0 items-center gap-(--spacing-xs) border-t-(length:--border-width-default) border-(--border-muted) pt-(--spacing-md)"
             >
               <Avatar
+                :src="avatar"
+                :alt="ownerName || email.split('@')[0]"
                 :label="accountInitials(ownerName || email)"
                 size="medium"
                 variant="square"
@@ -1057,7 +1173,7 @@ export const roleOptions = [
                   {{ ownerName ? 'Hello, ' + ownerName : 'Hello' }}
                 </p>
                 <p class="truncate text-body-sm text-(--text-muted)">
-                  My Workspace · no projects yet
+                  My Workspace, no projects yet
                 </p>
               </div>
 
@@ -1118,15 +1234,14 @@ export const roleOptions = [
 
 ```ts
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
+  import ColorSwatchPicker from '@aziontech/ui/color-swatch-picker'
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
-  import RadioGroup from '@aziontech/ui/radio-group-root'
 
   import { accents } from '../onboarding-form-data'
 
-  defineProps<{ submitted: boolean; previewName: string }>()
+  defineProps<{ submitted: boolean }>()
 
   const fullName = defineModel<string>('fullName', { required: true })
   const organizationName = defineModel<string>('organizationName', { required: true })
@@ -1178,38 +1293,84 @@ export const roleOptions = [
 
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">Organization mark</Field.Legend>
-          <div
-            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3 sm:[&>[role=radiogroup]]:grid-cols-4"
-          >
-            <RadioGroup
-              v-model="accent"
-              variant="card"
-              orientation="horizontal"
-              :options="accents"
-              aria-label="Organization mark"
-              class="w-full"
-            >
-              <template #option="{ option }">
-                <span class="flex flex-col items-center gap-(--spacing-xs)">
-                  <Avatar
-                    :label="previewName"
-                    :alt="option.label"
-                    :colors="option.colors"
-                    pattern="marble"
-                    size="medium"
-                    variant="square"
-                  />
-                  <span class="text-body-xs text-(--text-muted)">{{ option.label }}</span>
-                </span>
-              </template>
-            </RadioGroup>
-          </div>
+          <ColorSwatchPicker
+            v-model="accent"
+            name="accent"
+            :options="accents"
+            aria-label="Organization mark"
+          />
           <FieldDescription
             >Generated from the organization's name. Select its color.</FieldDescription
           >
         </fieldset>
       </div>
     </div>
+  </fieldset>
+</template>
+```
+
+## `parts/plan-step.vue`
+
+```ts
+<script setup lang="ts">
+  import FieldError from '@aziontech/ui/field-error'
+  import RadioGroup from '@aziontech/ui/radio-group-root'
+  import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
+
+  import type { OnboardingFormPlan } from '../account-onboarding-form.vue'
+
+  const props = defineProps<{
+    plans: OnboardingFormPlan[]
+    selected: string | undefined
+    invalid: boolean
+  }>()
+
+  const emit = defineEmits<{ select: [value: string | undefined] }>()
+
+  const options = computed(() =>
+    props.plans.map(({ description, ...plan }) => ({ ...plan, summary: description }))
+  )
+</script>
+
+<template>
+  <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
+    <legend class="sr-only">Select your plan</legend>
+
+    <RadioGroup
+      :model-value="selected"
+      variant="card"
+      orientation="vertical"
+      :options="options"
+      aria-label="Plan"
+      @update:model-value="emit('select', $event)"
+    >
+      <template #option="{ option }">
+        <span class="flex min-w-0 flex-col gap-(--spacing-2xs) pe-28">
+          <span class="text-body-sm text-(--text-default)">{{ option.label }}</span>
+          <span class="text-body-xs text-(--text-muted)">{{ option.summary }}</span>
+        </span>
+      </template>
+      <template #tag="{ option }">
+        <span
+          class="pointer-events-none absolute inset-y-0 end-(--spacing-sm) flex flex-col items-end justify-center gap-(--spacing-2xs)"
+        >
+          <Tag
+            :label="option.name"
+            :variant="option.variant"
+            :severity="option.severity"
+            size="small"
+          />
+          <span
+            dir="auto"
+            class="text-label-sm text-(--text-muted)"
+            >{{ option.price }}</span
+          >
+        </span>
+      </template>
+    </RadioGroup>
+
+    <FieldError v-if="invalid">Select a plan to continue.</FieldError>
   </fieldset>
 </template>
 ```
@@ -1559,55 +1720,57 @@ export const roleOptions = [
         </PanelHeader>
 
         <PanelBody>
-          <div
-            class="grid grid-cols-1 gap-(--spacing-lg) lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-(--spacing-xl)"
-          >
-            <aside
-              v-if="upgrade"
-              class="flex flex-col gap-(--spacing-md)"
+          <div class="@container w-full">
+            <div
+              class="grid grid-cols-1 gap-(--spacing-lg) @3xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] @3xl:gap-(--spacing-xl)"
             >
-              <div class="flex flex-col gap-(--spacing-xs)">
-                <h3
-                  class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) lg:py-(--spacing-sm)"
-                >
-                  What's included
-                </h3>
+              <aside
+                v-if="upgrade"
+                class="flex flex-col gap-(--spacing-md)"
+              >
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <h3
+                    class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) @3xl:py-(--spacing-sm)"
+                  >
+                    What's included
+                  </h3>
 
-                <div class="px-(--spacing-xs)">
-                  <PlanFeatureList :items="upgradeFeatures" />
+                  <div class="px-(--spacing-xs)">
+                    <PlanFeatureList :items="upgradeFeatures" />
+                  </div>
                 </div>
-              </div>
 
-              <div class="flex flex-col gap-(--spacing-xs)">
-                <Separator />
-                <div
-                  v-for="link in pricingLinks"
-                  :key="link.label"
-                  class="ms-(--spacing-xs) w-fit"
-                >
-                  <Link
-                    :label="link.label"
-                    :href="link.href"
-                    target="_blank"
-                    size="small"
-                    class="w-full"
-                  />
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <Separator />
+                  <div
+                    v-for="link in pricingLinks"
+                    :key="link.label"
+                    class="ms-(--spacing-xs) w-fit"
+                  >
+                    <Link
+                      :label="link.label"
+                      :href="link.href"
+                      target="_blank"
+                      size="small"
+                      class="w-full"
+                    />
+                  </div>
                 </div>
+              </aside>
+
+              <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
+                <UpgradeChargeCard
+                  v-model:period="period"
+                  :charge="charge"
+                />
+
+                <UpgradePaymentCard
+                  v-model:card="card"
+                  v-model:editing="editing"
+                />
+
+                <UpgradeAddressCard v-model:address="address" />
               </div>
-            </aside>
-
-            <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
-              <UpgradeChargeCard
-                v-model:period="period"
-                :charge="charge"
-              />
-
-              <UpgradePaymentCard
-                v-model:card="card"
-                v-model:editing="editing"
-              />
-
-              <UpgradeAddressCard v-model:address="address" />
             </div>
           </div>
         </PanelBody>

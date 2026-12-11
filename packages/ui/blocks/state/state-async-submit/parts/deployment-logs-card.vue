@@ -2,7 +2,6 @@
   import Card from '@aziontech/ui/card'
   import LogViewer, { type LogViewerStepsView } from '@aziontech/ui/log-viewer'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref, watch } from 'vue'
 
@@ -81,7 +80,7 @@
                 >{{ runningStep.title }}</span
               >
             </template>
-            <Tag
+            <StatusIndicator
               v-else
               :label="`Failed: ${failedTitle}`"
               severity="danger"
@@ -89,10 +88,9 @@
           </div>
         </template>
         <template #step-meta="{ step }">
-          <Tag
+          <StatusIndicator
             v-if="stepTag(step.id)"
             v-bind="stepTag(step.id)"
-            size="small"
           />
         </template>
         <template

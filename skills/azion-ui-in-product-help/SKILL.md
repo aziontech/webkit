@@ -63,7 +63,7 @@ Two more pieces, each for one job:
 
 ## Example
 
-```vue
+```vue rate-limiting-page.vue
 <script setup>
   import { ref } from 'vue'
   import ConsoleLayout from '@aziontech/ui/console-layout'
@@ -114,7 +114,7 @@ Two more pieces, each for one job:
 
 A Hint with a documentation link, beside any label or column header:
 
-```vue
+```vue rules-page.vue
 <Hint
   content="Hits count every request the rule matched, blocked or not."
   href="https://example.com/docs/firewall/metrics"

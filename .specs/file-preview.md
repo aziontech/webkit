@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 031e7f4dee909ced76c18544f83e7ae7080afdc8242d97fd1604d46cfd6232da
+checksum: b7cbf58c54e6d7ac1fb9736cc9a9fb21bf1e61ed93554c4e72933d5233ac5110
 created: 2026-11-16
 last_updated: 2026-12-04
 ---
@@ -25,18 +25,18 @@ The preview of one stored file in a storage or object browser, or of a document 
 
 ## When NOT to use
 
-- Editing a file — use `CodeEditor`.
-- Highlighted source code with tabs and copy — use `CodeBlock`.
-- A list of files with upload progress — use `FileTokenGroup` or `UploadProgress`.
-- A log stream — use `LogViewer`.
-- Playing audio or video — this component shows those files as a card with Download, not a player.
+- Editing a file: use `CodeEditor`.
+- Highlighted source code with tabs and copy: use `CodeBlock`.
+- A list of files with upload progress: use `FileTokenGroup` or `UploadProgress`.
+- A log stream: use `LogViewer`.
+- Playing audio or video: this component shows those files as a card with Download, not a player.
 
 ## Related
 
-- `CodeBlock` — syntax-highlighted code; heavier, for a code sample rather than a stored object.
-- `EmptyState` — the no-preview and error states inside this component.
-- `Skeleton` — the loading placeholder inside this component.
-- `DataTable` — the file list a preview opens from.
+- `CodeBlock`: syntax-highlighted code; heavier, for a code sample rather than a stored object.
+- `EmptyState`: the no-preview and error states inside this component.
+- `Skeleton`: the loading placeholder inside this component.
+- `DataTable`: the file list a preview opens from.
 
 ## Best practices
 
@@ -192,14 +192,14 @@ _none_
 
 The component has no `variant` or `size`; its axis is the file type it is given, so one example per type (Image, PDF, Text, Unknown) stands in for the composite Variants example, plus the Loading and Error states.
 
-- Default — a JSON file, pretty-printed.
-- Image — an image file drawn from `src`.
-- PDF — a PDF invoice from base64 bytes, in the browser's PDF viewer.
-- Text — a long text file cut at `maxLength`, with the truncation note.
-- Unknown — a binary file with the no-preview state and Download.
-- Loading — the placeholder while the file loads.
-- Remote — an image from another site held behind Load preview (`deferRemote`).
-- Error — the error state with the app's message (a preview failure that Download does not share, such as a timed-out preview service).
+- Default: a JSON file, pretty-printed.
+- Image: an image file drawn from `src`.
+- PDF: a PDF invoice from base64 bytes, in the browser's PDF viewer.
+- Text: a long text file cut at `maxLength`, with the truncation note.
+- Unknown: a binary file with the no-preview state and Download.
+- Loading: the placeholder while the file loads.
+- Remote: an image from another site held behind Load preview (`deferRemote`).
+- Error: the error state with the app's message (a preview failure that Download does not share, such as a timed-out preview service).
 
 ## Constraints — DO NOT
 

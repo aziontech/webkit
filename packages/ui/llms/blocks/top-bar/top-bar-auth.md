@@ -94,10 +94,10 @@ To go live, point the links at the app's routes:
 
 ## Related
 
-- `auth/auth-sign-in` — the sign-in and sign-up card this bar sits above.
-- `account/account-onboarding-form` — the first-run steps render the same bar.
-- `shell/shell-console` — the bar once the user is signed in, rendered by `ConsoleLayout`.
-- `top-bar/top-bar-creation` — the bar of a signed-in focused flow.
+- `auth/auth-sign-in`: the sign-in and sign-up card this bar sits above.
+- `account/account-onboarding-form`: the first-run steps render the same bar.
+- `shell/shell-console`: the bar once the user is signed in, rendered by `ConsoleLayout`.
+- `top-bar/top-bar-creation`: the bar of a signed-in focused flow.
 
 ## Variants
 

@@ -6,7 +6,7 @@
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -18,7 +18,7 @@ A full page where a person talks with the generative AI assistant about their ac
 ## When to use
 
 - Use ai-chat when the conversation is the page (an assistant page).
-- A dedicated assistant page (Console → AI assistant) where the conversation is the main task.
+- A dedicated assistant page (Console > AI assistant) where the conversation is the main task.
 - Open-ended questions across the whole account: how-to, troubleshooting, explaining settings or metrics.
 - A conversation the reader expects to scroll back through and continue.
 
@@ -61,7 +61,7 @@ At the end of the action row of a complete response that used documents: a pill 
 
 ### G. Response actions — `ChatMessage`, `ResponseBranches`, `FeedbackReasonDialog`
 
-`ChatMessage.Actions` under a complete response, always visible and always one line, with its built-in actions in ChatGPT's order: Copy, Feedback (one button whose menu holds Good response and Bad response), Read aloud (hidden where the browser has no speech synthesis), Share, Try again (disabled while another response is generating), More (Branch in new chat), then the Sources pill in `#trailing`. When the row is narrower than 480px (a phone, the drawer) it keeps Copy, Read aloud, Share and More, and More also holds Good response, Bad response and Try again. A rating shows its filled thumb on the Feedback button and checks its item in the menu; choosing it again clears it. Good response raises the toast Thanks for your feedback; Bad response opens `FeedbackReasonDialog`, and sending it emits `feedback` again with the reason, then the toast. After Try again the row starts with a `ResponseBranches` pager (`‹ 2/2 ›`) over the versions of that response. Icons draw at 18px in the muted grey inside 32px buttons, with a 44px target on a touch screen.
+`ChatMessage.Actions` under a complete response, always visible and always one line, with its built-in actions in ChatGPT's order: Copy, Feedback (one button whose menu holds Good response and Bad response), Read aloud (hidden where the browser has no speech synthesis), Share, Try again (disabled while another response is generating), More (Branch in new chat). The Sources list sits under the answer, above the row: the stacked marks of three sites, `+N` for the rest and `Sources`, opening the list in place. When the row is narrower than 480px (a phone, the drawer) it keeps Copy, Read aloud, Share and More, and More also holds Good response, Bad response and Try again. A rating shows its filled thumb on the Feedback button and checks its item in the menu; choosing it again clears it. Good response raises the toast Thanks for your feedback; Bad response opens `FeedbackReasonDialog`, and sending it emits `feedback` again with the reason, then the toast. After Try again the row starts with a `ResponseBranches` pager (`‹ 2/2 ›`) over the versions of that response. Icons draw at 18px in the muted grey inside 32px buttons, with a 44px target on a touch screen.
 
 ### H. Follow-up questions — `SuggestionGroup`
 
@@ -69,7 +69,7 @@ After the last complete response, two or three questions that narrow it, as wrap
 
 ### I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`, `PromptInputContextPicker`
 
-The `#composer` of `Conversation`: one floating box at the foot of the reading column, pinned there while the thread scrolls behind it (the log keeps room for it, and it keeps the phone's bottom safe area under it), over a fade of the canvas the thread scrolls under, with the connection status, an alert and the queue above it. It ships with the full `PromptInput` feature set by default so apps start complete and only turn off controls they do not offer: `PromptInputAttachButton` with `tools` in `#actions`, `PromptInputModelPicker` (model + effort, Favorites, and a footer with the speed `ToggleGroup`, Ultracode and the access mode `PromptInputAccessPicker`, as in the `PromptInput` default example) and `PromptInputDictateButton` in `#end`, `voice` on by default, `PromptInputContextPicker` in `#footer` (the disclaimer is not in the composer: see Disclaimer). The tools live in the "+" menu only, so `PromptInputTools` is not added to `#footer` (both would list the enabled tools as chips). It stacks into a rounded rectangle when the text runs to more lines or files are attached. Enter submits, Shift+Enter adds a line, a 4,000-character limit shows its counter once the prompt passes 3,200 characters, and Submit becomes Stop while a response is pending or streaming. While the composer is empty the button at the end is Start voice conversation (`voice`, on by default), which emits `voice-start` for the app to open its audio session. The "+" at the start (`attachable`, on by default: a `PromptInputAttachButton` with `tools`, and drop and paste) opens a menu with Camera (touch screens), Photos and Files, then the tools of `toolOptions` (Web search, Deep research, Create image); a turned-on tool rides in the composer as a removable chip and is `v-model:toolKeys`. It attaches up to `maxFiles` files of `accept` (images and PDF by default) under `maxFileSize` (10 MB); `send` then hands over TanStack AI's multimodal content, the text and one `image`, `audio`, `video` or `document` part per file with its base64 bytes, ready for `sendMessage`. Dictate (a `PromptInputDictateButton`, the microphone before Send) writes speech into the prompt with the browser's speech recognition and hides itself where the browser has none; an app that runs its own transcriber swaps in `PromptInputDictateButton` with `transcriber="app"` and writes the text itself. The composer is disabled while the conversation is restored.
+The `#composer` of `Conversation`: one floating box at the foot of the reading column, pinned there while the thread scrolls behind it (the log keeps room for it, and it keeps the phone's bottom safe area under it), over a fade of the canvas the thread scrolls under, with the connection status, an alert and the queue above it. It ships with the full `PromptInput` feature set by default so apps start complete and only turn off controls they do not offer: `PromptInputAttachButton` with `tools` in `#actions`, `PromptInputDictateButton` in `#end`, `voice` on by default, and in `#footer` the `PromptInputContextPicker`, the access mode `PromptInputAccessPicker` and, at the row's inline end, `PromptInputModelPicker` (the starred models, an Effort sub-menu with its description, badges and the Ultracode and Fast mode switches, and More models, as in the `PromptInput` default example; model icons are the colour logos). The bar's controls are all 40 px and the row under it holds only small ghost controls (the disclaimer is not in the composer: see Disclaimer). The tools live in the "+" menu only, so `PromptInputTools` is not added to `#footer` (both would list the enabled tools as chips). It stacks into a rounded rectangle when the text runs to more lines or files are attached. Enter submits, Shift+Enter adds a line, a 4,000-character limit shows its counter once the prompt passes 3,200 characters, and Submit becomes Stop while a response is pending or streaming. While the composer is empty the button at the end is Start voice conversation (`voice`, on by default), which emits `voice-start` for the app to open its audio session. The "+" at the start (`attachable`, on by default: a `PromptInputAttachButton` with `tools`, and drop and paste) opens a menu with Camera (touch screens), Photos and Files, then the tools of `toolOptions` (Web search, Deep research, Create image); a turned-on tool rides in the composer as a removable chip and is `v-model:toolKeys`. It attaches up to `maxFiles` files of `accept` (images and PDF by default) under `maxFileSize` (10 MB); `send` then hands over TanStack AI's multimodal content, the text and one `image`, `audio`, `video` or `document` part per file with its base64 bytes, ready for `sendMessage`. Dictate (a `PromptInputDictateButton`, the microphone before Send) writes speech into the prompt with the browser's speech recognition and hides itself where the browser has none; an app that runs its own transcriber swaps in `PromptInputDictateButton` with `transcriber="app"` and writes the text itself. The composer is disabled while the conversation is restored.
 
 ### J. Artifact canvas — `ChatMessage`, `PromptInput` (Artifact)
 
@@ -212,7 +212,7 @@ Two slots let a state add to the shell without a second copy of it: `turn-end` (
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
-```ts
+```ts chat.ts
 // server: POST /api/chat
 import { chat, chatParamsFromRequest, toServerSentEventsResponse } from '@tanstack/ai'
 
@@ -294,7 +294,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 - Show the loading text only after a second; a response that arrives faster streams directly.
 - Keep actions visible on every complete response, not on hover.
-- Cite sources inline with site-name chips and open the list from the Sources pill.
+- Cite sources inline with site-name chips and open the list from the Sources toggle under the answer.
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
@@ -336,7 +336,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Feedback is a menu button (`aria-haspopup="menu"`) whose chosen item is `aria-checked`, and the rating is confirmed by a visually hidden status message and the toast; the row shows no text.
 - A prompt's Copy and Edit are transparent until hover or focus, never removed from the tab order; the editor's field is named Edit your message, `Escape` cancels and `Ctrl`/`Cmd` + `Enter` sends.
 - Keyboard order: history panel, header, log (focusable to scroll), each message's links and actions, follow-ups, composer. On the welcome page: header, heading, support prompts, composer.
-- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `Popover` whose trigger's name is its visible text.
+- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `DropdownMenu` whose trigger's name is its visible text.
 - The phone history is a `Drawer` named Conversation history that returns focus to the menu button; the desktop toggle names what it does and carries `aria-expanded`.
 - Alignment never carries meaning alone: every message's accessible name says who wrote it.
 - Reconnecting is a polite status and Connection lost an alert; the queued messages are a list named Queued messages, each with Remove from queue; a question card is a group named by its question; the placeholders while restoring are a status named Loading the conversation.
@@ -348,7 +348,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Error: `error` set: the last response keeps its partial text, with the error line and Try again; with no response yet, a pending response shows the error.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`, its input and output in code; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - Artifact: two turns that wrote top-orders.sql in two versions, the canvas open beside them on version 2, in the same chat shell as the other states.
-- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
+- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources list, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
 - ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
@@ -360,18 +360,18 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Related
 
-- `artifact-canvas` — the side panel of the Artifact variant; `artifact-preview` — its card in the message.
-- `ai/ai-chat-drawer` — the same conversation in a drawer over a resource page.
-- `ai/ai-action-approval` — when a response proposes a change the reader must authorize.
-- `state/state-async-submit` — long-running work outside a conversation.
-- `skills/azion-ui-ai-surfaces` — the rules this block follows: loading stages, streaming, citations, feedback, authorization.
+- `artifact-canvas`: the side panel of the Artifact variant; `artifact-preview`: its card in the message.
+- `ai/ai-chat-drawer`: the same conversation in a drawer over a resource page.
+- `ai/ai-action-approval`: when a response proposes a change the reader must authorize.
+- `state/state-async-submit`: long-running work outside a conversation.
+- `skills/azion-ui-ai-surfaces`: the rules this block follows: loading stages, streaming, citations, feedback, authorization.
 
 ## Variants
 
 - `Empty` — primary (the code below)
 - `Streaming` — A response arriving: the reader asked why storefront returns 502 errors and the answer streams in with its caret, a table on the way, the region busy and Stop in the composer; when it ends the sources, actions and follow-up questions appear.
 - `Error` — A response that failed mid-stream: the partial text stays, the error line says the connection was interrupted and Try again regenerates the response in place.
-- `LongThread` — Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources pill, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.
+- `LongThread` — Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources list, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.
 - `Artifact` — An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the md breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.
 - `Media` — A prompt with an attached image, then an answer with a chart tool result, two charts in an `ImageGallery`, a structured answer, a CSV in a `FilePreview` and an audio summary; the composer attaches files.
 - `Agent` — `AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.
@@ -401,6 +401,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
+    type AiChatAnswer,
     type AiChatConnection,
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -538,7 +539,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
       reply: (message: McpAppFrameMessage) => void
     ]
     'load-more': [event: Event]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'answer-tool': [event: Event, answer: AiChatToolAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
@@ -568,7 +569,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   const files = ref<PromptInputFile[]>([])
   const composerEl = ref<InstanceType<typeof AiChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
   const historyPanel = ref(true)
   const historyDrawer = ref(false)
 
@@ -907,7 +908,7 @@ export const sampleStreamingMessages: AiChatMessage[] = [
         href: 'https://www.azion.com/en/documentation/',
         description: 'A 502 means the edge reached the origin but got no valid answer back.',
         site: 'Azion',
-        icon: 'az az-azion',
+        icon: 'az az-azion text-(--primary)',
         publisher: 'Azion Technologies',
         publishedAt: '2026-09-14'
       }
@@ -927,7 +928,7 @@ export const sampleInterruptedMessages: AiChatMessage[] = [
         href: 'https://www.azion.com/en/documentation/',
         description: 'Removes a cached object from every data center in a few seconds.',
         site: 'Azion',
-        icon: 'az az-azion',
+        icon: 'az az-azion text-(--primary)',
         publisher: 'Azion Technologies',
         publishedAt: '2026-03-02'
       },
@@ -1000,7 +1001,7 @@ const cacheKeySources: SourcesItem[] = [
     href: 'https://www.azion.com/en/documentation/',
     description: 'Choose which query string parameters build the cache key of each path.',
     site: 'Azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     publisher: 'Azion Technologies',
     publishedAt: '2026-08-21'
   },
@@ -1040,18 +1041,17 @@ export const sampleLongThread: AiChatMessage[] = history.flatMap(
 )
 
 export const sampleLongThreadFollowUps: SuggestionGroupItem[] = [
-  { id: 'apply', label: 'Apply the allowlist to storefront', icon: 'az az-bolt' },
-  { id: 'ratio', label: 'How much would the hit ratio improve?', icon: 'az az-chart-line' }
+  { id: 'apply', label: 'Apply the allowlist to storefront' },
+  { id: 'ratio', label: 'How much would the hit ratio improve?' }
 ]
 
 export const sampleSuggestions: SuggestionGroupItem[] = [
-  { id: 'purge', label: 'How do I purge the cache of one URL?', icon: 'az az-bolt' },
+  { id: 'purge', label: 'How do I purge the cache of one URL?' },
   {
     id: 'errors',
-    label: 'Why is storefront answering with 502 errors?',
-    icon: 'az az-triangle-alert'
+    label: 'Why is storefront answering with 502 errors?'
   },
-  { id: 'deploy', label: 'Deploy a Next.js app from GitHub', icon: 'az az-github' }
+  { id: 'deploy', label: 'Deploy a Next.js app from GitHub' }
 ]
 
 export const sampleArtifactVersions: string[] = [
@@ -1073,8 +1073,8 @@ export const sampleArtifactThread: (AiChatMessage & { version?: number })[] = [
 ]
 
 export const sampleArtifactFollowUps: SuggestionGroupItem[] = [
-  { id: 'email', label: 'Show the customer email too', icon: 'az az-mail' },
-  { id: 'items', label: 'Count the items of each order', icon: 'az az-list' }
+  { id: 'email', label: 'Show the customer email too' },
+  { id: 'items', label: 'Count the items of each order' }
 ]
 
 export const sampleReportCsv =
@@ -1267,7 +1267,7 @@ export const sampleThreads: AiChatThread[] = [
     age: '55m',
     environment: 'prod-eu-west',
     modelLabel: 'Azion Auto',
-    providerIcon: 'az az-azion',
+    providerIcon: 'az az-azion text-(--primary)',
     products: ['applications', 'functions']
   },
   {
@@ -1326,14 +1326,14 @@ export const sampleThreads: AiChatThread[] = [
     age: '1mo',
     environment: 'media-bucket',
     modelLabel: 'Azion Auto',
-    providerIcon: 'az az-azion',
+    providerIcon: 'az az-azion text-(--primary)',
     products: ['image-processor', 'object-storage'],
     settled: true
   }
 ]
 
 export const sampleProviders: PromptInputMenuOption[] = [
-  { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
+  { value: 'azion', label: 'Azion AI', icon: 'az az-azion text-(--primary)' },
   { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
   { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
   { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
@@ -1401,14 +1401,14 @@ export const sampleModels: PromptInputMenuOption[] = [
     value: 'auto',
     label: 'Azion Auto',
     provider: 'azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     description: 'AI Gateway router'
   }
 ]
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
+  { value: 'medium', label: 'Medium', description: 'Recommended' },
   { value: 'high', label: 'High' },
   { value: 'extra', label: 'Extra' }
 ]
@@ -1451,9 +1451,9 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
-export const sampleSpeeds: PromptInputMenuOption[] = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+export const sampleToggles: PromptInputMenuOption[] = [
+  { value: 'ultracode', label: 'Ultracode' },
+  { value: 'fast', label: 'Fast mode' }
 ]
 
 const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
@@ -1741,7 +1741,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     ref="canvasEl"
     v-model:version="version"
     :title="title"
-    :meta="`SQL · ${lines} lines`"
+    :meta="`SQL, ${lines} lines`"
     type="code"
     :versions="versions.length"
     :copy-value="code"
@@ -1873,7 +1873,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import type {
     PromptInputFile,
     PromptInputMenuOption,
@@ -1885,7 +1884,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import PromptInputDictateButton from '@aziontech/ui/prompt-input-dictate-button'
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { nextTick, ref } from 'vue'
 
   import {
@@ -1893,7 +1891,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     sampleContexts,
     sampleModes,
     sampleProviders,
-    sampleSpeeds
+    sampleToggles
   } from '../sample'
   import AiChatVoice from './ai-chat-voice.vue'
 
@@ -1924,8 +1922,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   const modeKey = ref('medium')
   const contextKey = ref('')
   const accessKey = ref('full')
-  const speedKey = ref('standard')
-  const ultracode = ref(false)
+  const toggleKeys = ref<string[]>([])
   const favoriteKeys = ref<string[]>(['gemini-4-neon', 'claude-opus-4-5'])
   const modes = sampleModes
   const contexts = sampleContexts
@@ -1979,6 +1976,19 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       />
     </template>
     <template #end>
+      <PromptInputDictateButton />
+    </template>
+    <template #footer>
+      <PromptInputContextPicker
+        v-if="contexts.length"
+        v-model="contextKey"
+        :options="contexts"
+        placeholder="Choose project"
+      />
+      <PromptInputAccessPicker
+        v-model="accessKey"
+        :options="sampleAccessModes"
+      />
       <PromptInputModelPicker
         v-if="models.length"
         v-model="modelKey"
@@ -1987,40 +1997,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
-      >
-        <template #footer>
-          <ToggleGroup
-            v-model="speedKey"
-            :options="sampleSpeeds"
-            size="small"
-            aria-label="Response speed"
-          />
-          <Button
-            label="Ultracode"
-            icon="az az-sparkles"
-            :variant="ultracode ? 'secondary' : 'ghost'"
-            size="small"
-            :aria-pressed="ultracode"
-            @click="ultracode = !ultracode"
-          />
-          <PromptInputAccessPicker
-            v-model="accessKey"
-            :options="sampleAccessModes"
-          />
-        </template>
-      </PromptInputModelPicker>
-      <PromptInputDictateButton />
-    </template>
-    <template
-      v-if="contexts.length"
-      #footer
-    >
-      <PromptInputContextPicker
-        v-if="contexts.length"
-        v-model="contextKey"
-        :options="contexts"
-        placeholder="Choose project"
+        v-model:toggle-keys="toggleKeys"
+        :toggles="sampleToggles"
+        mode-label="Effort"
+        mode-description="More effort gives more complete answers, but takes longer and uses your limits faster."
       />
     </template>
   </PromptInput>
@@ -2210,7 +2190,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             <IconButton
               icon="az az-ellipsis"
               aria-label="More conversation actions"
-              variant="ghost"
+              variant="outline"
               :disabled="empty"
             />
           </DropdownMenuTrigger>
@@ -2249,7 +2229,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             <IconButton
               icon="az az-ellipsis"
               aria-label="More conversation actions"
-              variant="ghost"
+              variant="outline"
               size="medium"
               :disabled="empty"
             />
@@ -3046,6 +3026,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import ToolApproval from '@aziontech/ui/tool-approval'
   import ToolCall from '@aziontech/ui/tool-call'
   import {
+    type AiChatAnswer,
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
@@ -3070,13 +3051,13 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   }>()
 
   const emit = defineEmits<{
-    answer: [event: Event, value: string]
+    answer: [event: Event, value: AiChatAnswer]
     edit: [text: string]
     approve: [event: MouseEvent, text: string]
     deny: [event: MouseEvent]
   }>()
 
-  const answer = defineModel<string>('answer')
+  const answer = defineModel<AiChatAnswer>('answer')
 
   defineSlots<{
     /** Your own view of the tool's result, under its row. */
@@ -3116,6 +3097,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :code="json(call.input ?? call.arguments)"
         language="json"
         :show-line-numbers="false"
+        show-label
       />
     </ToolApproval>
     <ToolCall
@@ -3132,6 +3114,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           :code="json(call.input ?? call.arguments)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <template
@@ -3157,6 +3140,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           :code="json(result?.error || call.output || result?.content)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>
@@ -3197,6 +3181,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
+    type AiChatAnswer,
     type AiChatMessage,
     type AiChatSegment,
     type AiChatStructuredView,
@@ -3241,7 +3226,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     ]
   }>()
 
-  const answers = defineModel<Record<string, string>>('answers', { required: true })
+  const answers = defineModel<Record<string, AiChatAnswer>>('answers', { required: true })
 
   defineSlots<{
     /** Content after an assistant response. */
@@ -3388,6 +3373,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
         You stopped this response.
       </p>
+      <Sources
+        v-if="!stopped && status === 'success' && turn.metadata?.sources?.length"
+        :items="turn.metadata.sources"
+      />
       <slot name="end" />
     </template>
     <template
@@ -3444,12 +3433,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             :disabled="!ready"
             @update:model-value="page"
           />
-        </template>
-        <template
-          v-if="!stopped && turn.metadata?.sources?.length"
-          #trailing
-        >
-          <Sources :items="turn.metadata.sources" />
         </template>
       </ChatMessage.Actions>
     </template>
@@ -3617,7 +3600,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         <IconButton
           icon="az az-ellipsis"
           aria-label="Thread actions"
-          variant="ghost"
+          variant="outline"
           size="small"
         />
       </DropdownMenuTrigger>
@@ -3675,7 +3658,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       props.thread.modelLabel
     ]
       .filter(Boolean)
-      .join(' · ')
+      .join(', ')
   )
 
   const UNDER_ACTIONS_CLASS =

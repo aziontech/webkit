@@ -55,13 +55,13 @@ describe('clipped content', () => {
     expect(email.getBoundingClientRect().right).toBeLessThanOrEqual(320)
   })
 
-  it('keeps the shared-setting tag inside the All services row at 320px', async () => {
+  it('keeps the shared-setting tag inside the services header at 320px', async () => {
     await page.viewport(320, 700)
-    const view = render(DeploymentSettings)
+    const view = render(DeploymentSettings, { props: { tab: 'services' } })
     const tag = await vi.waitFor(() => view.getByText(/on a shared setting/))
-    const trigger = tag.closest('button') as HTMLElement
+    const header = tag.closest('header') as HTMLElement
     expect(tag.getBoundingClientRect().right).toBeLessThanOrEqual(
-      trigger.getBoundingClientRect().right + 0.5
+      header.getBoundingClientRect().right + 0.5
     )
   })
 

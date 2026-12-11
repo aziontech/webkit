@@ -54,6 +54,17 @@ describe('DocProse', () => {
       })
       expect(small.getByTestId('readme').dataset['size']).toBe('small')
     })
+
+    it('mirrors variant on data-variant, page by default', () => {
+      const page = render(DocProse, { slots: { default: '<p>Body copy.</p>' } })
+      expect(page.getByTestId('doc-prose').dataset['variant']).toBe('page')
+      const answer = render(DocProse, {
+        props: { variant: 'answer' },
+        attrs: { 'data-testid': 'answer' },
+        slots: { default: '<p>Body copy.</p>' }
+      })
+      expect(answer.getByTestId('answer').dataset['variant']).toBe('answer')
+    })
   })
 
   describe('the slot passes through untouched', () => {
@@ -294,7 +305,7 @@ describe('DocProse', () => {
       const { getByTestId } = render(DocProse, { slots: { default: '<p>Body copy.</p>' } })
       const rules = firstChildRules(getByTestId('doc-prose'))
       expect(rules).toContain('[&>*:first-child:not([data-doc-chrome])]:pt-0!')
-      expect(rules).toContain('[&>*:first-child>*:first-child:not([data-doc-chrome])]:pt-0!')
+      expect(rules).toContain('[&>*:first-child>*:first-child:not([data-doc-chrome],code)]:pt-0!')
       expect(rules.filter((cls) => cls.endsWith(':pt-0!'))).toHaveLength(2)
     })
   })

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: f195371235c59ab2cfc12959984bba857cfb3ab478a92f04601fef6c1326d268
+checksum: e2e47866a911afcc4c88ef2c22653addf48a4142803125dc951fe4a0e68a11fe
 created: 2026-11-11
 last_updated: 2026-12-05
 ---
@@ -24,15 +24,15 @@ Values by place on the dotted world map of `NetworkMap`: countries shaded on a f
 
 ## When NOT to use
 
-- Ranking a handful of countries where the exact order matters → use `bar-list`; a map hides small countries.
-- A decorative network backdrop with no data → use `network-map`.
-- Values over time → use `chart`.
+- Ranking a handful of countries where the exact order matters: use `bar-list`; a map hides small countries.
+- A decorative network backdrop with no data: use `network-map`.
+- Values over time: use `chart`.
 
 ## Related
 
-- `network-map` — the same dot grid as decoration in marketing and empty states.
-- `bar-list` — the ranked list that usually sits beside the map.
-- `chart-card` — the card a dashboard map sits in; the map takes its accessible name from the card title.
+- `network-map`: the same dot grid as decoration in marketing and empty states.
+- `bar-list`: the ranked list that usually sits beside the map.
+- `chart-card`: the card a dashboard map sits in; the map takes its accessible name from the card title.
 
 ## Best practices
 
@@ -159,7 +159,7 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 - Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears.
 - The active place and its value are announced through the page's one polite live region (`useAnnouncer`); the tooltip follows focus as it follows the pointer.
 - A data table twin (name, value) is always rendered, visually hidden unless `tableView`.
-- The SVG is `aria-hidden`; value never rests on color alone — the legend states the range, the tooltip and table give each value.
+- The SVG is `aria-hidden`; value never rests on color alone: the legend states the range, the tooltip and table give each value.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the map.
 - `motion-reduce:transition-none` on every transition.
 
@@ -198,13 +198,13 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 
 ## Examples
 
-- Default — requests by country.
-- Points — requests by data center as bubbles.
-- View — South America with countries and bubbles.
-- States — composite: loading, empty, error and table view in one frame (the four data states, as in the chart).
+- Default: requests by country.
+- Points: requests by data center as bubbles.
+- View: South America with countries and bubbles.
+- States: composite: loading, empty, error and table view in one frame (the four data states, as in the chart).
 - Value format — the countries as percentages with `valueFormat="percent"`.
-- Markdown — the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

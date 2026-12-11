@@ -30,7 +30,7 @@
 </script>
 
 <template>
-  <AuthCard>
+  <AuthCard wide>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       aria-labelledby="oauth-consent-title"
@@ -77,11 +77,13 @@
         :scopes="scopes"
       />
 
-      <p class="text-body-sm text-(--text-muted)">
+      <p class="text-body-sm break-words text-(--text-muted)">
         Allowing sends you back to
-        <span class="text-body-code-sm break-words text-(--text-default)">{{
-          client.redirect
-        }}</span
+        <Link
+          inline
+          :href="client.redirect"
+          target="_blank"
+          >{{ client.redirect }}</Link
         >. You can revoke access at any time in
         <Link
           inline

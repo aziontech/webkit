@@ -8,6 +8,7 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref } from 'vue'
@@ -312,10 +313,9 @@
                   size="medium"
                   icon="az az-key"
                 />
-                <Tag
+                <StatusIndicator
                   label="Active"
                   severity="success"
-                  size="medium"
                 />
               </Item.Actions>
             </Item>

@@ -19,16 +19,16 @@
 
 ## Don’t
 
-- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `tag` or `TableCellStatus`.
-- The value is a security or incident level → use `severity-tag`.
-- A dot that says whether a service is up → use `status-indicator`.
+- The status is a resource lifecycle (`Active`, `Pending`, `Failed`): use `tag` or `TableCellStatus`.
+- The value is a security or incident level: use `severity-tag`.
+- A dot that says whether a service is up: use `status-indicator`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tag](tag.md) — the surface StatusCode composes; use it directly for statuses that are not HTTP codes.
-- [table](table.md) — place StatusCode inside a `#cell-<id>` slot of a request log.
-- [severity-tag](severity-tag.md) — ordered severity levels with a bar glyph.
+- [tag](tag.md): the surface StatusCode composes; use it directly for statuses that are not HTTP codes.
+- [table](table.md): place StatusCode inside a `#cell-<id>` slot of a request log.
+- [severity-tag](severity-tag.md): ordered severity levels with a bar glyph.
 
 ## Props
 
@@ -48,12 +48,12 @@
 
 ## Accessibility
 
-- Visible focus: not applicable — StatusCode is non-interactive.
+- Visible focus: not applicable: StatusCode is non-interactive.
 - Keyboard map: none.
 - ARIA: plain text inside a `span`; the status number carries the meaning, so the colour is never the only cue (WCAG 1.4.1). Screen readers read `POST 503`.
 - Contrast ≥4.5:1: the `Tag` severity pairs (`--warning` / `--warning-foreground`, `--danger` / `--danger-foreground`, `--text-default` on `--bg-canvas`) and `--text-muted` on `--bg-canvas` are theme-guaranteed in light and dark.
-- `motion-reduce:*`: not applicable — no motion.
-- Touch target: not applicable — non-interactive.
+- `motion-reduce:*`: not applicable: no motion.
+- Touch target: not applicable: non-interactive.
 
 ## Right-to-left
 
@@ -64,7 +64,7 @@
 
 ## Internationalization
 
-_none_ — the method and the code are data and are never translated; the component has no built-in strings.
+_none_: the method and the code are data and are never translated; the component has no built-in strings.
 
 ## Responsive
 

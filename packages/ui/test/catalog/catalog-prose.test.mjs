@@ -31,5 +31,5 @@ test('a related bullet keeps the backticks around its component name', () => {
   const button = JSON.parse(readFileSync(join(DOCS_DIR, 'button.json'), 'utf-8'))
   const line = button.related.find((r) => r.includes('icon-button'))
   assert.ok(line, 'button lists icon-button as related')
-  assert.match(line, /^`icon-button` /)
+  assert.match(line, /^`icon-button`:? /)
 })

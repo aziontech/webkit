@@ -263,7 +263,7 @@ describe('Dialog', () => {
 
     describe('size prop flows through the injected context', () => {
       // Floor smoke over the DialogSize enum: the panel shell mounts for each size.
-      it.each(['small', 'medium', 'large'] as const)(
+      it.each(['small', 'medium', 'large', 'xlarge'] as const)(
         'renders the Teleported panel for size=%s',
         async (size) => {
           const { getByTestId } = render(composed({ defaultOpen: true, size }))

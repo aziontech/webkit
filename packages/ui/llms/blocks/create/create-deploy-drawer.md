@@ -1,11 +1,11 @@
 # CreateDeployDrawer (`create/create-deploy-drawer`)
 
-> The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready tag, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant="card"`), `Input`, `Avatar`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `Tooltip` and `Button`. Project and Projects impacted render only when their data is passed, `targetLabel` renames the targets (Deployment for the deployments that use a resource), and `trigger` false leaves opening to the app through `v-model:open`.
+> The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready status, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant="card"`), `Input`, `Avatar`, `StatusIndicator`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `Tooltip` and `Button`. Project and Projects impacted render only when their data is passed, `targetLabel` renames the targets (Deployment for the deployments that use a resource), and `trigger` false leaves opening to the app through `v-model:open`.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-drawer")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Popover](../../components/popover.md), [RadioGroup](../../components/radio-group.md), [Separator](../../components/separator.md), [SettingsGroup](../../components/settings-group.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Popover](../../components/popover.md), [RadioGroup](../../components/radio-group.md), [Separator](../../components/separator.md), [SettingsGroup](../../components/settings-group.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -43,13 +43,13 @@ An outlined medium `Button` reading Deploy inside `DrawerTrigger`, on the servic
 
 `PanelBody` holds one `fieldset` of `SettingsGroup` bands, each with a title and a `hint`: Resources, Project, Environment, Projects impacted on a service; Resources and Environment on a project. The order is the order of the decision: what, where, then what else it reaches. While the deploy targets load, `Skeleton` blocks stand in for Resources and Environment; a failed load is a danger `Alert` with Retry; a build in progress is one row with its version `Tag` and a `Spinner` in place of Resources.
 
-### D. Resources card — `Card`, `Separator`, `Item`, `Tag`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
+### D. Resources card — `Card`, `Separator`, `Item`, `StatusIndicator`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
 
-`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a small `Tag` reading Ready, or a warning tag when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `Tag`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and tag), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
+`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a `StatusIndicator` reading Ready, or a warning No ready version when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `StatusIndicator`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and status), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
 
-### E. Dependencies — `Accordion`, `Item`, `Tag`, `DropdownMenu` (required)
+### E. Dependencies — `Accordion`, `Item`, `StatusIndicator`, `Tag`, `DropdownMenu` (required)
 
-A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
+A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its Ready `StatusIndicator`, its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
 
 ### F. Project — `ToggleGroup`, `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `DropdownMenu` (required on a service)
 
@@ -200,7 +200,8 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Footer summary:** "1 change goes live in Production." or "3 changes go live in Production."
 - **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Retry".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
-- **Tags:** one or two words, e.g. "Ready", "Active", "Last used", "Selected", "New".
+- **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
+- **Tags:** one or two words, e.g. "Last used", "Selected", "New", "Shared".
 - **In progress:** the progressive verb with `…`, e.g. "Building…".
 - **Run toast:** "Deploying web-app…" with "<version> to <environments>. It keeps running if you leave."; the outcome "web-app is live in Production." or "web-app wasn't deployed." with what failed and that nothing changed; actions "Edit" and "Redeploy".
 - **Locks and reach:** "<settings> is Strict, so <service> stays bound to <environment>."; "Also deploys"; "<settings> is shared, so it deploys at one version."
@@ -220,7 +221,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - The Shared tag sits in a focusable wrapper so its `Tooltip` opens from the keyboard, and its name already says who else references it.
 - A disabled Deploy is described by the footer line that explains why (`aria-describedby`).
 - Run progress and outcome reach screen readers through the toast region, so the user hears them from any page.
-- Glyphs in rows are decorative and carry `aria-hidden="true"`; tags give the state in words.
+- Glyphs in rows are decorative and carry `aria-hidden="true"`; the `StatusIndicator` and the tags give the state in words.
 
 ## States
 
@@ -238,14 +239,14 @@ When the page already has its own Deploy button (a version page header, a save b
 
 ## Related
 
-- `create/create-drawer` — the drawer that creates items rather than deploying.
-- `create/create-deploy-progress-dialog` — where a multi-target deploy goes after `handoff`.
-- `detail/detail-deployment-logs` — the run a deploy streams once it starts.
-- `state/state-async-submit` — the toast and outcome rule every deploy started here follows.
-- `detail/detail-deployment-logs` — the logs of a deploy after it ran.
-- `detail/detail-version` — what a version contains before it is deployed.
-- `create/create-resource-picker` — the Existing or New pattern the Project section follows.
-- `SettingsGroup` — the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
+- `create/create-drawer`: the drawer that creates items rather than deploying.
+- `create/create-deploy-progress-dialog`: where a multi-target deploy goes after `handoff`.
+- `detail/detail-deployment-logs`: the run a deploy streams once it starts.
+- `state/state-async-submit`: the toast and outcome rule every deploy started here follows.
+- `detail/detail-deployment-logs`: the logs of a deploy after it ran.
+- `detail/detail-version`: what a version contains before it is deployed.
+- `create/create-resource-picker`: the Existing or New pattern the Project section follows.
+- `SettingsGroup`: the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
 
 ## Variants
 
@@ -649,6 +650,14 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 ## `sample.ts`
 
 ```ts
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import ethanBrooksAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import jordanKimAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import rileyCarterAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   DeployDrawerDependency,
   DeployDrawerDomainGroup,
@@ -675,6 +684,7 @@ export const sampleResources: DeployDrawerResource[] = [
         id: 'AEO25I38',
         name: 'AEO25I38',
         author: 'Sam Lee',
+        authorAvatar: samLeeAvatar,
         createdAt: '2026-11-09T12:00:00Z',
         active: true
       },
@@ -682,24 +692,28 @@ export const sampleResources: DeployDrawerResource[] = [
         id: 'AG1VVDJP',
         name: 'AG1VVDJP',
         author: 'Priya Patel',
+        authorAvatar: priyaPatelAvatar,
         createdAt: '2026-11-07T12:00:00Z'
       },
       {
         id: 'AHFPL906',
         name: 'AHFPL906',
         author: 'Chris Taylor',
+        authorAvatar: chrisTaylorAvatar,
         createdAt: '2026-11-07T12:00:00Z'
       },
       {
         id: 'AITJB4GN',
         name: 'AITJB4GN',
         author: 'Riley Carter',
+        authorAvatar: rileyCarterAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'AK7D0ZX4',
         name: 'AK7D0ZX4',
         author: 'Ethan Brooks',
+        authorAvatar: ethanBrooksAvatar,
         createdAt: '2026-11-04T12:00:00Z'
       }
     ],
@@ -717,30 +731,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'APICRFV0',
             name: 'APICRFV0',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AQW6HBBH',
             name: 'AQW6HBBH',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'ASA076RY',
             name: 'ASA076RY',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           },
           {
             id: 'ATNTX28F',
             name: 'ATNTX28F',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           },
           {
             id: 'AV1NMXOW',
             name: 'AV1NMXOW',
             author: 'Ethan Brooks',
+            authorAvatar: ethanBrooksAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -757,30 +776,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'AK16MQ4R',
             name: 'AK16MQ4R',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'ALF0CLL8',
             name: 'ALF0CLL8',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AMSU2H1P',
             name: 'AMSU2H1P',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AO6NSCI6',
             name: 'AO6NSCI6',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           },
           {
             id: 'APKHI7YN',
             name: 'APKHI7YN',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -797,30 +821,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'ASEKWJQF',
             name: 'ASEKWJQF',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-09T15:00:00Z'
           },
           {
             id: 'ATSEMF6W',
             name: 'ATSEMF6W',
             author: 'Ethan Brooks',
+            authorAvatar: ethanBrooksAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AV68CAND',
             name: 'AV68CAND',
             author: 'Jordan Kim',
+            authorAvatar: jordanKimAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AWK2263U',
             name: 'AWK2263U',
             author: 'Taylor Reed',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'AXXVS1KB',
             name: 'AXXVS1KB',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           }
         ]
@@ -883,7 +912,7 @@ export const sampleProjectGroups: DeployDrawerProjectGroup[] = [
       {
         id: '1031410005',
         name: 'docs-site',
-        detail: 'Serves docs-web · Preview only',
+        detail: 'Serves docs-web, Preview only',
         domains: [
           {
             environment: 'Preview',
@@ -1192,6 +1221,17 @@ export const sampleEnvironmentReach: Record<string, DeployDrawerReach> = {
   }
 }
 
+const authorAvatars: Record<string, string> = {
+  'John Smith': johnSmithAvatar,
+  'Ethan Brooks': ethanBrooksAvatar,
+  'Jordan Kim': jordanKimAvatar,
+  'Priya Patel': priyaPatelAvatar,
+  'Sam Lee': samLeeAvatar,
+  'Riley Carter': rileyCarterAvatar,
+  'Chris Taylor': chrisTaylorAvatar,
+  'Taylor Reed': rileyCarterAvatar
+}
+
 const version = (
   id: string,
   author: string,
@@ -1201,6 +1241,7 @@ const version = (
   id,
   name: id,
   author,
+  authorAvatar: authorAvatars[author] ?? '',
   createdAt,
   active
 })
@@ -1305,6 +1346,7 @@ export const sampleProjectResources: DeployDrawerResource[] = [
         id: 'AWPT11GA',
         name: 'AWPT11GA',
         author: 'Taylor Reed',
+        authorAvatar: rileyCarterAvatar,
         createdAt: '2026-11-09T15:00:00Z',
         active: true
       },
@@ -1312,24 +1354,28 @@ export const sampleProjectResources: DeployDrawerResource[] = [
         id: 'AY3MQWWR',
         name: 'AY3MQWWR',
         author: 'John Smith',
+        authorAvatar: johnSmithAvatar,
         createdAt: '2026-11-08T12:00:00Z'
       },
       {
         id: 'AZHGGSD8',
         name: 'AZHGGSD8',
         author: 'Sam Lee',
+        authorAvatar: samLeeAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'A1VA6NTP',
         name: 'A1VA6NTP',
         author: 'Priya Patel',
+        authorAvatar: priyaPatelAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'A393WJA6',
         name: 'A393WJA6',
         author: 'Chris Taylor',
+        authorAvatar: chrisTaylorAvatar,
         createdAt: '2026-11-04T12:00:00Z'
       }
     ],
@@ -1347,30 +1393,35 @@ export const sampleProjectResources: DeployDrawerResource[] = [
             id: 'ATNSEE8Y',
             name: 'ATNSEE8Y',
             author: 'Taylor Reed',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AV1M49PF',
             name: 'AV1M49PF',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'AWFFU55W',
             name: 'AWFFU55W',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AXT9K0MD',
             name: 'AXT9K0MD',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           },
           {
             id: 'AZ739W2U',
             name: 'AZ739W2U',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -1387,18 +1438,21 @@ export const sampleProjectResources: DeployDrawerResource[] = [
             id: 'AHMVCHSJ',
             name: 'AHMVCHSJ',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AJ0P2D90',
             name: 'AJ0P2D90',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AKEIS8PH',
             name: 'AKEIS8PH',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           }
         ]
@@ -1705,6 +1759,7 @@ export function listFormat(names: string[]): string {
   import Item from '@aziontech/ui/item'
   import Separator from '@aziontech/ui/separator'
   import Skeleton from '@aziontech/ui/skeleton'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { reactive } from 'vue'
@@ -1784,11 +1839,10 @@ export function listFormat(names: string[]): string {
                 {{ row.label }}
               </span>
               <Item.Title>{{ row.name }}</Item.Title>
-              <Tag
+              <StatusIndicator
                 v-if="!row.note"
                 :label="row.versions.length ? 'Ready' : 'No ready version'"
                 :severity="row.versions.length ? 'success' : 'warning'"
-                size="small"
                 class="shrink-0"
               />
             </span>
@@ -1834,7 +1888,6 @@ export function listFormat(names: string[]): string {
                       class="flex min-w-0 items-center gap-(--spacing-sm)"
                     >
                       <Skeleton
-                        variant="circle"
                         width="var(--size-4)"
                         height="var(--size-4)"
                       />
@@ -1909,11 +1962,10 @@ export function listFormat(names: string[]): string {
                                 />
                               </span>
                             </Tooltip>
-                            <Tag
+                            <StatusIndicator
                               v-if="!dependency.note"
                               :label="dependency.versions.length ? 'Ready' : 'No ready version'"
                               :severity="dependency.versions.length ? 'success' : 'warning'"
-                              size="small"
                               class="shrink-0"
                             />
                           </span>
@@ -2232,7 +2284,7 @@ export function listFormat(names: string[]): string {
             class="az az-sitemap text-body-xs"
             aria-hidden="true"
           />
-          <span>{{ group.environment }} · {{ projectsLabel(group.projects.length) }}</span>
+          <span>{{ group.environment }}, {{ projectsLabel(group.projects.length) }}</span>
         </p>
         <ul
           class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-xs) p-0"
@@ -2419,7 +2471,7 @@ export function listFormat(names: string[]): string {
   import Button from '@aziontech/ui/button'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import Input from '@aziontech/ui/input'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { useLocale } from '@aziontech/ui/use-locale'
 
   import type { DeployDrawerDependency } from '../types'
@@ -2508,6 +2560,7 @@ export function listFormat(names: string[]): string {
       >
         <template #leading>
           <Avatar
+            :src="entry.authorAvatar"
             :alt="entry.author"
             :label="entry.author"
             size="small"
@@ -2516,11 +2569,10 @@ export function listFormat(names: string[]): string {
         </template>
         <span class="inline-flex min-w-0 items-center gap-(--spacing-xs)">
           <span class="truncate">{{ entry.name }}</span>
-          <Tag
+          <StatusIndicator
             v-if="entry.active"
             label="Active"
             severity="success"
-            size="small"
             class="shrink-0"
           />
         </span>
@@ -2559,6 +2611,8 @@ export interface DeployDrawerVersion {
   name: string
   /** Who built it. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it was built, as an ISO 8601 string. */
   createdAt: string
   /** Whether it is the version live now. */

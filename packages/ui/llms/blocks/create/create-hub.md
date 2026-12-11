@@ -75,6 +75,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.                     |
 | `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                |
 | `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                    |
+| `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                       |
 | `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                     |
 | `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                      |
 | `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
@@ -168,10 +169,10 @@ Pass both `repositories` and `templates` (from the template catalog) and the sam
 
 ## Related
 
-- `create/create-deploy-template` — where a template card or Import leads.
-- `state/state-project-intake` — the drop target and upload overlay for a dropped folder.
-- `top-bar/top-bar-creation` — the header this page uses.
-- `dashboard/dashboard-home` — Home, where the back control returns.
+- `create/create-deploy-template`: where a template card or Import leads.
+- `state/state-project-intake`: the drop target and upload overlay for a dropped folder.
+- `top-bar/top-bar-creation`: the header this page uses.
+- `dashboard/dashboard-home`: Home, where the back control returns.
 
 ## Variants
 
@@ -245,6 +246,8 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     providersHref?: string
     /** The signed-in account shown at the bar's end. */
     accountName?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
     /** The link of a template card; defaults to `/create/templates/<slug>`. */
     templateHref?: (template: CreateHubTemplate) => string
   }
@@ -262,6 +265,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     homeHref: '/home',
     providersHref: '',
     accountName: 'name@example.com',
+    accountSrc: '',
     templateHref: undefined
   })
 
@@ -351,6 +355,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.End>
           <AppHeaderAccount
             :name="accountName"
+            :src="accountSrc"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -370,12 +375,14 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                 project: select a
                 <Button
                   variant="link"
+                  inline
                   label="file"
                   @click="openFilePicker"
                 />
                 or a
                 <Button
                   variant="link"
+                  inline
                   label="folder"
                   @click="openFolderPicker"
                 />.

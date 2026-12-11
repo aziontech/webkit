@@ -262,12 +262,14 @@
   --animate-fade-out: fadeOut 220ms ease-in-out;
   --animate-page-enter: pageEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
   --animate-content-enter: contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards;
+  --animate-content-enter-from-end: contentEnterFromEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1) backwards;
+  --animate-content-enter-from-start: contentEnterFromStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1) backwards;
   --animate-popup-scale-in: popupScaleIn 150ms cubic-bezier(0.39, 0.57, 0.56, 1);
   --animate-popup-scale-out: popupScaleOut 110ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
-  --animate-slide-in-start: slideInStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
-  --animate-slide-out-start: slideOutStart 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
-  --animate-slide-in-end: slideInEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
-  --animate-slide-out-end: slideOutEnd 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
+  --animate-slide-in-start: slideInStart 400ms cubic-bezier(0.17, 0.84, 0.44, 1);
+  --animate-slide-out-start: slideOutStart 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04);
+  --animate-slide-in-end: slideInEnd 400ms cubic-bezier(0.17, 0.84, 0.44, 1);
+  --animate-slide-out-end: slideOutEnd 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04);
   --animate-progress-indeterminate: progressIndeterminate 2100ms cubic-bezier(0.39, 0.57, 0.56, 1) infinite;
   --animate-progress-indeterminate-short: progressIndeterminateShort 2100ms cubic-bezier(0.17, 0.84, 0.44, 1) 1100ms infinite;
   --animate-autoplay-progress: autoplayProgress 2100ms linear forwards;
@@ -427,8 +429,6 @@
   --leading-relaxed: 1.625;
   --leading-loose: 2;
   --tracking-tighter: -0.046em;
-  --tracking-display-sm: -0.03em;
-  --tracking-display-phone: -0.02em;
   --tracking-tight: -0.025rem;
   --tracking-normal: 0;
   --tracking-wide: 0.025rem;
@@ -481,12 +481,14 @@
   --animate-fade-out: fadeOut 220ms ease-in-out;
   --animate-page-enter: pageEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
   --animate-content-enter: contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards;
+  --animate-content-enter-from-end: contentEnterFromEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1) backwards;
+  --animate-content-enter-from-start: contentEnterFromStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1) backwards;
   --animate-popup-scale-in: popupScaleIn 150ms cubic-bezier(0.39, 0.57, 0.56, 1);
   --animate-popup-scale-out: popupScaleOut 110ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
-  --animate-slide-in-start: slideInStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
-  --animate-slide-out-start: slideOutStart 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
-  --animate-slide-in-end: slideInEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1);
-  --animate-slide-out-end: slideOutEnd 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53);
+  --animate-slide-in-start: slideInStart 400ms cubic-bezier(0.17, 0.84, 0.44, 1);
+  --animate-slide-out-start: slideOutStart 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04);
+  --animate-slide-in-end: slideInEnd 400ms cubic-bezier(0.17, 0.84, 0.44, 1);
+  --animate-slide-out-end: slideOutEnd 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04);
   --animate-progress-indeterminate: progressIndeterminate 2100ms cubic-bezier(0.39, 0.57, 0.56, 1) infinite;
   --animate-progress-indeterminate-short: progressIndeterminateShort 2100ms cubic-bezier(0.17, 0.84, 0.44, 1) 1100ms infinite;
   --animate-autoplay-progress: autoplayProgress 2100ms linear forwards;
@@ -521,7 +523,7 @@
   --layout-measure-control: var(--container-3xs);
   --layout-header-height: calc(var(--spacing) * 14);
   --layout-sticky-top: var(--layout-header-height);
-  --code-editor-line-height: 1rem;
+  --code-editor-line-height: 1.25rem;
   --text-big-number-md-white-space: nowrap;
   --text-big-number-md-font-size: 1.25rem;
   --text-big-number-md-line-height: 1.25;
@@ -558,13 +560,13 @@
   --text-heading-3xl-font-size: 1.875rem;
   --text-heading-3xl-line-height: 1.25;
   --text-heading-3xl-font-weight: 400;
-  --text-heading-3xl-letter-spacing: -0.02em;
+  --text-heading-3xl-letter-spacing: 0;
   --text-heading-3xl-word-spacing: 0.06em;
   --text-heading-2xl-text-wrap-style: balance;
   --text-heading-2xl-font-size: 1.875rem;
   --text-heading-2xl-line-height: 1;
   --text-heading-2xl-font-weight: 400;
-  --text-heading-2xl-letter-spacing: -0.02em;
+  --text-heading-2xl-letter-spacing: 0;
   --text-heading-2xl-word-spacing: 0.06em;
   --text-heading-xl-text-wrap-style: balance;
   --text-heading-xl-font-size: 1.25rem;
@@ -575,59 +577,59 @@
   --text-heading-lg-font-size: 1.125rem;
   --text-heading-lg-line-height: 1.25;
   --text-heading-lg-font-weight: 400;
-  --text-heading-lg-letter-spacing: 0;
+  --text-heading-lg-letter-spacing: 0.005em;
   --text-heading-md-text-wrap-style: balance;
   --text-heading-md-font-size: 1rem;
   --text-heading-md-line-height: 1.25;
   --text-heading-md-font-weight: 400;
-  --text-heading-md-letter-spacing: 0;
+  --text-heading-md-letter-spacing: 0.01em;
   --text-heading-sm-text-wrap-style: balance;
   --text-heading-sm-font-size: 0.875rem;
   --text-heading-sm-line-height: 1.375;
   --text-heading-sm-font-weight: 400;
-  --text-heading-sm-letter-spacing: 0;
+  --text-heading-sm-letter-spacing: 0.015em;
   --text-heading-xs-text-wrap-style: balance;
   --text-heading-xs-font-size: 1rem;
   --text-heading-xs-line-height: 1.375;
   --text-heading-xs-font-weight: 400;
-  --text-heading-xs-letter-spacing: 0;
+  --text-heading-xs-letter-spacing: 0.01em;
   --text-heading-2xs-text-wrap-style: balance;
   --text-heading-2xs-font-size: 0.875rem;
   --text-heading-2xs-line-height: 1.375;
   --text-heading-2xs-font-weight: 400;
-  --text-heading-2xs-letter-spacing: 0;
+  --text-heading-2xs-letter-spacing: 0.015em;
   --text-title-lg-text-wrap-style: balance;
   --text-title-lg-font-size: 0.875rem;
   --text-title-lg-line-height: 1.375;
   --text-title-lg-font-weight: 500;
-  --text-title-lg-letter-spacing: 0;
+  --text-title-lg-letter-spacing: 0.015em;
   --text-title-md-text-wrap-style: balance;
   --text-title-md-font-size: 1rem;
   --text-title-md-line-height: 1.375;
   --text-title-md-font-weight: 500;
-  --text-title-md-letter-spacing: 0;
+  --text-title-md-letter-spacing: 0.01em;
   --text-title-sm-text-wrap-style: balance;
   --text-title-sm-font-size: 0.875rem;
   --text-title-sm-line-height: 1.375;
   --text-title-sm-font-weight: 500;
-  --text-title-sm-letter-spacing: 0;
+  --text-title-sm-letter-spacing: 0.015em;
   --text-title-nested-text-wrap-style: balance;
   --text-title-nested-font-size: 0.875rem;
   --text-title-nested-line-height: 1.375;
   --text-title-nested-font-weight: 600;
-  --text-title-nested-letter-spacing: 0;
+  --text-title-nested-letter-spacing: 0.015em;
   --text-label-lg-font-size: 1rem;
   --text-label-lg-line-height: 1.5;
   --text-label-lg-font-weight: 400;
-  --text-label-lg-letter-spacing: -0.025rem;
+  --text-label-lg-letter-spacing: 0.01em;
   --text-label-md-font-size: 0.875rem;
   --text-label-md-line-height: 1.5;
   --text-label-md-font-weight: 400;
-  --text-label-md-letter-spacing: -0.025rem;
+  --text-label-md-letter-spacing: 0.015em;
   --text-label-sm-font-size: 0.75rem;
   --text-label-sm-line-height: 1.5;
   --text-label-sm-font-weight: 400;
-  --text-label-sm-letter-spacing: -0.025rem;
+  --text-label-sm-letter-spacing: 0.025em;
   --text-label-code-sm-font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-label-code-sm-font-size: 0.75rem;
   --text-label-code-sm-line-height: 1;
@@ -655,7 +657,7 @@
   --text-label-code-lg-line-height: 1;
   --text-label-code-lg-font-weight: 400;
   --text-label-code-lg-letter-spacing: 0.025rem;
-  --text-heading-code-md-font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-heading-code-md-font-family: 'Proto Mono', 'Roboto Mono', ui-monospace, monospace;
   --text-heading-code-md-font-size: 1.5rem;
   --text-heading-code-md-line-height: 1.375;
   --text-heading-code-md-font-weight: 400;
@@ -665,31 +667,39 @@
   --text-body-lg-font-size: 1rem;
   --text-body-lg-font-weight: 400;
   --text-body-lg-line-height: 1.375;
+  --text-body-lg-letter-spacing: 0.01em;
   --text-body-md-text-wrap-style: pretty;
   --text-body-md-font-size: 1rem;
   --text-body-md-font-weight: 400;
   --text-body-md-line-height: 1.375;
+  --text-body-md-letter-spacing: 0.01em;
   --text-body-prose-md-font-size: 1rem;
   --text-body-prose-md-font-weight: 400;
   --text-body-prose-md-line-height: 1.625;
+  --text-body-prose-md-letter-spacing: 0.01em;
   --text-body-sm-text-wrap-style: pretty;
   --text-body-sm-font-size: 0.875rem;
   --text-body-sm-font-weight: 400;
   --text-body-sm-line-height: 1.375;
+  --text-body-sm-letter-spacing: 0.015em;
   --text-body-xs-text-wrap-style: pretty;
   --text-body-xs-font-size: 0.75rem;
   --text-body-xs-font-weight: 400;
   --text-body-xs-line-height: 1.375;
+  --text-body-xs-letter-spacing: 0.025em;
   --text-body-2xs-text-wrap-style: pretty;
   --text-body-2xs-font-size: 0.75rem;
   --text-body-2xs-font-weight: 400;
   --text-body-2xs-line-height: 1.5;
+  --text-body-2xs-letter-spacing: 0.025em;
   --text-tag-sm-font-size: 0.75rem;
   --text-tag-sm-line-height: 1.25;
   --text-tag-sm-font-weight: 400;
+  --text-tag-sm-letter-spacing: 0.025em;
   --text-tag-md-font-size: 0.75rem;
   --text-tag-md-line-height: 1.25;
   --text-tag-md-font-weight: 400;
+  --text-tag-md-letter-spacing: 0.025em;
   --text-overline-md-font-family: 'Proto Mono', 'Roboto Mono', ui-monospace, monospace;
   --text-overline-md-font-size: 0.75rem;
   --text-overline-md-line-height: 1.375;
@@ -709,12 +719,12 @@
   --text-button-lg-font-size: 0.875rem;
   --text-button-lg-font-weight: 400;
   --text-button-lg-line-height: 1.25;
-  --text-button-lg-letter-spacing: 0;
+  --text-button-lg-letter-spacing: 0.015em;
   --text-button-md-font-family: Rubik, 'Rubik Fallback', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
   --text-button-md-font-size: 0.75rem;
   --text-button-md-font-weight: 400;
   --text-button-md-line-height: 1.25;
-  --text-button-md-letter-spacing: 0;
+  --text-button-md-letter-spacing: 0.025em;
   --text-link-font-size: inherit;
   --text-link-line-height: inherit;
   --text-link-color: var(--text-link);
@@ -733,13 +743,15 @@
     --text-big-number-lg-font-size: 2.25rem;
     --text-amount-lg-font-size: 3rem;
     --text-heading-3xl-font-size: 3rem;
-    --text-heading-3xl-letter-spacing: -0.03em;
+    --text-heading-3xl-letter-spacing: -0.015em;
     --text-heading-2xl-font-size: 2.25rem;
-    --text-heading-2xl-letter-spacing: -0.03em;
     --text-heading-xl-font-size: 1.875rem;
     --text-heading-md-font-size: 1.25rem;
+    --text-heading-md-letter-spacing: 0;
     --text-heading-sm-font-size: 1rem;
+    --text-heading-sm-letter-spacing: 0.01em;
     --text-title-lg-font-size: 1rem;
+    --text-title-lg-letter-spacing: 0.01em;
     --text-overline-md-font-size: 0.875rem;
   }
 
@@ -749,17 +761,21 @@
     --text-amount-lg-font-size: 3.5rem;
     --text-amount-md-font-size: 1.5rem;
     --text-heading-3xl-font-size: 3.5rem;
-    --text-heading-3xl-letter-spacing: -0.046em;
+    --text-heading-3xl-letter-spacing: -0.02em;
     --text-heading-3xl-word-spacing: 0;
     --text-heading-2xl-font-size: 3rem;
-    --text-heading-2xl-letter-spacing: -0.053em;
+    --text-heading-2xl-letter-spacing: -0.015em;
     --text-heading-2xl-word-spacing: 0;
     --text-heading-xl-font-size: 2.25rem;
     --text-heading-lg-font-size: 1.875rem;
+    --text-heading-lg-letter-spacing: 0;
     --text-heading-md-font-size: 1.5rem;
     --text-heading-sm-font-size: 1.125rem;
+    --text-heading-sm-letter-spacing: 0.005em;
     --text-title-lg-font-size: 1.125rem;
+    --text-title-lg-letter-spacing: 0.005em;
     --text-body-lg-font-size: 1.125rem;
+    --text-body-lg-letter-spacing: 0.005em;
   }
 
   @media (min-width: 1280px) {
@@ -1214,6 +1230,16 @@
   100% { opacity: 1; translate: 0 0; }
 }
 
+@keyframes contentEnterFromEnd {
+  0% { opacity: 0; translate: calc(var(--spacing-md) * var(--direction-sign, 1)) 0; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes contentEnterFromStart {
+  0% { opacity: 0; translate: calc(var(--spacing-md) * var(--direction-sign, 1) * -1) 0; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
 @keyframes popupScaleIn {
   0% { opacity: 0; transform: scale(0.9); }
   100% { opacity: 1; transform: scale(1); }
@@ -1529,6 +1555,7 @@
   font-size: var(--text-body-lg-font-size);
   font-weight: var(--text-body-lg-font-weight);
   line-height: var(--text-body-lg-line-height);
+  letter-spacing: var(--text-body-lg-letter-spacing);
 }
 
 @utility text-body-md {
@@ -1536,12 +1563,14 @@
   font-size: var(--text-body-md-font-size);
   font-weight: var(--text-body-md-font-weight);
   line-height: var(--text-body-md-line-height);
+  letter-spacing: var(--text-body-md-letter-spacing);
 }
 
 @utility text-body-prose-md {
   font-size: var(--text-body-prose-md-font-size);
   font-weight: var(--text-body-prose-md-font-weight);
   line-height: var(--text-body-prose-md-line-height);
+  letter-spacing: var(--text-body-prose-md-letter-spacing);
 }
 
 @utility text-body-sm {
@@ -1549,6 +1578,7 @@
   font-size: var(--text-body-sm-font-size);
   font-weight: var(--text-body-sm-font-weight);
   line-height: var(--text-body-sm-line-height);
+  letter-spacing: var(--text-body-sm-letter-spacing);
 }
 
 @utility text-body-xs {
@@ -1556,6 +1586,7 @@
   font-size: var(--text-body-xs-font-size);
   font-weight: var(--text-body-xs-font-weight);
   line-height: var(--text-body-xs-line-height);
+  letter-spacing: var(--text-body-xs-letter-spacing);
 }
 
 @utility text-body-2xs {
@@ -1563,18 +1594,21 @@
   font-size: var(--text-body-2xs-font-size);
   font-weight: var(--text-body-2xs-font-weight);
   line-height: var(--text-body-2xs-line-height);
+  letter-spacing: var(--text-body-2xs-letter-spacing);
 }
 
 @utility text-tag-sm {
   font-size: var(--text-tag-sm-font-size);
   line-height: var(--text-tag-sm-line-height);
   font-weight: var(--text-tag-sm-font-weight);
+  letter-spacing: var(--text-tag-sm-letter-spacing);
 }
 
 @utility text-tag-md {
   font-size: var(--text-tag-md-font-size);
   line-height: var(--text-tag-md-line-height);
   font-weight: var(--text-tag-md-font-weight);
+  letter-spacing: var(--text-tag-md-letter-spacing);
 }
 
 @utility text-overline-md {

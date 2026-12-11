@@ -2,7 +2,8 @@ import type {
   BillingInvoice,
   BillingPaymentInformation,
   BillingPaymentMethod,
-  BillingSubscription
+  BillingSubscription,
+  BillingUsageMetric
 } from './account-billing.vue'
 
 export const sampleUpdatedAt = new Date(Date.UTC(2026, 10, 10, 12))
@@ -13,6 +14,30 @@ export const sampleSubscription: BillingSubscription = {
   nextChargeAt: new Date(Date.UTC(2026, 11, 1)),
   nextChargeAmount: 184.2
 }
+
+export const sampleUsage: BillingUsageMetric[] = [
+  {
+    id: 'requests',
+    label: 'Application requests',
+    description: 'Used this cycle',
+    value: '412M of 500M',
+    icon: 'az az-applications'
+  },
+  {
+    id: 'storage',
+    label: 'Object Storage',
+    description: 'Stored now',
+    value: '88 GB of 100 GB',
+    icon: 'az az-object-storage'
+  },
+  {
+    id: 'compute',
+    label: 'Function compute',
+    description: 'Used this cycle',
+    value: '31.5 of 50 hours',
+    icon: 'az az-functions'
+  }
+]
 
 export const samplePaymentInformation: BillingPaymentInformation = {
   email: 'billing@example.com',

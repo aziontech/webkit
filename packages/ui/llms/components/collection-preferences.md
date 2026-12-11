@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- Settings of the resource itself (not of how the list shows it) → use a form page or `dialog`.
+- Settings of the resource itself (not of how the list shows it): use a form page or `dialog`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `use-collection` — saves the preferences; `preferencesProps` is the binding.
-- [data-table](data-table.md) — takes `density`, `wrapLines`, `striped`, the visible columns and their order; inside its toolbar this panel edits its columns with no wiring.
-- [card-list](card-list.md) — takes the page size and the visible fields.
-- [property-filter](property-filter.md) — sits beside it in the controls row.
+- `use-collection`: saves the preferences; `preferencesProps` is the binding.
+- [data-table](data-table.md): takes `density`, `wrapLines`, `striped`, the visible columns and their order; inside its toolbar this panel edits its columns with no wiring.
+- [card-list](card-list.md): takes the page size and the visible fields.
+- [property-filter](property-filter.md): sits beside it in the controls row.
 
 ## Props
 
@@ -59,8 +59,8 @@
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
-- **`v-model:preferences`** — `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
+- **`v-model:open`**: `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
+- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
 
 ## States
 

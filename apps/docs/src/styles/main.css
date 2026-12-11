@@ -12,30 +12,87 @@ body {
   outline: none;
 }
 
+:root {
+  --docs-toc-width: 12rem;
+}
+
+@media (min-width: 96rem) {
+  :root {
+    --docs-toc-width: var(--container-3xs);
+  }
+}
+
 .azion {
   font-family: Rubik, ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizelegibility;
 }
 
-.docs-code .shiki {
-  margin: 0;
-  padding: var(--spacing-md);
-  overflow-x: auto;
-  font-family: var(--text-body-code-sm-font-family);
-  font-size: var(--text-body-code-sm-font-size);
-  line-height: var(--text-body-code-sm-line-height);
-  letter-spacing: var(--text-body-code-sm-letter-spacing);
-  background: transparent !important;
-  direction: ltr;
-  text-align: start;
+.docs-html a:not([data-slot='doc-prose'] a) {
+  border-radius: var(--shape-flat);
+  color: var(--text-link);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--text-link) 40%, transparent);
+  text-underline-offset: 4px;
+  transition: color 150ms ease-out;
 }
 
-.docs-code .shiki span {
-  color: var(--shiki-light);
+.docs-html a:not([data-slot='doc-prose'] a):hover {
+  color: var(--text-link-hover);
 }
 
-[data-theme='dark'] .docs-code .shiki span {
-  color: var(--shiki-dark);
+.docs-html a:not([data-slot='doc-prose'] a):focus-visible {
+  outline: 2px solid var(--ring-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-html a:not([data-slot='doc-prose'] a) {
+    transition: none;
+  }
+}
+
+.docs-html [data-docs-heading-anchor] {
+  border-radius: var(--shape-flat);
+  color: inherit;
+  text-decoration: none;
+}
+
+.docs-html [data-docs-heading-anchor] > span {
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+
+.docs-html [data-docs-heading-anchor]:hover > span {
+  text-decoration-line: underline;
+}
+
+.docs-html [data-docs-heading-anchor]:focus-visible {
+  outline: 2px solid var(--ring-color);
+  outline-offset: 2px;
+}
+
+.docs-html [data-docs-heading-anchor] > i {
+  margin-inline-start: var(--spacing-xs);
+  vertical-align: middle;
+  font-size: var(--text-label-md-font-size);
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.docs-html [data-docs-heading-anchor]:is(:hover, :focus-visible) > i {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-html [data-docs-heading-anchor] > i {
+    transition: none;
+  }
+}
+
+[data-slot='doc-prose'] .docs-html p[data-docs-parts] {
+  @apply text-body-sm;
+  padding-top: var(--spacing-2xs);
 }
 
 .docs-html pre.shiki {
@@ -49,11 +106,6 @@ body {
   border-radius: var(--radius-md);
   background: var(--bg-surface) !important;
   direction: ltr;
-}
-
-.docs-code .docs-html pre.shiki {
-  border: 0;
-  border-radius: 0;
 }
 
 .docs-pair-code .docs-html pre.shiki {

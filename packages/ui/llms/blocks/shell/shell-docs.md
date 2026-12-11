@@ -112,7 +112,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 - A comparison table's yes/no glyphs are `aria-hidden` with a visually hidden `Yes` / `No` beside them; the agent name cell is a link with the mark `aria-hidden`.
 - One main landmark: the layout's. The article is an `<article>` inside it, never a second `<main>`.
 - One `h1` per article (the masthead or the hero); `DocHeading` levels follow it in order (2, then 3 under a 2), and outline entries target those ids.
-- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs header → rail → article → outline → footer.
+- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs header: rail: article: outline: footer.
 - Choosing an outline entry moves focus to its heading and clears the sticky header.
 
 ## States
@@ -126,8 +126,8 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 
 ## Related
 
-- `DocLayout` — the component this block shows.
-- `shell/shell-console` (`ConsoleLayout`) and `shell/shell-site` (`SiteLayout`) — the console and marketing counterparts.
+- `DocLayout`: the component this block shows.
+- `shell/shell-console` (`ConsoleLayout`) and `shell/shell-site` (`SiteLayout`): the console and marketing counterparts.
 
 ## Variants
 

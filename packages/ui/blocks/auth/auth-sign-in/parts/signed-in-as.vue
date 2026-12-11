@@ -5,7 +5,7 @@
 
   export interface SignedInAsProps {
     /** The account that is signed in. */
-    account: { name: string; initials: string; email: string }
+    account: { name: string; initials: string; email: string; avatar?: string }
     /** Switch account is not available, while an answer is in flight or after it. */
     disabled?: boolean
   }
@@ -15,13 +15,15 @@
 
 <template>
   <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
-    <h2 class="text-label-md text-(--text-muted)">Signed in as</h2>
+    <h2 class="text-label-md text-(--text-default)">Signed in as</h2>
     <Item
       variant="outline"
       size="small"
     >
       <Item.Media>
         <Avatar
+          :src="account.avatar"
+          :alt="account.name"
           :label="account.initials"
           size="medium"
         />

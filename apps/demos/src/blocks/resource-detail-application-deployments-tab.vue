@@ -7,6 +7,7 @@
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import { computed } from 'vue'
 
   /** One deployment row of the Deployments tab. */
   export interface ApplicationDeploymentRow {
@@ -29,12 +30,14 @@
     severity: Record<string, StatusIndicatorSeverity>
   }
 
-  defineProps<ApplicationDeploymentsTabProps>()
+  const props = defineProps<ApplicationDeploymentsTabProps>()
+
+  const empty = computed<boolean>(() => props.deployments.length === 0)
 
   const deploymentColumns: TableColumn[] = [
     { accessorKey: 'id', header: 'Deployment', principal: true, hideable: false },
-    { accessorKey: 'version', header: 'Version' },
-    { accessorKey: 'environment', header: 'Environment' },
+    { accessorKey: 'version', header: 'Version', minWidth: 96 },
+    { accessorKey: 'environment', header: 'Environment', minWidth: 104 },
     { accessorKey: 'status', header: 'Status', minWidth: 104 },
     { accessorKey: 'createdAt', header: 'Created', minWidth: 96 }
   ]
@@ -42,13 +45,17 @@
 
 <template>
   <section
-    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
     <Subheader
       title="Deployments"
       size="small"
     />
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           :data="deployments"

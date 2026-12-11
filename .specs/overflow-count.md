@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 2558ce7bab3f96ceedba82a54dc15621ce26490793378a675678a63a1241946c
+checksum: f9c2e195316e20ae0edfdd5980360ed8a83cc5b4796cd1b490643d82ea013c29
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -25,15 +25,15 @@ A small `+N` chip that stands for the items a slot cannot show, and opens a popo
 
 ## When NOT to use
 
-- The list is the content of the page → render it as a `Table` or an `Item` list.
-- The reader picks from the list → use `Select`, `Combobox` or `MultiSelect`.
-- A single count without a list behind it → use `Badge`.
+- The list is the content of the page: render it as a `Table` or an `Item` list.
+- The reader picks from the list: use `Select`, `Combobox` or `MultiSelect`.
+- A single count without a list behind it: use `Badge`.
 
 ## Related
 
-- `table` — `TableCellTags` and `TableCellLink` put this chip after the values they fit.
-- `tag` — the chip is a small secondary `Tag`.
-- `popover` — the list opens in a `Popover`.
+- `table`: `TableCellTags` and `TableCellLink` put this chip after the values they fit.
+- `tag`: the chip is a small secondary `Tag`.
+- `popover`: the list opens in a `Popover`.
 
 ## Best practices
 
@@ -153,8 +153,8 @@ _none_
 
 ## Examples
 
-- Default — a domain cell: the first domain, then `+3` with links.
-- Long list — 34 tags: search past 7, Load more in batches of 10, the no-match line.
+- Default: a domain cell: the first domain, then `+3` with links.
+- Long list: 34 tags: search past 7, Load more in batches of 10, the no-match line.
 
 ## Constraints — DO NOT
 

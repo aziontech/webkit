@@ -21,42 +21,28 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => button.textContent?.trim() === text
   ) as HTMLButtonElement | undefined
 describe('dashboard/dashboard-switcher', () => {
-  it('sets the shared period with FilterMenu and puts the default back when its chip is removed', async () => {
+  it('sets the shared period with a bordered Period Select and updates the comparison', async () => {
     const view = render(Switcher, { props: { period: '7d' } })
-    const trigger = byTestId('filter-menu', view.container as HTMLElement)
-    expect(trigger).not.toBeNull()
-    expect(view.container.querySelector('[aria-label="Filter, 1 applied"]')).not.toBeNull()
-    const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
-    expect(chip.textContent).toContain('Last 7 days')
-    const remove =
-      chip.querySelector<HTMLElement>('[data-testid$="__remove"]') ??
-      [...chip.querySelectorAll<HTMLElement>('button')].at(-1)!
-    await fireEvent.click(remove)
-    await waitFor(() =>
-      expect(
-        byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)?.textContent
-      ).toContain('Last 24 hours')
-    )
-    expect(view.container.textContent).toContain('vs previous 24 hours')
-  })
-
-  it('keeps the period chip when the default period is removed', async () => {
-    const view = render(Switcher)
-    const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
-    const remove =
-      chip.querySelector<HTMLElement>('[data-testid$="__remove"]') ??
-      [...chip.querySelectorAll<HTMLElement>('button')].at(-1)!
-    await fireEvent.click(remove)
-    await waitFor(() =>
-      expect(
-        byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)?.textContent
-      ).toContain('Last 24 hours')
-    )
-  })
-
-  it('hides the shared filter for a dashboard that owns its period', () => {
-    const view = render(SwitcherOwnPeriod)
+    const trigger = view.getByRole('combobox', { name: 'Period' })
+    expect(trigger.textContent).toContain('Last 7 days')
+    expect(trigger.closest('[data-variant="ghost"]')).toBeNull()
     expect(byTestId('filter-menu', view.container as HTMLElement)).toBeNull()
+    await fireEvent.click(trigger)
+    const option = await waitFor(() => {
+      const found = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((node) =>
+        node.textContent?.includes('Last 24 hours')
+      )
+      expect(found).toBeTruthy()
+      return found!
+    })
+    await fireEvent.click(option)
+    await waitFor(() => expect(view.container.textContent).toContain('vs previous 24 hours'))
+    expect(view.emitted()['update:period']?.at(-1)).toEqual(['24h'])
+  })
+
+  it('hides the shared period for a dashboard that owns its period', () => {
+    const view = render(SwitcherOwnPeriod)
+    expect(view.queryByRole('combobox', { name: 'Period' })).toBeNull()
     expect(view.getByRole('radiogroup', { name: 'Quarter' })).toBeTruthy()
   })
 
@@ -122,10 +108,9 @@ describe('dashboard/dashboard-switcher', () => {
     expect(figures.textContent).not.toContain('No data')
   })
 
-  it('seeds the FilterMenu chip and the comparison from the period model', () => {
+  it('seeds the Period Select and the comparison from the period model', () => {
     const view = render(Switcher, { props: { period: '7d' } })
-    const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
-    expect(chip.textContent).toContain('Last 7 days')
+    expect(view.getByRole('combobox', { name: 'Period' }).textContent).toContain('Last 7 days')
     expect(view.container.textContent).toContain('vs previous 7 days')
   })
 })

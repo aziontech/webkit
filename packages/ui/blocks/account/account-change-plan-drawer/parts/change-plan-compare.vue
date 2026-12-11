@@ -61,7 +61,7 @@
           />
           <div
             data-slot="plan-grid"
-            class="grid w-full min-w-0 grid-cols-1 items-stretch gap-(--spacing-md) @md:grid-cols-2 @4xl:grid-cols-3"
+            class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
           >
             <div
               v-for="plan in pricedPlans"
@@ -85,7 +85,9 @@
                     />
                   </div>
                 </template>
-                <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                <div
+                  class="grid w-full min-w-0 grid-cols-1 gap-(--spacing-lg) @md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]"
+                >
                   <div class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)">
                     <p
                       data-slot="plan-price"
@@ -102,12 +104,12 @@
                     </p>
                     <p
                       v-if="plan.details"
-                      class="m-0 text-body-sm text-(--text-muted) @md:min-h-[2lh]"
+                      class="m-0 text-body-sm text-(--text-muted)"
                     >
                       {{ plan.details }}
                     </p>
                   </div>
-                  <div class="flex w-full flex-col gap-(--spacing-md)">
+                  <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
                     <p
                       v-if="plan.featuresTitle"
                       class="m-0 text-body-sm text-(--text-muted)"

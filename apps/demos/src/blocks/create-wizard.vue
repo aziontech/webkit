@@ -1,0 +1,411 @@
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import FieldError from '@aziontech/ui/field-error'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import RadioGroup from '@aziontech/ui/radio-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Textarea from '@aziontech/ui/textarea'
+  import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import Wizard from '@aziontech/ui/wizard'
+  import { computed, reactive, ref, watch } from 'vue'
+
+  import { listFields, types } from './create-wizard.access-list'
+  import { samplePolicies } from './create-wizard.sample'
+  import type {
+    CreateWizardPolicy,
+    CreateWizardStage,
+    CreateWizardStep,
+    CreateWizardSubmission,
+    CreateWizardValues
+  } from './create-wizard.types'
+  import ModuleStep from './create-wizard-module-step.vue'
+  import PipelineStep from './create-wizard-pipeline-step.vue'
+  import PolicyPickerStep from './create-wizard-policy-picker-step.vue'
+  import ReviewStep from './create-wizard-review-step.vue'
+  import WizardFrame from './create-wizard-wizard-frame.vue'
+
+  export type {
+    CreateWizardListType,
+    CreateWizardPolicy,
+    CreateWizardStage,
+    CreateWizardStageStatus,
+    CreateWizardStep,
+    CreateWizardSubmission,
+    CreateWizardValues
+  } from './create-wizard.types'
+
+  export interface CreateWizardProps {
+    /** The policies to pick from. Left out, the sample renders. */
+    policies?: CreateWizardPolicy[]
+    /** The step the wizard opens on. */
+    defaultStep?: CreateWizardStep
+    /** The policy already picked; empty, Where it runs waits for an answer. */
+    defaultPolicy?: string
+    /** The values the form starts from. */
+    defaultValues?: Partial<CreateWizardValues>
+    /** The create request is in flight; the submit spins and the wizard locks. */
+    loading?: boolean
+    /** Why the create request failed, shown in an error toast with Retry. */
+    error?: string
+    /** The provisioning stages; when given, the Review step shows their progress in place of the summary. */
+    stages?: CreateWizardStage[]
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
+  }
+
+  type FieldName = 'name' | 'type' | 'items'
+
+  interface FieldProblem {
+    type: 'helper' | 'invalid' | 'required'
+    message: string
+  }
+
+  interface StepDefinition {
+    value: string
+    title: string
+    description: string
+    fields: FieldName[]
+  }
+
+  const props = withDefaults(defineProps<CreateWizardProps>(), {
+    policies: undefined,
+    defaultStep: 'where-it-runs',
+    defaultPolicy: '',
+    defaultValues: () => ({}),
+    loading: false,
+    error: '',
+    stages: () => [],
+    accountName: undefined,
+    homeHref: undefined,
+    leaveDescription: undefined
+  })
+
+  const emit = defineEmits<{
+    submit: [event: MouseEvent, values: CreateWizardSubmission]
+    cancel: [event: MouseEvent | KeyboardEvent]
+    'create-policy': [event: MouseEvent]
+  }>()
+
+  const breadcrumb = [
+    { label: 'Access Lists', href: '/access-lists' },
+    { label: 'Create access list' }
+  ]
+  const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
+
+  const current = ref<string>(props.defaultStep)
+  const choice = ref(props.defaultPolicy)
+  const enableModule = ref(false)
+  const form = reactive<CreateWizardValues>({
+    name: '',
+    type: 'asn',
+    items: '',
+    ...props.defaultValues
+  })
+  const errors = reactive<Partial<Record<FieldName, FieldProblem>>>({})
+
+  const moduleMissing = computed(
+    () => !!choice.value && !policies.value.find((option) => option.value === choice.value)?.ready
+  )
+
+  const definitions = computed((): StepDefinition[] => [
+    {
+      value: 'where-it-runs',
+      title: 'Where it runs',
+      description: 'Select the policy whose rules match it. It needs IP filtering on.',
+      fields: []
+    },
+    ...(moduleMissing.value
+      ? [
+          {
+            value: 'module',
+            title: 'IP filtering',
+            description: 'Off on ' + choice.value + '.',
+            fields: []
+          }
+        ]
+      : []),
+    {
+      value: 'general',
+      title: 'General',
+      description:
+        'Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules.',
+      fields: ['name']
+    },
+    {
+      value: 'settings',
+      title: 'List settings',
+      description:
+        'The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it.',
+      fields: ['type', 'items']
+    },
+    {
+      value: 'review',
+      title: 'Review',
+      description: 'Check what is created and where it runs. Edit any part, then create the list.',
+      fields: []
+    }
+  ])
+
+  const index = computed(() =>
+    Math.max(
+      0,
+      definitions.value.findIndex((entry) => entry.value === current.value)
+    )
+  )
+  const stepIndex = computed({
+    get: () => index.value,
+    set: (position: number) => {
+      const next = definitions.value[position]
+      if (next) current.value = next.value
+    }
+  })
+
+  const byValue = (value: string) =>
+    definitions.value.find((entry) => entry.value === value) ?? definitions.value[0]
+
+  const listField = computed(() => listFields[form.type])
+
+  const validate = (fields: FieldName[]) => {
+    for (const field of fields) delete errors[field]
+    if (fields.includes('name') && !form.name.trim()) {
+      errors.name = { type: 'required', message: 'This field is required.' }
+    }
+    if (fields.includes('items') && !form.items.trim()) {
+      errors.items = { type: 'required', message: 'This field is required.' }
+    }
+    return fields.every((field) => !errors[field])
+  }
+
+  const answer = (value: string) => {
+    choice.value = value
+    enableModule.value = false
+    stepIndex.value = 1
+  }
+
+  const entries = computed(() =>
+    Array.from(
+      new Set(
+        form.items
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+      )
+    )
+  )
+  const typeLabel = computed(() => types.find((option) => option.value === form.type)?.label)
+  const editStep = (value: string) => {
+    current.value = value
+  }
+
+  const onNext = (event: MouseEvent, position: number) => {
+    const entry = definitions.value[position]
+    if (entry && !validate(entry.fields)) event.preventDefault()
+  }
+
+  const commit = (event: MouseEvent) => {
+    if (props.loading) return
+    if (!validate(['name', 'type', 'items'])) {
+      const failed = definitions.value.find((entry) => entry.fields.some((field) => errors[field]))
+      if (failed) editStep(failed.value)
+      return
+    }
+    emit('submit', event, {
+      name: form.name.trim(),
+      type: form.type,
+      items: entries.value.join('\n'),
+      policy: choice.value,
+      enableModule: moduleMissing.value && enableModule.value
+    })
+  }
+
+  const guard = useLeaveGuard(
+    () => ({ form, choice: choice.value, enableModule: enableModule.value }),
+    {
+      enabled: () => !props.loading
+    }
+  )
+
+  watch(
+    () => props.error,
+    (message) => {
+      if (!message) return
+      toast.error(`Could not create ${form.name.trim() || 'the access list'}.`, {
+        description: message,
+        action: { label: 'Retry', onClick: (event: MouseEvent) => commit(event) }
+      })
+    },
+    { immediate: true }
+  )
+</script>
+
+<template>
+  <WizardFrame
+    v-model="stepIndex"
+    back-label="Back to access lists"
+    :breadcrumb="breadcrumb"
+    title="Create access list"
+    description="An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it."
+    submit-label="Create access list"
+    :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
+    :loading="loading"
+    :guard="guard"
+    :account-name="accountName"
+    :home-href="homeHref"
+    :leave-description="leaveDescription"
+    @next="onNext"
+    @submit="commit"
+    @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
+  >
+    <Wizard.Step
+      title="Where it runs"
+      :description="byValue('where-it-runs').description"
+      type="choice"
+    >
+      <PolicyPickerStep
+        title="Create access list"
+        :policies="policies"
+        :choice="choice"
+        @answer="answer"
+        @create-policy="(event: MouseEvent) => emit('create-policy', event)"
+      />
+    </Wizard.Step>
+    <Wizard.Step
+      v-if="moduleMissing"
+      title="IP filtering"
+      :description="'Off on ' + choice + '.'"
+    >
+      <ModuleStep
+        v-model="enableModule"
+        :choice="choice"
+      />
+    </Wizard.Step>
+    <Wizard.Step
+      title="General"
+      :description="byValue('general').description"
+    >
+      <section
+        class="grid grid-cols-1 gap-y-(--spacing-md) [&:not(:first-of-type)]:mt-(--layout-section-gap)"
+      >
+        <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  required
+                  title="Name"
+                  description="Give a unique and descriptive name to identify the access list."
+                >
+                  <Input
+                    v-model="form.name"
+                    size="large"
+                    class="w-full"
+                    aria-label="Name"
+                    placeholder="office-ranges"
+                    autocomplete="off"
+                    required
+                    :invalid="errors.name?.type === 'required'"
+                    :aria-describedby="errors.name ? 'create-access-list-name-message' : undefined"
+                    @update:model-value="delete errors.name"
+                  />
+                  <FieldError
+                    v-if="errors.name"
+                    id="create-access-list-name-message"
+                    >{{ errors.name.message }}</FieldError
+                  >
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
+        </div>
+      </section>
+    </Wizard.Step>
+    <Wizard.Step
+      title="List settings"
+      :description="byValue('settings').description"
+    >
+      <section
+        class="grid grid-cols-1 gap-y-(--spacing-md) [&:not(:first-of-type)]:mt-(--layout-section-gap)"
+      >
+        <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Type"
+                  variant="stacked"
+                >
+                  <RadioGroup
+                    v-model="form.type"
+                    variant="card"
+                    class="w-full"
+                    name="access-lists-type"
+                    aria-label="Type"
+                  >
+                    <RadioGroup.Item
+                      v-for="option in types"
+                      :key="option.value"
+                      :value="option.value"
+                      :description="option.description"
+                      >{{ option.label }}</RadioGroup.Item
+                    >
+                  </RadioGroup>
+                </SettingsRow>
+                <SettingsRow
+                  required
+                  :title="listField.label"
+                  :description="listField.helper"
+                  variant="stacked"
+                >
+                  <Textarea
+                    v-model="form.items"
+                    class="w-full"
+                    :rows="5"
+                    :aria-label="listField.label"
+                    :placeholder="listField.placeholder"
+                    required
+                    :invalid="errors.items?.type === 'required'"
+                    :aria-describedby="
+                      errors.items ? 'create-access-list-items-message' : undefined
+                    "
+                    @update:model-value="delete errors.items"
+                  />
+                  <FieldError
+                    v-if="errors.items"
+                    id="create-access-list-items-message"
+                    >{{ errors.items.message }}</FieldError
+                  >
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
+        </div>
+      </section>
+    </Wizard.Step>
+    <Wizard.Step
+      title="Review"
+      :description="byValue('review').description"
+    >
+      <PipelineStep
+        v-if="stages.length"
+        :stages="stages"
+      />
+      <ReviewStep
+        v-else
+        :name="form.name"
+        :type-label="typeLabel ?? ''"
+        :list-label="listField.label"
+        :entries="entries"
+        :choice="choice"
+        :module-missing="moduleMissing"
+        :enable-module="enableModule"
+        @edit="editStep"
+      />
+    </Wizard.Step>
+  </WizardFrame>
+</template>

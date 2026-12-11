@@ -12,6 +12,7 @@
   import ToolCall from '@aziontech/ui/tool-call'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
+    type AiChatAnswer,
     type AiChatInterrupt,
     type AiChatInterruptError,
     type AiChatMessage,
@@ -77,14 +78,14 @@
     stop: [event: MouseEvent]
     retry: [event: MouseEvent, message: AiChatMessage]
     send: [event: MouseEvent | KeyboardEvent, content: AiChatSendContent]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
 
   const { formatDate } = useLocale()
 
   const edits = ref<Record<string, string>>({})
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
   const settled = ref<Record<string, AiChatQuestion>>({})
   const routed = ref<Record<string, boolean>>({})
 
@@ -183,7 +184,7 @@
     return [...live, ...Object.values(settled.value).filter((question) => !ids.has(question.id))]
   })
 
-  function answer(event: Event, question: AiChatQuestion, value: string) {
+  function answer(event: Event, question: AiChatQuestion, value: AiChatAnswer) {
     const interrupt = pendingQuestions.value.find((item) => item.id === question.id)
     settled.value[question.id] = { ...question, status: 'success', error: '' }
     if (question.bound) {
@@ -264,6 +265,7 @@
                   :code="json(segment.call.input ?? segment.call.arguments)"
                   language="json"
                   :show-line-numbers="false"
+                  show-label
                 />
               </ToolApproval>
               <ToolCall
@@ -280,6 +282,7 @@
                     :code="json(segment.call.input ?? segment.call.arguments)"
                     language="json"
                     :show-line-numbers="false"
+                    show-label
                   />
                 </template>
                 <template
@@ -313,6 +316,7 @@
                     "
                     language="json"
                     :show-line-numbers="false"
+                    show-label
                   />
                 </template>
               </ToolCall>
@@ -331,6 +335,7 @@
                 :code="structuredOf(segment.part)"
                 language="json"
                 :show-line-numbers="false"
+                show-label
                 :aria-busy="segment.part.status === 'streaming' || undefined"
               />
             </template>

@@ -2,22 +2,27 @@
  "variants": [
   {
    "name": "Detail",
-   "summary": "The detail drawer open on Request Signer: details, overview, permissions and the install form.",
+   "summary": "The drawer open on Request Signer: Available in the header with the primary Install menu, the description, Overview and Permissions beside the sticky details.",
    "file": "blocks/view/view-marketplace/variants/detail.vue"
   },
   {
    "name": "Installing",
-   "summary": "Install is running on storefront: the button shows loading, the field is disabled and the progress toast says it keeps running if the panel closes.",
+   "summary": "Install is running on storefront: the header reads Installing on storefront, the Install button shows loading and the details say Installing.",
    "file": "blocks/view/view-marketplace/variants/installing.vue"
   },
   {
    "name": "Installed",
-   "summary": "The install succeeded: the success Alert in the drawer, the Installed tag on the tile, Configure in the footer and the success toast with Configure and Open application.",
+   "summary": "The install succeeded on storefront: the success Alert at the top of the content, the Installed tag, Configure beside Install on another, storefront under Installed on, and the success toast once the drawer closes.",
    "file": "blocks/view/view-marketplace/variants/installed.vue"
   },
   {
+   "name": "AlreadyInstalled",
+   "summary": "An integration that already runs on storefront (Waiting Room): the Installed tag, Configure and the outlined Install on another menu, with storefront disabled in it.",
+   "file": "blocks/view/view-marketplace/variants/already-installed.vue"
+  },
+  {
    "name": "InstallError",
-   "summary": "The install failed on checkout: the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent failure toast with Edit and Reinstall.",
+   "summary": "The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.",
    "file": "blocks/view/view-marketplace/variants/install-error.vue"
   },
   {
@@ -32,12 +37,12 @@
   },
   {
    "name": "SolutionPage",
-   "summary": "The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` tags each application Installed or Update available. Install and Update are async runs that end in a toast with Configure and Open application.",
+   "summary": "The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.",
    "file": "blocks/view/view-marketplace/variants/solution-page.vue"
   },
   {
    "name": "Configure",
-   "summary": "The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) in `SettingsGroup`s, errors after Save with a summary `Alert`, and a `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.",
+   "summary": "The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.",
    "file": "blocks/view/view-marketplace/variants/configure.vue"
   }
  ],

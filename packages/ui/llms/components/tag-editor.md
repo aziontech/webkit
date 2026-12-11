@@ -22,18 +22,18 @@
 
 ## Don’t
 
-- Environment variables, headers or any pairs without tag rules → use `attribute-editor`.
-- Showing tags read-only → use `tag` (or `key-value-list`).
-- Picking from a fixed list of labels → use `multi-select`.
+- Environment variables, headers or any pairs without tag rules: use `attribute-editor`.
+- Showing tags read-only: use `tag` (or `key-value-list`).
+- Picking from a fixed list of labels: use `multi-select`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [attribute-editor](attribute-editor.md) — the rows, Add, Remove, limit text, focus and announcements underneath.
-- [input](input.md) — key and value controls when there is nothing to suggest.
-- [combobox](combobox.md) — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
-- [tag](tag.md) — how the saved tags read outside the editor.
-- `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
+- [attribute-editor](attribute-editor.md): the rows, Add, Remove, limit text, focus and announcements underneath.
+- [input](input.md): key and value controls when there is nothing to suggest.
+- [combobox](combobox.md): key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
+- [tag](tag.md): how the saved tags read outside the editor.
+- `state/state-form-validation` (SectionRejected): the rule for server errors passed through `errors`.
 
 ## Props
 

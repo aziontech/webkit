@@ -8,8 +8,9 @@
   import { useVersionDescription } from './composables/use-version-description'
   import { useVersionNavigation } from './composables/use-version-navigation'
   import { useVersionSettings } from './composables/use-version-settings'
+  import { useVersionTabs } from './composables/use-version-tabs'
   import type { VersionDetailItem, VersionDetailLists } from './detail-version-lists'
-  import { defaultTrail, hasPanel, saveActions, VERSION_TABS } from './detail-version-states'
+  import { defaultTrail, hasPanel, saveActions, unknownVersion } from './detail-version-states'
   import {
     isEditableState,
     saveActionOf,
@@ -110,6 +111,8 @@
     comment: string
     /** Who created the version. */
     author: string
+    /** The author's photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When it was created, as an ISO 8601 string. */
     createdAt: string
     /** Creation date shown in the tab row of a built version. */
@@ -266,14 +269,8 @@
   const viewed = computed<VersionDetailVersion>(
     () =>
       versions.value.find((entry) => entry.id === versionId.value) ??
-      versions.value[0] ?? {
-        name: versionId.value,
-        id: versionId.value,
-        state: 'ready',
-        comment: '',
-        author: '',
-        createdAt: ''
-      }
+      versions.value[0] ??
+      unknownVersion(versionId.value)
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const viewedState = computed<VersionState>(() =>
@@ -288,7 +285,7 @@
   const earlier = computed(() =>
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
-  const tabs = computed(() => props.tabs ?? VERSION_TABS)
+  const { tabs, label: tabLabel, enterFrom } = useVersionTabs(() => props.tabs, activeTab)
   const barActions = computed(() =>
     versionActions(viewedState.value, {
       saveActions: props.actions ?? saveActions(props.deploysOnBuild),
@@ -296,9 +293,6 @@
     })
   )
   const crumbs = computed(() => props.breadcrumbs ?? defaultTrail(resource.value))
-  const tabLabel = computed(
-    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
-  )
 
   const { form, leaveGuard, snapshot } = useVersionSettings({
     model: settings,
@@ -403,10 +397,15 @@
 
                 <Transition
                   mode="out-in"
-                  enter-active-class="animate-content-enter motion-reduce:animate-none"
+                  enter-active-class="
+                    data-[enter-from=end]:animate-content-enter-from-end
+                    data-[enter-from=start]:animate-content-enter-from-start
+                    not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+                  "
                 >
                   <SettingsPanel
                     v-if="activeTab === 'main-settings' && !creating"
+                    :data-enter-from="enterFrom ?? undefined"
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
@@ -414,10 +413,12 @@
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
+                    :data-enter-from="enterFrom ?? undefined"
                     :version-name="viewed.name"
                   />
                   <section
                     v-else-if="hasPanel(activeTab, !!$slots[activeTab])"
+                    :data-enter-from="enterFrom ?? undefined"
                     :key="activeTab"
                     :class="TAB_PANEL_CLASS"
                   >
@@ -437,6 +438,7 @@
                   </section>
                   <section
                     v-else
+                    :data-enter-from="enterFrom ?? undefined"
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
                   >

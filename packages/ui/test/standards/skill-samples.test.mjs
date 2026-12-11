@@ -11,7 +11,7 @@ import vueParser from 'vue-eslint-parser'
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const REPO_ROOT = resolve(PKG_ROOT, '..', '..')
 const DOC_DIRS = ['skills', 'rules']
-const FENCE = /^([ \t]*)```(vue|html|ts|js)[ \t]*\n([\s\S]*?)^\1```[ \t]*$/gm
+const FENCE = /^([ \t]*)```(vue|html|ts|js)(?:[ \t]+[^\n`]*)?[ \t]*\n([\s\S]*?)^\1```[ \t]*$/gm
 const NEGATIVE_MARK = /❌|✗/
 const NEGATIVE_WORDS = /\b(wrong|don't|do not|avoid|anti-pattern|forbidden|bad)\b/i
 const NEGATIVE_LEAD = /^\W*(wrong|don't|do not|avoid|bad|never|anti-patterns?|forbidden)\b/i

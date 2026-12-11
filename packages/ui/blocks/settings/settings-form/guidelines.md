@@ -34,7 +34,7 @@ One `SettingsRow` per setting, with a `title` and a one-sentence `description`. 
 
 ### D. Save — `SaveBar`, `Button` (required)
 
-SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. The bar is mounted only once the form differs from what was saved (or while a save runs or has failed), and slides up when it appears (`translate-y-2` and opacity, `motion-reduce:transition-none`), as `azion-ui-create-surface` asks of a settings page: a clean page shows no bar and reserves no height. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Save is disabled while nothing differs from what was saved, which only happens in the instant the bar leaves (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
+SaveAll ends with one floating `SaveBar` (its default variant) holding an outlined Discard and the primary Save, both medium. The bar is mounted only once the form differs from what was saved (or while a save runs or has failed), and slides up when it appears (`translate-y-2` and opacity, `motion-reduce:transition-none`), as `azion-ui-create-surface` asks of a settings page: a clean page shows no bar and reserves no height. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Save is disabled while nothing differs from what was saved, which only happens in the instant the bar leaves (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
 
 ### E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
 
@@ -157,9 +157,9 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `edit/edit-resource` — settings of one resource, with anchored sections.
-- `account/account-mfa-settings` — where Profile's Manage MFA row leads.
-- `state/state-form-validation` — every outcome of a submit.
-- `state/state-async-submit` — a save that runs long and reports back later.
-- `edit/edit-delete-dialog` — the delete row a settings page can end with.
-- `SettingsRow` — the row this form is made of; see `skills/azion-ui-form` for the ItemGroup settings and Card with independent saves types.
+- `edit/edit-resource`: settings of one resource, with anchored sections.
+- `account/account-mfa-settings`: where Profile's Manage MFA row leads.
+- `state/state-form-validation`: every outcome of a submit.
+- `state/state-async-submit`: a save that runs long and reports back later.
+- `edit/edit-delete-dialog`: the delete row a settings page can end with.
+- `SettingsRow`: the row this form is made of; see `skills/azion-ui-form` for the ItemGroup settings and Card with independent saves types.

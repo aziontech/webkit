@@ -25,10 +25,10 @@
 
 ## Don’t
 
-- Picking files by keyboard or click only, with no drag affordance → a `button` that opens a native file input is enough.
-- Showing the chosen files, their progress or their errors → render them yourself with `progress`, `message` or `field-error`. The dropzone renders none of these.
-- Dragging items inside the page (reordering rows, moving cards) → this component only reacts to OS drags that carry `Files`. In-page drag and drop is out of scope.
-- A static "nothing here yet" panel with no drop behavior → use `empty-state`.
+- Picking files by keyboard or click only, with no drag affordance: a `button` that opens a native file input is enough.
+- Showing the chosen files, their progress or their errors: render them yourself with `progress`, `message` or `field-error`. The dropzone renders none of these.
+- Dragging items inside the page (reordering rows, moving cards): this component only reacts to OS drags that carry `Files`. In-page drag and drop is out of scope.
+- A static "nothing here yet" panel with no drop behavior: use `empty-state`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
@@ -78,7 +78,7 @@
 - `data-disabled` is present when the `disabled` prop is true. A disabled dropzone is always `data-state="idle"`.
 - `data-invalid` is present when the `invalid` prop is true.
 - **Inline / invalid**: the dashed border turns `--danger-border` while idle; the active state still wins while files are dragged over it. Overlay ignores `invalid`.
-- **Inline / idle**: dashed `--border-input` border (the field outline, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline does. Icon, title, description and slot are centered.
+- **Inline / idle**: dashed `--border-input` border (the field outline, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline does. Icon, title, description and slot are centered on both axes: when the region is taller than its content (a fluid height, such as a full-page drop target), the content sits in its vertical middle.
 - **Inline / active**: the border turns `--border-selected` and the fill `--bg-selected`. Layout does not move (same border width in both states).
 - **Inline / disabled**: `--border-default` dashed border, `--bg-disabled` fill, icon, title and description in `--text-disabled`, `cursor-not-allowed`. The slot still renders, and the consumer disables its own Browse button.
 - **Overlay / idle**: not displayed (`v-show`). The root stays in the DOM so `data-testid` and `$attrs` are always present.

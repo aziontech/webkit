@@ -16,5 +16,5 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
   const utcOffset = offset === 'UTC' ? 'UTC+00:00' : offset
   if (!zone.includes('/')) return utcOffset
   const city = zone.split('/').at(-1)?.replace(/_/g, ' ') ?? zone
-  return `${utcOffset} · ${city}`
+  return `${utcOffset}, ${city}`
 }

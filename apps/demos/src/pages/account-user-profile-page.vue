@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { ref, watch } from 'vue'
+  import { useRoute } from 'vue-router'
 
   import {
     sampleNotifications,
@@ -8,13 +9,14 @@
     sampleProfile,
     sampleSecurityPolicy
   } from '../blocks/account-user-profile.sample'
-  import type {
-    UserProfileData,
-    UserProfileNotificationSettings,
-    UserProfilePreferences,
-    UserProfileSavePayload,
-    UserProfileSecurityPolicy,
-    UserProfileTab
+  import {
+    USER_PROFILE_TABS,
+    type UserProfileData,
+    type UserProfileNotificationSettings,
+    type UserProfilePreferences,
+    type UserProfileSavePayload,
+    type UserProfileSecurityPolicy,
+    type UserProfileTab
   } from '../blocks/account-user-profile.user-profile-model'
   import AccountUserProfile from '../blocks/account-user-profile.vue'
   import { account } from '../lib/navigation'
@@ -27,31 +29,43 @@
     firstName,
     lastName: rest.join(' '),
     handle,
+    avatar: account.src,
     email: account.email,
     alternateEmails: [account.email, 'ops@example.com']
   })
   const notifications = ref<UserProfileNotificationSettings>({ ...sampleNotifications })
   const preferences = ref<UserProfilePreferences>({
     ...samplePreferences,
-    theme: settings.theme,
-    keyboardShortcuts: settings.shortcuts
+    keyboardShortcuts: settings.shortcuts,
+    reduceMotion: settings.reduceMotion
   })
   const securityPolicy = ref<UserProfileSecurityPolicy>({ ...sampleSecurityPolicy })
-  const activeTab = ref<UserProfileTab>('overview')
+  const route = useRoute()
+  const tabFromQuery = (): UserProfileTab => {
+    const tab = route.query.tab
+    return USER_PROFILE_TABS.find((value) => value === tab) ?? 'overview'
+  }
+  const activeTab = ref<UserProfileTab>(tabFromQuery())
+  watch(
+    () => route.query.tab,
+    () => {
+      activeTab.value = tabFromQuery()
+    }
+  )
 
   const onSave = (payload: UserProfileSavePayload) => {
     profile.value = { ...payload.profile }
     notifications.value = { ...payload.notifications }
     preferences.value = { ...payload.preferences }
-    settings.theme = payload.preferences.theme
     settings.shortcuts = payload.preferences.keyboardShortcuts
+    settings.reduceMotion = payload.preferences.reduceMotion
     account.name = `${payload.profile.firstName} ${payload.profile.lastName}`.trim()
     account.email = payload.profile.email.trim()
-    toast.success('Your profile was saved.', { closable: true })
+    toast.success('Profile saved.', { closable: true })
   }
 
   const onChangePassword = () => {
-    toast.success('Your password was changed.', { closable: true })
+    toast.success('Password changed.', { closable: true })
   }
 
   const onMfaChange = (enabled: boolean) => {
@@ -66,6 +80,7 @@
 <template>
   <AccountUserProfile
     v-model:active-tab="activeTab"
+    v-model:theme="settings.theme"
     :profile="profile"
     :notifications="notifications"
     :preferences="preferences"

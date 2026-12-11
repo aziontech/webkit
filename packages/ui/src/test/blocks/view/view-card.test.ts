@@ -1,5 +1,5 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import CardViewEmpty from '../../../../blocks/view/view-card/variants/empty.vue'
 import CardViewFailed from '../../../../blocks/view/view-card/variants/error.vue'
@@ -7,12 +7,42 @@ import CardViewLoading from '../../../../blocks/view/view-card/variants/loading.
 import ViewCard from '../../../../blocks/view/view-card/view-card.vue'
 
 describe('view/view-card block', () => {
-  it('names each card with a Link to the application', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    window.history.replaceState(null, '', window.location.pathname)
+  })
+
+  it('lists the applications by default, with the framework logo or the application glyph', () => {
     const view = render(ViewCard)
-    expect(view.getByRole('link', { name: 'storefront' })).toHaveAttribute(
-      'href',
-      '/applications/app-01'
+    expect(view.getByRole('table')).toBeInTheDocument()
+    expect(view.getByRole('checkbox', { name: 'Select row storefront' })).toBeInTheDocument()
+    expect(
+      view.container.querySelector('i[data-framework="next"].az-color.az-nextjs')
+    ).not.toBeNull()
+    expect(view.container.querySelector('[title="Next.js"]')).not.toBeNull()
+    expect(view.container.querySelectorAll('i.az.az-applications').length).toBeGreaterThan(0)
+    expect(view.queryByRole('link', { name: 'storefront' })).toBeNull()
+  })
+
+  it('switches to cards from the view settings popover and keeps the same glyphs', async () => {
+    const view = render(ViewCard)
+    await fireEvent.click(view.getByRole('button', { name: 'View settings' }))
+    const cards = await waitFor(() => {
+      const radio = Array.from(document.body.querySelectorAll<HTMLElement>('[role="radio"]')).find(
+        (item) => item.textContent?.includes('Cards')
+      )
+      expect(radio).toBeDefined()
+      return radio!
+    })
+    expect(document.body.textContent).toContain('Row stripes')
+    await fireEvent.click(cards)
+    await waitFor(() =>
+      expect(view.getByRole('checkbox', { name: 'storefront' })).toBeInTheDocument()
     )
+    expect(view.queryByRole('table')).toBeNull()
+    expect(document.body.textContent).not.toContain('Row stripes')
+    expect(view.container.querySelector('[data-framework="next"] i.az-nextjs')).not.toBeNull()
+    expect(JSON.parse(window.localStorage.getItem('applications') ?? '{}').view).toBe('cards')
   })
 
   it('shows placeholder cards while loading and a Retry alert when loading fails', async () => {
@@ -30,7 +60,7 @@ describe('view/view-card block', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
-  it('renders the applications it is given instead of the sample, and the empty card for none', async () => {
+  it('renders the applications it is given instead of the sample, and the empty state for none', async () => {
     const view = render(ViewCard, {
       props: {
         applications: [
@@ -47,23 +77,46 @@ describe('view/view-card block', () => {
       }
     })
     await waitFor(() =>
-      expect(view.getByRole('link', { name: 'acme-store' })).toHaveAttribute(
-        'href',
-        '/applications/app-77'
-      )
+      expect(view.getByRole('checkbox', { name: 'Select row acme-store' })).toBeInTheDocument()
     )
-    expect(view.queryByRole('link', { name: 'storefront' })).toBeNull()
+    expect(view.queryByRole('checkbox', { name: 'Select row storefront' })).toBeNull()
     view.unmount()
     const empty = render(CardViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No applications yet'))
     expect(empty.getAllByRole('button', { name: 'Create application' })).toHaveLength(1)
   })
 
+  it('links every name to its application page when applicationHref is set', async () => {
+    const view = render(ViewCard, {
+      props: {
+        applicationHref: (application: { name: string }) => `/applications/${application.name}`
+      }
+    })
+    const link = await waitFor(() => view.getByRole('link', { name: 'storefront' }))
+    expect(link).toHaveAttribute('href', '/applications/storefront')
+    await fireEvent.click(view.getByRole('button', { name: 'View settings' }))
+    const cards = await waitFor(() => {
+      const radio = Array.from(document.body.querySelectorAll<HTMLElement>('[role="radio"]')).find(
+        (item) => item.textContent?.includes('Cards')
+      )
+      expect(radio).toBeDefined()
+      return radio!
+    })
+    await fireEvent.click(cards)
+    await waitFor(() =>
+      expect(view.getByRole('checkbox', { name: 'storefront' })).toBeInTheDocument()
+    )
+    expect(view.getByRole('link', { name: 'storefront' })).toHaveAttribute(
+      'href',
+      '/applications/storefront'
+    )
+  })
+
   it('emits create and delete with the selected applications', async () => {
     const view = render(ViewCard)
     await fireEvent.click(view.getByRole('button', { name: 'Create application' }))
     expect(view.emitted('create')).toHaveLength(1)
-    await fireEvent.click(view.getByRole('checkbox', { name: 'storefront' }))
+    await fireEvent.click(view.getByRole('checkbox', { name: 'Select row storefront' }))
     await fireEvent.click(view.getByRole('button', { name: 'Delete (1)' }))
     const input = await waitFor(() => {
       const el = document.body.querySelector<HTMLInputElement>('[role=alertdialog] input')

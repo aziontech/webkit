@@ -1,4 +1,8 @@
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import taylorReedAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+
 import type { DeploymentLogsStep } from './detail-deployment-logs.vue'
+import type { DeploymentTarget, DeploymentTargetLink } from './parts/deployment-details-card.vue'
 
 const tokenStep: DeploymentLogsStep = {
   id: 'token',
@@ -117,7 +121,7 @@ const buildStep: DeploymentLogsStep = {
       id: '2',
       time: '13:47:56',
       type: 'text',
-      message: '214 modules transformed · dist/assets 1.2 MB'
+      message: '214 modules transformed, dist/assets 1.2 MB'
     },
     {
       id: '3',
@@ -217,7 +221,7 @@ const rulesStep: DeploymentLogsStep = {
 const publishStep: DeploymentLogsStep = {
   id: 'deploy',
   title: 'Publish',
-  description: 'Repository wired and the deploy published',
+  description: 'Repository connected and the deployment live',
   status: 'success',
   duration: '4s',
   lines: [
@@ -244,7 +248,7 @@ const publishStep: DeploymentLogsStep = {
 
 const failedRulesStep: DeploymentLogsStep = {
   ...rulesStep,
-  description: 'The rules rejected this deployment (409 Conflict).',
+  description: 'Rejected by the rules: 409 Conflict',
   status: 'error',
   lines: [
     {
@@ -258,7 +262,7 @@ const failedRulesStep: DeploymentLogsStep = {
       time: '13:48:09',
       type: 'text',
       level: 'error',
-      message: '[ERROR] - # Routing rules rejected the configuration'
+      message: '[TASK] - # Routing rules rejected the configuration'
     },
     {
       id: '2',
@@ -272,7 +276,7 @@ const failedRulesStep: DeploymentLogsStep = {
       time: '13:48:11',
       type: 'text',
       level: 'error',
-      message: '[ERROR] - # Deploy finalized with errors. Nothing was published.'
+      message: '[TASK] - # Deploy finalized with errors. Nothing was deployed.'
     }
   ]
 }
@@ -325,7 +329,7 @@ export const sampleFailedSteps: DeploymentLogsStep[] = [
   uploadStep,
   serviceStep,
   failedRulesStep,
-  notRun(publishStep, 'skipped', 'Never ran. The deployment stopped at Routing rules')
+  notRun(publishStep, 'skipped', 'Not run: the deployment stopped at Routing rules')
 ]
 
 export const sampleCreateFlowFailedSteps: DeploymentLogsStep[] = sampleFailedSteps.map((step) => ({
@@ -349,7 +353,7 @@ const deploymentBuildStep = (command: string): DeploymentLogsStep => ({
       id: '0',
       time: '14:02:11',
       type: 'text',
-      message: `[build] Running deploy command · ${command}`
+      message: `[build] Running deploy command: ${command}`
     },
     {
       id: '1',
@@ -367,7 +371,7 @@ const deploymentBuildStep = (command: string): DeploymentLogsStep => ({
       id: '3',
       time: '14:02:38',
       type: 'text',
-      message: '[build] vite build · 1.69 MB in dist/'
+      message: '[build] vite build: 1.69 MB in dist/'
     },
     {
       id: '4',
@@ -525,7 +529,7 @@ const deploymentOriginStep = (prefix: string): DeploymentLogsStep => ({
       id: '1',
       time: '14:02:57',
       type: 'text',
-      message: `[manifest] Storage web-app-assets · prefix ${prefix}`
+      message: `[manifest] Storage web-app-assets, prefix ${prefix}`
     },
     {
       id: '2',
@@ -574,7 +578,7 @@ const deploymentRulesStep: DeploymentLogsStep = {
 const deploymentServiceStep: DeploymentLogsStep = {
   id: 'service',
   title: 'Service',
-  description: 'Service deployment published to the domain',
+  description: 'Service deployment live on the domain',
   status: 'success',
   duration: '3.7s',
   lines: [
@@ -616,7 +620,7 @@ const deploymentPurgeStep: DeploymentLogsStep = {
       id: '0',
       time: '14:03:08',
       type: 'text',
-      message: '[purge] purge_on_publish · Initializing cache warming...'
+      message: '[purge] purge_on_publish: initializing cache warming...'
     },
     {
       id: '1',
@@ -686,7 +690,7 @@ const failedDeploymentDurations: Record<string, string> = {
 
 const failedDeploymentRules = (step: DeploymentLogsStep): DeploymentLogsStep => ({
   ...step,
-  description: 'The rules rejected this deployment (409 Conflict).',
+  description: 'Rejected by the rules: 409 Conflict',
   status: 'error',
   duration: '4.1s',
   lines: [
@@ -696,7 +700,7 @@ const failedDeploymentRules = (step: DeploymentLogsStep): DeploymentLogsStep => 
       time: '14:03:01',
       type: 'text',
       level: 'error',
-      message: '[ERROR] [manifest] Error while creating rule "Deliver static assets"'
+      message: '[manifest] Error while creating rule "Deliver static assets"'
     },
     {
       id: '2',
@@ -710,7 +714,7 @@ const failedDeploymentRules = (step: DeploymentLogsStep): DeploymentLogsStep => 
       time: '14:03:03',
       type: 'text',
       level: 'error',
-      message: '[ERROR] [manifest] Deploy aborted. Nothing was published.'
+      message: '[manifest] Deploy aborted. Nothing was deployed.'
     }
   ]
 })
@@ -728,5 +732,32 @@ export const sampleDeploymentFailedSteps: DeploymentLogsStep[] = deploymentSteps
   const duration = failedDeploymentDurations[step.id]
   return duration
     ? { ...step, duration }
-    : notRun(step, 'skipped', 'Never ran. The deployment stopped at Rules')
+    : notRun(step, 'skipped', 'Not run: the deployment stopped at Rules')
 })
+
+export const sampleStorageVersion = (version: string): DeploymentTargetLink => ({
+  label: version,
+  to: `/storage/web-app-assets?version=${version}`
+})
+
+export const sampleDeploymentTarget: DeploymentTarget = {
+  domain: 'web-app-mh2saq.example.com',
+  service: { label: 'web-app', to: '/services/1784675753' },
+  resource: { label: 'web-app', to: '/resources/1784552864' },
+  preset: 'vue',
+  bucket: { label: 'web-app-assets', to: '/storage/web-app-assets' },
+  settings: {
+    label: 'Default',
+    to: '/account/build-deployment',
+    fields: [
+      { label: 'Binding policy', value: 'Strict' },
+      { label: 'Deployment policy', value: 'Single' },
+      { label: 'Canary', enabled: false },
+      { label: 'Skew protection', enabled: false }
+    ]
+  }
+}
+
+export const taylorReed = { name: 'Taylor Reed', avatar: taylorReedAvatar }
+
+export const johnSmith = { name: 'John Smith', avatar: johnSmithAvatar }

@@ -17,7 +17,7 @@ it. Two kinds of block exist, and they never mix:
   `<DocCodeGroup type="output" :samples="[{ code: log }]" />`, or say the outcome in prose
   ("A `200` status means the application is live").
 - Set `language` on every sample (`bash`, `javascript`, `json`, …). The label header shows its
-  readable name — Shell, JavaScript, JSON — so leave `label` empty unless the samples differ by
+  readable name (Shell, JavaScript, JSON) so leave `label` empty unless the samples differ by
   tool (`npm`, `pnpm`) or you need a different title.
 - A `$ ` prompt is allowed at the start of a shell line: it is drawn muted and is not copied.
 
@@ -34,7 +34,7 @@ it. Two kinds of block exist, and they never mix:
 
 ## Example
 
-```vue
+```vue quickstart-page.vue
 <script setup>
   import DocCodeGroup from '@aziontech/ui/doc-code-group'
 </script>

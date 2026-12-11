@@ -3,10 +3,11 @@
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
-  import Item from '@aziontech/ui/item-root'
+  import Link from '@aziontech/ui/link'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import Timeline from '@aziontech/ui/timeline'
   import { ref } from 'vue'
 
   import type { VersionDetailVersion } from '../detail-version.vue'
@@ -30,9 +31,6 @@
 
   defineProps<VersionHistoryProps>()
 
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
-
   const emit = defineEmits<{
     save: [event: MouseEvent]
     open: [event: MouseEvent, versionId: string]
@@ -43,8 +41,6 @@
   const draftText = defineModel<string>('draftText', { required: true })
 
   const shown = ref(5)
-
-  const VERSION_LINK_CLASS = 'flex w-full min-w-0 gap-(--spacing-sm) text-start'
 </script>
 
 <template>
@@ -72,34 +68,37 @@
       />
     </header>
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--spacing-lg)">
-      <ol class="flex flex-col">
-        <li class="relative flex gap-(--spacing-sm) pb-(--spacing-lg)">
-          <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <span
-            class="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-(--accent) text-(--accent-foreground)"
-            aria-hidden="true"
-          >
-            <i
-              :class="isEditableState(version.state) ? 'az az-file-pen' : 'az az-code'"
-              class="text-body-xs"
+      <Timeline
+        size="small"
+        time-format="relative"
+        aria-label="Versions"
+      >
+        <Timeline.Item
+          :title="version.name"
+          :actor="version.author"
+          :time="version.createdAt"
+          :description="editing ? '' : description || 'No description'"
+        >
+          <template #marker>
+            <Avatar
+              :src="version.authorAvatar"
+              :alt="version.author"
+              :label="version.author"
+              size="small"
             />
-          </span>
-          <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-0.5">
-            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-label-md text-(--text-default)">
-                {{ version.name }}
-              </span>
-              <span class="flex shrink-0">
-                <Tag
-                  :label="tagFor(version).label"
-                  :variant="tagFor(version).variant"
-                  :severity="tagFor(version).severity"
-                  size="small"
-                />
-              </span>
+          </template>
+          <div class="flex flex-col gap-(--spacing-sm) pt-(--spacing-2xs)">
+            <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+              <StatusIndicator
+                :label="tagFor(version).label"
+                :severity="tagFor(version).severity"
+                :loading="tagFor(version).loading"
+              />
+              <Tag
+                label="Current version"
+                severity="neutral"
+                size="small"
+              />
               <span
                 v-if="isEditableState(version.state) && !editing"
                 class="ms-auto shrink-0"
@@ -118,11 +117,9 @@
                 />
               </span>
             </div>
-            <p class="text-label-sm text-(--text-muted)">Current version</p>
-
             <div
               v-if="isEditableState(version.state) && editing"
-              class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
+              class="flex flex-col gap-(--spacing-sm)"
             >
               <Field>
                 <Field.Label>Description</Field.Label>
@@ -149,121 +146,55 @@
                 />
               </div>
             </div>
-            <template v-else>
-              <p
-                :data-empty="!description || null"
-                class="text-body-sm text-(--text-default) data-empty:text-(--text-muted)"
-              >
-                {{ description || 'No description' }}
-              </p>
-              <span
-                class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
-              >
-                <span class="flex shrink-0">
-                  <Avatar
-                    :alt="version.author"
-                    :label="version.author"
-                    size="small"
-                    variant="square"
-                  />
-                </span>
-                <span class="truncate">{{ version.author }} · {{ ago(version.createdAt) }}</span>
-              </span>
-            </template>
           </div>
-        </li>
+        </Timeline.Item>
 
-        <li
+        <Timeline.Item
           v-if="isEditableState(version.state)"
-          class="relative flex flex-col pb-(--spacing-lg)"
-        >
-          <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <p class="flex gap-(--spacing-sm)">
-            <span
-              class="relative flex size-7 shrink-0 items-center justify-center"
-              aria-hidden="true"
-            >
-              <span class="size-2 rounded-full border border-(--border-strong) bg-(--bg-surface)" />
-            </span>
-            <span class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
-              No changes yet. Each change you save shows up here.
-            </span>
-          </p>
-        </li>
+          title="No changes yet"
+          description="Each change you save shows up here."
+        />
 
-        <li
-          v-for="(entry, index) in earlier.slice(0, shown)"
+        <Timeline.Item
+          v-for="entry in earlier.slice(0, shown)"
           :key="entry.id"
-          class="relative flex pb-(--spacing-lg) last:pb-0"
+          :title="entry.name"
+          :actor="entry.author"
+          :time="entry.createdAt"
+          :description="entry.comment"
         >
-          <span
-            v-if="index < earlier.slice(0, shown).length - 1"
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <Item
-            :href="`${resourceHref}/versions/${entry.id}`"
-            :aria-current="entry.id === viewedId ? 'page' : undefined"
-            variant="inline"
-            @click="(event: MouseEvent) => emit('open', event, entry.id)"
-          >
-            <span :class="VERSION_LINK_CLASS">
-              <span
-                class="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-(--border-default) bg-(--bg-surface) text-(--text-default)"
-                aria-hidden="true"
-              >
-                <i class="az az-code text-body-xs" />
-              </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-0.5">
-                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <span
-                    class="truncate text-label-md text-(--text-default) group-hover/item:underline"
-                  >
-                    {{ entry.name }}
-                  </span>
-                  <span class="flex shrink-0">
-                    <Tag
-                      :label="tagFor(entry).label"
-                      :variant="tagFor(entry).variant"
-                      :severity="tagFor(entry).severity"
-                      size="small"
-                    />
-                  </span>
-                  <span
-                    v-if="entry.id === viewedId"
-                    class="flex shrink-0"
-                  >
-                    <Tag
-                      label="Viewing"
-                      severity="info"
-                      size="small"
-                    />
-                  </span>
-                </span>
-                <span class="line-clamp-2 text-body-sm text-(--text-muted)">
-                  {{ entry.comment }}
-                </span>
-                <span
-                  class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
-                >
-                  <span class="flex shrink-0">
-                    <Avatar
-                      :alt="entry.author"
-                      :label="entry.author"
-                      size="small"
-                      variant="square"
-                    />
-                  </span>
-                  <span class="truncate">{{ entry.author }} · {{ ago(entry.createdAt) }}</span>
-                </span>
-              </span>
-            </span>
-          </Item>
-        </li>
-      </ol>
+          <template #marker>
+            <Avatar
+              :src="entry.authorAvatar"
+              :alt="entry.author"
+              :label="entry.author"
+              size="small"
+            />
+          </template>
+          <template #title>
+            <Link
+              :href="`${resourceHref}/versions/${entry.id}`"
+              :label="entry.name"
+              :aria-current="entry.id === viewedId ? 'page' : undefined"
+              inline
+              @click="(event: MouseEvent) => emit('open', event, entry.id)"
+            />
+          </template>
+          <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) pt-(--spacing-2xs)">
+            <StatusIndicator
+              :label="tagFor(entry).label"
+              :severity="tagFor(entry).severity"
+              :loading="tagFor(entry).loading"
+            />
+            <Tag
+              v-if="entry.id === viewedId"
+              label="Viewing"
+              severity="info"
+              size="small"
+            />
+          </div>
+        </Timeline.Item>
+      </Timeline>
 
       <div
         v-if="earlier.length > shown"

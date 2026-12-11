@@ -3,6 +3,7 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Link from '@aziontech/ui/link'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
@@ -113,44 +114,51 @@
             :aria-label="`Chart form for ${title}`"
           />
         </span>
-        <Tooltip
-          v-if="expandable"
-          content="Expand"
-        >
-          <IconButton
-            icon="az az-app-window"
-            variant="ghost"
-            size="small"
-            :aria-label="`Expand ${title}`"
-            :disabled="blank"
-            @click="(event: MouseEvent) => emit('expand', event)"
-          />
-        </Tooltip>
-        <DropdownMenu
-          side="bottom"
-          align="end"
-          @select="(event, value) => emit('select', event, value)"
-        >
-          <DropdownMenu.Trigger>
-            <IconButton
-              icon="az az-ellipsis"
-              variant="ghost"
-              size="small"
-              :aria-label="`More options for ${title}`"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              value="query"
-              label="Copy query"
-            />
-            <DropdownMenu.Item
-              value="export"
-              label="Export CSV"
-              :disabled="exportDisabled"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
+        <div class="shrink-0">
+          <component
+            :is="expandable ? InputGroup : 'div'"
+            v-bind="expandable ? { size: 'small' } : {}"
+          >
+            <Tooltip
+              v-if="expandable"
+              content="Expand"
+            >
+              <IconButton
+                icon="az az-app-window"
+                variant="ghost"
+                size="small"
+                :aria-label="`Expand ${title}`"
+                :disabled="blank"
+                @click="(event: MouseEvent) => emit('expand', event)"
+              />
+            </Tooltip>
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => emit('select', event, value)"
+            >
+              <DropdownMenu.Trigger>
+                <IconButton
+                  icon="az az-ellipsis"
+                  :variant="expandable ? 'ghost' : 'outline'"
+                  size="small"
+                  :aria-label="`More options for ${title}`"
+                />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="query"
+                  label="Copy query"
+                />
+                <DropdownMenu.Item
+                  value="export"
+                  label="Export CSV"
+                  :disabled="exportDisabled"
+                />
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </component>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>

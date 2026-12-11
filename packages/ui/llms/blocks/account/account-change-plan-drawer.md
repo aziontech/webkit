@@ -1,6 +1,6 @@
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
@@ -49,7 +49,7 @@ Names the task: `Change plan`, `Upgrade to Pro`. It labels the drawer for assist
 
 ### F. Body — `PanelBody` (required)
 
-The scrolling body of each drawer, between header and footer. Its layout follows the drawer's own width (`@container` on the body, `@md` / `@3xl` / `@4xl` variants), never the viewport: a large drawer is about 550px wide on a 1280px screen, so the plan cards sit two to a row from the `@md` container width (Free beside Pro, the tiers people compare most) and three to a row at `@4xl`, the upgrade body opens on the charge (plan, period and total) and lists What's included after the form, so what you pay is on the first screen, and the two-field form rows start at `@md`. A wider surface gets What's included as a side column at the end at `@3xl`; below `@md` the cards stack.
+The scrolling body of each drawer, between header and footer. Its layout follows the drawer's own width (`@container` on the body, `@md` / `@3xl` variants), never the viewport: a large drawer is 40% of the screen, at least 512px, so the plan cards stack one to a row, Free, Pro, Enterprise, each the full width of the body, and from the `@md` container width a card splits into the price and its details at the start and the feature list beside it (a two-to-a-row grid leaves the third tier alone on its row and squeezes every card), the upgrade body opens on the charge (plan, period and total) and lists What's included after the form, so what you pay is on the first screen, and the two-field form rows start at `@md`. A wider surface gets What's included as a side column at the end at `@3xl`; below `@md` each plan card puts the features under the price.
 
 ### G. Description — `DrawerDescription` (plan drawer)
 
@@ -208,9 +208,9 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `account/account-payment-method-card` — the Payment method card on its own, with its editing state.
-- `account/account-onboarding-form` — the plan choice during sign-up opens the same upgrade drawer.
-- `settings/settings-form` (Profile) — the account settings layout Billing shares.
+- `account/account-payment-method-card`: the Payment method card on its own, with its editing state.
+- `account/account-onboarding-form`: the plan choice during sign-up opens the same upgrade drawer.
+- `settings/settings-form` (Profile): the account settings layout Billing shares.
 
 ## Variants
 
@@ -1012,7 +1012,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
           />
           <div
             data-slot="plan-grid"
-            class="grid w-full min-w-0 grid-cols-1 items-stretch gap-(--spacing-md) @md:grid-cols-2 @4xl:grid-cols-3"
+            class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
           >
             <div
               v-for="plan in pricedPlans"
@@ -1036,7 +1036,9 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
                     />
                   </div>
                 </template>
-                <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                <div
+                  class="grid w-full min-w-0 grid-cols-1 gap-(--spacing-lg) @md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]"
+                >
                   <div class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)">
                     <p
                       data-slot="plan-price"
@@ -1053,12 +1055,12 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
                     </p>
                     <p
                       v-if="plan.details"
-                      class="m-0 text-body-sm text-(--text-muted) @md:min-h-[2lh]"
+                      class="m-0 text-body-sm text-(--text-muted)"
                     >
                       {{ plan.details }}
                     </p>
                   </div>
-                  <div class="flex w-full flex-col gap-(--spacing-md)">
+                  <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
                     <p
                       v-if="plan.featuresTitle"
                       class="m-0 text-body-sm text-(--text-muted)"

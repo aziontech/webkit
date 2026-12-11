@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- One person → use `avatar` beside their name.
-- The people are the content of the page (a members list you edit) → use a `table` or an `item` list.
-- A count with no people behind it → use `badge`.
-- A long list of things that are not people → use `overflow-count`.
+- One person: use `avatar` beside their name.
+- The people are the content of the page (a members list you edit): use a `table` or an `item` list.
+- A count with no people behind it: use `badge`.
+- A long list of things that are not people: use `overflow-count`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [avatar](avatar.md) — one person; the group draws each entry with the same shape, sizes and tokens.
-- [overflow-count](overflow-count.md) — a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.
-- [tooltip](tooltip.md) — a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code.
+- [avatar](avatar.md): one person; the group draws each entry with the same shape, sizes and tokens.
+- [overflow-count](overflow-count.md): a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.
+- [tooltip](tooltip.md): a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code.
 
 ## Props
 

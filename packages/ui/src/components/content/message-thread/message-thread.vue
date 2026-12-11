@@ -72,7 +72,6 @@
         class="flex gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
       >
         <Skeleton
-          variant="circle"
           width="2rem"
           height="2rem"
         />

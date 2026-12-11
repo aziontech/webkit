@@ -58,6 +58,8 @@
     illustration: string
     /** Accessible name of the illustration; empty keeps it decorative. */
     illustrationLabel?: string
+    /** Draws the illustration across the whole width of the media cell, for a map or another full-bleed drawing, instead of four fifths of it. */
+    illustrationFill?: boolean
   }
 
   /** The required picture of a band: a scene, a console widget or a registry illustration. */
@@ -88,7 +90,8 @@
     description?: string
     /**
      * The bands, in order; each is `{ title, description, eyebrow?, href?, action? }` plus its
-     * required picture, one of `scene`, `widget` or `illustration` (with `illustrationLabel?`),
+     * required picture, one of `scene`, `widget` or `illustration` (with `illustrationLabel?` and
+     * `illustrationFill?`),
      * where `eyebrow` is the band's overline, `href` the link the whole band follows (falling
      * back to the action's), `scene` an Azion UI scene asset other than `Diagram`, `widget` a
      * `ConsoleMockup` name, `illustration` a name of the illustration registry, and `action` `{
@@ -191,6 +194,8 @@
             :source="band"
             :illustration-aria-label="band.illustrationLabel ?? ''"
             :hovered="hovered === index"
+            :data-fit="(media[index]?.kind === 'illustration' && !band.illustrationFill) || null"
+            class="data-[fit]:mx-auto data-[fit]:w-4/5"
           />
         </template>
         <template

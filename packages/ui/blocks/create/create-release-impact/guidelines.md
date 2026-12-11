@@ -41,11 +41,11 @@ A box under the resource fields headed Dependencies with a count `Badge`. A `typ
 
 The right column, sticky from `xl`. The `Card` header has the title Impact and, once ready, a small `ToggleGroup` named Impact view with Tree and Flow.
 
-- **Tree** — a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
-- **Flow** — the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
-- **Loading** — Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and a status line announces it.
-- **Unavailable** — a warning `Alert` saying the impact is unknown, how many settings are selected, and Retry. Deploying stays possible.
-- **Partial** — the list was truncated: a warning `Alert` above the tree.
+- **Tree**: a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
+- **Flow**: the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
+- **Loading**: Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and a status line announces it.
+- **Unavailable**: a warning `Alert` saying the impact is unknown, how many settings are selected, and Retry. Deploying stays possible.
+- **Partial**: the list was truncated: a warning `Alert` above the tree.
 
 The `Card` footer sums the reach in one sentence: projects, environments and Deployment Settings.
 
@@ -55,7 +55,7 @@ The `Card` footer sums the reach in one sentence: projects, environments and Dep
 
 ### Before the review: choosing the Deployment Settings
 
-When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
+When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `StatusIndicator`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
@@ -169,7 +169,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-deploy-drawer` — deploying one service or project.
-- `create/create-deploy-progress-dialog` — several Deployment Settings activating after the deploy.
-- `state/state-async-submit` — the toast rule every deploy follows.
-- `detail/detail-version` — one version, its history and revert.
+- `create/create-deploy-drawer`: deploying one service or project.
+- `create/create-deploy-progress-dialog`: several Deployment Settings activating after the deploy.
+- `state/state-async-submit`: the toast rule every deploy follows.
+- `detail/detail-version`: one version, its history and revert.

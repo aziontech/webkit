@@ -312,10 +312,10 @@
     >
       <SaveBar
         v-if="dirty || submitting || failed"
-        variant="plain"
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
+        <template v-if="!failed">You have unsaved changes.</template>
         <template
           v-if="failed"
           #leading

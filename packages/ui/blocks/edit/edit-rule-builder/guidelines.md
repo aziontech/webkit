@@ -144,9 +144,9 @@ With no `loading` set during the `submit` handler the block treats the save as d
 
 ## Related
 
-- `create/create-drawer` — the simpler drawer create this one extends.
-- `edit/edit-variables` — a drawer for free key and value pairs; `AttributeEditor` is the component the criteria are built on.
-- `view/view-rule-list` — the list of rules by phase this drawer opens from.
-- `state/state-form-validation` — when errors appear after Save.
-- `edit/edit-resource` — the resource settings that sit beside the Rules tab.
-- `Drawer` — the side panel; see `skills/azion-ui-create-surface`.
+- `create/create-drawer`: the simpler drawer create this one extends.
+- `edit/edit-variables`: a drawer for free key and value pairs; `AttributeEditor` is the component the criteria are built on.
+- `view/view-rule-list`: the list of rules by phase this drawer opens from.
+- `state/state-form-validation`: when errors appear after Save.
+- `edit/edit-resource`: the resource settings that sit beside the Rules tab.
+- `Drawer`: the side panel; see `skills/azion-ui-create-surface`.

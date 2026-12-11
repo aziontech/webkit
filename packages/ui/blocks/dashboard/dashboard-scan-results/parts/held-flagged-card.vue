@@ -1,6 +1,6 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
 
   import type { ScanResultsSummary } from '../dashboard-scan-results.vue'
@@ -17,6 +17,11 @@
   }
 
   defineProps<HeldFlaggedCardProps>()
+
+  const emit = defineEmits<{
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
+  }>()
 </script>
 
 <template>
@@ -50,10 +55,10 @@
               {{ formatCount(summary.held) }} deliveries held for a verdict now,
               {{ formatCount(summary.heldLast24h) }} in the last 24 hours.
             </p>
-            <Link
+            <Button
+              variant="link"
               label="Held deliveries"
-              href="#held"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-held', event)"
             />
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
@@ -61,10 +66,10 @@
               {{ formatCount(summary.alertsOpen) }} open alerts of
               {{ formatCount(summary.alertsTotal) }} for items delivered before they were flagged.
             </p>
-            <Link
+            <Button
+              variant="link"
               label="Early delivery alerts"
-              href="#alerts"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-alerts', event)"
             />
           </div>
         </div>

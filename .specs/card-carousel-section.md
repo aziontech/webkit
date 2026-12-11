@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: d73be1e3ec683a2e6f743de9fb9e82a6f421797082219a28c1b1a9bbf7070764
+checksum: 8c1350963471bb6a3f156060be6293ce11920919392a2028fcf19289d88f2988
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 
 The titled card-carousel-section band of a product or solution page: a section title on the start of the row with the previous/next controls at its end, over a horizontally scrolling track of standalone cards. Each card is an optional overline (the category), a heading, a sentence and, when it links somewhere, a mono link label closed by an arrow ("See example", "See solution"). The band answers "see how to use", "industries", "orchestration with control" on azion.com product pages, where the cases outnumber the row.
 
-It is a page section — the site places it from a `{ _id: 'card-carousel-section', props }` entry and binds `props` straight onto it — so its whole API is the props below. It composes `carousel` (`variant="cards"`, its `header` slot, `size="medium"` items and its step controls), `module-header` and `eyebrow`, and owns only the card's inner layout.
+It is a page section (the site places it from a `{ _id: 'card-carousel-section', props }` entry and binds `props` straight onto it) so its whole API is the props below. It composes `carousel` (`variant="cards"`, its `header` slot, `size="medium"` items and its step controls), `module-header` and `eyebrow`, and owns only the card's inner layout.
 
 ## When to use
 
@@ -26,16 +26,16 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 
 ## When NOT to use
 
-- When every case must be visible, or there are three or six of equal weight → use `capability-grid-section` (linked grid) or `customer-use-cases-section` (grid with one action).
-- For a quote or testimonial row → use `client-quotes-section`.
-- For numbered principles pinned while the page scrolls → use `process-scroll-section` with `pinned`.
-- For articles with images → use `article-cards-section`.
+- When every case must be visible, or there are three or six of equal weight: use `capability-grid-section` (linked grid) or `customer-use-cases-section` (grid with one action).
+- For a quote or testimonial row: use `client-quotes-section`.
+- For numbered principles pinned while the page scrolls: use `process-scroll-section` with `pinned`.
+- For articles with images: use `article-cards-section`.
 
 ## Related
 
-- `carousel` — the primitive this band composes; reach for it directly only for a non-card row.
-- `capability-grid-section` — the same content as a static, fully visible grid.
-- `process-scroll-section` — numbered dark cards, pinned on scroll with `pinned`.
+- `carousel`: the primitive this band composes; reach for it directly only for a non-card row.
+- `capability-grid-section`: the same content as a static, fully visible grid.
+- `process-scroll-section`: numbered dark cards, pinned on scroll with `pinned`.
 
 ## Best practices
 
@@ -99,7 +99,7 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 ## States
 
 - Visual states: `default`; each linked card has `hover` (the arrow nudges toward the end edge, the label brightens) and `focus-visible` (an inset ring on the whole card).
-- Empty: with no `items` the band renders nothing — no title, no controls.
+- Empty: with no `items` the band renders nothing, no title, no controls.
 - Untitled: with no `title` the controls sit alone at the start of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
 - Unlinked card: without `href` the card is a plain card with no hover state and no link label.
 - The step controls carry `disabled` at each end of the track, from the carousel; a row that fits shows both disabled.
@@ -123,7 +123,7 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 | link label gap above                | `var(--spacing-lg)`                                                        |
 | card heading                        | `.text-heading-sm`, `var(--text-default)`                                  |
 | card copy                           | `.text-body-sm` below `sm`, `.text-body-md` from `sm`, `var(--text-muted)` |
-| link label                          | `.text-overline-sm`, `var(--text-muted)` → `var(--text-default)` on hover  |
+| link label                          | `.text-overline-sm`, `var(--text-muted)` > `var(--text-default)` on hover  |
 | link arrow                          | `var(--primary)` (decorative glyph)                                        |
 | focus ring                          | `var(--ring-color)`                                                        |
 | card overline                       | owned by `eyebrow`                                                         |
@@ -172,8 +172,8 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 
 ## Examples
 
-- Default — six use-case cards with an overline, a heading, a sentence and a "See example" link, under an eyebrowed title.
-- Plain cards — industries without overline or link (justified: the unlinked card is a separate render path with no hover state and no link label).
+- Default: six use-case cards with an overline, a heading, a sentence and a "See example" link, under an eyebrowed title.
+- Plain cards: industries without overline or link (justified: the unlinked card is a separate render path with no hover state and no link label).
 
 ## Constraints — DO NOT
 

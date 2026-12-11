@@ -140,14 +140,6 @@ export const pinnedCount = (list: RuleListRule[]) => {
   return count
 }
 
-export const matchesSearch = (item: RuleListRule, search: string) => {
-  const term = search.trim().toLowerCase()
-  if (!term) return true
-  return [item.name, item.description, item.author].some((field) =>
-    field.toLowerCase().includes(term)
-  )
-}
-
 const nameColumn: TableColumn = {
   accessorKey: 'name',
   header: 'Name',

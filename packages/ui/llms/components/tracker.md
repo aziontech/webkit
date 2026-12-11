@@ -1,6 +1,6 @@
 # Tracker
 
-> Use Tracker for the history of a state across periods (an uptime strip); the current state of one resource is a StatusIndicator. A status strip: one block per period — a day, an hour, a deployment — colored by its severity, with a readout of the period's label on hover or keyboard focus. It shows the history of a state at a glance (uptime, health checks, build results), where a `chart` would plot a measure.
+> Use Tracker for the history of a state across periods (an uptime strip); the current state of one resource is a StatusIndicator. A status strip: one block per period (a day, an hour, a deployment) colored by its severity, with a readout of the period's label on hover or keyboard focus. It shows the history of a state at a glance (uptime, health checks, build results), where a `chart` would plot a measure.
 
 - Import: `import Tracker from '@aziontech/ui/tracker'`
 - Category: chart · Surface: app · Structure: monolithic
@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- A measured value over time → use `chart` or `spark-chart`.
-- The current state of one thing → use `status-indicator`.
-- A ranking across categories → use `bar-list`.
+- A measured value over time: use `chart` or `spark-chart`.
+- The current state of one thing: use `status-indicator`.
+- A ranking across categories: use `bar-list`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [status-indicator](status-indicator.md) — the current state; a Tracker is that state's history.
-- [spark-chart](spark-chart.md) — a measured trend rather than a sequence of states.
-- [chart-card](chart-card.md) — the box a Tracker sits in, with the uptime figure in its header.
+- [status-indicator](status-indicator.md): the current state; a Tracker is that state's history.
+- [spark-chart](spark-chart.md): a measured trend rather than a sequence of states.
+- [chart-card](chart-card.md): the box a Tracker sits in, with the uptime figure in its header.
 
 ## Props
 

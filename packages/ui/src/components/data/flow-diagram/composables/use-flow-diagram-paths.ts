@@ -12,10 +12,9 @@ import {
   watch
 } from 'vue'
 
-import { extentOf, type MapPath, routeEdges } from '../lib/edge-route'
+import { extentOf, type MapBox, mapBoxesOf, type MapPath, routeEdges } from '../lib/edge-route'
 import type { MapEdge } from '../lib/map-tree'
 
-const ZOOM_STEP = 0.1
 const ZOOM_MIN = 0.2
 const ZOOM_MAX = 1.5
 const FIT_MIN = 0.8
@@ -26,6 +25,8 @@ export interface UseFlowDiagramPathsReturn {
   paths: ComputedRef<MapPath[]>
   /** Natural size of the map, before zoom. */
   size: ComputedRef<{ width: number; height: number }>
+  /** Where each node, lane and frame sits on the map, before zoom. */
+  boxes: ComputedRef<MapBox[]>
   /** Size of the map with the nodes people moved, before zoom. */
   extent: ComputedRef<{ width: number; height: number }>
   /** Zoom factor of the map. */
@@ -38,8 +39,8 @@ export interface UseFlowDiagramPathsReturn {
   overflowing: ComputedRef<boolean>
   /** Whether the first measure has landed. */
   ready: ComputedRef<boolean>
-  /** Zooms in (1) or out (-1) by one step. */
-  zoomBy: (direction: 1 | -1) => void
+  /** Sets the zoom factor, kept between 20% and 150%. */
+  zoomTo: (next: number) => void
   /** Zooms so the whole map fits its box. */
   fit: () => void
   /** Measures the connections again on the next frame. */
@@ -48,20 +49,28 @@ export interface UseFlowDiagramPathsReturn {
 
 const clamp = (value: number, min: number): number => Math.min(ZOOM_MAX, Math.max(min, value))
 
-const roomOf = (viewport: HTMLElement): number => {
-  const style = getComputedStyle(viewport)
-  return (
-    viewport.clientWidth -
-    Number.parseFloat(style.paddingInlineStart) -
-    Number.parseFloat(style.paddingInlineEnd)
-  )
+const paddingOf = (el: Element | null, block: boolean): number => {
+  if (!el) return 0
+  const style = getComputedStyle(el)
+  return block
+    ? Number.parseFloat(style.paddingBlockStart) + Number.parseFloat(style.paddingBlockEnd)
+    : Number.parseFloat(style.paddingInlineStart) + Number.parseFloat(style.paddingInlineEnd)
 }
 
-const overflows = (viewport: HTMLElement | null): boolean =>
+const roomOf = (viewport: HTMLElement, block = false): number =>
+  (block ? viewport.clientHeight : viewport.clientWidth) -
+  paddingOf(viewport, block) -
+  paddingOf(viewport.firstElementChild, block)
+
+const overflows = (
+  viewport: HTMLElement | null,
+  extent: { width: number; height: number },
+  zoom: number
+): boolean =>
   Boolean(
     viewport &&
-    (viewport.scrollWidth > viewport.clientWidth + 1 ||
-      viewport.scrollHeight > viewport.clientHeight + 1)
+    (extent.width * zoom > roomOf(viewport) + 1 ||
+      extent.height * zoom > roomOf(viewport, true) + 1)
   )
 
 const coarsePointer = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches === true
@@ -107,6 +116,31 @@ const useRowFit = (
   return { row, stacked: computed(() => !row.value), probe }
 }
 
+interface Layout {
+  paths: MapPath[]
+  size: { width: number; height: number }
+  extent: { width: number; height: number }
+  boxes: MapBox[]
+}
+
+const EMPTY: Layout = {
+  paths: [],
+  size: { width: 0, height: 0 },
+  extent: { width: 0, height: 0 },
+  boxes: []
+}
+
+const layoutOf = (canvas: HTMLElement, edges: MapEdge[], stacked: boolean): Layout => {
+  const size = { width: canvas.offsetWidth, height: canvas.offsetHeight }
+  if (stacked) return { paths: [], size, extent: size, boxes: [] }
+  return {
+    paths: routeEdges(canvas, edges),
+    size,
+    extent: extentOf(canvas),
+    boxes: mapBoxesOf(canvas)
+  }
+}
+
 const useFrame = (run: () => void): (() => void) => {
   let pending = 0
   onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
@@ -124,9 +158,7 @@ export const useFlowDiagramPaths = (
   orientation: MaybeRefOrGetter<FlowDiagramLayout>,
   moving: MaybeRefOrGetter<boolean> = false
 ): UseFlowDiagramPathsReturn => {
-  const paths = shallowRef<MapPath[]>([])
-  const size = shallowRef({ width: 0, height: 0 })
-  const extent = shallowRef({ width: 0, height: 0 })
+  const layout = shallowRef<Layout>(EMPTY)
   const zoom = ref(1)
   const manual = ref(false)
   const fitMin = ref(FIT_MIN)
@@ -135,7 +167,7 @@ export const useFlowDiagramPaths = (
   const ready = ref(false)
 
   const fitTo = (min: number): void => {
-    const next = fitZoom(viewportEl.value, extent.value.width, stacked.value, min)
+    const next = fitZoom(viewportEl.value, layout.value.extent.width, stacked.value, min)
     if (next !== null) zoom.value = next
   }
 
@@ -143,11 +175,9 @@ export const useFlowDiagramPaths = (
     const canvas = canvasEl.value
     if (!canvas) return
     probe(canvas)
-    size.value = { width: canvas.offsetWidth, height: canvas.offsetHeight }
-    paths.value = stacked.value ? [] : routeEdges(canvas, toValue(edges))
-    extent.value = stacked.value ? size.value : extentOf(canvas)
+    layout.value = layoutOf(canvas, toValue(edges), stacked.value)
     if (!manual.value && !toValue(moving)) fitTo(fitMin.value)
-    overflowing.value = overflows(viewportEl.value)
+    overflowing.value = overflows(viewportEl.value, layout.value.extent, zoom.value)
     ready.value = true
   }
 
@@ -157,19 +187,21 @@ export const useFlowDiagramPaths = (
     () => [toValue(edges), toValue(orientation)],
     () => void nextTick(schedule)
   )
+  watch(zoom, () => void nextTick(schedule))
 
   return {
-    paths: computed(() => paths.value),
-    size: computed(() => size.value),
-    extent: computed(() => extent.value),
+    paths: computed(() => layout.value.paths),
+    size: computed(() => layout.value.size),
+    extent: computed(() => layout.value.extent),
+    boxes: computed(() => layout.value.boxes),
     zoom: computed(() => zoom.value),
     stacked,
     row,
     overflowing: computed(() => overflowing.value),
     ready: computed(() => ready.value),
-    zoomBy: (direction) => {
+    zoomTo: (next) => {
       manual.value = true
-      zoom.value = clamp(Math.round((zoom.value + direction * ZOOM_STEP) * 10) / 10, ZOOM_MIN)
+      zoom.value = clamp(Math.round(next * 100) / 100, ZOOM_MIN)
     },
     fit: () => {
       manual.value = false

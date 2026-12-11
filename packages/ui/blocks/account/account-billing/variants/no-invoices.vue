@@ -12,6 +12,7 @@
 
 <template>
   <AccountBilling
+    tab="invoices"
     :invoices="[]"
     :subscription="newSubscription"
     :payment-methods="samplePaymentMethods"

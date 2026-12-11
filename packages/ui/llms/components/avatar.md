@@ -20,21 +20,21 @@
 - Content precedence is `src`, then `pattern`, then `label`, then `icon` (default `az az-user`).
 - For a generated mark, pass the full name in `label` (`"Acme Inc."`) with `pattern="marble"`: the name seeds the shapes, so one organization keeps one mark. Pass `colors` to pick its palette (three theme colors, such as an accent the person chose); do not inline your own generator or a data-URL image.
 - Set `presence` only when the value is live (`online`, `away`, `busy`, `offline`); leave it empty when the app does not know, rather than showing `offline`. The presence joins the accessible name ("Jane Doe, away"), so keep `alt` to the name alone.
-- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `circle` (default) or `square`.
+- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` (default, the product shape since TYP-AV1) or `circle`.
 
 ## Don’t
 
-- The Azion logo → use `brand`.
-- A count or short status → use `badge`.
-- A loading placeholder → use `skeleton`.
-- The outcome of a job or a deploy → use `status-indicator`; `presence` is only whether a person is reachable.
+- The Azion logo: use `brand`.
+- A count or short status: use `badge`.
+- A loading placeholder: use `skeleton`.
+- The outcome of a job or a deploy: use `status-indicator`; `presence` is only whether a person is reachable.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [badge](badge.md) — overlay on an avatar to show a count.
-- [quote](quote.md) — composes an avatar for the speaker.
-- [brand](brand.md) — the product mark, not a person.
+- [badge](badge.md): overlay on an avatar to show a count.
+- [quote](quote.md): composes an avatar for the speaker.
+- [brand](brand.md): the product mark, not a person.
 
 ## Props
 
@@ -44,7 +44,7 @@
 | `alt` | `string` | `''` | false | Accessible name: the image's `alt` with `src`, and the name of the initials or icon fallback without it. |
 | `label` | `string` | `''` | false | Initials shown when no image: the first letters of the first and last word, or the first two characters of one word, uppercased. |
 | `icon` | `string` | `'az az-user'` | false | Icon class for the fallback when no image or label (Azion icon class). |
-| `variant` | `AvatarVariant` | `'circle'` | false | Visual shape of the avatar container. |
+| `variant` | `AvatarVariant` | `'square'` | false | Visual shape of the avatar container. |
 | `size` | `AvatarSize` | `'medium'` | false | Size preset matching Figma sm / md / lg (24 / 32 / 48 px). |
 | `pattern` | `AvatarPattern` | `undefined` | false | Generated fallback drawn when there is no image: `marble` blends three soft shapes seeded by `label` (or `alt`). |
 | `colors` | `string[]` | `['var(--primary)', 'var(--warning)', 'var(--brand-blue)']` | false | CSS colors the generated pattern paints with, in order; theme tokens such as `var(--primary)`. |
@@ -58,6 +58,7 @@
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - Content: `image` (`src`), `pattern` (`pattern` set, no `src`), `label` (initials), `icon`. `data-pattern` mirrors `pattern` on the root while the pattern renders.
+- A photo (`data-content="image"`) draws the same 1px `--border-default` edge as the initials, so a light or dark picture keeps its shape on any surface.
 - Root attributes: `data-variant` and `data-size` mirror the props; `data-content` names the content that renders (`image`, `pattern`, `label`, `icon`). Variants are styled from these attributes.
 - Image error: when `src` fails to load, the avatar falls back to the next content in the precedence (`pattern`, `label`, `icon`) instead of a broken image; a new `src` tries the image again. An image that already failed before hydration is detected on mount.
 - Presence: `presence` is `online`, `away`, `busy` or `offline` (`AvatarPresence`); `''` (default) renders nothing. When set, the root carries `data-presence` and a dot (`data-slot="presence"`, test id `${testId}__presence`) sits inside the avatar's box, in its bottom inline-end corner, overlapping only the picture, at 10 / 12 / 16 px for `small` / `medium` / `large` (its 2 px ring included), the same for `circle` and `square`. On `small` the dot is pushed a quarter of its size past the corner (`translate-1/4`, mirrored under `rtl`), so on a 24 px avatar it no longer covers the second initial; only its ring leaves the box. The content is clipped to the avatar shape by an inner box, so the dot is never clipped by the avatar itself, and a parent that clips its content never cuts it off. Each value has its own shape, so colour is not the only signal: `online` a filled dot, `away` a crescent, `busy` a dot with a horizontal bar, `offline` a hollow ring. A 2 px ring in `--avatar-presence-ring` (default `var(--bg-surface)`) separates the dot from the picture and from the background; an app on another background sets that variable on the avatar or an ancestor.
@@ -113,7 +114,6 @@
 <template>
   <Avatar
     label="AB"
-    variant="circle"
     size="medium"
   />
 </template>

@@ -10,16 +10,25 @@ import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 describe('account/account-onboarding-form', () => {
-  it('lays the marks, the usage and the roles out in columns instead of one card per row', () => {
+  it('picks the mark color with the swatch picker and lays the usage and roles out in columns', () => {
     const marks = render(AccountOnboardingForm)
     const markGroup = marks.getByRole('radiogroup', { name: 'Organization mark' })
-    expect(markGroup.parentElement?.classList.contains('[&>[role=radiogroup]]:grid-cols-3')).toBe(
-      true
-    )
+    expect(markGroup.dataset.slot).toBe('color-swatch-picker')
+    expect(within(markGroup).getAllByRole('radio')).toHaveLength(accents.length)
     marks.unmount()
     const profile = render(Profile)
     const roles = profile.getByRole('radiogroup', { name: 'What best describes your role?' })
     expect(roles.parentElement?.classList.contains('[&>[role=radiogroup]]:grid-cols-2')).toBe(true)
+  })
+
+  it('repaints the mark beside the swatches with the color picked', async () => {
+    const view = render(AccountOnboardingForm)
+    const group = view.getByRole('radiogroup', { name: 'Organization mark' })
+    await userEvent.click(within(group).getByRole('radio', { name: 'Blue' }))
+    expect((within(group).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked).toBe(
+      true
+    )
+    expect(view.container.innerHTML).toContain('var(--info-mark)')
   })
 
   it('builds each named mark swatch from its own hue', () => {
@@ -54,16 +63,59 @@ describe('account/account-onboarding-form', () => {
     expect(faded.classList).toContain('rtl:mask-l-from-72%')
   })
 
-  it('renders the step card on the layout column, with the Wizard holding the step', async () => {
+  it('renders the step card on the layout column, with a progress bar over the step', async () => {
     const view = render(AccountOnboardingForm)
     const column = view.container.querySelector('.layout-column.layout-boundary')
     expect(column).not.toBeNull()
-    expect(view.queryByRole('progressbar')).toBeNull()
-    expect(view.getByTestId('wizard')).toBeTruthy()
+    const bar = view.getByRole('progressbar', { name: 'Step 1 of 3' })
+    expect(bar.getAttribute('aria-valuenow')).toBe('1')
+    expect(bar.getAttribute('aria-valuemax')).toBe('3')
+    expect(view.queryByTestId('wizard')).toBeNull()
+    expect(view.getByRole('heading', { level: 1, name: 'Create your organization' })).toBeTruthy()
+    expect(view.getByText('Step 1 of 3')).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Back' })).toBeNull()
+  })
+
+  it('moves the bar and the heading with the step, and Back keeps the answers', async () => {
+    const view = render(Plan)
     expect(
-      await view.findByRole('heading', { level: 2, name: 'Create your organization' })
-    ).toBeTruthy()
-    expect(view.getByTestId('wizard__progress').textContent).toContain('Step 1 of 3')
+      view.getByRole('progressbar', { name: 'Step 2 of 3' }).getAttribute('aria-valuenow')
+    ).toBe('2')
+    await fireEvent.click(view.getByRole('button', { name: 'Back' }))
+    const heading = await view.findByRole('heading', {
+      level: 1,
+      name: 'Create your organization'
+    })
+    await waitFor(() => expect(document.activeElement).toBe(heading))
+    expect(
+      (view.getByRole('textbox', { name: /Your full name/ }) as globalThis.HTMLInputElement).value
+    ).toBe('Jane Doe')
+  })
+
+  it('slides the next step in from the end and the previous one from the start, never on first paint', async () => {
+    const view = render(AccountOnboardingForm, {
+      props: {
+        defaultValues: { fullName: 'Jane Doe', organizationName: 'Acme Inc.', plan: 'free' }
+      }
+    })
+    const stepOf = (title: string) =>
+      view
+        .getByRole('heading', { level: 1, name: title })
+        .closest('form')!
+        .querySelector('[data-enter-from], header + div') as HTMLElement
+    expect(stepOf('Create your organization').hasAttribute('data-enter-from')).toBe(false)
+    await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
+    await view.findByRole('heading', { level: 1, name: 'Select your plan' })
+    expect(stepOf('Select your plan').dataset.enterFrom).toBe('end')
+    await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
+    await view.findByRole('heading', { level: 1, name: 'Tell us about your work' })
+    expect(stepOf('Tell us about your work').dataset.enterFrom).toBe('end')
+    await fireEvent.click(view.getByRole('button', { name: 'Back' }))
+    await view.findByRole('heading', { level: 1, name: 'Select your plan' })
+    expect(stepOf('Select your plan').dataset.enterFrom).toBe('start')
+    await fireEvent.click(view.getByRole('button', { name: 'Back' }))
+    await view.findByRole('heading', { level: 1, name: 'Create your organization' })
+    expect(stepOf('Create your organization').dataset.enterFrom).toBe('start')
   })
 
   it("focuses the open step's first field on mount, unless autofocus is off", async () => {
@@ -81,22 +133,22 @@ describe('account/account-onboarding-form', () => {
     expect(quiet.container.contains(document.activeElement)).toBe(false)
   })
 
-  it('gates Next on the required fields, then moves to the plan step', async () => {
+  it('gates Continue on the required fields, then moves to the plan step', async () => {
     const view = render(AccountOnboardingForm)
-    await fireEvent.click(view.getByRole('button', { name: 'Next' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
     expect(view.getAllByText('This field is required.')).toHaveLength(2)
-    expect(view.getByRole('heading', { level: 2, name: 'Create your organization' })).toBeTruthy()
+    expect(view.getByRole('heading', { level: 1, name: 'Create your organization' })).toBeTruthy()
     await fireEvent.update(view.getByRole('textbox', { name: /Your full name/ }), 'Jane Doe')
     await fireEvent.update(view.getByRole('textbox', { name: /Organization name/ }), 'Acme Inc.')
-    await fireEvent.click(view.getByRole('button', { name: 'Next' }))
-    expect(await view.findByRole('heading', { level: 2, name: 'Select your plan' })).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Next' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
+    expect(await view.findByRole('heading', { level: 1, name: 'Select your plan' })).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
     expect(view.getByText('Select a plan to continue.')).toBeTruthy()
   })
 
-  it('moves focus to the first invalid field when Next cannot advance', async () => {
+  it('moves focus to the first invalid field when Continue cannot advance', async () => {
     const view = render(AccountOnboardingForm, { props: { autofocus: false } })
-    await userEvent.click(view.getByRole('button', { name: 'Next' }))
+    await userEvent.click(view.getByRole('button', { name: 'Continue' }))
     const fullName = view.getByRole('textbox', { name: /Your full name/ })
     await waitFor(() => expect(document.activeElement).toBe(fullName))
     view.unmount()
@@ -109,23 +161,6 @@ describe('account/account-onboarding-form', () => {
     await fireEvent.update(view.getByRole('textbox', { name: /Your full name/ }), 'Jane Doe')
     expect(view.container.textContent).toContain('Hello, Jane Doe')
     view.unmount()
-  })
-
-  it('Cancel clears the answers and starts over on the first step', async () => {
-    const view = render(Profile)
-    expect(view.getByRole('heading', { level: 2, name: 'Tell us about your work' })).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Cancel' }))
-    expect(
-      await view.findByRole('heading', { level: 2, name: 'Create your organization' })
-    ).toBeTruthy()
-    expect(
-      (view.getByRole('textbox', { name: /Your full name/ }) as globalThis.HTMLInputElement).value
-    ).toBe('')
-    expect(
-      (view.getByRole('textbox', { name: /Organization name/ }) as globalThis.HTMLInputElement)
-        .value
-    ).toBe('')
-    expect(view.queryByText('This field is required.')).toBeNull()
   })
 
   it('prints each plan description once on its card', async () => {
@@ -170,8 +205,8 @@ describe('account/account-onboarding-form', () => {
       }
     })
     await fireEvent.click(await view.findByRole('button', { name: 'Create organization' }))
-    const [event, values] = view.emitted('submit')![0] as [MouseEvent, Record<string, unknown>]
-    expect(event).toBeInstanceOf(MouseEvent)
+    const [event, values] = view.emitted('submit')![0] as [Event, Record<string, unknown>]
+    expect(event).toBeInstanceOf(Event)
     expect(values).toMatchObject({
       fullName: 'Jane Doe',
       organizationName: 'Acme Inc.',
@@ -187,7 +222,7 @@ describe('account/account-onboarding-form', () => {
     expect(await view.findByText('Organization created.')).toBeTruthy()
   })
 
-  it('shows the error it is given with Retry, and Cancel emits cancel', async () => {
+  it('shows the error it is given with Retry', async () => {
     const view = render(AccountOnboardingForm, {
       props: {
         step: 2,
@@ -198,8 +233,6 @@ describe('account/account-onboarding-form', () => {
     expect(await view.findByText('The API answered 503.')).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('submit')).toHaveLength(1)
-    await fireEvent.click(view.getByRole('button', { name: 'Cancel' }))
-    expect(view.emitted('cancel')).toHaveLength(1)
   })
 
   it('renders the plans and the account it is given instead of the sample', async () => {

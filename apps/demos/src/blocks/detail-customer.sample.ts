@@ -1,3 +1,6 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+
 import type {
   DetailCustomerCustomer,
   DetailCustomerEvent,
@@ -19,7 +22,7 @@ export const sampleCustomer: DetailCustomerCustomer = {
   organizationHref: '/organizations/acme',
   tags: ['enterprise', 'billing', 'priority-support'],
   customerSince: '2024-03-12T15:00:00Z',
-  avatarSrc: ''
+  avatarSrc: janeDoeAvatar
 }
 
 export const sampleSatisfaction: DetailCustomerSatisfaction = {
@@ -131,7 +134,7 @@ export const sampleNewCustomer: DetailCustomerCustomer = {
   organizationHref: '/organizations/acme',
   tags: [],
   customerSince: '2026-11-24T09:30:00Z',
-  avatarSrc: ''
+  avatarSrc: alexMorganAvatar
 }
 
 export const sampleNewCustomerActivity: DetailCustomerEvent[] = [

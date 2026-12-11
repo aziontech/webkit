@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 9e83c4f6551c51f18d66eb89e9ee0d501fe12bac4afb7bfaaba1d5ee0cb27d88
+checksum: 8fbf7b4a2b33f4697f2e381e96827a4238254610e32057cf3371b7a24c870ee8
 created: 2026-06-02
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Icon-only control that copies a string to the clipboard and briefly confirms success. Composes `IconButton` for visuals and interaction tokens, and `Tooltip` for its name: an icon-only button is silent to a pointer user until hovered, so the glyph is always labelled on hover/focus. The tooltip text is the same string as the accessible name — `ariaLabel` while idle, `copiedLabel` for the two seconds after a write — so the confirmation is seen as well as announced. It is suppressed with `disabled`.
+Icon-only control that copies a string to the clipboard and briefly confirms success. Composes `IconButton` for visuals and interaction tokens, and `Tooltip` for its name: an icon-only button is silent to a pointer user until hovered, so the glyph is always labelled on hover/focus. The tooltip text is the same string as the accessible name (`ariaLabel` while idle, `copiedLabel` for the two seconds after a write) so the confirmation is seen as well as announced. It is suppressed with `disabled`.
 
 ## When to use
 
@@ -24,15 +24,15 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 
 ## When NOT to use
 
-- The action is anything other than copying → use `icon-button`.
-- A labelled "Copy" action in a form or dialog footer → use `button`.
-- A full code sample with its own copy control → use `code-block`.
+- The action is anything other than copying: use `icon-button`.
+- A labelled "Copy" action in a form or dialog footer: use `button`.
+- A full code sample with its own copy control: use `code-block`.
 
 ## Related
 
-- `icon-button` — the control it composes; `variant` and `size` are forwarded to it.
-- `tooltip` — composed to show `ariaLabel` and then `copiedLabel` on hover and focus.
-- `code-block` — already embeds a copy-button for its content.
+- `icon-button`: the control it composes; `variant` and `size` are forwarded to it.
+- `tooltip`: composed to show `ariaLabel` and then `copiedLabel` on hover and focus.
+- `code-block`: already embeds a copy-button for its content.
 
 ## Best practices
 

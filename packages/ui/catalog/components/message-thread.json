@@ -36,18 +36,18 @@
   "A ticket that mixes public replies and private notes, where an agent must see at a glance which messages the customer can read."
  ],
  "avoidWhen": [
-  "A chat with the generative AI assistant → `chat-message` inside `conversation`.",
-  "A log of what happened to a resource, with no messages (deploys, status changes, audit entries) → the Timeline component planned in SUP-01.",
-  "A single notice on a page → `alert`.",
-  "Comments on a code line or a review → not this component; it carries support semantics (channels, recipients, internal notes)."
+  "A chat with the generative AI assistant: `chat-message` inside `conversation`.",
+  "A log of what happened to a resource, with no messages (deploys, status changes, audit entries): the Timeline component planned in SUP-01.",
+  "A single notice on a page: `alert`.",
+  "Comments on a code line or a review: not this component; it carries support semantics (channels, recipients, internal notes)."
  ],
  "related": [
-  "`chat-message` — the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).",
-  "Timeline (planned in SUP-01) — an activity log of events; a thread interleaves a few event lines between messages.",
-  "`timestamp` — the sent time of each item; it opens the full date in every zone.",
-  "`avatar` — the author's picture or initials.",
-  "`file-token-group`, `file-preview` — the attachments composed into an item's `attachments` slot.",
-  "`icon-button`, `dropdown-menu` — the Reply button and the More menu (Forward, …) composed into an item's `actions` slot."
+  "`chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).",
+  "Timeline (planned in SUP-01): an activity log of events; a thread interleaves a few event lines between messages.",
+  "`timestamp`: the sent time of each item; it opens the full date in every zone.",
+  "`avatar`: the author's picture or initials.",
+  "`file-token-group`, `file-preview`: the attachments composed into an item's `attachments` slot.",
+  "`icon-button`, `dropdown-menu`: the Reply button and the More menu (Forward, …) composed into an item's `actions` slot."
  ],
  "bestPractices": [
   "Render the items oldest first; the newest message sits at the end, next to the reply composer.",

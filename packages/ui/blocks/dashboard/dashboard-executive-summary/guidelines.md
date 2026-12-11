@@ -28,7 +28,7 @@ Title `Executive summary` and one sentence on what it contains. Actions hold the
 
 ### B. Quarter — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 The reporting period, labelled `Quarter`. It scopes every region, including goals and commentary.
 
@@ -55,17 +55,17 @@ the reader compares shapes, not axes.
 ### G. Twelve-month change — `Tag` (required)
 
 The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names
-its window, so it never reads as the tile's change against last quarter beside it; and each goal's status (`On track`, `At risk`,
-`Off track`).
+its window, so it never reads as the tile's change against last quarter beside it.
 
 ### H. Compact trends — `Chart` (required)
 
 Area or Line over the last 12 months. Every trend card shares one `active-index`, so hovering a month
 moves the crosshair on all of them and the reader reads one month across every metric.
 
-### I. Goals and commentary — `Card` (required)
+### I. Goals and commentary — `Card`, `StatusIndicator` (required)
 
-The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card.
+The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card. Each goal's
+status (`On track`, `At risk`, `Off track`) is a `StatusIndicator`.
 
 ### J. Loading rows — `Skeleton` (required)
 
@@ -171,7 +171,7 @@ Then delete `sample.ts` and its import.
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
 - Each goal `Progress` has an `aria-label` with the goal name; current and target are visible text.
-- Goal status is a word in a `Tag`, never color alone.
+- Goal status is a word in a `StatusIndicator`, never color alone.
 - Figures use `tabular-nums`.
 
 ## States
@@ -183,5 +183,5 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-breakdown` — where a cost metric breaks down.
-- `dashboard/dashboard-analytics` — the detail behind a traffic metric.
+- `dashboard/dashboard-breakdown`: where a cost metric breaks down.
+- `dashboard/dashboard-analytics`: the detail behind a traffic metric.

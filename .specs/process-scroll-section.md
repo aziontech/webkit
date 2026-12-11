@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 2d860f3a7632050b87346d5d5ea44872993fff41e3c2a9820e10761582e7a173
+checksum: b29305c7ddf302011570d6223dfdcee7f062da3e9e05b24d58200aebcb5a66fc
 created: 2026-11-11
 last_updated: 2026-11-18
 ---
@@ -23,7 +23,7 @@ The stages of a process as a row of numbered dark cards on a pixel texture, unde
 
 ## When NOT to use
 
-- For more than five stages or stages with art — use `FeatureScrollSection`.
+- For more than five stages or stages with art: use `FeatureScrollSection`.
 
 ## Related
 
@@ -130,8 +130,8 @@ None of its own; `Texture` animates its pixel field and stops under reduced moti
 
 ## Examples
 
-- Default — four stages.
-- Pinned — the careers hiring process: five stages, centered title, the band pinned while the row slides sideways.
+- Default: four stages.
+- Pinned: the careers hiring process: five stages, centered title, the band pinned while the row slides sideways.
 
 ## Constraints — DO NOT
 

@@ -184,19 +184,19 @@
   "An ordered list of rows where the order matters (criteria evaluated top to bottom, header precedence): turn on `reorderable`."
  ],
  "avoidWhen": [
-  "Key and value tags with limits, reserved prefixes and removal of saved tags → use `tag-editor`, which is built on this component.",
-  "A fixed set of named settings on one resource → use `field` controls in a form.",
-  "Many records the user browses, filters and acts on → use `data-table` with row actions.",
-  "Many cells of many records edited in place, spreadsheet-style → use `data-grid`.",
-  "An ordered list of actions whose argument fields change per type → compose it by hand as in the behaviors of the `edit/edit-rule-builder` block."
+  "Key and value tags with limits, reserved prefixes and removal of saved tags: use `tag-editor`, which is built on this component.",
+  "A fixed set of named settings on one resource: use `field` controls in a form.",
+  "Many records the user browses, filters and acts on: use `data-table` with row actions.",
+  "Many cells of many records edited in place, spreadsheet-style: use `data-grid`.",
+  "An ordered list of actions whose argument fields change per type: compose it by hand as in the behaviors of the `edit/edit-rule-builder` block."
  ],
  "related": [
-  "`tag-editor` — key and value tags with limits and validation, on top of AttributeEditor.",
-  "`field` — every cell is a `Field` with its label, control and error.",
-  "`input` — the default control of a cell; any control can replace it through `cell-<key>`.",
-  "`button`, `icon-button` — Add and Remove.",
-  "`separator` — the \"or\" between groups in grouped mode.",
-  "`edit/edit-rule-builder` (block) — its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell."
+  "`tag-editor`: key and value tags with limits and validation, on top of AttributeEditor.",
+  "`field`: every cell is a `Field` with its label, control and error.",
+  "`input`: the default control of a cell; any control can replace it through `cell-<key>`.",
+  "`button`, `icon-button`: Add and Remove.",
+  "`separator`: the \"or\" between groups in grouped mode.",
+  "`edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell."
  ],
  "bestPractices": [
   "Keep two to four columns; more columns belong in a drawer per row.",

@@ -7,14 +7,14 @@ status: implemented
 spec_version: 6
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: a748d27ebd4b3670310fc24da4019505cb867b6561c5b73fb8749a5f235b15e9
+checksum: 94b22db84774a999e2fbaff059e660b9b6f1c73266c5ea2bcb724e23fb4b438e
 ---
 
 # PricingPlansSection — Component Spec
 
 ## Purpose
 
-The plan cards at the top of Pricing: a billing-period toggle over a framed row of pricing cards, each with its plan name, its price for the picked period, what it includes and one button. The recommended plan sits on a raised surface and carries a tag. It is a page section — the site places it from a `{ _id: 'pricing-plans-section', props }` entry and binds `props` straight onto it — and it composes `registration-frame`, `toggle-group`, `card-grid`, `pricing-card` and `button`; the picked period is local state. The band runs full bleed (the page's inline inset only, closed by a bottom rule) and centres its frame at the site measure, with rules on its sides.
+The plan cards at the top of Pricing: a billing-period toggle over a framed row of pricing cards, each with its plan name, its price for the picked period, what it includes and one button. The recommended plan sits on a raised surface and carries a tag. It is a page section (the site places it from a `{ _id: 'pricing-plans-section', props }` entry and binds `props` straight onto it) and it composes `registration-frame`, `toggle-group`, `card-grid`, `pricing-card` and `button`; the picked period is local state. The band runs full bleed (the page's inline inset only, closed by a bottom rule) and centres its frame at the site measure, with rules on its sides.
 
 ## When to use
 
@@ -22,13 +22,13 @@ The plan cards at the top of Pricing: a billing-period toggle over a framed row 
 
 ## When NOT to use
 
-- To compare plans or support tiers feature by feature → use `plan-comparison-section`.
-- To compare Azion with one competitor → use `competitor-comparison-section`.
+- To compare plans or support tiers feature by feature: use `plan-comparison-section`.
+- To compare Azion with one competitor: use `competitor-comparison-section`.
 
 ## Related
 
-- `pricing-card` — the card each plan renders with.
-- `plan-comparison-section` — the matrix that sits under these cards.
+- `pricing-card`: the card each plan renders with.
+- `plan-comparison-section`: the matrix that sits under these cards.
 
 ## Best practices
 
@@ -134,8 +134,8 @@ _none_
 - Keyboard map: `Tab` reaches the toggle and each card's button; the toggle's arrow-key map is `toggle-group`'s.
 - ARIA: the toggle is named by `periodsAriaLabel`; each plan is a `pricing-card` article with its name as `h3`; the features are a list and their glyphs are `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text colours are the tokens above.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the toggle indicator belongs to `toggle-group` and the price fade to `pricing-card`, each with its own reduced-motion fallback; this band adds no motion of its own.
-- Touch target ≥40×40 px — the toggle and the buttons are `large`.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the toggle indicator belongs to `toggle-group` and the price fade to `pricing-card`, each with its own reduced-motion fallback; this band adds no motion of its own.
+- Touch target ≥40×40 px: the toggle and the buttons are `large`.
 
 ## Internationalization
 

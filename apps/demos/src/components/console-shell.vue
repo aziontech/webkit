@@ -9,26 +9,67 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import type { ThemeSwitcherValue } from '@aziontech/ui/theme-switcher'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { leavingLink } from '@aziontech/ui/utils/leave-link'
-  import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
+  import { computed, defineAsyncComponent, reactive, ref, shallowRef, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { account, navigation } from '../lib/navigation'
+  import SidebarAgentSetup from '../blocks/shell-console-sidebar-agent-setup.vue'
+  import SidebarLimits from '../blocks/shell-console-sidebar-limits.vue'
+  import ThemeRow from '../blocks/shell-console-theme-row.vue'
+  import { AUTH_PATHS } from '../lib/auth'
+  import { account, HOME, MARKETPLACE, navigation, personalSettings } from '../lib/navigation'
+  import { agentPrompt, limits } from '../lib/plan-usage'
   import { resolvedTheme, settings } from '../lib/settings'
   import { resources } from '../lib/store'
+  import { useWorkspaceMenu } from '../lib/workspace-menu'
+  import {
+    groupCreateOpen,
+    organizationCreateOpen,
+    workspaceCreateOpen,
+    workspaceSwitchOpen
+  } from '../lib/workspaces'
+  import CurrentAccountInfo from './current-account-info.vue'
+  import WorkspaceMenuRow from './workspace-menu-row.vue'
 
   const CopilotHistory = defineAsyncComponent(() => import('./copilot-history.vue'))
+  const WorkspaceSwitchDialog = defineAsyncComponent(() => import('./workspace-switch-dialog.vue'))
+  const GroupCreateDrawer = defineAsyncComponent(() => import('./group-create-drawer.vue'))
+  const OrganizationCreateDrawer = defineAsyncComponent(
+    () => import('./organization-create-drawer.vue')
+  )
+  const WorkspaceCreateDrawer = defineAsyncComponent(() => import('./workspace-create-drawer.vue'))
 
   const consolePages = [
-    { label: 'Resources', icon: 'az az-box', href: '/app/resources' },
+    { label: 'Home', icon: 'az az-home', href: HOME },
+    { label: 'Activity Feed', icon: 'az az-wave-pulse', href: '/app/settings/activity' },
+    { label: 'Marketplace', icon: 'az az-marketplace', href: MARKETPLACE },
+    { label: 'Workloads', icon: 'az az-workloads', href: '/app/workloads' },
     { label: 'Profile', icon: 'az az-user', href: '/app/profile' },
-    { label: 'Preferences', icon: 'az az-settings', href: '/app/settings' }
+    {
+      label: 'Preferences',
+      icon: 'az az-sliders-horizontal',
+      href: '/app/profile?tab=preferences'
+    },
+    { label: 'Billing', icon: 'az az-credit-card', href: '/app/account/billing' }
   ]
 
   const route = useRoute()
   const router = useRouter()
   const meta = computed(() => route.meta)
   const copilot = computed(() => meta.value.shell === 'copilot')
+  const activityKey = ref('')
+  const shellNavigation = computed(() =>
+    copilot.value ? navigation : navigation.filter((group) => group.id !== 'ai')
+  )
+
+  watch(
+    copilot,
+    (now) => {
+      if (now) activityKey.value = 'ai'
+    },
+    { immediate: true }
+  )
   const chats = shallowRef<ConversationHistoryItem[]>([])
   watch(
     copilot,
@@ -39,7 +80,11 @@
     },
     { immediate: true }
   )
-  const breadcrumbs = computed(() => (meta.value.breadcrumbs ?? []) as BreadcrumbItemData[])
+  const breadcrumbs = computed(() => {
+    const trail = meta.value.breadcrumbs
+    const crumbs: BreadcrumbItemData[] = typeof trail === 'function' ? trail(route) : (trail ?? [])
+    return crumbs
+  })
 
   const recents = computed(() =>
     resources.value.slice(0, 3).map((resource) => ({
@@ -67,7 +112,8 @@
   }
 
   const createItems = [
-    { value: '/app/resources/new', label: 'Resource' },
+    { value: '/app/create', label: 'Project' },
+    { value: '/app/workloads/new', label: 'Workload' },
     { value: '/app/support/tickets/new', label: 'Ticket' }
   ]
 
@@ -83,26 +129,79 @@
   }
 
   const ACCOUNT_ROUTES: Record<string, string> = {
-    profile: '/app/profile',
-    settings: '/app/settings',
-    'api-keys': '/app/settings/api-keys',
     upgrade: '/app/onboarding/plan',
-    logout: '/app/onboarding'
+    logout: AUTH_PATHS.signIn
   }
 
-  const onAccountSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
-    if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
-      theme.value = value.slice('theme:'.length) as ThemeSwitcherValue
-    if (value === 'shortcuts') settings.shortcuts = !settings.shortcuts
-    const path = ACCOUNT_ROUTES[String(value)]
+  const { onWorkspaceSelect } = useWorkspaceMenu()
+
+  useShortcuts({
+    keys: 'meta+o',
+    label: 'Switch account',
+    handler: (event) => {
+      event.preventDefault()
+      workspaceSwitchOpen.value = !workspaceSwitchOpen.value
+    }
+  })
+
+  const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
+    if (onWorkspaceSelect(event, value)) return
+    const target = String(value)
+    const path = target.startsWith('/') ? target : ACCOUNT_ROUTES[target]
     if (path) router.push(path)
   }
+
+  const navigationOpen = ref(true)
+
+  const dialogMounted = ref(false)
+  watch(workspaceSwitchOpen, (open) => {
+    if (open) dialogMounted.value = true
+  })
+
+  const createDrawersMounted = reactive({ organization: false, group: false, workspace: false })
+  watch(organizationCreateOpen, (open) => {
+    if (open) createDrawersMounted.organization = true
+  })
+  watch(groupCreateOpen, (open) => {
+    if (open) createDrawersMounted.group = true
+  })
+  watch(workspaceCreateOpen, (open) => {
+    if (open) createDrawersMounted.workspace = true
+  })
+
+  const DIRECT_SECTIONS: Record<string, string> = { overview: HOME, marketplace: MARKETPLACE }
+
+  const directSection = computed(() =>
+    route.path.startsWith(MARKETPLACE) ? 'marketplace' : route.path === HOME ? 'overview' : ''
+  )
+
+  watch(
+    directSection,
+    (now, before) => {
+      if (now) {
+        activityKey.value = now
+        navigationOpen.value = false
+      } else if (before) navigationOpen.value = true
+    },
+    { immediate: true }
+  )
+
+  watch([activityKey, navigationOpen], ([key, open]) => {
+    const path = DIRECT_SECTIONS[key]
+    if (!path) return
+    if (directSection.value !== key) router.push(path)
+    if (open) navigationOpen.value = false
+  })
 </script>
 
 <template>
   <ConsoleLayoutRoot
-    :navigation="copilot ? [] : navigation"
+    v-model:navigation-open="navigationOpen"
+    v-model:activity-key="activityKey"
+    activity-bar
+    :navigation="shellNavigation"
     :breadcrumbs="breadcrumbs"
+    :active-id="typeof meta.navId === 'string' ? meta.navId : ''"
     :account="account"
     class="max-h-(--demo-viewport-height)"
     @search-select="onSearchSelect"
@@ -167,11 +266,8 @@
       </template>
     </template>
 
-    <template
-      v-if="copilot"
-      #sidebar-header
-    >
-      <CopilotHistory />
+    <template #activity-panel="{ id }">
+      <CopilotHistory v-if="id === 'ai'" />
     </template>
 
     <template #search="{ query }">
@@ -262,90 +358,21 @@
           <div class="flex min-w-0 flex-col">
             <span class="truncate text-label-md text-(--text-default)">{{ account.name }}</span>
             <span class="truncate text-body-xs text-(--text-muted)">{{ account.email }}</span>
+            <CurrentAccountInfo class="mt-(--spacing-xs)" />
           </div>
         </template>
-        <DropdownMenu.Item
-          value="profile"
-          label="Your profile"
-        >
-          <template #trailing>
-            <i
-              class="az az-user"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="settings"
-          label="Preferences"
-        >
-          <template #trailing>
-            <i
-              class="az az-settings"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="api-keys"
-          label="Integration keys"
-        >
-          <template #trailing>
-            <i
-              class="az az-key"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
       </DropdownMenu.Group>
-      <DropdownMenu.Group label="Theme">
-        <DropdownMenu.Item
-          value="theme:system"
-          label="System"
-          type="radio"
-          :selected="theme === 'system'"
-        >
-          <template #trailing>
-            <i
-              class="az az-desktop"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:dark"
-          label="Dark"
-          type="radio"
-          :selected="theme === 'dark'"
-        >
-          <template #trailing>
-            <i
-              class="az az-moon"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:light"
-          label="Light"
-          type="radio"
-          :selected="theme === 'light'"
-        >
-          <template #trailing>
-            <i
-              class="az az-sun"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
+      <DropdownMenu.Group>
+        <WorkspaceMenuRow />
       </DropdownMenu.Group>
       <DropdownMenu.Group>
         <DropdownMenu.Item
-          value="shortcuts"
-          label="Keyboard shortcuts"
-          type="checkbox"
-          :selected="settings.shortcuts"
+          v-for="item in personalSettings"
+          :key="item.id"
+          :value="item.href ?? ''"
+          :label="item.label"
         />
+        <ThemeRow v-model="theme" />
       </DropdownMenu.Group>
       <DropdownMenu.Group>
         <DropdownMenu.Item
@@ -393,7 +420,37 @@
       </DropdownMenu.Group>
     </template>
 
+    <template
+      v-if="!copilot"
+      #sidebar-secondary="{ rail, compact }"
+    >
+      <div
+        v-if="!compact && rail"
+        class="flex flex-col items-center gap-(--spacing-xs)"
+      >
+        <SidebarAgentSetup
+          v-if="settings.agentSetup && !navigationOpen"
+          :prompt="agentPrompt"
+          rail
+          @close="settings.agentSetup = false"
+        />
+        <SidebarLimits
+          :limits="limits"
+          href="/app/account/usage"
+          @upgrade="router.push('/app/onboarding/plan')"
+        />
+      </div>
+      <SidebarAgentSetup
+        v-else-if="!compact && settings.agentSetup"
+        :prompt="agentPrompt"
+        @close="settings.agentSetup = false"
+      />
+    </template>
     <RouterView />
     <RouterView name="dialog" />
+    <WorkspaceSwitchDialog v-if="workspaceSwitchOpen || dialogMounted" />
+    <OrganizationCreateDrawer v-if="organizationCreateOpen || createDrawersMounted.organization" />
+    <WorkspaceCreateDrawer v-if="workspaceCreateOpen || createDrawersMounted.workspace" />
+    <GroupCreateDrawer v-if="groupCreateOpen || createDrawersMounted.group" />
   </ConsoleLayoutRoot>
 </template>

@@ -166,20 +166,20 @@
 
   const CAPABILITY_HEADER_CELL_CLASS =
     'sticky top-(--layout-sticky-top) z-20 border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-md) py-0 ' +
-    'sm:px-(--spacing-xl) text-start align-middle font-normal h-(--competitor-comparison-section-head)'
+    'sm:px-(--spacing-xl) text-start align-middle [font-weight:inherit] h-(--competitor-comparison-section-head)'
 
   const PHONE_NAME_CLASS = 'text-label-sm wrap-break-word text-(--text-default) sm:hidden'
 
   const PLATFORM_HEADER_CELL_CLASS =
-    'sticky top-(--layout-sticky-top) z-20 border-b border-s border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) py-0 text-center align-middle font-normal ' +
+    'sticky top-(--layout-sticky-top) z-20 border-b border-s border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) py-0 text-center align-middle [font-weight:inherit] ' +
     'h-(--competitor-comparison-section-head) sm:px-(--spacing-lg)'
 
   const GROUP_HEADER_CELL_CLASS =
     'sticky top-[calc(var(--layout-sticky-top)+var(--competitor-comparison-section-head))] z-10 border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm) ' +
-    'sm:px-(--spacing-xl) text-start font-normal'
+    'sm:px-(--spacing-xl) text-start [font-weight:inherit]'
 
   const ROW_HEADER_CELL_CLASS =
-    'border-b border-(--border-default) px-(--spacing-md) py-(--spacing-md) text-start align-middle text-label-md font-normal text-(--text-default) ' +
+    'border-b border-(--border-default) px-(--spacing-md) py-(--spacing-md) text-start align-middle text-label-md text-(--text-default) ' +
     'group-data-[last]/row:border-b-0 ' +
     'sm:px-(--spacing-xl)'
 </script>
@@ -290,7 +290,7 @@
           >
             <span
               :data-testid="`${testId}__group-title`"
-              class="border-s-2 border-(--primary) ps-(--spacing-xs) text-overline-md text-(--text-default)"
+              class="text-overline-md text-(--primary)"
               >{{ group.title }}</span
             >
           </th>

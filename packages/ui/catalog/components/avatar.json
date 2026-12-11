@@ -31,7 +31,7 @@
   {
    "name": "variant",
    "type": "AvatarVariant",
-   "default": "'circle'",
+   "default": "'square'",
    "required": "false",
    "doc": "Visual shape of the avatar container."
   },
@@ -72,15 +72,15 @@
   "The mark of an organization or account that has no logo: `pattern=\"marble\"` draws a soft generated mark seeded by its name, the same for the same name everywhere (account switcher, create organization, onboarding)."
  ],
  "avoidWhen": [
-  "The Azion logo → use `brand`.",
-  "A count or short status → use `badge`.",
-  "A loading placeholder → use `skeleton`.",
-  "The outcome of a job or a deploy → use `status-indicator`; `presence` is only whether a person is reachable."
+  "The Azion logo: use `brand`.",
+  "A count or short status: use `badge`.",
+  "A loading placeholder: use `skeleton`.",
+  "The outcome of a job or a deploy: use `status-indicator`; `presence` is only whether a person is reachable."
  ],
  "related": [
-  "`badge` — overlay on an avatar to show a count.",
-  "`quote` — composes an avatar for the speaker.",
-  "`brand` — the product mark, not a person."
+  "`badge`: overlay on an avatar to show a count.",
+  "`quote`: composes an avatar for the speaker.",
+  "`brand`: the product mark, not a person."
  ],
  "bestPractices": [
   "Pass initials or the full name in `label`: a name of several words shows the first letter of its first and last word (`\"Jane Doe\"` shows `JD`), and one word keeps its first two characters (`\"JD\"` stays `JD`).",
@@ -88,7 +88,7 @@
   "Content precedence is `src`, then `pattern`, then `label`, then `icon` (default `az az-user`).",
   "For a generated mark, pass the full name in `label` (`\"Acme Inc.\"`) with `pattern=\"marble\"`: the name seeds the shapes, so one organization keeps one mark. Pass `colors` to pick its palette (three theme colors, such as an accent the person chose); do not inline your own generator or a data-URL image.",
   "Set `presence` only when the value is live (`online`, `away`, `busy`, `offline`); leave it empty when the app does not know, rather than showing `offline`. The presence joins the accessible name (\"Jane Doe, away\"), so keep `alt` to the name alone.",
-  "`size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `circle` (default) or `square`."
+  "`size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` (default, the product shape since TYP-AV1) or `circle`."
  ],
  "channels": [
   "app",

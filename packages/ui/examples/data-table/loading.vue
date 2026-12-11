@@ -9,7 +9,7 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 }
   ]
 </script>

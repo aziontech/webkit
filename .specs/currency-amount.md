@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 4e2f18fc814623f4439d2936eb48c29c2096f70b586c1f2a998681c6efcc07da
+checksum: e6065f3df4e701d6335117511783369e55598424390fe66068012bcaf1e39e69
 created: 2026-05-22
 last_updated: 2026-11-15
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-11-15
 
 Use CurrencyAmount to typeset one money amount anywhere; a money metric with a delta and a sparkline is a StatTile.
 
-Typesets one monetary amount as three separately-styled parts — the currency symbol, the figure, and a trailing period or unit — so money reads the same everywhere in the product instead of being a formatted string each screen spells its own way. The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values.
+Typesets one monetary amount as three separately-styled parts (the currency symbol, the figure, and a trailing period or unit) so money reads the same everywhere in the product instead of being a formatted string each screen spells its own way. The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values.
 
 The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
 
@@ -26,14 +26,14 @@ The size ladder is the house one (`small` / `medium` / `large`) and each step is
 
 ## When NOT to use
 
-- You need a full pricing tier with plan name, caveat and action → use `pricing-card`.
-- The headline figures are not money (throughput, uptime, data centers) → use `stats`.
+- You need a full pricing tier with plan name, caveat and action: use `pricing-card`.
+- The headline figures are not money (throughput, uptime, data centers): use `stats`.
 
 ## Related
 
-- `pricing-card` — composes CurrencyAmount for its price, `medium` or `large` depending on `slotPosition`.
-- `stats` — display-scale figures for metrics that aren't money.
-- `stats-section` — page section of big figures with their own prefix and unit.
+- `pricing-card`: composes CurrencyAmount for its price, `medium` or `large` depending on `slotPosition`.
+- `stats`: display-scale figures for metrics that aren't money.
+- `stats-section`: page section of big figures with their own prefix and unit.
 
 ## Best practices
 
@@ -101,7 +101,7 @@ _none_
 
 ## Theme gaps
 
-_none_ — the amount's `-0.08em` letter-spacing, previously shipped without, is now carried by the dedicated `text-amount-sm` / `-md` / `-lg` tokens (`packages/theme/src/tokens/semantic/typography.js`). Each mirrors the heading/label token the amount used to borrow — same size ramp, same leading, same weight — and adds the tracking. It is expressed in `em` because the design specifies one proportional ratio (−1.28px @16px, −1.92px @24px, −4.48px @56px), which the `rem`-based `tracking.js` scale cannot hold; dedicated tokens rather than tracking on the borrowed ones, because `text-heading-2xl` sets every hero headline in the system and a hero is prose, not a numeral.
+_none_: the amount's `-0.08em` letter-spacing, previously shipped without, is now carried by the dedicated `text-amount-sm` / `-md` / `-lg` tokens (`packages/theme/src/tokens/semantic/typography.js`). Each mirrors the heading/label token the amount used to borrow: same size ramp, same leading, same weight, and adds the tracking. It is expressed in `em` because the design specifies one proportional ratio (−1.28px @16px, −1.92px @24px, −4.48px @56px), which the `rem`-based `tracking.js` scale cannot hold; dedicated tokens rather than tracking on the borrowed ones, because `text-heading-2xl` sets every hero headline in the system and a hero is prose, not a numeral.
 
 > Follow-up outside this spec: the three new tokens are not yet listed in `contributing/docs/TOKENS.md` (this pipeline may not edit that file). Whoever owns the catalog should add them beside the `text-heading-*` / `text-label-*` families.
 

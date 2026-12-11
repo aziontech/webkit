@@ -41,7 +41,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="`Delete ${deleteNoun}`"
-    size="medium"
     :confirm-label="selectedCount === 1 ? 'Delete application' : 'Delete applications'"
     :confirmation-phrase="deletePhrase"
     @confirm="(event: MouseEvent) => emit('confirm', event)"

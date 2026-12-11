@@ -202,7 +202,7 @@
 
   const ROOT_CLASS =
     'group flex flex-col rounded-(--shape-card) ' +
-    'data-[variant=inline]:w-full data-[variant=inline]:border data-[variant=inline]:border-dashed data-[variant=inline]:border-(--border-input) ' +
+    'data-[variant=inline]:w-full data-[variant=inline]:justify-center data-[variant=inline]:border data-[variant=inline]:border-dashed data-[variant=inline]:border-(--border-input) ' +
     'data-[variant=inline]:data-[state=idle]:not-data-[disabled]:hover:border-(--border-strong) data-[variant=inline]:bg-(--bg-surface) data-[variant=inline]:p-(--spacing-lg) ' +
     'data-[variant=inline]:transition-[background-color,border-color] data-[variant=inline]:duration-fast-02 data-[variant=inline]:ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
@@ -248,14 +248,24 @@
     >
       <div :class="PROMPT_CLASS">
         <span
-          class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
+          class="relative flex size-10 shrink-0 items-center justify-center"
           aria-hidden="true"
         >
-          <i
-            :class="icon || 'az az-cloud-upload'"
-            class="text-body-lg text-(--text-default) group-data-[disabled]:text-(--text-disabled)"
-            aria-hidden="true"
+          <span
+            class="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-5"
           />
+          <span
+            class="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-10"
+          />
+          <span
+            class="relative flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
+          >
+            <i
+              :class="icon || 'az az-cloud-upload'"
+              class="text-body-lg text-(--text-default) group-data-[disabled]:text-(--text-disabled)"
+              aria-hidden="true"
+            />
+          </span>
         </span>
 
         <div class="flex max-w-(--container-md) flex-col items-center gap-(--spacing-2xs)">

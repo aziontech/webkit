@@ -1,19 +1,12 @@
 <script setup lang="ts">
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import { useLocale } from '@aziontech/ui/use-locale'
 
   import ResourceSummaryCard from '../parts/resource-summary-card.vue'
   import { webAppResource } from '../sample'
-
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 </script>
 
 <template>
-  <ResourceSummaryCard
-    :resource="webAppResource"
-    :created="`${ago('2026-10-13T12:00:00Z')} by Riley Carter`"
-  >
+  <ResourceSummaryCard :resource="webAppResource">
     <template #source>
       <div class="flex min-w-0 items-center gap-(--spacing-xs)">
         <i

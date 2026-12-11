@@ -233,10 +233,10 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 ## Related
 
-- `view/view-ticket-inbox` — the ticket list; its statuses are the ones a response can set.
-- `account/account-personal-tokens` — the same list, drawer and confirmation pattern.
-- `settings/settings-form` — the other settings pages and their save states.
-- `edit/edit-delete-dialog` — the typed confirmation for a library many teams share.
+- `view/view-ticket-inbox`: the ticket list; its statuses are the ones a response can set.
+- `account/account-personal-tokens`: the same list, drawer and confirmation pattern.
+- `settings/settings-form`: the other settings pages and their save states.
+- `edit/edit-delete-dialog`: the typed confirmation for a library many teams share.
 
 ## Variants
 
@@ -432,6 +432,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
   const loadFailed = computed(() => props.error !== '')
   const firstUse = computed(() => !props.loading && !loadFailed.value && status.value === 'empty')
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const editing = computed(() =>
@@ -484,9 +485,12 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           title="Canned responses"
           description="Saved replies agents insert into a ticket, with the requester's details filled in."
@@ -505,7 +509,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <header
             v-if="!loadFailed && !firstUse"
             class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -544,10 +548,12 @@ Each variant is the same screen in another state: `get_block("settings/settings-
             key="card-empty"
             v-else-if="firstUse"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-reply"
                 title="No canned responses yet"
                 description="Save the replies your team sends again and again. An agent inserts one into a ticket in two clicks, with the requester's name and the ticket number filled in."
@@ -568,6 +574,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           <ResponsesTable
             key="card-table"
             v-else
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
@@ -1228,7 +1236,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                 size="small"
               />
               <span class="text-body-xs text-(--text-muted)">
-                {{ visibilityLabels[row.visibility] }} · {{ usesOf(row.usageCount) }}
+                {{ visibilityLabels[row.visibility] }}, {{ usesOf(row.usageCount) }}
               </span>
             </div>
           </div>

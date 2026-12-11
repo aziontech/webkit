@@ -1,16 +1,14 @@
 <script setup lang="ts">
-  import Accordion from '@aziontech/ui/accordion'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
   import Pagination from '@aziontech/ui/pagination-root'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
-  import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import { useCollection } from '@aziontech/ui/use-collection'
+  import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
   import type {
@@ -59,19 +57,39 @@
       ...service,
       settings: service.environments
         .map((environment) => settingName(environment.settingId))
-        .join(' ')
+        .join(' '),
+      settingNames: service.environments.map((environment) => settingName(environment.settingId)),
+      environmentNames: service.environments.map((environment) => environment.name)
     }))
   )
+  const serviceProperties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: 'Service' },
+    {
+      key: 'settingNames',
+      label: 'Deployment Setting',
+      options: props.settingList.map((setting) => ({ value: setting.name }))
+    },
+    {
+      key: 'environmentNames',
+      label: 'Environment',
+      options: [
+        ...new Set(
+          props.serviceList.flatMap((service) => service.environments.map((env) => env.name))
+        )
+      ].map((value) => ({ value }))
+    }
+  ])
   const {
     items: pagedServices,
     totalCount: matchingServiceCount,
-    filterProps: serviceFilterProps,
+    propertyFilterProps: serviceFilterProps,
     paginationProps: servicePaginationProps,
     clearFilters: clearServiceSearch
   } = useCollection({
     items: serviceRows,
     columns: [{ accessorKey: 'name' }, { accessorKey: 'settings' }],
     filtering: { fields: ['name', 'settings'] },
+    propertyFiltering: { properties: serviceProperties },
     pagination: { pageSize: SERVICES_PAGE_SIZE, pageSizeOptions: [SERVICES_PAGE_SIZE] }
   })
   const sharedCount = computed(
@@ -96,169 +114,162 @@
 </script>
 
 <template>
-  <SettingsGroup
-    label="All services"
-    anchor="all-services"
-    hint="Every service, every environment, and the Deployment Setting each one publishes with."
+  <Card
+    v-if="firstLoad"
+    key="loading"
+    :padded="false"
   >
-    <Card :padded="false">
-      <template #default>
-        <div
-          v-if="firstLoad"
-          class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)"
-        >
-          <Skeleton
-            width="40%"
-            height="1.25rem"
-          />
-          <Skeleton height="2.5rem" />
-        </div>
-        <EmptyState
-          :heading-level="3"
-          v-else-if="!serviceList.length"
-          size="small"
-          icon="az az-server"
-          title="No services yet"
-          description="Each environment of a new service is linked to a matching Deployment Setting automatically."
+    <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)">
+      <Skeleton
+        width="40%"
+        height="1.25rem"
+      />
+      <Skeleton height="2.5rem" />
+    </div>
+  </Card>
+  <Card
+    v-else-if="!serviceList.length"
+    key="empty"
+    :padded="false"
+    class="flex-1"
+  >
+    <EmptyState
+      :heading-level="2"
+      size="small"
+      class="flex-1"
+      icon="az az-server"
+      title="No services yet"
+      description="Each environment of a new service is linked to a matching Deployment Setting automatically."
+    />
+  </Card>
+  <div
+    v-else
+    :data-empty="!matchingServiceCount || undefined"
+    class="flex min-h-0 min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
+    <header class="flex flex-wrap items-center gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow basis-(--container-2xs)">
+        <PropertyFilter
+          v-bind="serviceFilterProps"
+          :show-clear="serviceFilterProps.totalCount > 0"
+          placeholder="Filter services"
+          aria-label="Filter services"
         />
-        <Accordion
-          v-else
-          type="single"
-          icon-position="leading"
-          collapsible
+      </div>
+      <p class="m-0 flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
+        <span
+          class="text-body-sm text-(--text-muted)"
+          dir="auto"
+          >{{ reachLabel(serviceList.length) }}</span
         >
-          <Accordion.Item value="all-services">
-            <Accordion.Trigger :heading-level="3">
-              <span class="flex flex-1 flex-wrap items-center gap-(--spacing-sm)">
-                <span class="text-label-md text-(--text-default)">All services</span>
-                <span
-                  class="text-body-sm text-(--text-muted)"
-                  dir="auto"
-                  >{{ reachLabel(serviceList.length) }}</span
+        <Tag
+          v-if="sharedCount"
+          :label="`${sharedCount} on a shared setting`"
+          severity="warning"
+          size="small"
+        />
+      </p>
+    </header>
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
+      <div
+        v-if="!matchingServiceCount"
+        role="status"
+        class="flex flex-1 flex-col"
+      >
+        <EmptyState
+          :heading-level="2"
+          size="small"
+          class="flex-1"
+          icon="az az-search"
+          title="No matching services"
+          description="No service matches these filters."
+        >
+          <template #actions>
+            <Button
+              label="Clear filters"
+              variant="outline"
+              size="small"
+              @click="clearServiceSearch"
+            />
+          </template>
+        </EmptyState>
+      </div>
+      <ul
+        v-else
+        class="m-0 flex list-none flex-col p-0"
+        aria-label="Services"
+      >
+        <li
+          v-for="service in pagedServices"
+          :key="service.id"
+          class="flex min-w-0 flex-col gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md) last:border-b-0"
+        >
+          <TableCellLink
+            :label="service.name"
+            :href="`/services/${service.id}`"
+            destination="Services"
+          />
+          <div
+            v-for="environment in service.environments"
+            :key="environment.name"
+            class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)"
+          >
+            <Tag
+              :label="environment.name"
+              severity="neutral"
+              size="small"
+            />
+            <Tag
+              :label="deploymentLabel(environment.deploymentPolicy)"
+              severity="info"
+              size="small"
+            />
+            <Select
+              :model-value="environment.settingId"
+              size="medium"
+              class="min-w-0 grow basis-(--container-2xs)"
+              :display-value="settingName"
+              @update:model-value="(value) => rebind(service, environment, value)"
+            >
+              <Select.Trigger
+                :aria-label="`Deployment Setting for ${service.name} ${environment.name}`"
+              />
+              <Select.Content>
+                <Select.Item
+                  v-for="option in optionsFor(environment)"
+                  :key="option.id"
+                  :value="option.id"
+                  :disabled="option.status === 'Inactive'"
                 >
-                <Tag
-                  v-if="sharedCount"
-                  :label="`${sharedCount} on a shared setting`"
-                  severity="warning"
-                  size="small"
-                />
-              </span>
-            </Accordion.Trigger>
-            <Accordion.Content>
-              <div class="flex min-w-0 flex-col gap-(--spacing-md)">
-                <Input
-                  v-bind="serviceFilterProps"
-                  size="medium"
-                  placeholder="Search services or settings"
-                  aria-label="Search services or Deployment Settings"
-                  class="w-full"
-                >
-                  <template #leading>
-                    <i
-                      class="az az-search"
-                      aria-hidden="true"
-                    />
-                  </template>
-                </Input>
-                <div
-                  v-if="!matchingServiceCount"
-                  role="status"
-                >
-                  <EmptyState
-                    :heading-level="3"
-                    size="small"
-                    icon="az az-search"
-                    title="No matching services"
-                    :description="`No service or setting matches “${serviceFilterProps.modelValue}”.`"
-                  >
-                    <template #actions>
-                      <Button
-                        label="Clear search"
-                        variant="outline"
-                        size="small"
-                        @click="clearServiceSearch"
-                      />
-                    </template>
-                  </EmptyState>
-                </div>
-                <ul
-                  v-else
-                  class="m-0 flex list-none flex-col p-0"
-                  aria-label="Services"
-                >
-                  <li
-                    v-for="service in pagedServices"
-                    :key="service.id"
-                    class="flex min-w-0 flex-col gap-(--spacing-xs) border-b border-(--border-muted) py-(--spacing-sm) last:border-b-0"
-                  >
-                    <TableCellLink
-                      :label="service.name"
-                      :href="`/services/${service.id}`"
-                      destination="Services"
-                    />
-                    <div
-                      v-for="environment in service.environments"
-                      :key="environment.name"
-                      class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)"
-                    >
-                      <Tag
-                        :label="environment.name"
-                        severity="neutral"
-                        size="small"
-                      />
-                      <Tag
-                        :label="deploymentLabel(environment.deploymentPolicy)"
-                        severity="info"
-                        size="small"
-                      />
-                      <Select
-                        :model-value="environment.settingId"
-                        size="medium"
-                        class="min-w-0 grow basis-(--container-2xs)"
-                        :display-value="settingName"
-                        @update:model-value="(value) => rebind(service, environment, value)"
-                      >
-                        <Select.Trigger
-                          :aria-label="`Deployment Setting for ${service.name} ${environment.name}`"
-                        />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in optionsFor(environment)"
-                            :key="option.id"
-                            :value="option.id"
-                            :disabled="option.status === 'Inactive'"
-                          >
-                            {{ option.name }}
-                          </Select.Item>
-                        </Select.Content>
-                      </Select>
-                      <Tag
-                        v-if="environment.auto"
-                        key="auto"
-                        label="Linked automatically"
-                        severity="neutral"
-                        size="small"
-                      />
-                      <Tag
-                        key="shared"
-                        v-if="boundTo(environment.settingId).length > 1"
-                        :label="`Shared · ${reachLabel(boundTo(environment.settingId).length)}`"
-                        severity="warning"
-                        size="small"
-                      />
-                    </div>
-                  </li>
-                </ul>
-                <Pagination
-                  v-if="matchingServiceCount > SERVICES_PAGE_SIZE"
-                  v-bind="servicePaginationProps"
-                  aria-label="Services pages"
-                />
-              </div>
-            </Accordion.Content>
-          </Accordion.Item>
-        </Accordion>
-      </template>
+                  {{ option.name }}
+                </Select.Item>
+              </Select.Content>
+            </Select>
+            <Tag
+              v-if="environment.auto"
+              key="auto"
+              label="Linked automatically"
+              severity="neutral"
+              size="small"
+            />
+            <Tag
+              key="shared"
+              v-if="boundTo(environment.settingId).length > 1"
+              :label="`Shared by ${reachLabel(boundTo(environment.settingId).length)}`"
+              severity="warning"
+              size="small"
+            />
+          </div>
+        </li>
+      </ul>
     </Card>
-  </SettingsGroup>
+    <Pagination
+      v-if="matchingServiceCount > SERVICES_PAGE_SIZE"
+      v-bind="servicePaginationProps"
+      aria-label="Services pages"
+    />
+  </div>
 </template>

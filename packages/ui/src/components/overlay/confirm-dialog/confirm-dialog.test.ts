@@ -18,7 +18,7 @@ const settle = async () => {
 const byTestId = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
 describe('ConfirmDialog', () => {
-  it('opens at the medium width by default', async () => {
+  it('opens at the small width by default', async () => {
     const { getByTestId } = within(render(Default).container as HTMLElement)
 
     await fireEvent.click(getByTestId('confirm-dialog__trigger'))
@@ -26,7 +26,7 @@ describe('ConfirmDialog', () => {
 
     expect(document.body.querySelector('[role="alertdialog"] [data-size]')).toHaveAttribute(
       'data-size',
-      'medium'
+      'small'
     )
   })
 
@@ -238,8 +238,8 @@ describe('ConfirmDialog', () => {
         expect(document.activeElement).toBe(byTestId('confirm-dialog__phrase'))
       )
       const field = byTestId('confirm-dialog__phrase') as HTMLInputElement
-      const label = document.getElementById(field.getAttribute('aria-labelledby') ?? '')
-      expect(label?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Type acme-store to confirm.')
+      expect(field).toHaveAccessibleName('Type acme-store to confirm.')
+      expect(byTestId('confirm-dialog__phrase-text')).toHaveAttribute('data-slot', 'copy-text')
       expect(field.getAttribute('autocapitalize')).toBe('off')
       expect(field.getAttribute('autocorrect')).toBe('off')
       expect(field.getAttribute('spellcheck')).toBe('false')

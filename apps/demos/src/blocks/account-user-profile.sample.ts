@@ -1,3 +1,5 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+
 import type {
   UserProfileData,
   UserProfileNotificationSettings,
@@ -32,11 +34,13 @@ function buildYearItems(year: number, seed: number) {
 }
 
 export const sampleProfile: UserProfileData = {
+  id: 'usr_8R4mT2QxKX92',
   firstName: 'Jane',
   lastName: 'Doe',
   handle: 'jane.doe',
   role: 'Account owner',
   email: 'jane.doe@example.com',
+  avatar: janeDoeAvatar,
   alternateEmails: ['jane.doe@example.com', 'ops@example.com'],
   phoneCountry: 'US',
   phoneDigits: '4155550142',
@@ -45,6 +49,8 @@ export const sampleProfile: UserProfileData = {
   language: 'en',
   location: 'San Francisco, United States',
   memberSince: '2023',
+  lastSignInAt: '2026-11-28T09:12:00Z',
+  updatedAt: '2026-11-21T16:40:00Z',
   bio: 'Building the Acme storefront on Azion Applications and Functions.',
   websiteUrl: 'https://example.com/jane',
   privateProfile: false,
@@ -75,12 +81,13 @@ export const sampleNotifications: UserProfileNotificationSettings = {
   deployAlertsChannel: 'failures',
   copilotSessionsChannel: 'both',
   tokenAlerts: true,
-  releaseNotes: true
+  releaseNotes: true,
+  productUpdates: true
 }
 
 export const samplePreferences: UserProfilePreferences = {
-  theme: 'system',
-  keyboardShortcuts: true
+  keyboardShortcuts: true,
+  reduceMotion: false
 }
 
 const sampleYearsSource: UserProfileYearActivity[] = [

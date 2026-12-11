@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -38,7 +38,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` bound with `
 
 ### C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
 
-`DataTable` with `v-bind="tableProps"` in a flush `Card`, sortable by name, role and status. Name: a square `Avatar` with the initials and the name (or the email while the invitation is pending). Email in its own column, left to right in every language. Role is a small `Tag`: Owner (`variant="primary"`, the one orange value), Admin (info), Developer and Viewer (neutral). Status is `TableCellStatus`: Active (success), Invited (warning), Inactive (secondary). Last active is `TableCellTime`, or `Not signed in yet` for an invitation.
+`DataTable` with `v-bind="tableProps"` in a flush `Card`, sortable by name, role and status. Name: a square `Avatar` with the initials and the name (or the email while the invitation is pending). Email in its own column, left to right in every language. Role is a small `Tag`: Owner (`variant="primary"`, the one orange value), Admin (info), Developer and Viewer (neutral). Status is `TableCellStatus`: Active (success), Invited (warning), Inactive (neutral). Last active is `TableCellTime`, or `Not signed in yet` for an invitation.
 
 ### D. Teams per person — `MultiSelect`, `Tooltip` (required)
 
@@ -168,10 +168,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `account/account-team-permissions` — what each team can do.
-- `account/account-mfa-settings` — who has multi-factor authentication on.
-- `account/account-activity-history` — where invitations and removals are audited.
-- `state/state-form-validation` (SectionRejected) — the error pattern the invite form follows.
+- `account/account-team-permissions`: what each team can do.
+- `account/account-mfa-settings`: who has multi-factor authentication on.
+- `account/account-activity-history`: where invitations and removals are audited.
+- `state/state-form-validation` (SectionRejected): the error pattern the invite form follows.
 
 ## Variants
 
@@ -223,6 +223,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     name: string
     /** Sign-in email. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The account owner, who cannot be edited or removed. */
     owner: boolean
     /** What they can do on the account. */
@@ -339,6 +341,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     propertyFilterProps,
     preferencesProps,
     matchingItems,
+    status,
     clearFilters
   } = useCollection({
     items,
@@ -350,6 +353,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
   })
 
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => usersTableEl.value?.exportCsv()
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
@@ -520,8 +526,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Users"
         description="The people who can sign in to this account. Their role decides what they can do on the account; their teams decide which resources they reach."
@@ -546,7 +552,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
         <UsersControls
           v-if="!error"
           :property-filter-props="propertyFilterProps"
@@ -567,6 +573,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
         <UsersTable
           v-else
           ref="usersTableEl"
+          :data-empty="empty || undefined"
+          class="data-[empty]:flex-1"
           :table-props="tableProps"
           :pagination-props="paginationProps"
           :loading="loading"
@@ -639,6 +647,12 @@ Each variant is the same screen in another state: `get_block("account/account-us
 ## `sample.ts`
 
 ```ts
+import lenaFischerAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import marcoBianchiAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import priyaNairAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import averyStoneAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import jordanReyesAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { UsersTeam, UsersUser } from './account-users.vue'
 
 const DAY = 86_400_000
@@ -659,6 +673,7 @@ export const sampleUsers: UsersUser[] = [
     id: 'u-1',
     name: 'Avery Stone',
     email: 'avery.stone@example.com',
+    avatar: averyStoneAvatar,
     owner: true,
     role: 'Owner',
     teams: ['administrators'],
@@ -669,6 +684,7 @@ export const sampleUsers: UsersUser[] = [
     id: 'u-2',
     name: 'Jordan Reyes',
     email: 'jordan.reyes@example.com',
+    avatar: jordanReyesAvatar,
     owner: false,
     role: 'Admin',
     teams: ['administrators', 'security'],
@@ -679,6 +695,7 @@ export const sampleUsers: UsersUser[] = [
     id: 'u-3',
     name: 'Priya Nair',
     email: 'priya.nair@example.com',
+    avatar: priyaNairAvatar,
     owner: false,
     role: 'Developer',
     teams: ['developers'],
@@ -699,6 +716,7 @@ export const sampleUsers: UsersUser[] = [
     id: 'u-5',
     name: 'Lena Fischer',
     email: 'lena.fischer@example.com',
+    avatar: lenaFischerAvatar,
     owner: false,
     role: 'Viewer',
     teams: ['finance'],
@@ -709,6 +727,7 @@ export const sampleUsers: UsersUser[] = [
     id: 'u-6',
     name: 'Marco Bianchi',
     email: 'marco.bianchi@example.com',
+    avatar: marcoBianchiAvatar,
     owner: false,
     role: 'Viewer',
     teams: [],
@@ -1027,6 +1046,8 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 items-center gap-(--spacing-sm)">
           <Avatar
+            :src="pending?.avatar"
+            :alt="pending ? displayName(pending) : ''"
             :label="pending ? displayName(pending) : ''"
             size="medium"
             variant="square"
@@ -1372,6 +1393,8 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
         <template #cell-name="{ row }">
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
             <Avatar
+              :src="row.avatar"
+              :alt="displayName(row)"
               :label="displayName(row)"
               size="small"
               variant="square"

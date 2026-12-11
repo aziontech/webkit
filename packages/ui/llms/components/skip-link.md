@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- A link inside content that should always be visible → use `link`.
-- Jumping between sections of one page (an in-page table of contents) → use `link` with a `#hash` `href`.
+- A link inside content that should always be visible: use `link`.
+- Jumping between sections of one page (an in-page table of contents): use `link` with a `#hash` `href`.
 - A page with no repeated block before its content (a bare sign-in form) gains nothing from one; do not add it there.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [link](link.md) — the always-visible navigation link; use it for any visible jump.
-- [console-layout](console-layout.md), `site-layout`, `doc-layout` — the page shells that render the main landmark the skip link targets.
+- [link](link.md): the always-visible navigation link; use it for any visible jump.
+- [console-layout](console-layout.md), `site-layout`, `doc-layout`: the page shells that render the main landmark the skip link targets.
 
 ## Props
 
@@ -47,7 +47,7 @@
 - Visual states: `hidden` (at rest: clipped to 1 px and out of the layout, still in the tab order and the accessibility tree), `focused` (shown at the top-start corner of the viewport with the surface, border, shadow and focus ring), `hover` while shown (label underlined).
 - Activation: when `href` is a `#hash` that resolves to an element, the element is focused; if it is not natively focusable and has no `tabindex`, it gets `tabindex="-1"` for the hand-off and loses it on `blur`. Native hash navigation (scroll and URL hash) still runs.
 - A `href` that is empty, external or names no element: the link behaves as a plain anchor; no focus hand-off.
-- Not applicable: `disabled`, `loading`, `readonly`, `invalid`, `empty`, `error`, `open`/`closed` — a skip link has none of these states; no `data-*` state attribute is rendered.
+- Not applicable: `disabled`, `loading`, `readonly`, `invalid`, `empty`, `error`, `open`/`closed`, a skip link has none of these states; no `data-*` state attribute is rendered.
 - Consumer attributes (`id`, `aria-*`, `data-*`, listeners, `class`) land on the anchor through `v-bind="$attrs"`.
 
 ## Accessibility

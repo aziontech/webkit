@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: f48aff9b3a42893a29dc64b036217513ba1dbebb99bcfa22f8696d9e8b7f108e
+checksum: 2f6ae3b81ce8fc0f19ffe212dca63c9f8a0c0994fd3e8b4345e421d469408836
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -30,17 +30,17 @@ item, on top of the existing `ChartCard` handles.
 
 ## When NOT to use
 
-- A fixed dashboard whose layout the product decides → a plain CSS grid of `chart-card`s (see the `dashboard/dashboard-analytics` block).
-- Two or three panes whose boundary the reader drags → use `resizable`.
-- Reordering the rows of a list or a table → use the table's reorderable rows or `transfer-list`.
-- A grid of resources the reader selects, not arranges → use `card-list`.
+- A fixed dashboard whose layout the product decides: a plain CSS grid of `chart-card`s (see the `dashboard/dashboard-analytics` block).
+- Two or three panes whose boundary the reader drags: use `resizable`.
+- Reordering the rows of a list or a table: use the table's reorderable rows or `transfer-list`.
+- A grid of resources the reader selects, not arranges: use `card-list`.
 
 ## Related
 
-- `chart-card` — the card each `DashboardGrid.Item` holds; its `DragHandle` and `ResizeHandle` drive the board.
-- `resizable` — split panes with a draggable divider, not a grid of cards.
-- `card-list` — a selectable collection of item cards with a fixed layout.
-- `page-header` — the title over the board, with the Edit layout and Reset layout actions beside it.
+- `chart-card`: the card each `DashboardGrid.Item` holds; its `DragHandle` and `ResizeHandle` drive the board.
+- `resizable`: split panes with a draggable divider, not a grid of cards.
+- `card-list`: a selectable collection of item cards with a fixed layout.
+- `page-header`: the title over the board, with the Edit layout and Reset layout actions beside it.
 
 ## Best practices
 
@@ -92,7 +92,7 @@ item, on top of the existing `ChartCard` handles.
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and the item from their own entries:
+Tree-shaking alternative: the standalone root and the item from their own entries:
 
 ```vue
 <script setup>
@@ -109,9 +109,9 @@ that `ChartCard` reads when it renders inside one: the card's `draggable` and `r
 board's `editing`, its span, height and bounds come from the layout entry, and its handles' moves,
 drags and resizes go to the board. `ChartCard` keeps working on its own outside a board.
 
-- `dashboard-grid-item/dashboard-grid-item.vue` — One cell of the grid, an `<li>` that spans the entry's columns (capped at the grid's current column count) and, when the entry has a `height`, that many pixels. It is the drop target while another item is dragged (`data-over` while hovered), registers its `label` for announcements, and returns focus to the handle that moved it.
-  - Props: `itemId: string` (required — the `id` of its layout entry), `label?: string` (default `''` — the name the live region announces; empty uses `Item <position>` from the locale catalog).
-  - Slot: `default` — the item's content, normally one `ChartCard`.
+- `dashboard-grid-item/dashboard-grid-item.vue`: One cell of the grid, an `<li>` that spans the entry's columns (capped at the grid's current column count) and, when the entry has a `height`, that many pixels. It is the drop target while another item is dragged (`data-over` while hovered), registers its `label` for announcements, and returns focus to the handle that moved it.
+  - Props: `itemId: string` (required: the `id` of its layout entry), `label?: string` (default `''`, the name the live region announces; empty uses `Item <position>` from the locale catalog).
+  - Slot: `default`: the item's content, normally one `ChartCard`.
   - `data-testid` fallback: `dashboard-grid-item`.
 
 Resulting layout:
@@ -246,8 +246,8 @@ ping or a save of one row. They are outcomes of a drag or a key, so they carry n
 
 ## Examples
 
-- Default — six cards on a 12-column board, read-only.
-- Editing — the same board with `editing` on; the args delta is `editing` only.
+- Default: six cards on a 12-column board, read-only.
+- Editing: the same board with `editing` on; the args delta is `editing` only.
 
 ## Constraints — DO NOT
 

@@ -1,0 +1,64 @@
+{
+  "id": "detail/detail-source",
+  "name": "DetailSource",
+  "title": "Blocks/Detail/DetailSource",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The source files of a version or deployment, laid out like a code host: full width, a collapsible `ResizablePane` on the left holds the file `Tree` (medium rows, scrolling with faded edges) with a Go to file search, and the right pane holds the open file under a bar with the files toggle, the path as a `Breadcrumb` whose crumbs open their folder as a bucket-style list, the line count and size and the file's actions. The root carries `data-layout-fill`, so it takes the height under a console layout header and its panes scroll. The primary reads the file in a `CodeBlock` with line numbers, with Copy and an Edit button; Edit opens the file in a `CodeEditor` with Cancel and Save changes, drafts kept per file and marked Edited in the tree; Diff lists only the changed files with their added and removed line counts and reads the open one as a unified or split diff in the `CodeBlock`. When files carry an earlier version, View changes and View files switch between Read and Diff; `readonly` drops Edit for a version that cannot change. Built from `ResizableRoot`, `ResizablePane`, `ResizableHandle`, `Tree`, `Input`, `ScrollArea`, `Breadcrumb`, `IconButton`, `CopyButton`, `Button`, `ToggleGroup`, `Table`, `TableCellLink`, `CodeBlock`, `CodeEditor`, `Skeleton` and `EmptyState`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "source files",
+    "source code viewer",
+    "file browser",
+    "file tree with code",
+    "code explorer",
+    "repository files",
+    "version source",
+    "deployment source",
+    "edit source file",
+    "code editor page",
+    "source diff",
+    "changed files",
+    "compare versions",
+    "unified diff",
+    "split diff",
+    "arquivos do código",
+    "visualizador de código",
+    "árvore de arquivos",
+    "editar arquivo",
+    "diff do código",
+    "arquivos alterados"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
+  "primary": {
+    "name": "Read",
+    "file": "detail-source.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/source-files.ts",
+    "composables/use-files-pane.ts",
+    "parts/source-file-bar.vue",
+    "parts/source-files-pane.vue"
+  ],
+  "variants": [
+    {
+      "name": "Edit",
+      "summary": "The open file in a `CodeEditor` that fills the pane, with Cancel and Save changes in its bar; Save changes stays disabled until a file differs, and every edited file reads Edited in the tree.",
+      "file": "variants/edit.vue"
+    },
+    {
+      "name": "Diff",
+      "summary": "Only the changed files in the tree, each with its added and removed line counts, and the open file as a diff against the earlier version in the `CodeBlock`, with a Unified and Split `ToggleGroup` in the bar.",
+      "file": "variants/diff.vue"
+    },
+    {
+      "name": "Readonly",
+      "summary": "A version that cannot change: `readonly` drops Edit from the bar, so the files only read, and View changes opens the diff against the earlier version.",
+      "file": "variants/readonly.vue"
+    }
+  ]
+}

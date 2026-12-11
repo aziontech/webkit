@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 32073f7268f911256a4df4dfa076e372f43736277861e14bdd1bff95528bcb14
+checksum: be0c83c6eaaed007476fd14ec6a58f474c7d4fff8e26557cb93361368e53b0b7
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs — `--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions — so the front door reads as a front door and not as one more article. An article page uses `DocPageHeader` instead.
+The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs (`--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions) so the front door reads as a front door and not as one more article. An article page uses `DocPageHeader` instead.
 
 ## When to use
 
@@ -23,14 +23,14 @@ The masthead of a documentation home: a display-size `h1`, a deck capped at a re
 
 ## When NOT to use
 
-- On an article or reference page → use `DocPageHeader` (breadcrumb, last updated, page actions).
-- On the marketing site → use `Hero` or a page section.
+- On an article or reference page: use `DocPageHeader` (breadcrumb, last updated, page actions).
+- On the marketing site: use `Hero` or a page section.
 
 ## Related
 
-- `DocPageHeader` — the article masthead.
-- `CopyPromptButton` — the second action of the row.
-- `DocAgentCard` — the agent card that usually opens the first section under the hero.
+- `DocPageHeader`: the article masthead.
+- `CopyPromptButton`: the second action of the row.
+- `DocAgentCard`: the agent card that usually opens the first section under the hero.
 
 ## Best practices
 
@@ -131,7 +131,7 @@ _none_
 
 ## Responsive
 
-- The title steps 30 → 36 → 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
+- The title steps 30 > 36 > 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
 - The action row wraps; at 390 px `CopyPromptButton` drops under `Get started`.
 - Reflow: no horizontal scroll at 320 px.
 
@@ -142,8 +142,8 @@ _none_
 
 ## Examples
 
-- Default — the docs-home masthead with `Get started`, `CopyPromptButton` and the note.
-- Title only — `title` alone, for a section landing with no actions.
+- Default: the docs-home masthead with `Get started`, `CopyPromptButton` and the note.
+- Title only: `title` alone, for a section landing with no actions.
 
 ## Constraints — DO NOT
 

@@ -121,7 +121,7 @@
       <Popover.Content>
         <div class="flex min-w-0 flex-col p-(--spacing-2xs)">
           <p class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)">
-            {{ field.label }} · top values
+            {{ field.label }}: top values
           </p>
 
           <Item

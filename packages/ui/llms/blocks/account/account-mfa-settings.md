@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-mfa-settings/account-mfa-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-mfa-settings")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -137,9 +137,9 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `auth/auth-sign-in` — `MfaSetup` and `MfaCode`, the person's own side.
-- `account/account-users` — the people in the account.
-- `account/account-activity-history` — where MFA changes are audited.
+- `auth/auth-sign-in`: `MfaSetup` and `MfaCode`, the person's own side.
+- `account/account-users`: the people in the account.
+- `account/account-activity-history`: where MFA changes are audited.
 
 ## Variants
 
@@ -176,6 +176,8 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     name: string
     /** Sign-in email, shown under the name. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The second factor in use, such as Authenticator app; empty when none. */
     method: string
     /** Whether the person signs in with a second factor. */
@@ -283,8 +285,8 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Multi-factor authentication"
         description="Who signs in with a second factor, and whether the account requires one."
@@ -302,7 +304,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -474,6 +476,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     propertyFilterProps,
     preferencesProps,
     matchingItems,
+    status,
     clearFilters
   } = useCollection({
     items: rows,
@@ -485,6 +488,9 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   })
 
   const membersTableEl = ref<TableExposed<MemberRow> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => membersTableEl.value?.exportCsv({ filename: 'mfa-status.csv' })
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: MemberRow) => {
@@ -494,7 +500,10 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div
+    :data-empty="empty || undefined"
+    class="flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
     <header
       v-if="!loadFailed"
       class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -573,6 +582,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
       key="card-2"
       v-else
       :padded="false"
+      class="flex-1"
     >
       <template #default>
         <DataTable
@@ -586,6 +596,8 @@ Each variant is the same screen in another state: `get_block("account/account-mf
           <template #cell-name="{ row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Avatar
+                :src="row.avatar"
+                :alt="row.name"
                 :label="row.name"
                 size="small"
                 variant="square"
@@ -683,6 +695,12 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 ## `sample.ts`
 
 ```ts
+import lenaFischerAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import marcoBianchiAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import priyaNairAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import averyStoneAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import jordanReyesAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { MfaSettingsMember } from './account-mfa-settings.vue'
 
 const DAY = 86_400_000
@@ -693,6 +711,7 @@ export const sampleMembers: MfaSettingsMember[] = [
     id: 'm-1',
     name: 'Avery Stone',
     email: 'avery.stone@example.com',
+    avatar: averyStoneAvatar,
     method: 'Authenticator app',
     enabled: true,
     since: new Date(REFERENCE - 210 * DAY)
@@ -701,6 +720,7 @@ export const sampleMembers: MfaSettingsMember[] = [
     id: 'm-2',
     name: 'Jordan Reyes',
     email: 'jordan.reyes@example.com',
+    avatar: jordanReyesAvatar,
     method: 'Authenticator app',
     enabled: true,
     since: new Date(REFERENCE - 40 * DAY)
@@ -709,6 +729,7 @@ export const sampleMembers: MfaSettingsMember[] = [
     id: 'm-3',
     name: 'Priya Nair',
     email: 'priya.nair@example.com',
+    avatar: priyaNairAvatar,
     method: '',
     enabled: false,
     since: null
@@ -717,6 +738,7 @@ export const sampleMembers: MfaSettingsMember[] = [
     id: 'm-4',
     name: 'Lena Fischer',
     email: 'lena.fischer@example.com',
+    avatar: lenaFischerAvatar,
     method: 'Authenticator app',
     enabled: true,
     since: new Date(REFERENCE - 6 * DAY)
@@ -725,6 +747,7 @@ export const sampleMembers: MfaSettingsMember[] = [
     id: 'm-5',
     name: 'Marco Bianchi',
     email: 'marco.bianchi@example.com',
+    avatar: marcoBianchiAvatar,
     method: '',
     enabled: false,
     since: null

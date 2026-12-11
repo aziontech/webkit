@@ -40,7 +40,7 @@
       v-if="!props.loading && props.error"
       :role="hasSlot('error') ? 'alert' : undefined"
       :data-testid="`${testId}__error`"
-      class="sticky start-0 w-full"
+      class="sticky start-0 flex w-full flex-1 flex-col justify-center"
     >
       <SlotOutlet
         v-if="hasSlot('error')"
@@ -74,7 +74,7 @@
     <div
       v-else-if="!props.loading && rowTotal === 0"
       :data-testid="`${testId}__empty`"
-      class="sticky start-0 w-full"
+      class="sticky start-0 flex w-full flex-1 flex-col justify-center"
     >
       <SlotOutlet
         v-if="hasSlot('empty')"

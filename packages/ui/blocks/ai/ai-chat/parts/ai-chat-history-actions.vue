@@ -74,7 +74,7 @@
         <IconButton
           icon="az az-ellipsis"
           aria-label="Thread actions"
-          variant="ghost"
+          variant="outline"
           size="small"
         />
       </DropdownMenuTrigger>

@@ -1,6 +1,6 @@
 # Customer Use Cases Section
 
-> The "what teams use it for" band of a product page: a three-column frame whose first cell carries the band's overline, headline, lead and one call to action, followed by one cell per use case. It is a page section — the site places it from a `{ _id: 'customer-use-cases-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `card-grid`, `registration-frame`, `eyebrow`, `feature-item` and `button` rather than owning any anatomy of its own.
+> The "what teams use it for" band of a product page: a three-column frame whose first cell carries the band's overline, headline, lead and one call to action, followed by one cell per use case. It is a page section (the site places it from a `{ _id: 'customer-use-cases-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `card-grid`, `registration-frame`, `eyebrow`, `feature-item` and `button` rather than owning any anatomy of its own.
 
 - Import: `import CustomerUseCasesSection from '@aziontech/ui/customer-use-cases-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -21,15 +21,15 @@
 
 ## Don’t
 
-- For a grid of features with artwork → use `feature-tiles-section`.
-- For use cases that each link to their own page, or any grid of claims with no single action → use `capability-grid-section`.
-- Inside another band's cell → compose `feature-item` directly.
+- For a grid of features with artwork: use `feature-tiles-section`.
+- For use cases that each link to their own page, or any grid of claims with no single action: use `capability-grid-section`.
+- Inside another band's cell: compose `feature-item` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [feature-item](feature-item.md) — the icon, title and description cell each use case is rendered with.
-- [card-grid](card-grid.md) — the frame grid this band lays its cells in.
+- [feature-item](feature-item.md): the icon, title and description cell each use case is rendered with.
+- [card-grid](card-grid.md): the frame grid this band lays its cells in.
 
 ## Props
 
@@ -45,7 +45,7 @@
 ## States
 
 - Visual states: `default`
-- Empty: when `items` is empty the band renders nothing — not the title cell, not the frame — because a use-case band with no use cases is absent from the page, not an `empty-state`
+- Empty: when `items` is empty the band renders nothing (not the title cell, not the frame) because a use-case band with no use cases is absent from the page, not an `empty-state`
 - The title cell spans two rows from `lg`, so four items fill a three-column grid exactly
 - The eyebrow carries the `//` prefix that marks every marketing section header (decision EB-1).
 
@@ -53,10 +53,10 @@
 
 - Visible focus: owned by the composed `button`, whose anchor carries the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: `Tab` reaches the action link; `Enter` follows it. Nothing else in the band is interactive.
-- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases. The overline is decorative text.
+- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band: use cases. The overline is decorative text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline `var(--text-default)`, lead `var(--text-muted)`; icon colours are `feature-item`'s.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the overline cursor and the button's hover belong to `eyebrow` and `button`, which carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px — the action is a large `button`.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the overline cursor and the button's hover belong to `eyebrow` and `button`, which carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px: the action is a large `button`.
 
 ## Right-to-left
 

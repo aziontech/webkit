@@ -1,3 +1,10 @@
+import ellaGrantAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import dylanRossAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import chloeParkAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import finnWalshAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import avaWilsonAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import brianHughesAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { TeamPermissionsTeam } from './account-team-permissions.vue'
 import type { EditTeamRecord, EditTeamUser } from './parts/edit-team-page.vue'
 
@@ -77,12 +84,12 @@ export const sampleTeams: TeamPermissionsTeam[] = [
 ]
 
 export const sampleAccountUsers: EditTeamUser[] = [
-  { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
-  { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
-  { email: 'chloe.park@example.com', name: 'Chloe Park' },
-  { email: 'dylan.ross@example.com', name: 'Dylan Ross' },
-  { email: 'ella.grant@example.com', name: 'Ella Grant' },
-  { email: 'finn.walsh@example.com', name: 'Finn Walsh' }
+  { email: 'ava.wilson@example.com', name: 'Ava Wilson', avatar: avaWilsonAvatar },
+  { email: 'brian.hughes@example.com', name: 'Brian Hughes', avatar: brianHughesAvatar },
+  { email: 'chloe.park@example.com', name: 'Chloe Park', avatar: chloeParkAvatar },
+  { email: 'dylan.ross@example.com', name: 'Dylan Ross', avatar: dylanRossAvatar },
+  { email: 'ella.grant@example.com', name: 'Ella Grant', avatar: ellaGrantAvatar },
+  { email: 'finn.walsh@example.com', name: 'Finn Walsh', avatar: finnWalshAvatar }
 ]
 
 export const sampleEditedTeam: EditTeamRecord = {

@@ -1,5 +1,6 @@
 import type { ChartColor } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type {
@@ -7,14 +8,6 @@ import type {
   ScanResultsSummary,
   ScanResultsVerdict
 } from './dashboard-scan-results.vue'
-
-/** One option of a Submissions filter. */
-export interface ScanFilterOption {
-  /** The value the filter writes. */
-  value: string
-  /** The label the filter shows. */
-  label: string
-}
 
 export const scanFigures: {
   key: keyof ScanResultsSummary
@@ -86,62 +79,47 @@ export const scanSourceLabels: Record<ScanResultsSource, string> = {
   scheduled: 'Scheduled scan'
 }
 
-export const scanStatusOptions: ScanFilterOption[] = [
+export const scanFilterProperties: FilteringProperty[] = [
   {
-    value: 'all',
-    label: 'Any status'
+    key: 'status',
+    label: 'Status',
+    operators: ['=', '!='],
+    options: [
+      { value: 'analyzing', label: 'In analysis' },
+      { value: 'completed', label: 'Completed' }
+    ]
   },
   {
-    value: 'analyzing',
-    label: 'In analysis'
+    key: 'verdict',
+    label: 'Verdict',
+    operators: ['=', '!='],
+    options: (['clean', 'suspicious', 'flagged', 'pending'] as const).map((value) => ({
+      value,
+      label: scanVerdicts[value].label
+    }))
   },
   {
-    value: 'completed',
-    label: 'Completed'
+    key: 'source',
+    label: 'Source',
+    operators: ['=', '!='],
+    options: (Object.keys(scanSourceLabels) as ScanResultsSource[]).map((value) => ({
+      value,
+      label: scanSourceLabels[value]
+    }))
+  },
+  {
+    key: 'name',
+    label: 'Name',
+    operators: [':', '!:', '=']
+  },
+  {
+    key: 'submitter',
+    label: 'First submitter',
+    operators: [':', '!:', '=']
   }
 ]
 
-export const scanVerdictOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any verdict'
-  },
-  {
-    value: 'clean',
-    label: 'Clean'
-  },
-  {
-    value: 'suspicious',
-    label: 'Suspicious'
-  },
-  {
-    value: 'flagged',
-    label: 'Flagged'
-  }
-]
-
-export const scanSourceOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any source'
-  },
-  {
-    value: 'inline',
-    label: 'Inline scan'
-  },
-  {
-    value: 'api',
-    label: 'API submission'
-  },
-  {
-    value: 'upload',
-    label: 'Manual upload'
-  },
-  {
-    value: 'scheduled',
-    label: 'Scheduled scan'
-  }
-]
+export const scanSearchFields = ['name', 'submitter', 'category', 'type']
 
 export const scanColumns: TableColumn[] = [
   {

@@ -114,7 +114,7 @@
       :data-variant="variant"
       class="m-0 text-pretty text-body-md text-(--text-muted) data-[variant=plain]:px-(--spacing-lg) data-[variant=plain]:pb-(--spacing-lg)"
     >
-      <strong class="font-medium text-(--text-default)">{{ title }}</strong>
+      <strong class="[font-weight:inherit] text-(--text-default)">{{ title }}</strong>
       <template v-if="hasDescription()"
         >{{ ' ' }}<slot>{{ description }}</slot></template
       >

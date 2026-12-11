@@ -2,12 +2,12 @@
  "variants": [
   {
    "name": "Success",
-   "summary": "A run that went live: every step checked, the last one open, a Completed Tag with Deployed in 42s and the view switch in the Logs row, and copy on every step log.",
+   "summary": "A run that went live: every step checked, the last one open, a Completed StatusIndicator with Deployed in 42s and the view switch in the Logs row, and copy on every step log.",
    "file": "blocks/detail/detail-deployment-logs/variants/success.vue"
   },
   {
    "name": "Error",
-   "summary": "A run whose routing rules were rejected: that step is open on its error output with a Failed Tag and the reason in full, the steps behind it read Skipped, and the Logs row names the failed step beside the view switch.",
+   "summary": "A run whose routing rules were rejected: that step is open on its error output with a Failed StatusIndicator and the reason in full, the steps behind it read Skipped, and the Logs row names the failed step beside the view switch.",
    "file": "blocks/detail/detail-deployment-logs/variants/error.vue"
   },
   {
@@ -27,7 +27,7 @@
   },
   {
    "name": "InCreateFlowError",
-   "summary": "The create-flow card after the routing rules were rejected: the Deployment header swaps the status for the Phased or Complete switch, the Logs row names the failed step, that step is open on its error output with a Failed Tag, the steps behind it read Skipped, and the card footer offers Edit (back to the form, values kept) and Redeploy.",
+   "summary": "The create-flow card after the routing rules were rejected: the Deployment header swaps the status for the Phased or Complete switch, the Logs row names the failed step, that step is open on its error output with a Failed StatusIndicator, the steps behind it read Skipped, and the card footer offers Edit (back to the form, values kept) and Redeploy.",
    "file": "blocks/detail/detail-deployment-logs/variants/in-create-flow-error.vue"
   },
   {
@@ -42,7 +42,7 @@
   },
   {
    "name": "DeploymentQueued",
-   "summary": "A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and a not-started `EmptyState` in place of the steps, with no Phased or Complete switch.",
+   "summary": "A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and the `LogViewer` loading state (Waiting for a runner…) in place of the steps, with no Phased or Complete switch.",
    "file": "blocks/detail/detail-deployment-logs/variants/deployment-queued.vue"
   }
  ],

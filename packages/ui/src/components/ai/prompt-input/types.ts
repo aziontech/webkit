@@ -1,3 +1,4 @@
+import type { Severity } from '../../../utils/severity'
 import type { FileTokenGroupItem } from '../../input/file-token-group/file-token-group.vue'
 
 export type PromptInputStatus = 'ready' | 'pending' | 'streaming'
@@ -9,6 +10,7 @@ export interface PromptInputMenuOption {
   icon?: string
   provider?: string
   shortcut?: string
+  severity?: Severity
 }
 
 export interface PromptInputMenu {

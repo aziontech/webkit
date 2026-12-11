@@ -6,11 +6,13 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { toast } from '@aziontech/ui/toast'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { emptyFilter, filterProperties, isFiltered } from '../detail-version-lists'
   import {
     isSourceFolder as isFolder,
     sampleBucket as bucket,
@@ -112,18 +114,23 @@
     folderPath.value = folderPath.value.slice(0, Number(href))
   }
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const upload = () =>
     toast.info('Upload files', {
       description: `Files you upload land in ${bucket} and ship with the next build of this version.`
     })
+  const properties = computed(() =>
+    filterProperties(fileColumns, rows.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         fileColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
@@ -136,9 +143,7 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ListTabHeader
           title="Source"
           :description="`Files this version serves, stored in the ${bucket} bucket.`"
@@ -149,8 +154,9 @@
 
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
-            v-model:search="search"
-            search-label="Search in folder"
+            v-model:query="query"
+            filter-label="Filter in folder"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-source.csv"
             :storage-href="`/object-storage/${bucket}`"
@@ -171,29 +177,13 @@
                 aria-label="Source files"
               >
                 <template #cell-name="{ row }">
-                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                    <i
-                      :class="row.icon"
-                      class="shrink-0 text-body-lg text-(--text-muted)"
-                      aria-hidden="true"
-                    />
-                    <Button
-                      v-if="row.kind !== 'file'"
-                      variant="link"
-                      class="min-w-0 max-w-full"
-                      :title="row.name"
-                      :aria-label="row.kind === 'parent' ? 'Up one folder' : `Open ${row.name}`"
-                      @click="openRow(row)"
-                    >
-                      <span class="truncate">{{ row.name }}</span>
-                    </Button>
-                    <span
-                      v-else
-                      class="truncate text-body-sm text-(--text-default)"
-                      :title="row.name"
-                      >{{ row.name }}</span
-                    >
-                  </div>
+                  <TableCellLink
+                    :label="row.name"
+                    :icon="row.icon"
+                    :description="row.kind === 'parent' ? 'Parent folder' : ''"
+                    :clickable="row.kind !== 'file'"
+                    @click="openRow(row)"
+                  />
                 </template>
                 <template #cell-size="{ value }">
                   <span class="text-body-sm text-(--text-muted)">{{ value }}</span>
@@ -208,18 +198,18 @@
                 <template #empty>
                   <EmptyState
                     key="empty-state-1"
-                    v-if="search.trim()"
+                    v-if="filtered"
                     size="medium"
-                    icon="az az-search"
+                    icon="az az-filter-off"
                     title="No matching source files"
-                    :description="`Nothing matches ${search.trim()}.`"
+                    description="Nothing matches these filters."
                   >
                     <template #actions>
                       <Button
-                        label="Clear search"
+                        label="Clear filters"
                         variant="outline"
                         size="small"
-                        @click="search = ''"
+                        @click="query = emptyFilter()"
                       />
                     </template>
                   </EmptyState>

@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- A third-party player page (YouTube, Vimeo) → use `embed`.
-- A docs clip → use `doc-frame`.
-- A stored file of any type → use `file-preview`.
+- A third-party player page (YouTube, Vimeo): use `embed`.
+- A docs clip: use `doc-frame`.
+- A stored file of any type: use `file-preview`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [embed](embed.md) — third-party players.
-- [file-preview](file-preview.md) — stored files of any type.
+- [embed](embed.md): third-party players.
+- [file-preview](file-preview.md): stored files of any type.
 
 ## Props
 

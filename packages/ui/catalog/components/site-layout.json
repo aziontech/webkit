@@ -70,15 +70,15 @@
   "A site that needs the Azion navigation, footer and search palette without hand-composing `AppHeader`, `NavigationMenu`, `Footer`, `SearchTrigger` and `Command`."
  ],
  "avoidWhen": [
-  "The signed-in console → `ConsoleLayout`. Documentation → `DocLayout`.",
-  "A one-off landing page with no site navigation (a campaign form) → render the sections on their own."
+  "The signed-in console: `ConsoleLayout`. Documentation: `DocLayout`.",
+  "A one-off landing page with no site navigation (a campaign form): render the sections on their own."
  ],
  "related": [
-  "`SiteHeaderSection` — the bar and its mega-menus; `navigation` is bound onto it.",
-  "`SiteFooterSection` — the footer; `footer` is bound onto it. In `variant=\"site\"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.",
-  "`Container`, `Spacer` — the frame the page's sections stack in, inside the slot.",
-  "`Command` — the search palette the bar's search button opens.",
-  "`shell/shell-site` — the block that shows this layout with the azion.com navigation and footer."
+  "`SiteHeaderSection`: the bar and its mega-menus; `navigation` is bound onto it.",
+  "`SiteFooterSection`: the footer; `footer` is bound onto it. In `variant=\"site\"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.",
+  "`Container`, `Spacer`: the frame the page's sections stack in, inside the slot.",
+  "`Command`: the search palette the bar's search button opens.",
+  "`shell/shell-site`: the block that shows this layout with the azion.com navigation and footer."
  ],
  "bestPractices": [
   "Compose the layout once, in the app's root; each route renders only its sections. Never add `SiteHeaderSection`, `SiteFooterSection`, `AppHeader` or `Footer` to a page.",

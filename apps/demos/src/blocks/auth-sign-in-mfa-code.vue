@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Link from '@aziontech/ui/link'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
@@ -7,6 +8,8 @@
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
 
   interface MfaCodeProps extends MfaCodeCardProps {
+    /** Where Sign in with another account leads. */
+    otherAccountHref?: string
     /** Where the product mark leads. */
     homeHref?: string
     /** Where the Documentation button leads. */
@@ -35,8 +38,15 @@
   >
     <MfaCodeCard
       :account="account"
-      :other-account-href="otherAccountHref"
       @verified="(code) => emit('verified', code)"
     />
+
+    <span class="pt-(--spacing-md) text-body-sm">
+      <Link
+        inline
+        :href="otherAccountHref"
+        >{{ copy.otherAccount }}</Link
+      >
+    </span>
   </SignInFrame>
 </template>

@@ -91,7 +91,11 @@ const HTML_COMMENT = /<!--[\s\S]*?-->/g
 const ONLY_COMMENTS = /^(?:\s*<!--[\s\S]*?-->)+\s*$/
 const TASK_MARKER = /^\[[ xX]\]\s+/
 
-type CoreState = { tokens: ReturnType<InstanceType<typeof MarkdownIt>['parse']> }
+type MdTokenList = ReturnType<InstanceType<typeof MarkdownIt>['parse']>
+type CoreState = {
+  tokens: MdTokenList
+  Token: new (type: string, tag: string, nesting: -1 | 0 | 1) => MdTokenList[number]
+}
 type InlineChildren = NonNullable<CoreState['tokens'][number]['children']>
 
 function dropInlineComments(children: InlineChildren): InlineChildren {
@@ -172,9 +176,172 @@ function addHeadingIds(state: CoreState): void {
   })
 }
 
+type Reference = { title: string; href: string }
+
+let referenceMap: Map<string, Reference> | null = null
+
+function references(): Map<string, Reference> {
+  if (referenceMap) return referenceMap
+  const index = buildIndex()
+  referenceMap = new Map<string, Reference>([
+    ...index.components.map(
+      (item) => [item.name, { title: item.title, href: `/components/${item.name}` }] as const
+    ),
+    ...index.components
+      .filter((item) => PASCAL_NAME.test(item.title))
+      .map(
+        (item) => [item.title, { title: item.title, href: `/components/${item.name}` }] as const
+      ),
+    ...index.blocks.map(
+      (block) => [block.id, { title: block.title, href: `/blocks/${block.id}` }] as const
+    )
+  ])
+  return referenceMap
+}
+
+const REFERENCE_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+const PASCAL_NAME = /^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)*$/
+const NOT_A_COMPONENT_BEFORE =
+  /\b(?:variant|value|values|type|prop|props|slot|event|mode|size|state|attribute|key|native|element|tag|html|role|class|token|look|axis)\s*$|[=:.]$/i
+const NOT_A_COMPONENT_AFTER =
+  /^\s*(?:variant|variants|value|values|prop|props|slot|slots|event|events|mode|size|attribute|state|type|look|key|element|role|class|token)\b/i
+
+function referenceTokens(
+  state: CoreState,
+  reference: Reference,
+  self: boolean
+): CoreState['tokens'] {
+  const text = new state.Token('text', '', 0)
+  text.content = reference.title
+  if (self) return [text]
+  const open = new state.Token('link_open', 'a', 1)
+  open.attrSet('href', reference.href)
+  return [open, text, new state.Token('link_close', 'a', -1)]
+}
+
+function headingAnchors(state: CoreState): void {
+  state.tokens.forEach((token, at) => {
+    const id = token.type === 'heading_open' ? token.attrGet('id') : null
+    const inline = state.tokens[at + 1]
+    if (!id || inline?.type !== 'inline' || !inline.children) return
+    const open = new state.Token('link_open', 'a', 1)
+    open.attrSet('href', `#${id}`)
+    open.attrSet('data-doc-anchor', '')
+    open.attrSet('data-docs-heading-anchor', '')
+    const before = new state.Token('html_inline', '', 0)
+    before.content = '<span>'
+    const after = new state.Token('html_inline', '', 0)
+    after.content = '</span><i class="az az-link" aria-hidden="true"></i>'
+    inline.children = [
+      open,
+      before,
+      ...inline.children,
+      after,
+      new state.Token('link_close', 'a', -1)
+    ]
+  })
+}
+
+const HEADING_NUMBER = /^(?:\d+|[A-Z])\.\s+/
+const HEADING_DASH = /\s+[—–]\s+/
+const PART_NEED = /\s*\((required|optional)\)\s*$/
+
+function splitHeading(state: CoreState, children: InlineChildren): CoreState['tokens'] | null {
+  const at = children.findIndex(
+    (child) => child.type === 'text' && HEADING_DASH.test(child.content)
+  )
+  if (at < 0 || !children.slice(at + 1).some((child) => child.type === 'code_inline')) return null
+  const [head, ...rest] = children[at].content.split(HEADING_DASH)
+  const lead = new state.Token('text', '', 0)
+  lead.content = rest.join(': ')
+  const tail = [lead, ...children.slice(at + 1)].filter(
+    (child) => child.type !== 'text' || child.content
+  )
+  const last = tail[tail.length - 1]
+  const need = last?.type === 'text' ? PART_NEED.exec(last.content)?.[1] : undefined
+  if (last && need) last.content = last.content.replace(PART_NEED, '')
+  const intro = new state.Token('text', '', 0)
+  intro.content = need
+    ? `${need === 'required' ? 'Required' : 'Optional'}, built from `
+    : 'Built from '
+  children.splice(at, children.length - at)
+  const title = new state.Token('text', '', 0)
+  title.content = head
+  children.push(title)
+  const open = new state.Token('paragraph_open', 'p', 1)
+  open.block = true
+  open.attrSet('data-docs-parts', '')
+  const inline = new state.Token('inline', '', 0)
+  inline.children = [
+    intro,
+    ...tail.filter((child) => child.type !== 'text' || child.content.trim())
+  ]
+  inline.content = ''
+  const close = new state.Token('paragraph_close', 'p', -1)
+  close.block = true
+  return [open, inline, close]
+}
+
+function headingText(state: CoreState): void {
+  for (let at = state.tokens.length - 1; at >= 0; at -= 1) {
+    const token = state.tokens[at]
+    if (token.type !== 'inline' || state.tokens[at - 1]?.type !== 'heading_open') continue
+    const children = token.children ?? []
+    const first = children[0]
+    if (first?.type === 'text') first.content = first.content.replace(HEADING_NUMBER, '')
+    const meta = splitHeading(state, children)
+    if (meta) {
+      state.tokens.splice(at + 2, 0, ...meta)
+      continue
+    }
+    for (const child of children)
+      if (child.type === 'text') child.content = child.content.replace(/\s+[—–]\s+/g, ': ')
+  }
+}
+
+function linkReferences(self: string) {
+  return (state: CoreState): void => {
+    const known = references()
+    state.tokens.forEach((token, at) => {
+      if (token.type !== 'inline' || !token.children) return
+      if (state.tokens[at - 1]?.type === 'heading_open') return
+      const children = token.children
+      let depth = 0
+      const next: InlineChildren = []
+      children.forEach((child, index) => {
+        if (child.type === 'link_open') depth += 1
+        if (child.type === 'link_close') depth -= 1
+        const reference = child.type === 'code_inline' ? known.get(child.content) : undefined
+        const before = children[index - 1]
+        const after = children[index + 1]
+        const blocked =
+          (before?.type === 'text' && NOT_A_COMPONENT_BEFORE.test(before.content)) ||
+          (after?.type === 'text' && NOT_A_COMPONENT_AFTER.test(after.content))
+        if (
+          !reference ||
+          depth > 0 ||
+          blocked ||
+          !(REFERENCE_ID.test(child.content) || PASCAL_NAME.test(child.content))
+        ) {
+          next.push(child)
+          return
+        }
+        next.push(
+          ...referenceTokens(
+            state,
+            reference,
+            child.content === self || reference.href === `/components/${self}`
+          )
+        )
+      })
+      token.children = next
+    })
+  }
+}
+
 export async function markdown(
   file = '',
-  { headingIds = false } = {}
+  { headingIds = false, linkNames = false } = {}
 ): Promise<InstanceType<typeof MarkdownIt>> {
   const hl = await highlighter()
   const md = new MarkdownIt({
@@ -186,6 +353,10 @@ export async function markdown(
   md.core.ruler.after('drop-html-comments', 'drop-task-markers', dropTaskMarkers)
   md.core.ruler.after('drop-task-markers', 'focusable-tables', focusableTables)
   if (headingIds) md.core.ruler.after('drop-task-markers', 'heading-ids', addHeadingIds)
+  if (headingIds) md.core.ruler.after('heading-ids', 'heading-anchors', headingAnchors)
+  if (linkNames) md.core.ruler.after('drop-task-markers', 'heading-text', headingText)
+  if (linkNames)
+    md.core.ruler.after('heading-text', 'link-references', linkReferences(basename(file, '.md')))
   if (file) {
     const render = md.renderer.rules.link_open
     md.renderer.rules.link_open = (tokens, index, options, env, self) => {
@@ -244,7 +415,7 @@ export type DocPair = {
   do: string
   dont: string
 }
-export type DocCode = { code: string; html: string; lang: string }
+export type DocCode = { code: string; lang: string; file?: string }
 export type DocPart = { html: string } | { pair: DocPair } | { code: DocCode }
 export type DocHeading = { id: string; text: string; depth: number }
 
@@ -308,7 +479,19 @@ function stripItemLabel(tokens: MdToken[]): MdToken[] {
   })
 }
 
-export function markdownParts(md: InstanceType<typeof MarkdownIt>, source: string): DocPart[] {
+const FENCE_FILE = /^(?:title=)?["']?([\w.-]+\.[a-z0-9]+)["']?$/i
+
+export function fenceFile(info: string): { lang: string; file?: string } {
+  const [lang = 'txt', ...meta] = info.trim().split(/\s+/)
+  const file = meta.map((word) => FENCE_FILE.exec(word)?.[1]).find(Boolean)
+  return file ? { lang: lang || 'txt', file } : { lang: lang || 'txt' }
+}
+
+export function markdownParts(
+  md: InstanceType<typeof MarkdownIt>,
+  source: string,
+  fileFor: (lang: string, code: string) => string | undefined = () => undefined
+): DocPart[] {
   const tokens = md.parse(source, {})
   const render = (slice: MdToken[]) => md.renderer.render(slice, md.options, {})
   const parts: DocPart[] = []
@@ -345,8 +528,10 @@ export function markdownParts(md: InstanceType<typeof MarkdownIt>, source: strin
     const token = tokens[at]
     if (token.type === 'fence' && token.level === 0) {
       flush()
-      const lang = token.info.trim().split(/\s+/)[0] || 'txt'
-      parts.push({ code: { code: token.content, html: render([token]), lang } })
+      const { lang, file = fileFor(lang, token.content) } = fenceFile(token.info)
+      parts.push({
+        code: file ? { code: token.content, lang, file } : { code: token.content, lang }
+      })
       at++
       continue
     }
@@ -451,7 +636,7 @@ export function dropToolingSections(source: string): string {
 export async function renderMarkdownFile(
   file: string
 ): Promise<{ parts: DocPart[]; title: string; toc: DocHeading[] }> {
-  const md = await markdown(file, { headingIds: true })
+  const md = await markdown(file, { headingIds: true, linkNames: true })
   const source = stripFrontMatter(readFileSync(file, 'utf8'))
   const title = /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? basename(file, '.md')
   const body = dropToolingSections(source.replace(/^#\s+.+\n/m, ''))
@@ -625,6 +810,26 @@ function demoRoutes(): Map<string, string> {
   return byBlock
 }
 
+const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|vs|etc))[.!?](?=\s+[A-Z`*])/g
+
+export function paragraphs(text: string, sentences = 2): string[] {
+  const out: string[] = []
+  let start = 0
+  let count = 0
+  for (const match of text.matchAll(SENTENCE_END)) {
+    const before = text.slice(0, match.index)
+    if ((before.match(/`/g)?.length ?? 0) % 2) continue
+    count += 1
+    if (count < sentences) continue
+    out.push(text.slice(start, match.index + 1).trim())
+    start = match.index + 1
+    count = 0
+  }
+  const tail = text.slice(start).trim()
+  if (tail) out.push(tail)
+  return out
+}
+
 export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: string[] = []) {
   const exampleDirs = readExampleDirs()
   const demos = demoRoutes()
@@ -746,7 +951,7 @@ export function waysIn(entry: CatalogEntry): ((typeof WAYS_IN)[number] | 'agent'
 }
 
 export async function buildComponent(name: string, catalog: Catalog = readCatalog()) {
-  const md = await markdown(join(SPECS, `${name.replace(/\//g, '-')}.md`))
+  const md = await markdown(join(SPECS, `${name.replace(/\//g, '-')}.md`), { linkNames: true })
   const inline = (text: unknown) => (typeof text === 'string' ? md.renderInline(text) : '')
   const entry = (catalog.imports[name] ?? { import: `@aziontech/ui/${name}` }) as CatalogEntry
   const rows = (list: unknown) =>
@@ -777,7 +982,9 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     structure: entry.structure ?? null,
     channels: waysIn(entry),
     purpose: inline(entry.purpose),
-    purposeRest: inline(splitLead(String(entry.purpose ?? '')).rest),
+    purposeRest: paragraphs(splitLead(String(entry.purpose ?? '')).rest)
+      .map((text) => `<p>${inline(text)}</p>`)
+      .join(''),
     useWhen: ((entry.useWhen as string[]) ?? []).map(inline),
     avoidWhen: ((entry.avoidWhen as string[]) ?? []).map(inline),
     related: ((entry.related as string[]) ?? []).map((item) =>
@@ -804,13 +1011,22 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
   }
 }
 
+function blockPageFile(guidelines: string): (lang: string, code: string) => string | undefined {
+  const block = basename(dirname(guidelines))
+  const group = basename(dirname(dirname(guidelines)))
+  const subject = block.startsWith(`${group}-`) ? block.slice(group.length + 1) : block
+  const page = subject.endsWith('-page') ? subject : `${subject}-page`
+  return (lang, code) =>
+    lang === 'vue' && code.includes(`./${block}.vue`) ? `${page}.vue` : undefined
+}
+
 export async function renderGuidelinesFile(file: string): Promise<{
   title: string
   lead: string
   intro: string
   sections: { heading: string; html: string; parts: DocPart[] }[]
 }> {
-  const md = await markdown(file)
+  const md = await markdown(file, { headingIds: true, linkNames: true })
   const source = stripFrontMatter(readFileSync(file, 'utf8'))
   const title = /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? basename(dirname(file))
   const [head, ...parts] = source.replace(/^#\s+.+\n/m, '').split(/^## /m)
@@ -824,7 +1040,7 @@ export async function renderGuidelinesFile(file: string): Promise<{
       return {
         heading: part.slice(0, part.indexOf('\n')).trim(),
         html: md.render(body),
-        parts: markdownParts(md, body)
+        parts: markdownParts(md, body, blockPageFile(file))
       }
     })
   }

@@ -4,12 +4,14 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import ThemePicker from '@aziontech/ui/theme-picker'
+  import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { ref } from 'vue'
 
-  import { profileAppearances as appearances, profileFonts as fonts } from '../sample'
+  import { profileFonts as fonts } from '../sample'
 
   const font = ref('rubik')
-  const theme = ref('system')
+  const { mode: theme } = useColorMode()
 </script>
 
 <template>
@@ -41,23 +43,16 @@
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="System appearance"
-            description="Follow the operating system, or force a light or dark theme."
+            title="Theme"
+            description="Follow your system, or keep the console light or dark."
+            stackable
           >
-            <Select
-              :options="appearances"
+            <ThemePicker
               v-model="theme"
-              size="large"
-              :display-value="
-                (value) => appearances.find((option) => option.value === value)?.label ?? ''
-              "
-            >
-              <Select.Trigger
-                class="w-full"
-                aria-label="System appearance"
-              />
-              <Select.Content />
-            </Select>
+              class="w-full"
+              name="theme"
+              aria-label="Theme"
+            />
           </SettingsRow>
         </Item.List>
       </template>

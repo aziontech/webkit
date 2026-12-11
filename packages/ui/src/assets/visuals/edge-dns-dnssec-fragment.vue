@@ -99,8 +99,7 @@
           <Item.Content>
             <Item.Title>Enable DNSSEC</Item.Title>
             <Item.Description>
-              Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing attacks.
-              Configure the Key Tag and Digest values in your domain provider to complete the setup.
+              After you enable it, add the key tag and digest to your domain provider.
             </Item.Description>
           </Item.Content>
           <Item.Actions>

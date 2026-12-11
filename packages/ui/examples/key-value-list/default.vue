@@ -1,8 +1,8 @@
 <script setup>
   import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
 </script>
 
 <template>
@@ -24,10 +24,10 @@
     <KeyValueList.Item label="Created">Nov 10, 2026, 2:32 PM</KeyValueList.Item>
     <KeyValueList.Item label="Region">US East (Virginia)</KeyValueList.Item>
     <KeyValueList.Item label="Domain">
-      <Link
+      <TableCellLink
         label="shop.example.com"
         href="https://shop.example.com"
-        inline
+        icon="az az-globe"
       />
     </KeyValueList.Item>
   </KeyValueList>

@@ -321,8 +321,7 @@
         </div>
 
         <SaveBar
-          variant="plain"
-          column="form-single"
+          variant="centered"
           shortcut="meta+s"
           @save="submit"
         >

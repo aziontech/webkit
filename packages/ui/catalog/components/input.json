@@ -100,20 +100,20 @@
    "notes": "Hidden from assistive tech (`aria-hidden=\"true\"`)."
   }
  ],
- "purpose": "Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only — labels, helper text, and error messages live in the wrapping form-field layer. Aligned with Figma frame `562:6774` (Azion UI / Input).",
+ "purpose": "Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only: labels, helper text, and error messages live in the wrapping form-field layer. Aligned with Figma frame `562:6774` (Azion UI / Input).",
  "useWhen": [
   "Capture a single line of free-form text (names, titles, search terms).",
   "Use Input with a search icon to filter a list in place; to open the ⌘K palette use SearchTrigger."
  ],
  "avoidWhen": [
-  "The value spans multiple lines → use `textarea`.",
-  "The value is strictly numeric → use `number-input`.",
-  "The user must choose from a fixed set → use `select` / `multi-select`."
+  "The value spans multiple lines: use `textarea`.",
+  "The value is strictly numeric: use `number-input`.",
+  "The user must choose from a fixed set: use `select` / `multi-select`."
  ],
  "related": [
-  "`textarea` — multi-line free text.",
-  "`number-input` — numeric input with stepper semantics.",
-  "`field` — wraps this input with label, description and error; the input reads its id, `aria-describedby` and state from it."
+  "`textarea`: multi-line free text.",
+  "`number-input`: numeric input with stepper semantics.",
+  "`field`: wraps this input with label, description and error; the input reads its id, `aria-describedby` and state from it."
  ],
  "bestPractices": [
   "Wrap it in `Field` when you need a label, helper text, or validation message.",

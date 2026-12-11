@@ -1,5 +1,5 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { sampleResources } from '../../../../blocks/view/view-table/sample'
@@ -8,6 +8,7 @@ import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vu
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
 import TableViewLoading from '../../../../blocks/view/view-table/variants/loading.vue'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
+import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -338,5 +339,103 @@ describe('view/view-table delete with app-owned resources (A7-R6-4)', () => {
     await view.rerender({ resources: resources.slice(1), deleting: false })
     await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
     expect(resourceNames(document.body)).not.toContain(doomed)
+  })
+})
+
+describe('view/view-table column controls', () => {
+  beforeEach(() => localStorage.clear())
+
+  const headers = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('th[data-column-id]')).map(
+      (head) => head.getAttribute('data-column-id') ?? ''
+    )
+  const saved = () => JSON.parse(localStorage.getItem('resources-table') ?? '{}')
+  const openSettings = async (view: ReturnType<typeof render>) => {
+    await fireEvent.click(view.getByRole('button', { name: 'View settings' }))
+    return waitFor(() => view.getByRole('switch', { name: 'Movable columns' }))
+  }
+
+  it('lists the columns in groups, with Name always shown, and hides or shows one from the menu', async () => {
+    const view = render(ViewTable)
+    expect(view.queryByRole('button', { name: 'Table preferences' })).toBeNull()
+    expect(headers()).toEqual(['name', 'status', 'domain', 'modifiedAt', 'actions'])
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    const status = await waitFor(() => view.getByRole('menuitemcheckbox', { name: 'Status' }))
+    expect(view.getByText('General')).toBeTruthy()
+    expect(view.getByText('Activity')).toBeTruthy()
+    const name = view.getByRole('menuitemcheckbox', { name: /Name/ })
+    expect(name.getAttribute('aria-checked')).toBe('true')
+    expect(name.getAttribute('aria-disabled')).toBe('true')
+    expect(view.getByRole('menuitemcheckbox', { name: 'ID' }).getAttribute('aria-checked')).toBe(
+      'false'
+    )
+    await fireEvent.click(status)
+    await waitFor(() => expect(headers()).toEqual(['name', 'domain', 'modifiedAt', 'actions']))
+    await fireEvent.click(view.getByRole('menuitemcheckbox', { name: 'ID' }))
+    await waitFor(() =>
+      expect(headers()).toEqual(['name', 'id', 'domain', 'modifiedAt', 'actions'])
+    )
+    expect(saved().columns).toContainEqual({ id: 'status', visible: false })
+  })
+
+  it('saves the appearance settings to the collection preferences', async () => {
+    const view = render(ViewTable)
+    await openSettings(view)
+    for (const name of ['Column lines', 'Row stripes', 'Wrap lines', 'Resizable columns'])
+      expect(view.getByRole('switch', { name }).getAttribute('aria-checked')).toBe('false')
+    expect(document.querySelector('[data-divided]')).toBeNull()
+    await fireEvent.click(view.getByRole('switch', { name: 'Column lines' }))
+    await fireEvent.click(view.getByRole('switch', { name: 'Row stripes' }))
+    await fireEvent.click(view.getByRole('switch', { name: 'Wrap lines' }))
+    await waitFor(() =>
+      expect(saved()).toMatchObject({ columnLines: true, striped: true, wrapLines: true })
+    )
+    expect(document.querySelectorAll('th[data-divided]').length).toBe(4)
+    const panel = view
+      .getByRole('switch', { name: 'Row stripes' })
+      .closest('[data-slot="popover-content"]')
+    await expectNoA11yViolations(panel as Element)
+  })
+
+  it('turns the grips on, saves a moved column and resets the columns', async () => {
+    const view = render(ViewTable)
+    expect(document.querySelector('[data-column-grip]')).toBeNull()
+    await fireEvent.click(await openSettings(view))
+    await waitFor(() => expect(document.querySelectorAll('[data-column-grip]').length).toBe(4))
+    expect(saved().movableColumns).toBe(true)
+    const grip = document.querySelector<HTMLElement>(
+      'th[data-column-id="status"] [data-column-grip]'
+    )
+    await fireEvent.keyDown(grip as HTMLElement, { key: 'ArrowRight' })
+    await waitFor(() =>
+      expect(headers()).toEqual(['name', 'domain', 'status', 'modifiedAt', 'actions'])
+    )
+    expect(saved().columns.map((column: { id: string }) => column.id)).toEqual([
+      'name',
+      'id',
+      'domain',
+      'status',
+      'modifiedAt'
+    ])
+    await fireEvent.click(view.getByRole('button', { name: 'Reset Columns' }))
+    await waitFor(() =>
+      expect(headers()).toEqual(['name', 'status', 'domain', 'modifiedAt', 'actions'])
+    )
+    expect(saved().columns).toBeUndefined()
+    expect(saved().movableColumns).toBe(true)
+  })
+
+  it('turns column resizing on from the settings and keeps it for the next visit', async () => {
+    const resizers = () =>
+      document.querySelectorAll('th[data-column-id] > span[aria-hidden]:last-child')
+    const view = render(ViewTable)
+    expect(resizers().length).toBe(0)
+    await openSettings(view)
+    await fireEvent.click(view.getByRole('switch', { name: 'Resizable columns' }))
+    await waitFor(() => expect(resizers().length).toBe(4))
+    expect(saved().resizableColumns).toBe(true)
+    view.unmount()
+    render(ViewTable)
+    await waitFor(() => expect(resizers().length).toBe(4))
   })
 })

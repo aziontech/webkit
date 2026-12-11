@@ -24,6 +24,8 @@
     frozen?: TableCellFrozen
     /** Underlines the cell text to signal it links somewhere. */
     clickable?: boolean
+    /** Draws a line on the cell's end edge, for a table that rules its columns; the last cell of a row never draws one. */
+    divided?: boolean
   }
 
   const props = withDefaults(defineProps<TableCellProps>(), {
@@ -32,7 +34,8 @@
     grow: undefined,
     principal: false,
     frozen: undefined,
-    clickable: false
+    clickable: false,
+    divided: false
   })
 
   defineSlots<{
@@ -69,7 +72,12 @@
     'group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-r ' +
     'rtl:group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-l ' +
     'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))] ' +
-    'data-[clickable]:cursor-pointer data-[clickable]:underline'
+    'data-[clickable]:cursor-pointer data-[clickable]:underline ' +
+    'data-[divided]:not-last:border-e-(length:--border-width-default) data-[divided]:not-last:border-solid data-[divided]:border-(--border-default) ' +
+    'data-[column-shift]:transition-[translate] data-[column-shift]:duration-moderate-01 data-[column-shift]:ease-productive-entrance motion-reduce:data-[column-shift]:transition-none ' +
+    'data-[column-dragging]:relative data-[column-dragging]:z-2 data-[column-dragging]:bg-(--bg-surface-raised) ' +
+    'data-[column-dragging]:[--table-drag-glow:color-mix(in_srgb,var(--text-default)_24%,transparent)] ' +
+    'data-[column-dragging]:shadow-[inset_1px_0_0_var(--border-default),inset_-1px_0_0_var(--border-default),-8px_0_12px_-8px_var(--table-drag-glow),8px_0_12px_-8px_var(--table-drag-glow)]'
 </script>
 
 <template>
@@ -84,6 +92,7 @@
     :data-frozen="frozen ?? null"
     :data-principal="(type === 'default' && principal) || null"
     :data-clickable="clickable || null"
+    :data-divided="divided || null"
     :class="ROOT_CLASS"
   >
     <slot />

@@ -31,6 +31,8 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 items-center gap-(--spacing-sm)">
           <Avatar
+            :src="pending?.avatar"
+            :alt="pending ? displayName(pending) : ''"
             :label="pending ? displayName(pending) : ''"
             size="medium"
             variant="square"

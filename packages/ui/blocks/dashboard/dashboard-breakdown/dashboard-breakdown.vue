@@ -250,8 +250,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--spacing-lg)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--spacing-lg)">
       <PageHeader
         title="Cost breakdown"
         description="How the organization’s spend splits across categories and the resources that drive it."
@@ -260,7 +260,6 @@
           <div class="shrink-0">
             <Select
               :options="periods"
-              variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
@@ -329,6 +328,7 @@
         :heading-level="3"
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-bar"
         title="No spend in this period"
         description="Nothing was billed to the organization yet. Spend by category, the split and the top contributors fill in once a resource runs."

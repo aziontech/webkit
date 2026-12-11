@@ -139,7 +139,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'storefront-shared',
         name: 'storefront-shared',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Production', 'Staging', 'Preview', 'QA', 'Load test'],
         workloads: 4,
         shared: true
@@ -147,21 +147,21 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'web-app-production',
         name: 'web-app-production',
-        policy: 'Strict binding · Deploys on release',
+        policy: 'Strict binding, deploys on release',
         environments: ['Production'],
         workloads: 1
       },
       {
         id: 'api-staging',
         name: 'api-staging',
-        policy: 'Flexible binding · Manual approval',
+        policy: 'Flexible binding, manual approval',
         environments: ['Staging'],
         workloads: 0
       },
       {
         id: 'docs-preview',
         name: 'docs-preview',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Preview'],
         workloads: null
       }
@@ -175,7 +175,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'default-settings',
         name: 'default-settings',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Production', 'Preview'],
         workloads: 12,
         managed: true
@@ -193,7 +193,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'legacy-checkout',
         name: 'legacy-checkout',
-        policy: 'Strict binding · Manual approval',
+        policy: 'Strict binding, manual approval',
         environments: ['Production'],
         workloads: 2
       }

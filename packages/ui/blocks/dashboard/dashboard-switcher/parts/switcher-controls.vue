@@ -1,11 +1,14 @@
 <script setup lang="ts">
-  import FilterMenu, { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Select from '@aziontech/ui/select'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
 
-  import type { DashboardSwitcherQuarter, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import type {
+    DashboardSwitcherPeriod,
+    DashboardSwitcherQuarter,
+    DashboardSwitcherView
+  } from '../dashboard-switcher.vue'
 
   /** One group of dashboards in the switcher. */
   export interface SwitcherControlsGroup {
@@ -20,8 +23,8 @@
     groups: SwitcherControlsGroup[]
     /** The selected dashboard reads quarters instead of the shared period. */
     ownPeriod: boolean
-    /** The fields of the period filter. */
-    filterFields: FilterMenuField[]
+    /** The periods of the period Select. */
+    periodOptions: { value: DashboardSwitcherPeriod; label: string }[]
     /** The quarters a view with its own period offers. */
     quarters: ToggleGroupOption[]
     /** A refresh is in flight; the Refresh button spins. */
@@ -36,10 +39,13 @@
 
   const view = defineModel<string>('view', { required: true })
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { required: true })
-  const filters = defineModel<FilterMenuModel>('filters', { required: true })
+  const period = defineModel<DashboardSwitcherPeriod>('period', { required: true })
 
   const viewLabel = (value: string) =>
     props.groups.flatMap((group) => group.views).find((entry) => entry.value === value)?.label ?? ''
+
+  const periodLabel = (value: string) =>
+    props.periodOptions.find((option) => option.value === value)?.label ?? value
 </script>
 
 <template>
@@ -80,13 +86,20 @@
         </Select>
       </div>
 
-      <FilterMenu
+      <div
         v-if="!ownPeriod"
-        v-model="filters"
-        :fields="filterFields"
-        size="medium"
         class="shrink-0"
-      />
+      >
+        <Select
+          v-model="period"
+          :options="periodOptions"
+          size="medium"
+          :display-value="periodLabel"
+        >
+          <Select.Trigger aria-label="Period" />
+          <Select.Content />
+        </Select>
+      </div>
 
       <ToggleGroup
         v-else
@@ -109,11 +122,5 @@
         </Tooltip>
       </div>
     </div>
-
-    <FilterMenu.ChipGroup
-      v-if="!ownPeriod"
-      v-model="filters"
-      :fields="filterFields"
-    />
   </section>
 </template>

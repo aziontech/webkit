@@ -29,9 +29,35 @@ const visibleText = (element: HTMLElement) => {
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find((button) => visibleText(button) === text) as
     HTMLButtonElement | undefined
+const openTab = async (view: ReturnType<typeof render>, name: string) => {
+  await userEvent.click(view.getByRole('tab', { name }))
+  await waitFor(() =>
+    expect(view.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true')
+  )
+}
+
 describe('account/account-deployment-settings', () => {
-  it('isolates every service count, so right-to-left keeps the number before the word', () => {
+  it('splits the page into Deployment Settings, Services and Service defaults tabs', async () => {
     const view = render(BuildDeployment)
+    expect(view.getAllByRole('tab').map((tab) => visibleText(tab))).toEqual([
+      'Deployment Settings',
+      'Services',
+      'Service defaults'
+    ])
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+    expect(view.queryByRole('list', { name: 'Services' })).toBeNull()
+    await openTab(view, 'Services')
+    expect(view.getByRole('list', { name: 'Services' })).toBeTruthy()
+    await openTab(view, 'Service defaults')
+    expect(view.getByRole('combobox', { name: 'Binding policy' })).toBeTruthy()
+    expect(view.emitted<unknown[]>('update:tab')?.map(([value]) => value)).toEqual([
+      'services',
+      'defaults'
+    ])
+  })
+
+  it('isolates every service count, so right-to-left keeps the number before the word', () => {
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
     const counts = [...view.container.querySelectorAll<HTMLElement>('span')].filter(
       (span) => span.children.length === 0 && /^\d+ services?$/.test(span.textContent?.trim() ?? '')
     )
@@ -139,8 +165,9 @@ describe('account/account-deployment-settings', () => {
     const view = render(BuildDeployment, { props: { settings, services } })
     await waitFor(() => expect(view.getByText('acme-store')).toBeTruthy())
     expect(view.queryByText('legacy-rollout')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: /1 service$/ }))
+    await openTab(view, 'Services')
     await waitFor(() => expect(view.getByText('acme-shop')).toBeTruthy())
+    await openTab(view, 'Deployment Settings')
     await fireEvent.click(view.getByRole('button', { name: 'Actions for acme-store' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Delete' })))
     await waitFor(() => expect(dialog()).not.toBeNull())
@@ -164,8 +191,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('rebinds an environment to a matching setting and marks it shared', async () => {
-    const view = render(BuildDeployment)
-    await fireEvent.click(view.getByRole('button', { name: /on a shared setting/ }))
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
     const trigger = await waitFor(() =>
       view.getByRole('combobox', { name: 'Deployment Setting for status-page Production' })
     )
@@ -174,10 +200,10 @@ describe('account/account-deployment-settings', () => {
     await userEvent.click(await view.findByRole('option', { name: 'storefront-production' }))
     await waitFor(() =>
       expect(document.body.textContent).toContain(
-        'status-page · Production now publishes with storefront-production.'
+        'status-page in Production now publishes with storefront-production.'
       )
     )
-    expect(view.getAllByText('Shared · 3 services').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Shared by 3 services').length).toBeGreaterThan(0)
     expect(view.emitted<unknown[]>('bind')?.[0]?.[0]).toEqual({
       serviceId: 'svc-status',
       environment: 'Production',
@@ -185,16 +211,14 @@ describe('account/account-deployment-settings', () => {
     })
   })
 
-  it('shows an EmptyState with Clear search when no service matches', async () => {
-    const view = render(BuildDeployment)
-    await fireEvent.click(view.getByRole('button', { name: /on a shared setting/ }))
-    const search = await waitFor(() =>
-      view.getByRole('textbox', { name: 'Search services or Deployment Settings' })
-    )
+  it('shows an EmptyState with Clear filters when no service matches', async () => {
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
+    const search = await waitFor(() => view.getByRole('combobox', { name: 'Filter services' }))
     await fireEvent.update(search, 'no-such-service')
+    await fireEvent.keyDown(search, { key: 'Enter' })
     await waitFor(() => expect(view.getByText('No matching services')).toBeTruthy())
     expect(view.queryByRole('list', { name: 'Services' })).toBeNull()
-    await fireEvent.click(buttonByText('Clear search', view.container as HTMLElement)!)
+    await fireEvent.click(buttonByText('Clear filters', view.container as HTMLElement)!)
     await waitFor(() => expect(view.getByRole('list', { name: 'Services' })).toBeTruthy())
     expect(view.queryByRole('navigation', { name: 'Services pages' })).toBeNull()
   })
@@ -235,6 +259,7 @@ describe('account/account-deployment-settings', () => {
 
   it('renders the empty state with no services and no a11y violations', async () => {
     const view = render(Empty)
+    await openTab(view, 'Services')
     expect(view.getByText('No services yet')).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })

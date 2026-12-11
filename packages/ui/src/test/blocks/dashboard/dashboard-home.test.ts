@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import Home from '../../../../blocks/dashboard/dashboard-home/dashboard-home.vue'
 import HomeFailed from '../../../../blocks/dashboard/dashboard-home/variants/error.vue'
@@ -28,13 +29,11 @@ describe('dashboard/dashboard-home', () => {
   it('links every resource row and panel heading to a real destination', () => {
     const view = render(Home)
     const rows = view.getAllByRole('link', { name: /marketing-site/ })
-    expect(rows.every((row) => row.getAttribute('href') === '/projects/4410203040')).toBe(true)
-    expect(view.getByRole('link', { name: 'View all projects' }).getAttribute('href')).toBe(
-      '/projects'
+    expect(rows.every((row) => row.getAttribute('href') === '/workloads/4410203040')).toBe(true)
+    expect(view.getByRole('link', { name: 'View all workloads' }).getAttribute('href')).toBe(
+      '/workloads'
     )
-    expect(view.getByRole('link', { name: /Set up your coding agent/ }).getAttribute('href')).toBe(
-      '/agents/setup'
-    )
+    expect(view.queryByRole('link', { name: /Set up your coding agent/ })).toBeNull()
   })
 
   it('explains each usage tile with a focusable Hint', () => {
@@ -57,11 +56,11 @@ describe('dashboard/dashboard-home data', () => {
   const project = {
     id: '9001',
     name: 'acme-store',
-    href: '/projects/9001',
-    typeLabel: 'Project'
+    href: '/workloads/9001',
+    typeLabel: 'Workload'
   }
 
-  it('draws up to five tiles it is given, and moves the agent card under a band of five', () => {
+  it('draws up to five tiles it is given', () => {
     const tile = (id: string) => ({ id, label: `Tile ${id}`, unit: 'GB', hint: `Defines ${id}.` })
     const view = render(Home, {
       props: {
@@ -73,7 +72,30 @@ describe('dashboard/dashboard-home data', () => {
     expect(usage.textContent).toContain('Tile e')
     expect(usage.textContent).not.toContain('Tile f')
     expect(usage.textContent).not.toContain('Data transferred')
-    expect(usage.hasAttribute('data-crowded')).toBe(true)
+  })
+
+  it('holds a page section under the panels and stops fitting the screen, only when the slot is filled', () => {
+    const plain = render(Home)
+    expect(plain.queryByTestId('dashboard-home__section')).toBeNull()
+    expect(plain.container.querySelector('[data-fit]')).not.toBeNull()
+    cleanup()
+    const view = render(Home, { slots: { default: () => h('h2', 'Traffic overview') } })
+    const section = view.getByTestId('dashboard-home__section')
+    expect(section.textContent).toContain('Traffic overview')
+    const panels = view.getByRole('region', { name: 'Resources' })
+    expect(
+      panels.compareDocumentPosition(section) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(view.container.querySelector('[data-fit]')).toBeNull()
+    expect(view.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('leaves the slot out of the first-access screen', () => {
+    const view = render(Home, {
+      props: { workloads: [], applications: [], domains: [], recents: [] },
+      slots: { default: () => h('h2', 'Traffic overview') }
+    })
+    expect(view.queryByTestId('dashboard-home__section')).toBeNull()
   })
 
   it('renders the rows and figures it is given instead of the sample', () => {
@@ -81,8 +103,8 @@ describe('dashboard/dashboard-home data', () => {
       props: {
         userName: 'Jane',
         metrics: { 'data-transferred': { value: 17, delta: null } },
-        projects: [project],
-        resources: [],
+        workloads: [project],
+        applications: [],
         domains: [],
         recents: []
       }
@@ -90,14 +112,33 @@ describe('dashboard/dashboard-home data', () => {
     expect(view.container.textContent).toContain('Jane')
     expect(view.container.textContent).not.toContain('Alex')
     expect(view.getByRole('link', { name: /acme-store/ }).getAttribute('href')).toBe(
-      '/projects/9001'
+      '/workloads/9001'
     )
     expect(view.queryByRole('link', { name: /marketing-site/ })).toBeNull()
     expect(view.container.textContent).toContain('No domains yet')
   })
 
+  it('marks resource rows with their product icon and every Recents row with the history icon', () => {
+    const view = render(Home, {
+      props: {
+        workloads: [project],
+        applications: [],
+        domains: [],
+        recents: [{ ...project, id: '9002', href: '/domains/9002', icon: 'az az-domains' }]
+      }
+    })
+    const icons = view
+      .getAllByRole('link', { name: /acme-store/ })
+      .map((row) => row.querySelector('i')?.className ?? '')
+    expect(icons[0]).toContain('az-workloads')
+    expect(icons[1]).toContain('az-history')
+    expect(icons[1]).not.toContain('az-domains')
+  })
+
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {
-    const view = render(Home, { props: { projects: [], resources: [], domains: [], recents: [] } })
+    const view = render(Home, {
+      props: { workloads: [], applications: [], domains: [], recents: [] }
+    })
     expect(view.container.textContent).toContain("Let's build something new.")
     await fireEvent.click(view.getByRole('button', { name: 'Create project' }))
     await fireEvent.click(view.getByRole('button', { name: 'Copy prompt' }))
@@ -108,8 +149,8 @@ describe('dashboard/dashboard-home data', () => {
   it('emits check-domain after the debounce and shows the answer it is given', async () => {
     const view = render(Home, {
       props: {
-        projects: [],
-        resources: [],
+        workloads: [],
+        applications: [],
         domains: [],
         recents: [],
         domainAvailability: { name: 'other.example.com', registered: true }
@@ -132,7 +173,7 @@ describe('dashboard/dashboard-home data', () => {
     )
   })
 
-  it('never shows the sample while loading, and emits retry and the agent card dismissal', async () => {
+  it('never shows the sample while loading, and emits retry', async () => {
     const loading = render(Home, { props: { loading: true } })
     expect(loading.queryByRole('link', { name: /marketing-site/ })).toBeNull()
     expect(loading.container.textContent).not.toContain("Let's build something new.")
@@ -143,7 +184,5 @@ describe('dashboard/dashboard-home data', () => {
     )
     await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
-    await fireEvent.click(view.getByRole('button', { name: 'Dismiss agent setup' }))
-    expect(view.emitted('update:agentSetup')).toEqual([[false]])
   })
 })

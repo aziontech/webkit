@@ -16,20 +16,20 @@
 - Name the tool exactly as it is (`list_workloads`) and describe it in plain words (`Listing your workloads`).
 - Collapse details by default; open them on error so the reader sees why.
 - Redact secrets from inputs and outputs.
-- Map an SDK's states: arguments arriving → `streaming`; executing → `running`; awaiting approval → `pending`; result → `success`; failure → `error`; stopped by the reader (outcome cancelled) → `canceled`; approval refused (outcome denied) → `denied`.
+- Map an SDK's states: arguments arriving: `streaming`; executing: `running`; awaiting approval: `pending`; result: `success`; failure: `error`; stopped by the reader (outcome cancelled): `canceled`; approval refused (outcome denied): `denied`.
 
 ## Don’t
 
-- Asking the reader to allow a call → `tool-approval` (then a `tool-call` records it).
-- The model's reasoning → `reasoning`.
-- A long-running job outside a chat → `progress` / `status-indicator` on the resource.
+- Asking the reader to allow a call: `tool-approval` (then a `tool-call` records it).
+- The model's reasoning: `reasoning`.
+- A long-running job outside a chat: `progress` / `status-indicator` on the resource.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tool-approval](tool-approval.md) — the authorization step before a sensitive call.
-- [status-indicator](status-indicator.md) — the status the row shows.
-- [code-block](code-block.md), `key-value-list` — what goes in the input and output slots.
+- [tool-approval](tool-approval.md): the authorization step before a sensitive call.
+- [status-indicator](status-indicator.md): the status the row shows.
+- [code-block](code-block.md), `key-value-list`: what goes in the input and output slots.
 
 ## Props
 
@@ -45,8 +45,8 @@
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `input` | — | The parameters the tool is called with (`CodeBlock`, `KeyValueList`). |
-| `output` | — | What the tool returned, or the error it failed with. |
+| `input` | — | The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`). |
+| `output` | — | What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text. |
 
 ## Sub-components
 
@@ -175,12 +175,14 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'input', code: input, language: 'json' }]"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <template #output>
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'output', code: output, language: 'json' }]"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>
@@ -194,6 +196,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'error', code: failure, language: 'json' }]"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>

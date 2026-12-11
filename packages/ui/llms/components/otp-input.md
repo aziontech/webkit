@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- A password or a secret of free length → use `PasswordInput`.
-- A long token or API key → use `Input` with a copy affordance.
-- A number with a range → use `NumberInput`.
+- A password or a secret of free length: use `PasswordInput`.
+- A long token or API key: use `Input` with a copy affordance.
+- A number with a range: use `NumberInput`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [field](field.md) — wrap it in a `Field` for the label, the description and the error; the label names the input.
-- [password-input](password-input.md) — the other credential input of the auth screens.
-- [input](input.md) — the plain text field it shares tokens with.
+- [field](field.md): wrap it in a `Field` for the label, the description and the error; the label names the input.
+- [password-input](password-input.md): the other credential input of the auth screens.
+- [input](input.md): the plain text field it shares tokens with.
 
 ## Props
 
@@ -68,11 +68,11 @@
 - One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed. The input has no `maxlength`: a code that arrives as an `input` event rather than a paste (drag and drop, an Android keyboard's clipboard suggestion, a password manager) would be cut before its separators are removed, so the component keeps the first `length` valid characters itself.
 - Keyboard: type to fill, Backspace to clear the last character, Tab leaves the field in one stop; the caret stays at the end, so Arrow and Home keys do not move it into the middle of the code.
 - Focus: the active box takes the focus ring; the whole field takes one focus stop.
-- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-default` (3:1 non-text) in both themes.
+- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-input` (3:1 non-text) in both themes.
 
 ## Right-to-left
 
-- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
+- Layout: the row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
 - Icons: none.
 - Keyboard: unchanged.
 - User data: the value is ASCII letters and digits.
@@ -88,7 +88,7 @@
 ## Responsive
 
 - Container queries: none.
-- Narrow: boxes are 40 px with an 8 px gap and shrink to 24 px when the row is narrower than that, so eight boxes plus a separator fit in 320 px (checked in `apps/visual`, `geometry otp input grouped`).
+- Fluid: the field fills its container's width, like `Input`; the boxes are 40 px tall with an 8 px gap and share the width equally, never narrower than 24 px, so eight boxes plus a separator fit in 320 px (checked in `apps/visual`, `geometry otp input grouped`).
 - Touch: the whole row is the input's hit area.
 - Reflow: no horizontal scroll at 320 px for `length` up to 8 with a separator.
 - Touch: on coarse pointers (`pointer-coarse:`) the hidden native input carries 16 px text (`text-body-md`), so iOS Safari does not zoom the page when the row takes focus; the boxes look the same.

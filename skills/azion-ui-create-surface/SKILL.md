@@ -13,7 +13,7 @@ enforced_by: [ui-verify, azion-ui-component-states, azion-ui-accessibility, azio
 
 "Where does this form go?" gets asked once per module and answered differently every time. One team
 ships a create page, the next ships a modal for the same shape of task, a third puts an inline row in
-the table — and the product teaches the reader three habits for one action. The cost is not
+the table, and the product teaches the reader three habits for one action. The cost is not
 aesthetic: a modal cannot be linked or reloaded, a page thrown up over a list destroys the context
 the reader was working in, and a dialog that holds a nine-field form traps them in a box they cannot
 resize.
@@ -27,18 +27,18 @@ created one resource recognizes every other.
 > **A first-level resource creates on a PAGE. Anything created inside a resource opens a DRAWER.
 > Nothing creates in a dialog.**
 
-**First level** means a resource the primary navigation routes to directly — the things the sidebar
+**First level** means a resource the primary navigation routes to directly: the things the sidebar
 lists. Creating one is the whole task: the reader came to do it, nothing behind it needs to stay
 visible, and the result is something they will link to, reload and share. So it gets its own URL
 (`/<module>/new`), its own screen, no sidebar, and it survives a refresh and the back button.
 
 **Inside a resource** means a thing that only exists in the context of another: a record in a zone, a
 rule in an application, a column in a table, a domain on a workload. Creating one is a step in work
-already underway. The list behind the drawer is the context, and it has to stay visible — the thing
+already underway. The list behind the drawer is the context, and it has to stay visible: the thing
 being added is judged against the things already there. A page here would throw that away and make
 the reader navigate back to it.
 
-**Dialogs never create.** A dialog is for a short blocking decision with one answer — a confirmation,
+**Dialogs never create.** A dialog is for a short blocking decision with one answer: a confirmation,
 a destructive guard. The moment it holds a form, it is a drawer with worse ergonomics: no resize, no
 scroll room, and a stray Escape destroys typed work.
 
@@ -50,7 +50,7 @@ for that would be a page whose entire content is one repeated row.
 
 That is the shape of the exception, and it is the only test that licenses another: **the resource is
 a single small tuple, and creating it is normally done in bulk.** "It only has three fields" is not
-enough — a certificate has three fields and still creates on a page, because one certificate is one
+enough: a certificate has three fields and still creates on a page, because one certificate is one
 deliberate act. If you cannot say both halves of the test out loud about your resource, it creates on
 a page.
 
@@ -78,7 +78,7 @@ needs them. Never send the reader away to create it and come back. Only a resour
 several steps opens its create page in a new tab ([Navigation](../azion-ui-navigation/SKILL.md), Create what is missing).
 
 **Settings use the create surface again.** The page that edits a resource is the page that created
-it, with values in it. Same bands, same rows, same order — so the two are one object seen twice, and
+it, with values in it. Same bands, same rows, same order, so the two are one object seen twice, and
 nothing has to be relearned between them.
 
 ## 2. The anatomy every form shares
@@ -100,7 +100,7 @@ Heading (what this is, one line)
 ```
 
 - **A band is a `Section`**: a title, an optional `Hint` (the ⓘ glyph that reveals its text on hover
-  or focus), and a flush card of rows. The guidance is a **Hint, not a paragraph** — a sentence
+  or focus), and a flush card of rows. The guidance is a **Hint, not a paragraph**: a sentence
   printed under every band is prose the reader has to cross to reach the controls, and on a page of
   four bands it costs more room than the fields do. The glyph costs 20px and answers only when asked.
 - **A row is the label.** The row's title names the field and its description carries the guidance,
@@ -113,8 +113,8 @@ Heading (what this is, one line)
   group, a table, an editor. Name and guidance above, control at the full measure below. This is what
   keeps the anatomy usable for long-form fields instead of forcing a page to abandon it the first
   time it needs a textarea.
-- **The band step is the same everywhere**, and the page opens on that same step: header → heading →
-  first band → every band after it. One rhythm, top to bottom.
+- **The band step is the same everywhere**, and the page opens on that same step: header: heading > 
+  first band: every band after it. One rhythm, top to bottom.
 
 **The control in the row follows the type of the value** ([Forms](../azion-ui-form/SKILL.md), Pick the control from the kind of value): an
 instant is a `DatePicker` with `show-time`, a period one `DateRangePicker`, an enum a `Select` or
@@ -122,7 +122,7 @@ instant is a `DatePicker` with `show-time`, a period one `DateRangePicker`, an e
 the thing (`Organization`, never `Organization ID`). A row never asks for an ISO date or an ID typed
 by hand.
 
-Each piece of the anatomy is a component — compose them, never re-type their markup:
+Each piece of the anatomy is a component: compose them, never re-type their markup:
 
 | Piece                        | Component                                                                                                                                                                                                                                                         |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -144,7 +144,7 @@ A field belongs in Advanced when **all three** are true:
 3. it is not what the reader came here to decide.
 
 The third clause is why this cannot be inferred from `required` alone. A firewall's modules and a WAF
-set's thresholds are entirely optional too — and burying them would hide the point of the form. Read
+set's thresholds are entirely optional too, and burying them would hide the point of the form. Read
 the API, then ask what the person filling this in actually came to choose.
 
 Two consequences worth stating:
@@ -155,7 +155,7 @@ Two consequences worth stating:
 - **Submitting untouched sends what the API would have applied anyway.** That is the proof the
   defaults are right. If collapsing a field changes what gets created, it was not a default.
 
-The collapsed region must be **`inert`** while closed — the rows are still in the DOM, and without it
+The collapsed region must be **`inert`** while closed: the rows are still in the DOM, and without it
 a keyboard user tabs into fields nobody can see.
 
 ## 4. The commit model
@@ -167,7 +167,7 @@ the screen is bracketed by two equal bands.
 **Settings pages mount the bar only once something is edited**, and it slides up when it appears. A
 settings page opens read-mostly: a Save bar pinned from the first paint is a permanent call to action
 for work nobody started, spending height to say there is nothing to do. Mount it, do not merely hide
-it — a hidden bar still reserves its space.
+it: a hidden bar still reserves its space.
 
 - **A page-level commit owes a Discard.** Without it the only way back is undoing each field by hand
   and hoping the bar goes away. The word is exactly `Discard` (outlined, before Save): it restores the
@@ -220,7 +220,7 @@ Deploy, Delete, a version switch, leaving with unsaved changes) is the one
 ## 5. The lock
 
 One flag for the whole scope while a request is in flight. The outer `<fieldset :disabled>` is the
-native safety net **and** every control takes `:disabled` from the same flag — a fieldset blocks
+native safety net **and** every control takes `:disabled` from the same flag: a fieldset blocks
 interaction for the subtree, but each control renders its disabled _visual_ from its own prop, so the
 fieldset alone leaves the form looking live mid-submit. The commit button carries `:loading`. Release
 on success **and** failure.
@@ -229,7 +229,7 @@ Validation runs **on submit only**. `required` is set from the first render and 
 failed submit sets the red `invalid` state on a field that is empty but required or holds a value the
 endpoint cannot accept, with a message that says what to enter. Nothing is judged while the reader is
 still typing, and editing a field clears its error. A request-level
-failure is a toast with a way to recover — never silent, and never a validation summary.
+failure is a toast with a way to recover: never silent, and never a validation summary.
 
 ## 6. Picking an existing resource
 
@@ -260,7 +260,7 @@ clear the search.`;
 - a required or invalid message sits **above** the rows, under the search, where it is seen before
   the list is scanned.
 
-**A single field that references an existing resource stays a row with a `Select`** — a domain's
+**A single field that references an existing resource stays a row with a `Select`**: a domain's
 certificate, a rule's function, an environment. It follows the same rule in the Select's own
 panel: search in `Select.Content`'s `#search` slot past 7 options, Load more in its `#footer`, and a
 `Create <noun>` option there that opens the resource's create form in a drawer (section 1). When the
@@ -278,14 +278,14 @@ would ship without search never exists.
 
 ## How to check it works
 
-- First-level resource → a page at `/<module>/new`. Inside a resource → a drawer. Never a dialog.
-- Configure, Settings or Edit on a resource → its page, never a drawer. First drawer `large`, nested
+- First-level resource: a page at `/<module>/new`. Inside a resource: a drawer. Never a dialog.
+- Configure, Settings or Edit on a resource: its page, never a drawer. First drawer `large`, nested
   `medium`, never a third.
 - A first-level drawer passes BOTH halves of the exception test (small tuple **and** normally bulk).
 - A field that needs a resource not created yet offers `Create <noun>` in a drawer and selects it
   on save; the reader never leaves the form to create it.
 - Settings reuse the create page's bands, in the same order.
-- Every band is a Section with a title and a Hint — not a paragraph of prose.
+- Every band is a Section with a title and a Hint, not a paragraph of prose.
 - Rows carry the name and guidance; the control has an `aria-label`, not a separate label.
 - Wide controls stack their row instead of being squeezed into the cell.
 - Advanced holds only fields that are not required, already defaulted, and not the point of the form.
@@ -294,7 +294,7 @@ would ship without search never exists.
 - Drawer: Cancel, then the primary action at the end.
 - A dirty form asks before Cancel, Back, X, overlay, Escape or any route change discards it (`useLeaveGuard`, one guard installed with `installLeaveGuard`); a clean one leaves at once.
 - Escape on a full-page create runs Cancel (`useEscapeToCancel`); edit and settings pages ignore it.
-- Save creates and stops — no deploy, no publish, no charge as a side effect.
+- Save creates and stops: no deploy, no publish, no charge as a side effect.
 - Create replaces the route with the new resource's page and its toast names the resource, with no Open action; every other landing follows the Commit navigation table of `azion-ui-navigation`.
 - One `submitting` flag locks the fieldset AND every control; released in `finally`.
 - `required` static from the first render; validation on submit only sets `invalid` for an empty or a malformed value.

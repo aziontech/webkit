@@ -30,11 +30,18 @@
   "files": [
     "sample.ts",
     "use-account-activity-history.ts",
+    "lib/category-icons.ts",
     "parts/activity-controls.vue",
     "parts/activity-empty-period.vue",
-    "parts/activity-table.vue"
+    "parts/activity-table.vue",
+    "parts/activity-timeline.vue"
   ],
   "variants": [
+    {
+      "name": "Timeline",
+      "summary": "The same events read as a `Timeline` grouped by day, newest first, filling the height under the controls (`data-layout-fill`) in a `ScrollArea` that fades the edges with more to scroll: each item has the event, the user, the time, the category and the IP address with a `CopyButton`. Here 34 events match: the first 20 show, and an outlined Load more at the end of the list adds the rest. Set with `view=\"timeline\"`.",
+      "file": "variants/timeline.vue"
+    },
     {
       "name": "Empty",
       "summary": "No event in the selected period (the last 15 minutes): the controls stay, and a flush EmptyState offers the next longer period, Show the last hour.",

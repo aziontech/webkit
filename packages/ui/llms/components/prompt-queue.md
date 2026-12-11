@@ -20,14 +20,14 @@
 
 ## Don’t
 
-- Prompts the reader may choose to send → `suggestion-group`.
-- Messages already sent → `chat-message`.
+- Prompts the reader may choose to send: `suggestion-group`.
+- Messages already sent: `chat-message`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [prompt-input](prompt-input.md) — the composer it sits above.
-- [suggestion-group](suggestion-group.md) — prompts to send, not prompts waiting.
+- [prompt-input](prompt-input.md): the composer it sits above.
+- [suggestion-group](suggestion-group.md): prompts to send, not prompts waiting.
 
 ## Props
 

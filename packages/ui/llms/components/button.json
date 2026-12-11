@@ -12,30 +12,31 @@
  "setup": null,
  "useWhen": [
   "Use Button `variant=\"link\"` when the text runs an action (no navigation) but should read like a link.",
+  "Inside a sentence, add `inline` (`variant=\"link\" inline`): the action then matches an inline `Link` beside it (`text-link`, the sentence's size, underlined at rest, outline focus ring), so a reader cannot tell an action from a link by its look, only by what it does. Never put an `href` on an inline Button; a destination is an inline `Link`.",
   "Trigger an action that needs a visible text label: in a form, dialog footer, toolbar or page header.",
   "Mark the main action of a view with `variant=\"primary\"` and the lesser ones with `secondary`, `outline` or `ghost`.",
   "Submit or reset a form with `type=\"submit\"` / `type=\"reset\"`.",
   "A call to action that navigates: set `href` (and `target`) and it renders as an anchor with the same look.",
-  "An action that reads as a link — inline in a table cell or a summary (`Connect Git Repository`, `3 rules`, `Resources pending deletion`) — and opens a drawer, a picker or a flow instead of a URL: `variant=\"link\"`. It is still a `<button>`, so keyboard and screen readers get an action."
+  "An action that reads as a link inside running text or a summary line (`Connect Git Repository`, `3 rules`, `Resources pending deletion`), and opens a drawer, a picker or a flow instead of a URL: `variant=\"link\"`. It is still a `<button>`, so keyboard and screen readers get an action."
  ],
  "avoidWhen": [
-  "The control is icon-only → use `icon-button`.",
-  "One default action with related alternatives in an attached menu → use `split-button`.",
-  "A standalone navigation link with a trailing icon and a ghost hover → use `link`.",
-  "Link-looking text that goes to a URL in a table cell → `TableCellLink`; a `variant=\"link\"` Button is for an action with no destination.",
-  "A hand-written `<button class=\"text-(--text-link) …\">` → use `variant=\"link\"`.",
-  "The single AI or highlight entry point that must stand out from every other action → use `highlight-button`."
+  "The control is icon-only: use `icon-button`.",
+  "One default action with related alternatives in an attached menu: use `split-button`.",
+  "A standalone navigation link with a trailing icon and a ghost hover: use `link`. A `variant=\"link\"` with `href` is a `link` too (`azion-ui/no-link-button-with-href`): a link Button performs an action, and inside a sentence it sets `inline`.",
+  "A name in a table or a list that opens something (a resource, a setting, a rule, an account, a folder): `TableCellLink`, with `href` or `to` for an address and `clickable` for a drawer, an editor or a picker. It reads as default text, underlined on hover; the link colour of `variant=\"link\"` never marks a name in a table or a list.",
+  "A hand-written `<button class=\"text-(--text-link) …\">`: use `variant=\"link\"`.",
+  "The single AI or highlight entry point that must stand out from every other action: use `highlight-button`."
  ],
  "related": [
-  "`icon-button` — icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.",
-  "`split-button` — joins a Button to a chevron menu of related actions.",
-  "`highlight-button` — the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.",
-  "`link` — a text link that navigates to a page, resource or URL.",
-  "`toggle-group` — a group of mutually exclusive options, not a single action."
+  "`icon-button`: icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.",
+  "`split-button`: joins a Button to a chevron menu of related actions.",
+  "`highlight-button`: the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.",
+  "`link`: a text link that navigates to a page, resource or URL.",
+  "`toggle-group`: a group of mutually exclusive options, not a single action."
  ],
  "bestPractices": [
   "Keep one `variant=\"primary\"` per view or region; use `danger` only for destructive actions.",
-  "`variant=\"link\"` has no box: no height, padding or surface, `text-body-sm` in the link colour, underlined on hover. `size` does not apply to it; place it where body text sits (a cell, a summary line, under a section).",
+  "`variant=\"link\"` has no box: no height, padding or surface, `text-body-sm` in the link colour, underlined on hover. `size` does not apply to it; place it where body text sits (a summary line, a sentence, under a section), never on a name in a table or a list.",
   "Set `loading` while the action resolves: it swaps the icon for a spinner, sets `aria-busy` and suppresses `click`, so the handler needs no extra guard.",
   "Give `loading` a `loadingLabel` that names the work (`Saving changes`), so a screen reader hears that it started.",
   "When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.",
@@ -99,6 +100,13 @@
    "default": "false",
    "required": "false",
    "doc": "Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "With `variant=\"link\"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`."
   },
   {
    "name": "href",

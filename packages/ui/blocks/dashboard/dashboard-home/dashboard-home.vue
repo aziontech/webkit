@@ -7,12 +7,12 @@
   import HomePanels from './parts/home-panels.vue'
   import HomeUsageBand from './parts/home-usage-band.vue'
   import {
+    sampleApplications,
     sampleDomains,
     sampleMetrics,
-    sampleProjects,
     sampleRecents,
-    sampleResources,
-    sampleUserName
+    sampleUserName,
+    sampleWorkloads
   } from './sample'
 
   /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
@@ -52,10 +52,8 @@
     href: string
     /** The kind of resource, shown before the name in Recents. */
     typeLabel?: string
-    /** Icon class of the project preset, shown before the name in Projects. */
-    presetIcon?: string
-    /** Name of the project preset, the icon's title. */
-    presetLabel?: string
+    /** Icon class of the resource's product, shown before the name. Left out, the panel's product icon renders. The Recents panel always shows its history icon. */
+    icon?: string
   }
 
   /** The availability answer for a domain the reader typed. */
@@ -77,10 +75,10 @@
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
-    /** Rows of the Projects panel. */
-    projects?: HomeDashboardResource[]
-    /** Rows of the Resources panel. */
-    resources?: HomeDashboardResource[]
+    /** Rows of the Workloads panel. */
+    workloads?: HomeDashboardResource[]
+    /** Rows of the Applications panel. */
+    applications?: HomeDashboardResource[]
     /** Rows of the Domains panel. */
     domains?: HomeDashboardResource[]
     /** Rows of the Recents panel, most recent first. */
@@ -101,8 +99,8 @@
     tiles: undefined,
     metrics: undefined,
     comparison: 'vs previous 24 hours',
-    projects: undefined,
-    resources: undefined,
+    workloads: undefined,
+    applications: undefined,
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
@@ -119,21 +117,36 @@
     'copy-prompt': [event: MouseEvent]
   }>()
 
-  const agentSetup = defineModel<boolean>('agentSetup', { default: true })
+  defineSlots<{
+    /** A page section under the resource panels, such as a traffic dashboard. Filled, Home scrolls as one page instead of fitting the viewport. */
+    default(): unknown
+  }>()
 
-  type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
+  type PanelKey = 'workloads' | 'applications' | 'domains' | 'recents'
 
   const panelDefinitions: {
     key: PanelKey
     label: string
     path: string
     recent: boolean
-    marked: boolean
+    icon: string
   }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+    {
+      key: 'workloads',
+      label: 'Workloads',
+      path: '/workloads',
+      recent: false,
+      icon: 'az az-workloads'
+    },
+    {
+      key: 'applications',
+      label: 'Applications',
+      path: '/applications',
+      recent: false,
+      icon: 'az az-applications'
+    },
+    { key: 'domains', label: 'Domains', path: '', recent: false, icon: 'az az-domains' },
+    { key: 'recents', label: 'Recents', path: '', recent: true, icon: 'az az-history' }
   ]
 
   const failed = computed(() => props.error !== '')
@@ -151,8 +164,8 @@
   )
 
   const lists = computed<Record<PanelKey, HomeDashboardResource[]>>(() => ({
-    projects: fallback(props.projects, sampleProjects, []),
-    resources: fallback(props.resources, sampleResources, []),
+    workloads: fallback(props.workloads, sampleWorkloads, []),
+    applications: fallback(props.applications, sampleApplications, []),
     domains: fallback(props.domains, sampleDomains, []),
     recents: fallback(props.recents, sampleRecents, [])
   }))
@@ -190,10 +203,10 @@
     />
 
     <div
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
+      :data-fit="$slots['default'] ? null : ''"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:data-[fit]:min-h-0 xl:data-[fit]:flex-1"
     >
       <HomeUsageBand
-        v-model:agent-setup="agentSetup"
         :tiles="tiles"
         :comparison="comparison"
         :loading="loading"
@@ -204,6 +217,13 @@
         :loading="loading"
         :error="error"
       />
+    </div>
+    <div
+      v-if="$slots['default']"
+      data-testid="dashboard-home__section"
+      class="layout-section-start min-w-0 shrink-0"
+    >
+      <slot />
     </div>
   </div>
 

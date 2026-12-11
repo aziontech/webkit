@@ -105,7 +105,7 @@
     <DeployableEnvironmentSwitcher />
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -127,9 +127,7 @@
 
     <section class="min-h-0 flex-1">
       <div>
-        <div
-          class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-        >
+        <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
           <PageHeader
             title="Settings"
             description="Manage this resource’s configuration."
@@ -265,7 +263,6 @@
     <ConfirmDialog
       v-model:open="domainDeleteOpen"
       title="Delete domain"
-      size="medium"
       confirm-label="Delete domain"
       @confirm="confirmDomainDelete"
     >

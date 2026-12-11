@@ -14,6 +14,17 @@
       submit-label="Change plan"
     />
     <AgentQuestion
+      multiple
+      title="Which regions should serve the new workload?"
+      description="Pick every region your customers are in."
+      :options="[
+        { value: 'americas', label: 'Americas' },
+        { value: 'europe', label: 'Europe' },
+        { value: 'asia', label: 'Asia Pacific' }
+      ]"
+      submit-label="Use these regions"
+    />
+    <AgentQuestion
       type="text"
       title="Which domain should the new workload answer on?"
       description="I could not find a domain in the repository settings."

@@ -120,7 +120,7 @@
       @click="onClick"
     >
       <span
-        class="inline-flex shrink-0 items-center justify-center text-(--text-muted) group-disabled/search-trigger:text-(--text-disabled)"
+        class="inline-flex shrink-0 items-center justify-center text-label-sm text-(--text-muted) group-disabled/search-trigger:text-(--text-disabled)"
         aria-hidden="true"
         :data-testid="`${testId}__icon`"
       >

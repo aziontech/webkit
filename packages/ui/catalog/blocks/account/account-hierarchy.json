@@ -2,12 +2,12 @@
  "variants": [
   {
    "name": "Selected",
-   "summary": "One workspace selected: the bulk actions are enabled, Clear selection shows, and the details panel lists its role bindings and labels.",
+   "summary": "One workspace selected: the inspector beside the table shows its path, ID, facts, labels and the role bindings that reach it, each with where it is set, and Move, Edit labels and Delete.",
    "file": "blocks/account/account-hierarchy/variants/selected.vue"
   },
   {
    "name": "Empty",
-   "summary": "No resource yet: a flush EmptyState with Create workspace replaces the table; the toolbar stays with the bulk actions disabled.",
+   "summary": "No resource yet: a flush EmptyState with Create workspace replaces the table; the toolbar keeps Create group and Refresh.",
    "file": "blocks/account/account-hierarchy/variants/empty.vue"
   },
   {
@@ -29,6 +29,7 @@
   "parts/hierarchy-details.vue",
   "parts/hierarchy-labels-dialog.vue",
   "parts/hierarchy-move-dialog.vue",
+  "parts/hierarchy-resource-mark.vue",
   "parts/hierarchy-resources-table.vue",
   "parts/hierarchy-resources.vue",
   "parts/hierarchy-toolbar.vue"

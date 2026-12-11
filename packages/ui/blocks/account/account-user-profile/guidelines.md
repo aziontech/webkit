@@ -18,19 +18,20 @@ One page for an Azion user's profile and every personal setting: their platform 
 
 ### A. Header — `Avatar`, `Tag`, `Skeleton` (required)
 
-A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag`, then the handle, location and join year. When the block is at least `--container-5xl` wide (`@5xl`, 1192px: a desktop next to the rail) the header becomes a `--container-3xs` (256px) column beside the tab content, under the tabs, with the handle and the bio below the name; narrower, it is a strip above the tabs and the facts wrap. No buttons: every setting is edited in place on its tab, so an Edit profile button or a copy link would only repeat the tabs. No cover picture and no large avatar: the graph and the settings stay above the fold.
-
-### Summary — `KeyValueList`, `StatusIndicator`, `Link`, `Button` (required)
-
-On Overview, in the column under the header: location, time zone, email, website and join year, then how the user signs in and whether multi-factor is on, and a Review security button that opens the Security and access tab. The settings tabs show only the header in the column, so nothing repeats a field being edited.
-
-### Width — one page, two measures
-
-Overview is data and fills the content column. The four settings tabs and their `SaveBar` are a form: they stop at the form measure (`--layout-measure-form`, the width of the settings page), so a field stays next to the name it belongs to. The header column and the tabs keep their place on every tab, so switching tabs never moves them.
+A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag` in `variant="accent"`, then the handle, location and join year on one line that wraps. The header opens the page, above the tabs, and scrolls away; the tabs stay. No buttons: every setting is edited in place on its tab, so an Edit profile button or a copy link would only repeat the tabs. No cover picture: the graph and the settings stay above the fold.
 
 ### B. Tabs — `PageTabs`, `Tabs` (required)
 
-Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences.
+Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences. The `PageTabs` sits under the header: flush, full width, sticky while the page scrolls, with `column="data"` so the first tab lines up with the content column below. It never sits inside the column: the strip already brings the page inset, and a second inset pushes the tabs off the content edge.
+
+### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
+
+From `@3xl` (876px) the tab content and a `--container-2xs` (300px) rail sit side by side, the content first; the rail sticks under the tabs while the page scrolls. Narrower, the rail follows the content. On every tab the rail holds two cards:
+
+- **Account details:** a `KeyValueList` of the facts that identify the account: the User ID and the email, each with a `CopyButton`, the time zone, the website (a `TableCellLink` with the absolute address: text with the external-link glyph, opening in a new tab), the join year, the last sign-in and the last profile change (`Timestamp`, relative).
+- **Sign-in and security:** how the user signs in, whether multi-factor is on (`StatusIndicator`) and how many personal tokens are active, with a Review security button that opens the Security and access tab. The button hides on that tab.
+
+The rail only shows saved values, so it never repeats a field being edited. The content column fills the rest of the width on every tab, so the rail keeps one place as the tabs change. Everything under the tabs (the content and the rail) is one region that slides in together when the tab changes (`content-enter-from-end` for a later tab, `content-enter-from-start` for an earlier one, picked with `useEnterFrom`); a load resolving inside one tab only settles in place (`content-enter`).
 
 ### C. Year filter and metrics — `ToggleGroup`, `StatTileGroup`, `StatTile` (required)
 
@@ -44,18 +45,18 @@ A year of daily contributions. A category `ToggleGroup` (All, Deploys, Functions
 
 The year's contributions grouped by month in a `Timeline`, newest first. With a day picked, a `Tag` names the day and Show all days clears it. No match shows an `EmptyState` with Reset filters; a user with no contributions sees one that says what will appear.
 
-### F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `Link`, `ThemeSwitcher` (required)
+### F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `ThemePicker` (required)
 
 Each tab is `SettingsGroup`s over flush `Card`s of `SettingsRow`s in an `Item.List`.
 
 - **Profile and bio:** picture, names, handle, bio, time zone, local time, language, email, phone, website, and two visibility switches.
 - **Security and access:** current, new and confirm password with live `PasswordRequirements` and its own Change password button, multi-factor and personal tokens. These act on their own and never ride the `SaveBar`: Change password checks the three fields and puts each error on its field (`FieldError`) before it sends `change-password`; turning multi-factor off asks first in a `ConfirmDialog`. When `securityPolicy.ssoManaged` is on, an info `Alert` names the identity provider in place of the password fields; when `mfaEnforced` is on, a warning `Tag` says the organization requires it and the switch is disabled.
 - **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and Agent sessions.
-- **Preferences:** `ThemeSwitcher` and Keyboard shortcuts.
+- **Preferences:** Theme (a `ThemePicker` of Light, Dark and System previews, in the control column) applied the moment it changes through `v-model:theme`, outside Save, and Keyboard shortcuts, saved with the profile.
 
 ### G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
-Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
+Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save, the default `floating` bar: it is the last child of the block, outside the content column, so it stays fixed at the bottom of the scroll region at every width and the block reserves its height, so it never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
 
 ## Data
 
@@ -67,18 +68,19 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                       |
 | `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                 |
 | `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                                                                                                                                                                |
-| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                                                                                                                                                                          |
+| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts.                                                                                                                                                                                                    |
 | `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                    |
 | `error`                 | `ResourceErrorInput`              | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                                                                                                                                                                          |
 | `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.                                                                                                                                                   |
+| `v-model:theme`         | `ThemePickerValue`                | The console theme, applied on change and never part of Save.                                                                                                                                                           |
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 
 ## Do
 
-- Keep the avatar small and the facts short: one line in the strip, one per line in the column.
-- Cap the settings tabs at the form measure; only Overview uses the full width.
+- Keep the avatar small and the facts short: one line under the name.
+- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID with a `CopyButton`, and the sign-in summary in the card below it.
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
@@ -90,6 +92,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 - Don't fake a save with a timer; persist on `@save`.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
+- Don't put an editable field in the rail; it shows saved values only.
 - Don't place a filter beside or below content it changes, such as a year picker next to the graph that also changes the metrics above it.
 
 ## Copy
@@ -116,6 +119,6 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 
 ## Related
 
-- `account/account-mfa-settings` — multi-factor policy for every member.
-- `account/account-personal-tokens` — creating and revoking tokens.
-- `account/account-activity-history` — the account's audit log.
+- `account/account-mfa-settings`: multi-factor policy for every member.
+- `account/account-personal-tokens`: creating and revoking tokens.
+- `account/account-activity-history`: the account's audit log.

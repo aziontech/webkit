@@ -18,6 +18,7 @@
   import ActivityControls from './parts/activity-controls.vue'
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
+  import ActivityTimeline from './parts/activity-timeline.vue'
   import { sampleEvents, sampleNow } from './sample'
   import { useAccountActivityHistory } from './use-account-activity-history'
 
@@ -40,6 +41,9 @@
     at: Date
   }
 
+  /** How the events read: a sortable table, or a timeline grouped by day. */
+  export type ActivityHistoryView = 'table' | 'timeline'
+
   export interface ActivityHistoryProps {
     /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the sample renders. */
     events?: ActivityHistoryEvent[]
@@ -51,6 +55,8 @@
     error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** How the events read: `table` sorts and pages them, `timeline` groups them by day with Load more. */
+    view?: ActivityHistoryView
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
@@ -58,7 +64,8 @@
     now: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    view: 'table'
   })
 
   const emit = defineEmits<{
@@ -149,13 +156,27 @@
   })
 
   const activityTableEl = ref<InstanceType<typeof ActivityTable> | null>(null)
-  const exportCsv = () => activityTableEl.value?.exportCsv()
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
+  const activityTimelineEl = ref<InstanceType<typeof ActivityTimeline> | null>(null)
+  const exportCsv = () =>
+    props.view === 'timeline'
+      ? activityTimelineEl.value?.exportCsv()
+      : activityTableEl.value?.exportCsv()
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    :data-layout-fill="view === 'timeline' ? '' : undefined"
+    class="flex h-full flex-1 flex-col"
+  >
+    <div
+      :data-view="view"
+      class="group/page layout-boundary flex flex-1 flex-col data-[view=timeline]:h-full data-[view=timeline]:max-h-dvh"
+    >
+      <div
+        class="layout-column flex flex-1 flex-col group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+      >
         <PageHeader
           title="Activity history"
           description="Who did what in this account, from where and when. Events are kept for 90 days."
@@ -173,7 +194,9 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+        >
           <ActivityControls
             v-model:range="range"
             :property-filter-props="propertyFilterProps"
@@ -181,6 +204,7 @@
             :relative-options="relativeOptions"
             :loading="loading"
             :export-disabled="!matchingItems.length"
+            :show-preferences="view === 'table'"
             @refresh="emit('refresh', $event)"
             @export="exportCsv"
           />
@@ -217,14 +241,26 @@
           <ActivityEmptyPeriod
             key="card-1"
             v-else-if="!loading && status === 'empty'"
+            class="flex-1"
             :widen-label="widenLabel"
             @widen="widenRange"
+          />
+
+          <ActivityTimeline
+            key="card-3"
+            v-else-if="view === 'timeline'"
+            ref="activityTimelineEl"
+            :events="matchingItems"
+            :loading="loading"
+            @clear="clearFilters"
           />
 
           <ActivityTable
             key="card-2"
             v-else
             ref="activityTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"

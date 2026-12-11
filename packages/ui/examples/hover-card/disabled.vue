@@ -11,7 +11,7 @@
         <Link
           href="https://example.com/people/jane-doe"
           label="Jane Doe"
-          size="small"
+          inline
         />
       </HoverCard.Trigger>
       <HoverCard.Content>

@@ -219,7 +219,7 @@
           <mark
             v-if="part.match"
             :data-testid="`${testId}__match`"
-            class="bg-transparent font-semibold text-inherit"
+            class="bg-transparent text-(--text-default) underline underline-offset-2"
             >{{ part.text }}</mark
           >
           <template v-else>{{ part.text }}</template>

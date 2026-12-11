@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 29763d75a586fd136b1a2cc744d75ad67fcb7b0c1411d256eabd02870dec2b88
+checksum: 042034b1e6e4ef47bd9145fcb2a9d0fbd1c4e0a75b645b98296947dacffe41ff
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The closing band whose ask is a newsletter sign-up: the overline and a large headline on the lead side, a subscribe form labelled by the ask on the other, over a strip lit by the pixelated primary wave, then the hatched closing frame. It is a page section — the site places it from a `{ _id: 'newsletter-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `eyebrow`, `field`, `input`, `button` and `texture`. The block never sends: it validates the address locally (an empty field and a malformed address each show their message under the field) and on a valid submit emits `submit` with the event and `{ email }`; the site posts the address and reports the outcome back through `loading`, `submitted` and `failed`, which the band renders with the messages from `form`.
+The closing band whose ask is a newsletter sign-up: the overline and a large headline on the lead side, a subscribe form labelled by the ask on the other, over a strip lit by the pixelated primary wave, then the hatched closing frame. It is a page section (the site places it from a `{ _id: 'newsletter-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `eyebrow`, `field`, `input`, `button` and `texture`. The block never sends: it validates the address locally (an empty field and a malformed address each show their message under the field) and on a valid submit emits `submit` with the event and `{ email }`; the site posts the address and reports the outcome back through `loading`, `submitted` and `failed`, which the band renders with the messages from `form`.
 
 ## When to use
 
@@ -23,14 +23,14 @@ The closing band whose ask is a newsletter sign-up: the overline and a large hea
 
 ## When NOT to use
 
-- For a close on one or two link actions or a command → use `closing-call-to-action-section`.
-- For a close that lists deployable templates → use `template-gallery-section` with `closing`.
-- For a lead form with several fields → use `hero-form-section`.
+- For a close on one or two link actions or a command: use `closing-call-to-action-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For a lead form with several fields: use `hero-form-section`.
 
 ## Related
 
-- `closing-call-to-action-section` — the closing band whose ask is a link action.
-- `alert` — renders the success and failure messages.
+- `closing-call-to-action-section`: the closing band whose ask is a link action.
+- `alert`: renders the success and failure messages.
 
 ## Best practices
 
@@ -146,8 +146,8 @@ _none_
 - Keyboard map: `Tab` reaches the field then the button; `Enter` in the field or on the button submits.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the ask is a `<label for>` bound to the field with `useId`, and without a title a visually hidden label ("Email address") keeps the field named; the field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; the validation message is the field's helper text, the field carries `aria-required` from the first render, and an empty or malformed submit sets `aria-invalid`. The success message is a `status` region and the failure message an `alert`. The texture strip is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline and ask `var(--text-default)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the texture and the button carry their own fallback.
-- Touch target ≥40×40 px — the field and the button are large.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the texture and the button carry their own fallback.
+- Touch target ≥40×40 px: the field and the button are large.
 
 ## Internationalization
 
@@ -185,7 +185,7 @@ The ask, the button label and every message are props from the page JSON (`title
 - Loading
 - Submitted
 - Error
-- Stacked — justification: `hatch` off is a layout no other example shows (the band without its closing frame, as when another closing band follows).
+- Stacked: justification: `hatch` off is a layout no other example shows (the band without its closing frame, as when another closing band follows).
 
 ## Constraints — DO NOT
 

@@ -1,6 +1,6 @@
 # Article Index Section
 
-> Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet — content type, category, industry — that wraps when it runs out of room (a resource hub). Each entry is a row — its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section — the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
+> Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet (content type, category, industry) that wraps when it runs out of room (a resource hub). Each entry is a row: its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section (the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
 
 - Import: `import ArticleIndexSection from '@aziontech/ui/article-index-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- For a card grid of customer stories with search and facets → use `story-index-section`.
-- For a filterable list of non-article rows (jobs) → use `listing-index-section`.
-- For a closing row of related articles → use `article-cards-section`.
+- For a card grid of customer stories with search and facets: use `story-index-section`.
+- For a filterable list of non-article rows (jobs): use `listing-index-section`.
+- For a closing row of related articles: use `article-cards-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [article-highlight-section](article-highlight-section.md) — the band that opens the blog above this list.
-- [story-index-section](story-index-section.md) — the card-grid library with search and facets.
-- [listing-index-section](listing-index-section.md) — the filterable list of job rows.
+- [article-highlight-section](article-highlight-section.md): the band that opens the blog above this list.
+- [story-index-section](story-index-section.md): the card-grid library with search and facets.
+- [listing-index-section](listing-index-section.md): the filterable list of job rows.
 
 ## Props
 
@@ -79,7 +79,7 @@
 - ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the filter controls (category picker, field, dropdowns) are a `search` landmark, rendered only when there is a control, and the title `h2` sits outside it; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — every row is a full-row link.
+- Touch target ≥40×40 px: every row is a full-row link.
 
 ## Right-to-left
 

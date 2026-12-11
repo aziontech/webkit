@@ -20,14 +20,14 @@
 
 ## Don’t
 
-- General product feedback with several fields → a page or `Drawer` form.
-- A confirmation with no input → `ConfirmDialog`.
+- General product feedback with several fields: a page or `Drawer` form.
+- A confirmation with no input: `ConfirmDialog`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chat-message](chat-message.md) — `ChatMessage.Feedback` holds the Bad response choice that opens it.
-- [confirm-dialog](confirm-dialog.md) — the same dialog anatomy for a yes/no decision.
+- [chat-message](chat-message.md): `ChatMessage.Feedback` holds the Bad response choice that opens it.
+- [confirm-dialog](confirm-dialog.md): the same dialog anatomy for a yes/no decision.
 
 ## Props
 

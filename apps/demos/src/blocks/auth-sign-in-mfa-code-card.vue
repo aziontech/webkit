@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
-  import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -15,13 +14,9 @@
   export interface MfaCodeCardProps {
     /** The account signing in, named in the code help. */
     account: string
-    /** Where Sign in with another account leads. */
-    otherAccountHref?: string
   }
 
-  const props = withDefaults(defineProps<MfaCodeCardProps>(), {
-    otherAccountHref: '/login'
-  })
+  const props = defineProps<MfaCodeCardProps>()
 
   const emit = defineEmits<{
     verified: [code: string]
@@ -93,6 +88,13 @@
         :label="copy.signedIn"
       />
       <Alert
+        key="alert-3"
+        v-else-if="codeError"
+        severity="danger"
+        size="small"
+        :label="codeError"
+      />
+      <Alert
         key="alert-2"
         v-else-if="unreachable"
         severity="warning"
@@ -115,13 +117,14 @@
         novalidate
         @submit.prevent="verify"
       >
-        <Field :invalid="!!codeError">
-          <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
+        <Field>
           <OtpInput
             id="mfa-code"
             :key="recovery ? 'recovery' : 'app'"
             v-model="code"
             name="code"
+            :aria-label="codeField.label"
+            :invalid="!!codeError"
             :length="codeField.length"
             :mode="recovery ? 'alphanumeric' : 'numeric'"
             :group="recovery ? 4 : 0"
@@ -130,35 +133,29 @@
             @complete="verify"
           />
           <Field.Description>{{ codeField.description }}</Field.Description>
-          <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
         </Field>
 
-        <Button
-          type="submit"
-          :label="copy.verify"
-          variant="primary"
-          size="large"
-          class="w-full"
-          :loading="verifying"
-          :disabled="signedIn"
-        />
+        <div class="flex flex-col gap-(--spacing-sm)">
+          <Button
+            type="submit"
+            :label="copy.verify"
+            variant="primary"
+            size="large"
+            class="w-full"
+            :loading="verifying"
+            :disabled="signedIn"
+          />
+          <Button
+            type="button"
+            :label="recovery ? copy.useAuthenticator : copy.useRecoveryCode"
+            variant="ghost"
+            size="medium"
+            class="w-full"
+            :disabled="verifying || signedIn"
+            @click="switchMethod"
+          />
+        </div>
       </form>
-
-      <div class="flex flex-col items-start gap-(--spacing-xs)">
-        <Button
-          type="button"
-          :label="recovery ? copy.useAuthenticator : copy.useRecoveryCode"
-          variant="link"
-          @click="switchMethod"
-        />
-        <span class="text-body-sm">
-          <Link
-            inline
-            :href="otherAccountHref"
-            >{{ copy.otherAccount }}</Link
-          >
-        </span>
-      </div>
     </div>
   </AuthCard>
 </template>

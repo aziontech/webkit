@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
 
   import SummaryFact from '../parts/summary-fact.vue'
@@ -10,7 +11,7 @@
   import SummaryModified from '../parts/summary-modified.vue'
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
-  import { policyModules, sampleNow } from '../sample'
+  import { ethanBrooks, policyModules, sampleNow } from '../sample'
 
   const menu = [
     [{ value: 'copy-id', label: 'Copy ID', icon: 'az az-copy' }],
@@ -65,15 +66,17 @@
             label="Rules"
             value-class=""
           >
-            <Button
-              variant="link"
+            <TableCellLink
               label="14 rules"
+              href="/resources/3344556677/rules"
+              destination="Rules"
             />
           </SummaryFact>
           <SummaryFact label="Last modified">
             <SummaryModified
               at="2026-11-04T12:00:00Z"
-              by="Ethan Brooks"
+              :by="ethanBrooks.name"
+              :by-avatar="ethanBrooks.avatar"
             />
           </SummaryFact>
           <SummaryFact

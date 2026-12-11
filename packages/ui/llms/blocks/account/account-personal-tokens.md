@@ -37,7 +37,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` bound with `
 
 ### C. Token table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
 
-One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`. Columns: Name, Description (muted; `No description` when empty), Status, Expires, Last used, Created, and the row menu. Status uses `TableCellStatus`: Active (success), `Expires in N days` within 7 days (warning), Expired (danger), Revoked (secondary). Last used and Created use `TableCellTime` (relative time, exact time on the tooltip, the creator's avatar on Created); a token never used reads `Never used`.
+One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`. Columns: Name, Description (muted; `No description` when empty), Status, Expires, Last used, Created, and the row menu. Status uses `TableCellStatus`: Active (success), `Expires in N days` within 7 days (warning), Expired (danger), Revoked (neutral). Last used and Created use `TableCellTime` (relative time, exact time on the tooltip, the creator's avatar on Created); a token never used reads `Never used`.
 
 ### D. Row actions — `DropdownMenu` (required)
 
@@ -195,10 +195,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `create/create-drawer` — the drawer pattern behind Create.
-- `account/account-team-permissions` — who can do what; tokens act with the creator's permissions.
-- `account/account-activity-history` — where token creation and revocation are audited.
+- `view/view-table`: the list page this one follows.
+- `create/create-drawer`: the drawer pattern behind Create.
+- `account/account-team-permissions`: who can do what; tokens act with the creator's permissions.
+- `account/account-activity-history`: where token creation and revocation are audited.
 
 ## Variants
 
@@ -453,6 +453,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
   const loadFailed = computed(() => Boolean(props.error))
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
   const errorKind = computed(() => resourceErrorKind(props.error))
   const errorMessage = computed(() => resourceErrorMessage(props.error))
   const errorState = computed(() =>
@@ -511,9 +512,12 @@ Each variant is the same screen in another state: `get_block("account/account-pe
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           title="Personal tokens"
           description="Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it."
@@ -538,7 +542,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <TokensControls
             v-if="!loadFailed && (loading || status !== 'empty')"
             :property-filter-props="propertyFilterProps"
@@ -582,10 +586,12 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             key="card-1"
             v-else-if="!loading && status === 'empty'"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-key"
                 title="No personal tokens yet"
                 description="Create a token to call the API from a script, a CI job or the CLI."
@@ -607,6 +613,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             key="card-2"
             v-else
             ref="tokensTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"

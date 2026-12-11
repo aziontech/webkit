@@ -4,16 +4,16 @@ category: input
 structure: composition
 status: implemented
 spec_version: 14
-checksum: 7bd65d78e927f70535b48b884352b8885c7e2ee33e045a5034650af3caf43396
+checksum: 1195401afbe6937988a680b6705e0cef40d5d2e112b52449931437d9e844fd0b
 created: 2026-11-10
-last_updated: 2026-12-05
+last_updated: 2026-12-09
 ---
 
 # Field — Component Spec
 
 ## Purpose
 
-One composable form field that wraps **any** control — `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`, `RadioGroup`, `Switch`, `Slider` — with its label, description and error. The root `Field` owns the field state (`invalid`, `disabled`, `required`) and the ids, and shares them through `provide`/`inject`: the control picks up its `id`, `aria-describedby`, `aria-invalid`, `disabled` and `required` from the Field, `Field.Label` points its `for` at the control and shows the Required marker, and `Field.Description` / `Field.Error` register themselves so the control is described by them. Grouping parts (`Field.Set`, `Field.Legend`, `Field.Group`, `Field.Content`, `Field.Title`, `Field.Separator`) build fieldsets, choice cards and settings rows. One anatomy serves every control, so there is no per-control field wrapper.
+One composable form field that wraps **any** control (`Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`) with its label, description and error. The root `Field` owns the field state (`invalid`, `disabled`, `required`) and the ids, and shares them through `provide`/`inject`: the control picks up its `id`, `aria-describedby`, `aria-invalid`, `disabled` and `required` from the Field, `Field.Label` points its `for` at the control and shows the Required marker, and `Field.Description` / `Field.Error` register themselves so the control is described by them. Grouping parts (`Field.Set`, `Field.Legend`, `Field.Group`, `Field.Content`, `Field.Title`, `Field.Separator`) build fieldsets, choice cards and settings rows. One anatomy serves every control, so there is no per-control field wrapper.
 
 ## When to use
 
@@ -25,14 +25,14 @@ One composable form field that wraps **any** control — `Input`, `Textarea`, `S
 
 ## When NOT to use
 
-- A control with no visible label inside a toolbar or a table cell → render the control alone with an `aria-label`.
-- A group of mutually exclusive cards with icons → use `radio-group` with `type="card"`.
-- A static key/value read-out → use `key-value-list`.
+- A control with no visible label inside a toolbar or a table cell: render the control alone with an `aria-label`.
+- A group of mutually exclusive cards with icons: use `radio-group` with `type="card"`.
+- A static key/value read-out: use `key-value-list`.
 
 ## Related
 
-- `input-group` — wraps an input with addons; put it inside a `Field` and use `InputGroup.Input` as the control.
-- `phone-input`, `password-requirements` — a phone number control and the live password rules row, each placed inside a `Field`.
+- `input-group`: wraps an input with addons; put it inside a `Field` and use `InputGroup.Input` as the control.
+- `phone-input`, `password-requirements`: a phone number control and the live password rules row, each placed inside a `Field`.
 
 ## Best practices
 
@@ -88,7 +88,7 @@ One composable form field that wraps **any** control — `Input`, `Textarea`, `S
 </template>
 ```
 
-Tree-shaking alternative — the standalone root + each part from its own entry (no `Object.assign` compound pulled in):
+Tree-shaking alternative: the standalone root + each part from its own entry (no `Object.assign` compound pulled in):
 
 ```vue
 <script setup>
@@ -109,27 +109,27 @@ Tree-shaking alternative — the standalone root + each part from its own entry 
 
 The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` / `readonly` flags (`readonly` drives only the `Field.Description` lock and `data-readonly`; the control takes its own `readonly`), `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`), `requiredTextId` (`requiredId` while the Field is `required` and a `Field.Label` has registered that text as mounted, else `undefined`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
 
-- `field-label/field-label.vue` — `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Field as `labelId`; appends the Required marker (a lone `*`, hidden from assistive tech) and, in a required Field, a `hidden` "Required" text (`requiredId`; the label registers it with the Field while mounted, as `Field.Description` registers its id, so `requiredTextId` names it only while it is in the page) when the Field is `required` or its own `required` prop is set (for a label set apart from its control, outside any Field), and, when `hint` is set, a `Hint` glyph placed beside the `<label>`, not inside it: the label and the glyph sit in an inline `<span data-slot="field-label-row">` (which takes the label's `flex-auto` in a horizontal Field), so the glyph's name (`More information`) never joins the labelled control's accessible name. With no `hint` the label renders alone, with no wrapper. When it wraps a `Field` it becomes a selectable card (border, padding, hover, focus ring, selected tokens when the control inside is `data-checked`).
-  - Props: `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
+- `field-label/field-label.vue`: `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Field as `labelId`; appends the Required marker (a neutral small `Tag` reading "Required", hidden from assistive tech) and, in a required Field, a `hidden` "Required" text (`requiredId`; the label registers it with the Field while mounted, as `Field.Description` registers its id, so `requiredTextId` names it only while it is in the page) when the Field is `required` or its own `required` prop is set (for a label set apart from its control, outside any Field), and, when `hint` is set, a `Hint` glyph placed beside the `<label>`, not inside it: the label and the glyph sit in an inline `<span data-slot="field-label-row">` (which takes the label's `flex-auto` in a horizontal Field), so the glyph's name (`More information`) never joins the labelled control's accessible name. With no `hint` the label renders alone, with no wrapper. When it wraps a `Field` it becomes a selectable card (border, padding, hover, focus ring, selected tokens when the control inside is `data-checked`).
+  - Props: `hint` (`string`, default `''`): short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
   - Events: _none_.
-  - Slots: `default` — label text, or a horizontal `Field` for a choice card.
-- `field-description/field-description.vue` — guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`) > `disabled` (`--text-muted`, no glyph) > `invalid` (`--text-danger`, only when no `Field.Error` is mounted) > `helper` (`--text-muted`). The lock marks a value that can never be edited here (owner decision OD-1129-6): a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
+  - Slots: `default`: label text, or a horizontal `Field` for a choice card.
+- `field-description/field-description.vue`: guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`) > `disabled` (`--text-muted`, no glyph) > `invalid` (`--text-danger`, only when no `Field.Error` is mounted) > `helper` (`--text-muted`). The lock marks a value that can never be edited here (owner decision OD-1129-6): a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-error/field-error.vue` — validation message in `--text-danger` led by an `az az-circle-alert` icon (`aria-hidden`, test id `${testId}__icon`), with `role="alert"`; registers its id with the Field, and while it is mounted the Field counts as invalid (the control gets `aria-invalid`) even when the `invalid` prop is not set.
+- `field-error/field-error.vue`: validation message in `--text-danger` led by an `az az-circle-alert` icon (`aria-hidden`, test id `${testId}__icon`), with `role="alert"`; registers its id with the Field, and while it is mounted the Field counts as invalid (the control gets `aria-invalid`) even when the `invalid` prop is not set.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-group/field-group.vue` — vertical stack of fields; it is a `@container/field-group`, one of the containers `orientation="responsive"` can follow.
+- `field-group/field-group.vue`: vertical stack of fields; it is a `@container/field-group`, one of the containers `orientation="responsive"` can follow.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-set/field-set.vue` — native `<fieldset>` without browser chrome, for a group of related fields or choices. It provides a light context: its `Field.Legend` registers its id, and a `Field.Description` or `Field.Error` placed in the set outside any `Field` registers there too, so a `RadioGroup` in the set with no other name is labelled by the legend and described by them (the `radiogroup` role needs its own name; the `<fieldset>` naming itself is not enough). The `<fieldset>` itself takes `aria-labelledby` pointing at the registered legend id (unless the consumer passes its own), so a legend `hint` glyph never joins the group's name.
+- `field-set/field-set.vue`: native `<fieldset>` without browser chrome, for a group of related fields or choices. It provides a light context: its `Field.Legend` registers its id, and a `Field.Description` or `Field.Error` placed in the set outside any `Field` registers there too, so a `RadioGroup` in the set with no other name is labelled by the legend and described by them (the `radiogroup` role needs its own name; the `<fieldset>` naming itself is not enough). The `<fieldset>` itself takes `aria-labelledby` pointing at the registered legend id (unless the consumer passes its own), so a legend `hint` glyph never joins the group's name.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-legend/field-legend.vue` — native `<legend>` captioning a `Field.Set`; it carries an `id` (its own, else a generated one) and registers it with the set. When `hint` is set, the legend holds an inline row of the caption text, a `<span data-slot="field-legend-text">` (test id `${testId}__text`) that takes the `id` instead of the `<legend>`, and a `Hint` glyph (test id `${testId}__hint`) after it, so whatever is labelled by that id (the `Field.Set`, a `RadioGroup` in it, or a raw `<fieldset aria-labelledby>` in a block) is named by the caption alone, never with `More information`.
+- `field-legend/field-legend.vue`: native `<legend>` captioning a `Field.Set`; it carries an `id` (its own, else a generated one) and registers it with the set. When `hint` is set, the legend holds an inline row of the caption text, a `<span data-slot="field-legend-text">` (test id `${testId}__text`) that takes the `id` instead of the `<legend>`, and a `Hint` glyph (test id `${testId}__hint`) after it, so whatever is labelled by that id (the `Field.Set`, a `RadioGroup` in it, or a raw `<fieldset aria-labelledby>` in a block) is named by the caption alone, never with `More information`.
   - Props: `type` (`'legend' \| 'label'`, default `'legend'`) — `legend` titles a section, `label` matches a `Field.Label` for a group of choices; `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Empty renders no glyph and no row.
   - Events: _none_. Slots: `default`.
-- `field-content/field-content.vue` — column that holds the label/title and descriptions beside a control in a horizontal Field.
+- `field-content/field-content.vue`: column that holds the label/title and descriptions beside a control in a horizontal Field.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-title/field-title.vue` — title inside a choice card; registers its id with the Field so the card's `Checkbox` or `Switch` is named by it through `aria-labelledby` (the wrapping `Field.Label` makes the whole card the click target).
+- `field-title/field-title.vue`: title inside a choice card; registers its id with the Field so the card's `Checkbox` or `Switch` is named by it through `aria-labelledby` (the wrapping `Field.Label` makes the whole card the click target).
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-separator/field-separator.vue` — horizontal rule between fields, with optional centred text.
-  - Props: _none_. Events: _none_. Slots: `default` — optional text.
+- `field-separator/field-separator.vue`: horizontal rule between fields, with optional centred text.
+  - Props: _none_. Events: _none_. Slots: `default`, optional text.
 
 <!-- Resulting layout:
 
@@ -199,7 +199,6 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | title typography      | `.text-body-sm`                                                 |
 | label text            | `var(--text-default)`                                           |
 | muted text            | `var(--text-muted)`                                             |
-| required marker       | `var(--text-default)`                                           |
 | error text            | `var(--text-danger)`                                            |
 | card border           | `var(--border-muted)`                                           |
 | card selected border  | `var(--border-selected)`                                        |
@@ -221,7 +220,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 - Visible focus: the control keeps its own ring; a choice card shows `has-[:focus-visible]:ring-2 ring-(--ring-color) ring-offset-1 ring-offset-(--bg-canvas)` around the whole card.
 - Keyboard map: the Field adds no keys; `Tab` reaches the control, and clicking `Field.Label` focuses or toggles it.
-- ARIA: root `role="group"`; `Field.Label` `for` → control `id`; control `aria-describedby` → every mounted `Field.Description` and `Field.Error` id; control `aria-invalid` when the Field is `invalid` or a `Field.Error` is mounted; `required` / `aria-required` when it is `required`; `Field.Error` `role="alert"`; `Field.Set` is a native `fieldset` named by its `legend`; the `*` is `aria-hidden`; a control whose role cannot take `aria-required` (DatePicker, DateRangePicker, FileDropzone, TagEditor) adds `requiredTextId` to its `aria-describedby`, so a required Field with no `Field.Label` (a `Field.Title` or an outside label) points at no missing id (REQ-1, R4-BA-2).
+- ARIA: root `role="group"`; `Field.Label` `for` > control `id`; control `aria-describedby` > every mounted `Field.Description` and `Field.Error` id; control `aria-invalid` when the Field is `invalid` or a `Field.Error` is mounted; `required` / `aria-required` when it is `required`; `Field.Error` `role="alert"`; `Field.Set` is a native `fieldset` named by its `legend`; the Required `Tag` is `aria-hidden`; a control whose role cannot take `aria-required` (DatePicker, DateRangePicker, FileDropzone, TagEditor) adds `requiredTextId` to its `aria-describedby`, so a required Field with no `Field.Label` (a `Field.Title` or an outside label) points at no missing id (REQ-1, R4-BA-2).
 - Contrast ≥4.5:1 for label, description and error text in every tone, including disabled.
 - `motion-reduce:transition-none` on the choice card transition.
 - Touch target: the whole choice card is the target; a horizontal Field's label extends the control's target.
@@ -230,13 +229,13 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 The field's examples live in `packages/ui/examples/field/` and render on the docs site (`/components/<name>`):
 
-- Default — label, input, description.
-- DescriptionAndError — a required, invalid field with both a description and an error.
-- Horizontal — checkbox and switch beside their labels.
-- ChoiceCard — checkbox and switch choice cards (the v5 `*-block` variants).
-- Fieldset — `Field.Set` + `Field.Legend` grouping radio choices and fields.
-- InputGroup — `InputGroup` + `InputGroup.Input` inside a Field.
-- RequiredAndDisabled — a required field whose label carries a `hint`, and a disabled field (the state examples for `required` and `disabled`).
+- Default: label, input, description.
+- DescriptionAndError: a required, invalid field with both a description and an error.
+- Horizontal: checkbox and switch beside their labels.
+- ChoiceCard: checkbox and switch choice cards (the v5 `*-block` variants).
+- Fieldset: `Field.Set` + `Field.Legend` grouping radio choices and fields.
+- InputGroup: `InputGroup` + `InputGroup.Input` inside a Field.
+- RequiredAndDisabled: a required field whose label carries a `hint`, and a disabled field (the state examples for `required` and `disabled`).
 
 ## Constraints — DO NOT
 

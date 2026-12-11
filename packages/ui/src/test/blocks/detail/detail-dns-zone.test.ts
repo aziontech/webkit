@@ -89,11 +89,19 @@ describe('detail/detail-dns-zone', () => {
     })
   })
 
-  it('gives the DNSSEC values the full row so the algorithm and digest show whole', () => {
+  it('sets the DNSSEC values beside their title, stacking only on narrow rows', () => {
     const view = render(DetailDnsZone)
-    for (const name of ['Algorithm', 'Digest']) {
+    for (const name of ['Key tag', 'Algorithm', 'Digest type', 'Digest']) {
       const row = view.getByRole('textbox', { name }).closest('[data-row-variant]')
-      expect(row?.getAttribute('data-row-variant')).toBe('stacked')
+      expect(row?.getAttribute('data-row-variant')).toBe('field')
+      expect(row?.hasAttribute('data-stackable')).toBe(true)
+    }
+  })
+
+  it('sizes each copy button to its large field', () => {
+    const view = render(DetailDnsZone)
+    for (const name of ['Copy Key tag', 'Copy Digest', 'Copy nameserver 1']) {
+      expect(view.getByRole('button', { name }).getAttribute('data-size')).toBe('large')
     }
   })
 

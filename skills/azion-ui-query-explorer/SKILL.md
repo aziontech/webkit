@@ -37,7 +37,7 @@ Dataset, field and filter names differ by API and change over time, so read them
 
 ## 2. Hold the explorer in one state object
 
-```ts
+```ts use-query-explorer.ts
 import { timeRangePreset, useTimeRange } from '@aziontech/ui/use-time-range'
 import { ref } from 'vue'
 
@@ -59,7 +59,7 @@ const state = ref({
 
 <!-- snippet: partial -->
 
-```ts
+```ts build-query.ts
 const iso = (date: Date) => date.toISOString().slice(0, 19)
 
 const SUFFIX: Record<string, string> = {
@@ -95,7 +95,7 @@ Each `PropertyFilter` token (`{ propertyKey, operator, value }`) becomes one cla
 
 <!-- snippet: partial -->
 
-```ts
+```ts use-query-explorer.ts
 const result = ref<Record<string, unknown>[]>([])
 const status = ref<'idle' | 'loading' | 'error'>('idle')
 const message = ref('')

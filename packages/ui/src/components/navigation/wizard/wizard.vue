@@ -6,6 +6,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import Stepper from '../stepper/stepper.vue'
   import StepperStep from '../stepper/stepper-step/stepper-step.vue'
   import type { WizardStepHandle, WizardStepMeta, WizardStepRecord } from './injection-key'
@@ -19,7 +20,7 @@
   export interface WizardProps {
     /** Label of the primary action on the last step, where Next becomes the submit action. Empty uses the locale catalog (`Create`). */
     submitLabel?: string
-    /** Submit in progress: the primary action shows its loading state, and Cancel, Previous and every rail step are disabled. */
+    /** Submit in progress: the primary action shows its loading state, and Previous and every rail step are disabled. */
     loading?: boolean
     /** Accessible name for the wizard region. Name the task, for example Create application. */
     ariaLabel?: string
@@ -36,8 +37,6 @@
     next: [event: MouseEvent, step: number]
     /** The primary action was activated on the last step. */
     submit: [event: MouseEvent]
-    /** Cancel was activated. */
-    cancel: [event: MouseEvent]
   }>()
 
   /** Zero-based index of the active step. */
@@ -46,6 +45,8 @@
   defineSlots<{
     /** The Wizard.Step children, in the order they are numbered and navigated. */
     default(): unknown
+    /** The page heading above the steps, in the content column beside the rail. */
+    header(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -58,7 +59,8 @@
       id,
       title: data?.title() ?? '',
       optional: data?.optional() ?? false,
-      invalid: data?.invalid() ?? false
+      invalid: data?.invalid() ?? false,
+      type: data?.type() ?? 'form'
     }))
   )
 
@@ -98,6 +100,8 @@
     if (step.invalid) return 'error'
     return index < reached.value && index !== current.value ? 'success' : 'pending'
   }
+
+  const choosing = computed<boolean>(() => steps.value[shown.value]?.type === 'choice')
 
   const isLast = computed<boolean>(() => mounted.value && current.value === total.value - 1)
 
@@ -162,14 +166,16 @@
     modelValue.value = current.value - 1
   }
 
-  const onCancel = (event: MouseEvent) => {
-    if (props.loading) return
-    emit('cancel', event)
-  }
-
-  const FOOTER_CLASS =
-    'sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-(--spacing-xs) py-(--spacing-md) ' +
-    'border-t border-(--border-default) bg-[var(--wizard-footer-background,var(--bg-canvas))]'
+  const scrollEl = ref<InstanceType<typeof ScrollArea> | null>(null)
+  watch(
+    current,
+    () => {
+      if (!mounted.value) return
+      const viewport = scrollEl.value?.$el as HTMLElement | undefined
+      viewport?.scrollTo?.({ top: 0 })
+    },
+    { flush: 'post' }
+  )
 </script>
 
 <template>
@@ -179,9 +185,11 @@
     :data-testid="testId"
     :data-loading="loading || null"
     :data-active-step="shown"
-    class="@container/wizard flex w-full gap-(--spacing-2xl)"
+    class="@container/wizard flex h-full min-h-0 w-full flex-1"
   >
-    <div class="@max-2xl/wizard:hidden @2xl/wizard:w-(--container-3xs) @2xl/wizard:shrink-0">
+    <div
+      class="@max-2xl/wizard:hidden w-(--container-3xs) shrink-0 overflow-y-auto border-e-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--layout-section-gap)"
+    >
       <Stepper v-model="railValue">
         <StepperStep
           v-for="(step, index) in steps"
@@ -195,46 +203,62 @@
         />
       </Stepper>
     </div>
-    <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
-      <div
-        class="[&_:is(a,button,input,select,textarea,[tabindex]):not([tabindex='-1'])]:scroll-mb-32"
+    <div class="flex min-w-0 flex-1 flex-col">
+      <ScrollArea
+        ref="scrollEl"
+        fade
+        :data-testid="`${testId}__content`"
+        class="flex-1"
       >
-        <p
-          ref="progressEl"
-          :data-testid="`${testId}__progress`"
-          class="hidden text-body-sm text-(--text-muted) @max-2xl/wizard:block @max-2xl/wizard:pb-(--spacing-2xs)"
-        >
-          {{ progressText }}
-        </p>
-        <slot />
-      </div>
-      <div
-        :data-testid="`${testId}__footer`"
-        :class="FOOTER_CLASS"
-      >
-        <Button
-          variant="ghost"
-          :label="t('wizard.cancel')"
-          :disabled="loading"
-          @click="onCancel"
-        />
         <div
-          class="ms-auto flex flex-wrap items-center justify-end gap-(--spacing-xs) @max-sm/wizard:contents"
+          class="layout-column-form layout-boundary-inline flex min-h-full flex-col py-(--layout-section-gap)"
         >
-          <Button
-            v-if="shown > 0"
-            variant="outline"
-            :label="t('wizard.previous')"
-            :disabled="loading"
-            @click="onPrevious"
-          />
-          <Button
-            variant="primary"
-            :label="isLast ? submitLabel || t('wizard.submit') : t('wizard.next')"
-            :loading="loading"
-            class="@max-sm/wizard:w-full"
-            @click="onPrimary"
-          />
+          <div
+            v-if="$slots['header'] && !choosing"
+            class="pb-(--layout-section-gap)"
+          >
+            <slot name="header" />
+          </div>
+          <p
+            ref="progressEl"
+            :data-testid="`${testId}__progress`"
+            class="hidden text-body-sm text-(--text-muted) @max-2xl/wizard:block @max-2xl/wizard:pb-(--spacing-2xs)"
+          >
+            {{ progressText }}
+          </p>
+          <slot />
+        </div>
+      </ScrollArea>
+      <div
+        v-if="shown > 0 || !choosing"
+        :data-testid="`${testId}__bar`"
+        class="shrink-0 border-t-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas)"
+      >
+        <div class="layout-column-form layout-boundary-inline py-(--spacing-md)">
+          <div
+            :data-testid="`${testId}__footer`"
+            class="flex flex-wrap items-center justify-between gap-(--spacing-xs)"
+          >
+            <Button
+              v-if="shown > 0"
+              key="previous"
+              variant="outline"
+              size="medium"
+              :label="t('wizard.previous')"
+              :disabled="loading"
+              @click="onPrevious"
+            />
+            <Button
+              v-if="!choosing"
+              key="primary"
+              variant="primary"
+              size="medium"
+              :label="isLast ? submitLabel || t('wizard.submit') : t('wizard.next')"
+              :loading="loading"
+              class="ms-auto"
+              @click="onPrimary"
+            />
+          </div>
         </div>
       </div>
     </div>

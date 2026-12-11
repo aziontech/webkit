@@ -1,0 +1,28 @@
+{
+ "variants": [
+  {
+   "name": "Edit",
+   "summary": "The open file in a `CodeEditor` that fills the pane, with Cancel and Save changes in its bar; Save changes stays disabled until a file differs, and every edited file reads Edited in the tree.",
+   "file": "blocks/detail/detail-source/variants/edit.vue"
+  },
+  {
+   "name": "Diff",
+   "summary": "Only the changed files in the tree, each with its added and removed line counts, and the open file as a diff against the earlier version in the `CodeBlock`, with a Unified and Split `ToggleGroup` in the bar.",
+   "file": "blocks/detail/detail-source/variants/diff.vue"
+  },
+  {
+   "name": "Readonly",
+   "summary": "A version that cannot change: `readonly` drops Edit from the bar, so the files only read, and View changes opens the diff against the earlier version.",
+   "file": "blocks/detail/detail-source/variants/readonly.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-source/detail-source.vue",
+ "guidelinesFile": "blocks/detail/detail-source/guidelines.md",
+ "fileSources": [
+  "sample.ts",
+  "lib/source-files.ts",
+  "composables/use-files-pane.ts",
+  "parts/source-file-bar.vue",
+  "parts/source-files-pane.vue"
+ ]
+}

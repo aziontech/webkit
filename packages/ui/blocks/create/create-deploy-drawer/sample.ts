@@ -1,3 +1,11 @@
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import ethanBrooksAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import jordanKimAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import rileyCarterAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   DeployDrawerDependency,
   DeployDrawerDomainGroup,
@@ -24,6 +32,7 @@ export const sampleResources: DeployDrawerResource[] = [
         id: 'AEO25I38',
         name: 'AEO25I38',
         author: 'Sam Lee',
+        authorAvatar: samLeeAvatar,
         createdAt: '2026-11-09T12:00:00Z',
         active: true
       },
@@ -31,24 +40,28 @@ export const sampleResources: DeployDrawerResource[] = [
         id: 'AG1VVDJP',
         name: 'AG1VVDJP',
         author: 'Priya Patel',
+        authorAvatar: priyaPatelAvatar,
         createdAt: '2026-11-07T12:00:00Z'
       },
       {
         id: 'AHFPL906',
         name: 'AHFPL906',
         author: 'Chris Taylor',
+        authorAvatar: chrisTaylorAvatar,
         createdAt: '2026-11-07T12:00:00Z'
       },
       {
         id: 'AITJB4GN',
         name: 'AITJB4GN',
         author: 'Riley Carter',
+        authorAvatar: rileyCarterAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'AK7D0ZX4',
         name: 'AK7D0ZX4',
         author: 'Ethan Brooks',
+        authorAvatar: ethanBrooksAvatar,
         createdAt: '2026-11-04T12:00:00Z'
       }
     ],
@@ -66,30 +79,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'APICRFV0',
             name: 'APICRFV0',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AQW6HBBH',
             name: 'AQW6HBBH',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'ASA076RY',
             name: 'ASA076RY',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           },
           {
             id: 'ATNTX28F',
             name: 'ATNTX28F',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           },
           {
             id: 'AV1NMXOW',
             name: 'AV1NMXOW',
             author: 'Ethan Brooks',
+            authorAvatar: ethanBrooksAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -106,30 +124,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'AK16MQ4R',
             name: 'AK16MQ4R',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'ALF0CLL8',
             name: 'ALF0CLL8',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AMSU2H1P',
             name: 'AMSU2H1P',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AO6NSCI6',
             name: 'AO6NSCI6',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           },
           {
             id: 'APKHI7YN',
             name: 'APKHI7YN',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -146,30 +169,35 @@ export const sampleResources: DeployDrawerResource[] = [
             id: 'ASEKWJQF',
             name: 'ASEKWJQF',
             author: 'Riley Carter',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-09T15:00:00Z'
           },
           {
             id: 'ATSEMF6W',
             name: 'ATSEMF6W',
             author: 'Ethan Brooks',
+            authorAvatar: ethanBrooksAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AV68CAND',
             name: 'AV68CAND',
             author: 'Jordan Kim',
+            authorAvatar: jordanKimAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AWK2263U',
             name: 'AWK2263U',
             author: 'Taylor Reed',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'AXXVS1KB',
             name: 'AXXVS1KB',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-05T12:00:00Z'
           }
         ]
@@ -232,7 +260,7 @@ export const sampleProjectGroups: DeployDrawerProjectGroup[] = [
       {
         id: '1031410005',
         name: 'docs-site',
-        detail: 'Serves docs-web · Preview only',
+        detail: 'Serves docs-web, Preview only',
         domains: [
           {
             environment: 'Preview',
@@ -541,6 +569,17 @@ export const sampleEnvironmentReach: Record<string, DeployDrawerReach> = {
   }
 }
 
+const authorAvatars: Record<string, string> = {
+  'John Smith': johnSmithAvatar,
+  'Ethan Brooks': ethanBrooksAvatar,
+  'Jordan Kim': jordanKimAvatar,
+  'Priya Patel': priyaPatelAvatar,
+  'Sam Lee': samLeeAvatar,
+  'Riley Carter': rileyCarterAvatar,
+  'Chris Taylor': chrisTaylorAvatar,
+  'Taylor Reed': rileyCarterAvatar
+}
+
 const version = (
   id: string,
   author: string,
@@ -550,6 +589,7 @@ const version = (
   id,
   name: id,
   author,
+  authorAvatar: authorAvatars[author] ?? '',
   createdAt,
   active
 })
@@ -654,6 +694,7 @@ export const sampleProjectResources: DeployDrawerResource[] = [
         id: 'AWPT11GA',
         name: 'AWPT11GA',
         author: 'Taylor Reed',
+        authorAvatar: rileyCarterAvatar,
         createdAt: '2026-11-09T15:00:00Z',
         active: true
       },
@@ -661,24 +702,28 @@ export const sampleProjectResources: DeployDrawerResource[] = [
         id: 'AY3MQWWR',
         name: 'AY3MQWWR',
         author: 'John Smith',
+        authorAvatar: johnSmithAvatar,
         createdAt: '2026-11-08T12:00:00Z'
       },
       {
         id: 'AZHGGSD8',
         name: 'AZHGGSD8',
         author: 'Sam Lee',
+        authorAvatar: samLeeAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'A1VA6NTP',
         name: 'A1VA6NTP',
         author: 'Priya Patel',
+        authorAvatar: priyaPatelAvatar,
         createdAt: '2026-11-06T12:00:00Z'
       },
       {
         id: 'A393WJA6',
         name: 'A393WJA6',
         author: 'Chris Taylor',
+        authorAvatar: chrisTaylorAvatar,
         createdAt: '2026-11-04T12:00:00Z'
       }
     ],
@@ -696,30 +741,35 @@ export const sampleProjectResources: DeployDrawerResource[] = [
             id: 'ATNSEE8Y',
             name: 'ATNSEE8Y',
             author: 'Taylor Reed',
+            authorAvatar: rileyCarterAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AV1M49PF',
             name: 'AV1M49PF',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-07T12:00:00Z'
           },
           {
             id: 'AWFFU55W',
             name: 'AWFFU55W',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AXT9K0MD',
             name: 'AXT9K0MD',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           },
           {
             id: 'AZ739W2U',
             name: 'AZ739W2U',
             author: 'Chris Taylor',
+            authorAvatar: chrisTaylorAvatar,
             createdAt: '2026-11-04T12:00:00Z'
           }
         ]
@@ -736,18 +786,21 @@ export const sampleProjectResources: DeployDrawerResource[] = [
             id: 'AHMVCHSJ',
             name: 'AHMVCHSJ',
             author: 'John Smith',
+            authorAvatar: johnSmithAvatar,
             createdAt: '2026-11-08T12:00:00Z'
           },
           {
             id: 'AJ0P2D90',
             name: 'AJ0P2D90',
             author: 'Sam Lee',
+            authorAvatar: samLeeAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           },
           {
             id: 'AKEIS8PH',
             name: 'AKEIS8PH',
             author: 'Priya Patel',
+            authorAvatar: priyaPatelAvatar,
             createdAt: '2026-11-06T12:00:00Z'
           }
         ]

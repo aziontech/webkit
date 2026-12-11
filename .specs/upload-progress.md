@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 4168ff0222822ce6cab6553b24056cbe4f0380b21b781139d4b2295850a45c7a
+checksum: 56516734ccdb244bfb177ebb2d31968fd7cd8fedae544057eda1bc02b634c996
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-03
 ---
 
 # UploadProgress — Component Spec
@@ -26,15 +26,15 @@ A card that follows a file transfer to its end while the person keeps working: u
 
 ## When NOT to use
 
-- The files picked in a form before it is submitted → use `file-token-group`.
-- A single action with no per-file parts (a deploy, a build) → use the async-submit toast (`toast` with Edit and Redeploy).
-- Progress of a page load or a determinate step inside a form → use `progress`.
+- The files picked in a form before it is submitted: use `file-token-group`.
+- A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).
+- Progress of a page load or a determinate step inside a form: use `progress`.
 
 ## Related
 
-- `file-token-group` — the files picked for upload, before the transfer starts.
-- `progress` — the bar used for the overall and per-file progress.
-- `toast` — reports the outcome of a single async action.
+- `file-token-group`: the files picked for upload, before the transfer starts.
+- `progress`: the bar used for the overall and per-file progress.
+- `toast`: reports the outcome of a single async action.
 
 ## Best practices
 
@@ -181,9 +181,9 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 
 ## Examples
 
-- Default — an upload in progress: one done, one running, one waiting.
-- Finished — justified: the failed outcome with Retry failed and an `actions` slot button.
-- Move — justified: a move operation rendered in the flow (`floating=false`), collapsed.
+- Default: an upload in progress: one done, one running, one waiting.
+- Finished: justified: the failed outcome with Retry failed and an `actions` slot button.
+- Move: justified: a move operation rendered in the flow (`floating=false`), collapsed.
 
 ## Constraints — DO NOT
 

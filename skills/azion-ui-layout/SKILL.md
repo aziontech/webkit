@@ -19,14 +19,14 @@ _names_ its decisions instead of re-deriving them.
 This matters more than it sounds. A hand-rolled `mx-auto max-w-(--container-7xl)` is correct on the
 page you write it on and wrong on the next one, because nothing ties the two together: one page caps
 at `7xl`, the sibling tab caps at `6xl`, the sticky footer under them caps at neither, and the
-buttons drift right of the form they submit. Naming the decision makes alignment structural — the
+buttons drift right of the form they submit. Naming the decision makes alignment structural: the
 scrolling body and its action bar align because they carry the same class, not because two numbers
 happened to match.
 
 ## How to use
 
-- [Page layout](../azion-ui-layout/SKILL.md) — shape any page in this conversation with the system below.
-- `/azion-ui-layout <file>` — review that page: per gap report the quoted line, the rule it breaks in
+- [Page layout](../azion-ui-layout/SKILL.md): shape any page in this conversation with the system below.
+- `/azion-ui-layout <file>`: review that page: per gap report the quoted line, the rule it breaks in
   one sentence, and the concrete fix.
 
 Related: [List pages](../azion-ui-lists/SKILL.md) (the index page this shape carries) · [Create flows](../azion-ui-create-surface/SKILL.md) (page vs
@@ -50,11 +50,11 @@ Everything in this pattern is about the page **inside** the app's layout. The ch
 component, composed once in `App.vue` around `RouterView` (or in the one parent route component
 around the routes that share it):
 
-- **Console:** `ConsoleLayout` — rail, header, breadcrumbs, ⌘K palette, account. It renders the
+- **Console:** `ConsoleLayout`: rail, header, breadcrumbs, ⌘K palette, account. It renders the
   `<main>` and pads nothing: the page body carries its own boundary and measure
   (`layout-boundary` + `layout-column` on a list or form; a detail page opens flush on `PageTabs`).
-- **Site:** `SiteLayout` — `SiteHeaderSection`, the page's sections in its `<main>`, `SiteFooterSection` last.
-- **Docs:** `DocLayout` — sticky header and rails around the article; the document scrolls. The
+- **Site:** `SiteLayout`: `SiteHeaderSection`, the page's sections in its `<main>`, `SiteFooterSection` last.
+- **Docs:** `DocLayout`: sticky header and rails around the article; the document scrolls. The
   article's anchored `DocHeading`s fill the outline rail on their own; the page passes nothing up.
 
 A page never renders `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`, `SiteFooterSection`, a `Command`
@@ -66,7 +66,7 @@ content and nothing else.
 Every page is the same three nested decisions. Each level owns exactly one, and no level restates
 another's.
 
-```vue
+```vue list-page.vue
 <template>
   <!-- the page body, in the layout's <main> -->
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
@@ -83,9 +83,9 @@ another's.
 - **The heading** is `PageHeader` (`@aziontech/ui/page-header`): the page's only h1, its
   description, and the page's own actions. A band inside the page is titled by a `Subheader`
   (`@aziontech/ui/subheader`), or by a `SettingsGroup` (`@aziontech/ui/settings-group`)
-  on a settings page — never by a second hand-written header block.
-- **The boundary** (`layout-boundary`) sets the page's inset from the app chrome — sides, top and
-  bottom — and its top inset is the space above the heading.
+  on a settings page: never by a second hand-written header block.
+- **The boundary** (`layout-boundary`) sets the page's inset from the app chrome: sides, top and
+  bottom, and its top inset is the space above the heading.
 - **The parent section** spaces the sections inside it with `--layout-section-gap`. Every page carries
   one, whether it holds one section or seven, so the shape reads the same everywhere and a second
   section needs no rework.
@@ -97,7 +97,7 @@ that element carries the step. A `gap` is right on the parent section (within it
 section, so one rule spaces them all) and wrong on the page stack (the heading and the parent are
 different kinds of thing).
 
-**`layout-section-start` goes on exactly one element per page stack** — the parent section directly
+**`layout-section-start` goes on exactly one element per page stack**: the parent section directly
 below the heading. Never on a section _inside_ the parent: `gap` and `margin` both apply in a flex
 column, so the two add up and that section lands at twice the step.
 
@@ -133,14 +133,14 @@ Three things worth internalizing about the choice:
   is why it is far tighter than every other measure and why it does **not** move when a rail collapses
   and frees up room.
 - **The cap is named for the payload, never for the section.** A documentation _article_ takes the
-  content measure; the documentation _home_ — a directory of cards, not read line by line — takes a
+  content measure; the documentation _home_ (a directory of cards, not read line by line) takes a
   wider one. What picks the column is the payload, never the URL.
 
 **Full-bleed is the absence of all six**, never a `w-full`.
 
 **The band picks the class, not the file.** A tab showing a table is measured as data even when the
-tab beside it is a form. And within one band the class must be the same everywhere it has to align —
-the scrolling body _and_ its sticky bar — or the footer's buttons drift right of the form they submit.
+tab beside it is a form. And within one band the class must be the same everywhere it has to align:
+the scrolling body _and_ its sticky bar, or the footer's buttons drift right of the form they submit.
 
 **Keep the measure identical across sibling states.** A page that changes width when the account
 gains its first resource reads as two different pages; give the empty state the same column as the
@@ -148,7 +148,7 @@ populated one.
 
 ### Why the numbers are what they are
 
-The measures are rungs of the shared container ladder — an anchored geometric progression. A page
+The measures are rungs of the shared container ladder: an anchored geometric progression. A page
 snaps to the scale; the scale does not bend to a page. If a review asks for "about 1300", the answer
 is the rung, not a new number.
 
@@ -166,16 +166,16 @@ Who carries it depends on the shell:
   the boundary _outside_ the capped block instead, so the measure lands as content width.
 
 Those two would normally disagree. With `box-sizing: border-box`, 1620px of cap minus 24px a side is
-a 1572px content column — 48px narrower than the same measure gives a padded page. That is the
+a 1572px content column: 48px narrower than the same measure gives a padded page. That is the
 measure describing something other than content, which is the one job it has.
 
 **So when the boundary rides along, the cap grows by exactly the inset it now contains.** Both shapes
 resolve to the same content column at every viewport, which means a page can gain or lose its own
-boundary — pick up a tab bar, drop one, move from padded to self-padded — without moving a pixel.
+boundary (pick up a tab bar, drop one, move from padded to self-padded) without moving a pixel.
 
 This is automatic, and it is the reason a sticky bar works:
 
-```vue
+```vue create-page.vue
 <template>
   <div class="overflow-auto">
     <form class="layout-column-form layout-boundary-inline flex flex-col pt-(--layout-section-gap)">
@@ -195,14 +195,14 @@ This is automatic, and it is the reason a sticky bar works:
 </template>
 ```
 
-Same column class, same inline boundary, on both — so the bar's buttons land inside the form's own
+Same column class, same inline boundary, on both, so the bar's buttons land inside the form's own
 right edge by construction. `SaveBar variant="plain"` (`@aziontech/ui/save-bar`) is this footer,
 already carrying `layout-column-form layout-boundary-inline`; reach for it instead of writing the bar. Naming the inline half is what lets the measure rule see a self-inset
 band and treat it exactly like the scrolling body it sits under.
 
 **The boundary is padding, never margin.** A top margin on an `h-full` child of a padded scroll box
-overflows by exactly the margin — `h-full` resolves against the parent's content box, the margin sits
-outside it — and the overflow lands as a silent clip at the bottom of a table.
+overflows by exactly the margin: `h-full` resolves against the parent's content box, the margin sits
+outside it, and the overflow lands as a silent clip at the bottom of a table.
 
 ## 4. Rhythm — two steps, and no third
 
@@ -216,7 +216,7 @@ That is the whole scale. A third step is how a page starts drifting from its sib
 The section step is deliberately one stop larger than the boundary step: the page opens tight under
 its heading, then separates its sections more firmly than the parts inside any one of them. The space
 _above_ the first section belongs to the boundary and the space _between_ sections belongs to the
-parent, so either retunes without the other — and every page follows, because no page restates a step.
+parent, so either retunes without the other, and every page follows, because no page restates a step.
 
 **Prefer the `gap` form.** The band element is normally the wrapper, and `gap-(--layout-group-gap)` on
 it names the group in the markup.
@@ -238,12 +238,12 @@ page-wide filter opens the band it filters, over every metric, chart and list it
 a card header narrows that card and what sits below it, never a card above. When a part above must
 stay unfiltered, its label says so ("this year", "all categories").
 
-**The group step is the floor.** No two regions of a page — a banner (`Alert`), a card, a framed
-table, a section heading — ever sit closer than `--layout-group-gap`. The usual way to break it is a
+**The group step is the floor.** No two regions of a page: a banner (`Alert`), a card, a framed
+table, a section heading: ever sit closer than `--layout-group-gap`. The usual way to break it is a
 parent section with no `gap` of its own: a page-level `Alert` above the first `SettingsGroup` lands
 flush against that section's heading, because the band only spaces itself from the bands before it.
 A banner that speaks for the whole page is a child of the parent section like any band, and the
-parent's `gap-(--layout-section-gap)` spaces it. Tighter steps belong _inside_ one unit — a card's
+parent's `gap-(--layout-section-gap)` spaces it. Tighter steps belong _inside_ one unit: a card's
 rows, a list's items, a chat message's parts, a label over its own field.
 
 ## 5. Every value is a reference
@@ -251,8 +251,8 @@ rows, a list's items, a chat message's parts, a label over its own field.
 Layout tokens are a **derived** group: each one is a `var()` reference to the spacing or container
 scale. Never a literal length.
 
-That indirection is the point. The spacing scale is already fluid — `--spacing-lg` is 1rem, then
-1.5rem from `sm` — and `var()` is substituted at _use_ time on the element, so a layout token follows
+That indirection is the point. The spacing scale is already fluid: `--spacing-lg` is 1rem, then
+1.5rem from `sm`, and `var()` is substituted at _use_ time on the element, so a layout token follows
 the breakpoint override without owning a breakpoint map of its own. A layout token with its own map
 would duplicate the spacing scale and let the two drift.
 
@@ -263,7 +263,7 @@ already responsive.
 
 The marketing site has its own column, and it is a **frame** rather than a content cap.
 
-```vue
+```vue site-layout.vue
 <template>
   <div class="layout-column-site border-x border-(--border-default)">…</div>
 </template>
@@ -272,7 +272,7 @@ The marketing site has its own column, and it is a **frame** rather than a conte
 `layout-column-site` is inset from the window **at every width**, which is the whole reason it is a
 utility rather than a `max-w-()`. On a wide screen the inset is free: the measure is narrower than the
 window, the column centres, and its rules read as the page's vertical frame with canvas either side.
-Below the cap that stops doing anything — the column becomes the window — and the rules land _on_ the
+Below the cap that stops doing anything (the column becomes the window) and the rules land _on_ the
 window edges, where a hairline is not a frame, it is a seam against the bezel.
 
 One `min()` covers the whole range with no breakpoint: the cap is whichever binds first, the measure
@@ -286,7 +286,7 @@ would pull them off it. A band that wants its content inset too adds `layout-bou
 The site bar is **one rung wider** than the page, via `--layout-measure-site-header`. A bar is chrome,
 not content: it carries the brand at one end and the account actions at the other, held apart by a
 navigation region that ran out of room on a laptop when held to the reading frame. It is the one band
-allowed outside the frame, and it says so in a token of its own — which is what keeps the exception
+allowed outside the frame, and it says so in a token of its own, which is what keeps the exception
 reviewable in both directions. Nobody widens the bar by retuning the page, and nobody widens the page
 by retuning the bar.
 
@@ -301,14 +301,14 @@ sticky part is pushed down at rest and covers what follows it.
 **A grid of cards fills its rows.** A framed or divided card grid (`CardGrid`, and every section
 built on it) takes `columns` as the most a row may hold, not how many it must: by default
 (`layout="balanced"`) it uses the fewest rows that cap allows on the narrowest track count that keeps
-them, so a count that splits evenly fills every row — under three columns 2 → halves, 3 → thirds,
-4 → 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com
-does (5 → 3 + 2, 7 → 3 + 3 + 1; under four, 7 → 4 + 3): a stretched last cell reads as a different,
+them, so a count that splits evenly fills every row: under three columns 2 > halves, 3 > thirds,
+4 > 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com
+does (5 > 3 + 2, 7 > 3 + 3 + 1; under four, 7 > 4 + 3): a stretched last cell reads as a different,
 wider card. `layout="fixed"` is for tiles whose width must not change (square logo walls, a cell
 spanning rows or columns, a floor that keeps its track count).
 
 **The footer closes the frame and nothing follows it.** `SiteLayout` places `SiteFooterSection` as its last
-child, unwrapped — a page never adds one. The page ends on its bottom bar at every width: the brand
+child, unwrapped: a page never adds one. The page ends on its bottom bar at every width: the brand
 leads the social row from `md`; on phones there is no wordmark row and the status line stacks over
 the language select.
 
@@ -317,7 +317,7 @@ the language select.
 An item-group field row is two columns: the content names the field (title + guidance) on the left,
 the actions hold the control on the right.
 
-```vue
+```vue settings-page.vue
 <template>
   <div class="layout-field-control">
     <Select
@@ -333,17 +333,17 @@ the actions hold the control on the right.
 ```
 
 `layout-field-control` is `flex-1` + `justify-end` capped at `--layout-measure-control`, so the row
-stays two-column at every viewport — the control side yields to a long field name instead of wrapping
-— and controls inside still pass `w-full` to fill the cap.
+stays two-column at every viewport: the control side yields to a long field name instead of wrapping
+and controls inside still pass `w-full` to fill the cap.
 
 The cap decides where the control actually **sits**: raise it and the control grows leftward toward
 the label that names it; lower it and the control pins to the right edge with the gap opening up in
 between.
 
-The default (256px) is deliberately tight, because a settings row reads as "name → current value" and
+The default (256px) is deliberately tight, because a settings row reads as "name: current value" and
 a narrow value column keeps a scannable right edge down the whole card. **A create page inverts that
-priority** — the fields _are_ the payload, several carry their own descriptions, and the user is
-filling them in rather than scanning them — so `layout-form-create` retunes the cap to 472px for
+priority**: the fields _are_ the payload, several carry their own descriptions, and the user is
+filling them in rather than scanning them, so `layout-form-create` retunes the cap to 472px for
 everything inside it. One token, retuned per band, instead of a width re-typed on every row.
 
 ## 8. Devices — the window, the box, the finger
@@ -356,7 +356,7 @@ ask the window. Two scales (both in `@aziontech/theme`, "Breakpoints and contain
 | How big is the window? | `--breakpoint-*` | `sm:` `md:` `lg:` `xl:` `2xl:` | the shell (sidebar ↔ drawer), overlays as sheets, page boundary |
 | How big is my box?     | `--container-*`  | `@container` + `@sm:` `@md:` … | everything inside a band, a card, a drawer, a split view        |
 
-```vue
+```vue usage-page.vue
 <template>
   <section class="@container/usage flex flex-col gap-(--layout-group-gap)">
     <div class="grid grid-cols-1 gap-(--spacing-md) @xl/usage:grid-cols-2">…</div>
@@ -403,11 +403,11 @@ truncating text `min-w-0`.
 
 ### Do
 
-- Keep the column class identical across a band's parts that have to align — the scrolling
-  body and its sticky bar — and across sibling states of the same page (empty vs populated).
+- Keep the column class identical across a band's parts that have to align: the scrolling
+  body and its sticky bar, and across sibling states of the same page (empty vs populated).
 - Put the boundary on a block as **padding**, never margin.
 - Carry `layout-section-start` on exactly one element per page stack. Never on a section
-  inside the parent — `gap` and `margin` add up.
+  inside the parent: `gap` and `margin` add up.
 - Pick the measure from the payload, never from the route, and only ever narrower than
   `layout-column`.
 - Reflow at 320 px with no horizontal page scroll.
@@ -423,21 +423,21 @@ truncating text `min-w-0`.
   `--layout-group-gap`; the parent section carries its `gap` even when its first child is a banner.
 - Let text sit on a border or divider: a block above or below a rule pads both block
   sides, at least `--spacing-2xs` and `--spacing-md` in a card region.
-- Write a responsive variant for the boundary or the rhythm — the tokens are already fluid.
+- Write a responsive variant for the boundary or the rhythm: the tokens are already fluid.
 - Name a physical side: `ps-`/`pe-`, `ms-`/`me-`, `start-`/`end-`, `text-start`,
-  `border-s` — so the same page mirrors under `dir="rtl"` (the boundary, the sticky bar and the field
+  `border-s`, so the same page mirrors under `dir="rtl"` (the boundary, the sticky bar and the field
   row's control column included). `azion-ui/no-physical-direction` blocks `pl-`/`mr-`/`left-`/`text-right`;
   "left" and "right" in this pattern read as "start" and "end" in a right-to-left page (rule
   `azion-ui-direction`).
 - Use a viewport variant (`md:`, `lg:`) for a layout inside a band, card or panel; use a
   container variant (`@md:`) so it survives being moved into a drawer or a split view.
 - Hand-roll a fixed `grid-cols-3` / `grid-cols-4` of cards whose count varies, pad a list
-  to fill the last row, or pick `columns` from the item count — compose `CardGrid` and let its
+  to fill the last row, or pick `columns` from the item count: compose `CardGrid` and let its
   default balanced layout fill the rows.
 - Wrap `SiteFooterSection` or `SiteHeaderSection` in a bordered or padded `div`; they draw their own rules.
 - Compose the chrome in a page: one `ConsoleLayout` / `SiteLayout` / `DocLayout` in
   `App.vue`, and every page is only the body of its default slot.
-- Cap the app layout — `ConsoleLayout`'s rail, its header and its content region stay
+- Cap the app layout: `ConsoleLayout`'s rail, its header and its content region stay
   fluid. The cap lives on the page's own column.
 - Size a page body with `calc(100dvh - …)` to fill the space under the header: inside
   `ConsoleLayout` a workspace page puts `data-layout-fill` on its root (lint
@@ -484,23 +484,23 @@ Close with `Layout sound` or `N gaps — fix before polish`.
 
 ## References
 
-- [List pages](../azion-ui-lists/SKILL.md) — the index page this shape carries, and the controls-row band.
-- [Create flows](../azion-ui-create-surface/SKILL.md) — where a create lives, and the commit bar that must align with its form.
-- [Navigation](../azion-ui-navigation/SKILL.md) — the app layout (`ConsoleLayout`) and the focused creation shell, and the page body inside them.
-- `/azion-ui-quick-cleanup` — tokens, typography hierarchy, the spacing scale these derive from.
-- **Foundations → Layout and devices** on the docs site (`pnpm dev:docs`) — every measure and utility.
-- `semantic/layouts` in `@aziontech/theme` — the tokens and utilities themselves, with the reasoning
+- [List pages](../azion-ui-lists/SKILL.md): the index page this shape carries, and the controls-row band.
+- [Create flows](../azion-ui-create-surface/SKILL.md): where a create lives, and the commit bar that must align with its form.
+- [Navigation](../azion-ui-navigation/SKILL.md): the app layout (`ConsoleLayout`) and the focused creation shell, and the page body inside them.
+- `/azion-ui-quick-cleanup`: tokens, typography hierarchy, the spacing scale these derive from.
+- **Foundations > Layout and devices** on the docs site (`pnpm dev:docs`): every measure and utility.
+- `semantic/layouts` in `@aziontech/theme`: the tokens and utilities themselves, with the reasoning
   for each decision recorded beside it.
 
 ## How to check it works
 
-- The page carries a column class chosen by its payload — or none at all, deliberately, for
+- The page carries a column class chosen by its payload, or none at all, deliberately, for
   full-bleed.
 - No `mx-auto`, `max-w-*`, or `w-full` standing in for the container system.
 - The boundary is on the page body (the app layout pads nothing), as padding, and the cap absorbs it.
 - The page renders no `<main>`, shell or chrome of its own: it is the body of the app layout's slot.
 - Exactly one `layout-section-start` per page stack; no vertical `gap` on the page stack.
-- Rhythm is the two steps only — section between sections, group inside one.
+- Rhythm is the two steps only: section between sections, group inside one.
 - No two page regions (banner, card, framed table, section heading) closer than the group step.
 - A controls row and the thing it narrows sit in one band at the group step.
 - Every filter sits above everything it changes and changes nothing above it.

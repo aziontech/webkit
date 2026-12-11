@@ -129,10 +129,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `detail/detail-resource` — the service Overview tab that renders this card under the summary.
-- `detail/detail-get-started` — onboarding before the first deployment, for a resource made from the CLI.
-- `detail/detail-domains-card` — where an attached policy or error page shows up once added.
-- `Item` — the row primitive for each gate; see `skills/azion-ui-states` for the done and empty states.
+- `detail/detail-resource`: the service Overview tab that renders this card under the summary.
+- `detail/detail-get-started`: onboarding before the first deployment, for a resource made from the CLI.
+- `detail/detail-domains-card`: where an attached policy or error page shows up once added.
+- `Item`: the row primitive for each gate; see `skills/azion-ui-states` for the done and empty states.
 
 ## Variants
 

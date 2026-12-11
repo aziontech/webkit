@@ -72,6 +72,8 @@
     default(): unknown
     /** The navigation rail; rendered beside the content, or in the navigation drawer when compact. */
     navigation?(props: { drawer: boolean; closeNavigation: () => void }): unknown
+    /** A second navigation level under the header, at the start of the content; not rendered while compact. */
+    'navigation-panel'?(): unknown
     /** The global header. */
     header?(props: {
       compact: boolean
@@ -288,6 +290,14 @@
         ref="rowEl"
         class="flex min-h-0 min-w-0 flex-1"
       >
+        <div
+          v-if="$slots['navigation-panel'] && !compact"
+          :data-testid="`${testId}__navigation-panel`"
+          :data-compact-below="compactBelow"
+          class="flex h-full min-h-0 shrink-0 data-[compact-below=768]:@max-3xl/app-layout:hidden"
+        >
+          <slot name="navigation-panel" />
+        </div>
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             v-if="$slots['notifications']"

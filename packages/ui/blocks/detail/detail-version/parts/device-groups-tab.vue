@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -7,12 +6,19 @@
   import Input from '@aziontech/ui/input'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Textarea from '@aziontech/ui/textarea'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
-  import type { DeviceGroup, RecordListProps } from '../detail-version-lists'
+  import {
+    type DeviceGroup,
+    emptyFilter,
+    filterProperties,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleDeviceGroups } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -47,7 +53,7 @@
     sent
   } = useRecordList(props, () => sampleDeviceGroups)
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const form = reactive({ name: '', userAgent: '' })
@@ -88,6 +94,7 @@
     emit('submit', event, {
       id: editingId.value,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       userAgent: form.userAgent.trim()
@@ -99,15 +106,22 @@
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(groupColumns, groups.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingGroups = computed(() =>
     groups.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         groupColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingGroups.value.length === 0)
 </script>
 
 <template>
@@ -116,9 +130,7 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <ListTabHeader
           title="Device Groups"
           description="Group requests by their User-Agent, then vary cache and rules by group."
@@ -127,14 +139,21 @@
           @action="openGroup()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search device groups"
+            v-model:query="query"
+            filter-label="Filter device groups"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-device-groups.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -147,14 +166,11 @@
                 aria-label="Device groups"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openGroup(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-userAgent="{ value }">
                   <span class="truncate text-label-code-sm text-(--text-muted)">{{ value }}</span>
@@ -162,17 +178,18 @@
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching device groups"
                     empty-title="No device groups yet"
                     icon="az az-mobile"
                     :empty-action-label="readonly ? '' : 'Add device group'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openGroup()"
                   />
                 </template>

@@ -140,10 +140,13 @@ describe('Panel', () => {
     expect(getByText('Scrollable region')).toBeTruthy()
   })
 
-  it.each<PanelSize>(['small', 'medium', 'large'])('reflects size "%s" on data-width', (size) => {
-    const { getByTestId } = render(composed({ size }))
-    expect(getByTestId('panel').getAttribute('data-width')).toBe(size)
-  })
+  it.each<PanelSize>(['small', 'medium', 'large', 'xlarge'])(
+    'reflects size "%s" on data-width',
+    (size) => {
+      const { getByTestId } = render(composed({ size }))
+      expect(getByTestId('panel').getAttribute('data-width')).toBe(size)
+    }
+  )
 
   it('reflects fluid mode (data-fluid attribute) on data-width', () => {
     const { getByTestId } = render(composed({ 'data-fluid': '' }))

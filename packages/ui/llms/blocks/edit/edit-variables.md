@@ -202,12 +202,12 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 ## Related
 
-- `create/create-drawer` — the general drawer create pattern this drawer follows.
-- `view/view-table` — the controls row and table recipe the list page reuses.
-- `edit/edit-rule-builder` — a drawer for ordered conditions and behaviors instead of free pairs.
-- `state/state-form-validation` — when and how errors appear after Save.
-- `InputGroupRoot` — joins label, field and actions into one row; see `skills/azion-ui-form`.
-- `AttributeEditor` and `TagEditor` — the components behind the rows; `TagEditor` for resource tags.
+- `create/create-drawer`: the general drawer create pattern this drawer follows.
+- `view/view-table`: the controls row and table recipe the list page reuses.
+- `edit/edit-rule-builder`: a drawer for ordered conditions and behaviors instead of free pairs.
+- `state/state-form-validation`: when and how errors appear after Save.
+- `InputGroupRoot`: joins label, field and actions into one row; see `skills/azion-ui-form`.
+- `AttributeEditor` and `TagEditor`: the components behind the rows; `TagEditor` for resource tags.
 
 ## Variants
 
@@ -442,8 +442,11 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-column layout-boundary flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-column layout-boundary flex flex-1 flex-col">
       <PageHeader
         :title="title"
         :description="description"
@@ -1573,6 +1576,10 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   })
 
   const tableEl = ref<TableExposed<VariablesRow> | null>(null)
+
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => tableEl.value?.exportCsv({ filename: 'variables.csv' })
 
   const displayValue = (row: VariablesRow) => (row.secret ? SECRET_MASK : row.value)
@@ -1583,8 +1590,8 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 </script>
 
 <template>
-  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-    <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+    <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <header class="flex items-start gap-(--layout-group-gap)">
         <div class="flex min-w-0 grow">
           <PropertyFilter
@@ -1627,14 +1634,19 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         </div>
       </header>
 
-      <section class="flex min-h-0 flex-col">
+      <section
+        :data-empty="empty || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
         <Card
           v-if="status === 'empty' && !loading"
           key="first-use"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <EmptyState
+              class="flex-1"
               size="medium"
               icon="az az-key"
               title="No variables yet"
@@ -1667,6 +1679,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
           v-else
           key="table"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <DataTable

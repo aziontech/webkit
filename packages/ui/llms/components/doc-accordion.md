@@ -16,12 +16,12 @@
 
 ## Don’t
 
-- Outside a `DocAccordionGroup` — it renders no trigger of its own.
+- Outside a `DocAccordionGroup`: it renders no trigger of its own.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocAccordionGroup` — the group it renders an entry of.
+- `DocAccordionGroup`: the group it renders an entry of.
 
 ## Props
 

@@ -30,16 +30,16 @@ const rows = [
 ]
 
 const plainColumns: TableColumn[] = [
-  { accessorKey: 'name', header: 'Name', principal: true, width: 160 },
-  { accessorKey: 'origin', header: 'Origin', width: 200 },
-  { accessorKey: 'region', header: 'Region', width: 120 },
-  { accessorKey: 'requests', header: 'Requests', align: 'end', width: 120 }
+  { accessorKey: 'name', header: 'Name', principal: true, width: 160, minWidth: 160 },
+  { accessorKey: 'origin', header: 'Origin', width: 200, minWidth: 200 },
+  { accessorKey: 'region', header: 'Region', width: 120, minWidth: 120 },
+  { accessorKey: 'requests', header: 'Requests', align: 'end', width: 120, minWidth: 120 }
 ]
 
 const twoEndFrozen: TableColumn[] = [
-  { accessorKey: 'name', header: 'Name', principal: true, width: 160 },
-  { accessorKey: 'origin', header: 'Origin', width: 240 },
-  { accessorKey: 'region', header: 'Region', width: 160 },
+  { accessorKey: 'name', header: 'Name', principal: true, width: 160, minWidth: 160 },
+  { accessorKey: 'origin', header: 'Origin', width: 240, minWidth: 240 },
+  { accessorKey: 'region', header: 'Region', width: 160, minWidth: 160 },
   { id: 'status', header: 'Status', width: 64, frozen: 'end' },
   { id: 'move', header: 'Move', width: 56, frozen: 'end' }
 ]
@@ -312,8 +312,8 @@ describe('a fade never covers content that is fully visible', () => {
     { extra: 200, fade: 24 }
   ])('a $extra px overflow draws a $fade px fade', async ({ extra, fade }) => {
     const columns: TableColumn[] = [
-      { accessorKey: 'name', header: 'Name', principal: true, width: 200 },
-      { accessorKey: 'region', header: 'Region', width: 200 + extra }
+      { accessorKey: 'name', header: 'Name', principal: true, width: 200, minWidth: 200 },
+      { accessorKey: 'region', header: 'Region', width: 200 + extra, minWidth: 200 + extra }
     ]
     const { container } = mount(
       () => h(DataTable, { data: rows, columns, rowKey: 'id', ariaLabel: 'Workloads' }),

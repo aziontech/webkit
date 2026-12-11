@@ -1,6 +1,6 @@
 # CreateDeployTemplate (`create/create-deploy-template`)
 
-> The deploy template page, a focused flow outside the console shell: the creation header with Back to Creation Center and the Start from a template crumb, the template preview card naming the repository it clones from, then the step the flow is on with Browse templates under it. Without a Git provider the step is the Connect a Git provider bordered EmptyState; once one is connected it is the Deploy your project form, with the scope and the repository name side by side, a Public repository switch with its own label and description under them, over the template settings and two collapsible groups, Build and output settings and Environment variables (a locked key, a value with a show control and a locked Secret checkbox), and a Deploy that checks the form and shows each missing value under its field. While the settings load they are Skeleton bands. Deploying hands the same column to the build logs (the InCreateFlow state of the `detail/detail-deployment-logs` block) and then to the success screen (the `create/create-deploy-success` block). Import from Git reaches the same page with the form trimmed to the repository and its build settings, and Upload a Project with the project name, a build preset and the uploaded files with a Root (/) pick for a static project without an index. WhereItRuns opens the flow on the service the project deploys to: a search over the services, six at a time, an inline Create service row and a way to continue without one, before the Git step. InstallIntegration is the same page for an integration template (Origin Proxy): no Git and no build, its settings with the required origin, What gets added previewing the origin record, the request-phase rule and its behaviors on the service, and Add to the service. Built from `AppHeader`, `Breadcrumb`, `Card`, `EmptyState`, `Field`, `Select`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Switch`, `Input`, `Accordion`, `Checkbox`, `Tooltip`, `Skeleton`, `Item`, `Tag` and `Button`.
+> The deploy template page, a focused flow outside the console shell: the creation header with Back to Creation Center and the Start from a template crumb, the template preview card naming the repository it clones from, then the step the flow is on with Browse templates under it. Without a Git provider the step is the Connect a Git provider bordered EmptyState; once one is connected it is the Deploy your project form, with the scope (a GitHub glyph on the trigger and each account) and the repository name side by side, the privacy Switch inside the name's input group with a Tooltip saying who can see the code and the label naming Public or Private, over the template settings and two collapsible groups, Build and output settings and Environment variables (a locked key, a value with a show control and a locked Secret checkbox), and a full-width Deploy in the card footer that checks the form and shows each missing value under its field. While the settings load they are Skeleton bands. Deploying hands the same column (the `content` measure) to the build logs, passed to the form's default slot so the header and preview card stay, (the InCreateFlow state of the `detail/detail-deployment-logs` block) and then to the success screen (the `create/create-deploy-success` block). Import from Git reaches the same page with the form trimmed to the repository and its build settings, and Upload a Project with the project name, a build preset and the uploaded files with a Root (/) pick for a static project without an index. WhereItRuns opens the flow on the service the project deploys to: a search over the services, six at a time, an inline Create service row and a way to continue without one, before the Git step. InstallIntegration is the same page for an integration template (Origin Proxy): no Git and no build, its settings with the required origin, What gets added previewing the origin record, the request-phase rule and its behaviors on the service, and Add to the service. Built from `AppHeader`, `Breadcrumb`, `Card`, `EmptyState`, `Field`, `Select`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Switch`, `Input`, `Accordion`, `Checkbox`, `Tooltip`, `Skeleton`, `Item`, `Tag` and `Button`.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-template/create-deploy-template.vue` in `@aziontech/ui`
@@ -36,7 +36,7 @@ The creation header from `top-bar/top-bar-creation`: a small outlined back `Icon
 
 ### B. Template and Git step — `Card`, `EmptyState`, `Button`, `Link` (required)
 
-Above the step, a preview `Card` names the template, its one-sentence description and the repository and path it clones from; it stays on screen for the whole flow. Without a Git provider the step is a medium `bordered` `EmptyState` (its own dashed surface, no wrapper): the provider glyph, the title, one sentence on what happens to the clone, then Continue with GitHub as the secondary large `Button`, Continue without Git as a transparent `Button` and Manage connected providers as a `Link`. Once a provider is connected the step becomes the Deploy your project form in a `Card`: the scope and the repository name side by side, a privacy switch on the name, then the template settings, and a full-width primary Deploy in the footer. While the template settings load, three `Skeleton` field bands stand in for them in an `aria-busy` region and Deploy is disabled.
+Above the step, a preview `Card` names the template, its one-sentence description and the repository and path it clones from; it stays on screen for the whole flow. Without a Git provider the step is a medium `bordered` `EmptyState` (its own dashed surface, no wrapper): the provider glyph, the title, one sentence on what happens to the clone, then Continue with GitHub as the secondary large `Button`, Continue without Git as a transparent `Button` and Manage connected providers as a `Link`. Once a provider is connected the step becomes the Deploy your project form in a `Card`: the scope (a GitHub glyph on the trigger and each account) and the repository name side by side, a privacy `Switch` inside the name's input group with a `Tooltip` and a label that names Public or Private, then the template settings, and a full-width primary Deploy in the footer. While the template settings load, three `Skeleton` field bands stand in for them in an `aria-busy` region and Deploy is disabled.
 
 **Advanced settings (when the source builds).** Under the template settings, two collapsible groups, each a large single `Accordion` with the chevron on the start side inside a bordered frame. **Build and output settings** holds the build fields filled with their defaults (root directory, install command), led by a Build preset `Select` when the framework was detected or must be picked. **Environment variables** holds one row pair per variable: a disabled Key row with the variable name, then a Value row with a show or hide `IconButton` for a secret and a locked Secret `Checkbox` whose `Tooltip` says whether the template keeps it secret. On a phone the Secret addon hides so the value input keeps its width, and the same sentence shows as a muted line under the row. A group opens on its own when it holds a required value. Deploy checks the form: each missing required value shows its `Field.Error` and the group that holds it opens.
 
@@ -52,12 +52,13 @@ An outlined medium `Button` under the step that returns to the template list. It
 
 ## Data
 
-The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records.
+The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card.
 
 | Prop            | Type                     | What it does                                                                       |
 | --------------- | ------------------------ | ---------------------------------------------------------------------------------- |
 | `template`      | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. |
 | `account`       | `string`                 | The signed-in account, the avatar label.                                           |
+| `accountSrc`    | `string`                 | Photo URL of the signed-in account; replaces the initials.                         |
 | `providersHref` | `string`                 | Where Manage connected providers leads.                                            |
 | `crumb`         | `string`                 | The way the page was reached, the first crumb; Start from a template by default.   |
 | `service`       | `string`                 | The service the project deploys to, named in the Connect a Git provider step.      |
@@ -87,7 +88,8 @@ To go live, render the block from the page that loads the template and pass it:
 <template>
   <CreateDeployTemplate
     :template="template"
-    :account="account.email"
+    :account="account.name"
+    :account-src="account.src"
     providers-href="/account/git-providers"
     @connect="connectGitHub"
   />
@@ -156,11 +158,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-hub` — where the user picks the template.
-- `detail/detail-deployment-logs` — the build card (InCreateFlow) the column shows after Deploy.
-- `create/create-deploy-success` — the outcome the column ends on.
-- `top-bar/top-bar-creation` — the header this page uses.
-- `state/state-project-intake` — the upload path that reaches this page with files instead of a template.
+- `create/create-hub`: where the user picks the template.
+- `detail/detail-deployment-logs`: the build card (InCreateFlow) the column shows after Deploy.
+- `create/create-deploy-success`: the outcome the column ends on.
+- `top-bar/top-bar-creation`: the header this page uses.
+- `state/state-project-intake`: the upload path that reaches this page with files instead of a template.
 
 ## Steps
 
@@ -172,7 +174,7 @@ Then delete `sample.ts` and its import.
 
 - `ConnectGit` — primary (the code below)
 - `WhereItRuns` — The first step, before Git: Where it runs, a search over the services with six rows at a time and an 'N more' line, an inline Create service row that opens a New service name field with focus in it (Enter on a search with no match opens it prefilled), and Continue without a service. Picking one answers the step and shows the Connect a Git provider step naming the service it deploys to.
-- `Form` — GitHub connected: the jane-doe scope and the nuxt-ecommerce repository name, public by default, over the store domain setting, then two collapsible groups in bordered frames: Build and output settings (root directory and install command, filled with their defaults) and Environment variables, open because the access token is required, each variable a locked Key row over a Value row with a show or hide control and a locked Secret checkbox. Deploy checks the form and shows each missing required value under its field, opening the group that holds it.
+- `Form` — GitHub connected: the jane-doe scope and the nuxt-ecommerce repository name, public by default through the lock Switch inside the name's group, over the store domain setting, then two collapsible groups in bordered frames: Build and output settings (root directory and install command, filled with their defaults) and Environment variables, open because the access token is required, each variable a locked Key row over a Value row with a show or hide control and a locked Secret checkbox. Deploy checks the form and shows each missing required value under its field, opening the group that holds it.
 - `BuildSettings` — Deploy was pressed with the access token empty: both groups open, Build and output settings led by a Build preset `Select` on the detected Nuxt preset with its helper, and the required NUXT_STORE_ACCESS_TOKEN value showing its error.
 - `SettingsLoading` — The template settings are still loading: scope and repository name are ready, three `Skeleton` field bands stand in for the settings in an `aria-busy` region with a status line, and Deploy is disabled.
 - `ImportFromGit` — Reached from Import from Git: the crumb and preview card name the acme-web repository it imports from GitHub, the form keeps the scope and repository name and trims the settings to one collapsed Build and output settings group with the detected Vite preset; no template settings, no variables.
@@ -224,6 +226,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     template?: DeployTemplateTemplate
     /** The signed-in account, the avatar label. Left out, the sample renders. */
     account?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
     /** Where Manage connected providers leads. */
     providersHref?: string
     /** The way the page was reached, the first crumb. */
@@ -235,6 +239,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
+    accountSrc: '',
     providersHref: 'https://example.com/settings/integrations',
     crumb: 'Start from a template',
     service: ''
@@ -305,6 +310,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       <AppHeader.End>
         <AppHeaderAccount
           :name="currentAccount"
+          :src="accountSrc"
           aria-label="Account settings"
           @click="(event: MouseEvent) => emit('account', event)"
         />
@@ -315,7 +321,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       class="animate-page-enter motion-reduce:animate-none relative min-w-0 flex-1 overflow-auto"
     >
       <div
-        class="layout-column-focused relative flex min-h-full flex-col items-center gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl)"
+        class="layout-column-content relative flex min-h-full flex-col items-center gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl)"
       >
         <Card class="w-full">
           <template #default>
@@ -520,9 +526,9 @@ export interface DeployFormVariable {
 }
 
 export const sampleScopes: SelectOptionItem[] = [
-  { label: 'jane-doe', value: 'jane-doe' },
-  { label: 'acme', value: 'acme' },
-  { label: 'acme-templates', value: 'acme-templates' }
+  { label: 'jane-doe', value: 'jane-doe', icon: 'az az-github' },
+  { label: 'acme', value: 'acme', icon: 'az az-github' },
+  { label: 'acme-templates', value: 'acme-templates', icon: 'az az-github' }
 ]
 
 export const samplePresets: SelectOptionItem[] = [

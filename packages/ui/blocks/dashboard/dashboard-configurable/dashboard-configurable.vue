@@ -6,7 +6,8 @@
   import DashboardGrid, { type DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { ref } from 'vue'
+  import Subheader from '@aziontech/ui/subheader'
+  import { computed, ref } from 'vue'
 
   import DashboardCard from './parts/dashboard-card.vue'
   import LayoutControls from './parts/layout-controls.vue'
@@ -35,6 +36,8 @@
     loading?: boolean
     /** Why the period could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Level of the Traffic overview title. At 1 the dashboard is a page with its own boundary; at 2 it is a section of the page that holds it, takes that page's column and keeps the default layout, with no Edit layout. */
+    headingLevel?: 1 | 2
   }
 
   const props = withDefaults(defineProps<ConfigurableDashboardProps>(), {
@@ -42,7 +45,8 @@
     series: undefined,
     sources: undefined,
     loading: false,
-    error: ''
+    error: '',
+    headingLevel: 1
   })
 
   const emit = defineEmits<{
@@ -67,12 +71,23 @@
   } = useDashboardConfigurable(() => props, layoutModel)
 
   const activeIndex = ref<number | null>(null)
+  const layoutEditable = computed(() => props.headingLevel === 1)
+  const boardEditing = computed(() => layoutEditable.value && editing.value)
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div
+    :data-page="headingLevel === 1 ? '' : null"
+    class="flex flex-col data-[page]:layout-boundary data-[page]:flex-1"
+  >
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
+        v-if="headingLevel === 1"
+        title="Traffic overview"
+        description="Requests, regions, errors and response time for the period, in the layout you set."
+      />
+      <Subheader
+        v-else
         title="Traffic overview"
         description="Requests, regions, errors and response time for the period, in the layout you set."
       />
@@ -87,6 +102,7 @@
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-bar"
         title="No requests yet"
         description="Requests, regions, errors and response time appear here once a service serves its first request."
@@ -103,7 +119,7 @@
       </EmptyState>
 
       <LayoutControls
-        v-if="!nothing"
+        v-if="!nothing && layoutEditable"
         v-model:editing="editing"
         :customized="customized"
         @reset="reset"
@@ -112,7 +128,7 @@
       <DashboardGrid
         v-if="!nothing"
         v-model:layout="layout"
-        :editing="editing"
+        :editing="boardEditing"
         aria-label="Traffic overview cards"
         :min-span="3"
         :max-span="12"
@@ -131,7 +147,7 @@
             :span="card.span"
             :first="index === 0"
             :last="index === layout.length - 1"
-            :editing="editing"
+            :editing="boardEditing"
             :loading="loading"
             :error="error"
             :labels="labels"

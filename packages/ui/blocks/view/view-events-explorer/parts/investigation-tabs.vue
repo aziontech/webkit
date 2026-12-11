@@ -149,7 +149,7 @@
           <Tooltip content="Investigation actions">
             <IconButton
               icon="az az-ellipsis"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="`Actions for ${currentName}`"
               data-testid="session-actions"

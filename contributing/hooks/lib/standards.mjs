@@ -93,6 +93,7 @@ export const STANDARDS = [
       { surface: 'lint', by: 'no-viewport-height-calc' },
       { surface: 'lint', by: 'no-output-in-command' },
       { surface: 'lint', by: 'no-link-in-sentence' },
+      { surface: 'lint', by: 'no-link-button-with-href' },
       { surface: 'lint', by: 'consistent-header-action-size' },
       { surface: 'ci', by: 'visual' }
     ],

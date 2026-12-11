@@ -15,13 +15,13 @@
   "A recorded clip in an app screen."
  ],
  "avoidWhen": [
-  "A third-party player page (YouTube, Vimeo) → use `embed`.",
-  "A docs clip → use `doc-frame`.",
-  "A stored file of any type → use `file-preview`."
+  "A third-party player page (YouTube, Vimeo): use `embed`.",
+  "A docs clip: use `doc-frame`.",
+  "A stored file of any type: use `file-preview`."
  ],
  "related": [
-  "`embed` — third-party players.",
-  "`file-preview` — stored files of any type."
+  "`embed`: third-party players.",
+  "`file-preview`: stored files of any type."
  ],
  "bestPractices": [
   "Give a `poster` and an `aria-label`.",

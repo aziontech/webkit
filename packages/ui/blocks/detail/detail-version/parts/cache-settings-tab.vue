@@ -1,17 +1,22 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import ScrollArea from '@aziontech/ui/scroll-area'
-  import Tag from '@aziontech/ui/tag'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
   import { blankSetting, type CacheSetting, cacheSummary } from '../detail-version-cache'
-  import type { RecordListProps } from '../detail-version-lists'
+  import {
+    emptyFilter,
+    filterProperties,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleCacheSettings } from '../sample'
   import CacheBrowserGroup from './cache-browser-group.vue'
   import CacheEdgeGroup from './cache-edge-group.vue'
@@ -59,7 +64,7 @@
     }))
   )
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const form = reactive(blankSetting())
@@ -94,6 +99,7 @@
       deviceGroups: [...form.deviceGroups],
       id: editingId.value,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim()
     })
@@ -104,15 +110,22 @@
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(cacheColumns, rows.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         cacheColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingRows.value.length === 0)
 </script>
 
 <template>
@@ -121,9 +134,7 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <ListTabHeader
           title="Cache Settings"
           description="How responses are cached at the edge and in browsers. A rule picks one with the Set cache policy behavior."
@@ -132,14 +143,21 @@
           @action="openSetting()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search cache settings"
+            v-model:query="query"
+            filter-label="Filter cache settings"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-cache-settings.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -152,36 +170,33 @@
                 aria-label="Cache settings"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openSetting(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-tieredCache="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? 'Enabled' : 'Disabled'"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching cache settings"
                     empty-title="No cache settings yet"
                     icon="az az-database"
                     :empty-action-label="readonly ? '' : 'Add cache settings'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openSetting()"
                   />
                 </template>

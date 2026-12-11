@@ -53,18 +53,22 @@ describe('ChatMessage', () => {
     expect(getByTestId('chat-message__author')).toHaveClass('sr-only')
   })
 
-  it('shows the time on hover over the user bubble only', () => {
+  it('shows the time in the action row of a user message only', () => {
     const user = render(ChatMessage, {
       props: { from: 'user', timestamp: '10:42' },
       slots: { default: () => 'Hi' }
     })
-    expect(user.getByTestId('chat-message__content')).toHaveAttribute('title', '\u206810:42\u2069')
+    const time = user.getByTestId('chat-message__time')
+    expect(time).toHaveTextContent('10:42')
+    expect(time).toHaveAttribute('aria-hidden', 'true')
+    expect(time.closest('[data-testid="chat-message__actions"]')).not.toBeNull()
+    expect(user.getByTestId('chat-message__content')).not.toHaveAttribute('title')
     const assistant = render(ChatMessage, {
       props: { timestamp: '10:43' },
       slots: { default: () => 'Hello' },
       attrs: { 'data-testid': 'answer' }
     })
-    expect(assistant.getByTestId('answer__content')).not.toHaveAttribute('title')
+    expect(assistant.queryByTestId('answer__time')).toBeNull()
   })
 
   it('drops the hidden author line when grouped', () => {

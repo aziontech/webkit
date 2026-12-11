@@ -271,8 +271,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Security"
         description="Requests your rules blocked and inspected, and the settings that need a decision."
@@ -280,7 +280,6 @@
         <template #actions>
           <Select
             :options="periods"
-            variant="ghost"
             v-model="period"
             size="medium"
             :display-value="periodLabel"
@@ -354,6 +353,7 @@
       </ul>
       <EmptyState
         v-if="empty"
+        class="flex-1"
         title="No security rules protect your services"
         description="Security metrics and the Needs attention list appear once a rule set protects a service."
         icon="az az-shield"

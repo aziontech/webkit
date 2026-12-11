@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: ba90279223f5922ebd3e4779e7d14f3321ce7f061d162a9768fccbd835ac4ed3
+checksum: 777fdd688ef3105f5151e80be787e89049a5c76e8ee0ec43772370220bdd1178
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -35,17 +35,17 @@ never uses.
 
 ## When NOT to use
 
-- One tool or command the agent called → `tool-call`.
-- Asking the reader to allow an action → `tool-approval`.
-- The model's own reasoning → `reasoning`.
-- A long job outside a chat → `progress` or `status-indicator` on the resource.
+- One tool or command the agent called: `tool-call`.
+- Asking the reader to allow an action: `tool-approval`.
+- The model's own reasoning: `reasoning`.
+- A long job outside a chat: `progress` or `status-indicator` on the resource.
 
 ## Related
 
-- `tool-call` — the same row for a single tool call; a helper's tool calls go in this card's slot.
-- `status-indicator` — the status the row shows.
-- `streaming-response` — the helper's text in the slot.
-- `reasoning` — same elapsed time and skip pattern for thinking.
+- `tool-call`: the same row for a single tool call; a helper's tool calls go in this card's slot.
+- `status-indicator`: the status the row shows.
+- `streaming-response`: the helper's text in the slot.
+- `reasoning`: same elapsed time and skip pattern for thinking.
 
 ## Best practices
 
@@ -134,7 +134,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 | Region        | Token                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | frame         | none: a quiet row in the assistant column, at least 40 px tall; the panel hangs under a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)` |
-| title         | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`                                                                                      |
+| title         | `.text-body-sm`, `var(--text-muted)` > hover `var(--text-default)`                                                                                      |
 | name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)`, `var(--text-muted)`                                   |
 | description   | `.text-body-sm`, `var(--text-muted)`, indented to the title's start                                                                                     |
 | elapsed       | `.text-label-sm`, `tabular-nums`, `var(--text-muted)`                                                                                                   |

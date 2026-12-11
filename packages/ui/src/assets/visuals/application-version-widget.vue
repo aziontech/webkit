@@ -158,7 +158,7 @@
                 class="m-0 flex min-w-0 gap-16 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-14"
               >
                 <div class="flex w-107.5 shrink-0 flex-col gap-(--spacing-xs)">
-                  <div class="text-heading-md font-medium text-(--text-default)">
+                  <div class="text-heading-md text-(--text-default)">
                     {{ t('consoleMockup.appVersionGeneral') }}
                   </div>
                   <div class="text-body-sm text-(--text-muted)">
@@ -181,7 +181,7 @@
                 class="m-0 flex min-w-0 gap-16 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-14"
               >
                 <div class="flex w-107.5 shrink-0 flex-col gap-(--spacing-xs)">
-                  <div class="text-heading-md font-medium text-(--text-default)">
+                  <div class="text-heading-md text-(--text-default)">
                     {{ t('consoleMockup.appVersionModules') }}
                   </div>
                   <div class="text-body-sm text-(--text-muted)">
@@ -314,9 +314,7 @@
             />
           </span>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <span
-              class="flex items-center gap-(--spacing-xs) text-body-sm font-medium text-(--text-default)"
-            >
+            <span class="flex items-center gap-(--spacing-xs) text-body-sm text-(--text-default)">
               {{ t('consoleMockup.appVersionViewingReady') }}
               <Tag
                 :label="t('consoleMockup.ready')"

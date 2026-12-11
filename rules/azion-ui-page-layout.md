@@ -60,8 +60,9 @@ follows the nearest container.
   `.layout-group-start`.
 - Build the repeated bands from their components, which already carry the right container and
   rhythm: `PageHeader` for the page heading, `Subheader` or `SettingsGroup` for a band title,
-  `SettingsRow` for a settings row, `PageTabs` for a detail page's tab strip, and `SaveBar` for the
-  sticky action bar (`variant="plain"` is the form-column footer).
+  `SettingsRow` for a settings row, `PageTabs` for a detail page's tab strip, `SaveBar` for the
+  sticky action bar (`variant="plain"` is the form-column footer), and `SelectionBar` for the bulk
+  actions of a multiple selection, docked at the bottom of the list's region.
 - Give every action in a `PageHeader` the same `size="medium"`, so the row keeps one height. The
   create action stands out by colour, `variant="primary"`; Documentation and every other action are
   `variant="outline"`. `azion-ui/consistent-header-action-size` flags any other size.
@@ -75,7 +76,7 @@ follows the nearest container.
   card and what sits below it. When the content above must stay unfiltered, say so in its label.
 - Size cards, dialogs and side columns with the container scale: `max-w-(--container-sm)` …
   `max-w-(--container-7xl)`.
-- Start a screen from its block (`npx @aziontech/ui search <words>` → `npx @aziontech/ui add
+- Start a screen from its block (`npx @aziontech/ui search <words>` > `npx @aziontech/ui add
 <block-id>`, or `search_blocks` → `get_block` in the Azion UI MCP): the block already carries
   the right container and rhythm.
 
@@ -107,7 +108,7 @@ follows the nearest container.
 
 A page body inside the app layout (`ConsoleLayout`, `SiteLayout`, `DocLayout` own the `<main>`):
 
-```html
+```html create-page.vue
 <div class="layout-column-form layout-boundary flex flex-col gap-(--layout-section-gap)">
   <section class="flex flex-col gap-(--layout-group-gap)">…</section>
   <section class="flex flex-col gap-(--layout-group-gap)">…</section>
@@ -116,6 +117,6 @@ A page body inside the app layout (`ConsoleLayout`, `SiteLayout`, `DocLayout` ow
 
 ### Don't
 
-```html
+```html create-page.vue
 <main class="mx-auto max-w-[1100px] px-6 space-y-12">…</main>
 ```

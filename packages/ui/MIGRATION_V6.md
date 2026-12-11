@@ -1027,8 +1027,8 @@ The theme that ships with Azion UI 6 changes three things your app can see:
   is gone (the codemod rewrites it to `--text-default`) and there is no orange text token. Brand
   parts mark their text instead: the `Eyebrow` and `Quote` name carry an orange bar, `LinkDirectory`
   column titles and a hovered linked `FeatureItem` an orange underline, the `HeroTitle` highlight
-  and `Tag variant="highlight"` an orange fill with black text, and the `FieldLabel` asterisk and
-  `Stats` prefixes use the text colour. Every part passes WCAG AA in light and dark with no
+  and `Tag variant="highlight"` an orange fill with black text, and the `Stats`
+  prefixes use the text colour; a required `FieldLabel` shows a neutral Required `Tag`. Every part passes WCAG AA in light and dark with no
   exception. The default `Avatar` pattern `colors` are now
   `['var(--primary)', 'var(--warning)', 'var(--brand-blue)']`, and the dark code syntax function
   colour is the logo orange.
@@ -1504,6 +1504,33 @@ rewrite this, because the replacement depends on whether the child was a link or
 <Item clickable variant="option" :aria-pressed="picked" @click="pick">
   <Item.Content><Item.Title>workload_01</Item.Title></Item.Content>
 </Item>
+```
+
+### `Wizard` fills the page and drops Cancel
+
+`Wizard` no longer draws a Cancel button and no longer emits `cancel`. Its footer holds Previous
+at the start and Next or the submit action at the end, both `medium`, in a bar fixed at the
+bottom of the view, with the content fading into it as it scrolls. Leaving the flow belongs to the page: put a Back control in the page
+header and close on Escape, and run your discard check from there. The page heading moves into the
+new `header` slot, so it sits in the content column beside the full-height step rail. Give the
+wizard a parent with a height (a flex column that fills the view); the content column scrolls on
+its own. The codemod does not rewrite this, because the `@cancel` handler has to move to your
+header.
+
+<!-- snippet: partial -->
+
+```vue
+<!-- v5 -->
+<PageHeader title="Create access list" />
+<Wizard v-model="step" :steps="steps" @cancel="leave" @submit="create">…</Wizard>
+```
+
+```vue
+<!-- v6 -->
+<Wizard v-model="step" :steps="steps" @submit="create">
+  <template #header><PageHeader title="Create access list" /></template>
+  …
+</Wizard>
 ```
 
 ### `Hint` opens on click and below the glyph

@@ -4,16 +4,16 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: b3e51887b48674190b7a8027bbecbde89c799f5f4a502c05a45b9455bc130fe5
+checksum: 0dd279b00a4803adc754441088aa4344bea0c8e33c63ccc20f14254aa04c25b7
 created: 2026-08-21
-last_updated: 2026-11-27
+last_updated: 2026-12-03
 ---
 
 # DocProse — Component Spec
 
 ## Purpose
 
-The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML — `h2`, `p`, `ul`, `table`, `a`, `code` — and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class. It styles **descendants** rather than itself, so it works the same over any renderer's output, a slot of hand-written markup, or raw HTML from a CMS.
+The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML (`h2`, `p`, `ul`, `table`, `a`, `code`) and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class. It styles **descendants** rather than itself, so it works the same over any renderer's output, a slot of hand-written markup, or raw HTML from a CMS.
 
 ## When to use
 
@@ -22,14 +22,14 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 ## When NOT to use
 
-- To cap the whole column — `DocProse` caps only running text (see the reading measure under Tokens). The consumer sets the column width with `.layout-column-content` (`--layout-measure-content`, 876px).
+- To cap the whole column: `DocProse` caps only running text (see the reading measure under Tokens). The consumer sets the column width with `.layout-column-content` (`--layout-measure-content`, 876px).
 - To style an Azion UI component's internals. Those are chrome and are excluded by design; restyle nothing from here.
-- For a single run of body copy in an application screen — use the `text-body-*` tokens directly.
+- For a single run of body copy in an application screen: use the `text-body-*` tokens directly.
 
 ## Related
 
-- `DocPageHeader` — the page masthead above this container; its `h1` is chrome, so authored content starts at `h2`.
-- `DocCallout` / `DocCard` / `DocSteps` — blocks that sit inside prose and mark themselves `data-doc-chrome` so the contract stops at their edge.
+- `DocPageHeader`: the page masthead above this container; its `h1` is chrome, so authored content starts at `h2`.
+- `DocCallout` / `DocCard` / `DocSteps`: blocks that sit inside prose and mark themselves `data-doc-chrome` so the contract stops at their edge.
 
 ## Best practices
 
@@ -60,9 +60,10 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 ## Props
 
-| Prop   | Type                  | Default    | Required | Description                                                                                                 |
-| ------ | --------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------- |
-| `size` | `'small' \| 'medium'` | `'medium'` | false    | Running text size: `medium` for a documentation page, `small` for prose inside a drawer, a card or a panel. |
+| Prop      | Type                  | Default    | Required | Description                                                                                                                                                                                                               |
+| --------- | --------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`    | `'small' \| 'medium'` | `'medium'` | false    | Running text size: `medium` for a documentation page, `small` for prose inside a drawer, a card or a panel.                                                                                                               |
+| `variant` | `'page' \| 'answer'`  | `'page'`   | false    | Look of the running text: `page` sets paragraphs and list items in muted text under default headings, as on a documentation page; `answer` sets them in default text, for an assistant's answer read as the main content. |
 
 ## Events
 
@@ -78,9 +79,10 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 - Visual states: `default`, plus `hover` and `focus-visible` on descendant links, and `hover` on an authored inline `code` chip (a ring, and a tooltip offering the copy)
 - No `data-state`: the container is static and holds no state of its own
+- Variant: `data-variant` mirrors `variant`. `answer` sets paragraphs and list items in `var(--text-default)` instead of `var(--text-muted)`; a paragraph inside a blockquote stays muted, and everything else (headings, code, links, tables, rules) is the same in both (`StreamingResponse` uses `answer`)
 - Size: `data-size` mirrors `size`. `small` sets paragraphs and list items in `.text-body-sm` (14px), the body size of the drawer, card or panel around it, so a README inside a drawer is not set larger than the drawer's own text (A7-149); headings, code and tables keep their sizes
 - Reflow: an inline `code` chip wraps at any character (`wrap-anywhere`, with `box-decoration-clone` so each line keeps the chip's outline and padding), so a long path or URL never widens the column at 320px or at 200% zoom. Code inside `pre` keeps its lines
-- Inline code chip: `.text-label-code-sm` with no vertical padding, an inner padding of `var(--spacing-2xs)`, and its outline drawn inside the box (`inset-ring`, a real `border` only under `forced-colors`), so the chip is never taller than the 14px `.text-body-sm` line it sits in and chips on consecutive wrapped lines keep at least a 1px gap. It wraps at any character (`wrap-anywhere` + `box-decoration-clone`, so each line keeps its own outline and padding). In a table cell the chip stays on one line (`whitespace-nowrap`), so a class or token name never breaks at its hyphens; the table scrolls sideways instead. The same chip renders in `DocProse`, `DocCallout` and `DocItem`. The chip is for inline code only: its selector excludes `code` inside `pre`, so a fenced code block never gets the outline, the fill, the per-line box or the copy ring and keeps the plain code-block look. `src/test/inline-code.test.ts` measures the gap and checks a `pre code` block stays plain, in a styled suite.
+- Inline code chip: `.text-label-code-md` (14px, one step under the 16px paragraph) in a paragraph or list item, `.text-label-code-sm` (12px) in a table cell and at `size="small"`, so the chip always reads one step under the text around it; 2px of block padding (`py-0.5`), an inline padding of `var(--spacing-2xs)`, and its outline drawn inside the box (`inset-ring`, a real `border` only under `forced-colors`), so the chip sits inside the line box of the text around it and chips on consecutive wrapped lines keep at least a 1px gap. It wraps at any character (`wrap-anywhere` + `box-decoration-clone`, so each line keeps its own outline and padding). In a table cell the chip stays on one line (`whitespace-nowrap`), so a class or token name never breaks at its hyphens; the table scrolls sideways instead. The same chip renders in `DocProse`, `DocCallout` and `DocItem`. The chip is for inline code only: its selector excludes `code` inside `pre`, so a fenced code block never gets the outline, the fill, the per-line box or the copy ring and keeps the plain code-block look. `src/test/inline-code.test.ts` measures the gap and checks a `pre code` block stays plain, in a styled suite.
 - Clicking an authored inline `code` chip copies its text (a chip inside a link is the link: no copy ring, no tooltip, the click follows the link); the tooltip reads `Copy`, then `Copied`, and falls back to `Press ⌘C to copy` on macOS (`Press Ctrl+C to copy` elsewhere, the modifier from the `kbd` catalog) with the chip selected when the clipboard is refused. A chip inside `pre`, inside a link, or generated by a component (it carries a `data-testid`, or holds child elements) is excluded
 - A chip marked as a command (`<code data-command>`) is also a control: on mount it gets `role="button"`, `tabindex="0"` and the name `Copy {value}` (the `copyText.copy` key), `Enter` or `Space` copies it, focus shows the same tooltip, and a focus ring (`var(--ring-color)`) marks it. Only commands become tab stops; a plain chip keeps its look and stays a pointer shortcut. Every copy selects the whole chip and announces the result (`Copied`, or the manual shortcut) through the page announcer (`useAnnouncer`, one polite live region per page). The behaviour is the shared `useInlineCodeCopy` composable; a chip is handled by its nearest `data-code-copy` root only, so a DocCallout inside DocProse copies once.
 - Reads two descendant contracts: `data-doc-chrome` (every prose rule stops there) and `data-doc-block` (takes the block rung of the ladder)
@@ -101,15 +103,15 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 | typography (h3)                            | `.text-heading-lg` / `md:.text-heading-sm`                                                                                                                              |
 | typography (h4)                            | `.text-heading-xs`                                                                                                                                                      |
 | typography (body, list item)               | `.text-body-prose-md`; `size="small"`: `.text-body-sm`                                                                                                                  |
-| typography (inline code)                   | `.text-label-code-sm`                                                                                                                                                   |
+| typography (inline code)                   | `.text-label-code-md`; `.text-label-code-sm` in a table cell and at `small`                                                                                             |
 | text (heading, strong, code)               | `var(--text-default)`                                                                                                                                                   |
-| text (body, list item)                     | `var(--text-muted)`                                                                                                                                                     |
+| text (body, list item)                     | `var(--text-muted)`; `var(--text-default)` at `variant="answer"`                                                                                                        |
 | text (blockquote, list marker)             | `var(--text-muted)`                                                                                                                                                     |
 | link                                       | `var(--text-link)`                                                                                                                                                      |
 | link.hover                                 | `var(--text-link-hover)`                                                                                                                                                |
 | surface (inline code)                      | `var(--bg-hover)`                                                                                                                                                       |
 | border (inline code, inset ring; hr)       | `var(--border-default)`                                                                                                                                                 |
-| spacing (inline code, inline padding)      | `var(--spacing-2xs)`, no vertical padding                                                                                                                               |
+| spacing (inline code)                      | `var(--spacing-2xs)` inline, 2px (`py-0.5`) block                                                                                                                       |
 | border (blockquote rule)                   | `var(--border-strong)`                                                                                                                                                  |
 | shape (inline code)                        | `var(--shape-control)`                                                                                                                                                  |
 | surface (copy tooltip)                     | `var(--bg-contrast)` / `var(--text-contrast)`                                                                                                                           |
@@ -137,8 +139,8 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 - Visible focus: descendant links take `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)`.
 - Keyboard map: `Tab` moves through descendant links, command chips and prose tables; `Enter` / `Space` on a command chip copies it; arrow keys scroll a focused table that is wider than the page; the container itself is not focusable. After mount (and when the slot content changes) `DocProse` gives every prose table outside `[data-doc-chrome]` `tabindex="0"` unless it already has one, the same as the docs markdown renderer, so a table that scrolls sideways is reachable from the keyboard (axe `scrollable-region-focusable`).
-- ARIA: none — the container adds no role. The semantics are the author's HTML (`h2`, `ul`, `blockquote`), which is the point of the contract.
-- Contrast: headings, `strong` and inline `code` are `--text-default` (≥14.7:1). **Body copy and list items are `--text-muted`, which is 3.78:1 on canvas and 3.95:1 on surface in light mode — under the 4.5:1 AA needs for body text** (dark is fine at 5.32:1 / 5.01:1). The contract carries that gap knowingly and in one place; closing it means a documentation body ink one step darker (`#737373` reads the same and clears AA at 4.54:1), not a per-page override.
+- ARIA: none: the container adds no role. The semantics are the author's HTML (`h2`, `ul`, `blockquote`), which is the point of the contract.
+- Contrast: headings, `strong` and inline `code` are `--text-default` (≥14.7:1). **Body copy and list items are `--text-muted`, which is 3.78:1 on canvas and 3.95:1 on surface in light mode: under the 4.5:1 AA needs for body text** (dark is fine at 5.32:1 / 5.01:1). The contract carries that gap knowingly and in one place; closing it means a documentation body ink one step darker (`#737373` reads the same and clears AA at 4.54:1), not a per-page override.
 - A plain chip copy adds **no tab stops**: it is a pointer shortcut over text that stays selectable the ordinary way, so a page of thirty chips does not become thirty stops. A command chip (`data-command`) is the exception, a `role="button"` stop that `Enter` / `Space` copies, because a reader runs a command and should reach it from the keyboard. The tooltip is `role="tooltip"` and `pointer-events-none`; the result is announced in a polite live region.
 - `motion-reduce:transition-none` on the descendant link transition.
 - Touch target: not applicable; the container is not interactive.
@@ -146,9 +148,10 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 ## Examples
 
-- Default — the full ladder over the semantic HTML a Markdown source renders to: headings, paragraphs, links, inline code, both list kinds, a blockquote and an `hr`. The source goes through `DocMarkdown`, the way a documentation page reaches `DocProse`; the Chrome boundary example keeps hand-written markup, which shows the contract is not tied to that renderer.
-- Sizes — the same short README at `medium` and at `small`, the size for prose inside a drawer, card or panel.
-- Chrome boundary — the same prose wrapping a subtree marked `data-doc-chrome`, whose headings and paragraphs keep their own styling. Justified in writing here because "styles descendants, but stops at a component's edge" is the component's other core promise, and it is invisible in the Default story.
+- Default: the full ladder over the semantic HTML a Markdown source renders to: headings, paragraphs, links, inline code, both list kinds, a blockquote and an `hr`. The source goes through `DocMarkdown`, the way a documentation page reaches `DocProse`; the Chrome boundary example keeps hand-written markup, which shows the contract is not tied to that renderer.
+- Sizes: the same short README at `medium` and at `small`, the size for prose inside a drawer, card or panel.
+- Variants: the same short answer at `page` (muted running text) and at `answer` (default running text, the quote still muted).
+- Chrome boundary: the same prose wrapping a subtree marked `data-doc-chrome`, whose headings and paragraphs keep their own styling. Justified in writing here because "styles descendants, but stops at a component's edge" is the component's other core promise, and it is invisible in the Default story.
 
 ## Constraints — DO NOT
 

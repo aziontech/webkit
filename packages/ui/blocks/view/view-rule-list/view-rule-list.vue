@@ -4,12 +4,16 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
   import PageHeader from '@aziontech/ui/page-header'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Skeleton from '@aziontech/ui/skeleton'
   import { toast } from '@aziontech/ui/toast'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useNarrowViewport } from './composables/use-narrow-viewport'
@@ -19,7 +23,6 @@
   import { useRuleListReorder } from './composables/use-rule-list-reorder'
   import {
     ALL_PHASES,
-    matchesSearch,
     pageDescription,
     phaseCount,
     ruleColumns,
@@ -114,7 +117,6 @@
     save: [event: MouseEvent, rules: RuleListRule[]]
   }>()
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
   const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject, props.readonly))
   const PHASES = computed(() =>
@@ -150,26 +152,58 @@
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
-  const search = ref(props.defaultSearch)
-  const searchEl = ref<InstanceType<typeof Input> | null>(null)
-  useShortcuts({
-    keys: '/',
-    label: 'Focus search',
-    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
-    when: () => !props.loading && !loadFailed.value,
-    handler: () => searchEl.value?.focus()
+  const emptyFilter = (text = ''): PropertyFilterQuery => ({
+    tokens: text.trim() ? [{ operator: ':', value: text.trim() }] : [],
+    operation: 'and'
   })
-  const searching = computed(() => search.value.trim().length > 0)
-  const matches = (item: RuleListRule) => matchesSearch(item, search.value)
+  const query = ref<PropertyFilterQuery>(emptyFilter(props.defaultSearch))
+  const clearFilters = () => {
+    query.value = emptyFilter()
+  }
+  const filterProperties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: 'Name' },
+    { key: 'description', label: 'Description' },
+    {
+      key: 'author',
+      label: 'Author',
+      options: [...new Set(source.value.map((rule) => rule.author))]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value, label: value }))
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      options: [
+        { value: 'Active', label: 'Active' },
+        { value: 'Inactive', label: 'Inactive' }
+      ]
+    }
+  ])
+  const searching = computed(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length)
+  )
+  const matches = (item: RuleListRule) =>
+    matchesQuery(
+      { ...item, status: item.active ? 'Active' : 'Inactive' },
+      query.value,
+      filterProperties.value,
+      ['name', 'description', 'author']
+    )
 
   const openPhases = ref<string[]>(PHASES.value.map((item) => item.value))
-  watch(search, () => {
-    if (!searching.value) return
-    const hits = PHASES.value
-      .filter(({ value }) => draft[value].some(matches))
-      .map(({ value }) => value)
-    openPhases.value = [...new Set([...openPhases.value, ...hits])]
-  })
+  watch(
+    query,
+    () => {
+      if (!searching.value) return
+      const hits = PHASES.value
+        .filter(({ value }) => draft[value].some(matches))
+        .map(({ value }) => value)
+      openPhases.value = [...new Set([...openPhases.value, ...hits])]
+    },
+    { deep: true }
+  )
   watch(source, (next, previous) => {
     if (!previous?.length) return
     const known = new Set(previous.map((item) => item.id))
@@ -186,6 +220,9 @@
         items: list.filter(matches)
       }
     })
+  )
+  const noRules = computed(
+    () => !loading.value && !loadFailed.value && groups.value.every((group) => group.total === 0)
   )
 
   const listEl = ref<HTMLElement | null>(null)
@@ -259,10 +296,10 @@
   <component
     :is="scrollable ? ScrollArea : 'div'"
     v-bind="scrollable ? { ariaLabel: 'Rules', fade: true } : {}"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
     :class="scrollable && 'h-full min-h-0'"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Rules"
         :description="PAGE_DESCRIPTION"
@@ -296,25 +333,17 @@
         class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
         aria-label="Rules by phase"
       >
-        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
-          <div class="min-w-36 grow basis-(--container-2xs)">
-            <Input
-              ref="searchEl"
-              v-model="search"
-              size="medium"
-              placeholder="Search rules"
-              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              aria-label="Search rules"
-              class="w-full"
+        <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+          <div class="flex min-w-0 grow">
+            <PropertyFilter
+              v-model:query="query"
+              :properties="filterProperties"
+              :show-clear="false"
               :disabled="loading || loadFailed"
-            >
-              <template #leading>
-                <i
-                  class="az az-search"
-                  aria-hidden="true"
-                />
-              </template>
-            </Input>
+              placeholder="Filter rules"
+              aria-label="Filter rules"
+              class="w-full"
+            />
           </div>
         </div>
 
@@ -330,91 +359,112 @@
           v-else-if="searching"
           key="searching"
           severity="info"
-          label="Reordering is off while a search narrows the list. Clear the search to change the order rules run in."
+          label="Reordering is off while a filter narrows the list. Clear the filters to change the order rules run in."
         />
 
-        <Card
+        <section
           v-if="!loadFailed"
-          :padded="false"
+          :data-empty="noRules || undefined"
+          class="flex min-h-0 flex-col data-[empty]:flex-1"
         >
-          <template #default>
-            <Accordion
-              v-model="openPhases"
-              type="multiple"
-              size="large"
-              icon-position="leading"
-            >
-              <Accordion.Item
-                v-for="group in groups"
-                :key="group.value"
-                :value="group.value"
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <Accordion
+                v-model="openPhases"
+                type="multiple"
+                size="large"
+                icon-position="leading"
+                class="flex-1"
               >
-                <Accordion.Trigger :heading-level="2">
-                  <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate">{{ group.label }} phase</span>
-                    <span
-                      class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
-                      :data-loading="loading || null"
-                      :data-testid="`rule-list__count-${group.value}`"
-                    >
-                      <Skeleton
-                        v-if="loading"
-                        width="var(--size-12)"
-                        height="var(--size-3)"
-                      />
-                      <span class="in-data-[loading]:sr-only">{{
-                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
-                      }}</span>
-                    </span>
-                  </span>
-                </Accordion.Trigger>
-                <Accordion.Content :padded="false">
-                  <div>
-                    <RulePhaseTable
-                      v-if="loading || group.total"
-                      :group="group"
-                      :columns="columns"
-                      :loading="loading"
-                      :saving="saving"
-                      :readonly="readonly"
-                      :narrow="narrow"
-                      :search="search"
-                      :reorder="reorder"
-                      :positioning="positioning"
-                      @edit="(event, rule) => emit('edit', event, rule)"
-                      @set-active="setActive"
-                      @clear-search="search = ''"
-                    />
-                    <EmptyState
-                      :heading-level="3"
-                      v-else
-                      size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="
-                        readonly
-                          ? `This ${SUBJECT} runs no rule in the ${group.label} phase.`
-                          : `Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`
-                      "
-                    >
-                      <template
-                        v-if="!readonly"
-                        #actions
+                <Accordion.Item
+                  v-for="group in groups"
+                  :key="group.value"
+                  :value="group.value"
+                  class="flex-1"
+                >
+                  <Accordion.Trigger :heading-level="2">
+                    <span class="flex min-w-0 items-center gap-(--spacing-sm)">
+                      <span class="truncate">{{ group.label }} phase</span>
+                      <span
+                        class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
+                        :data-loading="loading || null"
+                        :data-testid="`rule-list__count-${group.value}`"
                       >
-                        <Button
-                          label="Add rule"
-                          icon="az az-plus"
-                          variant="outline"
-                          size="medium"
-                          @click="(event: MouseEvent) => emit('create', event, group.value)"
+                        <Skeleton
+                          v-if="loading"
+                          width="var(--size-12)"
+                          height="var(--size-3)"
                         />
-                      </template>
-                    </EmptyState>
-                  </div>
-                </Accordion.Content>
-              </Accordion.Item>
-            </Accordion>
-          </template>
-        </Card>
+                        <span class="in-data-[loading]:sr-only">{{
+                          loading
+                            ? 'Loading'
+                            : phaseCount(group.items.length, group.total, searching)
+                        }}</span>
+                      </span>
+                    </span>
+                  </Accordion.Trigger>
+                  <Accordion.Content
+                    key="phase-table"
+                    v-if="loading || group.total"
+                    :padded="false"
+                  >
+                    <div>
+                      <RulePhaseTable
+                        :group="group"
+                        :columns="columns"
+                        :loading="loading"
+                        :saving="saving"
+                        :readonly="readonly"
+                        :narrow="narrow"
+                        :filtered="searching"
+                        :reorder="reorder"
+                        :positioning="positioning"
+                        @edit="(event, rule) => emit('edit', event, rule)"
+                        @set-active="setActive"
+                        @clear-filters="clearFilters"
+                      />
+                    </div>
+                  </Accordion.Content>
+                  <Accordion.Content
+                    key="phase-empty"
+                    v-else
+                    :padded="false"
+                    class="flex-1"
+                  >
+                    <div class="flex h-full flex-col justify-center">
+                      <EmptyState
+                        :heading-level="3"
+                        size="small"
+                        :title="`No ${group.label.toLowerCase()} rules yet`"
+                        :description="
+                          readonly
+                            ? `This ${SUBJECT} runs no rule in the ${group.label} phase.`
+                            : `Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`
+                        "
+                      >
+                        <template
+                          v-if="!readonly"
+                          #actions
+                        >
+                          <Button
+                            label="Add rule"
+                            icon="az az-plus"
+                            variant="outline"
+                            size="medium"
+                            @click="(event: MouseEvent) => emit('create', event, group.value)"
+                          />
+                        </template>
+                      </EmptyState>
+                    </div>
+                  </Accordion.Content>
+                </Accordion.Item>
+              </Accordion>
+            </template>
+          </Card>
+        </section>
 
         <p
           role="status"
@@ -426,14 +476,21 @@
         </p>
       </section>
 
-      <RuleListSaveBar
-        v-if="dirty && !readonly"
-        :change-count="changeCount"
-        :saving="saving"
-        @discard="discard"
-        @review="openReview"
-        @shortcut="onSaveShortcut"
-      />
+      <Transition
+        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="translate-y-2 opacity-0"
+        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-to-class="translate-y-2 opacity-0"
+      >
+        <RuleListSaveBar
+          v-if="(dirty || saving) && !readonly"
+          :change-count="changeCount"
+          :saving="saving"
+          @discard="discard"
+          @review="openReview"
+          @shortcut="onSaveShortcut"
+        />
+      </Transition>
     </div>
 
     <RuleListLeaveDialog :guard="leave" />

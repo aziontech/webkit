@@ -1,5 +1,5 @@
 <script setup>
-  import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'
+  import placeholderImage from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
   import Avatar from '@aziontech/ui/avatar'
 
   const variants = ['circle', 'square']
@@ -42,7 +42,7 @@
             :variant="variant"
             :size="size"
             :src="placeholderImage"
-            alt="User portrait"
+            alt="Jane Doe"
           />
         </div>
       </div>

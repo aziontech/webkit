@@ -27,7 +27,7 @@ Main settings is a form in the form column with four `SettingsGroup` bands: Gene
 
 ### C. Copyable values — `InputGroupRoot`, `Input`, `CopyButton` (required)
 
-Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside an `InputGroupRoot` that ends with a transparent `CopyButton`. Their rows set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
+Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside a large `InputGroupRoot` that ends with a transparent large `CopyButton`, a square as tall as the field. Their rows sit beside their title and set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
 
 ### D. Toggles — `Switch` (required)
 
@@ -35,7 +35,7 @@ Enable DNSSEC and Active are compact `SettingsRow`s whose control is a `Switch`.
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-A docked `SaveBar` slides up at the bottom of the form on the first edit, with the unsaved-changes label, an outlined Discard and a primary Save, both medium. While saving, the fieldset is disabled, Save shows its loading state and Discard is disabled. The bar leaves when Save lands or Discard restores the record.
+A floating `SaveBar` slides up at the bottom of the page on the first edit, with the unsaved-changes label, an outlined Discard and a primary Save, both medium. While saving, the fieldset is disabled, Save shows its loading state and Discard is disabled. The bar leaves when Save lands or Discard restores the record.
 
 ### F. Records heading — `PageHeader`, `Button` (required)
 
@@ -45,9 +45,9 @@ The Records tab opens with a small `PageHeader` titled Records with a one-senten
 
 One row above the table: a `PropertyFilter` ("Filter records") that takes free text or a property token (Name, Type, Policy, Value), then outlined `IconButton`s for Refresh and Download CSV, each named by a `Tooltip`, and `CollectionPreferences` for page size and visible columns. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
 
-### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions`, `Tag` (required)
+### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
 
-`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is a secondary `Tag`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
+`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, CNAME, MX), never a `Tag`: every record has one, so a chip would only add noise. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
 
 ### I. Empty and no-match — `EmptyState`, `Button` (required)
 
@@ -173,7 +173,7 @@ Then delete `sample.ts` and its import.
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
 - Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
-- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
+- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `StatusIndicator`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
 - Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
 - Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
@@ -187,8 +187,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the index this page is opened from, and the source of the controls row recipe.
-- `edit/edit-resource` — the settings form and save bar pattern used by Main settings.
-- `detail/detail-domains-card` — a short related list inside a settings section.
-- `edit/edit-delete-dialog` — the dialog behind the row menu's Delete.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
+- `view/view-table`: the index this page is opened from, and the source of the controls row recipe.
+- `edit/edit-resource`: the settings form and save bar pattern used by Main settings.
+- `detail/detail-domains-card`: a short related list inside a settings section.
+- `edit/edit-delete-dialog`: the dialog behind the row menu's Delete.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.

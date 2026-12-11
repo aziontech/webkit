@@ -2,6 +2,7 @@
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
@@ -38,7 +39,6 @@
       aria-hidden="true"
     >
       <Skeleton
-        variant="circle"
         width="2rem"
         height="2rem"
       />
@@ -53,6 +53,8 @@
     >
       <div class="flex min-w-0 items-center gap-(--spacing-sm)">
         <Avatar
+          :src="requester.avatar"
+          :alt="requester.name"
           :label="requester.name"
           size="medium"
           aria-hidden="true"
@@ -71,7 +73,16 @@
         <bdi>{{ requester.organization }}</bdi>
         <span>{{ others }}</span>
       </p>
+      <Link
+        v-if="requester.profileHref"
+        label="View customer profile"
+        :href="requester.profileHref"
+        size="small"
+        class="self-start"
+        @click="(event: MouseEvent) => emit('open', event, requester!)"
+      />
       <Button
+        v-else
         label="View customer profile"
         variant="link"
         size="small"

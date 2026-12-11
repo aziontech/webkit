@@ -220,13 +220,28 @@ describe('Avatar', () => {
   })
 
   // --- composed story fixture ---------------------------------------------
-  it('renders the composed Default story fixture (initials AB, circle, medium)', () => {
+  it('renders the composed Default story fixture (initials AB, square, medium)', () => {
     const { getByTestId } = render(Default)
 
     const root = getByTestId('avatar')
     expect(root).toHaveAttribute('role', 'img')
     expect(root).toHaveAttribute('aria-label', 'AB')
     expect(getByTestId('avatar__label')).toHaveTextContent('AB')
+  })
+
+  it('edges a photo with the default border', () => {
+    const { getByTestId } = render(Avatar, { props: { src: SAMPLE_SRC, alt: 'Jane Doe' } })
+    const root = getByTestId('avatar')
+    expect(root).toHaveAttribute('data-content', 'image')
+    expect(root.classList.contains('data-[content=image]:border-(--border-default)')).toBe(true)
+  })
+
+  it('is square by default and round only when variant is circle', () => {
+    const square = render(Avatar, { props: { label: 'JD' } })
+    expect(square.getByTestId('avatar')).toHaveAttribute('data-variant', 'square')
+    square.unmount()
+    const circle = render(Avatar, { props: { label: 'JD', variant: 'circle' } })
+    expect(circle.getByTestId('avatar')).toHaveAttribute('data-variant', 'circle')
   })
 
   it('draws the marble pattern in place of the initials and names it with the full label', async () => {

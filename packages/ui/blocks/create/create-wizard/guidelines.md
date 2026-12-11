@@ -30,11 +30,11 @@ The `top-bar/top-bar-creation` header, with no sidebar: a back `IconButton` to t
 
 ### C. Wizard — `Wizard`, `Wizard.Step` (required)
 
-One `Wizard` labelled with the create label, `v-model` bound to the step index, `submit-label` set to the create label and `loading` bound to the create request. Each step is a `Wizard.Step` with a short noun title and a one-sentence description; the Wizard draws the rail (completed steps reachable, later ones locked), the step heading (`h2`), the "Step 2 of 4" line on a narrow box, and the footer: Cancel on the start side, Previous and Next on the end side, Next becoming the create action on the last step. A conditional step is a `Wizard.Step` with `v-if`; the Wizard numbers steps in the order they render. Validation runs in the `next` handler, which calls `preventDefault()` to keep the user on a failed step.
+One `Wizard` labelled with the create label, `v-model` bound to the step index, `submit-label` set to the create label and `loading` bound to the create request. Each step is a `Wizard.Step` with a short noun title and a one-sentence description; the Wizard draws the rail (completed steps reachable, later ones locked), the step heading (`h2`), the "Step 2 of 4" line on a narrow box, and the footer: Previous on the start side and Next on the end side, Next becoming the create action on the last step. The rail is a full-height column on the start side; the page heading goes in the Wizard's `header` slot, in the content column beside it, and the content column scrolls on its own and fades into the footer bar fixed at the bottom of the view. A conditional step is a `Wizard.Step` with `v-if`; the Wizard numbers steps in the order they render. Validation runs in the `next` handler, which calls `preventDefault()` to keep the user on a failed step.
 
-### D. Where it runs — `Input`, `Item`, `Tag`, `FieldError`, `Button` (required)
+### D. Where it runs — `Input`, `Item`, `Tag`, `Button` (required)
 
-The first step: a large search `Input` and up to five host rows. The rows are one `radiogroup` named Policies; each row is a small `clickable` `Item` (a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row, and an empty or filled radio circle at its end at rest; a host missing the module the resource needs carries a small warning `Tag`. Picking a row answers the step and moves on. A chosen host past the first five is kept visible. A count line tells how many more match, a no-match line replaces the rows, and two transparent small `Button`s offer to create a host or continue without one. Next with no answer stays and shows a `FieldDescription` asking for one.
+The first step is a chooser, a `Wizard.Step` with `type="choice"`: the Wizard hides the page heading and the footer actions while it is on screen, and picking answers the step and moves on. The chooser is one centered column (`--container-md`): a header with the resource icon in a bordered box, the create label as the `h1` (`text-heading-xs`) and "Choose a policy to continue", then a large search `Input` and up to six host rows. The rows are one `radiogroup` named Policies; each row is an `Item variant="option"` (`clickable`, a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row and shows a check at its end; rows at rest carry no mark. A host missing the module the resource needs carries a small warning `Tag`. A chosen host past the first six is kept visible. A count line tells how many more match, a no-match line replaces the rows, and a Create policy row with a plus closes the list, outside the radio group. Under the list, one transparent small `Button` continues without a host.
 
 ### E. Module step — `Card`, `Alert`, `Field`, `Switch` (conditional)
 
@@ -67,9 +67,9 @@ Two steps, Project then Domain and deployment, with the last action reading "Cre
 
 ### K. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
-The Wizard's Cancel and the header Back both leave the flow, so both ask first once the form or the chosen policy differs from what the flow opened with: `useLeaveGuard(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. `leaveDescription` replaces the dialog's message when the flow loses more than a form (a half-provisioned resource, say). A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. The guard registers with the app-wide route guard, so once the app calls `installLeaveGuard(router)` a link or the browser Back asks too; no `onBeforeRouteLeave` is needed. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
+The header Back and Escape leave the flow (the Wizard draws no Cancel), so both ask first once the form or the chosen policy differs from what the flow opened with: `useLeaveGuard(() => form)` tracks it, Back and Escape `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. `leaveDescription` replaces the dialog's message when the flow loses more than a form (a half-provisioned resource, say). A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. The guard registers with the app-wide route guard, so once the app calls `installLeaveGuard(router)` a link or the browser Back asks too; no `onBeforeRouteLeave` is needed. Escape runs the same path through `useEscapeToCancel(onCancel)`.
 
-CreateAndDeploy does the same: Cancel and Back to services ask once the project choice, the project's cache and origin settings or the domain and deployment fields differ from the opened page, and the page emits `cancel` only after a clean leave or Discard changes.
+CreateAndDeploy does the same: Back to services and Escape ask once the project choice, the project's cache and origin settings or the domain and deployment fields differ from the opened page, and the page emits `cancel` only after a clean leave or Discard changes.
 
 ### L. Pipeline — `Card`, `Item`, `Spinner` (optional)
 
@@ -92,10 +92,11 @@ The block keeps the form as a local draft, validates each step and emits `submit
 | `homeHref`         | `string`                      | Where the brand links; `/home` by default.                                           |
 | `leaveDescription` | `string`                      | Replaces the message of the Unsaved changes dialog.                                  |
 
-| Event    | Payload           | When                                                                                                             |
-| -------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Create access list on a valid form, and Retry in the error toast; `values` adds the `policy` and `enableModule`. |
-| `cancel` | `(event)`         | Cancel in the footer or the header Back, once the user confirms leaving a dirty form.                            |
+| Event           | Payload           | When                                                                                                             |
+| --------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `submit`        | `(event, values)` | Create access list on a valid form, and Retry in the error toast; `values` adds the `policy` and `enableModule`. |
+| `cancel`        | `(event)`         | The header Back or Escape, once the user confirms leaving a dirty form.                                          |
+| `create-policy` | `(event)`         | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab.                |
 
 To go live, render the block from a page that owns the policies and the request:
 
@@ -128,7 +129,7 @@ Then delete `sample.ts` and its import.
 
 - Ask where the resource runs first, and insert the module step only when the chosen host needs it.
 - Validate one step at a time in the `next` handler, and show the message under the field that failed.
-- Keep Cancel apart from Previous and Next, on the opposite side; the Wizard footer does this.
+- Leave the flow from the header Back and Escape only; the Wizard footer holds Previous and Next, with no Cancel.
 - Keep the create action on the last step only; every step before it says Next.
 - Keep the chosen host visible in the chooser even when it falls outside the first six.
 - Label the final action with every act it performs: "Create and deploy" when it also deploys.
@@ -137,6 +138,7 @@ Then delete `sample.ts` and its import.
 ## Don't
 
 - Don't build the rail, the step heading or the footer by hand; the `Wizard` owns them.
+- Don't add a second bar for the wizard actions (a `SaveBar`, a footer of your own); the `Wizard` draws its fixed footer bar.
 - Don't let the user skip ahead to steps not reached yet.
 - Don't block the create when a module is off; warn, offer the switch and let the user go on.
 - Don't repeat the step title as a second heading inside the card.
@@ -148,17 +150,17 @@ Then delete `sample.ts` and its import.
 - **Title, breadcrumb and last submit:** the create label with the entity's capitalization, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
-- **Chooser:** the search placeholder and `aria-label` name what is searched, e.g. "Search policies"; Next with no answer says "Select a policy, or continue without one."
+- **Chooser:** the line under the heading says what to do, e.g. "Choose a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
 - **Module tag:** the missing module and its state, e.g. "IP filtering off".
 - **Module alert:** the consequence in one sentence, e.g. "acme-staging has IP filtering off, so no rule reads this list until the module is on."
-- **Escape routes:** verb first, e.g. "Create a policy", "Continue without a policy".
+- **Escape routes:** verb first, e.g. "Create policy", "Continue without a policy".
 - **Required message:** "This field is required.", or what to do, e.g. "Select the project this service serves, or create a new one."
 - Follow `skills/azion-ui-microcopy`: "Select", never "Choose"; no em dash; no "simply".
 
 ## Accessibility
 
-- **Escape on the page = Cancel.** `useEscapeToCancel(onCancel)` runs the same path as the Wizard's Cancel, in every step and in CreateAndDeploy: a clean form leaves at once, an edited one opens the Unsaved changes dialog. It stays inert while the create request is in flight, while an IME is composing, when another handler already used the key, while a menu, listbox, popover, tooltip or dialog is open (the open Select or DatePicker closes first, and Escape on the Unsaved changes dialog only keeps editing) and when focus is in a control that uses Escape itself (an open combobox, a search field). Edit and settings pages are places, not tasks: Escape stays inert there.
-- **The page opens with the cursor in the first field of its step** (Search policies, the checked choice, or the Project choice in CreateAndDeploy).
+- **Escape on the page = Cancel.** `useEscapeToCancel(onCancel)` runs the same path as the header Back, in every step and in CreateAndDeploy: a clean form leaves at once, an edited one opens the Unsaved changes dialog. It stays inert while the create request is in flight, while an IME is composing, when another handler already used the key, while a menu, listbox, popover, tooltip or dialog is open (the open Select or DatePicker closes first, and Escape on the Unsaved changes dialog only keeps editing) and when focus is in a control that uses Escape itself (an open combobox, a search field). Edit and settings pages are places, not tasks: Escape stays inert there.
+- **The page opens with the cursor in the first field of its step** (Find policy, the checked choice, or the Project choice in CreateAndDeploy).
 - **⌘ Enter runs the Wizard's primary button (`Ctrl Enter` off Apple):** Next with the same step check, Create access list or Create and deploy on the last step. It fires from any field, a textarea included, stays inert while the create request is in flight and is listed in the `?` dialog as Next step or the create action.
 - The `Wizard` takes an `aria-label` naming the flow; locked rail steps cannot be focused or activated, and focus moves to the new step's heading on every step change.
 - The page has one `h1` (the `PageHeader`); each step heading is an `h2` drawn by the Wizard.
@@ -174,7 +176,7 @@ Then delete `sample.ts` and its import.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows). Next with an empty list stays and shows the message.
 - Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
 - Pipeline: Create access list pressed with `stages` set and `loading` on; Review lists the stages with one done, one running and one waiting.
-- CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Cancel and Back to services emit `cancel`, asking first once anything is answered.
+- CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Back to services and Escape emit `cancel`, asking first once anything is answered.
 
 ## Review step
 
@@ -185,11 +187,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `Wizard` — the component this block is built on; see `skills/azion-ui-form`.
-- `create/create-page` — the same job when the fields fit one screen.
-- `create/create-hub` and `create/create-deploy-template` — a new project from Git, a template or an upload.
-- `create/create-resource-picker` — the Existing or New band CreateAndDeploy binds its project with.
-- `detail/detail-deployment-logs` — the build log Create and deploy hands the column to (InCreateFlow).
-- `create/create-deploy-success` — the screen a create-and-deploy ends on.
-- `edit/edit-function` — the editor a code resource can use as one step.
-- `state/state-form-validation` — required and invalid states on Next.
+- `Wizard`: the component this block is built on; see `skills/azion-ui-form`.
+- `create/create-page`: the same job when the fields fit one screen.
+- `create/create-hub` and `create/create-deploy-template`: a new project from Git, a template or an upload.
+- `create/create-resource-picker`: the Existing or New band CreateAndDeploy binds its project with.
+- `detail/detail-deployment-logs`: the build log Create and deploy hands the column to (InCreateFlow).
+- `create/create-deploy-success`: the screen a create-and-deploy ends on.
+- `edit/edit-function`: the editor a code resource can use as one step.
+- `state/state-form-validation`: required and invalid states on Next.

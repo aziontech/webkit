@@ -1322,6 +1322,10 @@
       "types": "./types/components/input/slider/slider.vue.d.ts",
       "default": "./src/components/input/slider/slider.vue"
     },
+    "./theme-picker": {
+      "types": "./types/components/input/theme-picker/theme-picker.vue.d.ts",
+      "default": "./src/components/input/theme-picker/theme-picker.vue"
+    },
     "./theme-switcher": {
       "types": "./types/components/input/theme-switcher/theme-switcher.vue.d.ts",
       "default": "./src/components/input/theme-switcher/theme-switcher.vue"
@@ -1533,6 +1537,10 @@
     "./save-bar": {
       "types": "./types/components/layout/save-bar/save-bar.vue.d.ts",
       "default": "./src/components/layout/save-bar/save-bar.vue"
+    },
+    "./selection-bar": {
+      "types": "./types/components/data/selection-bar/selection-bar.vue.d.ts",
+      "default": "./src/components/data/selection-bar/selection-bar.vue"
     },
     "./app-header": {
       "types": "./types/components/layout/app-header/index.d.ts",
@@ -2272,6 +2280,16 @@
     "./assets/personal-tokens.svg": "./src/assets/illustrations/personal-tokens.svg",
     "./assets/placeholder-audio.webm": "./src/assets/placeholders/placeholder-audio.webm",
     "./assets/placeholder-clip.webm": "./src/assets/placeholders/placeholder-clip.webm",
+    "./assets/placeholder-avatar-1.jpg": "./src/assets/placeholders/placeholder-avatar-1.jpg",
+    "./assets/placeholder-avatar-2.jpg": "./src/assets/placeholders/placeholder-avatar-2.jpg",
+    "./assets/placeholder-avatar-3.jpg": "./src/assets/placeholders/placeholder-avatar-3.jpg",
+    "./assets/placeholder-avatar-4.jpg": "./src/assets/placeholders/placeholder-avatar-4.jpg",
+    "./assets/placeholder-avatar-5.jpg": "./src/assets/placeholders/placeholder-avatar-5.jpg",
+    "./assets/placeholder-avatar-6.jpg": "./src/assets/placeholders/placeholder-avatar-6.jpg",
+    "./assets/placeholder-avatar-7.jpg": "./src/assets/placeholders/placeholder-avatar-7.jpg",
+    "./assets/placeholder-avatar-8.jpg": "./src/assets/placeholders/placeholder-avatar-8.jpg",
+    "./assets/placeholder-avatar-9.jpg": "./src/assets/placeholders/placeholder-avatar-9.jpg",
+    "./assets/placeholder-avatar-10.jpg": "./src/assets/placeholders/placeholder-avatar-10.jpg",
     "./assets/placeholder-image.svg": "./src/assets/placeholders/placeholder-image.svg",
     "./assets/petz-extended-color.png": "./src/assets/logos/clients/petz-extended-color.png",
     "./assets/petz-extended-mono.svg": "./src/assets/logos/clients/petz-extended-mono.svg",
@@ -2741,6 +2759,10 @@
       "types": "./types/composables/use-router-links/index.d.ts",
       "default": "./src/composables/use-router-links/index.ts"
     },
+    "./use-enter-from": {
+      "types": "./types/composables/use-enter-from/index.d.ts",
+      "default": "./src/composables/use-enter-from/index.ts"
+    },
     "./use-bottom-bar-inset": {
       "types": "./types/composables/use-bottom-bar-inset/index.d.ts",
       "default": "./src/composables/use-bottom-bar-inset/index.ts"
@@ -2796,6 +2818,10 @@
     "./button-group": {
       "types": "./types/components/action/button-group/button-group.vue.d.ts",
       "default": "./src/components/action/button-group/button-group.vue"
+    },
+    "./color-swatch-picker": {
+      "types": "./types/components/input/color-swatch-picker/color-swatch-picker.vue.d.ts",
+      "default": "./src/components/input/color-swatch-picker/color-swatch-picker.vue"
     },
     "./combobox": {
       "types": "./types/components/input/combobox/combobox.vue.d.ts",
@@ -3673,6 +3699,9 @@
       "slider": [
         "./types/components/input/slider/slider.vue.d.ts"
       ],
+      "theme-picker": [
+        "./types/components/input/theme-picker/theme-picker.vue.d.ts"
+      ],
       "theme-switcher": [
         "./types/components/input/theme-switcher/theme-switcher.vue.d.ts"
       ],
@@ -3831,6 +3860,9 @@
       ],
       "save-bar": [
         "./types/components/layout/save-bar/save-bar.vue.d.ts"
+      ],
+      "selection-bar": [
+        "./types/components/data/selection-bar/selection-bar.vue.d.ts"
       ],
       "app-header": [
         "./types/components/layout/app-header/index.d.ts"
@@ -4468,6 +4500,9 @@
       "use-router-links": [
         "./types/composables/use-router-links/index.d.ts"
       ],
+      "use-enter-from": [
+        "./types/composables/use-enter-from/index.d.ts"
+      ],
       "use-bottom-bar-inset": [
         "./types/composables/use-bottom-bar-inset/index.d.ts"
       ],
@@ -4509,6 +4544,9 @@
       ],
       "button-group": [
         "./types/components/action/button-group/button-group.vue.d.ts"
+      ],
+      "color-swatch-picker": [
+        "./types/components/input/color-swatch-picker/color-swatch-picker.vue.d.ts"
       ],
       "combobox": [
         "./types/components/input/combobox/combobox.vue.d.ts"

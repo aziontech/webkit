@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 7c2bdfb195b9e3d41ec47befd7716971e4466bd09a582a224a1bd783bf2a040c
+checksum: 083c539b7d9687f4cf15be01fa14c273d6cf60c96ba948f0f86628a6fe0b4fc7
 created: 2026-07-13
 last_updated: 2026-11-27
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-11-27
 
 ## Purpose
 
-A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode — `system`, `dark`, or `light` — via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
+A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode (`system`, `dark`, or `light`) via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
 
 ## When to use
 
@@ -25,14 +25,14 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 
 ## When NOT to use
 
-- A general on/off preference → use `switch`.
-- Picking one of other mutually exclusive options → use `toggle-group`.
-- Moving between views or panels → use `tabs`.
+- A general on/off preference: use `switch`.
+- Picking one of other mutually exclusive options: use `toggle-group`.
+- Moving between views or panels: use `tabs`.
 
 ## Related
 
-- `toggle-group` — the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
-- `switch` — boolean toggle for a single setting.
+- `toggle-group`: the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
+- `switch`: boolean toggle for a single setting.
 
 ## Best practices
 
@@ -139,8 +139,8 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 ## Examples
 
 - Default
-- Sizes — `small`, `medium` and `large`, each beside an outline `IconButton` of the same size, so the matching height and radius are visible.
-- Disabled — the only state example; the component has a single `variant`, so Types are omitted.
+- Sizes: `small`, `medium` and `large`, each beside an outline `IconButton` of the same size, so the matching height and radius are visible.
+- Disabled: the only state example; the component has a single `variant`, so Types are omitted.
 
 ## Constraints — DO NOT
 

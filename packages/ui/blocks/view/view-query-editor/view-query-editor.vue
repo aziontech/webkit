@@ -5,6 +5,7 @@
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
@@ -99,6 +100,10 @@
     { value: 'tables', label: 'Tables' },
     { value: 'editor', label: 'Editor' }
   ]
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const tableSource = computed<QueryEditorTable[]>(
     () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
@@ -260,10 +265,15 @@
 
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <section
         v-if="activeTab === 'tables'"
+        :data-enter-from="enterFrom ?? undefined"
         key="tables"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -355,6 +365,7 @@
 
       <section
         v-else
+        :data-enter-from="enterFrom ?? undefined"
         key="history"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -407,7 +418,6 @@
       :title="rowsDeleteCount === 1 ? 'Delete row' : `Delete ${rowsDeleteCount} rows`"
       :description="`${rowsDeleteCount === 1 ? 'The row is' : `${rowsDeleteCount} rows are`} deleted from ${selectedTable?.name ?? 'the table'}. This can't be undone.`"
       :confirm-label="`Delete ${rowsDeleteNoun}`"
-      size="small"
       @confirm="confirmRowsDelete"
     />
 
@@ -417,7 +427,6 @@
       :description="`${tablePendingDelete?.name ?? 'The table'} and its ${tablePendingDelete?.rows.length ?? 0} rows are deleted. This can't be undone.`"
       confirm-label="Delete table"
       :confirmation-phrase="tablePendingDelete?.name ?? ''"
-      size="medium"
       @confirm="confirmTableDelete"
     />
   </div>

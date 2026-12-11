@@ -3,7 +3,7 @@ import { type MaybeRefOrGetter, nextTick, readonly, type Ref, ref, toValue, watc
 import { getFixedFrame } from '../../utils/containing-block'
 import { type Direction, resolveDirection } from '../use-direction'
 import { useAnchoring } from './composables/use-anchoring'
-import { getClippingBoundary } from './lib/clipping-boundary'
+import { getClippingBoundary, widenToFit } from './lib/clipping-boundary'
 import { computePlacement, DEFAULT_AUTO_SIDES } from './lib/compute-placement'
 import { measurePanel, offScreenStyle, type PanelStyle, placedStyle } from './lib/panel-style'
 import { triggerMoved } from './lib/trigger-moved'
@@ -73,7 +73,7 @@ function placePanel(
   const result = computePlacement({
     triggerRect,
     panelSize,
-    boundary: getClippingBoundary(trigger, viewport),
+    boundary: widenToFit(getClippingBoundary(trigger, viewport), panelSize, viewport),
     side: toValue(options.side),
     align: toValue(options.align ?? 'center'),
     dir: toValue(options.dir) ?? resolveDirection(trigger),

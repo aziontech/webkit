@@ -7,7 +7,7 @@ spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: f0c5ebbf7a139915b3e93662e967dba20fba3aaad20424c95c3b5cf95a0b59db
+checksum: 27b169adf82cec01a974b719fa045a49449bcc539315d7905e9130e1dfc2473a
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -16,28 +16,28 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Control-only pill toggle `Switch` (36×20 px). Two visual types: `default` (plain handle) and `privacy` (handle carries a `az-lock` / `az-lock-open` icon mirroring the toggled state; exactly one glyph renders, chosen by the toggled state with `v-if` / `v-else`, so the handle never shows both locks). No label or description — wrap it in a horizontal `Field` or a `Field.Label` choice card for labeled layouts, or place it bare where the label already exists outside the control (an ItemGroup row names the field with `Item.Title`). Because the bare form has no wrapper to defer to, the control owns its own `disabled` state.
+Control-only pill toggle `Switch` (36×20 px). Two visual types: `default` (plain handle) and `privacy` (handle carries a `az-lock` / `az-lock-open` icon mirroring the toggled state; exactly one glyph renders, chosen by the toggled state with `v-if` / `v-else`, so the handle never shows both locks). No label or description: wrap it in a horizontal `Field` or a `Field.Label` choice card for labeled layouts, or place it bare where the label already exists outside the control (an ItemGroup row names the field with `Item.Title`). Because the bare form has no wrapper to defer to, the control owns its own `disabled` state.
 
 ## When to use
 
-- Use Switch for any on/off setting that applies at once — the answer for 'toggle'. For an on/off choice submitted with a form use Checkbox; to switch a view or mode in place use ToggleGroup.
+- Use Switch for any on/off setting that applies at once: the answer for 'toggle'. For an on/off choice submitted with a form use Checkbox; to switch a view or mode in place use ToggleGroup.
 - An on/off setting that takes effect as soon as it flips (enable a feature, turn a rule on).
 - A row that already names the setting outside the control, such as an `item` row whose title is the label.
 - A visibility or access toggle: `variant="privacy"` shows a closed lock when off and an open lock when on.
 
 ## When NOT to use
 
-- The toggle needs its own label, description, or helper text in a form → wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
-- The toggle should sit in a bordered card with a description → use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
-- A text value that only applies while a feature is on → compose a `Field` with an `InputGroup` (`InputGroup.Input` + an `InputGroup.Addon` holding the switch).
-- The choice is submitted with a form instead of applied immediately → use `checkbox`.
+- The toggle needs its own label, description, or helper text in a form: wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
+- The toggle should sit in a bordered card with a description: use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
+- A text value that only applies while a feature is on: compose a `Field` with an `InputGroup` (`InputGroup.Input` + an `InputGroup.Addon` holding the switch).
+- The choice is submitted with a form instead of applied immediately: use `checkbox`.
 
 ## Related
 
-- `field` — a horizontal `Field` gives the switch its label and description; a `Field.Label` wrapping it is a card-style option.
-- `input-group` — a text input with a trailing switch addon that enables it, inside a `Field`.
-- `checkbox` — boolean selection submitted with a form.
-- `item` — list row whose title names a bare switch.
+- `field`: a horizontal `Field` gives the switch its label and description; a `Field.Label` wrapping it is a card-style option.
+- `input-group`: a text input with a trailing switch addon that enables it, inside a `Field`.
+- `checkbox`: boolean selection submitted with a form.
+- `item`: list row whose title names a bare switch.
 
 ## Best practices
 
@@ -94,7 +94,7 @@ _none_
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `checked`, `disabled`, `readonly`
 - `data-checked` mirrors the `modelValue` prop (toggled-on state)
 - `data-variant` mirrors the `variant` prop (`default` | `privacy`)
-- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed` — token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on keeps a muted accent track (`--accent-mask`) inside the `--border-input` frame, with the handle in `--text-muted` on the on side, so a switch that is on and cannot be turned off never reads as an off one, in either theme; locked off keeps the `--bg-disabled` track and the `--text-disabled` handle. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
+- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed`: token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on keeps a muted accent track (`--accent-mask`) inside the `--border-input` frame, with the handle in `--text-muted` on the on side, so a switch that is on and cannot be turned off never reads as an off one, in either theme; locked off keeps the `--bg-disabled` track and the `--text-disabled` handle. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
 - `data-readonly` and `aria-readonly` mirror the `readonly` prop. A read-only switch keeps the enabled tokens of its position (the `--accent` track when on), stays in the tab order (so a tooltip or description explaining the lock is reachable), drops the hover wash, shows `cursor-default`, and neither click nor `Space`/`Enter` emits `update:modelValue`. Its hidden form value still submits, like a native read-only field.
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
 - Hover applies an inset `var(--bg-hover)` overlay on both off and on tracks; disabled suppresses that overlay (`disabled:hover:shadow-none`) while keeping the element hit-testable so `cursor-not-allowed` is what the pointer shows
@@ -141,7 +141,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Keyboard map: `Tab` focuses; `Space` / `Enter` toggles. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
-- ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative — `aria-hidden="true"`.
+- ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative: `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: the control is drawn 36×20; its `data-slot="touch-target"` hit area answers taps across 44×44 on a coarse pointer (TT01), so it needs no wrapper to be reachable on touch.
@@ -151,8 +151,8 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 ## Examples
 
 - Default
-- Types — composite story rendering `type='default'` and `type='privacy'` side-by-side, each in both off and on states.
-- Disabled — the mutually-exclusive `disabled` state, rendered in both the off and on positions (locked on keeps a muted accent track, so on and off stay apart).
+- Types: composite story rendering `type='default'` and `type='privacy'` side-by-side, each in both off and on states.
+- Disabled: the mutually-exclusive `disabled` state, rendered in both the off and on positions (locked on keeps a muted accent track, so on and off stay apart).
 
 <!-- Sizes is omitted: the component has no `size` prop (Figma documents a single 36×20 size). -->
 <!-- `disabled` was added in spec_version 9. It was previously omitted on the grounds that "the v5 field wrapper owns the disabled visual", but a switch is also used bare wherever the label lives outside it (an ItemGroup row, where `Item.Title` is the label) — there the consumer had no wrapper to own the visual, so `:disabled` blocked interaction natively while the control still looked live. Owning `disabled` here is what makes the lock visible at every call site instead of only inside a wrapper. -->

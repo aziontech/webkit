@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 2d8da0af60a50c7b6855fd66a6c5cb0453aba7ee4d7ea2dd51ea704c51c2fdcf
+checksum: 462f4597ea4ee1d01ce4a9ec5374a9cd3bc6de8737c762a9aecb1bb0f56ac35d
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-The documentation chrome, composed once in the app: a sticky header (at the inline start the compact menu button, the Azion Docs mark and the section links; an empty `AppHeader.Center` spacer; at the inline end `SearchTrigger` and then the app's actions, the way most docs sites end their header with the search), the navigation rail (`Sidebar` + `SidebarMenu`) on the inline start, resizable by dragging its edge and collapsible to a thin edge that brings it back, the article in the layout's `<main>`, the "On this page" rail (`DocTableOfContents`) on the inline end with its own slot below it — filled from the page itself: every `DocHeading` of level 2 or 3 that carries an `anchor`, and every `DocChangelogEntry`, rendered anywhere in the default slot registers with the layout, and the rail lists them in document order, so a page composed once in the app needs no wiring to feed its outline — and the footer under the article. The **document** scrolls: the header and both rails are sticky, so a full-page capture shows the whole article, the browser's find and scroll restoration work, and the dark canvas is painted to the end. The outline follows the reading position, a jump clears the sticky header, and below `lg` the rail moves into a drawer opened from the header. The `Command` palette lists every navigation page. Doc pages are only their article (page bodies with no header, rail or footer of their own), rendered through the default slot.
+The documentation chrome, composed once in the app: a sticky header (at the inline start the compact menu button, the Azion Docs mark and the section links; an empty `AppHeader.Center` spacer; at the inline end `SearchTrigger` and then the app's actions, the way most docs sites end their header with the search), the navigation rail (`Sidebar` + `SidebarMenu`) on the inline start, resizable by dragging its edge and collapsible to a thin edge that brings it back, the article in the layout's `<main>`, the "On this page" rail (`DocTableOfContents`) on the inline end with its own slot below it: filled from the page itself: every `DocHeading` of level 2 or 3 that carries an `anchor`, and every `DocChangelogEntry`, rendered anywhere in the default slot registers with the layout, and the rail lists them in document order, so a page composed once in the app needs no wiring to feed its outline, and the footer under the article. The **document** scrolls: the header and both rails are sticky, so a full-page capture shows the whole article, the browser's find and scroll restoration work, and the dark canvas is painted to the end. The outline follows the reading position, a jump clears the sticky header, and below `lg` the rail moves into a drawer opened from the header. The `Command` palette lists every navigation page. Doc pages are only their article (page bodies with no header, rail or footer of their own), rendered through the default slot.
 
 ## When to use
 
@@ -23,19 +23,19 @@ The documentation chrome, composed once in the app: a sticky header (at the inli
 
 ## When NOT to use
 
-- The signed-in console → `ConsoleLayout`. Marketing pages → `SiteLayout`.
+- The signed-in console: `ConsoleLayout`. Marketing pages: `SiteLayout`.
 - Never as part of a page: a page body is only its article, so it never renders `DocLayout`. A docs home with no outline rail is still a page inside the one layout: its headings carry no `anchor`, so nothing registers and the end rail is not rendered.
 
 ## Related
 
-- `DocTableOfContents` — the outline rail; the registered headings and `outlineGroups` are bound onto it.
-- `DocHeading` — headings whose anchor links the layout scrolls to, clearing the sticky header; an anchored level 2 or 3 heading registers itself as an outline entry.
-- `DocChangelogEntry` — each entry registers itself as a level 2 outline entry.
-- `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`) — the registration a custom heading calls to join the outline.
-- `DocPageHeader`, `DocProse`, `DocPagination` — the article parts rendered in the default slot.
-- `Sidebar`, `SidebarMenu` — the navigation rail; `navigation` is mapped onto `SidebarMenu` groups.
-- `SearchTrigger`, `Command` — the header search and the palette it opens.
-- `shell/shell-docs` — the block that shows this layout with a sample docs tree.
+- `DocTableOfContents`: the outline rail; the registered headings and `outlineGroups` are bound onto it.
+- `DocHeading`: headings whose anchor links the layout scrolls to, clearing the sticky header; an anchored level 2 or 3 heading registers itself as an outline entry.
+- `DocChangelogEntry`: each entry registers itself as a level 2 outline entry.
+- `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`): the registration a custom heading calls to join the outline.
+- `DocPageHeader`, `DocProse`, `DocPagination`: the article parts rendered in the default slot.
+- `Sidebar`, `SidebarMenu`: the navigation rail; `navigation` is mapped onto `SidebarMenu` groups.
+- `SearchTrigger`, `Command`: the header search and the palette it opens.
+- `shell/shell-docs`: the block that shows this layout with a sample docs tree.
 
 ## Best practices
 
@@ -167,7 +167,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 - Landmarks: the header is `AppHeader` (`<header>` named by the catalog `Documentation sections` on its section links); the rail is the `Sidebar` `<nav>` named by `ariaLabel`; the article is inside the single `<main>`; the end rail is an `<aside>` holding the `DocTableOfContents` navigation landmarks. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the header and the rail.
-- Keyboard map: `Tab` runs skip link → header → rail → article → end rail → footer; the rail's resize handle is a focusable `separator` (`Resize navigation`) moved with `ArrowLeft` / `ArrowRight`, its collapse button (`Collapse navigation`) folds the rail and the edge affordance's button (`Expand navigation`) brings it back, all owned by `Sidebar`; `⌘K` / `Ctrl K` opens the palette (`Command`); the compact menu button opens the drawer, `Escape` closes it and returns focus. Choosing an outline entry moves focus to its heading (made focusable with `tabindex="-1"`).
+- Keyboard map: `Tab` runs skip link: header: rail: article: end rail: footer; the rail's resize handle is a focusable `separator` (`Resize navigation`) moved with `ArrowLeft` / `ArrowRight`, its collapse button (`Collapse navigation`) folds the rail and the edge affordance's button (`Expand navigation`) brings it back, all owned by `Sidebar`; `⌘K` / `Ctrl K` opens the palette (`Command`); the compact menu button opens the drawer, `Escape` closes it and returns focus. Choosing an outline entry moves focus to its heading (made focusable with `tabindex="-1"`).
 - Names: the mark link (`Azion Docs home`), the compact menu button (`Open documentation navigation`) and the search (`Search docs`) come from the locale catalog.
 - Visible focus: composed controls own their rings; the mark link uses `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 
@@ -214,8 +214,8 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 ## Examples
 
-- Default — the layout with a docs tree, section links, an article whose anchored headings fill and drive the outline, a call to action in the end rail and the footer.
-- Persisted rail — `v-model:navigation-open` and `v-model:navigation-width` bound to local storage, so the rail keeps its size and collapsed state across reloads.
+- Default: the layout with a docs tree, section links, an article whose anchored headings fill and drive the outline, a call to action in the end rail and the footer.
+- Persisted rail: `v-model:navigation-open` and `v-model:navigation-width` bound to local storage, so the rail keeps its size and collapsed state across reloads.
 
 ## Constraints — DO NOT
 

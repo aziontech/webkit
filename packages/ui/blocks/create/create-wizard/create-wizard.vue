@@ -89,6 +89,7 @@
   const emit = defineEmits<{
     submit: [event: MouseEvent, values: CreateWizardSubmission]
     cancel: [event: MouseEvent | KeyboardEvent]
+    'create-policy': [event: MouseEvent]
   }>()
 
   const breadcrumb = [
@@ -107,8 +108,6 @@
     ...props.defaultValues
   })
   const errors = reactive<Partial<Record<FieldName, FieldProblem>>>({})
-  const answered = ref(choice.value !== '')
-  const whereMissing = ref(false)
 
   const moduleMissing = computed(
     () => !!choice.value && !policies.value.find((option) => option.value === choice.value)?.ready
@@ -185,9 +184,7 @@
 
   const answer = (value: string) => {
     choice.value = value
-    answered.value = true
     enableModule.value = false
-    whereMissing.value = false
     stepIndex.value = 1
   }
 
@@ -208,11 +205,6 @@
 
   const onNext = (event: MouseEvent, position: number) => {
     const entry = definitions.value[position]
-    if (entry?.value === 'where-it-runs' && !answered.value) {
-      whereMissing.value = true
-      event.preventDefault()
-      return
-    }
     if (entry && !validate(entry.fields)) event.preventDefault()
   }
 
@@ -273,12 +265,14 @@
     <Wizard.Step
       title="Where it runs"
       :description="byValue('where-it-runs').description"
+      type="choice"
     >
       <PolicyPickerStep
+        title="Create access list"
         :policies="policies"
         :choice="choice"
-        :missing="whereMissing"
         @answer="answer"
+        @create-policy="(event: MouseEvent) => emit('create-policy', event)"
       />
     </Wizard.Step>
     <Wizard.Step

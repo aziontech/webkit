@@ -9,11 +9,13 @@ export interface DeployStatusMeta {
   label: string
   /** The tag color. */
   severity: TagSeverity
+  /** The work is still in progress. */
+  loading?: boolean
 }
 
 export const STATUS_TAG: Record<DeployProgressDialogStatus, DeployStatusMeta> = {
   queued: { label: 'Queued', severity: 'neutral' },
-  deploying: { label: 'Deploying', severity: 'info' },
+  deploying: { label: 'Deploying', severity: 'info', loading: true },
   done: { label: 'Done', severity: 'success' },
   failed: { label: 'Failed', severity: 'danger' }
 }

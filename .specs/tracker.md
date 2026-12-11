@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-10
 last_updated: 2026-12-04
-checksum: 36ec3bc61edcc95496f8d0a22fedd7f3eedbf3edaeae546eda82351107d7f444
+checksum: e51d35e80cc09430f9f364f567c4e68716cda281abc6ddfcd0ec8506e6ac4f85
 ---
 
 # Tracker — Component Spec
@@ -15,7 +15,7 @@ checksum: 36ec3bc61edcc95496f8d0a22fedd7f3eedbf3edaeae546eda82351107d7f444
 
 Use Tracker for the history of a state across periods (an uptime strip); the current state of one resource is a StatusIndicator.
 
-A status strip: one block per period — a day, an hour, a deployment — colored by its severity, with a readout of the period's label on hover or keyboard focus. It shows the history of a state at a glance (uptime, health checks, build results), where a `chart` would plot a measure.
+A status strip: one block per period (a day, an hour, a deployment) colored by its severity, with a readout of the period's label on hover or keyboard focus. It shows the history of a state at a glance (uptime, health checks, build results), where a `chart` would plot a measure.
 
 ## When to use
 
@@ -25,15 +25,15 @@ A status strip: one block per period — a day, an hour, a deployment — colore
 
 ## When NOT to use
 
-- A measured value over time → use `chart` or `spark-chart`.
-- The current state of one thing → use `status-indicator`.
-- A ranking across categories → use `bar-list`.
+- A measured value over time: use `chart` or `spark-chart`.
+- The current state of one thing: use `status-indicator`.
+- A ranking across categories: use `bar-list`.
 
 ## Related
 
-- `status-indicator` — the current state; a Tracker is that state's history.
-- `spark-chart` — a measured trend rather than a sequence of states.
-- `chart-card` — the box a Tracker sits in, with the uptime figure in its header.
+- `status-indicator`: the current state; a Tracker is that state's history.
+- `spark-chart`: a measured trend rather than a sequence of states.
+- `chart-card`: the box a Tracker sits in, with the uptime figure in its header.
 
 ## Best practices
 
@@ -163,12 +163,12 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Examples
 
-- Default — ninety days of uptime with a degraded day and an outage.
-- Loading — `loading`.
-- Empty — `items` empty.
-- Error — `error` set, with Try again through `retry`; justified because `error` is a state the data strip owns.
-- Markdown — the same data as a `<Tracker>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `Tracker` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Default: ninety days of uptime with a degraded day and an outage.
+- Loading: `loading`.
+- Empty: `items` empty.
+- Error: `error` set, with Try again through `retry`; justified because `error` is a state the data strip owns.
+- Markdown: the same data as a `<Tracker>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `Tracker` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

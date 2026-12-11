@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 1fa23dbb4b3c0d6270f344ca8c139c9d1760077838b3073d9c1f2b7d645024c6
+checksum: 521594aaea98846b978d3b520cd2c63a3bfae1ee679ce804eb36b807837fe6b8
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -26,17 +26,17 @@ The features a plan, product or upgrade includes, each behind a check mark, in o
 
 ## When NOT to use
 
-- Steps or tasks with a done/not-done state (a production checklist, a setup guide) → use `outcome-icon` per row, or the `stepper`.
-- A comparison of features across plans → use `plan-comparison-section` or `table`.
-- Label and value facts → use `key-value-list`.
-- Rows that navigate or carry actions → use `item`.
-- Marketing pricing cards on the site → use `pricing-card` / `pricing-plans-section`, which carry their own feature lists.
+- Steps or tasks with a done/not-done state (a production checklist, a setup guide): use `outcome-icon` per row, or the `stepper`.
+- A comparison of features across plans: use `plan-comparison-section` or `table`.
+- Label and value facts: use `key-value-list`.
+- Rows that navigate or carry actions: use `item`.
+- Marketing pricing cards on the site: use `pricing-card` / `pricing-plans-section`, which carry their own feature lists.
 
 ## Related
 
-- `key-value-list` — the plan facts that sit next to the feature list in a billing card.
-- `card` — the surface the list sits in; PlanFeatureList brings no surface of its own.
-- `outcome-icon` — the mark for a step that finished, which this check is not.
+- `key-value-list`: the plan facts that sit next to the feature list in a billing card.
+- `card`: the surface the list sits in; PlanFeatureList brings no surface of its own.
+- `outcome-icon`: the mark for a step that finished, which this check is not.
 
 ## Best practices
 
@@ -84,7 +84,7 @@ The features a plan, product or upgrade includes, each behind a check mark, in o
 
 ## Slots
 
-_No slots — the rows are data (`items`)._
+_No slots: the rows are data (`items`)._
 
 ## States
 
@@ -105,8 +105,8 @@ _none_
 | label                   | `.text-label-sm`, `var(--text-default)`    |
 | description             | `.text-body-xs`, `var(--text-muted)`       |
 | row gap / column gap    | `var(--spacing-sm)` / `var(--spacing-lg)`  |
-| check → text gap        | `var(--spacing-xs)`                        |
-| label → description gap | `var(--spacing-2xs)`                       |
+| check > text gap        | `var(--spacing-xs)`                        |
+| label > description gap | `var(--spacing-2xs)`                       |
 
 ## Theme gaps
 
@@ -149,26 +149,26 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 
 ## Examples
 
-- Default — the perks of an upgrade card, four short labels in one column.
-- Columns — the same list at `columns: 2` (eight perks); justified because `columns` changes the layout and is the component's only axis.
-- WithDescriptions — the features of a change-plan drawer, each with a one-line description; justified because the description row is a distinct anatomy.
-- Markdown — the Default content as a `<PlanFeatureList>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
-- Page JSON — the Default features as a `PlanFeatureList` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Default: the perks of an upgrade card, four short labels in one column.
+- Columns: the same list at `columns: 2` (eight perks); justified because `columns` changes the layout and is the component's only axis.
+- WithDescriptions: the features of a change-plan drawer, each with a one-line description; justified because the description row is a distinct anatomy.
+- Markdown: the Default content as a `<PlanFeatureList>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Page JSON: the Default features as a `PlanFeatureList` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Spec review
 
 Self-review by the lane agent acting as `spec-reviewer` (`contributing/agents/spec-reviewer.md`), 2026-11-12:
 
-1. Naming — `plan-feature-list`, kebab, singular concept, flat export `./plan-feature-list`; no collision in `catalog.json` (the marketing `feature-*` sections are page bands, not lists). Pass.
-2. Reuse — `item` rows carry padding and a media slot for navigable rows; `key-value-list` is label/value; `outcome-icon` states an outcome; `pricing-card` / `pricing-plans-section` are site sections with their own lists. No export draws an included-feature list; the design sample (`console/pages/account/panels/Billing.vue`, `components/billing/PlanUpgradeDrawer.vue`) and Azion UI's own `account/account-change-plan-drawer` block hand-write it three times. Pass.
-3. Prop vocabulary — `items` (data), `columns` (same name and meaning as `key-value-list`), `ariaLabel`. No banned alias. Pass.
-4. States — static list; empty renders nothing, stated. Pass.
-5. Internationalization — no built-in strings. Pass.
-6. Right-to-left — logical utilities, non-mirrored check, `dir="auto"` on user text. Pass.
-7. Responsive — container query at `@md` of its own box. Pass.
-8. Accessibility — native list, decorative glyph hidden, optional name. Pass.
-9. Tokens only — every token above is in TOKENS.md. Pass.
-10. Performance — budget declared. Pass.
+1. Naming: `plan-feature-list`, kebab, singular concept, flat export `./plan-feature-list`; no collision in `catalog.json` (the marketing `feature-*` sections are page bands, not lists). Pass.
+2. Reuse: `item` rows carry padding and a media slot for navigable rows; `key-value-list` is label/value; `outcome-icon` states an outcome; `pricing-card` / `pricing-plans-section` are site sections with their own lists. No export draws an included-feature list; the design sample (`console/pages/account/panels/Billing.vue`, `components/billing/PlanUpgradeDrawer.vue`) and Azion UI's own `account/account-change-plan-drawer` block hand-write it three times. Pass.
+3. Prop vocabulary: `items` (data), `columns` (same name and meaning as `key-value-list`), `ariaLabel`. No banned alias. Pass.
+4. States: static list; empty renders nothing, stated. Pass.
+5. Internationalization: no built-in strings. Pass.
+6. Right-to-left: logical utilities, non-mirrored check, `dir="auto"` on user text. Pass.
+7. Responsive: container query at `@md` of its own box. Pass.
+8. Accessibility: native list, decorative glyph hidden, optional name. Pass.
+9. Tokens only: every token above is in TOKENS.md. Pass.
+10. Performance: budget declared. Pass.
 
 Verdict: approve.
 

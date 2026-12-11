@@ -12,9 +12,10 @@
     buildApplicationDeployments as deployments,
     buildApplicationVersions as versions,
     buildDeploymentSeverity as deploymentSeverity,
+    buildSettingsSample,
     resourceTabs as tabs
   } from '../sample'
-  import ApplicationBuildForm from './application-build-form.vue'
+  import ApplicationBuildForm, { type ApplicationBuildSettings } from './application-build-form.vue'
   import ApplicationBuildOverview from './application-build-overview.vue'
   import ApplicationDeploymentsTab from './application-deployments-tab.vue'
   import ApplicationVersionsTab from './application-versions-tab.vue'
@@ -28,12 +29,7 @@
 
   const currentTab = ref('overview')
 
-  const build = reactive({
-    productionBranch: 'main',
-    previewBranch: 'develop',
-    buildCommand: 'platform build',
-    deployCommand: 'platform deploy --local'
-  })
+  const build = reactive<ApplicationBuildSettings>({ ...buildSettingsSample })
   const saving = ref(false)
 
   const commitSave = () =>
@@ -177,7 +173,7 @@
       </template>
     </ResourceTabBar>
 
-    <section class="relative min-h-0 flex-1">
+    <section class="relative flex min-h-0 flex-1 flex-col">
       <ProjectDropTarget
         :name="APP.name"
         :dragging="dragging"
@@ -197,7 +193,7 @@
 
       <div
         v-else
-        class="layout-column layout-boundary flex min-w-0 flex-col"
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
       >
         <ApplicationBuildOverview
           v-if="activeTab === 'overview'"

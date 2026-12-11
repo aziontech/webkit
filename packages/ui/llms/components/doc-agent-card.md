@@ -19,17 +19,17 @@
 
 ## Don’t
 
-- To show the prompt text itself → use `DocPrompt`.
-- As a generic two-column banner → use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
-- On an article page → put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
+- To show the prompt text itself: use `DocPrompt`.
+- As a generic two-column banner: use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
+- On an article page: put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `CopyPromptButton` — the left column's action.
-- `DocHero` — the masthead above it on a docs home.
-- `DocCardGroup` — the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.
-- `Texture` — the `dither` halftone behind the guided action.
+- `CopyPromptButton`: the left column's action.
+- `DocHero`: the masthead above it on a docs home.
+- `DocCardGroup`: the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.
+- `Texture`: the `dither` halftone behind the guided action.
 
 ## Props
 

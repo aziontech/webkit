@@ -1,6 +1,6 @@
 # Pagination
 
-> Pagination controls for tables and lists, pixel-perfect to Figma, in two modes. **Composition mode** (default): a three-region landmark — page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector — wired by hand through slots, with the consumer owning the current page, total, and page-size state. **Data-driven mode**: pass `total` (and optionally `page` / `pageSize`) and the Pagination renders its own info text, Previous / windowed page numbers / overflow ellipsis / Next, and the rows-per-page selector, emitting `update:page` / `update:pageSize` so the consumer can bind state via `v-model`. This component owns markup, tokens, and a11y; the data engine is a small internal page-window calculation — **no external pagination library**. Pairs with the [`Table`](table.md) component.
+> Pagination controls for tables and lists, pixel-perfect to Figma, in two modes. **Composition mode** (default): a three-region landmark, page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector, wired by hand through slots, with the consumer owning the current page, total, and page-size state. **Data-driven mode**: pass `total` (and optionally `page` / `pageSize`) and the Pagination renders its own info text, Previous / windowed page numbers / overflow ellipsis / Next, and the rows-per-page selector, emitting `update:page` / `update:pageSize` so the consumer can bind state via `v-model`. This component owns markup, tokens, and a11y; the data engine is a small internal page-window calculation: **no external pagination library**. Pairs with the [`Table`](table.md) component.
 
 - Import: `import PaginationRoot from '@aziontech/ui/pagination-root'`
 - Compound import (dot notation, not tree-shakeable): `import Pagination from '@aziontech/ui/pagination'`
@@ -11,28 +11,28 @@
 
 - Use Pagination to page through the rows of a table or list; alternative versions of one AI response use ResponseBranches.
 - A list or table outside `table`'s own footer needs page navigation and a rows-per-page selector.
-- You know the item count — pass `total` and bind `v-model:page` / `v-model:page-size`; the component renders the info text, the windowed page numbers and the selector.
-- The page strip needs custom content (a different info line, extra controls) — compose `Pagination.Description`, `Pagination.Button` and `Pagination.PageSize` through the slots.
+- You know the item count: pass `total` and bind `v-model:page` / `v-model:page-size`; the component renders the info text, the windowed page numbers and the selector.
+- The page strip needs custom content (a different info line, extra controls): compose `Pagination.Description`, `Pagination.Button` and `Pagination.PageSize` through the slots.
 
 ## Do
 
 - Prefer data-driven mode (`total` set); in composition mode the root emits nothing and you own every button's `active` / `disabled` state and every click.
 - `page` is 1-based. Changing the page size through the selector emits `update:pageSize` and resets the page to `1`.
 - Keep `page-size-options` aligned with what your data source accepts; the default is `[10, 25, 50, 100]`.
-- Tune `sibling-count` (default `1`) instead of hiding buttons — it controls how many numbers sit on each side of the current page before the overflow ellipsis.
+- Tune `sibling-count` (default `1`) instead of hiding buttons: it controls how many numbers sit on each side of the current page before the overflow ellipsis.
 - Set `aria-label` when a page carries more than one pagination, so each navigation landmark has a distinct name.
 
 ## Don’t
 
-- The rows live in a data-driven `table` → set `paginated` on the table; it renders this pagination in its footer and wires it for you.
-- It is the previous / next pair at the end of a documentation page → use `doc-previous-next`.
-- The content loads more as the reader scrolls or clicks "Load more" → use a `button` at the end of the list.
+- The rows live in a data-driven `table`: set `paginated` on the table; it renders this pagination in its footer and wires it for you.
+- It is the previous / next pair at the end of a documentation page: use `doc-previous-next`.
+- The content loads more as the reader scrolls or clicks "Load more": use a `button` at the end of the list.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [table](table.md) — renders a wired pagination in its footer when `paginated` is set.
-- [doc-previous-next](doc-previous-next.md) — previous / next links between documentation pages, not numbered pages of a list.
+- [table](table.md): renders a wired pagination in its footer when `paginated` is set.
+- [doc-previous-next](doc-previous-next.md): previous / next links between documentation pages, not numbered pages of a list.
 
 ## Props
 
@@ -61,9 +61,9 @@
 
 ## Sub-components
 
-- `pagination-button/pagination-button.vue` — one segment of the numbers strip, 28px tall with a 28px minimum width and no horizontal padding; it carries no radius of its own except the outer corners at the two ends of the strip (`var(--shape-control)`). Props `type?: 'previous' | 'next' | 'number' | 'more'`, `active?: boolean` (current-page treatment), `disabled?: boolean`. Emits `click: [event: MouseEvent]`. `previous` renders `az az-chevron-left`; `next` renders `az az-chevron-right`; `more` renders `az az-ellipsis`; only `number` renders the default slot — `previous` / `next` are icon-only and take their accessible name from `aria-label`; `more` renders as an inert `span` with `aria-hidden="true"` (not focusable, no state layers, never emits `click`). `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own and read against the strip. Hover/active use the TOKENS.md ghost-layer surfaces and are mutually exclusive (pressing replaces the hover layer rather than stacking on it); `active` uses `var(--bg-selected)` + border; `disabled` keeps the type's own surface and mutes the foreground to `var(--text-disabled)`.
-- `pagination-description/pagination-description.vue` — muted page-info text container (default slot), `.text-body-xs` / `var(--text-muted)`.
-- `pagination-page-size/pagination-page-size.vue` — rows-per-page selector (native `<select>`), 64×28 (same height as the numbers strip), `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-label-sm` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
+- `pagination-button/pagination-button.vue`: one segment of the numbers strip, 28px tall with a 28px minimum width and no horizontal padding; it carries no radius of its own except the outer corners at the two ends of the strip (`var(--shape-control)`). Props `type?: 'previous' | 'next' | 'number' | 'more'`, `active?: boolean` (current-page treatment), `disabled?: boolean`. Emits `click: [event: MouseEvent]`. `previous` renders `az az-chevron-left`; `next` renders `az az-chevron-right`; `more` renders `az az-ellipsis`; only `number` renders the default slot: `previous` / `next` are icon-only and take their accessible name from `aria-label`; `more` renders as an inert `span` with `aria-hidden="true"` (not focusable, no state layers, never emits `click`). `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own and read against the strip. Hover/active use the TOKENS.md ghost-layer surfaces and are mutually exclusive (pressing replaces the hover layer rather than stacking on it); `active` uses `var(--bg-selected)` + border; `disabled` keeps the type's own surface and mutes the foreground to `var(--text-disabled)`.
+- `pagination-description/pagination-description.vue`: muted page-info text container (default slot), `.text-body-xs` / `var(--text-muted)`.
+- `pagination-page-size/pagination-page-size.vue`: rows-per-page selector (native `<select>`), 64×28 (same height as the numbers strip), `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-label-sm` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
 
 `./pagination` also exports `usePaginationContext` and the `PaginationContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 

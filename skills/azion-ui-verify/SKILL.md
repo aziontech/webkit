@@ -12,32 +12,32 @@ enforced_by: [ui-verify, azion-ui-accessibility, azion-ui-component-states, azio
 
 ## Purpose
 
-The other skills in this pack _prescribe_ — tokens for both themes, a full state surface, WCAG at the
+The other skills in this pack _prescribe_: tokens for both themes, a full state surface, WCAG at the
 composition layer, layout across breakpoints. This one _verifies_ they held, by driving the running
 screen in a real browser and looking. A screen "looks done" only in the one theme, one width, and one
-data state you happened to open; the regressions the other skills warn about — a dark-mode-only
+data state you happened to open; the regressions the other skills warn about: a dark-mode-only
 contrast break, an empty fetch that renders a blank panel, a focus that never returns to its trigger,
-a Vue warning in the console — are invisible until something exercises them. This is the executable
+a Vue warning in the console: are invisible until something exercises them. This is the executable
 companion to the whole pack: the runtime gate you run **before** calling any route finished.
 
-The method is **reconnaissance, then action** — OBSERVE, never assume. Navigate, screenshot, read the
+The method is **reconnaissance, then action**: OBSERVE, never assume. Navigate, screenshot, read the
 live accessibility tree, and let what is actually on the page drive the next step. Do not assert
 against selectors or state you _expect_ to exist; find them, then act.
 
 ## How to use
 
-- `/azion-ui-verify` — run the full pass against the route you just built in this conversation.
-- `/azion-ui-verify <route-or-file>` — verify a specific route (`/workloads`) or the view a `.vue`
+- `/azion-ui-verify`: run the full pass against the route you just built in this conversation.
+- `/azion-ui-verify <route-or-file>`: verify a specific route (`/workloads`) or the view a `.vue`
   file renders; report per finding: what failed, the evidence (console line, axe rule, screenshot),
   and the fix.
 
-The agent form is **azion-ui-verifier** — hand it a route and it runs this loop end to end and reports
+The agent form is **azion-ui-verifier**: hand it a route and it runs this loop end to end and reports
 back. Either way the loop is the same; only who drives it changes.
 
 ## Before you run
 
 - Build/serve the app locally first (`pnpm dev` / `pnpm build && pnpm preview`), and verify the URL
-  responds — the pass drives a **live** server, not a static file.
+  responds: the pass drives a **live** server, not a static file.
 - The consumer installs two devDeps: **`playwright`** (the browser) and **`axe-core`** (the a11y
   engine). Install Chromium once with `npx playwright install chromium`.
 
@@ -48,24 +48,24 @@ width, or a state did not verify the screen.
 
 - **Visual, both themes × widths.** Screenshot in **light** and in `data-theme="dark"`, at **375**,
   **768**, and **1280** px. This is the check `azion-ui-theming-dark-mode` and `azion-ui-quick-cleanup`
-  (responsive widths) defer to — two-theme screenshots catch the dark-only regression; multi-width catches the layout that
+  (responsive widths) defer to: two-theme screenshots catch the dark-only regression; multi-width catches the layout that
   only breaks on a phone. Look at every shot; a saved file is not a passed check.
 - **Console, zero tolerance.** Collect `console` errors, `pageerror`, and `requestfailed` on load
   **and** during the primary interaction. A Vue warning or a failed request is a **fail**, not noise.
-- **Accessibility (runtime).** This is the executable a11y check **the accessibility rule defers to** —
+- **Accessibility (runtime).** This is the executable a11y check **the accessibility rule defers to**:
   the runtime gate for the behavioral surface lint cannot see. Run **axe-core** against the rendered
   tree (contrast on real surfaces, names, roles as rendered); any violation is a finding. Then observe
   the two things axe cannot assert on its own: **focus trap/restore** on overlays (focus moves in on
-  open, stays trapped while open, returns to the trigger on close — see Interaction + focus below), and
-  **live-region announcements** — a status that changes asynchronously (loading, saved, error) must
+  open, stays trapped while open, returns to the trigger on close: see Interaction + focus below), and
+  **live-region announcements**: a status that changes asynchronously (loading, saved, error) must
   reach an `aria-live` region / Azion UI status surface, not be conveyed by colour or a silent spinner
   alone.
 - **States, forced.** Do not wait for the happy path to be the only path. Force **loading** (throttle
   or delay the request), **empty** (make it return no data), and **error** (make the request fail), and
-  confirm each renders per `azion-ui-states` — a `Skeleton`, an `EmptyState`, a `Alert` — never a
+  confirm each renders per `azion-ui-states` (a `Skeleton`, an `EmptyState`, a `Alert`) never a
   blank or broken screen. Intercept with `page.route()` to force empty/error without touching the app:
 
-```js
+```js workloads.spec.js
 await page.route('**/api/workloads', (r) => r.fulfill({ status: 500 })) // error
 await page.route('**/api/workloads', (r) => r.fulfill({ json: [] })) // empty
 ```
@@ -90,7 +90,7 @@ await page.route('**/api/workloads', (r) => r.fulfill({ json: [] })) // empty
 npx @aziontech/ui check --no-lint --url http://localhost:5173/policies/acme/access-rules,http://localhost:5173/workloads
 ```
 
-- **Interaction + focus.** Drive the primary flow — submit the form, open the overlay, paginate — and
+- **Interaction + focus.** Drive the primary flow (submit the form, open the overlay, paginate) and
   confirm the action's feedback appears (a toast/message, the new rows) and focus behaves: an overlay
   **traps** focus while open and **restores** it to the trigger on close (compare
   `document.activeElement` before open and after close).
@@ -118,7 +118,7 @@ npx @aziontech/ui check --no-lint --url http://localhost:5173/policies/acme/acce
     `/`, `?`, `⌘ K`, `⌘ S`, `⌘ Enter` and every menu command do nothing, the `?` list is empty, and
     no `Kbd` or `aria-keyshortcuts` is left on the page; arrows, `Enter`, `Esc` and `Tab` still work.
 
-```js
+```js keyboard.spec.js
 await page.keyboard.press('Escape')
 const onTitle = await page.evaluate(() => document.activeElement?.tagName === 'H1')
 await page.getByRole('searchbox').focus()
@@ -176,7 +176,7 @@ Keep one step list per primary flow in the repository (a `.txt` with one step pe
 list in a Playwright test that imports `@aziontech/ui/page-check`) and run it in CI, so a flow an
 agent cannot finish fails like a broken test:
 
-```js
+```js create-token.spec.js
 import { runSteps } from '@aziontech/ui/page-check'
 
 test('create a token', async ({ page }) => {
@@ -192,11 +192,11 @@ test('create a token', async ({ page }) => {
 
 ## The runtime check
 
-Self-contained Node script — navigate, set the theme before first paint, screenshot both themes at two
+Self-contained Node script: navigate, set the theme before first paint, screenshot both themes at two
 widths, collect console/network problems, and run axe against the live tree. Save it in your app and
 run `node verify.mjs http://localhost:5173/workloads`.
 
-```js
+```js verify.mjs
 // verify.mjs — devDeps: playwright, axe-core
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
@@ -256,16 +256,16 @@ Extend it per route: add `page.route()` calls to force empty/error, and a `userE
 
 ## Hard rules
 
-- OBSERVE before you assert — screenshot and read the live tree first; never assume a selector or a
+- OBSERVE before you assert: screenshot and read the live tree first; never assume a selector or a
   state is present.
 - Screenshot **both** themes and at **2–3** widths; a single-theme, single-width pass is not a pass.
-- **Zero** console errors on load and on the primary interaction — a Vue warning or a failed request
+- **Zero** console errors on load and on the primary interaction: a Vue warning or a failed request
   fails the route.
 - Run **axe-core** against the rendered tree; any violation is a finding to fix, not to note.
-- Force loading, empty, and error, and confirm each renders an Azion UI state component — never a blank or
+- Force loading, empty, and error, and confirm each renders an Azion UI state component: never a blank or
   broken screen.
 - Overlays trap focus while open and restore it to the trigger on close; the action's feedback appears.
-- Async status (loading, saved, error) is announced via an `aria-live` region / Azion UI status surface —
+- Async status (loading, saved, error) is announced via an `aria-live` region / Azion UI status surface,
   not colour or a silent spinner alone.
 - The keyboard alone reaches and completes the primary flow, and the screen holds the
   `azion-ui-keyboard` contract: focus on open, `Esc` one layer, `⌘ S`, `/`, `?`, list keys, no
@@ -274,7 +274,7 @@ Extend it per route: add `page.route()` calls to force empty/error, and a `userE
   current row per control, and the current rows of all levels agree.
 - The primary flow passes `npx @aziontech/ui page` (or `check_page`) by role and accessible name:
   fill, submit, see the success state. A control the steps cannot name is a defect of the page.
-- Assert **behavior, console, a11y, and visual snapshots** — never class strings, pixel positions, or
+- Assert **behavior, console, a11y, and visual snapshots**: never class strings, pixel positions, or
   animation timing.
 
 ## Review output
@@ -311,4 +311,4 @@ End with: `verified — ship` or `N findings — fix before ship`.
       action's feedback appears.
 - [ ] Keyboard pass done against `azion-ui-keyboard`: focus on open, `Esc`, `⌘ S`, `/`, `?`, list
       keys, and no single-key shortcut while typing.
-- [ ] Wired into CI as a smoke/visual job — this runtime gate runs on every PR, not just locally.
+- [ ] Wired into CI as a smoke/visual job: this runtime gate runs on every PR, not just locally.

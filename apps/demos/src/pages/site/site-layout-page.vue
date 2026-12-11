@@ -1,8 +1,10 @@
 <script setup lang="ts">
-  import { RouterView } from 'vue-router'
+  import { RouterView, useRoute } from 'vue-router'
 
   import { sampleNavigation } from '../../blocks/shell-site.sample'
   import ShellSite from '../../blocks/shell-site.vue'
+
+  const route = useRoute()
 
   const navigation = {
     ...sampleNavigation,
@@ -16,7 +18,10 @@
 </script>
 
 <template>
-  <ShellSite :navigation="navigation">
+  <ShellSite
+    :navigation="navigation"
+    :nav-overlay="route.name === 'site-azion-home'"
+  >
     <RouterView />
   </ShellSite>
 </template>

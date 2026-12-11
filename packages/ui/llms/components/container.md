@@ -1,6 +1,6 @@
 # Container
 
-> The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language — the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides — so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
+> The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language (the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides) so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
 
 - Import: `import Container from '@aziontech/ui/container'`
 - Category: layout · Surface: site · Structure: monolithic
@@ -21,18 +21,18 @@
 
 ## Don’t
 
-- For the full-bleed band at the top of a page → use `hero`, which is the hero rule.
-- For one band inside the column → use `module`, the brick this container stacks.
-- For a hairline grid of cells → use `card-grid`, which draws its rules as gaps.
-- For a bordered box around arbitrary content → use `registration-frame`.
+- For the full-bleed band at the top of a page: use `hero`, which is the hero rule.
+- For one band inside the column: use `module`, the brick this container stacks.
+- For a hairline grid of cells: use `card-grid`, which draws its rules as gaps.
+- For a bordered box around arbitrary content: use `registration-frame`.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
 
-- [hero](hero.md) — the full-bleed opening band above this column; its `border-b` is this column's top edge.
-- [module](module.md) — the brick stacked inside this column.
-- [card-grid](card-grid.md) — the hairline cell grid a module's body holds.
-- [registration-frame](registration-frame.md) — the registration frame a module wraps its body in.
+- [hero](hero.md): the full-bleed opening band above this column; its `border-b` is this column's top edge.
+- [module](module.md): the brick stacked inside this column.
+- [card-grid](card-grid.md): the hairline cell grid a module's body holds.
+- [registration-frame](registration-frame.md): the registration frame a module wraps its body in.
 
 ## Props
 
@@ -57,12 +57,12 @@
 
 ## Accessibility
 
-- Visible focus: not applicable — the column is a container and holds no interactive surface of its own.
-- Keyboard map: none — the column is not focusable; `Tab` order is decided entirely by the slotted content.
+- Visible focus: not applicable: the column is a container and holds no interactive surface of its own.
+- Keyboard map: none: the column is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration and the slotted content owns its own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, no interactive control.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration and the slotted content owns its own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, no interactive control.
 
 ## Examples
 

@@ -58,8 +58,8 @@
 
   const COPY_CLASS =
     'text-body-sm tracking-normal text-(--text-default) [&_:is(p,ul,ol)+:is(p,ul,ol)]:pt-(--spacing-sm) [&_ul]:list-disc [&_ul]:ps-(--spacing-lg) [&_ol]:list-decimal [&_ol]:ps-(--spacing-lg) ' +
-    '[&_li+li]:pt-(--spacing-xs) [&_strong]:font-normal [&_a]:font-normal [&_a]:text-inherit! [&_a]:underline [&_a]:underline-offset-2 [&_code:not(pre_*,[data-testid])]:rounded-(--shape-control) ' +
-    '[&_code:not(pre_*,[data-testid])]:inset-ring [&_code:not(pre_*,[data-testid])]:forced-colors:border [&_code:not(pre_*,[data-testid])]:px-(--spacing-2xs) ' +
+    '[&_li+li]:pt-(--spacing-xs) [&_strong]:[font-weight:inherit] [&_a]:[font-weight:inherit] [&_a]:text-inherit! [&_a]:underline [&_a]:underline-offset-2 [&_code:not(pre_*,[data-testid])]:rounded-(--shape-control) ' +
+    '[&_code:not(pre_*,[data-testid])]:inset-ring [&_code:not(pre_*,[data-testid])]:forced-colors:border [&_code:not(pre_*,[data-testid])]:px-(--spacing-2xs) [&_code:not(pre_*,[data-testid])]:py-0.5 ' +
     '[&_code:not(pre_*,[data-testid])]:text-label-code-sm [&_code:not(pre_*,[data-testid])]:bg-(--bg-hover) ' +
     '[&_code:not(pre_*,[data-testid])]:text-(--text-default) [&_code:not(pre_*,[data-testid])]:wrap-anywhere [&_code:not(pre_*,[data-testid])]:box-decoration-clone ' +
     'data-[severity=info]:[&_code:not(pre_*,[data-testid])]:inset-ring-(--info-border) ' +

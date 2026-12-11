@@ -1,6 +1,6 @@
 # Card List
 
-> Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard. A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model — `items`, `itemKey`, `selectedKeys` (a key array) — which is not yet the same as Table's (`data`, `rowKey`, `rowSelection` record); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
+> Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard. A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model, `items`, `itemKey`, `selectedKeys` (a key array), which is not yet the same as Table's (`data`, `rowKey`, `rowSelection` record); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
 
 - Import: `import CardList from '@aziontech/ui/card-list'`
 - Category: data · Surface: app · Structure: monolithic
@@ -20,17 +20,17 @@
 
 ## Don’t
 
-- Records compared, sorted or scanned across many fields → use `table`.
-- A fixed marketing grid of features or links → use `card-grid`.
-- A single content box → use `card`.
+- Records compared, sorted or scanned across many fields: use `table`.
+- A fixed marketing grid of features or links: use `card-grid`.
+- A single content box: use `card`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `use-collection` — filters, pages and selects; `cardListProps` is the binding.
-- [table](table.md) — the same collection as rows; same item and selection model.
-- [property-filter](property-filter.md), `collection-preferences`, `pagination` — the controls around it.
-- [card](card.md) — one standalone card.
+- `use-collection`: filters, pages and selects; `cardListProps` is the binding.
+- [table](table.md): the same collection as rows; same item and selection model.
+- [property-filter](property-filter.md), `collection-preferences`, `pagination`: the controls around it.
+- [card](card.md): one standalone card.
 
 ## Props
 
@@ -60,7 +60,7 @@
 
 ## v-model
 
-- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
+- **`v-model:selected-keys`**: `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
 
 ## States
 
@@ -111,7 +111,7 @@
 ```vue
 <script setup>
   import CardList from '@aziontech/ui/card-list'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   const applications = [
     {
@@ -140,10 +140,9 @@
       <dl class="grid grid-cols-[auto_1fr] gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
         <dt class="text-(--text-muted)">Status</dt>
         <dd>
-          <Tag
+          <StatusIndicator
             :label="item.status"
             :severity="item.status === 'Active' ? 'success' : 'neutral'"
-            size="small"
           />
         </dd>
         <dt class="text-(--text-muted)">Domain</dt>

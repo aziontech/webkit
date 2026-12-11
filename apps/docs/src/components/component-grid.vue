@@ -123,11 +123,14 @@
             </p>
             <div
               class="hidden h-48 overflow-auto bg-(--bg-canvas) p-(--spacing-md) [contain:layout_paint] md:block"
+              inert
+              aria-hidden="true"
             >
               <LivePreview
                 v-if="item.entry?.exampleDir && item.entry.firstExample"
                 :dir="item.entry.exampleDir"
                 :file="item.entry.firstExample"
+                :focus="item.entry.name"
               />
               <div
                 v-else
@@ -143,7 +146,7 @@
                 <Link
                   :href="item.to"
                   :label="item.label"
-                  icon="az az-arrow-right"
+                  icon="az az-chevron-right"
                   size="small"
                   class="min-w-0"
                 />
@@ -184,7 +187,7 @@
           <Link
             :href="block.to"
             :label="block.label"
-            icon="az az-arrow-right"
+            icon="az az-chevron-right"
             size="small"
           />
         </li>

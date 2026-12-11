@@ -112,9 +112,15 @@
   const cardEls = new Map<string, HTMLElement>()
   const heights = ref<Record<string, number>>({})
 
+  let cardObserver: globalThis.ResizeObserver | null = null
+
   const setCardEl = (id: string, el: unknown) => {
-    if (el instanceof HTMLElement) cardEls.set(id, el)
-    else cardEls.delete(id)
+    const previous = cardEls.get(id)
+    if (previous && previous !== el) cardObserver?.unobserve(previous)
+    if (el instanceof HTMLElement) {
+      cardEls.set(id, el)
+      cardObserver?.observe(el)
+    } else cardEls.delete(id)
   }
 
   const measure = () => {
@@ -173,10 +179,16 @@
 
   onMounted(() => {
     toasterReg.activate()
+    if (typeof globalThis.ResizeObserver === 'function') {
+      cardObserver = new globalThis.ResizeObserver(() => measure())
+      cardEls.forEach((el) => cardObserver?.observe(el))
+    }
     nextTick(measure)
   })
   onBeforeUnmount(() => {
     toasterReg.release()
+    cardObserver?.disconnect()
+    cardObserver = null
     removalTimers.forEach((t) => clearTimeout(t))
   })
 
@@ -306,17 +318,23 @@
                     >{{ percentOf(item.entry) }}</span
                   >
                 </div>
-                <template #trailing>
+                <div
+                  v-if="actionsOf(item.entry).length"
+                  :data-testid="`${testId}__actions`"
+                  class="-ms-(--spacing-xs) -mb-(--spacing-2xs) flex flex-wrap items-center gap-(--spacing-2xs) pt-(--spacing-2xs)"
+                >
                   <ToastAction
                     v-for="(entryAction, actionIndex) in actionsOf(item.entry)"
                     :key="actionIndex"
                     :label="entryAction.label"
                     @click="(event) => entryAction.onClick(event)"
                   />
-                  <ToastClose
-                    v-if="item.entry.closable ?? closable"
-                    @click="() => dismiss(item.entry.id)"
-                  />
+                </div>
+                <template
+                  v-if="item.entry.closable ?? closable"
+                  #trailing
+                >
+                  <ToastClose @click="() => dismiss(item.entry.id)" />
                 </template>
               </ToastItem>
             </slot>

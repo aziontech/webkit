@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 2f82eb929ead0c473f52af736a401ad0bedb6a501b0859046144b384aaa9cf9d
+checksum: e548d206c4572e137eeb061305aaa69fce3f8d7b499be57f8ce71a811492aeeb
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -24,18 +24,18 @@ The "Copy prompt" button of a docs or product home: one dark chip that copies a 
 
 ## When NOT to use
 
-- To show the prompt text itself on the page → use `DocPrompt` (it renders the text with its own copy control).
-- To copy a value, a token or a code snippet → use `CopyButton`.
-- As a generic dark button → use `Button variant="secondary"`.
+- To show the prompt text itself on the page: use `DocPrompt` (it renders the text with its own copy control).
+- To copy a value, a token or a code snippet: use `CopyButton`.
+- As a generic dark button: use `Button variant="secondary"`.
 
 ## Related
 
-- `DocPrompt` — the prompt rendered in full, with a copy control.
-- `DocAgentCard` — the docs-home card that places this button in its left column.
-- `DocHero` — the docs-home masthead whose `actions` slot holds `Get started` and this button.
-- `CopyButton` — the icon-only copy control; this button shares its clipboard fallback.
-- `HighlightButton` — the AI-flow button whose glow, gradient and scrim this chip shares.
-- `ThirdPartyLogo` — draws an agent mark from its asset file in the chip's ink.
+- `DocPrompt`: the prompt rendered in full, with a copy control.
+- `DocAgentCard`: the docs-home card that places this button in its left column.
+- `DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.
+- `CopyButton`: the icon-only copy control; this button shares its clipboard fallback.
+- `HighlightButton`: the AI-flow button whose glow, gradient and scrim this chip shares.
+- `ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink.
 
 ## Best practices
 
@@ -175,10 +175,10 @@ _none_
 
 ## Examples
 
-- Default — the chip with the default agents, beside a primary `Get started`.
-- Agents — a custom agent list, and the label alone with `:agents="[]"`.
-- Disabled — `disabled`.
-- Closable — `closable` with the agent marks drawn from their asset files through `ThirdPartyLogo`; the dismiss button removes the chip.
+- Default: the chip with the default agents, beside a primary `Get started`.
+- Agents: a custom agent list, and the label alone with `:agents="[]"`.
+- Disabled: `disabled`.
+- Closable: `closable` with the agent marks drawn from their asset files through `ThirdPartyLogo`; the dismiss button removes the chip.
 
 ## Constraints — DO NOT
 

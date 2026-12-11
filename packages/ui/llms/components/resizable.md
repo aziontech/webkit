@@ -1,6 +1,6 @@
 # Resizable
 
-> A group of adjacent regions whose shared edges the reader can drag. It is the layout primitive behind a workspace — an editor with a terminal under it and a preview beside it — where every region is content the reader is working in and the split between them is theirs to set. It exists because `Sidebar` was being used for both jobs. `Sidebar` is the app's NAVIGATION rail: it collapses to icons, it hides, it is the thing you leave to go somewhere. A terminal, a preview and a code editor are not places you navigate to — they are the work — and dressing two of them as navigation rails made a screen with three "sidebars" and one document, on an axis `Sidebar` does not even have (it has no horizontal edge, so a terminal under an editor had to hand-roll its own splitter). This component owns the EDGE; `Sidebar` goes back to owning navigation.
+> A group of adjacent regions whose shared edges the reader can drag. It is the layout primitive behind a workspace (an editor with a terminal under it and a preview beside it) where every region is content the reader is working in and the split between them is theirs to set. It exists because `Sidebar` was being used for both jobs. `Sidebar` is the app's NAVIGATION rail: it collapses to icons, it hides, it is the thing you leave to go somewhere. A terminal, a preview and a code editor are not places you navigate to (they are the work) and dressing two of them as navigation rails made a screen with three "sidebars" and one document, on an axis `Sidebar` does not even have (it has no horizontal edge, so a terminal under an editor had to hand-roll its own splitter). This component owns the EDGE; `Sidebar` goes back to owning navigation.
 
 - Import: `import ResizableRoot from '@aziontech/ui/resizable-root'`
 - Compound import (dot notation, not tree-shakeable): `import Resizable from '@aziontech/ui/resizable'`
@@ -12,7 +12,7 @@
 - Two or more content regions share an edge the reader should be able to move (editor + terminal, editor + preview, list + detail).
 - The split is a working preference the reader sets many times in a session, not a one-time layout decision.
 - A region has to shrink to nothing and come back without losing its state (an editor's undo history, a scroll position).
-- The layout needs a horizontal edge — one region above another — which no other component in the package provides.
+- The layout needs a horizontal edge (one region above another) which no other component in the package provides.
 
 ## Do
 
@@ -24,17 +24,17 @@
 
 ## Don’t
 
-- The panel is the app's navigation rail → use `sidebar`, which owns the icon rail, the collapse and the nav semantics.
-- The content is a temporary overlay over the page → use `drawer` (a panel that comes and goes) or `dialog`.
-- The regions have a fixed relationship the reader should not change → use plain flex/grid layout with the layout tokens.
-- The panel is one scrolling region with no movable edge → use `scroll-area`.
+- The panel is the app's navigation rail: use `sidebar`, which owns the icon rail, the collapse and the nav semantics.
+- The content is a temporary overlay over the page: use `drawer` (a panel that comes and goes) or `dialog`.
+- The regions have a fixed relationship the reader should not change: use plain flex/grid layout with the layout tokens.
+- The panel is one scrolling region with no movable edge: use `scroll-area`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [sidebar](sidebar.md) — the navigation rail. Collapses to icons, hides, and carries nav semantics; reach for it when the panel is how the reader gets somewhere, not what they work in.
-- [scroll-area](scroll-area.md) — one region that scrolls. A pane usually contains one.
-- [drawer](drawer.md) — a panel that arrives over the page and leaves; a resizable pane is always there.
+- [sidebar](sidebar.md): the navigation rail. Collapses to icons, hides, and carries nav semantics; reach for it when the panel is how the reader gets somewhere, not what they work in.
+- [scroll-area](scroll-area.md): one region that scrolls. A pane usually contains one.
+- [drawer](drawer.md): a panel that arrives over the page and leaves; a resizable pane is always there.
 
 ## Props
 
@@ -56,24 +56,24 @@
 
 ## Sub-components
 
-- `resizable-pane/resizable-pane.vue` — one region of the group. Sized along the axis by `basis`, or flexible when `basis` is absent.
-- `resizable-handle/resizable-handle.vue` — the movable edge between two panes. A focusable `separator` that publishes its value, so the split is settable without a pointer.
+- `resizable-pane/resizable-pane.vue`: one region of the group. Sized along the axis by `basis`, or flexible when `basis` is absent.
+- `resizable-handle/resizable-handle.vue`: the movable edge between two panes. A focusable `separator` that publishes its value, so the split is settable without a pointer.
 
 Neither part is an overlay, so neither is named `Trigger` or `Content` (the pane's `data-state` only mirrors its `open` model): the names come from this component's own anatomy — a group of PANES divided by HANDLES.
 
 `resizable-pane` props:
 
-- `basis` — `number`, default unset. The pane length in pixels along the group axis, two-way through `v-model:basis`. Leave unset for the pane that absorbs the remaining space.
-- `min` — `number`, default `96`. Smallest length in pixels a drag may set. On the flexible pane it is also the length the group keeps for it (at most half the group) before the sized panes give way.
-- `max` — `number`, default `720`. Largest length in pixels a drag may set.
-- `open` — `boolean`, default `true`. Whether the pane is shown at its length; `false` renders it at zero length. Two-way through `v-model:open`. The pane stays mounted, so its content keeps its state.
-- `collapsible` — `boolean`, default `false`. Whether dragging past the minimum collapses the pane instead of stopping at it.
-- `ariaLabel` — `string`, default `''`. Accessible name for the region.
+- `basis`: `number`, default unset. The pane length in pixels along the group axis, two-way through `v-model:basis`. Leave unset for the pane that absorbs the remaining space.
+- `min`: `number`, default `96`. Smallest length in pixels a drag may set. On the flexible pane it is also the length the group keeps for it (at most half the group) before the sized panes give way.
+- `max`: `number`, default `720`. Largest length in pixels a drag may set.
+- `open`: `boolean`, default `true`. Whether the pane is shown at its length; `false` renders it at zero length. Two-way through `v-model:open`. The pane stays mounted, so its content keeps its state.
+- `collapsible`: `boolean`, default `false`. Whether dragging past the minimum collapses the pane instead of stopping at it.
+- `ariaLabel`: `string`, default `''`. Accessible name for the region.
 
 `resizable-handle` props:
 
-- `ariaLabel` — `string`, default `''`. Accessible name of the separator; name the edge it moves. Empty uses the locale catalog (`Resize panel` in English).
-- `disabled` — `boolean`, default `false`. Disables the drag and the keyboard nudge, and removes the separator from the tab order.
+- `ariaLabel`: `string`, default `''`. Accessible name of the separator; name the edge it moves. Empty uses the locale catalog (`Resize panel` in English).
+- `disabled`: `boolean`, default `false`. Disables the drag and the keyboard nudge, and removes the separator from the tab order.
 
 `resizable-pane` events: `update:basis` (`number`) on every step of a drag and on a
 keyboard nudge, and `update:open` (`boolean`) when a drag past the minimum or `Enter` on the
@@ -85,7 +85,7 @@ context, so a consumer never wires one part to the other.
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-orientation`: `horizontal` | `vertical` — on the root, and mirrored onto every pane and handle so each part styles itself off one fact.
+- `data-orientation`: `horizontal` | `vertical`: on the root, and mirrored onto every pane and handle so each part styles itself off one fact.
 - `data-state` is `closed` while the pane is collapsed (`open` false) and `open` otherwise
 - `data-resizing` on the handle while a drag is in flight
 - `data-disabled` mirrors the handle's `disabled` prop

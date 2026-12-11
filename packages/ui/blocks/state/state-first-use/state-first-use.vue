@@ -80,14 +80,16 @@
     />
     <div
       v-else
-      class="flex flex-col items-start gap-(--spacing-lg)"
+      :data-fill="!promos.length || undefined"
+      class="flex flex-col items-start gap-(--spacing-lg) data-[fill]:flex-1"
     >
       <Card
         :padded="false"
-        class="w-full"
+        class="w-full flex-1"
       >
         <template #default>
           <EmptyState
+            class="flex-1"
             icon="az az-box"
             :title="title"
             :description="description"

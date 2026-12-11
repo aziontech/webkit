@@ -4,17 +4,17 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Three follow-up questions under a response, as wrapping chips with icons ordered by likelihood; choosing one sends it as the next prompt.",
+      "summary": "Three follow-up questions under a response, as wrapping chips ordered by likelihood; choosing one sends it as the next prompt.",
       "file": "default.vue"
     },
     {
       "name": "SupportPrompts",
-      "summary": "Three support prompts on an empty assistant, stacked vertically with an icon each, showing what the assistant can do before the first message.",
+      "summary": "Three support prompts on an empty assistant, stacked vertically, showing what the assistant can do before the first message.",
       "file": "support-prompts.vue"
     },
     {
       "name": "Ghost",
-      "summary": "The same support prompts as a light list of icon and muted text, for a narrow drawer or a phone, where framed chips crowd the empty conversation.",
+      "summary": "The same support prompts as a light list of muted text, for a narrow drawer or a phone, where framed chips crowd the empty conversation.",
       "file": "ghost.vue"
     }
   ]

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
@@ -12,12 +11,12 @@
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import TableFooter from '@aziontech/ui/table-footer'
   import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
-  import { initials, plural, type ResourceNode, statusSeverity, types } from '../hierarchy-model'
+  import { plural, type ResourceNode, statusSeverity, types } from '../hierarchy-model'
+  import HierarchyResourceMark from './hierarchy-resource-mark.vue'
 
   export interface HierarchyResourcesTableProps {
     /** The tree the table shows, pruned by the search. */
@@ -28,6 +27,8 @@
     loading: boolean
     /** The id of the heading that names the table. */
     labelledby: string
+    /** The inspector sits beside the table: ID, Last accessed and Labels move into it. */
+    compact: boolean
   }
 
   const props = defineProps<HierarchyResourcesTableProps>()
@@ -37,6 +38,7 @@
 
   const emit = defineEmits<{
     'row-action': [value: DropdownMenuItemValue, row: AccountHierarchyResource]
+    'row-click': [event: MouseEvent | KeyboardEvent, row: AccountHierarchyResource]
   }>()
 
   const onRowAction = (value: DropdownMenuItemValue, row: AccountHierarchyResource) =>
@@ -52,6 +54,10 @@
     { accessorKey: 'labels', header: 'Labels', minWidth: 120 },
     { id: 'actions', type: 'action', hideable: false }
   ]
+
+  const columnVisibility = computed<Record<string, boolean>>(() =>
+    props.compact ? { id: false, lastAccessed: false, labels: false } : {}
+  )
 
   const { formatNumber } = useLocale()
 
@@ -76,22 +82,13 @@
         selectable
         :bordered="false"
         :aria-labelledby="labelledby"
+        :column-visibility="columnVisibility"
+        @row-click="(event, row) => emit('row-click', event, row)"
         @row-remove="(_event, row) => onRowAction('delete', row)"
       >
         <template #cell-name="{ row }">
           <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <Avatar
-              v-if="row.type !== 'workspace'"
-              :label="initials(row.name)"
-              size="small"
-              variant="square"
-            />
-            <i
-              v-else
-              :class="types[row.type].icon"
-              class="shrink-0 text-body-sm text-(--text-muted)"
-              aria-hidden="true"
-            />
+            <HierarchyResourceMark :resource="row" />
             <span class="flex min-w-0 flex-col">
               <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
               <span
@@ -102,16 +99,13 @@
                 >{{ row.id }}</span
               >
             </span>
-            <Tooltip
+            <Tag
               v-if="row.id === currentId"
-              content="Current workspace"
-            >
-              <i
-                class="az az-check shrink-0 text-body-xs text-(--text-muted)"
-                aria-label="Current workspace"
-                role="img"
-              />
-            </Tooltip>
+              label="Current"
+              severity="neutral"
+              size="small"
+              class="shrink-0"
+            />
           </span>
         </template>
         <template #cell-id="{ row, value }">

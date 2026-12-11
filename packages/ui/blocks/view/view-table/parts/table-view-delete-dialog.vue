@@ -28,7 +28,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="title"
-    size="medium"
     :confirm-label="title"
     :loading="deleting"
     :confirmation-phrase="phrase"

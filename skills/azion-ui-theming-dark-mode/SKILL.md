@@ -11,7 +11,7 @@ enforced_by: [azion-ui-tokens, ui-verify]
 
 ## Purpose
 
-A screen that "looks right" is only half-verified — it looks right in the theme you happened to open.
+A screen that "looks right" is only half-verified: it looks right in the theme you happened to open.
 The `@aziontech/theme` tokens make both themes free **if** you style through them: a token names a
 **role** (`--bg-surface`, `--text-default`, `--border-default`), and its value flips per theme
 automatically. The moment a hex, an `rgb()`, or a Tailwind palette color (`bg-zinc-900`,
@@ -20,21 +20,21 @@ fixes the discipline that keeps every screen theme-correct with no per-theme bra
 
 ## How to use
 
-- `/azion-ui-theming-dark-mode` — apply the token discipline to any screen you build in this
+- `/azion-ui-theming-dark-mode`: apply the token discipline to any screen you build in this
   conversation, and switch to the dark check before declaring it done.
-- `/azion-ui-theming-dark-mode <file>` — review the file and report, per gap: the quoted line, the
+- `/azion-ui-theming-dark-mode <file>`: review the file and report, per gap: the quoted line, the
   hard-coded color, and the semantic token that replaces it.
 
 ## How to find the tokens and components
 
 Never guess a token or an import path. Resolve both from the contract, not from memory:
 
-- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set) — a name that is not
+- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set): a name that is not
   defined there does not exist. Roles you will reach for most: `--bg-canvas`, `--bg-surface`,
   `--bg-surface-raised`, `--bg-surface-overlay`, `--text-default`, `--text-secondary`,
   `--border-default`, `--primary`, `--primary-foreground`.
 - Components: ask the **Azion UI MCP** (`suggest_component`) or read
-  **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real subpath.
+  **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real subpath.
 
 ## How theming works — the device decides, an attribute pins
 
@@ -45,14 +45,14 @@ OS prefers dark (`prefers-color-scheme`, in CSS alone, so there is no flash). **
 value of whichever theme applies. So every screen must work in both themes from day one: a user on a
 dark device sees dark without you doing anything.
 
-```html
+```html index.html
 <!-- an app that has not been checked in dark yet: pin light -->
 <html data-theme="light"></html>
 ```
 
-A runtime toggle is just a write to that attribute — the whole tree re-themes with no re-render:
+A runtime toggle is just a write to that attribute: the whole tree re-themes with no re-render:
 
-```ts
+```ts toggle-theme.ts
 function toggleTheme() {
   const el = document.documentElement
   el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark'
@@ -65,7 +65,7 @@ Tailwind's `dark:` variant follows the same three hooks. For a settings control,
 `useColorMode()` store the choice (`system`, `light` or `dark`) and bind it to `ThemeSwitcher`; inline
 `colorModeScript` in the document head so the stored choice applies before the first paint:
 
-```vue
+```vue appearance-settings.vue
 <script setup lang="ts">
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
@@ -107,7 +107,7 @@ add the origins your app frames (`frame-src`, for `Embed`) or fetches (`connect-
 A token carries the role; its value is the theme's job. Reference the role and both themes are handled
 at once. Bind a raw color and you have pinned one theme.
 
-```vue
+```vue status-card.vue
 <!-- ✅ role-based: correct in both themes, no branches -->
 <div class="bg-(--bg-surface) text-(--text-default) border border-(--border-default)">
   <span class="text-(--primary)">Active</span>
@@ -124,13 +124,13 @@ sits seamlessly next to `<Button>`, `<Card>`, and the rest in either theme.
 
 ## Elevation in dark = a lighter surface, not a heavier shadow
 
-Shadows barely read on a dark ground — stacking depth comes from **surface lightness**, not from a
+Shadows barely read on a dark ground: stacking depth comes from **surface lightness**, not from a
 bigger `box-shadow`. That is exactly what the surface tokens encode: `--bg-surface-raised` and
 `--bg-surface-overlay` are _lighter_ than `--bg-surface` in dark, and correctly _shadowed/tinted_ in
 light. Use the role for the layer and both themes get the right depth cue. Discover the exact surface
 names from the theme package; never invent a `surface-3`.
 
-```vue
+```vue overview-page.vue
 <!-- page → card → menu: each layer is a role, depth reads in both themes -->
 <div class="bg-(--bg-canvas)">
   <div class="bg-(--bg-surface)">...</div>
@@ -141,30 +141,30 @@ names from the theme package; never invent a `surface-3`.
 ## Loading placeholders use a translucent role, not a surface
 
 A surface token is opaque and tuned for one background, so a skeleton built from one is only legible on
-the surface it was picked against — and it inverts badly across themes. `--bg-placeholder` (the fill)
+the surface it was picked against, and it inverts badly across themes. `--bg-placeholder` (the fill)
 and `--bg-placeholder-highlight` (the sweep) are **translucent**: they composite over whatever layer
 they sit on, so the same token holds its contrast on canvas, surface, raised and overlay alike, in both
 themes. Keep the fill as `background-color` and put the sweep in a gradient whose other stops are
 `transparent`, so the animated and static states share one base tone.
 
-```vue
+```vue list-page.vue
 <!-- ❌ opaque surface as a placeholder: near-invisible on a card in light -->
 <div class="bg-(--bg-surface-overlay)" />
 <!-- ✅ translucent placeholder role, correct on any layer in both themes -->
 <div class="bg-(--bg-placeholder)" />
 ```
 
-Prefer the design system's `Skeleton` component over hand-rolling this — it already pairs the tokens
+Prefer the design system's `Skeleton` component over hand-rolling this: it already pairs the tokens
 with the shimmer animation and its reduced-motion fallback.
 
 ## Don't fight the tokens with `dark:` overrides
 
-If a role has a token, the token already handles both themes — adding `dark:bg-…` on top is redundant
+If a role has a token, the token already handles both themes: adding `dark:bg-…` on top is redundant
 at best and drifts the two themes apart at worst. Reach for Tailwind's `dark:` variant **only** for
 the rare property no token expresses (and even then, prefer proposing the missing token). A screen
 full of `dark:` overrides is a screen that stopped trusting the tokens.
 
-```vue
+```vue status-card.vue
 <!-- ❌ re-implements what --bg-surface already does per theme -->
 <div class="bg-white dark:bg-zinc-900 text-black dark:text-white">
 <!-- ✅ one role, no per-theme branch -->
@@ -173,10 +173,10 @@ full of `dark:` overrides is a screen that stopped trusting the tokens.
 
 ## A card that needs zero changes across themes
 
-Every color here is a role. Toggle `data-theme` and it re-themes with no edit — surface, text, border,
+Every color here is a role. Toggle `data-theme` and it re-themes with no edit: surface, text, border,
 and accent all move together.
 
-```vue
+```vue workload-card.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
@@ -210,18 +210,18 @@ and accent all move together.
 A brand accent tuned for a white page can vibrate or wash out on a dark one. Use the theme's own
 accent tokens (`--primary` and friends), which are already balanced per theme; if you must introduce a
 new accent, verify its **contrast against both** `--bg-canvas` values and desaturate it until it reads
-on both — do not ship a single saturated hex for both grounds.
+on both: do not ship a single saturated hex for both grounds.
 
 ## Validate BOTH themes before "done"
 
 A screen tested in one theme is **not done**. The `azion-ui-verify` runtime check screenshots the
-view in light **and** dark — run it, look at both, and confirm text contrast, surface separation, and
+view in light **and** dark: run it, look at both, and confirm text contrast, surface separation, and
 accents all hold. A regression that only shows in dark is invisible until someone opens dark mode in
 production; the two-theme screenshot is what catches it first.
 
 ## Hard rules
 
-- Style through **semantic tokens** only — no hex, `rgb()`/`hsl()`, or Tailwind palette color
+- Style through **semantic tokens** only: no hex, `rgb()`/`hsl()`, or Tailwind palette color
   (`bg-white`, `text-zinc-900`, `border-slate-200`) anywhere on the screen.
 - With no attribute the theme follows the device; `data-theme="light"` / `data-theme="dark"` on
   `<html>` (or a `.dark` ancestor) pins it. Don't ship a second stylesheet or a JS color map for dark.
@@ -247,7 +247,7 @@ End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 
 ## Definition of Done
 
-- [ ] Every color on the screen is a semantic token — zero hex / rgb / palette / one-theme values.
+- [ ] Every color on the screen is a semantic token: zero hex / rgb / palette / one-theme values.
 - [ ] Dark is driven by `data-theme` / `.dark`, not a duplicate stylesheet or JS color branch.
 - [ ] Stacked layers use surface-role tokens; depth reads correctly in dark without heavier shadows.
 - [ ] No `dark:` override stands in for a role a token already carries.

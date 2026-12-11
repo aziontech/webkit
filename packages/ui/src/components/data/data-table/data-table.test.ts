@@ -232,6 +232,22 @@ describe('DataTable', () => {
       expect(getByTestId('data-table__empty').textContent).toContain('No data yet')
     })
 
+    it('sets data-empty on the root and the scroll frame only while a state replaces the rows', async () => {
+      const view = render(DataTable, { props: { data: [], columns } })
+      expect(view.getByTestId('data-table').hasAttribute('data-empty')).toBe(true)
+      expect(view.getByTestId('data-table__scroll').hasAttribute('data-empty')).toBe(true)
+
+      await view.rerender({ data: [], columns, loading: true })
+      expect(view.getByTestId('data-table').hasAttribute('data-empty')).toBe(false)
+
+      await view.rerender({ data: rows, columns, loading: false, error: 'Request failed' })
+      expect(view.getByTestId('data-table').hasAttribute('data-empty')).toBe(true)
+
+      await view.rerender({ data: rows, columns, loading: false, error: '' })
+      expect(view.getByTestId('data-table').hasAttribute('data-empty')).toBe(false)
+      expect(view.getByTestId('data-table__scroll').hasAttribute('data-empty')).toBe(false)
+    })
+
     it('emits row-click with the original record when an inert row is clicked', async () => {
       const { getAllByRole, emitted } = render(DataTable, {
         props: { data: rows, columns }
@@ -788,10 +804,224 @@ describe('DataTable', () => {
       })
 
       await waitFor(() => {
-        expect(inlineWidth(getAllByRole('columnheader')[1])).toBe(123)
+        expect(getAllByRole('columnheader')[1]!.style.flexBasis).toBe('123px')
       })
+      expect(parseFloat(getAllByRole('columnheader')[1]!.style.minWidth)).toBeLessThanOrEqual(123)
       // A column that declares neither stays flex-distributed (no inline width).
       expect(inlineWidth(getAllByRole('columnheader')[0])).toBeNull()
+    })
+  })
+
+  describe('every column measured — the columns share the rest of the row', () => {
+    it('gives the spare width to the principal column and keeps a short value at its content width', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, minWidth: 120 },
+            { accessorKey: 'status', header: 'Status', minWidth: 80 }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[0].style.flexGrow).toBe('2000')
+      })
+      const [name, status] = getAllByRole('columnheader')
+      expect(status.style.flexGrow).toBe('1')
+      expect(parseFloat(name.style.minWidth)).toBeGreaterThanOrEqual(120)
+      expect(name.style.flexShrink).toBe('1')
+      expect(name.style.contain).toBe('inline-size')
+      expect(getAllByRole('row')[1].children[0].getAttribute('style')).toBe(
+        name.getAttribute('style')
+      )
+    })
+
+    it('grows a measured column that declares grow beside a short value', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, minWidth: 120 },
+            { accessorKey: 'status', header: 'Status', minWidth: 80, grow: 1 },
+            { accessorKey: 'id', header: 'Records', minWidth: 64, align: 'end' }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[0].style.flexGrow).toBe('2000')
+      })
+      const [, status, records] = getAllByRole('columnheader')
+      expect(status.style.flexGrow).toBe('1000')
+      expect(records.style.flexGrow).toBe('1')
+    })
+
+    it('treats an end-aligned column as a short value without a minWidth', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, minWidth: 120 },
+            { accessorKey: 'id', header: 'Records', align: 'end' }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[1].style.flexBasis).not.toBe('')
+      })
+      const [name, records] = getAllByRole('columnheader')
+      expect(name.style.flexGrow).toBe('2000')
+      expect(records.style.flexGrow).toBe('1')
+    })
+
+    it('lets short values fill the row when no other column is shown', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, minWidth: 120 },
+            { accessorKey: 'status', header: 'Status', minWidth: 80 },
+            { accessorKey: 'id', header: 'Records', minWidth: 64, align: 'end' }
+          ],
+          columnVisibility: { name: false }
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[0].style.flexBasis).not.toBe('')
+      })
+      const [status, records] = getAllByRole('columnheader')
+      expect(status.style.flexGrow).toBe('1')
+      expect(records.style.flexGrow).toBe('1')
+    })
+
+    it('keeps a measured column from growing when another column already grows, and lets it shrink to its floor', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'status', header: 'Status', minWidth: 80 }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[1].style.flexBasis).not.toBe('')
+      })
+      const status = getAllByRole('columnheader')[1]
+      expect(status.style.flexGrow).toBe('0')
+      expect(status.style.flexShrink).toBe('1')
+      expect(parseFloat(status.style.minWidth)).toBeGreaterThanOrEqual(80)
+      expect(status.style.width).toBe('')
+    })
+  })
+
+  describe('every column has a width — the columns share the rest of the row by their widths', () => {
+    it('grows every column from its width in proportion to it', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, width: 200 },
+            { accessorKey: 'status', header: 'Status', width: 120 }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[0].style.flexGrow).toBe('200')
+      })
+      const [name, status] = getAllByRole('columnheader')
+      expect(name.style.flexBasis).toBe('200px')
+      expect(name.style.flexShrink).toBe('1')
+      expect(status.style.flexGrow).toBe('120')
+      expect(status.style.flexBasis).toBe('120px')
+      expect(status.style.flexShrink).toBe('1')
+      expect(status.style.width).toBe('')
+    })
+
+    it('leaves every width fixed when another column can grow', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, width: 200 },
+            { accessorKey: 'status', header: 'Status' }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(getAllByRole('columnheader')[0].style.flexBasis).toBe('200px')
+      })
+      expect(getAllByRole('columnheader')[0].style.flexGrow).toBe('0')
+    })
+  })
+
+  describe('the principal column takes the largest share', () => {
+    const growOf = (header: HTMLElement): string | null => header.getAttribute('data-grow')
+
+    it('defaults the principal column to grow 2 and the others to 1', () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true },
+            { accessorKey: 'status', header: 'Status' }
+          ]
+        }
+      })
+
+      expect(getAllByRole('columnheader').map(growOf)).toEqual(['2', '1'])
+    })
+
+    it('raises the principal column to grow 3 when another column grows 2', () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true },
+            { accessorKey: 'status', header: 'Status', grow: 2 }
+          ]
+        }
+      })
+
+      expect(getAllByRole('columnheader').map(growOf)).toEqual(['3', '2'])
+    })
+
+    it('keeps a grow the principal column declares', () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true, grow: 2 },
+            { accessorKey: 'status', header: 'Status', grow: 2 }
+          ]
+        }
+      })
+
+      expect(getAllByRole('columnheader').map(growOf)).toEqual(['2', '2'])
+    })
+  })
+
+  describe('a width narrower than the header label', () => {
+    it('draws the column at least as wide as its header label', async () => {
+      const { getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name', principal: true },
+            { accessorKey: 'status', header: 'Status', width: 4 }
+          ]
+        }
+      })
+
+      await waitFor(() => {
+        expect(parseFloat(getAllByRole('columnheader')[1].style.flexBasis)).toBeGreaterThan(4)
+      })
     })
   })
 
@@ -846,6 +1076,30 @@ describe('DataTable', () => {
       expect(event.type).toBe('mouseup')
       expect(column.id).toBe('name')
       expect(column.width).toBeGreaterThan(0)
+    })
+
+    it('keeps the columns before the dragged one fixed and lets the ones after it share the row', async () => {
+      const { container, getAllByRole } = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'id', header: 'ID' },
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'status', header: 'Status' },
+            { id: 'actions', header: '', type: 'action' as const }
+          ]
+        }
+      })
+      await drag(handles(container)[1]!, 30)
+      const [id, name, status] = getAllByRole('columnheader').map((head) => head.style)
+      expect(id!.flex).toMatch(/^0 1 \d+px/)
+      expect(name!.flex).toMatch(/^0 1 \d+px/)
+      expect(status!.flex).toMatch(/^1 1 \d+px/)
+      expect(status!.width).toBe('')
+
+      await drag(handles(container)[0]!, 20)
+      const [, nameAfter] = getAllByRole('columnheader').map((head) => head.style)
+      expect(nameAfter!.flex).toMatch(/^0 1 \d+px/)
     })
 
     it('emits nothing for a click on the handle that does not move', async () => {
@@ -986,8 +1240,9 @@ describe('DataTable', () => {
       expect(root.getAttribute('data-density')).toBe('compact')
       expect(root.hasAttribute('data-wrap')).toBe(true)
       const bodyRows = getAllByRole('row').slice(1)
-      expect(bodyRows[1]?.className).toContain('[--table-row-bg:var(--bg-surface-raised)]')
-      expect(bodyRows[0]?.className).not.toContain('[--table-row-bg:var(--bg-surface-raised)]')
+      expect(bodyRows[1]?.className).toContain('[--table-row-bg:var(--bg-surface-overlay)]')
+      expect(bodyRows[1]?.className).toContain('dark:[--table-row-bg:var(--bg-surface-raised)]')
+      expect(bodyRows[0]?.className).not.toContain('[--table-row-bg:var(--bg-surface-overlay)]')
     })
   })
 

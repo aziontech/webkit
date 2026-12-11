@@ -1,0 +1,60 @@
+<script setup lang="ts">
+  import Hint from '@aziontech/ui/hint'
+  import StatTile from '@aziontech/ui/stat-tile'
+
+  import type { DashboardSwitcherFormatters } from './dashboard-switcher.use-dashboard-switcher'
+  import type {
+    DashboardSwitcherFigure,
+    DashboardSwitcherFigureValue
+  } from './dashboard-switcher.vue'
+
+  export interface SwitcherFiguresProps {
+    /** The key figures of the selected view. */
+    figures: DashboardSwitcherFigure[]
+    /** Figure values by figure id; null before the data loads. */
+    values: Record<string, DashboardSwitcherFigureValue> | null
+    /** One formatter per figure format. */
+    formatters: DashboardSwitcherFormatters
+    /** The comparison shown under each delta. */
+    deltaLabel: string
+    /** The first load is in flight; the tiles show their loading state. */
+    loading: boolean
+    /** Why the dashboard could not load; each tile shows a dash over a Couldn't load band. */
+    error: string
+  }
+
+  const props = defineProps<SwitcherFiguresProps>()
+
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const figureValue = (id: string) => props.values?.[id]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
+</script>
+
+<template>
+  <ul
+    aria-label="Key figures"
+    class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
+  >
+    <li
+      v-for="figure in figures"
+      :key="figure.id"
+      class="flex min-w-0 flex-col"
+    >
+      <StatTile
+        :label="figure.label"
+        :value="figureValue(figure.id)?.value ?? null"
+        :format-value="formatters[figure.format]"
+        :delta="figureValue(figure.id)?.delta ?? null"
+        :delta-label="deltaLabel"
+        :inverse="figure.inverse"
+        :trend="tileTrend(figureValue(figure.id)?.trend)"
+        :loading="loading"
+        :error="error"
+      >
+        <template #aside>
+          <Hint :content="figure.hint" />
+        </template>
+      </StatTile>
+    </li>
+  </ul>
+</template>

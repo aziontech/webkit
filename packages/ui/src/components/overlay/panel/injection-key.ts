@@ -6,7 +6,7 @@ export interface PanelContext {
 
 export const PanelInjectionKey: InjectionKey<PanelContext> = Symbol('Panel')
 
-export type PanelSize = 'small' | 'medium' | 'large'
+export type PanelSize = 'small' | 'medium' | 'large' | 'xlarge'
 
 export interface PanelHeaderEndContext {
   /** Test id of the Panel whose header gets the element; nested panels are skipped. */

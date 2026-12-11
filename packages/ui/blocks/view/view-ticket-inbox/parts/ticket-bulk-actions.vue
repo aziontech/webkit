@@ -7,6 +7,7 @@
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import RadioGroup from '@aziontech/ui/radio-group'
+  import SelectionBar from '@aziontech/ui/selection-bar'
   import { ref, watch } from 'vue'
 
   import type {
@@ -64,32 +65,25 @@
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-    role="group"
+  <SelectionBar
+    :count="selectedCount"
     aria-label="Bulk actions"
+    @clear="(event: MouseEvent) => emit('clear', event)"
   >
-    <span
-      class="text-label-sm text-(--text-default)"
-      role="status"
-      >{{ selectedCount }} selected</span
-    >
-    <Button
+    <template
       v-if="canSelectAll"
-      :label="`Select all ${totalCount} tickets`"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('select-all', event)"
-    />
-    <Button
-      label="Clear selection"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('clear', event)"
-    />
-    <div class="ms-auto flex flex-wrap items-center gap-(--spacing-xs)">
+      #start
+    >
+      <Button
+        :label="`Select all ${totalCount} tickets`"
+        variant="ghost"
+        size="small"
+        @click="(event: MouseEvent) => emit('select-all', event)"
+      />
+    </template>
+    <template #actions>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('assign')"
       >
@@ -110,6 +104,7 @@
         >
           <template #leading>
             <Avatar
+              :src="agent.avatar"
               :label="agent.name"
               :alt="agent.name"
               :presence="agent.presence"
@@ -120,7 +115,7 @@
         </DropdownMenuItem>
       </DropdownMenuRoot>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('status')"
       >
@@ -192,6 +187,6 @@
           />
         </template>
       </ConfirmDialog>
-    </div>
-  </div>
+    </template>
+  </SelectionBar>
 </template>

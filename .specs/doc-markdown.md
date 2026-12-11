@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 3a3558dcab19438241c2426e3f33ccd4807d73df02b9a19163fd3887ce3a8bf3
+checksum: b45ec296d3993dc523caabb371ef0f1e427687507b6a135dad5e1cfa5d7d8165
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -24,25 +24,25 @@ Renders a documentation page written in Markdown with Mintlify-style MDX compone
 
 ## When NOT to use
 
-- A page composed by hand from `DocHeading`, `DocCallout`, `DocSteps` … → compose them directly inside `DocProse`; there is nothing to parse.
-- Chat or AI responses streamed as Markdown → `StreamingResponse` / `ChatMessage`.
-- Arbitrary MDX with JSX expressions, imports or custom script → compile it with an MDX toolchain in the app; this component reads a fixed subset only.
-- Code with no prose around it → `CodeBlock` or `DocCodeGroup`.
+- A page composed by hand from `DocHeading`, `DocCallout`, `DocSteps` …: compose them directly inside `DocProse`; there is nothing to parse.
+- Chat or AI responses streamed as Markdown: `StreamingResponse` / `ChatMessage`.
+- Arbitrary MDX with JSX expressions, imports or custom script: compile it with an MDX toolchain in the app; this component reads a fixed subset only.
+- Code with no prose around it: `CodeBlock` or `DocCodeGroup`.
 
 ## Related
 
-- `DocProse` — wrap this component in it; it owns the type scale, the block rhythm and the copyable inline code chips.
-- `DocHeading` — every Markdown heading renders as one, with the slug id the outline points at.
-- `DocLayout` — its outline lists the rendered `DocHeading`s with no wiring. `DocTableOfContents` — takes `parseDocMarkdown(source).headings` as `items` when used without the layout.
-- `DocPageHeader` — takes the frontmatter's `title` and `description`.
-- `DocCallout`, `DocSteps`, `DocStep`, `DocCardGroup`, `DocCard`, `DocItem`, `DocAccordionGroup`, `DocAccordion`, `Tabs` (a `<Tabs>` tag renders `Tabs` with one `Tabs.Trigger` and `Tabs.Content` per `<Tab title>` child), `DocCodeGroup`, `DocFrame`, `DocPrompt`, `DocChangelogEntry`, `FlowDiagram` — what the tags mount.
-- `BarList`, `Chart`, `DonutChart`, `GaugeChart`, `MapChart`, `SparkChart`, `StatTile`, `StatTileGroup`, `Tracker` — the chart tags, under their own names (decision RV-C2-1). A `<Chart>` tag takes its marks as tags inside it (`<ChartGrid />`, `<ChartAxis />`, `<ChartArea />`, `<ChartBar />`, `<ChartLine />`, `<ChartScatter />`, `<ChartReference />`, `<ChartCrosshair />`, `<ChartTooltip />`, `<ChartLegend />`), and a `<StatTileGroup>` its `<StatTile />` tags; the tags inside render as the root's parts, without the prose styles or the block spacing.
-- `KeyValueList`, `Quote`, `Stats`, `Faq`, `ThirdPartyLogo`, `PricingCard`, `IntegrationCard`, `PlanFeatureList`, `Embed`, `Illustration`, `Diagram`, `ConsoleMockup`, `NetworkMap`, `Carousel` — content components under their own names (decision RV-K2-1), each loaded as an async chunk. A `<KeyValueList>` takes `<KeyValueListItem label="…">` and `<KeyValueListGroup label="…">` tags inside it, and the text between a part's tags is its value, with inline Markdown (bold, emphasis, code, links as `Link`). A `<Carousel>` takes `<CarouselItem>` tags whose content is other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. `ConsoleMockup` and `NetworkMap` fill their container, so `DocMarkdown` sets each in a framed box (16:9 and 2:1).
-- `AgentCard`, `CallToAction` — `DocAgentCard` and `DocCallToAction` (decision RV-K2-1); the text inside `<CallToAction>` is its offer copy.
-- `HoverCard` — an inline `<Tooltip tip title linkLabel href>` tag renders as a HoverCard: the term is a dotted-underlined button, the card shows the title, the definition and an optional link.
-- `StatusIndicator` — an inline `<StatusIndicator severity label loading />` tag renders the status dot and label in running text or a `KeyValueListItem` value, so a status reads the same as in Vue and page JSON (decision A5P3-L02-1); a `severity` outside the shared set falls back to the component default.
-- `RegistrationFrame`, `ItemList` — the frame and list an `<ItemGroup>` renders its `<Item>` rows in.
-- `StreamingResponse` — renders chat Markdown with the AI layer's reader; this component reuses that reader's inline tokenizer and `safeHref` and adds the MDX block tags, document heading levels and anchors a docs page needs, which a chat bubble must not have.
+- `DocProse`: wrap this component in it; it owns the type scale, the block rhythm and the copyable inline code chips.
+- `DocHeading`: every Markdown heading renders as one, with the slug id the outline points at.
+- `DocLayout`: its outline lists the rendered `DocHeading`s with no wiring. `DocTableOfContents`: takes `parseDocMarkdown(source).headings` as `items` when used without the layout.
+- `DocPageHeader`: takes the frontmatter's `title` and `description`.
+- `DocCallout`, `DocSteps`, `DocStep`, `DocCardGroup`, `DocCard`, `DocItem`, `DocAccordionGroup`, `DocAccordion`, `Tabs` (a `<Tabs>` tag renders `Tabs` with one `Tabs.Trigger` and `Tabs.Content` per `<Tab title>` child), `DocCodeGroup`, `DocFrame`, `DocPrompt`, `DocChangelogEntry`, `FlowDiagram`: what the tags mount.
+- `BarList`, `Chart`, `DonutChart`, `GaugeChart`, `MapChart`, `SparkChart`, `StatTile`, `StatTileGroup`, `Tracker`: the chart tags, under their own names (decision RV-C2-1). A `<Chart>` tag takes its marks as tags inside it (`<ChartGrid />`, `<ChartAxis />`, `<ChartArea />`, `<ChartBar />`, `<ChartLine />`, `<ChartScatter />`, `<ChartReference />`, `<ChartCrosshair />`, `<ChartTooltip />`, `<ChartLegend />`), and a `<StatTileGroup>` its `<StatTile />` tags; the tags inside render as the root's parts, without the prose styles or the block spacing.
+- `KeyValueList`, `Quote`, `Stats`, `Faq`, `ThirdPartyLogo`, `PricingCard`, `IntegrationCard`, `PlanFeatureList`, `Embed`, `Illustration`, `Diagram`, `ConsoleMockup`, `NetworkMap`, `Carousel`: content components under their own names (decision RV-K2-1), each loaded as an async chunk. A `<KeyValueList>` takes `<KeyValueListItem label="…">` and `<KeyValueListGroup label="…">` tags inside it, and the text between a part's tags is its value, with inline Markdown (bold, emphasis, code, links as `Link`). A `<Carousel>` takes `<CarouselItem>` tags whose content is other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. `ConsoleMockup` and `NetworkMap` fill their container, so `DocMarkdown` sets each in a framed box (16:9 and 2:1).
+- `AgentCard`, `CallToAction`: `DocAgentCard` and `DocCallToAction` (decision RV-K2-1); the text inside `<CallToAction>` is its offer copy.
+- `HoverCard`: an inline `<Tooltip tip title linkLabel href>` tag renders as a HoverCard: the term is a dotted-underlined button, the card shows the title, the definition and an optional link.
+- `StatusIndicator`: an inline `<StatusIndicator severity label loading />` tag renders the status dot and label in running text or a `KeyValueListItem` value, so a status reads the same as in Vue and page JSON (decision A5P3-L02-1); a `severity` outside the shared set falls back to the component default.
+- `RegistrationFrame`, `ItemList`: the frame and list an `<ItemGroup>` renders its `<Item>` rows in.
+- `StreamingResponse`: renders chat Markdown with the AI layer's reader; this component reuses that reader's inline tokenizer and `safeHref` and adds the MDX block tags, document heading levels and anchors a docs page needs, which a chat bubble must not have.
 
 ## Best practices
 
@@ -169,9 +169,9 @@ You need an Acme account. Run \`acme login\` first.
 
 ## Examples
 
-- Default — a page source with frontmatter, headings, a paragraph with inline code and a link, a list, a callout, steps, a code group, a card group and a table, rendered inside `DocProse`.
-- Maths — an inline formula, a display block and a price that stays text. Justified: the Markdown channel of maths (content channels).
-- Components — a source whose `<Card>` tag is mounted by a component passed in `components`, with the outline built from `parseDocMarkdown`. Justified here because `components` is the one prop that changes what renders, and the Default example cannot show it.
+- Default: a page source with frontmatter, headings, a paragraph with inline code and a link, a list, a callout, steps, a code group, a card group and a table, rendered inside `DocProse`.
+- Maths: an inline formula, a display block and a price that stays text. Justified: the Markdown channel of maths (content channels).
+- Components: a source whose `<Card>` tag is mounted by a component passed in `components`, with the outline built from `parseDocMarkdown`. Justified here because `components` is the one prop that changes what renders, and the Default example cannot show it.
 
 The chart tags are shown on each chart's page, in its Markdown example (decision RV-C2-1), and so are the content tags of decision RV-K2-1 on their components' pages. The `<FlowDiagram>` tag is shown on the FlowDiagram page, in its Markdown example: a tag with JSON `nodes` and `edges` renders the real diagram (decision RV-F2-1, content channels).
 

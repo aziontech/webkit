@@ -86,7 +86,9 @@ describe('detail/detail-ticket block', () => {
 
   it('emits open-customer and merge with their subjects', async () => {
     const view = render(DetailTicket)
-    await fireEvent.click(view.getByRole('button', { name: 'View customer profile' }))
+    const profile = view.getByRole('link', { name: 'View customer profile' })
+    expect(profile.getAttribute('href')).toBe('/customers/cus_1042')
+    await fireEvent.click(profile)
     await fireEvent.click(view.getByRole('button', { name: 'Merge' }))
     expect(view.emitted<[MouseEvent, { email: string }]>('open-customer')[0][1].email).toBe(
       'alex.morgan@example.com'

@@ -3,11 +3,11 @@ name: button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 25b87793244d94894d8ad3b881625e58d1ad9b4ef77421be6376da7a803bb747
+checksum: 55536580174ea4e98aad5ef71af3435c67adc2e7807a82c7e3a715d4c0433f3f
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 ---
 
 # Button — Component Spec
@@ -19,33 +19,34 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 ## When to use
 
 - Use Button `variant="link"` when the text runs an action (no navigation) but should read like a link.
+- Inside a sentence, add `inline` (`variant="link" inline`): the action then matches an inline `Link` beside it (`text-link`, the sentence's size, underlined at rest, outline focus ring), so a reader cannot tell an action from a link by its look, only by what it does. Never put an `href` on an inline Button; a destination is an inline `Link`.
 - Trigger an action that needs a visible text label: in a form, dialog footer, toolbar or page header.
 - Mark the main action of a view with `variant="primary"` and the lesser ones with `secondary`, `outline` or `ghost`.
 - Submit or reset a form with `type="submit"` / `type="reset"`.
 - A call to action that navigates: set `href` (and `target`) and it renders as an anchor with the same look.
-- An action that reads as a link — inline in a table cell or a summary (`Connect Git Repository`, `3 rules`, `Resources pending deletion`) — and opens a drawer, a picker or a flow instead of a URL: `variant="link"`. It is still a `<button>`, so keyboard and screen readers get an action.
+- An action that reads as a link inside running text or a summary line (`Connect Git Repository`, `3 rules`, `Resources pending deletion`), and opens a drawer, a picker or a flow instead of a URL: `variant="link"`. It is still a `<button>`, so keyboard and screen readers get an action.
 
 ## When NOT to use
 
-- The control is icon-only → use `icon-button`.
-- One default action with related alternatives in an attached menu → use `split-button`.
-- A standalone navigation link with a trailing icon and a ghost hover → use `link`.
-- Link-looking text that goes to a URL in a table cell → `TableCellLink`; a `variant="link"` Button is for an action with no destination.
-- A hand-written `<button class="text-(--text-link) …">` → use `variant="link"`.
-- The single AI or highlight entry point that must stand out from every other action → use `highlight-button`.
+- The control is icon-only: use `icon-button`.
+- One default action with related alternatives in an attached menu: use `split-button`.
+- A standalone navigation link with a trailing icon and a ghost hover: use `link`. A `variant="link"` with `href` is a `link` too (`azion-ui/no-link-button-with-href`): a link Button performs an action, and inside a sentence it sets `inline`.
+- A name in a table or a list that opens something (a resource, a setting, a rule, an account, a folder): `TableCellLink`, with `href` or `to` for an address and `clickable` for a drawer, an editor or a picker. It reads as default text, underlined on hover; the link colour of `variant="link"` never marks a name in a table or a list.
+- A hand-written `<button class="text-(--text-link) …">`: use `variant="link"`.
+- The single AI or highlight entry point that must stand out from every other action: use `highlight-button`.
 
 ## Related
 
-- `icon-button` — icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.
-- `split-button` — joins a Button to a chevron menu of related actions.
-- `highlight-button` — the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.
-- `link` — a text link that navigates to a page, resource or URL.
-- `toggle-group` — a group of mutually exclusive options, not a single action.
+- `icon-button`: icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.
+- `split-button`: joins a Button to a chevron menu of related actions.
+- `highlight-button`: the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.
+- `link`: a text link that navigates to a page, resource or URL.
+- `toggle-group`: a group of mutually exclusive options, not a single action.
 
 ## Best practices
 
 - Keep one `variant="primary"` per view or region; use `danger` only for destructive actions.
-- `variant="link"` has no box: no height, padding or surface, `text-body-sm` in the link colour, underlined on hover. `size` does not apply to it; place it where body text sits (a cell, a summary line, under a section).
+- `variant="link"` has no box: no height, padding or surface, `text-body-sm` in the link colour, underlined on hover. `size` does not apply to it; place it where body text sits (a summary line, a sentence, under a section), never on a name in a table or a list.
 - Set `loading` while the action resolves: it swaps the icon for a spinner, sets `aria-busy` and suppresses `click`, so the handler needs no extra guard.
 - Give `loading` a `loadingLabel` that names the work (`Saving changes`), so a screen reader hears that it started.
 - When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.
@@ -91,6 +92,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 | `icon`           | `string`                                                                 | `''`        | false    | Azion icon class for the icon drawn beside the label.                                                                                                |
 | `iconPosition`   | `'leading' \| 'trailing'`                                                | `'leading'` | false    | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes.            |
 | `animated`       | `boolean`                                                                | `false`     | false    | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in.                                                               |
+| `inline`         | `boolean`                                                                | `false`     | false    | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`.                   |
 | `href`           | `string`                                                                 | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
 | `target`         | `'_blank' \| '_self'`                                                    | `'_self'`   | false    | Link target when `href` is set.                                                                                                                      |
 | `type`           | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  | false    | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set.                  |
@@ -121,6 +123,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - `data-variant` mirrors `variant`; with `variant="link"` the button has no box (no height, padding, surface or state layer), the label is `text-body-sm` in `var(--text-link)` turning `var(--text-link-hover)` and underlined on hover, and `size` is ignored; disabled and loading drop it to `var(--text-disabled)`; under forced colors it reads as `LinkText` with no border.
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. The button depends on no overlay: a styled `Tooltip` around it is the consumer's choice, and it now opens on focus too, because the button can take focus.
 - When `loading` turns on and `loadingLabel` is set, it is announced once through the shared polite live region (`useAnnouncer`). With no `loadingLabel` only `aria-busy` marks the state: the button has no built-in string.
+- `inline` with `variant="link"`: the root is a native `<button>` with `data-inline`, styled by the `text-link` class (inherits the size and line height of its sentence, `var(--text-link)`, underline at rest at 40 % of the link colour, a 2px underline on hover, a 2px outline focus ring); it draws no icon, spinner or touch-target layer, as an inline target is exempt from the 24 px target size (WCAG 2.5.8). While inert the label takes `--text-disabled`. `inline` has no effect on any other variant.
 - The root is one element: an anchor when `href` is set, otherwise a button. Its inner parts carry `data-slot`: `content`, `icon`, `label`, `touch-target`.
 - With `type="submit"`, `disabled` (native) and `loading` (the click is cancelled) both stop the form from submitting, including implicit submission on `Enter`
 - Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button.
@@ -188,13 +191,14 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 ## Examples
 
 - Default
-- Variants — composite story rendering every `variant` value side by side: primary, secondary, outline, ghost, danger and link.
-- Sizes — composite story rendering every `size` value side by side.
+- Variants: composite story rendering every `variant` value side by side: primary, secondary, outline, ghost, danger and link.
+- Sizes: composite story rendering every `size` value side by side.
 - Icon
 - Loading
 - Disabled
 - Disabled reason (`disabledReason`)
-- Form submit (`type`) — `type` only acts inside a form, so this story renders one with a field, a reset and a submit Button
+- Inline link action (`inline`): `variant="link" inline` inside a sentence next to an inline `Link`, so the two read the same. Justified: the inline form is a prop of its own, not a `variant` value.
+- Form submit (`type`): `type` only acts inside a form, so this story renders one with a field, a reset and a submit Button
 
 ## Constraints — DO NOT
 

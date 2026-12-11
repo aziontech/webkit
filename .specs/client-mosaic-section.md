@@ -7,14 +7,14 @@ spec_version: 6
 template: 2
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: d6c79ffd85c2a9116f5a25ff908e7bbc6288a6afd9541aa7c2cfce8c1bf849cf
+checksum: eb0a6bd3da9b9bb6339d234e2bbdc6d1e9c57d15b1b07c8e4432102dc524fd70
 ---
 
 # ClientMosaicSection — Component Spec
 
 ## Purpose
 
-The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a "read the case study" link, and a mark cell carries only the client's linked logo on a chosen fill. With `stories` and `logos` the layout is derived from the data: the first story spans two columns and two rows, every other story one column and two rows, every mark one cell. With `cells` the page places story and mark cells in one ordered list, each with its own column and row span, so stories and marks interleave as on the home page. It is a page section — the site places it from a `{ _id: 'client-mosaic-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `bento-grid`, `logo` and `link`.
+The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a "read the case study" link, and a mark cell carries only the client's linked logo on a chosen fill. With `stories` and `logos` the layout is derived from the data: the first story spans two columns and two rows, every other story one column and two rows, every mark one cell. With `cells` the page places story and mark cells in one ordered list, each with its own column and row span, so stories and marks interleave as on the home page. It is a page section (the site places it from a `{ _id: 'client-mosaic-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `bento-grid`, `logo` and `link`.
 
 ## When to use
 
@@ -22,14 +22,14 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 ## When NOT to use
 
-- For three equal story columns → use `client-story-columns-section`.
-- For a plain wall with one quote → use `logo-wall-section`.
+- For three equal story columns: use `client-story-columns-section`.
+- For a plain wall with one quote: use `logo-wall-section`.
 
 ## Related
 
-- `bento-grid` — the grid the cells are laid in.
-- `client-story-columns-section` — the three-column sibling with brand-coloured faces.
-- `third-party-logo` — draws every client mark in the ink its fill needs.
+- `bento-grid`: the grid the cells are laid in.
+- `client-story-columns-section`: the three-column sibling with brand-coloured faces.
+- `third-party-logo`: draws every client mark in the ink its fill needs.
 
 ## Best practices
 
@@ -134,7 +134,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
 - `motion-reduce:transition-none` on the fill transition.
-- Touch target ≥40×40 px — each mark cell is a full grid cell.
+- Touch target ≥40×40 px: each mark cell is a full grid cell.
 
 ## Internationalization
 
@@ -168,7 +168,7 @@ No built-in strings: the story lines, the client names and `linkLabel` are conte
 ## Examples
 
 - Default
-- Ordered cells — the home mosaic built from `cells`: interleaved stories and marks with their own spans, a stacked lockup, knockout marks on `white` and `primary`, and an `anchor`.
+- Ordered cells: the home mosaic built from `cells`: interleaved stories and marks with their own spans, a stacked lockup, knockout marks on `white` and `primary`, and an `anchor`.
 
 ## Constraints — DO NOT
 

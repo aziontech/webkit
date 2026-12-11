@@ -105,7 +105,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `detail/detail-resource` — the resource Overview tab this block sits on, under the summary card.
-- `create/create-deploy-success` — the end of a create flow that can show these steps.
-- `detail/detail-production-checklist` — the next set of tasks once the resource is live.
-- `CodeBlock` — tabs, file name and copy for each step's commands.
+- `detail/detail-resource`: the resource Overview tab this block sits on, under the summary card.
+- `create/create-deploy-success`: the end of a create flow that can show these steps.
+- `detail/detail-production-checklist`: the next set of tasks once the resource is live.
+- `CodeBlock`: tabs, file name and copy for each step's commands.

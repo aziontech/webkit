@@ -24,19 +24,19 @@
 
 ## Don’t
 
-- The Azion logo → use `Brand`.
-- A card network beside a payment method → use `PaymentBrand`.
-- A person or an account → use `Avatar`.
-- A product icon or a UI glyph → use an icon from `@aziontech/icons`.
-- A grid of client marks → use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot.
+- The Azion logo: use `Brand`.
+- A card network beside a payment method: use `PaymentBrand`.
+- A person or an account: use `Avatar`.
+- A product icon or a UI glyph: use an icon from `@aziontech/icons`.
+- A grid of client marks: use `LogoWall`; it renders each mark and can render `ThirdPartyLogo` in its `mark` slot.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [brand](brand.md) — the Azion lockup; `ThirdPartyLogo` is everyone else's.
-- [payment-brand](payment-brand.md) — card-network plates, drawn in tokens.
-- [logo-wall](logo-wall.md) — the grid that lays marks out; `ThirdPartyLogo` draws one mark.
-- [avatar](avatar.md) — a person's or an organization's picture with initials.
+- [brand](brand.md): the Azion lockup; `ThirdPartyLogo` is everyone else's.
+- [payment-brand](payment-brand.md): card-network plates, drawn in tokens.
+- [logo-wall](logo-wall.md): the grid that lays marks out; `ThirdPartyLogo` draws one mark.
+- [avatar](avatar.md): a person's or an organization's picture with initials.
 
 ## Props
 

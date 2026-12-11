@@ -2,9 +2,9 @@
   import SuggestionGroup from '@aziontech/ui/suggestion-group'
 
   const items = [
-    { id: 'deploy', label: 'Deploy a Next.js app from GitHub', icon: 'az az-github' },
-    { id: 'waf', label: 'Protect my site with a WAF', icon: 'az az-shield' },
-    { id: 'cache', label: 'Explain why my cache hit ratio dropped', icon: 'az az-chart-line' }
+    { id: 'deploy', label: 'Deploy a Next.js app from GitHub' },
+    { id: 'waf', label: 'Protect my site with a WAF' },
+    { id: 'cache', label: 'Explain why my cache hit ratio dropped' }
   ]
 </script>
 

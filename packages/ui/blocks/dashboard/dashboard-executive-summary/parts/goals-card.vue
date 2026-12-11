@@ -3,7 +3,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Progress from '@aziontech/ui/progress'
   import Skeleton from '@aziontech/ui/skeleton'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   import type {
     ExecutiveSummaryDashboardFormat,
@@ -67,10 +67,9 @@
         >
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-sm)">
             <span class="truncate text-label-md text-(--text-default)">{{ goal.label }}</span>
-            <Tag
+            <StatusIndicator
               :label="goal.status.label"
               :severity="goal.status.severity"
-              size="small"
             />
           </div>
           <Progress

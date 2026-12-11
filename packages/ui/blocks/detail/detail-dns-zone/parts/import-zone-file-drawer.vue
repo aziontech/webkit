@@ -16,7 +16,8 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
@@ -255,10 +256,9 @@
                     </span>
                   </template>
                   <template #cell-status="{ value }">
-                    <Tag
+                    <StatusIndicator
                       :label="statusTag[value].label"
                       :severity="statusTag[value].severity"
-                      size="small"
                     />
                   </template>
                   <template #pagination>

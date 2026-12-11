@@ -7,7 +7,7 @@ spec_version: 6
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-881
   node_id: 479:881
-checksum: 32a79fd32cc8d77c4e1a7f752392cf4a92eb3dcc76bcd61fdb423182ca875516
+checksum: f08cf832a1e339c6e9073b3d6047ba1888e6edcd2cf13c72936233dfc9796691
 created: 2026-06-23
 last_updated: 2026-11-22
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-11-22
 
 ## Purpose
 
-Use Skeleton when a region with a known shape (text, table rows, cards, avatars) is still loading — the default answer to 'show a loading state'. For an inline busy mark use Spinner, for work with a measurable amount use Progress, and for a generative AI answer use ResponseLoading.
+Use Skeleton when a region with a known shape (text, table rows, cards, avatars) is still loading: the default answer to 'show a loading state'. For an inline busy mark use Spinner, for work with a measurable amount use Progress, and for a generative AI answer use ResponseLoading.
 
 A loading placeholder that reserves the space of content while it loads, gently pulsing to signal activity. Use it in place of text lines, media, or avatars during fetches; unlike `status-indicator` (which communicates a settled state) the skeleton is a transient, decorative stand-in. Two geometries cover the common cases: a rounded rectangular block (`rectangle`) and a `circle` (for avatars / icons).
 
@@ -27,17 +27,17 @@ A loading placeholder that reserves the space of content while it loads, gently 
 
 ## When NOT to use
 
-- The duration is unknown and no layout is reserved → use `progress` with `indeterminate`, or `spinner`.
-- Rows in a data-driven `table` → use the `table` `loading` prop, which renders aligned skeleton rows.
-- Loading finished with no data → use `empty-state`.
-- A settled state such as Active or Failed → use `status-indicator`.
+- The duration is unknown and no layout is reserved: use `progress` with `indeterminate`, or `spinner`.
+- Rows in a data-driven `table`: use the `table` `loading` prop, which renders aligned skeleton rows.
+- Loading finished with no data: use `empty-state`.
+- A settled state such as Active or Failed: use `status-indicator`.
 
 ## Related
 
-- `progress` — measured or indeterminate progress of a task, not a placeholder.
-- `spinner` — compact busy glyph for buttons and inline status.
-- `empty-state` — what replaces the skeleton when the request returns nothing.
-- `table` — its `loading` prop renders skeleton rows for you.
+- `progress`: measured or indeterminate progress of a task, not a placeholder.
+- `spinner`: compact busy glyph for buttons and inline status.
+- `empty-state`: what replaces the skeleton when the request returns nothing.
+- `table`: its `loading` prop renders skeleton rows for you.
 
 ## Best practices
 
@@ -85,7 +85,7 @@ A loading placeholder that reserves the space of content while it loads, gently 
 
 ## States
 
-- Visual states: `default` (a single decorative placeholder; no hover/focus/active — it is not interactive)
+- Visual states: `default` (a single decorative placeholder; no hover/focus/active: it is not interactive)
 - `data-variant` mirrors `variant` (`rectangle` | `circle`)
 - `data-animated` is present when `animated` is true (drives the shimmer)
 
@@ -103,11 +103,11 @@ A loading placeholder that reserves the space of content while it loads, gently 
 | shimmer sweep              | `var(--bg-placeholder-highlight)` |
 | shape radius (`rectangle`) | `var(--shape-control)`            |
 
-`--bg-placeholder` and `--bg-placeholder-highlight` are **translucent** (alpha) by design: the fill composites over whatever surface the placeholder sits on (`--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`), so a single value per mode keeps the contrast correct everywhere. The sweep is a white alpha in both modes — it lightens the fill rather than replacing it, so the animated and static states share the same base tone.
+`--bg-placeholder` and `--bg-placeholder-highlight` are **translucent** (alpha) by design: the fill composites over whatever surface the placeholder sits on (`--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`), so a single value per mode keeps the contrast correct everywhere. The sweep is a white alpha in both modes: it lightens the fill rather than replacing it, so the animated and static states share the same base tone.
 
 ## Theme gaps
 
-| _none_ | — | Both prior gaps are closed: `--bg-placeholder` / `--bg-placeholder-highlight` are documented in `contributing/docs/TOKENS.md` § Colors → Loading placeholders, and `--animate-shimmer` in § Animations. |
+| _none_ | — | Both prior gaps are closed: `--bg-placeholder` / `--bg-placeholder-highlight` are documented in `contributing/docs/TOKENS.md` § Colors > Loading placeholders, and `--animate-shimmer` in § Animations. |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -120,8 +120,8 @@ A loading placeholder that reserves the space of content while it loads, gently 
 This component has no `size` axis, so the canonical Sizes story does not apply.
 
 - Default
-- Types — composite story rendering both `variant` values (`rectangle`, `circle`) side-by-side.
-- Static — `animated: false`; demonstrates the non-shimmering placeholder. Justified because `animated` is a distinct state of the component and the shimmer cannot be seen in a static screenshot.
+- Types: composite story rendering both `variant` values (`rectangle`, `circle`) side-by-side.
+- Static: `animated: false`; demonstrates the non-shimmering placeholder. Justified because `animated` is a distinct state of the component and the shimmer cannot be seen in a static screenshot.
 
 ## Constraints — DO NOT
 

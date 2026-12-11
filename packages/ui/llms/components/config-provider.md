@@ -25,16 +25,16 @@
 
 ## Don’t
 
-- Translating your own product copy (titles, descriptions, button labels you pass in) → keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
-- Changing one instance's label → pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
-- Only flipping the layout for a right-to-left language → still use the provider with that locale; `dir` follows it.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+- Translating your own product copy (titles, descriptions, button labels you pass in): keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
+- Changing one instance's label: pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
+- Only flipping the layout for a right-to-left language: still use the provider with that locale; `dir` follows it.
+- Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
 
-- `use-locale` — the composable components use to read the active locale, translate a key and format with `Intl`; use it in your own components to match Azion UI's formatting.
-- [pagination](pagination.md) — reads its labels and the "Showing x to y of z" line from the catalog.
-- [confirm-dialog](confirm-dialog.md) — reads Confirm and Cancel from the catalog when no label is passed.
+- `use-locale`: the composable components use to read the active locale, translate a key and format with `Intl`; use it in your own components to match Azion UI's formatting.
+- [pagination](pagination.md): reads its labels and the "Showing x to y of z" line from the catalog.
+- [confirm-dialog](confirm-dialog.md): reads Confirm and Cancel from the catalog when no label is passed.
 
 ## Props
 

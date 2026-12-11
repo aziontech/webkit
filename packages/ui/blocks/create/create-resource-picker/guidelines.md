@@ -149,8 +149,8 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 ## Related
 
-- `create/create-wizard` — its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
-- `create/create-wizard` — the step wizard whose Where it runs chooser follows the same list rules.
-- `state/state-form-validation` — how required and invalid messages appear on submit.
-- `Item` — the selectable row the list is built from; see `skills/azion-ui-form`.
-- `ToggleGroup` — the Existing / New segment; see `skills/azion-ui-create-surface`.
+- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
+- `create/create-wizard`: the step wizard whose Where it runs chooser follows the same list rules.
+- `state/state-form-validation`: how required and invalid messages appear on submit.
+- `Item`: the selectable row the list is built from; see `skills/azion-ui-form`.
+- `ToggleGroup`: the Existing / New segment; see `skills/azion-ui-create-surface`.

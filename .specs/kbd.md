@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: e864f590cfd833184beb2e932023b7430a85c93383d318090291567abf3069a2
+checksum: 3d7563802d2a4807411551c40c9d15c66637c341ee52b9bf29bdab66e2174652
 created: 2026-07-23
 last_updated: 2026-11-27
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-11-27
 
 ## Purpose
 
-Kbd renders keyboard input — a single key or a shortcut combination — as a compact, non-interactive keycap. It reads like a real key: a bordered surface with a thicker bottom edge for depth. Modifier keys are passed as boolean props (`meta`, `shift`, `alt`, `ctrl`) and rendered with the correct OS-aware glyph (⌘ on macOS, the catalog's `Ctrl` elsewhere), and named keys (`keyName`) print their localized name, so consumers never hardcode platform symbols or English key names. The platform is read once mounted: the server and the first client render print the non-Mac names, then a Mac swaps in its glyphs, so hydration never mismatches. Use it for shortcut hints in prose, menus, and control suffixes (e.g. the ⌘K hint in `command`). A sequence can also be passed as a `keys` list (`['meta', 'shift', 'p']`, `['arrow-up', 'arrow-down']`), drawn either as one keycap (`variant="combined"`, the default) or as one keycap per key (`variant="separate"`, each a nested `<kbd>` as HTML specifies for key combinations). Arrow keys and the Return glyph (`↵`) are named keys like `escape`. A keycap is a shortcut hint, so it follows the user's keyboard-shortcuts preference: under a `ConfigProvider` with `keyboard-shortcuts` off it renders nothing.
+Kbd renders keyboard input (a single key or a shortcut combination) as a compact, non-interactive keycap. It reads like a real key: a bordered surface with a thicker bottom edge for depth. Modifier keys are passed as boolean props (`meta`, `shift`, `alt`, `ctrl`) and rendered with the correct OS-aware glyph (⌘ on macOS, the catalog's `Ctrl` elsewhere), and named keys (`keyName`) print their localized name, so consumers never hardcode platform symbols or English key names. The platform is read once mounted: the server and the first client render print the non-Mac names, then a Mac swaps in its glyphs, so hydration never mismatches. Use it for shortcut hints in prose, menus, and control suffixes (e.g. the ⌘K hint in `command`). A sequence can also be passed as a `keys` list (`['meta', 'shift', 'p']`, `['arrow-up', 'arrow-down']`), drawn either as one keycap (`variant="combined"`, the default) or as one keycap per key (`variant="separate"`, each a nested `<kbd>` as HTML specifies for key combinations). Arrow keys and the Return glyph (`↵`) are named keys like `escape`. A keycap is a shortcut hint, so it follows the user's keyboard-shortcuts preference: under a `ConfigProvider` with `keyboard-shortcuts` off it renders nothing.
 
 ## When to use
 
@@ -23,13 +23,13 @@ Kbd renders keyboard input — a single key or a shortcut combination — as a c
 
 ## When NOT to use
 
-- The token is a status/category label, not a key → use `tag` or `badge`.
-- You need an interactive control that fires on click → use `button` / `icon-button`; Kbd is a presentational hint only.
+- The token is a status/category label, not a key: use `tag` or `badge`.
+- You need an interactive control that fires on click: use `button` / `icon-button`; Kbd is a presentational hint only.
 
 ## Related
 
-- `command` — consumes Kbd for its per-item shortcut hints and its ⌘K trigger affordance.
-- `badge` — compact non-interactive indicator for counts/status; Kbd is specifically for keyboard keys.
+- `command`: consumes Kbd for its per-item shortcut hints and its ⌘K trigger affordance.
+- `badge`: compact non-interactive indicator for counts/status; Kbd is specifically for keyboard keys.
 
 ## Best practices
 
@@ -61,7 +61,7 @@ Kbd renders keyboard input — a single key or a shortcut combination — as a c
 | `shift`   | `boolean`                                                                                                                                                                       | `false`      | false    | Prepend the Shift modifier glyph (⇧).                                                                                                                                                                                                                                                                                         |
 | `alt`     | `boolean`                                                                                                                                                                       | `false`      | false    | Prepend the Alt/Option modifier glyph (⌥ on macOS, Alt elsewhere).                                                                                                                                                                                                                                                            |
 | `size`    | `'small' \| 'medium'`                                                                                                                                                           | `'medium'`   | false    | Size token; `small` is a denser keycap for menus, command bars, and table cells.                                                                                                                                                                                                                                              |
-| `keyName` | `'' \| 'ctrl' \| 'alt' \| 'shift' \| 'escape' \| 'enter' \| 'space' \| 'tab' \| 'backspace' \| 'delete' \| 'return' \| 'arrowUp' \| 'arrowDown' \| 'arrowLeft' \| 'arrowRight'` | `''`         | false    | Named key printed from the locale catalog (`escape` → `Esc`, `enter` → `Enter`); the slot still renders after it.                                                                                                                                                                                                             |
+| `keyName` | `'' \| 'ctrl' \| 'alt' \| 'shift' \| 'escape' \| 'enter' \| 'space' \| 'tab' \| 'backspace' \| 'delete' \| 'return' \| 'arrowUp' \| 'arrowDown' \| 'arrowLeft' \| 'arrowRight'` | `''`         | false    | Named key printed from the locale catalog (`escape` > `Esc`, `enter` > `Enter`); the slot still renders after it.                                                                                                                                                                                                             |
 | `keys`    | `string[]`                                                                                                                                                                      | `[]`         | false    | A key sequence drawn after the modifier props and `keyName`: `meta`/`ctrl`/`alt`/`shift` print their OS-aware glyph, a named key prints from the catalog (matched without case or hyphens, so `arrowUp`, `arrow-up` and the DOM's `ArrowUp` are one key), a single character is upper-cased, anything else prints as written. |
 | `variant` | `'combined' \| 'separate'`                                                                                                                                                      | `'combined'` | false    | Visual variant: one keycap holding every key, or one keycap per key.                                                                                                                                                                                                                                                          |
 
@@ -107,12 +107,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — Kbd is non-interactive (no focus, no keyboard, no tab stop).
-- Keyboard map: none — Kbd is a presentational hint and exposes no interactive affordance.
+- Visible focus: not applicable: Kbd is non-interactive (no focus, no keyboard, no tab stop).
+- Keyboard map: none: Kbd is a presentational hint and exposes no interactive affordance.
 - ARIA: the root is the native `<kbd>` element so assistive tech announces it as keyboard input; modifier glyphs render as text so a combination like ⌘K is announced in reading order.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): `var(--text-default)` on `var(--bg-surface)` is theme-guaranteed in both light and dark.
-- `motion-reduce:*`: not applicable — Kbd is static (no motion).
-- Touch target: not applicable — Kbd is non-interactive.
+- `motion-reduce:*`: not applicable: Kbd is static (no motion).
+- Touch target: not applicable: Kbd is non-interactive.
 
 ## Right-to-left
 
@@ -147,9 +147,9 @@ _none_
 ## Examples
 
 - Default
-- Sizes — composite story rendering every `size` value side-by-side.
-- Keys — a `keys` list drawn both ways (`combined` and `separate`), the arrow pair and the Return glyph. Justified addition: `keys`, `variant` and the new named keys are public API no other story shows.
-- Combinations — composite story rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once — there is no single `variant` axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
+- Sizes: composite story rendering every `size` value side-by-side.
+- Keys: a `keys` list drawn both ways (`combined` and `separate`), the arrow pair and the Return glyph. Justified addition: `keys`, `variant` and the new named keys are public API no other story shows.
+- Combinations: composite story rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once, there is no single `variant` axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
 
 <!-- Types story omitted: Kbd has no `variant` axis. Loading/Disabled omitted: Kbd declares neither prop and is non-interactive. -->
 

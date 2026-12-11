@@ -21,15 +21,15 @@
 
 ## Don’t
 
-- Pages of one long list → use `Pagination`.
-- Steps of a flow → use `Stepper`.
-- Different documents side by side → use `Tabs`.
+- Pages of one long list: use `Pagination`.
+- Steps of a flow: use `Stepper`.
+- Different documents side by side: use `Tabs`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chat-message](chat-message.md) — the message whose body the branches wrap; its actions hold Regenerate.
-- [streaming-response](streaming-response.md) — a new version streams in the slot while the pager already counts it.
+- [chat-message](chat-message.md): the message whose body the branches wrap; its actions hold Regenerate.
+- [streaming-response](streaming-response.md): a new version streams in the slot while the pager already counts it.
 
 ## Props
 

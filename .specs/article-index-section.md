@@ -7,14 +7,14 @@ spec_version: 6
 template: 2
 created: 2026-11-15
 last_updated: 2026-12-04
-checksum: 45fd761ac3db6c515003c4cb74fa044d59a72d8c5b63d008781077310ac08edd
+checksum: 84b829f2ed71de0ec9b61ea954321790efd445778e62f24d5bc199643c20152c
 ---
 
 # ArticleIndexSection — Component Spec
 
 ## Purpose
 
-Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet — content type, category, industry — that wraps when it runs out of room (a resource hub). Each entry is a row — its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section — the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
+Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet (content type, category, industry) that wraps when it runs out of room (a resource hub). Each entry is a row: its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section (the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
 
 ## When to use
 
@@ -22,15 +22,15 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 ## When NOT to use
 
-- For a card grid of customer stories with search and facets → use `story-index-section`.
-- For a filterable list of non-article rows (jobs) → use `listing-index-section`.
-- For a closing row of related articles → use `article-cards-section`.
+- For a card grid of customer stories with search and facets: use `story-index-section`.
+- For a filterable list of non-article rows (jobs): use `listing-index-section`.
+- For a closing row of related articles: use `article-cards-section`.
 
 ## Related
 
-- `article-highlight-section` — the band that opens the blog above this list.
-- `story-index-section` — the card-grid library with search and facets.
-- `listing-index-section` — the filterable list of job rows.
+- `article-highlight-section`: the band that opens the blog above this list.
+- `story-index-section`: the card-grid library with search and facets.
+- `listing-index-section`: the filterable list of job rows.
 
 ## Best practices
 
@@ -185,7 +185,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the filter controls (category picker, field, dropdowns) are a `search` landmark, rendered only when there is a control, and the title `h2` sits outside it; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — every row is a full-row link.
+- Touch target ≥40×40 px: every row is a full-row link.
 
 ## Internationalization
 
@@ -223,9 +223,9 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 ## Examples
 
-- Default — the blog list with the category picker and the search field.
-- Facets — a resource hub with one dropdown per facet, in the centered layout.
-- Empty — filters that match nothing, showing the empty state with its clear-filters action (the filtered/empty state is the section's main non-default state).
+- Default: the blog list with the category picker and the search field.
+- Facets: a resource hub with one dropdown per facet, in the centered layout.
+- Empty: filters that match nothing, showing the empty state with its clear-filters action (the filtered/empty state is the section's main non-default state).
 
 ## Constraints — DO NOT
 

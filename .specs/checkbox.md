@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: f8e4a425e4a0fef3f91f4741c740e38cde5f24920097db3ef5b63cd4f49d3b54
+checksum: a90b65087e018be9e83f440595847819d0a686b923f5ba892980b67a33a7defb
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state — used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected). Aligned with Figma frame `2027:7311`.
+Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state: used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected). Aligned with Figma frame `2027:7311`.
 
 ## When to use
 
@@ -24,17 +24,17 @@ Binary selection control. Supports a single boolean (no `value`), a scalar paire
 
 ## When NOT to use
 
-- A form field that needs its own label, description, or helper text → wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
-- Each option needs a bordered card with a label and description → use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
-- An on/off setting that applies as soon as it flips → use `switch`.
-- Only one option of the set may be chosen → use `radio-group`.
+- A form field that needs its own label, description, or helper text: wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
+- Each option needs a bordered card with a label and description: use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
+- An on/off setting that applies as soon as it flips: use `switch`.
+- Only one option of the set may be chosen: use `radio-group`.
 
 ## Related
 
-- `field` — `orientation="horizontal"` puts the checkbox beside its label and description (the default inside forms); a `Field.Label` wrapping that Field turns it into a bordered choice card.
-- `switch` — on/off toggle for settings that take effect immediately.
-- `multi-select` — renders this checkbox in every option row; use it when the option list is long.
-- `data-table` — uses this checkbox for row selection and the select-all header.
+- `field`: `orientation="horizontal"` puts the checkbox beside its label and description (the default inside forms); a `Field.Label` wrapping that Field turns it into a bordered choice card.
+- `switch`: on/off toggle for settings that take effect immediately.
+- `multi-select`: renders this checkbox in every option row; use it when the option list is long.
+- `data-table`: uses this checkbox for row selection and the select-all header.
 
 ## Best practices
 
@@ -85,7 +85,7 @@ _none_
 
 ## Slots
 
-The checkbox is a leaf primitive — no slots. Label/description live in the enclosing `Field`, which also hands the checkbox its id, `aria-describedby`, `disabled` and `required`.
+The checkbox is a leaf primitive: no slots. Label/description live in the enclosing `Field`, which also hands the checkbox its id, `aria-describedby`, `disabled` and `required`.
 
 | Slot | Scope | Notes |
 | ---- | ----- | ----- |
@@ -136,13 +136,13 @@ The checkbox is a leaf primitive — no slots. Label/description live in the enc
 - ARIA: native `<input type="checkbox">` is the source of truth. No `aria-checked` is set on it: the checked state comes from `checked`, and the mixed state from the `indeterminate` DOM property, which browsers expose as mixed (an `aria-checked` on a native checkbox conflicts with its real state, axe `aria-conditional-attr`). The wrapping `<span>` is decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
-- Touch target — the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
+- Touch target: the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
 - WAI-ARIA patterns: `checkbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
 - Default
-- Indeterminate — justification: documents the tri-state visual (horizontal bar) and the mixed semantics added in `spec_version: 3`. Not reachable from any other story.
+- Indeterminate: justification: documents the tri-state visual (horizontal bar) and the mixed semantics added in `spec_version: 3`. Not reachable from any other story.
 - Disabled
 
 ## Constraints — DO NOT

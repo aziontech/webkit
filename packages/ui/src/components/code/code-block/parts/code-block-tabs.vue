@@ -11,6 +11,7 @@
 
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
   import type { CodeBlockTab } from '../code-block.vue'
+  import { languageIcon } from '../lib/file-icon'
   import { layoutScale, tabTarget } from '../lib/layout'
   import { getCodeBlockIndicatorTransitionStyle } from '../presets/transitions'
 
@@ -41,6 +42,14 @@
   }>()
 
   const dir = useDirection()
+
+  const FILE_NAME = /\.[a-z0-9]+$/i
+
+  function fileIconOf(tab: CodeBlockTab): string {
+    if (tab.fileIcon) return tab.fileIcon
+    const name = tab.fileName || (FILE_NAME.test(tab.label) ? tab.label : '')
+    return name ? (languageIcon(tab.language, name) ?? 'az az-file') : ''
+  }
   const listEl = ref<HTMLElement | null>(null)
   const tabEls = ref<HTMLElement[]>([])
   const visible = ref(false)
@@ -167,14 +176,16 @@
         @keydown="onKeydown($event, tab.value)"
       >
         <span
-          v-if="$slots['tab-icon']"
+          v-if="$slots['tab-icon'] || fileIconOf(tab)"
           class="me-(--spacing-xs) flex size-3.5 shrink-0 items-center justify-center"
           aria-hidden="true"
         >
           <slot
             name="tab-icon"
             :tab="tab"
-          />
+          >
+            <i :class="fileIconOf(tab)" />
+          </slot>
         </span>
         {{ tab.label }}
         <span

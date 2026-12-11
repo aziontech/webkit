@@ -164,7 +164,7 @@ describe('Accordion', () => {
       expect(updates).toEqual(['support'])
     })
 
-    describe('fade reveal with motion allowed', () => {
+    describe('height reveal with motion allowed', () => {
       afterEach(async () => {
         await commands.emulateMedia({ reducedMotion: null })
       })
@@ -486,11 +486,11 @@ describe('Accordion', () => {
           `
         })
       )
-      const body = padded.getByTestId('text').firstElementChild as HTMLElement
+      const body = padded.getByTestId('text').firstElementChild?.firstElementChild as HTMLElement
       expect(body.hasAttribute('data-padded')).toBe(true)
       expect(body.dataset['iconPosition']).toBe('leading')
       expect(body.dataset['size']).toBe('large')
-      const flush = padded.getByTestId('flush').firstElementChild as HTMLElement
+      const flush = padded.getByTestId('flush').firstElementChild?.firstElementChild as HTMLElement
       expect(flush.hasAttribute('data-padded')).toBe(false)
     })
 

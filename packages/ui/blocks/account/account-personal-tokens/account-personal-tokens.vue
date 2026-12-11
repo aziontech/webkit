@@ -236,6 +236,7 @@
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
   const loadFailed = computed(() => Boolean(props.error))
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
   const errorKind = computed(() => resourceErrorKind(props.error))
   const errorMessage = computed(() => resourceErrorMessage(props.error))
   const errorState = computed(() =>
@@ -294,9 +295,12 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           title="Personal tokens"
           description="Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it."
@@ -321,7 +325,7 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <TokensControls
             v-if="!loadFailed && (loading || status !== 'empty')"
             :property-filter-props="propertyFilterProps"
@@ -365,10 +369,12 @@
             key="card-1"
             v-else-if="!loading && status === 'empty'"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-key"
                 title="No personal tokens yet"
                 description="Create a token to call the API from a script, a CI job or the CLI."
@@ -390,6 +396,8 @@
             key="card-2"
             v-else
             ref="tokensTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"

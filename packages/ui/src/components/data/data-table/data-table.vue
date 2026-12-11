@@ -67,9 +67,9 @@
       stackable?: boolean
       /** Cell text wraps onto several lines instead of truncating. */
       wrapLines?: boolean
-      /** Every other body row takes the raised surface. */
+      /** Every other body row is shaded: the overlay surface in light, the raised surface in dark. */
       striped?: boolean
-      /** Density of the header and the body rows: `compact` shrinks their height and padding. */
+      /** Density of the table: `compact` shrinks the header row and the height and padding of the body cells. */
       density?: TableDensity
       /** Render only the rows in view, for thousands of rows. The viewport scrolls vertically within `maxHeight` (40rem when empty). Ignored in the stacked layout. */
       virtual?: boolean
@@ -122,6 +122,10 @@
     export: [event: Event, rows: TRow[]]
     reorder: [event: KeyboardEvent | PointerEvent, payload: { from: number; to: number; row: TRow }]
     'column-resize': [event: MouseEvent | TouchEvent, column: { id: string; width: number }]
+    'column-move': [
+      event: KeyboardEvent | PointerEvent,
+      column: { id: string; from: number; to: number; order: string[] }
+    ]
   }>()
 
   /** Row records; `reorderable` writes the new order back (v-model:data). */
@@ -188,7 +192,11 @@
         payload: { from: number; to: number; row: TRow }
       ) => emit('reorder', event, payload),
       columnResize: (event: MouseEvent | TouchEvent, column: { id: string; width: number }) =>
-        emit('column-resize', event, column)
+        emit('column-resize', event, column),
+      columnMove: (
+        event: KeyboardEvent | PointerEvent,
+        column: { id: string; from: number; to: number; order: string[] }
+      ) => emit('column-move', event, column)
     }),
     slots: typed<Slots>(slots)
   }
@@ -216,6 +224,9 @@
     registerCaption
   })
   const { stacked, reorder } = view
+  const empty = computed<boolean>(
+    () => !props.loading && (Boolean(props.error) || core.rowTotal.value === 0)
+  )
 
   defineExpose(typed<TableExposed<TRow>>(exposed))
 </script>
@@ -243,6 +254,7 @@
     :data-testid="testId"
     :data-bordered="bordered || null"
     :data-stacked="stacked || null"
+    :data-empty="empty || null"
     :data-density="density"
     :data-wrap="wrapLines || null"
     :style="

@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- Ranking a handful of countries where the exact order matters → use `bar-list`; a map hides small countries.
-- A decorative network backdrop with no data → use `network-map`.
-- Values over time → use `chart`.
+- Ranking a handful of countries where the exact order matters: use `bar-list`; a map hides small countries.
+- A decorative network backdrop with no data: use `network-map`.
+- Values over time: use `chart`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [network-map](network-map.md) — the same dot grid as decoration in marketing and empty states.
-- [bar-list](bar-list.md) — the ranked list that usually sits beside the map.
-- [chart-card](chart-card.md) — the card a dashboard map sits in; the map takes its accessible name from the card title.
+- [network-map](network-map.md): the same dot grid as decoration in marketing and empty states.
+- [bar-list](bar-list.md): the ranked list that usually sits beside the map.
+- [chart-card](chart-card.md): the card a dashboard map sits in; the map takes its accessible name from the card title.
 
 ## Props
 
@@ -93,7 +93,7 @@
 - Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears.
 - The active place and its value are announced through the page's one polite live region (`useAnnouncer`); the tooltip follows focus as it follows the pointer.
 - A data table twin (name, value) is always rendered, visually hidden unless `tableView`.
-- The SVG is `aria-hidden`; value never rests on color alone — the legend states the range, the tooltip and table give each value.
+- The SVG is `aria-hidden`; value never rests on color alone: the legend states the range, the tooltip and table give each value.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the map.
 - `motion-reduce:transition-none` on every transition.
 

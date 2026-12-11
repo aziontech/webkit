@@ -18,14 +18,16 @@ export interface VersionDetailStateTag {
   variant?: TagVariant
   /** Tag glyph, or an empty string. */
   icon: string
+  /** The state is still in progress. */
+  loading?: boolean
 }
 
 const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
   draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
-  building: { label: 'Building', severity: 'info', icon: '' },
+  building: { label: 'Building', severity: 'info', icon: '', loading: true },
   failed: { label: 'Build failed', severity: 'danger', icon: '' },
   ready: { label: 'Ready', severity: 'success', icon: '' },
-  deploying: { label: 'Deploying', severity: 'info', icon: '' },
+  deploying: { label: 'Deploying', severity: 'info', icon: '', loading: true },
   deployed: { label: 'Deployed', variant: 'primary', icon: '' },
   archived: { label: 'Archived', severity: 'neutral', icon: 'az az-archive' }
 }
@@ -61,6 +63,15 @@ export const saveActions = (deploysOnBuild: boolean): VersionDetailAction[] => [
     : { label: 'Save and build', value: 'build' },
   { label: 'Save', value: 'save' }
 ]
+
+export const unknownVersion = (id: string): VersionDetailVersion => ({
+  name: id,
+  id,
+  state: 'ready',
+  comment: '',
+  author: '',
+  createdAt: ''
+})
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'

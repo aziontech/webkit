@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: bb984a0efb30350f21d14d6b0bc5aad71622eede2a9af6e64671b7e1d32bb310
+checksum: aab8c94a93f92491b3806f139ffbd3f939609b2b981e5bb1c7d71c05bf6a4953
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,14 +24,14 @@ The decorative backdrop a site, hub or docs band stands on, for a `Hero` `backgr
 
 - As content: it is `aria-hidden` and says nothing.
 - Behind dense text or a form.
-- For a plain texture — use `Texture`.
+- For a plain texture: use `Texture`.
 
 ## Related
 
-- `Hero` — the `background` slot it fills.
-- `NetworkMap`, `SpinningGlobe` — what it draws.
-- `Texture` — the dot lattice.
-- `Banner` — the announcement band (unrelated surface).
+- `Hero`: the `background` slot it fills.
+- `NetworkMap`, `SpinningGlobe`: what it draws.
+- `Texture`: the dot lattice.
+- `Banner`: the announcement band (unrelated surface).
 
 ## Best practices
 
@@ -124,8 +124,8 @@ From `SpinningGlobe` (one easing turn into place that stops by itself within fiv
 
 ## Examples
 
-- Default — `map` behind a hero.
-- Arts — the three backdrops.
+- Default: `map` behind a hero.
+- Arts: the three backdrops.
 
 ## Constraints — DO NOT
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type { TableColumn } from '@aziontech/ui/data-table'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -78,7 +79,7 @@
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const projectFilter = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
 
   const query = (measure: string, limit: number, groupBy: string[], orderBy: string) =>
     metricQuery({
@@ -212,10 +213,10 @@
           @select="(_event, value) => onCardOption('usage', value)"
         >
           <SearchTable
-            v-model:search="search"
+            v-model:query="projectFilter"
             :rows="rows"
             :columns="columns"
-            search-label="Search projects"
+            filter-label="Filter projects"
             :format-count="formatCount"
             v-bind="empty"
           />

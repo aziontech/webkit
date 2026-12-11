@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: ea6adf0cea307d15de2e296686526cb5c77f0c77974569beb667a4ffeed01268
+checksum: 6873cedb1fa68e2842f16aab46de1861e83d129fc4c0989b84b9a3e1ab68917a
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -36,18 +36,18 @@ Threat model. The widget is hostile: it comes from an MCP server the reader may 
 
 ## When NOT to use
 
-- A third-party page an author places on purpose (a demo, a player, a form) → `embed`.
+- A third-party page an author places on purpose (a demo, a player, a form): `embed`.
 - A remote multi-page site: the frame blocks a widget that navigates.
-- Live Azion UI components shown in the documentation → `browser-frame`.
-- A generated file the reader may copy, download or open → `artifact-preview`.
-- The record of what the tool did (name, input, output, status) → `tool-call`; the app frame sits after it in the same message.
+- Live Azion UI components shown in the documentation: `browser-frame`.
+- A generated file the reader may copy, download or open: `artifact-preview`.
+- The record of what the tool did (name, input, output, status): `tool-call`; the app frame sits after it in the same message.
 
 ## Related
 
-- `tool-call` — the row that records the call the widget belongs to; render the frame right after it.
-- `tool-approval` — ask the reader before acting on a widget's tool request when the tool changes something.
-- `chat-message` — the message the frame sits in.
-- `embed` — the author-placed, trusted counterpart.
+- `tool-call`: the row that records the call the widget belongs to; render the frame right after it.
+- `tool-approval`: ask the reader before acting on a widget's tool request when the tool changes something.
+- `chat-message`: the message the frame sits in.
+- `embed`: the author-placed, trusted counterpart.
 
 ## Best practices
 
@@ -114,10 +114,10 @@ Threat model. The widget is hostile: it comes from an MCP server the reader may 
 
 Types exported with the component:
 
-- `McpAppFrameResource` — `{ uri: string; mimeType: string; text?: string; blob?: string }`.
-- `McpAppFrameMessage` — `McpAppFrameUiMessage | McpAppFrameRpcMessage`.
-- `McpAppFrameUiMessage` — an MCP-UI message: `{ type: string; payload?: Record<string, unknown>; messageId?: string }`.
-- `McpAppFrameRpcMessage` — an MCP Apps JSON-RPC 2.0 message: `{ jsonrpc: '2.0'; id?: string | number; method?: string; params?: Record<string, unknown> | unknown[]; result?: unknown; error?: Record<string, unknown> }`.
+- `McpAppFrameResource`: `{ uri: string; mimeType: string; text?: string; blob?: string }`.
+- `McpAppFrameMessage`: `McpAppFrameUiMessage | McpAppFrameRpcMessage`.
+- `McpAppFrameUiMessage`: an MCP-UI message: `{ type: string; payload?: Record<string, unknown>; messageId?: string }`.
+- `McpAppFrameRpcMessage`: an MCP Apps JSON-RPC 2.0 message: `{ jsonrpc: '2.0'; id?: string | number; method?: string; params?: Record<string, unknown> | unknown[]; result?: unknown; error?: Record<string, unknown> }`.
 
 ## Events
 
@@ -205,9 +205,9 @@ _None._
 
 ## Examples
 
-- Default (`default.vue`) — an inline MCP Apps widget (a plan picker) that starts with `ui/initialize` and asks for a tool call; the example answers the handshake, checks the tool against an allow-list and answers with `post()`.
-- Resolved URL (`resolved-url.vue`) — `ui://` resources with no inline HTML, resolved from a table the app owns: one it maps to an `https` URL, and one it does not know and blocks (the blocked state). Justified: the second way a resource is shown, and the blocked state the spec defines.
-- Loading (`loading.vue`) — a resource whose `resolveUrl` never settles, so the loading state stays.
+- Default (`default.vue`): an inline MCP Apps widget (a plan picker) that starts with `ui/initialize` and asks for a tool call; the example answers the handshake, checks the tool against an allow-list and answers with `post()`.
+- Resolved URL (`resolved-url.vue`): `ui://` resources with no inline HTML, resolved from a table the app owns: one it maps to an `https` URL, and one it does not know and blocks (the blocked state). Justified: the second way a resource is shown, and the blocked state the spec defines.
+- Loading (`loading.vue`): a resource whose `resolveUrl` never settles, so the loading state stays.
 
 ## Constraints — DO NOT
 

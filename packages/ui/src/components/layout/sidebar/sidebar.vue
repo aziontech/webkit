@@ -10,15 +10,20 @@
   import { useSidebarKeys } from './composables/use-sidebar-keys'
   import { useSidebarLeave } from './composables/use-sidebar-leave'
   import { SIDEBAR_ICON_RAIL_TOKEN, useSidebarRail } from './composables/use-sidebar-rail'
+  import { useSidebarRailMotion } from './composables/use-sidebar-rail-motion'
   import { SidebarInjectionKey } from './injection-key'
   import {
+    COLUMN_EXPAND_CLASS,
+    COLUMN_EXPAND_INDICATOR_CLASS,
     EXPAND_CLASS,
     EXPAND_HINT_CLASS,
-    INNER_MOTION_CLASS,
     NAV_CLASS,
     RESIZE_INDICATOR_CLASS,
     sidebarFooterBandClass,
+    sidebarFooterRegionClass,
     sidebarFooterSlotClass,
+    sidebarHeaderClass,
+    sidebarInnerClass,
     sidebarRailClass,
     sidebarScrollClass
   } from './lib/sidebar-classes'
@@ -28,13 +33,13 @@
     inheritAttrs: false
   })
 
-  /** How a collapsed sidebar leaves the layout: entirely, or down to an icon rail. */
-  export type SidebarCollapsible = 'offcanvas' | 'icon'
+  /** How a collapsed sidebar leaves the layout: entirely, down to an icon rail, or as a column that narrows to nothing beside a bar its host keeps. */
+  export type SidebarCollapsible = 'offcanvas' | 'icon' | 'column'
 
   export interface SidebarProps {
     ariaLabel?: string
     resizable?: boolean
-    /** Adds the collapse trigger; true or offcanvas takes a collapsed sidebar out of the layout, icon keeps an icon rail. */
+    /** How the sidebar collapses; true or offcanvas takes it out of the layout, icon keeps an icon rail, both with a collapse trigger. column narrows it to nothing with no trigger of its own: the host toggles it. */
     collapsible?: boolean | SidebarCollapsible
     /** Lets Cmd+B or Ctrl+B toggle the collapsed state while the sidebar is collapsible. */
     shortcut?: boolean
@@ -66,6 +71,8 @@
   defineSlots<{
     default(props: { rail: boolean }): unknown
     header(props: { rail: boolean }): unknown
+    /** Pinned content between the navigation and the footer band, such as usage and announcements. */
+    secondary(props: { rail: boolean }): unknown
     footer(props: { rail: boolean }): unknown
   }>()
 
@@ -89,14 +96,32 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar')
 
   const collapseMode = computed<SidebarCollapsible | null>(() => {
-    if (props.collapsible === 'icon') return 'icon'
+    if (props.collapsible === 'icon' || props.collapsible === 'column') return props.collapsible
     return props.collapsible ? 'offcanvas' : null
   })
 
   const iconMode = computed(() => collapseMode.value === 'icon')
 
+  const columnMode = computed(() => collapseMode.value === 'column')
+
+  const trackMode = computed(() => iconMode.value || columnMode.value)
+
+  const hasTrigger = computed(() => collapseMode.value !== null && !columnMode.value)
+
   const railEnabled = computed(() => props.resizable || collapseMode.value !== null)
 
+  const hydrated = ref(false)
+  const settled = ref(false)
+
+  const railApi = useSidebarRail({
+    collapsed,
+    width,
+    minWidthToken: () => props.minWidthToken,
+    maxWidthToken: () => props.maxWidthToken,
+    enabled: railEnabled,
+    collapsedWidthToken: () => (iconMode.value ? SIDEBAR_ICON_RAIL_TOKEN : ''),
+    track: trackMode
+  })
   const {
     railEl,
     resizing,
@@ -106,21 +131,11 @@
     valueNow,
     valueMin,
     valueMax,
-    railStyle,
-    innerStyle,
     startResize,
-    tapToExpand,
     nudge,
     measure,
     dir
-  } = useSidebarRail({
-    collapsed,
-    width,
-    minWidthToken: () => props.minWidthToken,
-    maxWidthToken: () => props.maxWidthToken,
-    enabled: railEnabled,
-    collapsedWidthToken: () => (iconMode.value ? SIDEBAR_ICON_RAIL_TOKEN : '')
-  })
+  } = railApi
 
   const { leaving, onPanelTransitionend } = useSidebarLeave({
     collapsed,
@@ -129,7 +144,15 @@
     settled: () => settled.value
   })
 
-  const rail = computed(() => iconMode.value && collapsed.value)
+  const {
+    rail,
+    collapsing,
+    entering,
+    trackStyle,
+    panelStyle,
+    expandFromRail,
+    onRootTransitionend
+  } = useSidebarRailMotion({ ...railApi, iconMode, trackMode, collapsed, settled })
 
   provide(SidebarInjectionKey, {
     testId: testId.value,
@@ -154,7 +177,7 @@
     collapsed,
     dir,
     nudge,
-    tapToExpand
+    expandFromRail
   )
 
   defineExpose({ measure })
@@ -167,10 +190,6 @@
   })
 
   const isOut = computed(() => isCollapsed.value && !iconMode.value)
-
-  const hydrated = ref(false)
-
-  const settled = ref(false)
 
   const settle = () => {
     settled.value = true
@@ -191,52 +210,40 @@
       '--sidebar-width': width.value == null ? undefined : `${width.value}px`,
       '--sidebar-min-width': `var(${props.minWidthToken})`,
       '--sidebar-max-width': `var(${props.maxWidthToken})`,
-      '--sidebar-rail-width': iconMode.value ? `var(${SIDEBAR_ICON_RAIL_TOKEN})` : undefined
+      '--sidebar-rail-width': iconMode.value
+        ? `calc(var(${SIDEBAR_ICON_RAIL_TOKEN}) + 1px)`
+        : undefined
     }
   })
 
-  const asideStyle = computed(() => ({ ...cssVars.value, ...railStyle.value }))
+  const asideStyle = computed(() => ({ ...cssVars.value, ...trackStyle.value }))
 
   const rootClass = computed(() =>
     cn(
       'flex h-full min-h-0 w-full min-w-0 flex-col',
       'border-e border-(--border-muted) bg-(--bg-surface)',
-      railEnabled.value ? sidebarRailClass(iconMode.value, props.resizable) : undefined,
+      railEnabled.value
+        ? sidebarRailClass(
+            trackMode.value ? (collapseMode.value as 'icon' | 'column') : null,
+            props.resizable
+          )
+        : undefined,
       attrs.class
     )
   )
 
-  const headerRegionClass = computed(() =>
-    cn(
-      'w-full shrink-0 p-(--spacing-md)',
-      rail.value ? 'overflow-hidden px-(--spacing-xs)' : undefined
-    )
-  )
+  const headerRegionClass = computed(() => sidebarHeaderClass(rail.value))
 
-  const innerClass = computed(() =>
-    cn(
-      'flex h-full min-h-0 w-full flex-col',
-      iconMode.value
-        ? 'w-[calc(var(--sidebar-width)-1px)] data-[state=closed]:w-[calc(var(--sidebar-rail-width)-1px)]'
-        : cn(
-            'w-[calc(var(--sidebar-width)-1px)] translate-x-0 data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full opacity-100 data-[state=closed]:opacity-20',
-            INNER_MOTION_CLASS
-          )
-    )
-  )
+  const innerClass = computed(() => sidebarInnerClass(trackMode.value))
 
-  const footerRegionClass = computed(() =>
-    collapseMode.value !== null
-      ? 'w-full shrink-0'
-      : 'w-full shrink-0 px-(--spacing-md) pb-(--spacing-md)'
-  )
+  const footerRegionClass = computed(() => sidebarFooterRegionClass(hasTrigger.value))
 
   const footerBandClass = () =>
-    sidebarFooterBandClass(collapseMode.value !== null, rail.value, Boolean(slots['footer']))
+    sidebarFooterBandClass(hasTrigger.value, rail.value, Boolean(slots['footer']))
 
-  const footerSlotClass = () => sidebarFooterSlotClass(collapseMode.value !== null, rail.value)
+  const footerSlotClass = () => sidebarFooterSlotClass(hasTrigger.value, rail.value)
 
-  const scrollClass = () => sidebarScrollClass(Boolean(slots['header']), rail.value)
+  const scrollClass = () => sidebarScrollClass(Boolean(slots['header']))
 </script>
 
 <template>
@@ -252,14 +259,19 @@
     :data-hydrated="hydrated ? '' : undefined"
     :data-settled="settled ? '' : undefined"
     :data-leaving="leaving ? '' : undefined"
+    :data-collapsing="collapsing ? '' : undefined"
     :inert="isOut ? true : undefined"
+    @transitionend="onRootTransitionend"
   >
     <div
       :class="innerClass"
-      :style="innerStyle"
+      :style="panelStyle"
       :data-resizing="resizing ? '' : undefined"
       :data-settled="settled ? '' : undefined"
       :data-state="panelState"
+      :data-rail="rail ? '' : undefined"
+      :data-collapsing="collapsing ? '' : undefined"
+      :data-entering="entering ? '' : undefined"
       :data-testid="`${testId}__panel`"
       @transitionend="onPanelTransitionend"
     >
@@ -278,17 +290,31 @@
         :aria-label="labels.root"
         :data-testid="`${testId}__nav`"
       >
-        <ScrollArea
-          :class="scrollClass()"
-          tabindex="-1"
-          fade
-          :data-testid="`${testId}__scroll`"
-        >
-          <slot :rail="rail" />
-        </ScrollArea>
+        <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]">
+          <ScrollArea
+            tabindex="-1"
+            fade
+            :data-testid="`${testId}__scroll`"
+          >
+            <div :class="scrollClass()">
+              <slot :rail="rail" />
+            </div>
+          </ScrollArea>
+        </div>
       </nav>
       <div
-        v-if="$slots['footer'] || collapseMode !== null"
+        v-if="$slots['secondary']"
+        class="w-full shrink-0 px-(--spacing-xs) pb-(--spacing-md) data-[rail]:pb-(--spacing-xs)"
+        :data-rail="rail ? '' : undefined"
+        :data-testid="`${testId}__secondary`"
+      >
+        <slot
+          name="secondary"
+          :rail="rail"
+        />
+      </div>
+      <div
+        v-if="$slots['footer'] || hasTrigger"
         :class="footerRegionClass"
         :data-testid="`${testId}__footer`"
       >
@@ -303,16 +329,16 @@
             />
           </div>
           <Tooltip
-            v-if="collapseMode !== null"
+            v-if="hasTrigger"
             :content="rail ? labels.expand : labels.collapse"
             :side="rail ? 'end' : 'top'"
           >
             <IconButton
-              :icon="rail ? 'az az-chevrons-right' : 'az az-chevrons-left'"
+              :icon="rail ? 'az az-panel-left-open' : 'az az-panel-left-close'"
               :ariaLabel="rail ? labels.expand : labels.collapse"
               :aria-keyshortcuts="keyShortcuts"
               variant="outline"
-              size="small"
+              :size="rail ? 'medium' : 'small'"
               :data-testid="`${testId}__${rail ? 'expand-button' : 'collapse'}`"
               @click="collapsed = !rail"
             />
@@ -339,6 +365,27 @@
     >
       <span :class="RESIZE_INDICATOR_CLASS" />
     </div>
+  </div>
+
+  <div
+    v-if="columnMode && resizable && (collapsed || resizing)"
+    v-show="collapsed"
+    ref="expandHandleEl"
+    role="separator"
+    aria-orientation="vertical"
+    :aria-label="t('sidebar.expandByDragging', { label: labels.expand })"
+    tabindex="0"
+    :aria-valuenow="valueNow"
+    :aria-valuemin="valueMin"
+    :aria-valuemax="valueMax"
+    :data-testid="`${testId}__expand`"
+    :class="COLUMN_EXPAND_CLASS"
+    @pointerdown="startResize"
+  >
+    <span
+      v-if="!resizing"
+      :class="COLUMN_EXPAND_INDICATOR_CLASS"
+    />
   </div>
 
   <Transition
@@ -376,7 +423,7 @@
           side="end"
         >
           <IconButton
-            icon="az az-chevrons-right"
+            icon="az az-panel-left-open"
             :ariaLabel="labels.expand"
             variant="outline"
             size="medium"

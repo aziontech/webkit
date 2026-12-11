@@ -79,7 +79,7 @@
         <DropdownMenuRoot @select="onSelect">
           <DropdownMenuTrigger>
             <IconButton
-              variant="ghost"
+              variant="outline"
               size="small"
               icon="az az-ellipsis"
               aria-label="More options"

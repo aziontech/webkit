@@ -1,16 +1,16 @@
 # DashboardSwitcher (`dashboard/dashboard-switcher`)
 
-> The dashboards hub: one page that switches between every dashboard of the account. A `PageHeader` named Dashboards sits over the controls row: a grouped `Select` of the dashboards (Platform, Security, Business and Yours) with a chart icon, a `FilterMenu` that sets the shared Period and counts it on its Filter button, and a Refresh `IconButton` in a `Tooltip` at the end. The applied period shows as a removable chip in `FilterMenu.ChipGroup`. Under the controls, a placeholder body for the chosen dashboard (in an app, render the real dashboard block there, and `dashboard-configurable` for Custom): four `StatTile`s with a `Hint` each and the comparison period, a `ChartCard` with the dashboard's `Chart` and its tooltip total, and a `ChartCard` with a ranked `BarList`. Switching the dashboard loads its body (Skeletons in place); changing the period or pressing Refresh refetches it, holding the previous render. A dashboard that owns its period (Executive summary, Spend, Project status) hides the shared filter and its chip and shows its own quarter `ToggleGroup` instead. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The dashboards hub: one page that switches between every dashboard of the account. A `PageHeader` named Dashboards sits over the controls row: a grouped `Select` of the dashboards (Platform, Security, Business and Yours) with a chart icon, a bordered Period `Select` that sets the shared period, and a Refresh `IconButton` in a `Tooltip` at the end. Under the controls, a placeholder body for the chosen dashboard (in an app, render the real dashboard block there, and `dashboard-configurable` for Custom): four `StatTile`s with a `Hint` each and the comparison period, a `ChartCard` with the dashboard's `Chart` and its tooltip total, and a `ChartCard` with a ranked `BarList`. Switching the dashboard loads its body (Skeletons in place); changing the period or pressing Refresh refetches it, holding the previous render. A dashboard that owns its period (Executive summary, Spend, Project status) hides the shared Period `Select` and shows its own quarter `ToggleGroup` instead. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-switcher")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`, `azion-ui-navigation`
 
 ## Asked as
 
-dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period filter; painéis; seletor de painel; trocar de painel; tableros; selector de tablero
+dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period select; painéis; seletor de painel; trocar de painel; tableros; selector de tablero
 
 The dashboards hub. The reader comes here to look at one of several prepared views of the account (traffic, usage, edge health, threats, business figures, or a layout of their own) without hunting for each page in the navigation. One control picks the dashboard, one shared period scopes it, and the body under them is the chosen dashboard. Switching keeps the period, so comparing traffic and threats over the same 7 days is two clicks.
 
@@ -57,23 +57,19 @@ Title `Dashboards` and one sentence that says what the views cover. The heading 
 
 A medium `Select`, a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `prefix` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
 
-### C. Shared period — `FilterMenu` (required)
+### C. Shared period — `Select` (required)
 
-A medium `FilterMenu` with one single-choice field, Period (Last hour, Last 24 hours, Last 7 days, Last 30 days). Its Filter button carries the count of applied filters; picking a period applies it at once. Hidden for a dashboard that owns its period. Never hand-build this filter from a `Popover`, a `Badge` and radios.
+A medium bordered `Select` beside the picker, with `aria-label="Period"` on the trigger and the periods Last hour, Last 24 hours, Last 7 days and Last 30 days; `displayValue` prints the period name. Picking a period applies it at once. Hidden for a dashboard that owns its period. The period is a control of its own, never a `FilterMenu` field or a chip, and never a ghost `Select`.
 
 ### D. Own period — `ToggleGroup` (optional)
 
-When the chosen dashboard owns its period (Executive summary, Spend, Project status), a medium quarter `ToggleGroup` labelled `Quarter` takes the filter's place, so the reader always sees what the figures cover.
+When the chosen dashboard owns its period (Executive summary, Spend, Project status), a medium quarter `ToggleGroup` labelled `Quarter` takes the period's place, so the reader always sees what the figures cover.
 
 ### E. Refresh — `IconButton`, `Tooltip` (required)
 
 An outlined medium `IconButton` at the end of the row, named Refresh by its `Tooltip` and `aria-label`; it emits `refresh` and shows `loading` while the parent refetches (`loading` with `data` already shown).
 
-### F. Applied period — `FilterMenu.ChipGroup` (required)
-
-The applied period as a chip under the controls (`Period: Last 24 hours`), bound to the same model as the menu. The period is required: removing the chip writes the default period (Last 24 hours) back into the model, so the chip comes back naming it and the screen always says which period the figures read. Hidden with the filter.
-
-### G. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
+### F. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
 The chosen dashboard, keyed by its id so switching remounts it: four `StatTile`s with a `Hint` each, the delta read against the comparison period (`vs previous 24 hours`, or `vs previous quarter`), then a `ChartCard` spanning 8 of 12 columns with the dashboard's `Chart` (stacked bars, areas or lines, a `Chart.Tooltip total` when it has more than one series, and a legend with totals) and a `ChartCard` spanning 4 with a ranked `BarList`. When the body fails to load, one danger `Alert` under the page heading offers Retry, and each card keeps its header over a quiet gray band with no words. Each body here is a placeholder with sample figures: in an app, render the matching dashboard block in its place (the bodies of `dashboard-analytics`, `dashboard-security`, `dashboard-scan-results`, `dashboard-breakdown` and the rest), and render `dashboard-configurable` for the Custom entry under Yours. Don't ship the placeholder bodies as the real dashboards.
 
@@ -88,7 +84,7 @@ The block takes its views and the selected view's data through props and emits e
 | `loading`         | `boolean`                  | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch.                           |
 | `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 | `v-model:view`    | `string`                   | The selected view's `value`. Defaults to `traffic`.                                                                             |
-| `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the FilterMenu and its chip. Defaults to `24h`.                                                     |
+| `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the Period `Select`. Defaults to `24h`.                                                             |
 | `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`.                                                                   |
 
 | Event     | Payload   | When                                |
@@ -138,7 +134,7 @@ Then delete `sample.ts` and its import.
 ## Don't
 
 - Don't list the dashboards as tabs; twelve views in four groups need the grouped picker.
-- Don't keep a Period chip that the body ignores.
+- Don't offer a period that the body ignores.
 - Don't put a second period control inside a card.
 
 ## Copy
@@ -147,19 +143,19 @@ Then delete `sample.ts` and its import.
 - **Description:** one sentence on what the views cover. `Traffic, security and business views across every workload, plus a layout of your own.`
 - **Groups:** one word. `Platform`, `Security`, `Business`, `Yours`.
 - **Dashboard names:** a noun phrase in sentence case. `Edge health`, `Funnel and cohorts`.
-- **Chip:** the field, then its value. `Period: Last 7 days`.
+- **Period:** `Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`.
 - **Comparison:** `vs previous 24 hours`, `vs previous quarter`.
 
 ## Accessibility
 
 - The picker trigger is named `Dashboard`; the controls sit in a section labelled `Dashboard controls`, the body in a section named after the dashboard, with `aria-busy` while it loads or refetches.
-- The period lives in `FilterMenu`, which names its applied count on the Filter button and gives every row and chip its own name.
+- The period trigger is named `Period` and reads the applied period.
 - Refresh is an icon-only button with `aria-label="Refresh"`.
 
 ## States
 
 - Default: Traffic over the last 24 hours.
-- OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
+- OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over a quiet gray band
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
@@ -167,14 +163,14 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-configurable` — the Custom entry, laid out by the reader.
-- `dashboard/dashboard-analytics` (Default and Usage), `dashboard/dashboard-security` — the Traffic, Usage and Threats bodies on their own pages.
-- `dashboard/dashboard-home` — the account overview.
+- `dashboard/dashboard-configurable`: the Custom entry, laid out by the reader.
+- `dashboard/dashboard-analytics` (Default and Usage), `dashboard/dashboard-security`: the Traffic, Usage and Threats bodies on their own pages.
+- `dashboard/dashboard-home`: the account overview.
 
 ## Variants
 
 - `Default` — primary (the code below)
-- `OwnPeriod` — Executive summary chosen: a dashboard that owns its period, so the shared Filter and its Period chip are hidden and a quarter `ToggleGroup` takes their place in the controls row; the tiles compare against the previous quarter and the chart runs week by week.
+- `OwnPeriod` — Executive summary chosen: a dashboard that owns its period, so the shared Period `Select` is hidden and a quarter `ToggleGroup` takes their place in the controls row; the tiles compare against the previous quarter and the chart runs week by week.
 - `Loading` — The body of the chosen dashboard while it loads: the controls stay usable, the tiles, the chart and the ranked list render their own Skeleton in their final boxes, so nothing reflows when the data arrives.
 - `Error` — The chosen dashboard could not load: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 - `Empty` — The period has no data: the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`), and the controls stay usable to widen the period.
@@ -188,7 +184,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import Alert from '@aziontech/ui/alert'
   import { type BarListItem } from '@aziontech/ui/bar-list'
   import { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
-  import { type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { computed, ref, watch } from 'vue'
 
@@ -313,11 +308,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       views: views.value.filter((entry) => entry.group === label)
     }))
   )
-  const filters = ref<FilterMenuModel>({ period: [period.value] })
-  const { quarters, filterFields, periodInfo, formatters } = useDashboardSwitcher({
-    period,
-    filters
-  })
+  const { quarters, periodOptions, periodInfo, formatters } = useDashboardSwitcher({ period })
 
   const activeIndex = ref<number | null>(null)
   watch(view, () => {
@@ -344,10 +335,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <SwitcherControls
         v-model:view="view"
         v-model:quarter="quarter"
-        v-model:filters="filters"
+        v-model:period="period"
         :groups="groups"
         :own-period="Boolean(active.ownPeriod)"
-        :filter-fields="filterFields"
+        :period-options="periodOptions"
         :quarters="quarters"
         :refetching="refetching"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
@@ -1279,21 +1270,20 @@ export const sampleViewData = (
 ## `use-dashboard-switcher.ts`
 
 ```ts
-import { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
 import { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
 import { useLocale } from '@aziontech/ui/use-locale'
-import { computed, type ComputedRef, type Ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref } from 'vue'
 
 import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
 
 /** One formatter per figure format. */
 export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
 
-/** One period of the period filter. */
+/** One period of the period Select. */
 export interface DashboardSwitcherPeriodInfo {
   /** The period key. */
   value: DashboardSwitcherPeriod
-  /** The label in the filter. */
+  /** The label in the Select. */
   label: string
   /** The comparison shown under each figure delta. */
   comparison: string
@@ -1302,15 +1292,13 @@ export interface DashboardSwitcherPeriodInfo {
 export interface UseDashboardSwitcherOptions {
   /** The period the platform views read. */
   period: Ref<DashboardSwitcherPeriod>
-  /** The filter menu model, kept in step with the period. */
-  filters: Ref<FilterMenuModel>
 }
 
 export interface UseDashboardSwitcherReturn {
   /** The quarters a view with its own period offers. */
   quarters: ToggleGroupOption[]
-  /** The fields of the period filter. */
-  filterFields: FilterMenuField[]
+  /** The options of the period Select. */
+  periodOptions: { value: DashboardSwitcherPeriod; label: string }[]
   /** The selected period. */
   periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
   /** One formatter per figure format. */
@@ -1324,41 +1312,19 @@ const periods: DashboardSwitcherPeriodInfo[] = [
   { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
 ]
 
-const defaultPeriod: DashboardSwitcherPeriod = '24h'
-
 const quarters: ToggleGroupOption[] = [
   { label: 'Q2 2026', value: 'q2' },
   { label: 'Q3 2026', value: 'q3' },
   { label: 'Q4 2026', value: 'q4' }
 ]
 
-const filterFields: FilterMenuField[] = [
-  {
-    id: 'period',
-    label: 'Period',
-    type: 'single',
-    options: periods.map((entry) => ({ value: entry.value, label: entry.label }))
-  }
-]
-
-const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
-  const picked = model['period']?.[0]
-  return periods.find((entry) => entry.value === picked)?.value ?? defaultPeriod
-}
+const periodOptions = periods.map((entry) => ({ value: entry.value, label: entry.label }))
 
 export function useDashboardSwitcher(
   options: UseDashboardSwitcherOptions
 ): UseDashboardSwitcherReturn {
-  const { period, filters } = options
+  const { period } = options
 
-  watch(filters, (next) => {
-    const picked = pickedPeriod(next)
-    period.value = picked
-    if (next['period']?.[0] !== picked) filters.value = { ...next, period: [picked] }
-  })
-  watch(period, (next) => {
-    if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
-  })
   const periodInfo = computed(
     () => periods.find((entry) => entry.value === period.value) ?? periods[1]
   )
@@ -1393,7 +1359,7 @@ export function useDashboardSwitcher(
       })
   }
 
-  return { quarters, filterFields, periodInfo, formatters }
+  return { quarters, periodOptions, periodInfo, formatters }
 }
 ```
 
@@ -1509,13 +1475,16 @@ export function useDashboardSwitcher(
 
 ```ts
 <script setup lang="ts">
-  import FilterMenu, { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Select from '@aziontech/ui/select'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
 
-  import type { DashboardSwitcherQuarter, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import type {
+    DashboardSwitcherPeriod,
+    DashboardSwitcherQuarter,
+    DashboardSwitcherView
+  } from '../dashboard-switcher.vue'
 
   /** One group of dashboards in the switcher. */
   export interface SwitcherControlsGroup {
@@ -1530,8 +1499,8 @@ export function useDashboardSwitcher(
     groups: SwitcherControlsGroup[]
     /** The selected dashboard reads quarters instead of the shared period. */
     ownPeriod: boolean
-    /** The fields of the period filter. */
-    filterFields: FilterMenuField[]
+    /** The periods of the period Select. */
+    periodOptions: { value: DashboardSwitcherPeriod; label: string }[]
     /** The quarters a view with its own period offers. */
     quarters: ToggleGroupOption[]
     /** A refresh is in flight; the Refresh button spins. */
@@ -1546,10 +1515,13 @@ export function useDashboardSwitcher(
 
   const view = defineModel<string>('view', { required: true })
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { required: true })
-  const filters = defineModel<FilterMenuModel>('filters', { required: true })
+  const period = defineModel<DashboardSwitcherPeriod>('period', { required: true })
 
   const viewLabel = (value: string) =>
     props.groups.flatMap((group) => group.views).find((entry) => entry.value === value)?.label ?? ''
+
+  const periodLabel = (value: string) =>
+    props.periodOptions.find((option) => option.value === value)?.label ?? value
 </script>
 
 <template>
@@ -1590,13 +1562,20 @@ export function useDashboardSwitcher(
         </Select>
       </div>
 
-      <FilterMenu
+      <div
         v-if="!ownPeriod"
-        v-model="filters"
-        :fields="filterFields"
-        size="medium"
         class="shrink-0"
-      />
+      >
+        <Select
+          v-model="period"
+          :options="periodOptions"
+          size="medium"
+          :display-value="periodLabel"
+        >
+          <Select.Trigger aria-label="Period" />
+          <Select.Content />
+        </Select>
+      </div>
 
       <ToggleGroup
         v-else
@@ -1619,12 +1598,6 @@ export function useDashboardSwitcher(
         </Tooltip>
       </div>
     </div>
-
-    <FilterMenu.ChipGroup
-      v-if="!ownPeriod"
-      v-model="filters"
-      :fields="filterFields"
-    />
   </section>
 </template>
 ```

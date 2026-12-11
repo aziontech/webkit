@@ -1,5 +1,6 @@
 <script setup>
   import AppLayout from '@aziontech/ui/app-layout'
+  import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import IconButton from '@aziontech/ui/icon-button'
   import SidebarFooter from '@aziontech/ui/sidebar-footer'
@@ -93,6 +94,7 @@
             <SidebarFooter>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Avatar
+                  :src="janeDoeAvatar"
                   variant="square"
                   size="small"
                   label="JD"

@@ -37,12 +37,12 @@ const knowledge: {
       {
         title: 'Real-Time Purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Cache'
+        description: 'Azion documentation: Cache'
       },
       {
         title: 'Azion CLI: purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · CLI'
+        description: 'Azion documentation: CLI'
       }
     ],
     followUps: [
@@ -68,7 +68,7 @@ const knowledge: {
       {
         title: 'Troubleshooting 502 responses',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Observe'
+        description: 'Azion documentation: Observe'
       }
     ],
     followUps: [

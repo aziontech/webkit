@@ -29,9 +29,9 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Retry in place of the details and tabs.
 
-### D. Details — `Card`, `KeyValueList`, `CopyButton`, `Link`, `Tag`
+### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (an inline `Link` to the organization page, plain text without one), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization page with `destination="Organizations"`, so it reads as text and underlines on hover like every value that opens something; plain text without a link), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 
@@ -41,9 +41,9 @@ A second `Card` titled Satisfaction: a small read-only `Rating` of the average, 
 
 `Tabs` bound to `v-model:tab` with Tickets, Activity and Notes, plain words with no count in the label.
 
-### G. Tickets — `DataTable`, `Link`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
+### G. Tickets — `DataTable`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
 
-A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then a small `Link` to the ticket that emits `open-ticket`. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
+A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then the subject as a `TableCellLink` to the ticket (`destination="Tickets"`) that emits `open-ticket`, so it reads as text and underlines on hover like every name in a table. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
 
 ### H. Activity — `Timeline`
 
@@ -176,8 +176,8 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 
 ## Related
 
-- `account/account-users` — your own team, not the people who contact support.
-- `view/view-table` — the list a customer is opened from.
-- `detail/detail-resource` — the same page shape for a resource.
-- `settings/settings-form` — the edit page Edit leads to.
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
+- `account/account-users`: your own team, not the people who contact support.
+- `view/view-table`: the list a customer is opened from.
+- `detail/detail-resource`: the same page shape for a resource.
+- `settings/settings-form`: the edit page Edit leads to.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.

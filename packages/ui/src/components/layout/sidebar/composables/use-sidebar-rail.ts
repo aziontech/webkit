@@ -12,6 +12,7 @@ import {
 } from 'vue'
 
 import { type Direction, useDirection } from '../../../../composables/use-direction'
+import { grabPointer, listenWindow } from '../lib/rail-pointer'
 
 const COLLAPSE_SNAP = 56
 
@@ -34,11 +35,13 @@ export interface UseSidebarRailOptions {
   maxWidthToken: MaybeRefOrGetter<string>
   enabled: MaybeRefOrGetter<boolean>
   collapsedWidthToken?: MaybeRefOrGetter<string>
+  track?: MaybeRefOrGetter<boolean>
 }
 
 export interface UseSidebarRailReturn {
   railEl: Ref<globalThis.HTMLElement | null>
   resizing: Readonly<Ref<boolean>>
+  dragging: Readonly<Ref<boolean>>
   previewing: Readonly<Ref<boolean>>
   startPreview: () => void
   endPreview: () => void
@@ -48,6 +51,9 @@ export interface UseSidebarRailReturn {
   railStyle: ComputedRef<Record<string, string | undefined>>
   innerStyle: ComputedRef<Record<string, string | undefined>>
   startResize: (event: globalThis.PointerEvent) => void
+  peekWidth: Readonly<Ref<number>>
+  railMin: Readonly<Ref<number>>
+  collapsedWidth: Readonly<Ref<number>>
   tapToExpand: () => void
   nudge: (delta: number) => void
   measure: () => void
@@ -90,41 +96,6 @@ const measureRail = (
   if (width.value == null && el?.offsetWidth) width.value = clamp(el.offsetWidth)
 }
 
-const grabPointer = (event: globalThis.PointerEvent): (() => void) => {
-  const target = event.currentTarget as globalThis.HTMLElement | null
-  let captured: globalThis.HTMLElement | null = null
-  try {
-    target?.setPointerCapture(event.pointerId)
-    captured = target
-  } catch {
-    captured = null
-  }
-  globalThis.document.body.style.userSelect = 'none'
-  globalThis.document.body.style.cursor = 'col-resize'
-  return () => {
-    if (captured?.hasPointerCapture(event.pointerId))
-      captured.releasePointerCapture(event.pointerId)
-    globalThis.document.body.style.userSelect = ''
-    globalThis.document.body.style.removeProperty('cursor')
-  }
-}
-
-const listenWindow = (
-  onMove: (event: globalThis.PointerEvent) => void,
-  onEnd: () => void
-): (() => void) => {
-  globalThis.addEventListener('pointermove', onMove)
-  globalThis.addEventListener('pointerup', onEnd)
-  globalThis.addEventListener('pointercancel', onEnd)
-  globalThis.addEventListener('blur', onEnd)
-  return () => {
-    globalThis.removeEventListener('pointermove', onMove)
-    globalThis.removeEventListener('pointerup', onEnd)
-    globalThis.removeEventListener('pointercancel', onEnd)
-    globalThis.removeEventListener('blur', onEnd)
-  }
-}
-
 const dragWidth = (
   { collapsed, width, railMin, railMax, clamp }: RailContext,
   next: number,
@@ -161,6 +132,7 @@ const nudgeWidth = ({ collapsed, width, railMin, clamp }: RailContext, delta: nu
 function useRailDrag(context: RailContext) {
   const { collapsed, width, railMin, collapsedWidth, dir, clamp } = context
   const resizing = ref(false)
+  const dragging = ref(false)
   const pullProgress = ref(1)
   const peekWidth = ref(0)
   let startX = 0
@@ -173,6 +145,8 @@ function useRailDrag(context: RailContext) {
     const travel = (event.clientX - startX) * (dir.value === 'rtl' ? -1 : 1)
     const next = startWidth + travel
     if (Math.abs(travel) > TAP_SLOP) dragMoved = true
+    if (!dragMoved) return
+    dragging.value = true
     pullProgress.value = Math.max(0, Math.min(1, next / railMin.value))
     peekWidth.value = Math.max(collapsedWidth.value, Math.min(next, railMin.value))
     dragWidth(context, next, restoreWidth)
@@ -181,6 +155,7 @@ function useRailDrag(context: RailContext) {
   const endResize = () => {
     if (!resizing.value) return
     resizing.value = false
+    dragging.value = false
     if (!collapsed.value) width.value = clamp(width.value ?? railMin.value)
     peekWidth.value = 0
     pullProgress.value = 1
@@ -213,7 +188,7 @@ function useRailDrag(context: RailContext) {
 
   onScopeDispose(endResize)
 
-  return { resizing, pullProgress, peekWidth, startResize, tapToExpand }
+  return { resizing, dragging, pullProgress, peekWidth, startResize, tapToExpand }
 }
 
 function useRailPreview(
@@ -248,6 +223,30 @@ function useRailPreview(
   return { previewing, startPreview, endPreview, railStyle }
 }
 
+function useRailInnerStyle(
+  { railMin, dir }: RailContext,
+  enabled: MaybeRefOrGetter<boolean>,
+  track: MaybeRefOrGetter<boolean>,
+  resizing: Ref<boolean>,
+  pullProgress: Ref<number>,
+  peekWidth: Ref<number>
+): ComputedRef<Record<string, string | undefined>> {
+  const underMin = computed(() => resizing.value && pullProgress.value < 1)
+
+  return computed(() => {
+    if (!toValue(enabled) || !resizing.value) return {}
+    if (!underMin.value || toValue(track)) {
+      return { translate: '0%', opacity: '1', transition: 'none' }
+    }
+    return {
+      width: `${railMin.value}px`,
+      translate: `${(peekWidth.value - railMin.value) * (dir.value === 'rtl' ? -1 : 1)}px`,
+      opacity: String(RAIL_MIN_OPACITY + (1 - RAIL_MIN_OPACITY) * pullProgress.value),
+      transition: 'none'
+    }
+  })
+}
+
 export function useSidebarRail(options: UseSidebarRailOptions): UseSidebarRailReturn {
   const { collapsed, width } = options
 
@@ -265,7 +264,8 @@ export function useSidebarRail(options: UseSidebarRailOptions): UseSidebarRailRe
   )
 
   const context: RailContext = { collapsed, width, railMin, railMax, collapsedWidth, dir, clamp }
-  const { resizing, pullProgress, peekWidth, startResize, tapToExpand } = useRailDrag(context)
+  const { resizing, dragging, pullProgress, peekWidth, startResize, tapToExpand } =
+    useRailDrag(context)
   const { previewing, startPreview, endPreview, railStyle } = useRailPreview(
     collapsed,
     resizing,
@@ -284,24 +284,19 @@ export function useSidebarRail(options: UseSidebarRailOptions): UseSidebarRailRe
     railEl.value?.style.removeProperty('width')
   })
 
-  const underMin = computed(() => resizing.value && pullProgress.value < 1)
-
-  const innerStyle = computed(() => {
-    if (!toValue(options.enabled) || !resizing.value) return {}
-    if (!underMin.value || collapsedWidth.value > 0) {
-      return { translate: '0%', opacity: '1', transition: 'none' }
-    }
-    return {
-      width: `${railMin.value}px`,
-      translate: `${(peekWidth.value - railMin.value) * (dir.value === 'rtl' ? -1 : 1)}px`,
-      opacity: String(RAIL_MIN_OPACITY + (1 - RAIL_MIN_OPACITY) * pullProgress.value),
-      transition: 'none'
-    }
-  })
+  const innerStyle = useRailInnerStyle(
+    context,
+    options.enabled,
+    () => toValue(options.track) ?? false,
+    resizing,
+    pullProgress,
+    peekWidth
+  )
 
   return {
     railEl,
     resizing: computed(() => resizing.value),
+    dragging: computed(() => dragging.value),
     previewing,
     startPreview,
     endPreview,
@@ -311,6 +306,9 @@ export function useSidebarRail(options: UseSidebarRailOptions): UseSidebarRailRe
     railStyle,
     innerStyle,
     startResize,
+    peekWidth: computed(() => peekWidth.value),
+    railMin: computed(() => railMin.value),
+    collapsedWidth,
     tapToExpand,
     nudge: (delta: number) => nudgeWidth(context, delta),
     measure,

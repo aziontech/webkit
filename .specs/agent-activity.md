@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: ffadc78892d74c0f770bdbf3ebfb32f1ec6d0fd6fe3ceaf7a92efc52216b11b2
+checksum: 71c9f620201541f1b64fd036fcdb77d9cc6f8cb5f8899da183947dbe2c110cde
 created: 2026-11-19
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # AgentActivity — Component Spec
@@ -112,6 +112,7 @@ _No slots._
 | Trigger            | Animation / Transition                                           | Token     | Reduced-motion fallback                                         |
 | ------------------ | ---------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
 | running step       | `Spinner` component                                              | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph |
+| running step title | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
 | chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none`                                 |
 | toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`    | `fast-02` | `motion-reduce:transition-none`                                 |
 

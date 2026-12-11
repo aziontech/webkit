@@ -12,29 +12,35 @@
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
     type ResourceErrorInput,
     resourceErrorKind,
     resourceErrorMessage
   } from '@aziontech/ui/utils/resource-error'
-  import { computed, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
+  import { methodFromCard } from './billing-card'
   import { methodLabel } from './billing-format'
+  import BillingCardDrawer from './parts/billing-card-drawer.vue'
+  import BillingInformationDrawer from './parts/billing-information-drawer.vue'
   import BillingInvoices from './parts/billing-invoices.vue'
   import BillingPaymentDetails from './parts/billing-payment-details.vue'
   import BillingPaymentMethods from './parts/billing-payment-methods.vue'
   import BillingPlanCards from './parts/billing-plan-cards.vue'
+  import BillingPlanUpgrade from './parts/billing-plan-upgrade.vue'
   import {
     sampleInvoices,
     samplePaymentInformation,
     samplePaymentMethods,
     sampleSubscription,
-    sampleUpdatedAt
+    sampleUpdatedAt,
+    sampleUsage
   } from './sample'
 
   /** The page's tabs. */
-  export type BillingTab = 'bills' | 'payment-methods'
+  export type BillingTab = 'plan' | 'invoices' | 'payment-methods'
 
   /** How an invoice was settled. */
   export type BillingInvoiceStatus = 'Paid' | 'Refunded' | 'Overdue'
@@ -94,6 +100,20 @@
     nextChargeAmount: number
   }
 
+  /** One counter the plan bills this cycle, shown in the usage strip of the Plan tab. */
+  export interface BillingUsageMetric {
+    /** Stable id. */
+    id: string
+    /** What is counted. */
+    label: string
+    /** The window or scope of the count. */
+    description: string
+    /** The count, already formatted. */
+    value: string
+    /** Glyph of the product it counts. */
+    icon: string
+  }
+
   /** Where invoices go and whether the plan renews. */
   export interface BillingPaymentInformation {
     /** Email invoices are sent to. */
@@ -106,6 +126,20 @@
     taxId: string
   }
 
+  /** A new card, as typed in Add payment method. */
+  export interface BillingCardValues {
+    /** Name on the card. */
+    holder: string
+    /** Card number, as typed. */
+    number: string
+    /** Expiration, as MM/YY. */
+    expiry: string
+    /** Security code. */
+    code: string
+    /** Whether invoices are charged to it from now on. */
+    default: boolean
+  }
+
   export interface BillingProps {
     /** The invoices; filtered, sorted and paged in the browser. Left out, the sample renders. */
     invoices?: BillingInvoice[]
@@ -113,6 +147,8 @@
     paymentMethods?: BillingPaymentMethod[]
     /** The current plan; `null` when the account has no subscription, which shows Choose a plan. Left out with no other data, the sample renders. */
     subscription?: BillingSubscription | null
+    /** The counters the plan bills this cycle; empty hides the usage strip. Left out, the sample renders. */
+    usage?: BillingUsageMetric[]
     /** Where invoices go. Left out, the sample renders. */
     paymentInformation?: BillingPaymentInformation
     /** When the data was fetched. Left out, the sample time renders with the sample and nothing with your data. */
@@ -123,17 +159,24 @@
     loading?: boolean
     /** Why the billing data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
     error?: ResourceErrorInput
+    /** A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`. */
+    saving?: boolean
+    /** Why the save failed; a danger alert in the open drawer, which stays open with the entries kept. */
+    saveError?: string
   }
 
   const props = withDefaults(defineProps<BillingProps>(), {
     invoices: undefined,
     paymentMethods: undefined,
     subscription: undefined,
+    usage: undefined,
     paymentInformation: undefined,
     updatedAt: undefined,
     defaultQuery: () => ({ tokens: [], operation: 'and' }),
     loading: false,
-    error: ''
+    error: '',
+    saving: false,
+    saveError: ''
   })
 
   const emit = defineEmits<{
@@ -142,11 +185,12 @@
     'set-default': [event: Event, method: BillingPaymentMethod]
     remove: [event: Event, method: BillingPaymentMethod]
     'change-plan': [event: MouseEvent]
-    'add-payment-method': [event: MouseEvent]
-    'update-payment-information': [event: MouseEvent]
+    'view-usage': [event: MouseEvent]
+    'add-payment-method': [event: Event, values: BillingCardValues]
+    'update-payment-information': [event: Event, values: BillingPaymentInformation]
   }>()
 
-  const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
+  const activeTab = defineModel<BillingTab>('tab', { default: 'plan' })
 
   const { formatDate: formatLocaleDate } = useLocale()
 
@@ -189,9 +233,13 @@
   const subscription = computed(
     () => props.subscription ?? (sampled.value ? sampleSubscription : undefined)
   )
+  const usage = computed(() => props.usage ?? (sampled.value ? sampleUsage : []))
   const noSubscription = computed(() => !blocked.value && dataMode.value && !subscription.value)
+  const savedInformation = ref<BillingPaymentInformation | null>(null)
   const paymentInformation = computed(
-    () => props.paymentInformation ?? (sampled.value ? samplePaymentInformation : undefined)
+    () =>
+      props.paymentInformation ??
+      (sampled.value ? (savedInformation.value ?? samplePaymentInformation) : undefined)
   )
   const invoiceSource = computed<BillingInvoice[]>(
     () => props.invoices ?? (sampled.value ? sampleInvoices : [])
@@ -204,9 +252,14 @@
   }
 
   const tabs: { value: BillingTab; label: string }[] = [
-    { value: 'bills', label: 'Bills' },
+    { value: 'plan', label: 'Plan' },
+    { value: 'invoices', label: 'Invoices' },
     { value: 'payment-methods', label: 'Payment methods' }
   ]
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const methodRows = ref<BillingPaymentMethod[]>([])
   watch(
@@ -256,11 +309,63 @@
     notify(`${methodLabel(method)} removed.`)
     emit('remove', event, method)
   }
+
+  const informationOpen = ref(false)
+  const cardOpen = ref(false)
+  let closeOnSaved: (() => void) | null = null
+
+  const closeWhenSaved = (close: () => void) => {
+    if (!dataMode.value) {
+      close()
+      return
+    }
+    nextTick(() => {
+      if (props.saving) closeOnSaved = close
+      else if (!props.saveError) close()
+    })
+  }
+
+  watch(
+    () => props.saving,
+    (now, was) => {
+      if (!was || now || !closeOnSaved) return
+      if (!props.saveError) closeOnSaved()
+      closeOnSaved = null
+    }
+  )
+
+  const saveInformation = (event: Event, values: BillingPaymentInformation) => {
+    emit('update-payment-information', event, values)
+    closeWhenSaved(() => {
+      informationOpen.value = false
+      if (dataMode.value) return
+      savedInformation.value = values
+      notify('Payment information updated.')
+    })
+  }
+
+  const addCard = (event: Event, values: BillingCardValues) => {
+    emit('add-payment-method', event, values)
+    closeWhenSaved(() => {
+      cardOpen.value = false
+      if (dataMode.value) return
+      const method = methodFromCard(values, `pm-${Date.now()}`)
+      const kept = values.default
+        ? methodRows.value.map((item) => ({ ...item, default: false }))
+        : methodRows.value
+      methodRows.value = [...kept, method]
+      notify(`${methodLabel(method)} added.`, {
+        description: method.default ? 'The next invoice is charged to this card.' : undefined
+      })
+    })
+  }
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div
+      class="layout-column layout-boundary-inline min-w-0 pt-(--layout-boundary-start) pb-(--layout-group-gap)"
+    >
       <PageHeader
         title="Billing"
         description="Your plan, your invoices and the cards they are charged to."
@@ -295,8 +400,13 @@
           />
         </template>
       </PageHeader>
+    </div>
 
-      <PageTabs v-model="activeTab">
+    <div class="sticky top-0 z-10 bg-(--bg-canvas)">
+      <PageTabs
+        v-model="activeTab"
+        column="data"
+      >
         <Tabs.Trigger
           v-for="tab in tabs"
           :key="tab.value"
@@ -304,81 +414,116 @@
           :label="tab.label"
         />
       </PageTabs>
-
-      <section
-        class="@container/bands flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-boundary-end)"
-      >
-        <Transition
-          mode="out-in"
-          enter-active-class="animate-content-enter motion-reduce:animate-none"
-        >
-          <Alert
-            v-if="error && errorKind === 'generic'"
-            severity="danger"
-          >
-            {{ errorMessage }}
-            <template #actions>
-              <Button
-                label="Retry"
-                variant="secondary"
-                size="small"
-                @click="emit('retry', $event)"
-              />
-            </template>
-          </Alert>
-          <Card
-            v-else-if="error"
-            :padded="false"
-            data-testid="account-billing__blocked"
-            :data-type="errorKind"
-          >
-            <EmptyState
-              size="medium"
-              :icon="errorState.icon"
-              :title="errorState.title"
-              :description="errorState.description"
-            />
-          </Card>
-
-          <div
-            v-else-if="activeTab === 'bills'"
-            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
-          >
-            <BillingPlanCards
-              :subscription="subscription"
-              :default-method="defaultMethod"
-              :loading="loading"
-              :no-subscription="noSubscription"
-              @change-plan="(event) => emit('change-plan', event)"
-            />
-            <BillingInvoices
-              :invoices="invoiceSource"
-              :default-query="defaultQuery"
-              :loading="loading"
-              @refresh="(event) => emit('refresh', event)"
-            />
-          </div>
-
-          <div
-            v-else
-            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
-          >
-            <BillingPaymentDetails
-              :payment-information="paymentInformation"
-              :loading="loading"
-              @update-payment-information="(event) => emit('update-payment-information', event)"
-            />
-            <BillingPaymentMethods
-              :methods="methodRows"
-              :loading="loading"
-              @action="onMethodAction"
-              @row-remove="onMethodRemove"
-              @add-payment-method="(event) => emit('add-payment-method', event)"
-            />
-          </div>
-        </Transition>
-      </section>
     </div>
+
+    <section
+      class="layout-column layout-boundary @container/bands flex min-w-0 flex-col gap-(--layout-section-gap)"
+    >
+      <Transition
+        mode="out-in"
+        enter-active-class="
+            data-[enter-from=end]:animate-content-enter-from-end
+            data-[enter-from=start]:animate-content-enter-from-start
+            not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+          "
+      >
+        <Alert
+          v-if="error && errorKind === 'generic'"
+          :data-enter-from="enterFrom ?? undefined"
+          severity="danger"
+        >
+          {{ errorMessage }}
+          <template #actions>
+            <Button
+              label="Retry"
+              variant="secondary"
+              size="small"
+              @click="emit('retry', $event)"
+            />
+          </template>
+        </Alert>
+        <Card
+          v-else-if="error"
+          :data-enter-from="enterFrom ?? undefined"
+          :padded="false"
+          data-testid="account-billing__blocked"
+          :data-type="errorKind"
+        >
+          <EmptyState
+            size="medium"
+            :icon="errorState.icon"
+            :title="errorState.title"
+            :description="errorState.description"
+          />
+        </Card>
+
+        <div
+          v-else-if="activeTab === 'plan'"
+          :data-enter-from="enterFrom ?? undefined"
+          class="layout-column-form flex min-w-0 flex-col gap-(--layout-section-gap)"
+        >
+          <BillingPlanCards
+            :subscription="subscription"
+            :default-method="defaultMethod"
+            :usage="usage"
+            :loading="loading"
+            :no-subscription="noSubscription"
+            @change-plan="(event) => emit('change-plan', event)"
+            @view-usage="(event) => emit('view-usage', event)"
+          />
+          <BillingPlanUpgrade
+            v-if="!noSubscription && (loading || subscription?.plan !== 'Enterprise')"
+            :loading="loading"
+          />
+        </div>
+
+        <div
+          v-else-if="activeTab === 'invoices'"
+          :data-enter-from="enterFrom ?? undefined"
+          class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+        >
+          <BillingInvoices
+            :invoices="invoiceSource"
+            :default-query="defaultQuery"
+            :loading="loading"
+            @refresh="(event) => emit('refresh', event)"
+          />
+        </div>
+
+        <div
+          v-else
+          :data-enter-from="enterFrom ?? undefined"
+          class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+        >
+          <BillingPaymentDetails
+            :payment-information="paymentInformation"
+            :loading="loading"
+            @update-payment-information="informationOpen = true"
+          />
+          <BillingPaymentMethods
+            :methods="methodRows"
+            :loading="loading"
+            @action="onMethodAction"
+            @row-remove="onMethodRemove"
+            @add-payment-method="cardOpen = true"
+          />
+        </div>
+      </Transition>
+    </section>
+
+    <BillingInformationDrawer
+      v-model:open="informationOpen"
+      :information="paymentInformation"
+      :submitting="saving"
+      :error="saveError"
+      @submit="saveInformation"
+    />
+    <BillingCardDrawer
+      v-model:open="cardOpen"
+      :submitting="saving"
+      :error="saveError"
+      @submit="addCard"
+    />
 
     <ConfirmDialog
       v-model:open="removeOpen"

@@ -105,10 +105,10 @@ The wire emits no events. To go live, render it in place of the page while the p
 
 ## Related
 
-- `dashboard/dashboard-home` — the Home page the Overview and Onboarding wires stand in for.
-- `view/view-table` — the list page the Session wire draws.
-- `detail/detail-resource` — the detail page the SessionDetail wire draws.
-- `create/create-page` — the create page the SessionForm wire draws.
-- `detail/detail-version` — the version page the VersionDetail wire stands in for.
-- `auth/auth-sign-in` — where the session wire lands once the sign-out completes.
-- `shell/shell-console` — the header and rail the session wires reproduce.
+- `dashboard/dashboard-home`: the Home page the Overview and Onboarding wires stand in for.
+- `view/view-table`: the list page the Session wire draws.
+- `detail/detail-resource`: the detail page the SessionDetail wire draws.
+- `create/create-page`: the create page the SessionForm wire draws.
+- `detail/detail-version`: the version page the VersionDetail wire stands in for.
+- `auth/auth-sign-in`: where the session wire lands once the sign-out completes.
+- `shell/shell-console`: the header and rail the session wires reproduce.

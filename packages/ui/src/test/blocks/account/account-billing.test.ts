@@ -1,9 +1,14 @@
 import { toast } from '@aziontech/ui/toast'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h, ref } from 'vue'
 
 import AccountBilling from '../../../../blocks/account/account-billing/account-billing.vue'
-import { samplePaymentMethods } from '../../../../blocks/account/account-billing/sample'
+import {
+  samplePaymentInformation,
+  samplePaymentMethods,
+  sampleSubscription
+} from '../../../../blocks/account/account-billing/sample'
 import NoMatch from '../../../../blocks/account/account-billing/variants/no-match.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -20,7 +25,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 describe('account/account-billing', () => {
   it('repeats a status other than Paid in the invoice cell for a phone', () => {
-    const view = render(AccountBilling)
+    const view = render(AccountBilling, { props: { tab: 'invoices' } })
     const summaries = [
       ...view.container.querySelectorAll<HTMLElement>('[data-slot="narrow-summary"]')
     ].map((summary) => summary.textContent?.trim())
@@ -28,9 +33,16 @@ describe('account/account-billing', () => {
     expect(summaries).not.toContain('Paid')
   })
 
-  it('switches between the Bills and Payment methods tabs', async () => {
+  it('opens on Plan and keeps the invoices on their own tab', async () => {
     const view = render(AccountBilling)
-    expect(view.getByRole('table', { name: 'Invoices' })).toBeTruthy()
+    expect(view.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
+      'Plan',
+      'Invoices',
+      'Payment methods'
+    ])
+    expect(view.queryByRole('table', { name: 'Invoices' })).toBeNull()
+    await fireEvent.click(view.getByRole('tab', { name: 'Invoices' }))
+    await waitFor(() => expect(view.getByRole('table', { name: 'Invoices' })).toBeTruthy())
     expect(view.container.textContent).toContain('INV-A12401')
     await fireEvent.click(view.getByRole('tab', { name: 'Payment methods' }))
     await waitFor(() => expect(view.getByRole('table', { name: 'Payment methods' })).toBeTruthy())
@@ -38,8 +50,43 @@ describe('account/account-billing', () => {
     expect(view.container.textContent).toContain('billing@example.com')
   })
 
-  it('names each invoice download after its invoice', () => {
+  it('shows the plan, its usage strip and opens the usage page', async () => {
     const view = render(AccountBilling)
+    const card = view.getByTestId('billing-plan-cards')
+    expect(card.textContent).toContain('Pro plan')
+    expect(view.getByTestId('billing-plan-cards__note').textContent).toContain(
+      'Each invoice includes all usage'
+    )
+    const strip = view.getByTestId('billing-plan-cards__usage')
+    expect(
+      view.getAllByTestId('billing-plan-cards__metric').map((item) => item.textContent)
+    ).toEqual([
+      expect.stringContaining('Application requests'),
+      expect.stringContaining('Object Storage'),
+      expect.stringContaining('Function compute')
+    ])
+    await fireEvent.click(buttonByText('View usage', strip))
+    expect(view.emitted<unknown[]>('view-usage')).toHaveLength(1)
+  })
+
+  it('hides the usage strip when the plan bills no counters', () => {
+    const view = render(AccountBilling, {
+      props: { subscription: sampleSubscription, usage: [] }
+    })
+    expect(view.getByTestId('billing-plan-cards')).toBeTruthy()
+    expect(view.queryByTestId('billing-plan-cards__usage')).toBeNull()
+  })
+
+  it('offers no upgrade on the top tier', () => {
+    const view = render(AccountBilling, {
+      props: { subscription: { ...sampleSubscription, plan: 'Enterprise' } }
+    })
+    expect(view.queryByTestId('billing-plan-cards__upgrade')).toBeNull()
+    expect(view.queryByRole('link', { name: /Contact sales/ })).toBeNull()
+  })
+
+  it('names each invoice download after its invoice', () => {
+    const view = render(AccountBilling, { props: { tab: 'invoices' } })
     const link = view.getByRole('link', { name: 'Download invoice INV-A12401' })
     expect(link.getAttribute('href')).toBe('https://example.com/invoices/INV-A12401.pdf')
   })
@@ -86,6 +133,7 @@ describe('account/account-billing', () => {
   it('renders the invoices it is given, the empty card for none, and the error message', async () => {
     const view = render(AccountBilling, {
       props: {
+        tab: 'invoices',
         invoices: [
           {
             id: 'INV-B100',
@@ -105,7 +153,7 @@ describe('account/account-billing', () => {
     await waitFor(() => expect(view.container.textContent).toContain('INV-B100'))
     expect(view.container.textContent).not.toContain('INV-A12401')
     view.unmount()
-    const empty = render(AccountBilling, { props: { invoices: [] } })
+    const empty = render(AccountBilling, { props: { tab: 'invoices', invoices: [] } })
     expect(empty.container.textContent).toContain('No invoices yet')
     empty.unmount()
     const failed = render(AccountBilling, { props: { error: 'The billing API answered 503.' } })
@@ -116,7 +164,7 @@ describe('account/account-billing', () => {
   })
 
   it('emits refresh instead of faking a reload', async () => {
-    const view = render(AccountBilling)
+    const view = render(AccountBilling, { props: { tab: 'invoices' } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh billing data' }))
     await fireEvent.click(view.getByRole('button', { name: 'Refresh invoices' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(2)
@@ -178,5 +226,92 @@ describe('account/account-billing', () => {
     expect(failed.container.textContent).toContain('The billing API answered 500.')
     await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
+  })
+  const field = (id: string) => document.getElementById(id) as HTMLInputElement
+
+  const submitIn = () =>
+    (dialog() as HTMLElement).querySelector('button[type="submit"]') as HTMLButtonElement
+
+  const fill = async (values: Record<string, string>) => {
+    for (const [id, value] of Object.entries(values)) {
+      await fireEvent.update(field(id), value)
+    }
+  }
+
+  it('adds a payment method in a drawer over the tab, never on another page', async () => {
+    const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
+    await fireEvent.click(view.getByRole('button', { name: 'Add payment method' }))
+    await waitFor(() => expect(dialog()?.textContent).toContain('Make this the default card'))
+    await fireEvent.click(submitIn())
+    await waitFor(() => expect(document.activeElement?.id).toBe('billing-card-holder'))
+    expect(view.emitted<unknown[]>('add-payment-method')).toBeUndefined()
+    await fill({
+      'billing-card-holder': 'Jane Doe',
+      'billing-card-number': '4242 4242 4242 4242',
+      'billing-card-expiry': '08/29',
+      'billing-card-code': '123'
+    })
+    await fireEvent.click(submitIn())
+    await waitFor(() => expect(view.emitted<unknown[]>('add-payment-method')).toHaveLength(1))
+    expect(view.emitted<unknown[]>('add-payment-method')?.[0]?.[1]).toMatchObject({
+      holder: 'Jane Doe',
+      expiry: '08/29'
+    })
+    await waitFor(() =>
+      expect(view.getByRole('button', { name: /Actions for Visa •••• 4242/ })).toBeTruthy()
+    )
+  })
+
+  it('updates the payment information in a drawer opened with the saved values', async () => {
+    const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
+    await fireEvent.click(view.getByRole('button', { name: 'Update' }))
+    const email = await waitFor(() => {
+      const found = field('billing-information-email')
+      expect(found?.value).not.toBe('')
+      return found
+    })
+    await fireEvent.update(email, 'not-an-email')
+    await fireEvent.click(submitIn())
+    expect(view.emitted<unknown[]>('update-payment-information')).toBeUndefined()
+    await fireEvent.update(email, 'finance@example.com')
+    await fireEvent.click(submitIn())
+    await waitFor(() =>
+      expect(view.emitted<unknown[]>('update-payment-information')).toHaveLength(1)
+    )
+    await waitFor(() => expect(view.container.textContent).toContain('finance@example.com'))
+  })
+
+  it('keeps the drawer open on a failed save and closes it when saving ends cleanly', async () => {
+    const saving = ref(false)
+    const saveError = ref('')
+    const saves: unknown[][] = []
+    render(() =>
+      h(AccountBilling, {
+        tab: 'payment-methods',
+        paymentMethods: samplePaymentMethods,
+        paymentInformation: samplePaymentInformation,
+        saving: saving.value,
+        saveError: saveError.value,
+        onUpdatePaymentInformation: (...args: unknown[]) => {
+          saves.push(args)
+          saveError.value = ''
+          saving.value = true
+        }
+      })
+    )
+    await fireEvent.click(buttonByText('Update'))
+    await waitFor(() => expect(field('billing-information-email')).toBeTruthy())
+    await fireEvent.click(submitIn())
+    await waitFor(() => expect(saves).toHaveLength(1))
+    await waitFor(() =>
+      expect(submitIn().disabled || submitIn().getAttribute('aria-busy')).toBeTruthy()
+    )
+    saveError.value = 'The billing API answered 500.'
+    saving.value = false
+    await waitFor(() => expect(dialog()?.textContent).toContain('The billing API answered 500.'))
+    await fireEvent.click(submitIn())
+    await waitFor(() => expect(saves).toHaveLength(2))
+    saving.value = false
+    await waitFor(() => expect(field('billing-information-email')).toBeNull())
   })
 })

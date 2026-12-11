@@ -51,7 +51,7 @@ The full dictionary is [`azion-ui-prop-vocabulary.md`](./azion-ui-prop-vocabular
 - Events are kebab-case and use the shared words: `complete`, `error`, `close`, `remove`,
   `item-double-click`. Activation handlers take `(event, item)`.
 
-```vue
+```vue list-page.vue
 <Input v-model="query">
   <template #leading><i class="az az-search" aria-hidden="true" /></template>
 </Input>
@@ -104,7 +104,7 @@ npx @aziontech/ui add create/create-hub#repositories-loading
 - **Props, slots, events:** the words above; do not invent a synonym for a concept Azion UI
   already names.
 - **Composables:** file `use-x.ts` exporting `useX`.
-- **Handlers:** `onX` in Vue's DOM casing — `onClick`, `onKeydown`, `onPointerdown` — never
+- **Handlers:** `onX` in Vue's DOM casing (`onClick`, `onKeydown`, `onPointerdown`) never
   `handleX`, never `onKeyDown`.
 - **Template refs:** `xEl` for one element, `xEls` for a list (`triggerEl`, `rowEls`).
 - **Injection keys:** `InvoiceCardInjectionKey = Symbol('InvoiceCard')`.
@@ -116,7 +116,7 @@ npx @aziontech/ui add create/create-hub#repositories-loading
 
 - Never use a pre-6.0 name; run `npx @aziontech/ui migrate` instead of fixing call sites
   by hand.
-- Never write `left` / `right` for a position, side or alignment — it breaks in right-to-left.
+- Never write `left` / `right` for a position, side or alignment: it breaks in right-to-left.
   The one exception is an edge of a picture that does not mirror (`NetworkMap` `fade` and
   `position`, `Texture` and `ConsoleMockupShell` fades, the `RegistrationFrame` sides and
   corners): those keep `left` / `right` because they name the picture's own edges, not the

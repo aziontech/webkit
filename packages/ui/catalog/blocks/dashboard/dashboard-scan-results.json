@@ -12,7 +12,7 @@
   },
   {
    "name": "SubmissionsNoMatch",
-   "summary": "A Submissions search that matches no item: the figures and charts keep the period, and the table keeps its search and filters over an empty state that says says No matching items.",
+   "summary": "A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over an empty state that says No matching items.",
    "file": "blocks/dashboard/dashboard-scan-results/variants/submissions-no-match.vue"
   },
   {
@@ -25,7 +25,6 @@
  "guidelinesFile": "blocks/dashboard/dashboard-scan-results/guidelines.md",
  "fileSources": [
   "sample.ts",
-  "parts/filter-select.vue",
   "parts/held-flagged-card.vue",
   "parts/submissions-table.vue",
   "scan-results-config.ts"

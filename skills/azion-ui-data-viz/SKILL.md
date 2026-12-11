@@ -12,11 +12,11 @@ enforced_by: [azion-ui-tokens, azion-ui-component-states, ui-verify]
 ## Purpose
 
 A chart muddy in one theme, or spinning forever on an empty dataset, is broken the same way a
-mis-tokened button is — and Azion Console is an observability product, so charts are a primary
+mis-tokened button is, and Azion Console is an observability product, so charts are a primary
 surface, not decoration. This pattern is the **token adapter**: it takes the charting decisions and
 realizes them in `@aziontech/theme`. **For chart-form (which form answers which question) and palette
 theory (categorical / sequential / diverging, contrast math, color-blind pairing), see the generic
-`dataviz` skill; this pattern covers only mapping that onto `@aziontech/theme` tokens** — reaching for
+`dataviz` skill; this pattern covers only mapping that onto `@aziontech/theme` tokens**: reaching for
 the shipped chart components first (`Chart`, `DonutChart`, `StatTile`, `ChartCard`), taking every
 color from the validated `--chart-*` role (never hex, never a hand-picked `--color-*` step),
 re-reading computed tokens on a `data-theme` change when a canvas library is unavoidable, and
@@ -24,10 +24,10 @@ rendering the chart's loading / empty / error surface with Azion UI components.
 
 ## How to use
 
-- [Charts and figures](../azion-ui-data-viz/SKILL.md) — apply the token mapping to any chart, dashboard, or KPI tile you build in this
+- [Charts and figures](../azion-ui-data-viz/SKILL.md): apply the token mapping to any chart, dashboard, or KPI tile you build in this
   conversation. Pick the form and the palette **kind** with the generic `dataviz` skill first, then map
   it onto tokens here.
-- `/azion-ui-data-viz <file>` — review the file's charts and report, per gap: the quoted line, the token
+- `/azion-ui-data-viz <file>`: review the file's charts and report, per gap: the quoted line, the token
   problem (off-token color, no theme re-read, missing state, non-tabular figures), and the concrete
   token-mapped fix. Form and palette-kind review belong to the generic `dataviz` skill.
 
@@ -44,12 +44,12 @@ Never guess an import path or a hex value. Resolve both from the contract:
   for one segment per level): solid columns that touch and end at the busiest bucket. The default
   `Chart.Bar` keeps rounded, gapped bars for separate categories compared one against another.
 - **Other components** (`Skeleton`, `EmptyState`, `Alert`, `Card`, `StatusIndicator`): ask the
-  **Azion UI MCP** — `suggest_component` in plain words ("empty state", "stat card") — or read the
+  **Azion UI MCP**, `suggest_component` in plain words ("empty state", "stat card"), or read the
   `imports` keys in **`node_modules/@aziontech/ui/catalog.json`**. A subpath that is not a key
   there does not exist.
 - **Tokens**: the `--chart-*` role in the `tokens` tree of the same **`catalog.json`**, or the human
   catalog in **`node_modules/@aziontech/ui/docs/STYLEGUIDE.md`**. Derive every chart color from
-  it — never a raw hex.
+  it: never a raw hex.
 
 ## Pick the chart for the question
 
@@ -79,7 +79,7 @@ validated for color-vision separation and 3:1 contrast in both themes:
 - **Severity never takes a series slot.** A severity scale (critical, high, medium, low) is coloured
   with `--severity-*` (or `--chart-status-*` for a state), never with `--chart-series-*`, and a series
   never borrows a severity colour. `--severity-high` and `--chart-series-4` are both orange: the
-  design owner accepted that look (2026-11-16), so a "High" bar next to series 4 stays as it is —
+  design owner accepted that look (2026-11-16), so a "High" bar next to series 4 stays as it is:
   the legend and the label tell them apart. Do not move either token or re-order the series to
   avoid it.
 - **Sequential** (magnitude, e.g. a heatmap): `--chart-sequential-1` (lowest) … `--chart-sequential-7`.
@@ -89,7 +89,7 @@ validated for color-vision separation and 3:1 contrast in both themes:
   `-neutral`, `-positive-3`, `-positive-2`, `-positive` (seven steps; use three or seven, never a
   hand-mixed shade).
 - **Status** (`--chart-status-success` / `-warning` / `-danger` / `-info`): only for a series whose
-  color MEANS a state — blocked requests, an error rate. Never borrow one as a categorical accent, or a
+  color MEANS a state: blocked requests, an error rate. Never borrow one as a categorical accent, or a
   green series reads as "healthy" when it just means "series 3".
 - **Chrome**: `--chart-grid`, `--chart-axis`, `--chart-label`, `--chart-crosshair`, and the inverse
   tooltip `--chart-tooltip-bg` / `--chart-tooltip-text` / `--chart-tooltip-muted`.
@@ -99,7 +99,7 @@ validated for color-vision separation and 3:1 contrast in both themes:
   strength). A custom SVG or canvas chart reads the same two tokens; do not lower a border with
   `opacity` or `color-mix()` to fake a gridline.
 
-```ts
+```ts chart-colors.ts
 // The Azion UI components assign these for you. A custom SVG mark passes the var() straight to
 // fill / stroke — it re-themes for free.
 const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map((slot) => `var(--chart-series-${slot})`)
@@ -129,7 +129,7 @@ palette to `@aziontech/theme` or hand-pick colours per chart.
   classes; `azion-ui/no-style-override` allows exactly these variables and nothing else
   (`CHART_PALETTE_VARIABLES`). The contract is `azion-ui-tokens.md` § "Chart palettes".
 
-```vue
+```vue cache-chart.vue
 <script setup lang="ts">
   import DonutChart from '@aziontech/ui/donut-chart'
 
@@ -153,19 +153,19 @@ palette to `@aziontech/theme` or hand-pick colours per chart.
 ## States — a chart is a data-backed view
 
 A chart fetches, so it owns the full state surface, rendered **in the chart's own box** (never a
-blank rectangle): **loading** → `Skeleton` sized to the chart area, reserving the layout so it doesn't
-reflow; **empty** → `EmptyState` ("No requests in this window", + a range/filter action); **error** →
+blank rectangle): **loading**: `Skeleton` sized to the chart area, reserving the layout so it doesn't
+reflow; **empty**: `EmptyState` ("No requests in this window", + a range/filter action); **error** > 
 a `Alert severity="danger"` with what failed and a retry. The trigger comes from the consuming app's
 data layer; Azion UI ships the rendering of each state. Full matrix in [Loading, empty and error states](../azion-ui-states/SKILL.md).
 
 ## Numbers — tabular figures, deltas read good or bad
 
 **`tabular-nums`** on every figure that stacks in a column or updates in place, so digits don't jitter.
-A delta's color encodes GOOD/BAD for the metric, not merely up/down — a rising threat count is bad
+A delta's color encodes GOOD/BAD for the metric, not merely up/down: a rising threat count is bad
 even though the arrow points up. `StatTile` does this for you: pass `inverse` on every metric where
 a rise is bad.
 
-```vue
+```vue metrics-page.vue
 <script setup lang="ts">
   import StatTile from '@aziontech/ui/stat-tile'
 </script>
@@ -204,7 +204,7 @@ one, keeps every cell of a row the same height when one tile has no change figur
 each tile aligns its delta to the end of its cell. Never hand-build the
 card, the grid or the `nth-child` dividers.
 
-```vue
+```vue overview-page.vue
 <script setup lang="ts">
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
@@ -252,7 +252,7 @@ Because every color is a token, the chart works in light **and** dark with no pe
 
 Only the hex ban is machine-checked: the **token lint** blocks any hex / rgb-hsl / Tailwind-palette
 literal in a chart's colors, so an off-token series fails the build. The canvas theme re-read, the
-state surface, and `tabular-nums` are **review**, not a hook — and form choice, palette kind, contrast,
+state surface, and `tabular-nums` are **review**, not a hook, and form choice, palette kind, contrast,
 and anatomy live in the generic `dataviz` skill and are review there. The `/azion-ui-verify` skill
 screenshots the chart in light and dark as the paired visual check; use it to confirm the theme claim
 above rather than eyeballing one mode.
@@ -264,17 +264,17 @@ above rather than eyeballing one mode.
   that card and what follows it (rule `azion-ui-page-layout`).
 - Use `Chart` / `DonutChart` / `StatTile` / `StatTileGroup` / `ChartCard` before a charting library.
 - A KPI row that reads as one band is a `StatTileGroup`, never tiles in a hand-built card with dividers.
-- Every chart color is a `--chart-*` token — **never** a hex, rgb/hsl, Tailwind-palette literal, or a
+- Every chart color is a `--chart-*` token: **never** a hex, rgb/hsl, Tailwind-palette literal, or a
   hand-picked `--color-*` step.
 - Another palette only re-sets the palette variables on a dashboard root, in both themes; status,
   severity, Other and chrome colours stay fixed, and Azion UI ships no alternate palette.
 - SVG marks take the `var()` string directly; canvas marks resolve computed values and **re-read on a
   `data-theme` change** so the canvas repaints in the new theme.
-- `--chart-status-*` means status only — never a categorical accent; series slots follow
+- `--chart-status-*` means status only: never a categorical accent; series slots follow
   declaration order and never cycle.
 - Severity never takes a series slot, and a series never takes a severity colour.
 - Every chart renders loading, empty, and error inside its own box (`Skeleton` / `EmptyState` /
-  `Alert`) — no blank async rectangle.
+  `Alert`): no blank async rectangle.
 - `tabular-nums` on every figure that stacks in a column or updates in place.
 - Pick the form and the palette kind with the generic `dataviz` skill **before** mapping onto tokens.
 

@@ -2,18 +2,24 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import SettingsRow from '@aziontech/ui/settings-row'
+
+  import { buildRepository } from '../sample'
+  import BuildBranchRow, { type BuildBranchRowMatch } from './build-branch-row.vue'
+  import BuildRepositoryRow from './build-repository-row.vue'
 
   /** The branches a push deploys. */
   export interface ResourceBuildBranches {
-    /** Pushes to it deploy to Production. */
+    /** Pushes to the matching branches deploy to Production. */
     productionBranch: string
-    /** Pushes to it deploy a preview. */
+    /** How a pushed branch is compared with the production branch. */
+    productionBranchMatch: BuildBranchRowMatch
+    /** Pushes to the matching branches deploy a preview. */
     previewBranch: string
+    /** How a pushed branch is compared with the preview branch. */
+    previewBranchMatch: BuildBranchRowMatch
   }
 
   export interface ResourceBuildRepositoryProps {
@@ -30,8 +36,6 @@
   }>()
 
   const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
-
-  const repository = 'acme/analytics-app'
 </script>
 
 <template>
@@ -56,68 +60,24 @@
         >
           <legend class="sr-only">Git repository</legend>
           <Item.List>
-            <SettingsRow
-              title="Connected repository"
-              variant="compact"
-            >
-              <template #description>
-                <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                  <i
-                    class="az az-github shrink-0"
-                    aria-hidden="true"
-                  />
-                  <Link
-                    inline
-                    :label="repository"
-                    :href="`https://github.example.com/${repository}`"
-                    target="_blank"
-                  />
-                </span>
-              </template>
-              <Button
-                type="button"
-                label="Disconnect"
-                variant="danger"
-                size="small"
-                @click="(event: MouseEvent) => emit('disconnect', event)"
-              />
-            </SettingsRow>
+            <BuildRepositoryRow
+              :repository="buildRepository"
+              @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+            />
 
-            <SettingsRow
+            <BuildBranchRow
+              v-model="settings.productionBranch"
+              v-model:match="settings.productionBranchMatch"
               title="Production branch"
-              description="Pushes to this branch build and deploy to Production."
-              stackable
-            >
-              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                <Input
-                  v-model="settings.productionBranch"
-                  size="large"
-                  :disabled="saving"
-                  class="w-full"
-                  aria-label="Production branch"
-                  monospace
-                  :spellcheck="false"
-                />
-              </div>
-            </SettingsRow>
+              hint="Pushes to the matching branches build and deploy to Production."
+            />
 
-            <SettingsRow
+            <BuildBranchRow
+              v-model="settings.previewBranch"
+              v-model:match="settings.previewBranchMatch"
               title="Preview branch"
-              description="Pushes to this branch deploy a preview with its own URL. Production is untouched."
-              stackable
-            >
-              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                <Input
-                  v-model="settings.previewBranch"
-                  size="large"
-                  :disabled="saving"
-                  class="w-full"
-                  aria-label="Preview branch"
-                  monospace
-                  :spellcheck="false"
-                />
-              </div>
-            </SettingsRow>
+              hint="Pushes to the matching branches deploy a preview with its own URL. Production is untouched."
+            />
           </Item.List>
         </fieldset>
       </template>

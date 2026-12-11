@@ -180,7 +180,7 @@
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"
     :data-disabled="disabled || null"
-    class="inline-block"
+    class="inline-flex align-middle"
   >
     <slot />
   </span>

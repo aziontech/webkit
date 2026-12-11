@@ -49,14 +49,14 @@
   "A bar-shaped busy indicator at the top of a region when progress can't be measured (`indeterminate`)."
  ],
  "avoidWhen": [
-  "A placeholder for content that is still loading → use `skeleton`.",
-  "A busy state inside a button or another compact control → use `spinner` (or the control's own `loading` prop).",
-  "A discrete state with no quantity, such as Active or Failed → use `status-indicator`."
+  "A placeholder for content that is still loading: use `skeleton`.",
+  "A busy state inside a button or another compact control: use `spinner` (or the control's own `loading` prop).",
+  "A discrete state with no quantity, such as Active or Failed: use `status-indicator`."
  ],
  "related": [
-  "`skeleton` — reserves the layout of loading content instead of showing task progress.",
-  "`spinner` — compact, always-indeterminate busy glyph.",
-  "`status-indicator` — labelled dot for a settled or transitional state."
+  "`skeleton`: reserves the layout of loading content instead of showing task progress.",
+  "`spinner`: compact, always-indeterminate busy glyph.",
+  "`status-indicator`: labelled dot for a settled or transitional state."
  ],
  "bestPractices": [
   "Pass `value` on the scale of `max`, for example `:value=\"3\" :max=\"5\"` for steps. Don't convert it to a percentage yourself.",

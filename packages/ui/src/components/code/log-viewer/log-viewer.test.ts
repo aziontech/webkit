@@ -896,12 +896,14 @@ describe('LogViewer', () => {
         expect(getByTestId('log-viewer-steps').getAttribute('data-view')).toBe('phased')
       })
 
-      it('marks a running step with a spinner and keeps its description still', () => {
+      it('marks a running step with a spinner and a shimmering description', () => {
         const { getAllByTestId } = render(LogViewerSteps, { props: { steps: STEPS } })
         const running = getAllByTestId('log-viewer-steps__step')[1]!
         expect(within(running).getByTestId('spinner')).toBeTruthy()
         const description = within(running).getByText('Applying rules')
-        expect(description.className).not.toContain('animate-shimmer')
+        expect(description.getAttribute('data-status')).toBe('running')
+        expect(description.className).toContain('data-[status=running]:motion-safe:animate-shimmer')
+        expect(description.className).toContain('motion-reduce:animate-none')
       })
 
       it('opens the failed step when no step runs', () => {

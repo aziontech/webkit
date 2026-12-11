@@ -6,7 +6,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a `Card` holding a `Wizard` (the step line, the step heading, the step's fields and the Cancel / Previous / Next footer, Next gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Wizard`, `Field` with `Input`, `RadioGroup` with `variant=\"card\"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `Field` with `Input`, `Select` and `Checkbox`, `Link` and `Alert`. A full page routed outside ConsoleLayout.",
+  "summary": "The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant=\"card\"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `Field` with `Input`, `Select` and `Checkbox`, `Link` and `Alert`. A full page routed outside ConsoleLayout.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -25,7 +25,8 @@
     "cadastro da organização",
     "criar organização",
     "onboarding da conta",
-    "onboarding stepper"
+    "onboarding stepper",
+    "onboarding progress bar"
   ],
   "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-microcopy"],
   "steps": ["organization", "plan", "profile"],
@@ -36,8 +37,10 @@
   "files": [
     "sample.ts",
     "onboarding-form-data.ts",
+    "composables/use-card-height.ts",
     "parts/organization-preview.vue",
     "parts/organization-step.vue",
+    "parts/plan-step.vue",
     "parts/profile-step.vue",
     "parts/upgrade-address-card.vue",
     "parts/upgrade-charge-card.vue",
@@ -47,7 +50,7 @@
   "variants": [
     {
       "name": "Plan",
-      "summary": "Step 2 of 3: the three plans as full-width rows; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed.",
+      "summary": "Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.",
       "file": "variants/plan.vue"
     },
     {

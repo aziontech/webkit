@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import CodeBlock from '@aziontech/ui/code-block'
+  import DocHeading from '@aziontech/ui/doc-heading'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
   import Select from '@aziontech/ui/select'
@@ -11,8 +12,8 @@
   import { useRoute } from 'vue-router'
 
   import BlockFrame from '../components/block-frame.vue'
-  import CodeView from '../components/code-view.vue'
   import DoDont from '../components/do-dont.vue'
+  import DocHtml from '../components/doc-html.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
@@ -167,10 +168,10 @@
   <NotFound v-if="!block" />
   <div
     v-else
-    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) max-xl:pb-[calc(var(--spacing-lg)+var(--size-14))] lg:px-(--spacing-xl)"
   >
     <article
-      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) 2xl:max-w-[calc(100%-var(--container-3xs)-var(--spacing-xl))]"
+      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
     >
       <DocPageHeader
         :title="block.title"
@@ -217,10 +218,12 @@
       />
 
       <section
-        id="preview"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.preview }}</h2>
+        <DocHeading
+          anchor="preview"
+          class="text-heading-md"
+        >{{ t.preview }}</DocHeading>
         <div
           v-if="block.states.length > 5"
           class="flex max-w-full items-center gap-(--spacing-xs)"
@@ -274,12 +277,14 @@
       </section>
 
       <section
-        id="usage"
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.usage }}</h2>
+        <DocHeading
+          anchor="usage"
+          class="text-heading-md"
+        >{{ t.usage }}</DocHeading>
         <DocProse v-if="guidelines?.intro">
-          <RawHtml :html="guidelines.intro" />
+          <DocHtml :html="guidelines.intro" />
         </DocProse>
         <DoDont
           type="usage"
@@ -295,30 +300,43 @@
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
           <DocProse>
-            <RawHtml :html="related" />
+            <DocHtml :html="related" />
           </DocProse>
         </div>
       </section>
 
       <section
-        id="code"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.code }}</h2>
-        <CodeView
+        <DocHeading
+          anchor="code"
+          class="text-heading-md"
+        >{{ t.code }}</DocHeading>
+        <CodeBlock
           v-if="source && state"
-          :source="source"
-          :label="`blocks/${block.dir}/${state.file}`"
-          tall
+          :tabs="[
+            {
+              label: state.file,
+              value: 'source',
+              code: source.code,
+              language: 'vue',
+              fileName: `blocks/${block.dir}/${state.file}`,
+              fileIcon: 'az-color az-vue'
+            }
+          ]"
+          default-value="source"
+          class="[--code-block-max-height:40rem]"
         />
       </section>
 
       <section
         v-if="uses.length || anatomy"
-        id="anatomy"
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.anatomy }}</h2>
+        <DocHeading
+          anchor="anatomy"
+          class="text-heading-md"
+        >{{ t.anatomy }}</DocHeading>
         <template v-if="uses.length">
           <h3 class="text-heading-sm">{{ t.usedComponents }}</h3>
           <ul class="flex flex-wrap items-center gap-(--spacing-xs)">
@@ -342,26 +360,30 @@
           </ul>
         </template>
         <DocProse v-if="anatomy">
-          <RawHtml :html="anatomy" />
+          <DocHtml :html="anatomy" />
         </DocProse>
       </section>
 
       <section
         v-for="entry in extra"
-        :id="entry.id"
         :key="entry.id"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ entry.heading }}</h2>
+        <DocHeading
+          :anchor="entry.id"
+          class="text-heading-md"
+        >{{ entry.heading }}</DocHeading>
         <MarkdownParts :parts="entry.parts" />
       </section>
 
       <section
         v-if="doList || dontList"
-        id="do-dont"
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.do }} / {{ t.dont }}</h2>
+        <DocHeading
+          anchor="do-dont"
+          class="text-heading-md"
+        >{{ t.do }} / {{ t.dont }}</DocHeading>
         <DoDont
           :level="3"
           do-id="do-dont-do"
@@ -373,34 +395,40 @@
 
       <section
         v-if="writing"
-        id="writing"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.writing }}</h2>
+        <DocHeading
+          anchor="writing"
+          class="text-heading-md"
+        >{{ t.writing }}</DocHeading>
         <DocProse>
-          <RawHtml :html="writing" />
+          <DocHtml :html="writing" />
         </DocProse>
       </section>
 
       <section
         v-if="statesGuide"
-        id="states"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.states }}</h2>
+        <DocHeading
+          anchor="states"
+          class="text-heading-md"
+        >{{ t.states }}</DocHeading>
         <DocProse>
-          <RawHtml :html="statesGuide" />
+          <DocHtml :html="statesGuide" />
         </DocProse>
       </section>
 
       <section
         v-if="accessibility"
-        id="accessibility"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.accessibility }}</h2>
+        <DocHeading
+          anchor="accessibility"
+          class="text-heading-md"
+        >{{ t.accessibility }}</DocHeading>
         <DocProse>
-          <RawHtml :html="accessibility" />
+          <DocHtml :html="accessibility" />
         </DocProse>
       </section>
     </article>

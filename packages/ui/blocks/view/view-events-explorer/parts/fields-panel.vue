@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import Accordion from '@aziontech/ui/accordion'
   import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
-  import Sidebar from '@aziontech/ui/sidebar-root'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
   import { canFilterField, countFieldValues, type EventRow } from '../lib/event-log'
@@ -35,7 +37,6 @@
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const open = defineModel<boolean>('open', { required: true })
-  const width = defineModel<number>('width', { required: true })
 
   const fieldSearch = ref('')
 
@@ -115,111 +116,122 @@
 </script>
 
 <template>
-  <Sidebar
-    v-model:open="open"
-    v-model:width="width"
-    resizable
-    collapsible
-    aria-label="Fields"
-    collapse-aria-label="Hide the fields panel"
-    expand-aria-label="Show the fields panel"
-    resize-aria-label="Resize the fields panel"
-  >
-    <template #header>
-      <div class="px-(--spacing-xs)">
-        <Input
-          v-model="fieldSearch"
-          size="medium"
-          class="w-full"
-          placeholder="Search fields"
-          aria-label="Search fields"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+  <div class="flex min-h-0 w-full flex-1 flex-col bg-(--bg-surface)">
+    <div
+      class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-sm)"
+    >
+      <div class="flex min-h-8 items-center justify-between gap-(--spacing-xs)">
+        <h2 class="m-0 text-heading-2xs text-(--text-default)">Fields</h2>
+        <Tooltip content="Hide the fields panel">
+          <IconButton
+            icon="az az-panel-left-close"
+            variant="ghost"
+            size="small"
+            aria-label="Hide the fields panel"
+            @click="open = false"
+          />
+        </Tooltip>
       </div>
-    </template>
-
-    <div>
-      <div
-        class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
+      <Input
+        v-model="fieldSearch"
+        size="medium"
+        class="w-full"
+        placeholder="Search fields"
+        aria-label="Search fields"
+        autocomplete="off"
+        :spellcheck="false"
       >
-        <span class="text-label-sm text-(--text-muted)">Shown</span>
-        <span class="text-label-sm text-(--text-muted)">Values</span>
-      </div>
-
-      <FieldRow
-        v-for="field in shownFields"
-        :key="field.id"
-        :field="field"
-        checked
-        :count="fieldCounts[field.id]"
-        :filterable="canFilterField(field)"
-        :events="events"
-        :applied="filters[field.id] ?? []"
-        :count-state="countState"
-        @toggle-column="emit('toggle-column', field.id)"
-        @toggle-value="(value) => toggleFieldValue(field.id, value)"
-      />
-
-      <div
-        v-if="fieldCategories.length"
-        class="mt-(--spacing-xs)"
-      >
-        <Accordion
-          v-model="openCategories"
-          type="multiple"
-          size="medium"
-          icon-position="leading"
-        >
-          <Accordion.Item
-            v-for="category in fieldCategories"
-            :key="category.id"
-            :value="category.id"
-          >
-            <Accordion.Trigger>
-              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <span class="truncate text-label-sm text-(--text-default)">
-                  {{ category.label }}
-                </span>
-                <Tag
-                  v-if="categoryFilterCount(category)"
-                  :label="String(categoryFilterCount(category))"
-                  severity="info"
-                  size="small"
-                />
-              </span>
-            </Accordion.Trigger>
-
-            <Accordion.Content :padded="false">
-              <FieldRow
-                v-for="field in category.fields"
-                :key="field.id"
-                :field="field"
-                :checked="false"
-                :count="fieldCounts[field.id]"
-                :filterable="canFilterField(field)"
-                :events="events"
-                :applied="filters[field.id] ?? []"
-                :count-state="countState"
-                @toggle-column="emit('toggle-column', field.id)"
-                @toggle-value="(value) => toggleFieldValue(field.id, value)"
-              />
-            </Accordion.Content>
-          </Accordion.Item>
-        </Accordion>
-      </div>
-
-      <p
-        v-if="!hasFieldMatches"
-        class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
-      >
-        No fields match "{{ fieldSearch }}".
-      </p>
+        <template #leading>
+          <i
+            class="az az-search"
+            aria-hidden="true"
+          />
+        </template>
+      </Input>
     </div>
-  </Sidebar>
+
+    <ScrollArea
+      fade
+      tabindex="-1"
+      class="min-h-0 flex-1"
+    >
+      <div class="p-(--spacing-xs)">
+        <div
+          class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
+        >
+          <span class="text-label-sm text-(--text-muted)">Shown</span>
+          <span class="text-label-sm text-(--text-muted)">Values</span>
+        </div>
+
+        <FieldRow
+          v-for="field in shownFields"
+          :key="field.id"
+          :field="field"
+          checked
+          :count="fieldCounts[field.id]"
+          :filterable="canFilterField(field)"
+          :events="events"
+          :applied="filters[field.id] ?? []"
+          :count-state="countState"
+          @toggle-column="emit('toggle-column', field.id)"
+          @toggle-value="(value) => toggleFieldValue(field.id, value)"
+        />
+
+        <div
+          v-if="fieldCategories.length"
+          class="mt-(--spacing-xs)"
+        >
+          <Accordion
+            v-model="openCategories"
+            type="multiple"
+            size="medium"
+            icon-position="leading"
+          >
+            <Accordion.Item
+              v-for="category in fieldCategories"
+              :key="category.id"
+              :value="category.id"
+            >
+              <Accordion.Trigger>
+                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+                  <span class="truncate text-label-sm text-(--text-default)">
+                    {{ category.label }}
+                  </span>
+                  <Tag
+                    v-if="categoryFilterCount(category)"
+                    :label="String(categoryFilterCount(category))"
+                    severity="info"
+                    size="small"
+                  />
+                </span>
+              </Accordion.Trigger>
+
+              <Accordion.Content :padded="false">
+                <FieldRow
+                  v-for="field in category.fields"
+                  :key="field.id"
+                  :field="field"
+                  :checked="false"
+                  :count="fieldCounts[field.id]"
+                  :filterable="canFilterField(field)"
+                  :events="events"
+                  :applied="filters[field.id] ?? []"
+                  :count-state="countState"
+                  @toggle-column="emit('toggle-column', field.id)"
+                  @toggle-value="(value) => toggleFieldValue(field.id, value)"
+                />
+              </Accordion.Content>
+            </Accordion.Item>
+          </Accordion>
+        </div>
+
+        <p
+          v-if="!hasFieldMatches"
+          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        >
+          No fields match "{{ fieldSearch }}".
+        </p>
+      </div>
+    </ScrollArea>
+  </div>
 </template>

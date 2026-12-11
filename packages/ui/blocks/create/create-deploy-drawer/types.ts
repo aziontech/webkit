@@ -8,6 +8,8 @@ export interface DeployDrawerVersion {
   name: string
   /** Who built it. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it was built, as an ISO 8601 string. */
   createdAt: string
   /** Whether it is the version live now. */

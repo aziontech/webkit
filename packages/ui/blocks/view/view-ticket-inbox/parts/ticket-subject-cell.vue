@@ -39,6 +39,8 @@
       </div>
       <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)">
         <Avatar
+          :src="ticket.requesterAvatar"
+          :alt="ticket.requester"
           :label="ticket.requester"
           size="small"
           aria-hidden="true"

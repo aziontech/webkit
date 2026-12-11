@@ -51,7 +51,7 @@
       <IconButton
         icon="az az-ellipsis"
         :ariaLabel="ctx.t('conversationHistory.moreActions', { title: project.title })"
-        variant="ghost"
+        variant="outline"
         size="small"
         :data-testid="testId"
       />

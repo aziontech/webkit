@@ -18,14 +18,13 @@ const routes: RouteRecordRaw[] = [
   {
     path: AUTH_PATHS.forgotPassword,
     name: 'auth-forgot-password',
-    component: signInPage,
-    meta: { shell: 'focused', title: 'Reset your password' }
+    component: () => import('../pages/auth/reset-password-page.vue'),
+    meta: { shell: 'focused', title: 'Reset Password' }
   },
   {
     path: AUTH_PATHS.resetPassword,
     name: 'auth-reset-password',
-    component: signInPage,
-    meta: { shell: 'focused', title: 'Set a new password' }
+    redirect: (to) => ({ path: AUTH_PATHS.forgotPassword, query: to.query })
   },
   {
     path: AUTH_PATHS.signUp,
@@ -38,7 +37,7 @@ const routes: RouteRecordRaw[] = [
     name: 'auth-verify',
     component: () => import('../pages/auth/verify-email-page.vue'),
     beforeEnter: needsEmail(AUTH_PATHS.signUp),
-    meta: { shell: 'focused', title: 'Check your inbox' }
+    meta: { shell: 'focused', title: 'Check your email' }
   },
   {
     path: AUTH_PATHS.twoStep,

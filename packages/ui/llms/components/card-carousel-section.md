@@ -1,6 +1,6 @@
 # Card Carousel Section
 
-> The titled card-carousel-section band of a product or solution page: a section title on the start of the row with the previous/next controls at its end, over a horizontally scrolling track of standalone cards. Each card is an optional overline (the category), a heading, a sentence and, when it links somewhere, a mono link label closed by an arrow ("See example", "See solution"). The band answers "see how to use", "industries", "orchestration with control" on azion.com product pages, where the cases outnumber the row. It is a page section — the site places it from a `{ _id: 'card-carousel-section', props }` entry and binds `props` straight onto it — so its whole API is the props below. It composes `carousel` (`variant="cards"`, its `header` slot, `size="medium"` items and its step controls), `module-header` and `eyebrow`, and owns only the card's inner layout.
+> The titled card-carousel-section band of a product or solution page: a section title on the start of the row with the previous/next controls at its end, over a horizontally scrolling track of standalone cards. Each card is an optional overline (the category), a heading, a sentence and, when it links somewhere, a mono link label closed by an arrow ("See example", "See solution"). The band answers "see how to use", "industries", "orchestration with control" on azion.com product pages, where the cases outnumber the row. It is a page section (the site places it from a `{ _id: 'card-carousel-section', props }` entry and binds `props` straight onto it) so its whole API is the props below. It composes `carousel` (`variant="cards"`, its `header` slot, `size="medium"` items and its step controls), `module-header` and `eyebrow`, and owns only the card's inner layout.
 
 - Import: `import CardCarouselSection from '@aziontech/ui/card-carousel-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- When every case must be visible, or there are three or six of equal weight → use `capability-grid-section` (linked grid) or `customer-use-cases-section` (grid with one action).
-- For a quote or testimonial row → use `client-quotes-section`.
-- For numbered principles pinned while the page scrolls → use `process-scroll-section` with `pinned`.
-- For articles with images → use `article-cards-section`.
+- When every case must be visible, or there are three or six of equal weight: use `capability-grid-section` (linked grid) or `customer-use-cases-section` (grid with one action).
+- For a quote or testimonial row: use `client-quotes-section`.
+- For numbered principles pinned while the page scrolls: use `process-scroll-section` with `pinned`.
+- For articles with images: use `article-cards-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [carousel](carousel.md) — the primitive this band composes; reach for it directly only for a non-card row.
-- [capability-grid-section](capability-grid-section.md) — the same content as a static, fully visible grid.
-- [process-scroll-section](process-scroll-section.md) — numbered dark cards, pinned on scroll with `pinned`.
+- [carousel](carousel.md): the primitive this band composes; reach for it directly only for a non-card row.
+- [capability-grid-section](capability-grid-section.md): the same content as a static, fully visible grid.
+- [process-scroll-section](process-scroll-section.md): numbered dark cards, pinned on scroll with `pinned`.
 
 ## Props
 
@@ -48,7 +48,7 @@
 ## States
 
 - Visual states: `default`; each linked card has `hover` (the arrow nudges toward the end edge, the label brightens) and `focus-visible` (an inset ring on the whole card).
-- Empty: with no `items` the band renders nothing — no title, no controls.
+- Empty: with no `items` the band renders nothing, no title, no controls.
 - Untitled: with no `title` the controls sit alone at the start of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
 - Unlinked card: without `href` the card is a plain card with no hover state and no link label.
 - The step controls carry `disabled` at each end of the track, from the carousel; a row that fits shows both disabled.

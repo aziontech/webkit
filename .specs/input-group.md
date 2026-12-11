@@ -7,7 +7,7 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: dbebc078d7cb94996b4d0b4676ac7796d114a13ff75f0f35adb9ab6b3b0cc2b2
+checksum: 5f718a754f1df8248401ebad708cbdfada35f279e0beaead023808f51dad58ad
 created: 2026-07-01
 last_updated: 2026-12-04
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is a raw `<input>` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, `<Input>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. This is a breaking change from v3: the `#left` and `#right` named slots are gone — their static-text role moves to `<InputGroup.Addon>`, and their interactive role is served by placing the real component (`Button`, `Select`) as a direct child. Consumers therefore never wrap `Button`/`Select` in an inner `<div>` — the root's child selectors do that job.
+Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is a raw `<input>` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, `<Input>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. This is a breaking change from v3: the `#left` and `#right` named slots are gone, their static-text role moves to `<InputGroup.Addon>`, and their interactive role is served by placing the real component (`Button`, `Select`) as a direct child. Consumers therefore never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
 
 ## When to use
 
@@ -25,14 +25,14 @@ Composition container that joins an input primitive with any number of adjacent 
 
 ## When NOT to use
 
-- A phone number with a dial code → use `phone-input`.
-- A single input with only a decorative icon → use `input` and its `iconLeft` / `iconRight` slots.
+- A phone number with a dial code: use `phone-input`.
+- A single input with only a decorative icon: use `input` and its `iconLeft` / `iconRight` slots.
 
 ## Related
 
-- `field` — wrap the group in a `Field` for a label and description/error; `InputGroup.Input` takes the field's id, `aria-describedby` and state, and the root takes `invalid` / `disabled` / `required` from it.
-- `phone-input` — input group with a dial-code select and a per-country mask.
-- `input` — the single-field primitive with icon slots.
+- `field`: wrap the group in a `Field` for a label and description/error; `InputGroup.Input` takes the field's id, `aria-describedby` and state, and the root takes `invalid` / `disabled` / `required` from it.
+- `phone-input`: input group with a dial-code select and a per-country mask.
+- `input`: the single-field primitive with icon slots.
 
 ## Best practices
 
@@ -113,7 +113,7 @@ Composition container that joins an input primitive with any number of adjacent 
 </template>
 ```
 
-Standalone (tree-shakeable) imports — for consumers who want only the root or a specific sub-component:
+Standalone (tree-shakeable) imports: for consumers who want only the root or a specific sub-component:
 
 ```vue
 <script setup>
@@ -158,7 +158,7 @@ Root props:
 | `required` | `boolean`                        | `false`    | false    | Mirrors to `data-required` on the group and draws no border of its own. `aria-required` is not allowed on `role="group"`, so the required state belongs on the input (`InputGroup.Input` reads it from the Field).                            |
 | `disabled` | `boolean`                        | `false`    | false    | Renders the disabled visual, sets `aria-disabled="true"` on the root and disables the field controls inside (`InputGroup.Input`, `Input`, `Select`, …) through the Field context. A `Button` or `IconButton` inside needs its own `disabled`. |
 
-`InputGroup.Addon` props: _none_ — the sub-component is a pure presentational span whose content is the default slot. `v-bind="$attrs"` on its root lets the consumer pass `data-testid`, `aria-hidden`, `class` (merged via `cn`), etc.
+`InputGroup.Addon` props: _none_, the sub-component is a pure presentational span whose content is the default slot. `v-bind="$attrs"` on its root lets the consumer pass `data-testid`, `aria-hidden`, `class` (merged via `cn`), etc.
 
 ## Events
 
@@ -179,15 +179,15 @@ Root props:
 - `data-required` mirrors the `required` prop (no `aria-required` on the group root)
 - `data-disabled` mirrors the `disabled` prop; sets `aria-disabled="true"`
 - Border semantics mirror `input` (independent, not compound):
-  - `data-invalid` → `var(--danger-border)`
+  - `data-invalid` > `var(--danger-border)`
 - Hover (only when not focus-within, not invalid, not disabled): `border-(--border-strong)`
 - Focus-within: 2-ring at `var(--ring-color)` with `var(--bg-canvas)` offset (suppressed when `data-disabled`)
 - Disabled: `bg-(--bg-disabled)`, `text-(--text-disabled)`, `cursor-not-allowed`, hover ignored, focus-within ring suppressed
 - Child seams (applied by the root via Tailwind child selectors):
   - `[&>*:first-child]:rounded-l-(--shape-control)` and `[&>*:not(:first-child)]:rounded-l-none`
   - `[&>*:last-child]:rounded-r-(--shape-control)` and `[&>*:not(:last-child)]:rounded-r-none`
-  - `[&>*:not(:last-child)]:border-r-(color:--border-default) [&>*:not(:last-child)]:border-r` — a single vertical seam between adjacent children, drawn on the left child so child components keep their own left border intact
-  - Child components' own outer borders remain — the root's outer border sits on top, so double lines are avoided by the child selector removing the _inner-facing_ border only
+  - `[&>*:not(:last-child)]:border-r-(color:--border-default) [&>*:not(:last-child)]:border-r`: a single vertical seam between adjacent children, drawn on the left child so child components keep their own left border intact
+  - Child components' own outer borders remain: the root's outer border sits on top, so double lines are avoided by the child selector removing the _inner-facing_ border only
 - No clip: the root does not set `overflow`, so the `aria-hidden` touch-target layers of the controls inside (`data-slot="touch-target"`, shown under `pointer-coarse:`) reach the 44 px hit height past the frame. Instead of being clipped to the rounded frame, fills stay inside it by rounding: the outer corners of the first and last child are the frame's `--shape-control` radius (`!` so a child `Button` cannot override them), and every control inside a child (`button`, `a`, `[role=combobox]`, `[data-slot=input]`) and every wrapper between them takes `rounded-[inherit]`, so a hover or selected fill follows the frame's corner.
 
 ## Motion & Animations
@@ -230,7 +230,7 @@ Root props:
 - Visible focus: the root shows a `focus-within` ring (`ring-2 ring-(--ring-color) ring-offset-2 ring-offset-(--bg-canvas)`) whenever any descendant (any child control or the middle input) has focus. The middle input renders `focus:ring-0 outline-none` so the group's ring is the only visible focus indicator. Suppressed when `data-disabled` is present. Child components (`Button`, `Select`) retain their own focus behavior internally but the group's ring is visually authoritative.
 - Keyboard map: `Tab` moves through the children in DOM order. No custom keybindings on the group.
 - Direction: `<InputGroup.Input>` sets `dir="auto"`, as `Input`, `PasswordInput` and `Textarea` do, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins).
-- ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*` — the group does not duplicate.
+- ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*`: the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
 - Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
@@ -242,19 +242,19 @@ Root props:
 
 ## Examples
 
-- Default — root with a middle input, no addons or extra children.
-- Sizes — the three sizes stacked (small=28px, medium=32px, large=40px).
-- WithAddonStart — `<InputGroup.Addon>https://</InputGroup.Addon>` + middle input.
-- WithAddonEnd — middle input + `<InputGroup.Addon>.com</InputGroup.Addon>`.
-- WithAddons — addon + input + addon.
-- WithButton — middle input + trailing `<Button label="Search" />`.
-- WithSelect — leading `<Select placeholder="USD" />` + middle input.
-- WithAll — addon + `<Select>` + input + `<Button>` (four children).
-- Invalid — `invalid=true` (danger border).
-- Required — a required group inside a `Field`: the label carries the Required marker and the border stays neutral.
-- Disabled — `disabled=true` (muted fill, not-allowed cursor, no focus ring).
+- Default: root with a middle input, no addons or extra children.
+- Sizes: the three sizes stacked (small=28px, medium=32px, large=40px).
+- WithAddonStart: `<InputGroup.Addon>https://</InputGroup.Addon>` + middle input.
+- WithAddonEnd: middle input + `<InputGroup.Addon>.com</InputGroup.Addon>`.
+- WithAddons: addon + input + addon.
+- WithButton: middle input + trailing `<Button label="Search" />`.
+- WithSelect: leading `<Select placeholder="USD" />` + middle input.
+- WithAll: addon + `<Select>` + input + `<Button>` (four children).
+- Invalid: `invalid=true` (danger border).
+- Required: a required group inside a `Field`: the label carries the Required marker and the border stays neutral.
+- Disabled: `disabled=true` (muted fill, not-allowed cursor, no focus ring).
 
-Justification for eleven stories (deviates from Default+Types+Sizes+state pattern): the component has no `variant`, so `Types` does not apply. `Sizes` documents the three-height axis. Four addon-composition stories (Default, WithAddonLeft, WithAddonRight, BothAddons) document the static-content path. Three integration stories (WithButton, WithSelect, WithAll) prove Button/Select-as-children — the whole point of v4. Three state stories exercise `Invalid`, `Required`, and `Disabled` — the visual signals the component can emit.
+Justification for eleven stories (deviates from Default+Types+Sizes+state pattern): the component has no `variant`, so `Types` does not apply. `Sizes` documents the three-height axis. Four addon-composition stories (Default, WithAddonLeft, WithAddonRight, BothAddons) document the static-content path. Three integration stories (WithButton, WithSelect, WithAll) prove Button/Select-as-children: the whole point of v4. Three state stories exercise `Invalid`, `Required`, and `Disabled`: the visual signals the component can emit.
 
 ## Constraints — DO NOT
 

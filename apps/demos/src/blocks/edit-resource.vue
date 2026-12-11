@@ -6,13 +6,10 @@
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
-  import PageHeader from '@aziontech/ui/page-header'
-  import PageTabs from '@aziontech/ui/page-tabs'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import Tabs from '@aziontech/ui/tabs'
+  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
@@ -62,20 +59,12 @@
     discard: [event: MouseEvent]
   }>()
 
-  const activeTab = defineModel<string>('tab', { default: 'main-settings' })
+  const dirtyModel = defineModel<boolean>('dirty', { default: false })
 
   defineSlots<{
     /** Sections after Subscription modules, inside the form, such as the Danger zone. */
     sections(): unknown
   }>()
-
-  const tabs = [
-    { value: 'overview', label: 'Overview' },
-    { value: 'versions', label: 'Versions' },
-    { value: 'build', label: 'Build' },
-    { value: 'deployments', label: 'Deployments' },
-    { value: 'main-settings', label: 'Settings' }
-  ]
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -85,6 +74,13 @@
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
+  watch(
+    dirty,
+    (value) => {
+      dirtyModel.value = value
+    },
+    { immediate: true }
+  )
   const SAVE_TOAST = 'resource-save'
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
@@ -204,26 +200,6 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div
-      class="layout-column layout-boundary-inline flex min-w-0 flex-col pt-(--layout-boundary-start)"
-    >
-      <PageHeader
-        :title="record.name || 'Settings'"
-        size="small"
-      />
-    </div>
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
-      <PageTabs v-model="activeTab">
-        <Tabs.Trigger
-          v-for="tab in tabs"
-          :key="tab.value"
-          :value="tab.value"
-          :label="tab.label"
-          :dirty="tab.value === 'main-settings' && dirty"
-        />
-      </PageTabs>
-    </div>
-
     <div class="relative flex min-h-0 flex-1 flex-col">
       <section class="min-h-0 flex-1">
         <div class="flex min-h-full flex-col">
@@ -234,7 +210,7 @@
             @submit.prevent="save"
           >
             <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+              class="layout-column-form layout-boundary flex min-w-0 flex-col"
             >
               <div
                 v-if="stale"
@@ -248,7 +224,7 @@
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">Changed elsewhere.</strong>
+                  <strong class="text-title-sm">Changed elsewhere.</strong>
                   This project was saved by someone else after you opened it. Reload to see their
                   values, or keep editing and confirm the overwrite when you save.
                   <template #actions>
@@ -270,7 +246,7 @@
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">Edits discarded.</strong>
+                  <strong class="text-title-sm">Edits discarded.</strong>
                   The form now shows the values saved elsewhere. Undo brings your edits back.
                   <template #actions>
                     <Button
@@ -366,7 +342,7 @@
 
                 <SettingsGroup
                   label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  hint="Paid add-ons that come with the Pro plan, not from this page."
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -376,40 +352,24 @@
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
+                          :description="mod.description"
                           variant="compact"
                         >
-                          <template #description>
-                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                              <span>{{ mod.description }}</span>
-                              <span class="sm:hidden">
-                                <Link
-                                  label="Contact sales"
-                                  href="https://example.com/contact-sales"
-                                  target="_blank"
-                                  size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
-                                />
-                              </span>
-                            </span>
+                          <template #title>
+                            {{ mod.title }}
+                            <Tag
+                              label="Upgrade to Pro"
+                              variant="accent"
+                              size="small"
+                            />
                           </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <span class="max-sm:hidden">
-                              <Link
-                                label="Contact sales"
-                                href="https://example.com/contact-sales"
-                                target="_blank"
-                                size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
-                              />
-                            </span>
-                            <Tooltip content="Contact sales to activate this module.">
-                              <Switch
-                                v-model="form.modules[mod.key]"
-                                readonly
-                                :aria-label="mod.title"
-                              />
-                            </Tooltip>
-                          </div>
+                          <Tooltip content="Upgrade to Pro to activate this module.">
+                            <Switch
+                              v-model="form.modules[mod.key]"
+                              readonly
+                              :aria-label="mod.title"
+                            />
+                          </Tooltip>
                         </SettingsRow>
                       </Item.List>
                     </template>

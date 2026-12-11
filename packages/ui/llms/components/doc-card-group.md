@@ -1,6 +1,6 @@
 # Doc Card Group
 
-> The framed, responsive grid a `DocCard` set sits in. The group is the frame, not each card: `RegistrationFrame` draws the perimeter and the four corner registration marks once around the whole set, the grid keeps 1px gaps, and every cell paints a 1px ring into them — so two neighbours share one hairline, an incomplete last row stays simply empty, and the set reads as one object the reader scans across rather than as loose tiles. `columns` names the widest column count; the grid always steps down toward one column on a phone unless a set of tiny cells opts into two with `mobileColumns`.
+> The framed, responsive grid a `DocCard` set sits in. The group is the frame, not each card: `RegistrationFrame` draws the perimeter and the four corner registration marks once around the whole set, the grid keeps 1px gaps, and every cell paints a 1px ring into them, so two neighbours share one hairline, an incomplete last row stays simply empty, and the set reads as one object the reader scans across rather than as loose tiles. `columns` names the widest column count; the grid always steps down toward one column on a phone unless a set of tiny cells opts into two with `mobileColumns`.
 
 - Import: `import DocCardGroup from '@aziontech/ui/doc-card-group'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -8,27 +8,27 @@
 
 ## When to use
 
-- Around every `DocCard` set — a card outside a group has no frame and no cell ring.
+- Around every `DocCard` set: a card outside a group has no frame and no cell ring.
 - The fan-out at the top of a landing or section-index page: product tiles, a framework grid, a "what you can build" band.
 
 ## Do
 
 - Pick `columns` for the widest screen and let the breakpoints do the rest; do not wrap the group in another grid.
-- Leave `mobileColumns` at 1 unless every cell is a mark plus one word — a card with copy needs the whole phone width.
+- Leave `mobileColumns` at 1 unless every cell is a mark plus one word: a card with copy needs the whole phone width.
 - Let an incomplete last row be empty; do not stretch the last card to fill it.
-- Inside a `module` with `padded` off, place the group directly in the body: the header's bottom rule and the column's side rules become the group's top and sides, the group drops its own top and side rules and top corner marks, and the cells' rings land on those rules. The group's bottom rule closes the module, so the module after it passes `divided` as `false` — every seam stays one hairline.
+- Inside a `module` with `padded` off, place the group directly in the body: the header's bottom rule and the column's side rules become the group's top and sides, the group drops its own top and side rules and top corner marks, and the cells' rings land on those rules. The group's bottom rule closes the module, so the module after it passes `divided` as `false`: every seam stays one hairline.
 
 ## Don’t
 
-- When each entry needs a full-measure sentence to be understood — use `DocItem` rows, one column, instead of cells.
+- When each entry needs a full-measure sentence to be understood: use `DocItem` rows, one column, instead of cells.
 - As a general-purpose layout grid for application screens; it is documentation chrome, tied to the `DocProse` ladder.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocCard` — the cell this frames; the group draws the perimeter and the cells paint the internal rules.
-- `RegistrationFrame` — the layout primitive that draws the frame and the corner registration marks.
-- `DocProse` — the contract around it; `data-doc-block` puts the group on the block rung of the prose ladder.
+- `DocCard`: the cell this frames; the group draws the perimeter and the cells paint the internal rules.
+- `RegistrationFrame`: the layout primitive that draws the frame and the corner registration marks.
+- `DocProse`: the contract around it; `data-doc-block` puts the group on the block rung of the prose ladder.
 
 ## Props
 
@@ -52,7 +52,7 @@
 ## Accessibility
 
 - Visible focus: the group is not focusable; a linked `DocCard` inside it carries its own inset focus ring.
-- Keyboard map: none of its own — `Tab` moves through the linked cards in DOM order, which follows the grid's reading order.
+- Keyboard map: none of its own, `Tab` moves through the linked cards in DOM order, which follows the grid's reading order.
 - ARIA: no role is added; the group is pure layout, so assistive tech reads the cards as a plain sequence of links.
 - Contrast: the frame and the hairline rules are decorative; every readable surface belongs to the cells, which own their contrast.
 - Touch target: not applicable; the component itself is not interactive.

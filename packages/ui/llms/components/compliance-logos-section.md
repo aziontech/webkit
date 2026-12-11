@@ -1,6 +1,6 @@
 # Compliance Logos Section
 
-> The compliance band: a framed media split whose copy states the certifications and whose media is a frame grid of badges, each a picture over a check-marked pill, closed by a "see more" cell. It is a page section — the site places it from a `{ _id: 'compliance-logos-section', props }` entry and binds `props` straight onto it — and it composes `module`, `media-split` and `card-grid`.
+> The compliance band: a framed media split whose copy states the certifications and whose media is a frame grid of badges, each a picture over a check-marked pill, closed by a "see more" cell. It is a page section (the site places it from a `{ _id: 'compliance-logos-section', props }` entry and binds `props` straight onto it) and it composes `module`, `media-split` and `card-grid`.
 
 - Import: `import ComplianceLogosSection from '@aziontech/ui/compliance-logos-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -17,12 +17,12 @@
 
 ## Don’t
 
-- For client logos → use `logo-wall-section` or `client-mosaic-section`.
+- For client logos: use `logo-wall-section` or `client-mosaic-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [media-split](media-split.md) — the copy-beside-media band this section renders through.
+- [media-split](media-split.md): the copy-beside-media band this section renders through.
 
 ## Props
 
@@ -52,7 +52,7 @@
 - ARIA: the band is a plain `div`; the named landmark is `media-split`'s own section (labelled by `title`), so no second landmark is added; the badge grid is a list (`role="list"` named by `ariaLabel`) of list items; each badge image carries its `alt`; the check bubble and chevron are `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): pill `var(--text-default)` on `var(--bg-surface-raised)`; see-more `var(--text-muted)` rising to `var(--text-default)` on hover.
 - `motion-reduce:transition-none motion-reduce:transform-none` on both transitions above.
-- Touch target ≥40×40 px — the see-more cell is a full grid cell.
+- Touch target ≥40×40 px: the see-more cell is a full grid cell.
 
 ## Right-to-left
 

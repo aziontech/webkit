@@ -4,8 +4,9 @@
   import Card from '@aziontech/ui/card'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import {
     type ResourceErrorInput,
     resourceErrorKind,
@@ -28,12 +29,16 @@
     itemCount: number
     /** How many resources are selected. */
     selectedCount: number
-    /** The search, trimmed and lower-cased. */
-    needle: string
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
+    /** The filter holds at least one token. */
+    filtered: boolean
     /** The tree the table shows, pruned by the search. */
     visibleTree: ResourceNode[]
     /** The id of the workspace the person is in. */
     currentId: string
+    /** The inspector sits beside the table, so the table drops the columns it shows. */
+    compact: boolean
   }
 
   const props = defineProps<HierarchyResourcesProps>()
@@ -53,20 +58,21 @@
         }
   )
 
-  const query = defineModel<string>('query', { required: true })
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'row-action': [value: DropdownMenuItemValue, row: AccountHierarchyResource]
+    'row-click': [event: MouseEvent | KeyboardEvent, row: AccountHierarchyResource]
   }>()
 
   const clearSelection = () => {
     selectedKeys.value = []
   }
   const clearQuery = () => {
-    query.value = ''
+    query.value = { tokens: [], operation: 'and' }
   }
 </script>
 
@@ -124,10 +130,12 @@
       key="card-1"
       v-else-if="!loading && !itemCount"
       :padded="false"
+      class="flex-1"
     >
       <template #default>
         <EmptyState
           :heading-level="3"
+          class="flex-1"
           size="medium"
           icon="az az-sitemap"
           title="No resources yet"
@@ -147,36 +155,32 @@
     </Card>
 
     <template v-else>
-      <Input
-        v-model="query"
-        placeholder="Search by name, ID, type or label"
-        aria-label="Search resources"
-        class="w-full"
-      >
-        <template #leading>
-          <i
-            class="az az-search"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        placeholder="Filter resources"
+        aria-label="Filter resources"
+      />
 
       <Card
         key="card-3"
-        v-if="needle && !visibleTree.length"
+        v-if="filtered && !visibleTree.length"
         :padded="false"
+        class="flex-1"
       >
         <template #default>
           <EmptyState
             :heading-level="3"
+            class="flex-1"
             size="small"
-            icon="az az-search"
+            icon="az az-filter-off"
             title="No matching resources"
-            :description="`No resource matches “${query.trim()}”.`"
+            description="No resource matches these filters."
           >
             <template #actions>
               <Button
-                label="Clear search"
+                label="Clear filters"
                 variant="outline"
                 size="small"
                 @click="clearQuery"
@@ -195,7 +199,9 @@
         :current-id="currentId"
         :loading="loading"
         :labelledby="`${uid}-resources`"
+        :compact="compact"
         @row-action="(value, row) => emit('row-action', value, row)"
+        @row-click="(event, row) => emit('row-click', event, row)"
       />
     </template>
 

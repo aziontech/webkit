@@ -1,0 +1,329 @@
+<script setup lang="ts">
+  import CodeEditor from '@aziontech/ui/code-editor'
+  import FieldError from '@aziontech/ui/field-error'
+  import ResizablePane from '@aziontech/ui/resizable-pane'
+  import ResizableRoot from '@aziontech/ui/resizable-root'
+  import { toast } from '@aziontech/ui/toast'
+  import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+
+  import {
+    ARGUMENTS_ERROR,
+    argumentsText,
+    documents,
+    loadMonaco,
+    parseArguments,
+    runtimeLabel,
+    tabs
+  } from './edit-function.function-editor'
+  import { sampleService } from './edit-function.sample'
+  import FunctionArguments from './edit-function-function-arguments.vue'
+  import FunctionLeaveDialog from './edit-function-function-leave-dialog.vue'
+  import FunctionSaveBar from './edit-function-function-save-bar.vue'
+  import FunctionSettingsTab from './edit-function-function-settings-tab.vue'
+
+  /** Where the service runs. */
+  export type FunctionEditorEnvironment = 'request' | 'gateway'
+
+  /** The saved service the editor opens on. */
+  export interface FunctionEditorService {
+    /** The service name. */
+    name: string
+    /** Where the service runs. */
+    executionEnvironment: FunctionEditorEnvironment
+    /** Whether the service runs at all. */
+    active: boolean
+    /** The source code. */
+    code: string
+    /** The arguments an instance starts with, as the API's `default_args` object; `{}` for none. */
+    defaultArgs: Record<string, unknown>
+  }
+
+  /** What a save sends: the service with its parsed `defaultArgs`. */
+  export type FunctionEditorValues = FunctionEditorService
+
+  /** A tab of the editor. */
+  export type FunctionEditorTab = 'code' | 'settings'
+
+  /** A document of the Code tab. */
+  export type FunctionEditorDocument = 'code' | 'arguments'
+
+  /** What the `save-bar` slot receives. */
+  export interface FunctionEditorSaveBarSlot {
+    /** The code, arguments or settings hold unsaved edits. */
+    dirty: boolean
+    /** The save is in flight. */
+    saving: boolean
+    /** Why the last save failed. */
+    error: string
+    /** Validates and emits `submit`, as Save does. */
+    save: (event: Event) => void
+    /** Restores the saved service and emits `discard`, as Discard does. */
+    discard: (event: MouseEvent) => void
+  }
+
+  export interface FunctionEditorProps {
+    /** The saved service; the editor opens on it and Discard returns to it. Left out, the sample renders. */
+    service?: FunctionEditorService
+    /** Unsaved edits the editor opens with on top of the service, so it starts dirty. */
+    defaultDraft?: Partial<FunctionEditorService>
+    /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
+    loading?: boolean
+    /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<FunctionEditorProps>(), {
+    service: undefined,
+    defaultDraft: () => ({}),
+    loading: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: FunctionEditorValues]
+    discard: [event: MouseEvent]
+    'editor-ready': [editor: unknown]
+  }>()
+
+  const activeTab = defineModel<FunctionEditorTab>('tab', { default: 'code' })
+  const activeDocument = defineModel<FunctionEditorDocument>('document', { default: 'code' })
+
+  const slots = defineSlots<{
+    /** Actions at the end of the editor toolbar, beside the document switch. */
+    'editor-actions'(): unknown
+    /** A pane under the Code document; when given, a handle splits it from the editor. */
+    'code-panel'(): unknown
+    /** Replaces the save bar, e.g. with a version lifecycle bar; the default is the unsaved-changes bar. */
+    'save-bar'(props: FunctionEditorSaveBarSlot): unknown
+  }>()
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
+
+  const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
+  const draftOf = ({ defaultArgs, ...rest }: FunctionEditorService) => ({
+    ...rest,
+    args: argumentsText(defaultArgs)
+  })
+
+  const split = () => Boolean(slots['code-panel'])
+  const SPLIT_CLASS =
+    'flex min-h-0 w-full flex-1 flex-col max-md:overflow-y-auto! max-md:*:h-auto! max-md:*:shrink-0! max-md:*:basis-auto! ' +
+    'max-md:*:first:h-[60dvh]! max-md:[&>[role=separator]]:hidden'
+  const form = reactive(draftOf(savedService.value))
+  const nameError = ref('')
+  const codeError = ref('')
+  const argsError = ref('')
+  const nameMessageId = useId()
+  const groupName = useId()
+
+  const guard = useLeaveGuard(() => ({ ...form }), {
+    onDiscard: (saved) => Object.assign(form, saved)
+  })
+  Object.assign(form, draftOf({ ...savedService.value, ...props.defaultDraft }))
+  const dirty = guard.isDirty
+  const saving = computed(() => props.loading)
+  const saveError = computed(() => props.error)
+
+  watch(
+    () => JSON.stringify(savedService.value),
+    () => {
+      Object.assign(form, draftOf(savedService.value))
+      guard.commit()
+    }
+  )
+
+  watch(
+    () => props.loading,
+    (now, before) => {
+      if (!before || now || props.error) return
+      guard.commit()
+      toast.success(`${form.name} saved.`)
+    }
+  )
+
+  const clearErrors = () => {
+    nameError.value = ''
+    codeError.value = ''
+    argsError.value = ''
+  }
+  const discard = (event: MouseEvent) => {
+    Object.assign(form, guard.baseline.value)
+    clearErrors()
+    emit('discard', event)
+  }
+  const firstError = () => {
+    if (nameError.value) return { tab: 'settings', document: null, id: 'service-name' } as const
+    if (codeError.value)
+      return { tab: 'code', document: 'code', id: 'service-source-code' } as const
+    if (argsError.value)
+      return { tab: 'code', document: 'arguments', id: 'service-arguments' } as const
+    return null
+  }
+  const save = (event: Event) => {
+    if (saving.value) return
+    const defaultArgs = parseArguments(form.args)
+    nameError.value = form.name.trim() ? '' : 'This field is required.'
+    codeError.value = form.code.trim() ? '' : 'This field is required.'
+    argsError.value = defaultArgs ? '' : ARGUMENTS_ERROR
+    const target = firstError()
+    if (target) {
+      activeTab.value = target.tab
+      if (target.document) activeDocument.value = target.document
+      nextTick(() => document.getElementById(target.id)?.focus())
+      return
+    }
+    const { args: _args, ...service } = form
+    if (defaultArgs) emit('submit', event, { ...service, defaultArgs })
+  }
+  const onSaveShortcut = (event: KeyboardEvent) => {
+    if (!dirty.value || saving.value) return
+    save(event)
+  }
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <section
+      :data-tab="activeTab"
+      class="flex min-h-0 flex-1 flex-col overflow-auto data-[tab=code]:overflow-hidden"
+    >
+      <div class="flex min-h-0 flex-1 flex-col">
+        <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
+          <legend class="sr-only">{{ form.name }} settings</legend>
+          <Transition
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
+            leave-active-class="hidden"
+          >
+            <div
+              v-show="activeTab === 'code'"
+              :data-enter-from="enterFrom ?? undefined"
+              class="flex min-h-0 flex-1 flex-col"
+            >
+              <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div
+                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+                >
+                  <ToggleGroup
+                    v-model="activeDocument"
+                    :options="documents"
+                    aria-label="Editor document"
+                  />
+                  <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
+                    {{
+                      activeDocument === 'code'
+                        ? runtimeLabel + ', running on request'
+                        : 'The arguments every instance starts with, as a JSON object.'
+                    }}
+                  </p>
+                  <slot name="editor-actions" />
+                </div>
+                <div class="flex min-h-0 flex-1 flex-col">
+                  <div
+                    v-show="activeDocument === 'code'"
+                    class="flex min-h-0 flex-1 flex-col"
+                  >
+                    <component
+                      :is="split() ? ResizableRoot : 'div'"
+                      :orientation="split() ? 'vertical' : undefined"
+                      :aria-label="split() ? 'Code and test run' : undefined"
+                      :class="split() ? SPLIT_CLASS : 'flex min-h-0 w-full flex-1 flex-col'"
+                    >
+                      <component
+                        :is="split() ? ResizablePane : 'div'"
+                        :aria-label="split() ? 'Source code' : undefined"
+                        class="flex min-h-0 w-full flex-1 flex-col"
+                      >
+                        <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                          <div class="flex min-h-0 flex-1 flex-col">
+                            <CodeEditor
+                              :readonly="saving"
+                              id="service-source-code"
+                              v-model="form.code"
+                              language="javascript"
+                              path="index.js"
+                              fill
+                              :bordered="false"
+                              pad-line-numbers
+                              :loader="loadMonaco"
+                              :invalid="!!codeError"
+                              aria-label="Source code"
+                              @ready="(editor: unknown) => emit('editor-ready', editor)"
+                              @update:model-value="codeError = ''"
+                            />
+                          </div>
+                        </div>
+                        <div
+                          v-if="codeError"
+                          class="px-(--spacing-sm) py-(--spacing-xs)"
+                        >
+                          <FieldError>{{ codeError }}</FieldError>
+                        </div>
+                      </component>
+                      <slot name="code-panel" />
+                    </component>
+                  </div>
+                  <div
+                    v-show="activeDocument === 'arguments'"
+                    class="flex min-h-0 flex-1 flex-col"
+                  >
+                    <FunctionArguments
+                      v-model:text="form.args"
+                      :saving="saving"
+                      :error="argsError"
+                      @edit="argsError = ''"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Transition>
+          <Transition
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
+            leave-active-class="hidden"
+          >
+            <FunctionSettingsTab
+              v-show="activeTab === 'settings'"
+              :data-enter-from="enterFrom ?? undefined"
+              :form="form"
+              v-model:name-error="nameError"
+              :saving="saving"
+              :name-message-id="nameMessageId"
+              :group-name="groupName"
+            />
+          </Transition>
+        </fieldset>
+      </div>
+    </section>
+    <slot
+      name="save-bar"
+      :dirty="dirty"
+      :saving="saving"
+      :error="saveError"
+      :save="save"
+      :discard="discard"
+    >
+      <FunctionSaveBar
+        :open="dirty || saving"
+        :saving="saving"
+        :error="saveError"
+        @shortcut="onSaveShortcut"
+        @discard="discard"
+        @save="save"
+      />
+    </slot>
+    <FunctionLeaveDialog :guard="guard" />
+  </div>
+</template>

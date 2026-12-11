@@ -43,37 +43,37 @@
   const recordTypes = [
     {
       value: 'A',
-      label: 'A - IPv4 address',
+      label: 'A: IPv4 address',
       placeholder: '192.0.2.1',
       valueHelper: 'Accepts an IPv4 address.'
     },
     {
       value: 'AAAA',
-      label: 'AAAA - IPv6 address',
+      label: 'AAAA: IPv6 address',
       placeholder: '2001:db8::1',
       valueHelper: 'Accepts an IPv6 address.'
     },
     {
       value: 'CNAME',
-      label: 'CNAME - Canonical name',
+      label: 'CNAME: Canonical name',
       placeholder: 'example.com',
       valueHelper: 'Accepts a single hostname.'
     },
     {
       value: 'MX',
-      label: 'MX - Mail exchange',
+      label: 'MX: Mail exchange',
       placeholder: '10 mail.example.com',
       valueHelper: 'Accepts a priority and a mail server, e.g. 10 mail.example.com.'
     },
     {
       value: 'TXT',
-      label: 'TXT - Text',
+      label: 'TXT: Text',
       placeholder: 'v=spf1 include:example.com ~all',
       valueHelper: 'Accepts free-form text.'
     },
     {
       value: 'NS',
-      label: 'NS - Nameserver',
+      label: 'NS: Nameserver',
       placeholder: 'ns1.example.com',
       valueHelper: 'Accepts a nameserver hostname.'
     }

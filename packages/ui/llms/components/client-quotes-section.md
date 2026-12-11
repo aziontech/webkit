@@ -1,6 +1,6 @@
 # Client Quotes Section
 
-> The client-stories band: a framed `quote-tabs` carousel of customer quotes, each signed by its author and marked by the client's logo, with one call to action under it. It is a page section — the site places it from a `{ _id: 'client-quotes-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `quote-tabs` and `button`.
+> The client-stories band: a framed `quote-tabs` carousel of customer quotes, each signed by its author and marked by the client's logo, with one call to action under it. It is a page section (the site places it from a `{ _id: 'client-quotes-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `quote-tabs` and `button`.
 
 - Import: `import ClientQuotesSection from '@aziontech/ui/client-quotes-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -8,7 +8,7 @@
 
 ## When to use
 
-- Rendering page JSON, or you need a whole band with no custom content → the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`quote-tabs`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`quote-tabs`).
 - Use ClientQuotesSection for a band of customer quotes the reader browses by client.
 - To let several customers speak in turn, one at a time, near the end of a page's argument.
 
@@ -22,13 +22,13 @@
 
 ## Don’t
 
-- For one quote beside a logo wall → use `logo-wall-section`.
-- For a scrolling strip of analyst recognitions → use `recognition-marquee-section`.
+- For one quote beside a logo wall: use `logo-wall-section`.
+- For a scrolling strip of analyst recognitions: use `recognition-marquee-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [quote-tabs](quote-tabs.md) — the tabbed quote carousel this band frames.
+- [quote-tabs](quote-tabs.md): the tabbed quote carousel this band frames.
 
 ## Props
 
@@ -66,9 +66,9 @@
 - Visible focus: owned by the composed components.
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
+- Touch target ≥40×40 px: every affordance is a large `button` or spans its cell.
 - ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples
 

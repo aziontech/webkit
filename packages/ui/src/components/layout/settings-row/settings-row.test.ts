@@ -113,7 +113,8 @@ describe('SettingsRow', () => {
 
     const marker = getByTestId('settings-row__required')
     expect(getByTestId('settings-row__title').contains(marker)).toBe(true)
-    expect(marker.textContent?.trim()).toBe('*')
+    expect(marker.getAttribute('data-slot')).toBe('tag')
+    expect(marker.textContent?.trim()).toBe('Required')
     expect(marker.getAttribute('aria-hidden')).toBe('true')
     const optional = render(inList({ title: 'Region' })).container as HTMLElement
     expect(within(optional).queryByTestId('settings-row__required')).toBeNull()

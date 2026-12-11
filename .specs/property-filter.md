@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 07b699affc48098db0c168f2f1eba89f98a7bbf01e5238d560f6474ce9650c90
+checksum: 133ebbdfdce214c3849baad30038a93eac692c023a56e5da0997ed4040f59a0f
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-One field that filters a collection by properties and free text, after Cloudscape's property filter. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Active`); text typed without a property becomes a free-text token. Two or more tokens combine with Match all (and) or Match any (or). With `mode="query"` the same field edits one query string instead (`level = Error AND method = GET`), after the Console Kit events query bar: suggestions follow the word at the caret (a field, an operator, a value, then AND or OR), a check explains what is wrong under the field, and Enter submits the text with its flat token list. Since spec v4, tokens mode also builds one level of nested conditions (`grouped`: each group has its own Match all / Match any, and the groups combine with the query's operation — `(Status = Active or Status = Paused) and (Region = US East or Region = EU West)`), fetches the values of a property as the person types (`loadValues`, with a loading and an error row and a count per value), groups the operator suggestions (Equality, Comparison, Text match), and hands the value of a property marked `customValue` to the `value` slot (a date picker, a number range). It edits a `PropertyFilterQuery` and never filters anything itself: `useCollection` (or the server) applies the query, and `propertyFilterProps` binds the query, the properties and the match count in one `v-bind`.
+One field that filters a collection by properties and free text, after Cloudscape's property filter. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Active`); text typed without a property becomes a free-text token. Two or more tokens combine with Match all (and) or Match any (or). With `mode="query"` the same field edits one query string instead (`level = Error AND method = GET`), after the Console Kit events query bar: suggestions follow the word at the caret (a field, an operator, a value, then AND or OR), a check explains what is wrong under the field, and Enter submits the text with its flat token list. Since spec v4, tokens mode also builds one level of nested conditions (`grouped`: each group has its own Match all / Match any, and the groups combine with the query's operation, `(Status = Active or Status = Paused) and (Region = US East or Region = EU West)`), fetches the values of a property as the person types (`loadValues`, with a loading and an error row and a count per value), groups the operator suggestions (Equality, Comparison, Text match), and hands the value of a property marked `customValue` to the `value` slot (a date picker, a number range). It edits a `PropertyFilterQuery` and never filters anything itself: `useCollection` (or the server) applies the query, and `propertyFilterProps` binds the query, the properties and the match count in one `v-bind`.
 
 ## When to use
 
@@ -26,17 +26,17 @@ One field that filters a collection by properties and free text, after Cloudscap
 
 ## When NOT to use
 
-- A single text search over a short list → use `input` bound to `filterProps`.
-- A few fixed choices always on screen → use `toggle-group` or `chip` filters.
+- A single text search over a short list: use `input` bound to `filterProps`.
+- A few fixed choices always on screen: use `toggle-group` or `chip` filters.
 - Inside a DataTable toolbar, `TableFilter type="property"` renders this field wired to the table's filters; bind PropertyFilter to `useCollection` yourself only for OR queries or free text.
-- Faceted picks from a known set of values per field (status, region, owner), shown as chips → use `filter-menu`. PropertyFilter is for expression search: typed tokens, operators, free text and a query people keep as text.
+- Faceted picks from a known set of values per field (status, region, owner), shown as chips: use `filter-menu`. PropertyFilter is for expression search: typed tokens, operators, free text and a query people keep as text.
 
 ## Related
 
-- `use-collection` — applies the query; `propertyFilterProps` is the binding.
-- `table` — the collection it usually filters.
-- `card-list` — the card form of a collection.
-- `collection-preferences` — the panel that sits beside it in the controls row.
+- `use-collection`: applies the query; `propertyFilterProps` is the binding.
+- `table`: the collection it usually filters.
+- `card-list`: the card form of a collection.
+- `collection-preferences`: the panel that sits beside it in the controls row.
 
 ## Best practices
 
@@ -282,12 +282,12 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 ## Examples
 
-- Default — tokens, operation and count.
-- WithCollection — bound to `useCollection` and a `Table`; justified because the binding is the main use.
-- QueryMode — `mode="query"` with a match count; justified because the mode changes the whole interaction.
-- Disabled — applied tokens shown read-only; justified because `disabled` locks every control and the state must be visible.
-- Groups — `grouped` with two groups bound to `useCollection`; justified because nested and / or is a separate interaction (Add group, per-group toggle).
-- AsyncValues — `loadValues` with counts, the loading row and an error, plus a `customValue` date property in the `value` slot; justified because neither the async states nor the slot are reachable from another example.
+- Default: tokens, operation and count.
+- WithCollection: bound to `useCollection` and a `Table`; justified because the binding is the main use.
+- QueryMode: `mode="query"` with a match count; justified because the mode changes the whole interaction.
+- Disabled: applied tokens shown read-only; justified because `disabled` locks every control and the state must be visible.
+- Groups: `grouped` with two groups bound to `useCollection`; justified because nested and / or is a separate interaction (Add group, per-group toggle).
+- AsyncValues: `loadValues` with counts, the loading row and an error, plus a `customValue` date property in the `value` slot; justified because neither the async states nor the slot are reachable from another example.
 
 ## Constraints — DO NOT
 

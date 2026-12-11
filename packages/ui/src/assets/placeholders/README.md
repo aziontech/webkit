@@ -14,6 +14,7 @@ runs as pasted, it passes a neutral stand-in from this folder:
 placeholder-image.svg   any photo, cover, banner or screenshot
 placeholder-clip.webm   any screen recording (2 s, loops)
 placeholder-audio.webm  any voice note, podcast or audio answer (2 s)
+placeholder-avatar-1.jpg … placeholder-avatar-10.jpg  a person's photo in an Avatar (128 px)
 ```
 
 - `placeholder-image.svg` is 3:2 by default and fills any box: `object-cover` crops it, a
@@ -22,6 +23,7 @@ placeholder-audio.webm  any voice note, podcast or audio answer (2 s)
   with no sound track, so never pass it to an audio element: Firefox refuses it there.
 - `placeholder-audio.webm` is a soft three-note chime, Opus in WebM, 9 KB. It plays in every
   engine, so `AudioPlayer` examples use it.
+- The avatar photos are stock portraits from pravatar.cc, copied into the package so nothing loads from a third party. Women are 1, 5 and 7; men 2, 3, 4, 6, 8, 9 and 10; Jane Doe is always 1, the sign-in account (John Smith) 9 and the console account (Daniel Park) 10. A block puts them in its `sample.ts` (`avatar: janeDoeAvatar`), never in a part, so an app that feeds its own people shows their photos or their initials.
 - Import them like any asset (`import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'`)
   and replace them with the app's own media. A list that keys on the URL (`PhotoMarqueeSection`) needs a
   distinct URL per item: append a fragment (`placeholderImage + '#office-desks'`).

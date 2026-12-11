@@ -1,6 +1,6 @@
 # Tooltip
 
-> Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it. Use for icon-only buttons, abbreviations, or any control whose meaning is not obvious from its label alone. **Not** for rich content or interactive children — use `popover` instead.
+> Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it. Use for icon-only buttons, abbreviations, or any control whose meaning is not obvious from its label alone. **Not** for rich content or interactive children: use `popover` instead.
 
 - Import: `import Tooltip from '@aziontech/ui/tooltip'`
 - Category: overlay · Surface: app · Structure: monolithic
@@ -24,18 +24,18 @@
 
 ## Don’t
 
-- The content has links, buttons or more than one line of structure → use `popover`.
-- An explanation, an info glyph, or anything over a few words (about 80 characters) → use `hint`.
-- A read-only rich preview (a definition, a glossed term in documentation prose) → use `hover-card`.
-- Guidance or errors the user needs to complete a field → use `field-error`.
+- The content has links, buttons or more than one line of structure: use `popover`.
+- An explanation, an info glyph, or anything over a few words (about 80 characters): use `hint`.
+- A read-only rich preview (a definition, a glossed term in documentation prose): use `hover-card`.
+- Guidance or errors the user needs to complete a field: use `field-error`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [popover](popover.md) — click-opened, interactive, with a header, body and footer.
-- [hint](hint.md) — the info glyph that opens a short note on click; use it for explanations, never a tooltip.
-- [hover-card](hover-card.md) — read-only rich preview on hover or focus; DocMarkdown's `<Tooltip>` tag renders one.
-- [icon-button](icon-button.md) — the most common trigger; it still needs its own `ariaLabel`.
+- [popover](popover.md): click-opened, interactive, with a header, body and footer.
+- [hint](hint.md): the info glyph that opens a short note on click; use it for explanations, never a tooltip.
+- [hover-card](hover-card.md): read-only rich preview on hover or focus; DocMarkdown's `<Tooltip>` tag renders one.
+- [icon-button](icon-button.md): the most common trigger; it still needs its own `ariaLabel`.
 
 ## Props
 
@@ -68,10 +68,10 @@
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-state` values: `open` | `closed`
 - `data-disabled` mirrors the `disabled` prop
-- `data-side`: `top` | `bottom` | `start` | `end` — the side the panel landed on after flipping, on the trigger wrapper and the panel
-- `data-align`: `start` | `center` | `end` — the alignment the panel landed on
+- `data-side`: `top` | `bottom` | `start` | `end`, the side the panel landed on after flipping, on the trigger wrapper and the panel
+- `data-align`: `start` | `center` | `end`, the alignment the panel landed on
 - `start` and `end` follow the text direction: under `dir="rtl"`, `side="start"` opens on the right and `align="start"` lines the panel up with the trigger's right edge
-- `data-anchored` on the panel once its opening position has landed — the flag that lets a re-anchor animate while the entrance stays the open animation
+- `data-anchored` on the panel once its opening position has landed: the flag that lets a re-anchor animate while the entrance stays the open animation
 
 ## Accessibility
 
@@ -82,9 +82,9 @@
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content. A tooltip the parent holds open through `v-model:open` or `defaultOpen` is not counted, so it stays open. Tests: `tooltip.test.ts` › one tooltip at a time.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap). Inside a `Dialog`, `Drawer` or `Popover`, the first `Escape` closes only the tooltip; the next one reaches the host. Tests: `tooltip.test.ts` › inside an open Dialog, Escape closes only the tooltip.
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.
-- Contrast ≥4.5:1 — text against surface verified in both light and dark modes.
+- Contrast ≥4.5:1: text against surface verified in both light and dark modes.
 - `motion-reduce:animate-none` on the panel; reduced-motion users get instant show/hide.
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility — flag in docs).
+- Touch target ≥40×40 px on the trigger (the consumer's responsibility: flag in docs).
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `tooltip`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

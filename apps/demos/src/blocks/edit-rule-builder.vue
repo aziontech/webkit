@@ -1,0 +1,423 @@
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
+  import DrawerTrigger from '@aziontech/ui/drawer-trigger'
+  import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
+  import PanelBody from '@aziontech/ui/panel-body'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import PanelHeader from '@aziontech/ui/panel-header'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
+
+  import { PHASES } from './edit-rule-builder.rule-behavior-data'
+  import { behaviorAllowedIn, behaviorArgument, createCatalog } from './edit-rule-builder.rule-catalog'
+  import { createIds, criteriaErrorsOf, isValid, valuesOf } from './edit-rule-builder.rule-form'
+  import RuleBehaviors from './edit-rule-builder-rule-behaviors.vue'
+  import RuleCriteria from './edit-rule-builder-rule-criteria.vue'
+  import RuleGeneral from './edit-rule-builder-rule-general.vue'
+  import RuleLeaveDialog from './edit-rule-builder-rule-leave-dialog.vue'
+
+  /** One condition: a variable compared with an argument. */
+  export interface RuleBuilderCondition {
+    /** The variable to compare, such as the request URI. */
+    variable: string
+    /** The comparison, such as is-equal or matches. */
+    operator: string
+    /** The value compared with; empty for exists and does-not-exist. */
+    argument: string
+  }
+
+  /** One behavior: its type and the argument fields that type takes. */
+  export interface RuleBuilderBehavior {
+    /** The behavior, such as rewrite-request or set-cache-policy. */
+    type: string
+    /** The argument fields, such as target or cacheId. */
+    [field: string]: string
+  }
+
+  /** A rule as the drawer opens on it, and the values Save sends. */
+  export interface RuleBuilderRule {
+    /** Names the rule in the list. */
+    name: string
+    /** A note for whoever reads the rule next. */
+    description: string
+    /** The phase the rule runs in, one of `phases`. */
+    phase: string
+    /** Groups of conditions: every condition in a group must match, any one group is enough. */
+    criteria: RuleBuilderCondition[][]
+    /** What the rule does, top to bottom. */
+    behaviors: RuleBuilderBehavior[]
+    /** Whether the rule runs. */
+    active: boolean
+  }
+
+  /** A phase a rule can run in, such as an application's request and response or a firewall's single phase. */
+  export interface RuleBuilderPhase {
+    /** Sent as the rule's `phase`. */
+    value: string
+    /** The choice card title, e.g. Request phase. */
+    label: string
+    /** One sentence on what rules in this phase act on. */
+    description: string
+  }
+
+  /** A policy a policy behavior can pick; `scope: 'any'` also runs in the response phase. */
+  export interface RuleBuilderPolicy {
+    /** The policy id. */
+    value: string
+    /** The policy name. */
+    label: string
+    /** request, or any. */
+    scope: string
+  }
+
+  /** The option lists the select arguments read; each left out uses the sample list. */
+  export interface RuleBuilderSources {
+    /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
+    options?: Record<string, SelectOptionItem[]>
+    /** The policies a policy behavior picks from. */
+    policies?: RuleBuilderPolicy[]
+    /** The variables every phase offers to a condition. */
+    variables?: string[]
+    /** The variables only one phase offers, keyed by phase. */
+    phaseVariables?: Record<string, string[]>
+    /** The network lists an is-in-list or is-not-in-list condition picks from. */
+    networkLists?: SelectOptionItem[]
+  }
+
+  export interface RuleBuilderProps {
+    /** The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, it adds a new rule. */
+    rule?: RuleBuilderRule | null
+    /** The save is in flight: the form locks and Save spins; when it ends with no error the drawer closes. */
+    loading?: boolean
+    /** Why the save failed, shown in the danger alert at the top of the drawer; the form is kept. */
+    error?: string
+    /** The drawer starts open when `v-model:open` is not bound. */
+    defaultOpen?: boolean
+    /** The phases a rule can run in; one phase shows it locked. Left out, an application's request and response. */
+    phases?: RuleBuilderPhase[]
+    /** The option lists for select arguments, variables and network lists. */
+    sources?: RuleBuilderSources
+    /** Shows the rule without editing: every field is locked, Save and Delete rule are gone and Cancel reads Close. */
+    readonly?: boolean
+    /** Renders the Add rule or Edit rule trigger; false when the app opens the drawer through `v-model:open`. */
+    trigger?: boolean
+  }
+
+  const props = withDefaults(defineProps<RuleBuilderProps>(), {
+    rule: null,
+    loading: false,
+    error: '',
+    defaultOpen: false,
+    phases: () => PHASES,
+    sources: () => ({}),
+    readonly: false,
+    trigger: true
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: RuleBuilderRule]
+    delete: [event: Event, rule: RuleBuilderRule]
+  }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+  if (props.defaultOpen && !open.value) open.value = true
+  const editing = computed(() => props.rule !== null)
+
+  const { newCondition, newBehavior, blankForm, formFor } = createIds()
+
+  const form = reactive(blankForm(props.phases[0]?.value ?? ''))
+  const catalog = createCatalog(() => props.sources)
+  const submitted = ref(false)
+  const submitting = computed(() => props.loading)
+  const locked = computed(() => submitting.value || props.readonly)
+  const pending = ref(false)
+  const saveError = ref('')
+  const nameError = computed(() => submitted.value && !form.name.trim())
+  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !locked.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const close = () => {
+    leaveGuard.commit()
+    open.value = false
+  }
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
+  watch(
+    open,
+    (isOpen) => {
+      if (!isOpen) return
+      Object.assign(form, formFor(props.rule, props.phases[0]?.value ?? ''))
+      leaveGuard.commit()
+      submitted.value = false
+      pending.value = false
+      saveError.value = ''
+    },
+    { immediate: true }
+  )
+
+  const title = computed(() => {
+    if (props.readonly) return 'Rule'
+    return editing.value ? 'Edit rule' : 'Add rule'
+  })
+
+  watch(
+    () => form.phase,
+    (phase) => {
+      form.behaviors.forEach((behavior, index) => {
+        if (!behaviorAllowedIn(behavior.type, phase)) {
+          form.behaviors[index] = { type: 'deliver', id: behavior.id }
+          return
+        }
+        const argument = behaviorArgument(behavior.type)
+        if (argument?.kind !== 'select') return
+        const stillOffered = catalog
+          .behaviorOptions(argument.source, phase)
+          .some((option) => option.value === behavior[argument.field])
+        if (!stillOffered) behavior[argument.field] = ''
+      })
+    }
+  )
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  watch(
+    () => props.error,
+    (message) => {
+      if (open.value) saveError.value = message
+    }
+  )
+
+  watch(
+    () => props.loading,
+    (now, was) => {
+      if (!was || now || !pending.value) return
+      pending.value = false
+      if (props.error) {
+        saveError.value = props.error
+        return
+      }
+      close()
+    }
+  )
+  const remove = (event: Event) => {
+    if (props.rule) emit('delete', event, props.rule)
+  }
+
+  const submit = async (event: Event) => {
+    submitted.value = true
+    if (locked.value) return
+    if (!isValid(form)) {
+      nextTick(() =>
+        formEl.value
+          ?.querySelector<HTMLElement>(
+            ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
+          )
+          ?.focus()
+      )
+      return
+    }
+    saveError.value = ''
+    emit('submit', event, valuesOf(form))
+    await nextTick()
+    if (props.loading) {
+      pending.value = true
+      return
+    }
+    if (props.error) {
+      saveError.value = props.error
+      return
+    }
+    close()
+  }
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save rule',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !locked.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
+</script>
+
+<template>
+  <Drawer
+    :open="open"
+    size="large"
+    side="end"
+    @update:open="requestOpen"
+  >
+    <DrawerTrigger v-if="trigger">
+      <Button
+        v-if="editing"
+        label="Edit rule"
+        icon="az az-pencil"
+        variant="outline"
+        size="medium"
+      />
+      <div
+        v-else
+        class="w-full md:w-fit"
+      >
+        <Button
+          label="Add rule"
+          icon="az az-plus"
+          variant="outline"
+          size="medium"
+          class="w-full"
+        />
+      </div>
+    </DrawerTrigger>
+    <DrawerContent>
+      <form
+        ref="formEl"
+        class="flex min-h-0 flex-1 flex-col"
+        :aria-label="title"
+        novalidate
+        @submit.prevent="submit"
+      >
+        <PanelHeader class="w-full">
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+            <DrawerTitle>{{ title }}</DrawerTitle>
+            <p class="text-body-sm text-(--text-muted)">
+              Choose when this rule runs and what it does.
+            </p>
+          </div>
+        </PanelHeader>
+
+        <PanelBody>
+          <div
+            v-if="saveError"
+            class="mb-(--spacing-md)"
+          >
+            <Alert
+              severity="danger"
+              :label="saveError"
+              data-testid="rule-builder-save-error"
+            />
+          </div>
+          <fieldset
+            class="m-0 flex min-w-0 flex-col border-0 p-0"
+            :disabled="locked"
+          >
+            <legend class="sr-only">{{ title }}</legend>
+            <RuleGeneral
+              v-model:name="form.name"
+              v-model:description="form.description"
+              :phase="form.phase"
+              @update:phase="(value: string) => (form.phase = value)"
+              :phases="phases"
+              :editing="editing"
+              :disabled="locked"
+              :name-error="nameError"
+            />
+
+            <RuleCriteria
+              v-model:criteria="form.criteria"
+              :phase="form.phase"
+              :disabled="locked"
+              :errors="criteriaErrors"
+              :new-item="newCondition"
+              :catalog="catalog"
+            />
+
+            <RuleBehaviors
+              v-model:behaviors="form.behaviors"
+              :phase="form.phase"
+              :disabled="locked"
+              :submitted="submitted"
+              :new-item="newBehavior"
+              :catalog="catalog"
+            />
+
+            <SettingsGroup
+              label="Status"
+              hint="An inactive rule stays in the list and in its place in the order, but is skipped at runtime."
+            >
+              <Card :padded="false">
+                <template #default>
+                  <Item.List>
+                    <SettingsRow
+                      title="Active"
+                      description="Turn the rule on right after it is created."
+                      variant="compact"
+                    >
+                      <Switch
+                        v-model="form.active"
+                        aria-label="Active"
+                        :disabled="locked"
+                      />
+                    </SettingsRow>
+                  </Item.List>
+                </template>
+              </Card>
+            </SettingsGroup>
+          </fieldset>
+        </PanelBody>
+
+        <PanelFooter>
+          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+            <Button
+              v-if="editing && !readonly"
+              type="button"
+              label="Delete rule"
+              variant="ghost"
+              size="medium"
+              icon="az az-trash"
+              class="me-auto"
+              :disabled="submitting"
+              @click="remove"
+            />
+            <Button
+              type="button"
+              :label="readonly ? 'Close' : 'Cancel'"
+              variant="outline"
+              size="medium"
+              :disabled="submitting"
+              @click="requestOpen(false)"
+            />
+            <Button
+              key="button-2"
+              v-if="!readonly"
+              variant="primary"
+              size="medium"
+              :loading="submitting"
+              type="submit"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
+        </PanelFooter>
+      </form>
+    </DrawerContent>
+  </Drawer>
+  <RuleLeaveDialog :guard="leaveGuard" />
+</template>

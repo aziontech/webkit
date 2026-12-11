@@ -1,16 +1,16 @@
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row) and `CollectionPreferences`, a dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties: the block is generic over its row (an `id` and a `name`; status, owner, last modified and domains show only when the rows carry them), and `title`, `description`, `noun`, `basePath` (row and Create hrefs), `columns` and `properties` replace the resource copy and the default columns. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row), Columns (a menu of checkbox items in groups that shows or hides each column; Name always shows) and View settings (a popover for density, column lines, row stripes, wrapped lines, resizable columns, movable columns and Reset Columns, each saved with the list); with Movable columns on, each header carries a grip that drags the column or moves it with the arrow keys. The columns, their order and widths, and the appearance are saved in localStorage through the collection preferences. Any resource index takes this shape with its own columns and properties: the block is generic over its row (an `id` and a `name`; status, owner, last modified and domains show only when the rows carry them), and `title`, `description`, `noun`, `basePath` (row and Create hrefs), `columns` and `properties` replace the resource copy and the default columns. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
 
-list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys
+list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys; columns menu; toggle columns; view settings; movable columns; reorder columns; column groups; mover colunas; menu de colunas
 
 The first-level index of one resource type, in rows. The user lands here from the sidebar to find a resource among many, narrow the list by its attributes, compare records column by column, and act on one: open it, deploy it, clone it, delete it, or create a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over one band: the controls row and the table it narrows.
 
@@ -47,31 +47,35 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the
 
 Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
-### D. Table preferences — `CollectionPreferences` (required)
+### D. Columns menu — `DropdownMenu` (required)
 
-The last control of the row. `CollectionPreferences` bound with `v-bind="preferencesProps"` opens a dialog that edits a draft and applies it on Confirm: the page size (10, 25, 50), the columns (shown, hidden and reordered), wrapped lines, striped rows and density. The Name and actions columns are `hideable: false`, so the panel locks them. `preferences.storageKey` saves the choice in localStorage per list; `defaults.columns` hides the ID column until someone shows it.
+An outlined medium Columns button (the `az-columns-3` icon with its label from 40rem up, the icon alone below it, named Columns either way) opens a `DropdownMenu` of checkbox items, one per column, that shows or hides the column at once and stays open. The columns are listed in groups (General, Settings, Activity; `lib/column-groups.ts` sorts them by key and a `groups` prop can claim ids), and a list with a single group reads Toggle columns. A column with `hideable: false` (Name) is checked and disabled with the reason Always shown; the actions column is never listed. It writes the `columns` of the collection preferences through `preferencesProps`, so the choice is saved in localStorage per list (`preferences.storageKey`), and `defaults.columns` hides the ID column until someone shows it.
 
-### E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
+### E. View settings — `Popover`, `Select`, `Switch` (required)
+
+The last control of the row: an outlined medium `IconButton` (View settings, with a `Tooltip` of the same words) opens a `Popover` in two labelled sections; its tooltip closes when the popover opens. Appearance holds Density (a small `Select`: Comfortable or Compact), Column lines, Row stripes and Wrap lines. Columns holds Resizable columns and Movable columns. Every one is a collection preference (`density`, `columnLines`, `striped`, `wrapLines`, `resizableColumns`, `movableColumns`), so the part only reads `preferencesProps.preferences` and writes through its `onUpdate:preferences`: `tableProps` sets `divided`, `resizable` and `movable` on every column but the actions, the headers show their lines, resize dividers and grips, the settings are saved with the list (`storageKey`), and a list page needs no wiring of its own. All start off: the block sets `defaults: { resizableColumns: false }`, since a collection resizes by default. A column moved by its grip or with the arrow keys is saved in the preferences' column order by `tableProps`. Reset Columns clears the saved order, visibility and widths, which puts them back to the list's defaults (`defaults.columns`). Each setting applies at once; there is no Confirm. The page size stays in the pagination footer.
+
+### F. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
 
 `Card :padded="false"` around `DataTable :bordered="false"` bound with `v-bind="tableProps"`, which hands it one page of rows, the ordered and visible columns, the sort, density, wrap and stripes, while `<DataTablePagination v-bind="paginationProps" manual />` in its `pagination` slot is the pagination footer; the table renders and never filters or slices on its own. `sortable` makes Name, Status and Last modified sortable; `:loading` joins Refresh with the collection's own fetch. The Name column is `principal`; the actions column is `type: 'action'`. Status comes right after Name, so a phone shows the column people scan without scrolling. While the table is narrower than `--container-sm` (a phone), ID, Domains and Last modified hide (`narrow: false`), so Name, Status and the row menu fit whole and the frozen actions column never covers half a cell; from there up the table keeps its grid and scrolls sideways inside the card, as the console does. Do not set `stackable` on a resource index, whose rows are compared across columns.
 
-### F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
+### G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
 
 Every cell is a preset from `@aziontech/ui/table`, so the list reads like every other Azion UI list. Name is `TableCellLink` with `to` and `destination="Resources"` (the tooltip says where it leads). ID is `TableCellId` (copy button named after the resource). The domain is `TableCellLink` with `href` (opens in a new tab, external mark, copy button) and the other domains as `more`: a `+N` `OverflowCount` whose popover counts them and searches once the list is long. Status is `TableCellStatus`. Last modified is `TableCellTime` on the `modifiedAt` timestamp: the author's avatar and a relative time that updates every minute, the absolute time in its tooltip.
 
-### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
 `TableCellActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
 
-### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+### I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
 The `edit/edit-delete-dialog` contract, drawn by the page and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
-### I. No matching resources — `EmptyState`, `Button` (required)
+### J. No matching resources — `EmptyState`, `Button` (required)
 
 When `status` is `no-match`, the table's `#empty` slot holds a medium `EmptyState` with the filter-slash glyph, "No matching resources", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The heading, the filter tokens and the table header stay, so the user can see and undo what hid the rows.
 
-### J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
+### K. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 
 When `error` is set, the error's kind picks the state (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`): a 401 or 403 is a permission state (a flush `Card` with a lock `EmptyState`, "You can't view these resources", no Retry, since retrying will not help), a 404 or 410 a not-found state, and anything else a danger `Alert` with the message, the request ID when the error carries one, and a Retry action bound to the app's reload. The heading and the controls row stay.
 
@@ -81,7 +85,7 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV, Columns and View settings) is the private part `parts/collection-controls.vue`, which renders `parts/columns-menu.vue` and `parts/view-settings.vue` from the collection's `preferencesProps` alone; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 | Prop          | Type                      | What it does                                                                                                                                                                                                               |
 | ------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -152,7 +156,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - Keep the controls row and the table in one band at the group gap; the heading sits one section step above.
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
-- Keep `CollectionPreferences` the last control of the row and every control on it medium.
+- Keep Columns and View settings the last two controls of the row, in that order, and every control on it medium.
 - Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for the permission or not-found state (403, 404) or a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
@@ -161,7 +165,8 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 
 - Don't add a search `Input`, a filter popover, a chip row or a row of `Select`s beside the `PropertyFilter`; one control narrows the list.
 - Don't filter, sort or page rows in a `computed` outside the collection, or pass `:data`, a non-manual `DataTablePagination` or a `TableSearch` `v-model` by hand beside `tableProps`; page with `<DataTablePagination v-bind="paginationProps" manual />` in the `pagination` slot.
-- Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
+- Don't add a preferences dialog beside the Columns menu and View settings, or a second place that hides, orders or resizes columns; both write the one collection preferences value.
+- Don't turn Movable columns on by default; the grips are for someone arranging the table, not for every visit.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
 - Don't show the state-first-use empty state when filters hide every row, or Clear filters when the account has none.
@@ -173,7 +178,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
 - **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
-- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Table preferences".
+- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". The column controls are "Columns" and "View settings"; the settings read "Density", "Column lines", "Row stripes", "Wrap lines", "Resizable columns", "Movable columns" and "Reset Columns".
 - **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
 - **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to start serving traffic on your domains." The noun is used as written, so acronyms keep their capitals ("No DNS zones yet").
@@ -185,9 +190,10 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder; each token's remove button names the token, and the match count is announced after each change.
 - Every icon-only button has an `aria-label`; decorative icons carry `aria-hidden="true"`.
-- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Preferences, table, pagination.
+- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Columns, View settings, table, pagination.
 - The delete dialog traps focus, is named by its title and labels its input by the prompt.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu is a menu of `menuitemcheckbox` items that stays open while columns are toggled; the View settings popover labels each switch with its row text and the Density select with `aria-label`, and both return focus to their trigger when they close.
+- A column moves without a pointer: Tab to its grip, then Arrow Left or Arrow Right (Home and End for the ends); the move is announced.
 - Sorting is announced by the table header; the row menu is reachable by keyboard and closes back to its trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the focused row as View details does (a click on the row itself does nothing; the name link opens it), and Delete or Backspace opens the delete dialog for it. After a delete, focus lands on the next row (the previous one when the last row went).
@@ -195,31 +201,31 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 
 ## States
 
-- Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
+- Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
 - Empty: `resources` is `[]` with no filter; `useCollection` reports `empty`, the heading and controls stay, and the `#first-use` slot (when the page fills it and `firstUse` is not `false`) or a flush card with Create resource replaces the table.
-- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and the table's place goes to a permission state for a 401/403 (no Retry), a not-found state for a 404/410, or else a danger `Alert` with the message, the request ID and Retry. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
+- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and the table's place goes to a permission state for a 401/403 (no Retry), a not-found state for a 404/410, or else a danger `Alert` with the message, the request ID and Retry. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV, Columns and View settings are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
 
-- `view/view-card` — the same collection, rendered as selectable cards.
-- `create/create-page` — where the Create action leads for a short form.
-- `create/create-drawer` — create without leaving the list when the form is three fields or fewer.
-- `detail/detail-resource` — where a row name leads; its Deployments tab renders the Deployments table without the page heading.
-- `edit/edit-delete-dialog` — the dialog behind the row menu's Delete.
-- `state/state-first-use` — the module before its first resource.
-- `DataTable` and `useCollection` — the table this page wraps and the state behind it; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.
+- `view/view-card`: the same collection, rendered as selectable cards.
+- `create/create-page`: where the Create action leads for a short form.
+- `create/create-drawer`: create without leaving the list when the form is three fields or fewer.
+- `detail/detail-resource`: where a row name leads; its Deployments tab renders the Deployments table without the page heading.
+- `edit/edit-delete-dialog`: the dialog behind the row menu's Delete.
+- `state/state-first-use`: the module before its first resource.
+- `DataTable` and `useCollection`: the table this page wraps and the state behind it; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.
 
 ## Variants
 
 - `Default` — primary (the code below)
 - `Empty` — Every resource deleted on an account that is not new: `useCollection` reports `empty` (not `no-match`), so the page keeps its heading and controls, and the table, without its header or footer, gives way to a flush Card that holds only a medium EmptyState led by the resource glyph, with the primary Create resource; the heading hides its own Create and keeps Documentation, so neither action appears twice.
-- `Loading` — The first load: the heading stays, the PropertyFilter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows under the column header.
+- `Loading` — The first load: the heading stays, the PropertyFilter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows under the column header.
 - `Error` — The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place, as the primary does when `useCollection` reports `error`.
 - `NoMatch` — A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.
-- `Deployments` — The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV and preferences; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled unless the run is Ready and not already in Production): Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.
+- `Deployments` — The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV, Columns and View settings; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled unless the run is Ready and not already in Production): Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.
 
 Each variant is the same screen in another state: `get_block("view/view-table", { variant })`, or the file under `blocks/view/view-table/variants/`.
 
@@ -418,7 +424,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: `${nounKey(noun.value)}-table`,
-      defaults: { columns: [{ id: 'id', visible: false }] }
+      defaults: { columns: [{ id: 'id', visible: false }], resizableColumns: false }
     },
     url: true
   })
@@ -428,6 +434,9 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   const emptyList = computed(() => status.value === 'empty' && !props.loading)
   const showFirstUse = computed(() => props.firstUse ?? emptyList.value)
   const showEmpty = computed(() => showFirstUse.value || emptyList.value)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const pending = ref(null) as Ref<TRow | null>
   const deleteOpen = ref(false)
@@ -467,8 +476,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="title"
         :description="description"
@@ -496,8 +505,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -508,7 +517,10 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <TableViewError
               v-if="error"
               :error="error"
@@ -526,10 +538,12 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
               key="card-1"
               v-else-if="showEmpty"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-box"
                   :title="copy.emptyTitle"
                   :description="copy.emptyDescription"
@@ -551,6 +565,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DataTable
@@ -586,7 +601,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                       "
                       :noun="{ one: 'domain', other: 'domains' }"
                       copyable
-                      wrap-lines
                     />
                   </template>
                   <template #cell-status="{ row }">
@@ -786,6 +800,87 @@ export const sampleDeployments: Deployment[] = [
 ]
 ```
 
+## `lib/column-groups.ts`
+
+```ts
+import type { CollectionPreferenceColumn } from '@aziontech/ui/use-collection'
+
+/** One group of the Columns menu; `columns` lists the column ids it owns, ahead of the built-in sorting. */
+export interface ColumnGroup {
+  /** Stable key of the group. */
+  id: string
+  /** The group's heading in the menu. */
+  label: string
+  /** Column ids this group owns. */
+  columns?: string[]
+}
+
+/** A group with the columns it shows. */
+export interface ColumnGroupView {
+  /** Stable key of the group. */
+  id: string
+  /** The group's heading in the menu. */
+  label: string
+  /** The columns of the group, in the order the table declares them. */
+  columns: CollectionPreferenceColumn[]
+}
+
+export const GENERAL_GROUP: ColumnGroup = { id: 'general', label: 'General' }
+export const SETTINGS_GROUP: ColumnGroup = { id: 'settings', label: 'Settings' }
+export const ACTIVITY_GROUP: ColumnGroup = { id: 'activity', label: 'Activity' }
+
+export const DEFAULT_COLUMN_GROUPS: ColumnGroup[] = [GENERAL_GROUP, SETTINGS_GROUP, ACTIVITY_GROUP]
+
+const GENERAL_KEYS = new Set([
+  'name',
+  'key',
+  'id',
+  'version',
+  'description',
+  'domain',
+  'subject',
+  'repository',
+  'email'
+])
+
+const ACTIVITY_KEYS = new Set([
+  'status',
+  'state',
+  'modifiedAt',
+  'createdAt',
+  'deployedAt',
+  'expiresAt',
+  'lastUsedAt'
+])
+
+const builtInGroupOf = (id: string): string => {
+  if (GENERAL_KEYS.has(id)) return GENERAL_GROUP.id
+  if (ACTIVITY_KEYS.has(id)) return ACTIVITY_GROUP.id
+  return SETTINGS_GROUP.id
+}
+
+export const groupColumns = (
+  columns: readonly CollectionPreferenceColumn[],
+  groups: readonly ColumnGroup[] = DEFAULT_COLUMN_GROUPS
+): ColumnGroupView[] => {
+  const known = new Set(groups.map((group) => group.id))
+  const last = groups[groups.length - 1]?.id
+  const ownerOf = (id: string): string | undefined => {
+    const declared = groups.find((group) => group.columns?.includes(id))?.id
+    if (declared) return declared
+    const builtIn = builtInGroupOf(id)
+    return known.has(builtIn) ? builtIn : last
+  }
+  return groups
+    .map((group) => ({
+      id: group.id,
+      label: group.label,
+      columns: columns.filter((column) => ownerOf(column.id) === group.id)
+    }))
+    .filter((group) => group.columns.length > 0)
+}
+```
+
 ## `lib/deployments.ts`
 
 ```ts
@@ -963,20 +1058,45 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
 })
 ```
 
+## `composables/use-wide-viewport.ts`
+
+```ts
+import { onMounted, onScopeDispose, readonly, type Ref, ref } from 'vue'
+
+export function useWideViewport(query = '(min-width: 40rem)'): Readonly<Ref<boolean>> {
+  const wide = ref(false)
+  let media: MediaQueryList | null = null
+  const sync = (event: MediaQueryListEvent): void => {
+    wide.value = event.matches
+  }
+  onMounted(() => {
+    media = window.matchMedia(query)
+    wide.value = media.matches
+    media.addEventListener('change', sync)
+  })
+  onScopeDispose(() => media?.removeEventListener('change', sync))
+  return readonly(wide)
+}
+```
+
 ## `parts/collection-controls.vue`
 
 ```ts
 <script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import IconButton from '@aziontech/ui/icon-button'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
   import type {
+    CollectionColumnPreference,
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
 
-  withDefaults(
+  import type { ColumnGroup } from '../lib/column-groups'
+  import ColumnsMenu from './columns-menu.vue'
+  import ViewSettings from './view-settings.vue'
+
+  const props = withDefaults(
     defineProps<{
       propertyFilterProps: CollectionPropertyFilterProps
       preferencesProps: CollectionPreferencesProps
@@ -984,14 +1104,26 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
       loading?: boolean
       disabled?: boolean
       downloadDisabled?: boolean
+      columnGroups?: ColumnGroup[]
     }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
+    {
+      loading: false,
+      disabled: false,
+      downloadDisabled: false,
+      columnGroups: undefined
+    }
   )
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const setColumns = (columns: CollectionColumnPreference[]) =>
+    props.preferencesProps['onUpdate:preferences']({ columns })
+
+  const resetColumns = () =>
+    props.preferencesProps['onUpdate:preferences']({ columns: undefined, columnWidths: undefined })
 </script>
 
 <template>
@@ -1032,13 +1164,116 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
+      <ColumnsMenu
+        :columns="preferencesProps.columns"
+        :groups="columnGroups"
+        :model-value="preferencesProps.preferences.columns"
         :disabled="disabled"
+        @update:model-value="setColumns"
+      />
+      <ViewSettings
+        :preferences="preferencesProps.preferences"
+        :disabled="disabled"
+        @update:preferences="preferencesProps['onUpdate:preferences']"
+        @reset="resetColumns"
       />
     </div>
   </header>
+</template>
+```
+
+## `parts/columns-menu.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import type {
+    CollectionColumnPreference,
+    CollectionPreferenceColumn
+  } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
+
+  import { useWideViewport } from '../composables/use-wide-viewport'
+  import { type ColumnGroup, DEFAULT_COLUMN_GROUPS, groupColumns } from '../lib/column-groups'
+
+  export interface ColumnsMenuProps {
+    /** The columns the menu lists: id, label and whether the column always shows. */
+    columns: CollectionPreferenceColumn[]
+    /** The groups the columns are listed under; a single group reads Toggle columns. */
+    groups?: ColumnGroup[]
+    /** The trigger's label, and its name while it shows only the icon. */
+    label?: string
+    /** The list is not ready: the trigger is disabled. */
+    disabled?: boolean
+  }
+
+  const props = withDefaults(defineProps<ColumnsMenuProps>(), {
+    groups: () => DEFAULT_COLUMN_GROUPS,
+    label: 'Columns',
+    disabled: false
+  })
+
+  /** Every column in display order with whether it shows; the saved `columns` of the collection preferences. */
+  const model = defineModel<CollectionColumnPreference[]>({ default: () => [] })
+
+  const wide = useWideViewport()
+  const grouped = computed(() => groupColumns(props.columns, props.groups))
+  const shown = computed(
+    () => new Set(model.value.filter((column) => column.visible).map((column) => column.id))
+  )
+
+  const onSelect = (_event: Event, value: string | number) => {
+    const id = String(value)
+    model.value = model.value.map((column) =>
+      column.id === id ? { id, visible: !column.visible } : column
+    )
+  }
+</script>
+
+<template>
+  <DropdownMenu
+    side="bottom"
+    align="end"
+    :disabled="disabled"
+    @select="onSelect"
+  >
+    <DropdownMenu.Trigger>
+      <Button
+        v-if="wide"
+        :label="label"
+        icon="az az-columns-3"
+        variant="outline"
+        size="medium"
+        :disabled="disabled"
+      />
+      <IconButton
+        v-else
+        icon="az az-columns-3"
+        variant="outline"
+        size="medium"
+        :aria-label="label"
+        :disabled="disabled"
+      />
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Group
+      v-for="group in grouped"
+      :key="group.id"
+      :label="grouped.length > 1 ? group.label : 'Toggle columns'"
+    >
+      <DropdownMenu.Item
+        v-for="column in group.columns"
+        :key="column.id"
+        type="checkbox"
+        :value="column.id"
+        :label="column.label"
+        :selected="column.locked || shown.has(column.id)"
+        :disabled="column.locked"
+        :disabled-reason="column.locked ? 'Always shown' : ''"
+      />
+    </DropdownMenu.Group>
+  </DropdownMenu>
 </template>
 ```
 
@@ -1054,7 +1289,7 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
@@ -1080,12 +1315,15 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
-      defaults: { columns: [{ id: 'id', visible: false }] }
+      defaults: { columns: [{ id: 'id', visible: false }], resizableColumns: false }
     },
     url: true
   })
 
   const loading = ref(false)
+  const empty = computed<boolean>(
+    () => !loading.value && (status.value === 'empty' || status.value === 'no-match')
+  )
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
   const refresh = () => {
     if (loading.value) return
@@ -1150,8 +1388,8 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Deployments"
         description="Every deployment of your projects, newest first."
@@ -1168,8 +1406,8 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -1179,15 +1417,20 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
             @refresh="refresh"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <Card
               key="card-1"
               v-if="status === 'empty'"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-cloud-upload"
                   title="No deployments yet"
                   description="Deploy a project and every run shows up here, with its version, status and environment."
@@ -1210,6 +1453,7 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DeploymentsTable
@@ -1460,7 +1704,6 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
   <ConfirmDialog
     v-model:open="open"
     :title="title"
-    size="medium"
     :confirm-label="title"
     :loading="deleting"
     :confirmation-phrase="phrase"
@@ -1482,69 +1725,6 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
       <p class="m-0 text-body-sm text-(--text-muted)">{{ body }}</p>
     </div>
   </ConfirmDialog>
-</template>
-```
-
-## `parts/table-view-row-actions.vue`
-
-```ts
-<script setup lang="ts">
-  import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
-
-  export interface TableViewRowActionsProps {
-    /** The row's name, naming the menu. */
-    name: string
-  }
-
-  defineProps<TableViewRowActionsProps>()
-
-  const emit = defineEmits<{
-    select: [event: Event, value: DropdownMenuItemValue]
-  }>()
-
-  const actions = [
-    { value: 'deploy', label: 'Deploy', icon: 'az az-cloud-upload' },
-    { value: 'view', label: 'View details', icon: 'az az-eye' },
-    { value: 'duplicate', label: 'Clone', icon: 'az az-copy' }
-  ]
-</script>
-
-<template>
-  <TableCellActions
-    :name="name"
-    @select="(event, value) => emit('select', event, value)"
-  >
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        v-for="action in actions"
-        :key="action.value"
-        :value="action.value"
-        :label="action.label"
-      >
-        <template #leading
-          ><i
-            :class="action.icon"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        value="delete"
-        label="Delete"
-        severity="danger"
-      >
-        <template #leading
-          ><i
-            class="az az-trash"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
 </template>
 ```
 
@@ -1613,5 +1793,246 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
       :description="blocked.description"
     />
   </Card>
+</template>
+```
+
+## `parts/table-view-row-actions.vue`
+
+```ts
+<script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
+  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
+  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import TableCellActions from '@aziontech/ui/table-cell-actions'
+
+  export interface TableViewRowActionsProps {
+    /** The row's name, naming the menu. */
+    name: string
+  }
+
+  defineProps<TableViewRowActionsProps>()
+
+  const emit = defineEmits<{
+    select: [event: Event, value: DropdownMenuItemValue]
+  }>()
+
+  const actions = [
+    { value: 'deploy', label: 'Deploy', icon: 'az az-cloud-upload' },
+    { value: 'view', label: 'View details', icon: 'az az-eye' },
+    { value: 'duplicate', label: 'Clone', icon: 'az az-copy' }
+  ]
+</script>
+
+<template>
+  <TableCellActions
+    :name="name"
+    @select="(event, value) => emit('select', event, value)"
+  >
+    <DropdownMenuGroup>
+      <DropdownMenuItem
+        v-for="action in actions"
+        :key="action.value"
+        :value="action.value"
+        :label="action.label"
+      >
+        <template #leading
+          ><i
+            :class="action.icon"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuGroup>
+      <DropdownMenuItem
+        value="delete"
+        label="Delete"
+        severity="danger"
+      >
+        <template #leading
+          ><i
+            class="az az-trash"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  </TableCellActions>
+</template>
+```
+
+## `parts/view-settings.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Popover from '@aziontech/ui/popover'
+  import Select from '@aziontech/ui/select'
+  import Switch from '@aziontech/ui/switch'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type { CollectionPreferencesValue } from '@aziontech/ui/use-collection'
+  import { computed, ref, useId, watch } from 'vue'
+
+  export interface ViewSettingsProps {
+    /** The saved preferences of the collection: every setting of the panel is read from it. */
+    preferences: Required<CollectionPreferencesValue>
+    /** The list is not ready: the trigger is disabled. */
+    disabled?: boolean
+  }
+
+  const props = withDefaults(defineProps<ViewSettingsProps>(), { disabled: false })
+
+  const emit = defineEmits<{
+    'update:preferences': [value: CollectionPreferencesValue]
+    reset: [event: MouseEvent]
+  }>()
+
+  const uid = useId()
+  const open = ref(false)
+  const tipOpen = ref(false)
+  watch(open, (isOpen) => {
+    if (isOpen) tipOpen.value = false
+  })
+
+  const DENSITIES = [
+    { value: 'comfortable', label: 'Comfortable' },
+    { value: 'compact', label: 'Compact' }
+  ]
+
+  const appearance = computed(() => [
+    { key: 'columnLines' as const, label: 'Column lines', value: props.preferences.columnLines },
+    { key: 'striped' as const, label: 'Row stripes', value: props.preferences.striped },
+    { key: 'wrapLines' as const, label: 'Wrap lines', value: props.preferences.wrapLines }
+  ])
+
+  const columnSettings = computed(() => [
+    {
+      key: 'resizableColumns' as const,
+      label: 'Resizable columns',
+      value: props.preferences.resizableColumns
+    },
+    {
+      key: 'movableColumns' as const,
+      label: 'Movable columns',
+      value: props.preferences.movableColumns
+    }
+  ])
+
+  const setDensity = (value: string | undefined) => {
+    emit('update:preferences', { density: value === 'compact' ? 'compact' : 'comfortable' })
+  }
+
+  const ROW_CLASS =
+    'flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default) pointer-coarse:min-h-11'
+  const HEADING_CLASS = 'flex min-h-8 items-center text-label-sm text-(--text-muted)'
+</script>
+
+<template>
+  <Popover
+    v-model:open="open"
+    side="bottom"
+    align="end"
+    :disabled="disabled"
+  >
+    <Popover.Trigger>
+      <Tooltip
+        v-model:open="tipOpen"
+        content="View settings"
+        :disabled="open"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-sliders-vertical"
+          variant="outline"
+          size="medium"
+          aria-label="View settings"
+          :disabled="disabled"
+        />
+      </Tooltip>
+    </Popover.Trigger>
+    <Popover.Content>
+      <div
+        class="flex w-(--container-2xs) max-w-full flex-col gap-(--spacing-sm) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md)"
+      >
+        <section
+          class="flex flex-col"
+          :aria-labelledby="`${uid}-appearance`"
+        >
+          <p
+            :id="`${uid}-appearance`"
+            :class="HEADING_CLASS"
+          >
+            Appearance
+          </p>
+          <div :class="ROW_CLASS">
+            <span>Density</span>
+            <div class="w-36 shrink-0">
+              <Select
+                :model-value="preferences.density"
+                :options="DENSITIES"
+                size="small"
+                aria-label="Density"
+                @update:model-value="setDensity"
+              >
+                <Select.Trigger />
+                <Select.Content />
+              </Select>
+            </div>
+          </div>
+          <label
+            v-for="item in appearance"
+            :key="item.key"
+            :for="`${uid}-${item.key}`"
+            :class="ROW_CLASS"
+          >
+            <span>{{ item.label }}</span>
+            <Switch
+              :id="`${uid}-${item.key}`"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
+          </label>
+        </section>
+        <div
+          role="presentation"
+          class="border-t border-(--border-default)"
+        />
+        <section
+          class="flex flex-col"
+          :aria-labelledby="`${uid}-columns`"
+        >
+          <p
+            :id="`${uid}-columns`"
+            :class="HEADING_CLASS"
+          >
+            Columns
+          </p>
+          <label
+            v-for="item in columnSettings"
+            :key="item.key"
+            :for="`${uid}-${item.key}`"
+            :class="ROW_CLASS"
+          >
+            <span>{{ item.label }}</span>
+            <Switch
+              :id="`${uid}-${item.key}`"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
+          </label>
+        </section>
+        <Button
+          label="Reset Columns"
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          @click="(event: MouseEvent) => emit('reset', event)"
+        />
+      </div>
+    </Popover.Content>
+  </Popover>
 </template>
 ```

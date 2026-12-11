@@ -53,6 +53,7 @@
       }))
   )
   const presenceOf = (id: string) => props.agents.find((agent) => agent.id === id)?.presence ?? ''
+  const avatarOf = (id: string) => props.agents.find((agent) => agent.id === id)?.avatar ?? ''
 
   watch(groupId, () => {
     if (!assigneeOptions.value.some((option) => option.value === assigneeId.value))
@@ -84,10 +85,7 @@
               :disabled="disabled"
             >
               <template #option="{ option }">
-                <TicketPersonOption
-                  :name="option.label ?? option.value"
-                  team
-                />
+                <TicketPersonOption :name="option.label ?? option.value" />
               </template>
             </Combobox>
           </SettingsRow>
@@ -112,6 +110,7 @@
                   :name="option.label ?? option.value"
                   :detail="option.description"
                   :presence="presenceOf(option.value)"
+                  :avatar="avatarOf(option.value)"
                 />
               </template>
             </Combobox>

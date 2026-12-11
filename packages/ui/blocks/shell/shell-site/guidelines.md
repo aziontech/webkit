@@ -1,6 +1,6 @@
 # Website
 
-The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
+The marketing shell: one continuous frame, the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
 
 ## When to use
 
@@ -87,5 +87,5 @@ A row of headline figures inside a `RegistrationFrame`.
 
 ## Related
 
-- `shell/shell-console` — the signed-in counterpart, on `ConsoleLayout`.
-- `shell/shell-docs` — the docs counterpart, shares the footer anatomy in its `content` placement.
+- `shell/shell-console`: the signed-in counterpart, on `ConsoleLayout`.
+- `shell/shell-docs`: the docs counterpart, shares the footer anatomy in its `content` placement.

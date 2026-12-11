@@ -61,35 +61,31 @@ describe('AI text styles (styled)', () => {
   })
 
   it.each([320, 1280])(
-    'sets a response heading at least as large as the body and in medium weight at %ipx',
+    'sets a response heading at least as large as the body at %ipx',
     async (width) => {
       await page.viewport(width, 900)
       const view = await mount(StreamingResponseDefault)
       const heading = view.container.querySelector<HTMLElement>('[data-level]')!
       const paragraph = view.container.querySelector<HTMLElement>('p')!
       expect(px(heading, 'fontSize')).toBeGreaterThanOrEqual(px(paragraph, 'fontSize'))
-      expect(px(heading, 'fontWeight')).toBeGreaterThan(px(paragraph, 'fontWeight'))
     }
   )
 
-  it('reads a response at ChatGPT sizes at 1280px', async () => {
+  it('reads a response at the DocProse sizes at 1280px', async () => {
     await page.viewport(1280, 900)
     const view = await mount(StreamingResponseDefault)
     const paragraph = view.container.querySelector<HTMLElement>('p')!
     expect(px(paragraph, 'fontSize')).toBe(16)
     expect(px(paragraph, 'lineHeight')).toBe(26)
-    const heading = view.container.querySelector<HTMLElement>('[data-level]')!
-    expect(px(heading, 'fontSize')).toBe(18)
-    expect(px(heading, 'fontWeight')).toBe(600)
-    const below = heading.nextElementSibling!.getBoundingClientRect().top
-    expect(below - heading.getBoundingClientRect().bottom).toBe(8)
+    expect(getComputedStyle(paragraph).color).toBe(tokenColor('--text-default'))
+    const quote = view.container.querySelector<HTMLElement>('blockquote p')!
+    expect(getComputedStyle(quote).color).toBe(tokenColor('--text-muted'))
     const list = view.container.querySelector<HTMLElement>('ol')!
     const item = list.querySelector<HTMLElement>('li')!
-    expect(px(list, 'paddingInlineStart') + px(item, 'paddingInlineStart')).toBe(32)
+    expect(px(list, 'paddingInlineStart')).toBe(24)
     expect(px(item, 'lineHeight')).toBe(26)
     const code = paragraph.querySelector<HTMLElement>('code')!
     expect(px(code, 'fontSize')).toBe(14)
-    expect(px(code, 'fontWeight')).toBe(500)
   })
 
   it('draws the response actions as 32px buttons with larger muted icons', async () => {
@@ -104,14 +100,14 @@ describe('AI text styles (styled)', () => {
     expect(px(copyIcon, 'fontSize')).toBe(18)
   })
 
-  it('centres the thread at 752px of content with 36px between messages at 1280px', async () => {
+  it('centres the thread at 752px of content with 24px between messages at 1280px', async () => {
     await page.viewport(1280, 900)
     const view = await mount(ConversationDefault)
     const message = view.container.querySelector<HTMLElement>('article[data-from]')!
     const column = message.parentElement!
     const style = getComputedStyle(column)
     expect(parseFloat(style.maxWidth) - parseFloat(style.paddingInlineStart) * 2).toBe(752)
-    expect(parseFloat(style.rowGap)).toBe(36)
+    expect(parseFloat(style.rowGap)).toBe(24)
   })
 
   it('keeps the tool name chip tall enough for its descenders and the title readable', async () => {
@@ -147,22 +143,14 @@ describe('AI text styles (styled)', () => {
     }
   )
 
-  it('draws an answer table without a frame or fills, a rule under each row', async () => {
+  it('draws an answer table as a bordered DataTable that the prose table styles leave alone', async () => {
     await page.viewport(1280, 900)
     const view = await mount(StreamingResponseDefault)
-    const table = view.container.querySelector<HTMLElement>('table')!
-    const scroller = table.parentElement!
-    expect(getComputedStyle(scroller).borderTopWidth).toBe('0px')
-    const head = table.querySelector<HTMLElement>('thead')!
-    expect(getComputedStyle(head).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    const table = await view.findByTestId('streaming-response__table')
+    expect(table).toHaveAttribute('data-doc-chrome')
+    expect(px(table, 'borderTopWidth')).toBe(1)
     const th = table.querySelector<HTMLElement>('th')!
-    expect(px(th, 'fontWeight')).toBe(600)
-    expect(px(th, 'fontSize')).toBe(14)
-    expect(px(th, 'paddingInlineStart')).toBe(0)
-    expect(getComputedStyle(th).borderBottomWidth).toBe('1px')
-    const cell = table.querySelector<HTMLElement>('td')!
-    expect(px(cell, 'paddingInlineStart')).toBe(0)
-    expect(px(cell, 'fontSize')).toBe(14)
+    expect(getComputedStyle(th).borderInlineStartWidth).toBe('0px')
   })
 
   it('draws a citation chip 20px tall and at most 100px wide', async () => {

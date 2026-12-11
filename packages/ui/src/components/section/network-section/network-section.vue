@@ -1,27 +1,30 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, useAttrs } from 'vue'
 
   import NetworkMap from '../../content/network-map/network-map.vue'
   import type { ThirdPartyLogoTreatment } from '../../content/third-party-logo/third-party-logo.vue'
-  import type { CardGridColumns } from '../../layout/card-grid/card-grid.vue'
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import ModuleHeader from '../../layout/module-header/module-header.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import FeatureItem from '../../marketing/feature-item/feature-item.vue'
-  import Quote from '../../marketing/quote/quote.vue'
   import Stats from '../../marketing/stats/stats.vue'
   import SectionBand from '../parts/section-band.vue'
+  import NetworkSectionQuoteGrid from './parts/network-section-quote-grid.vue'
 
   defineOptions({
     name: 'NetworkSection',
     inheritAttrs: false
   })
 
+  const NetworkSectionGlobeStage = defineAsyncComponent(
+    () => import('./parts/network-section-globe-stage.vue')
+  )
+
   export type { ThirdPartyLogoTreatment }
 
-  /** Which floor closes the band. */
-  export type NetworkSectionVariant = 'outcomes' | 'benefits' | 'stats'
+  /** Which layout the band takes. */
+  export type NetworkSectionVariant = 'outcomes' | 'benefits' | 'stats' | 'globe'
 
   /** One client result, rendered as a quote cell on the `outcomes` floor. */
   export type NetworkSectionOutcome = {
@@ -68,20 +71,23 @@
   }
 
   export interface NetworkSectionProps {
-    /** Which floor closes the band: `outcomes` renders the client quotes, `benefits` the benefit topics on up to three columns, `stats` the headline figures. */
+    /** Which layout the band takes: `outcomes` closes the map band with the client quotes, `benefits` with the benefit topics on up to three columns, `stats` with the headline figures; `globe` is the reach layout, a centered title over a turning globe with the benefits shown one at a time, closed by the outcomes floor when there are outcomes. */
     variant?: NetworkSectionVariant
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
     /** Eyebrow above the headline. */
     eyebrow?: string
-    /** Headline of the band, rendered by the small section title as its `h2`; the band renders nothing when empty. */
+    /** Headline of the band, rendered by the small section title as its `h2` (the large centered one on the `globe` layout); the band renders nothing when empty. */
     title?: string
+    /** Supporting sentence under the headline on the `globe` layout. */
+    description?: string
     /** Eyebrow-set line above the claims. */
     claimsEyebrow?: string
     /** Short figures rendered as chips under the claims eyebrow, in order; each is a string or `{ label, mobile? }`, where `mobile: false` hides the chip below the medium breakpoint. */
     claims?: (string | NetworkSectionClaim)[]
     /**
-     * Client results for the `outcomes` floor, in order, one column each up to four; each is `{
+     * Client results for the `outcomes` floor, in order, one column each up to four, which also
+     * closes the `globe` layout under its stage; each is `{
      * logo?, logoAlt?, logoTreatment?, text, highlights? }` where `logo` is the mark URL (the
      * cell renders no mark without it), `logoAlt` names the client, `logoTreatment` is
      * `'monochrome'` or `'color'`, and `highlights` are the phrases of `text` set in the accent.
@@ -89,12 +95,14 @@
     outcomes?: NetworkSectionOutcome[]
     /**
      * Topics for the `benefits` floor, in order, on up to three columns balanced so every row is
-     * full; each is `{ title, description, icon }`, rendered as a topic led by its glyph whose
-     * title is an `h3`.
+     * full, and the cards the `globe` layout shows one at a time; each is `{ title, description,
+     * icon }`, rendered as a topic led by its glyph whose title is an `h3`.
      */
     benefits?: NetworkSectionBenefit[]
     /** Figures for the `stats` floor, in order, rendered by `stats`; each is `{ value, label, prefix?, suffix? }`. */
     stats?: NetworkSectionStat[]
+    /** Milliseconds each card stays on the `globe` layout before the next one replaces it. */
+    autoplayInterval?: number
   }
 
   const props = withDefaults(defineProps<NetworkSectionProps>(), {
@@ -102,18 +110,18 @@
     anchor: '',
     eyebrow: '',
     title: '',
+    description: '',
     claimsEyebrow: '',
     claims: () => [],
     outcomes: () => [],
     benefits: () => [],
-    stats: () => []
+    stats: () => [],
+    autoplayInterval: 4500
   })
 
   const attrs = useAttrs()
 
-  const floorColumns = (count: number): CardGridColumns => (count <= 2 ? 2 : count === 3 ? 3 : 4)
-
-  const outcomeColumns = computed<CardGridColumns>(() => floorColumns(props.outcomes.length))
+  const isGlobe = computed(() => props.variant === 'globe')
 
   const chips = computed(() =>
     props.claims.map((claim) =>
@@ -139,9 +147,26 @@
     :data-variant="variant"
     :label="title"
     :filled="title.length > 0"
-    :framed="false"
+    :eyebrow="isGlobe ? eyebrow : ''"
+    :title="isGlobe ? title : ''"
+    :description="isGlobe ? description : ''"
+    align="center"
+    header-size="large"
+    :framed="isGlobe"
   >
+    <NetworkSectionGlobeStage
+      v-if="isGlobe"
+      :benefits="benefits"
+      :autoplay-interval="autoplayInterval"
+    />
+
+    <NetworkSectionQuoteGrid
+      v-if="isGlobe && outcomes.length"
+      :items="outcomes"
+    />
+
     <RegistrationFrame
+      v-if="!isGlobe"
       flush
       borders="y"
       marks="all"
@@ -205,6 +230,7 @@
                 v-for="claim in chips"
                 :key="claim.label"
                 :data-mobile="claim.mobile ? null : 'hidden'"
+                dir="auto"
                 :class="CLAIM_CHIP_CLASS"
               >
                 {{ claim.label }}
@@ -213,39 +239,11 @@
           </div>
         </div>
 
-        <CardGrid
-          key="card-grid-1"
+        <NetworkSectionQuoteGrid
           v-if="variant === 'outcomes' && outcomes.length"
-          flush
-          variant="frame"
-          :columns="outcomeColumns"
-          class="border-t border-(--border-default)"
-        >
-          <CardGridCell
-            v-for="outcome in outcomes"
-            :key="outcome.logoAlt || outcome.text"
-            variant="canvas"
-          >
-            <Quote
-              :text="outcome.text"
-              :highlights="outcome.highlights ?? []"
-              class="h-full"
-            >
-              <template
-                v-if="outcome.logo"
-                #mark
-              >
-                <img
-                  :src="outcome.logo"
-                  :alt="outcome.logoAlt ?? ''"
-                  decoding="async"
-                  :data-treatment="outcome.logoTreatment ?? 'color'"
-                  class="h-full w-auto max-w-32 object-contain data-[treatment=monochrome]:brightness-0 dark:data-[treatment=monochrome]:invert"
-                />
-              </template>
-            </Quote>
-          </CardGridCell>
-        </CardGrid>
+          key="card-grid-1"
+          :items="outcomes"
+        />
 
         <CardGrid
           key="card-grid-2"

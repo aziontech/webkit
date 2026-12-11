@@ -8,11 +8,16 @@ import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 describe('create-deploy-success', () => {
-  it('links the domain and repository with Link and the next steps with `IntegrationCard`s', async () => {
+  it('links the domain and repository as values, Add custom domain as a plain action link and the next steps with `IntegrationCard`s', async () => {
     const view = render(CreateDeploySuccess)
     const domain = screen.getByRole('link', { name: /web-app-k3x9q2\.example\.com/ })
     expect(domain.getAttribute('target')).toBe('_blank')
     expect(domain.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(domain.closest('[data-slot="table-cell-link"]')).not.toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Add custom domain' }).getAttribute('href')
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Add custom domain' })).toBeNull()
     expect(screen.getByRole('link', { name: /acme\/web-app/ }).getAttribute('target')).toBe(
       '_blank'
     )
@@ -22,6 +27,13 @@ describe('create-deploy-success', () => {
     expect(screen.getByRole('heading', { name: 'Resources' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage service' })).toBeTruthy()
     await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it('names the Git source once, in the deployment card, not in the lead', () => {
+    render(CreateDeploySuccess)
+    expect(screen.getByText('You deployed a new resource.')).toBeTruthy()
+    expect(screen.queryByText(/\bSource:/)).toBeNull()
+    expect(screen.getAllByRole('link', { name: /acme\/web-app/ })).toHaveLength(1)
   })
 
   it('makes the in-place next step a button tile', () => {

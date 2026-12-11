@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: 1062da25f9aa9c7823df31415b0abb9f5b0860aed1cc75dc167995ba7b33fae6
+checksum: 28ab4bc79b9ff9e7b7f58dc8b684cd51b0ccd4baff7e2e0a86816789871b625e
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -28,21 +28,21 @@ An editable code surface with line numbers, diagnostics and a read-only and a di
 
 ## When NOT to use
 
-- Showing a snippet to copy, with tabs and a file name → use `code-block`.
-- Showing a read-only change between two versions (what a release or a revert changes, a configuration before and after) → use `code-block` with the tab's `original`; diff mode is for editing beside the original, not for reviewing a change nobody edits.
-- A one-line value such as a header, a regex or a path → use `input` inside a `field`.
-- Free prose or a description → use `textarea`.
-- A stream of log lines → use `log-viewer`.
-- A form generated from a JSON schema → use `schema-form` (the arguments tab of a function pairs both).
+- Showing a snippet to copy, with tabs and a file name: use `code-block`.
+- Showing a read-only change between two versions (what a release or a revert changes, a configuration before and after): use `code-block` with the tab's `original`; diff mode is for editing beside the original, not for reviewing a change nobody edits.
+- A one-line value such as a header, a regex or a path: use `input` inside a `field`.
+- Free prose or a description: use `textarea`.
+- A stream of log lines: use `log-viewer`.
+- A form generated from a JSON schema: use `schema-form` (the arguments tab of a function pairs both).
 - In a docs Markdown page or the site's page JSON. CodeEditor is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): the person edits code in it, so it has no `DocMarkdown` tag and no page JSON entry. A docs page shows code as a code fence (`DocCodeGroup`); the site uses `CodeBlock`.
 
 ## Related
 
-- `code-block` — read-only snippets with copy; same syntax colour tokens.
-- `textarea` — plain multi-line text; the fallback editor is built in its spirit but keeps code typography and a gutter.
-- `field` — wraps the editor with a label, a description and an error; the editor reads id, `aria-describedby`, invalid and disabled from it.
-- `toggle-group` — the document switch (Code / Arguments) placed in the `toolbar` slot.
-- `log-viewer` — output of a run next to the editor.
+- `code-block`: read-only snippets with copy; same syntax colour tokens.
+- `textarea`: plain multi-line text; the fallback editor is built in its spirit but keeps code typography and a gutter.
+- `field`: wraps the editor with a label, a description and an error; the editor reads id, `aria-describedby`, invalid and disabled from it.
+- `toggle-group`: the document switch (Code / Arguments) placed in the `toolbar` slot.
+- `log-viewer`: output of a run next to the editor.
 
 ## Best practices
 
@@ -106,7 +106,7 @@ An editable code surface with line numbers, diagnostics and a read-only and a di
 
 ## Sub-components
 
-_none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the toolbar bar and the problems list are fixed parts.
+_none_: monolithic. The gutter, the fallback textarea, the Monaco host, the toolbar bar and the problems list are fixed parts.
 
 ## Props
 
@@ -154,7 +154,7 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 ## States
 
 - Visual states: `default`, `focus-visible` (ring on the frame), `invalid`, `readonly`, `disabled`, `loading` (Monaco on the way, the plain editor is live)
-- `data-mode`: `plain` | `loading` | `monaco` — which editor is live
+- `data-mode`: `plain` | `loading` | `monaco`, which editor is live
 - `data-invalid`, `data-readonly`, `data-disabled`, `data-diff`, `data-fill`, `data-bordered` mirror their props
 - Borderless (`bordered` false): no border and no radius; the focus ring is drawn inset so a pane edge never clips it
 - Each gutter line with a marker carries `data-severity` (`danger` | `warning` | `info`)
@@ -175,7 +175,7 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 | invalid border           | `var(--danger-border)`                                                                                                                                                                                                                                                                                                                                                                     |
 | gutter                   | `var(--bg-canvas)`, `var(--code-syntax-line-number)`                                                                                                                                                                                                                                                                                                                                       |
 | code typography          | `.text-body-code-sm`                                                                                                                                                                                                                                                                                                                                                                       |
-| Monaco line height       | `var(--code-editor-line-height)` (16 px, `1rem`); font family and size from `.text-body-code-sm`                                                                                                                                                                                                                                                                                           |
+| Monaco line height       | `var(--code-editor-line-height)` (20 px, `1.25rem`); font family, size and letter spacing from `.text-label-code-sm`; `var(--spacing-sm)` above the first line and below the last                                                                                                                                                                                                          |
 | code text                | `var(--code-syntax-identifier)`                                                                                                                                                                                                                                                                                                                                                            |
 | Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation`, `-identifier`, `--code-syntax-comment`                                                                                                                                                                                                                                               |
 | Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                                                                                                                                                                                                                                                                 |
@@ -241,13 +241,13 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Examples
 
-- Default — the plain editor with a loader-less value and markers.
-- Monaco — the same with `loader` set (the monaco-editor 0.56+ worker wiring), plus a JavaScript function editor with `padLineNumbers` and coloured calls; justified because the lazy path is the main use in the console.
-- WithToolbar — the console's function editor: the Code / Arguments switch in `toolbar` and `padLineNumbers`.
-- Diff — `diff` with `original`; justified as a distinct mode.
-- Readonly — the `readonly` state.
-- Schema — a JSON document checked against `schema` with Monaco loaded; `markers-change` puts the first problem in a `Field.Error`. Justified: schema checking and the `markers-change` event only run in Monaco.
-- Borderless — `:bordered="false"` filling a framed pane under its own toolbar, as the console's full-page function editor sits. Justified as a distinct look of the `bordered` prop.
+- Default: the plain editor with a loader-less value and markers.
+- Monaco: the same with `loader` set (the monaco-editor 0.56+ worker wiring), plus a JavaScript function editor with `padLineNumbers` and coloured calls; justified because the lazy path is the main use in the console.
+- WithToolbar: the console's function editor: the Code / Arguments switch in `toolbar` and `padLineNumbers`.
+- Diff: `diff` with `original`; justified as a distinct mode.
+- Readonly: the `readonly` state.
+- Schema: a JSON document checked against `schema` with Monaco loaded; `markers-change` puts the first problem in a `Field.Error`. Justified: schema checking and the `markers-change` event only run in Monaco.
+- Borderless: `:bordered="false"` filling a framed pane under its own toolbar, as the console's full-page function editor sits. Justified as a distinct look of the `bordered` prop.
 
 ## Decisions and open questions
 
@@ -256,7 +256,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - **Worker wiring (monaco-editor 0.56+).** Since 0.56 the package `exports` map sends `monaco-editor/*` to `esm/vs/*.js`, so the long-documented `monaco-editor/esm/vs/editor/editor.worker?worker` resolves to `esm/vs/esm/vs/...` and the build fails ("failed to resolve import"). The working paths are `monaco-editor/editor/editor.worker?worker` and `monaco-editor/languages/features/<json|css|html|typescript>/<name>.worker?worker` (the `language/...` paths still exist and re-export these). Verified 2026-11-12 in a fresh Vite 8.3 app with `monaco-editor` 0.57.0: `vite build` + `vite preview` and four cold `vite` dev starts, JSON and TypeScript workers producing their diagnostics. Before 0.56 there is no exports map: use `monaco-editor/esm/vs/editor/editor.worker?worker` and `monaco-editor/esm/vs/language/json/json.worker?worker`.
 - **Function calls are coloured by Azion UI.** Monaco's Monarch JavaScript and TypeScript grammars tag a called name as a plain `identifier`, so a theme rule for `function` never matched and calls stayed default ink. When Monaco loads, CodeEditor takes each built-in grammar from `languages.getLanguages()` (its `loader`), prepends four rules to `tokenizer.common` (a member call after `.`, a bare call unless the word is a keyword, `true`/`false`/`null`/`undefined` as constants, CONSTANT_CASE as identifiers, as the design sample does) and registers it with `setMonarchTokensProvider`, once per Monaco instance. A module without `languages` (or a grammar without `tokenizer.common`) is left alone. It replaces the stock tokenizer for those two languages, so an app that registers its own Monarch grammar for them should do it after the editor's `ready`.
 - **Padded line numbers are opt-in.** The design sample pads (`String(line).padStart(2, '0')`) only its full-page function and arguments editors and keeps plain numbers on the small JSON field of a drawer, so `padLineNumbers` defaults to `false`; both the plain gutter and Monaco's `lineNumbers` formatter follow it. Lines past 99 show three digits.
-- **Code line height (M2.10 row 77).** Monaco draws code at the console's 16 px line, not at the `.text-body-code-sm` line height (12 px × 1.625 ≈ 20 px). The value is the theme token `--code-editor-line-height` (`1rem`), read from the host element when the editor is created; `px` and `rem` are converted to pixels, and an absent or unparseable value falls back to 16. The font size stays `--text-body-code-sm-font-size` (12 px), which the console reference also uses (7 px per character, 16 px lines). The plain editor keeps `.text-body-code-sm`.
+- **Code line height: the CodeBlock row (CE-1, replaces M2.10 row 77).** Monaco draws code exactly as `CodeBlock` draws a line, so a page that switches from reading a file to editing it does not move the text: a 20 px line step (the theme token `--code-editor-line-height`, `1.25rem`: the 12 px `.text-label-code-sm` line with `--spacing-2xs` above and below), the family, size and letter spacing of `.text-label-code-sm` (12 px Roboto Mono, 0.4 px), `var(--spacing-sm)` above the first line and below the last (the padding of the `CodeBlock` panel), and the code starting 48 px from the start edge (`lineNumbersMinChars: 4`, `lineDecorationsWidth: 2`, plus Monaco's 16 px folding column). Every value is read from the host element when the editor is created; `px` and `rem` are converted to pixels, and an absent or unparseable line step falls back to 20. The line numbers sit 10 px nearer the start edge than in `CodeBlock`, because Monaco puts its folding column between them and the code. The plain editor keeps `.text-body-code-sm`.
 - **Theme is global in Monaco.** Every editor shares the `ui` theme, so it is defined and set only when its content changes (`applyThemeOnce`, per Monaco instance): several editors on a page no longer each re-define it on every `class`/`data-theme` change of the document, and a `setTheme` that touched those classes could not make two editors ping-pong (`code-editor.test.ts`).
 - **JSON Schema (`schema`).** The design sample checks the arguments schema editor against a JSON Schema. When Monaco is loaded and `language` is `json`, CodeEditor registers `schema` with Monaco's JSON defaults (`json.jsonDefaults` since monaco-editor 0.55, `languages.json.jsonDefaults` before) under its own schema URI with `fileMatch` set to the model's URI, keeping every other entry, so several editors on a page each keep their own schema. It turns on `validate`, reports schema problems as warnings (as the sample does) and never fetches remote schemas. The model gets a URI even without `path` when a schema is set. The entry is removed when the schema is cleared, the language changes or the editor unmounts. The plain editor does not validate.
 - **`markers-change` payload.** It emits Azion UI's `CodeEditorMarker` shape (1-based `line`, `column`, `endLine`, `endColumn`, `severity`, `message`), not Monaco's `IMarker`, so the payload is typed without Monaco's types and matches `markers`. Monaco's `Hint` maps to `info`. Markers Azion UI set from the `markers` prop (owner `ui`) are left out, so the app never receives its own diagnostics back. It is a value event, not an activation, so it carries no DOM event.

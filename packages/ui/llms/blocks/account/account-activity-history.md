@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-activity-history")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Table](../../components/table.md), `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [ScrollArea](../../components/scroll-area.md), [Table](../../components/table.md), `TableCellTime`, [Tag](../../components/tag.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -47,6 +47,10 @@ Refresh and Download CSV as outlined icon buttons in tooltips, then `CollectionP
 
 One `useCollection` over the events in the period, sorted by Date descending, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Event (sentence in past tense naming the object), Category as a small neutral `Tag` with one icon per category (Sign-in, Security, Deploy, Users, Billing): a category is not a status, so it never borrows the info, warning, success or brand colours, User, IP address (left to right, with a `CopyButton` named `Copy IP address`), and Date through `TableCellTime` (relative, exact time on the tooltip).
 
+### E2. Event timeline — `ScrollArea`, `Timeline`, `Button`, `CopyButton` (optional)
+
+`view="timeline"` reads the same matching events as a `Timeline` grouped by day, newest first, for a reader who follows a sequence rather than sorting columns. Each item shows the event as its title, the user as the actor, the time of day, the category icon as the marker, and a line with the category and the IP address with `Copy IP address`. The timeline sits on the page, not in a card, and fills the height left under the controls: the page root carries `data-layout-fill`, so `ConsoleLayout` gives it the main's height, and a `ScrollArea` with `fade` scrolls the events, fading the top and bottom edges only while there is more to scroll. The first 20 events show; while more match, an outlined Load more at the end of the list adds the next 20. The filter and the period still apply, Download CSV still exports every matching event, and `CollectionPreferences` goes, since a timeline has no columns or page size.
+
 ### F. No match and empty period — `EmptyState` (required)
 
 Filters that hide every event fill the table's `#empty` slot with `No matching events` and Clear filters. A period with no events at all replaces the table with `No activity in this period` and a button that widens it to the next longer preset (`Show the last hour`, … `Show the last 90 days`). At 90 days, the retention limit, the button goes and the description says events are kept for 90 days.
@@ -67,6 +71,7 @@ The block takes its records through props and emits every action; it fetches not
 | `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh.                                                                                                                                               |
 | `error`       | `ResourceErrorInput`     | Why the load failed, shown in the danger `Alert` with Retry that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                              |
+| `view`        | `'table' \| 'timeline'`  | `table` (default) sorts and pages the events; `timeline` groups them by day with Load more.                                                                                                                                                                  |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |
@@ -131,6 +136,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: ten events over three weeks, the last 30 days selected, with filter, period, refresh, export, preferences, sorting and paging wired.
+- Timeline: `view="timeline"` over 34 events; filling the height, grouped by day in a fading scroll area, the first 20 shown, an outlined Load more at the end of the list for the rest.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
 - Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
@@ -138,13 +144,14 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `account/account-personal-tokens` and `account/account-team-permissions` — the screens whose changes are logged here.
-- `view/view-events-explorer` — events over time with a chart and a document pane.
+- `view/view-table`: the list page this one follows.
+- `account/account-personal-tokens` and `account/account-team-permissions`: the screens whose changes are logged here.
+- `view/view-events-explorer`: events over time with a chart and a document pane.
 
 ## Variants
 
 - `Default` — primary (the code below)
+- `Timeline` — The same events read as a `Timeline` grouped by day, newest first, filling the height under the controls (`data-layout-fill`) in a `ScrollArea` that fades the edges with more to scroll: each item has the event, the user, the time, the category and the IP address with a `CopyButton`. Here 34 events match: the first 20 show, and an outlined Load more at the end of the list adds the rest. Set with `view="timeline"`.
 - `Empty` — No event in the selected period (the last 15 minutes): the controls stay, and a flush EmptyState offers the next longer period, Show the last hour.
 - `NoMatch` — A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table says No matching events with Clear filters.
 - `Loading` — The first load: the controls and the table's loading rows.
@@ -175,6 +182,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
   import ActivityControls from './parts/activity-controls.vue'
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
+  import ActivityTimeline from './parts/activity-timeline.vue'
   import { sampleEvents, sampleNow } from './sample'
   import { useAccountActivityHistory } from './use-account-activity-history'
 
@@ -197,6 +205,9 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     at: Date
   }
 
+  /** How the events read: a sortable table, or a timeline grouped by day. */
+  export type ActivityHistoryView = 'table' | 'timeline'
+
   export interface ActivityHistoryProps {
     /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the sample renders. */
     events?: ActivityHistoryEvent[]
@@ -208,6 +219,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** How the events read: `table` sorts and pages them, `timeline` groups them by day with Load more. */
+    view?: ActivityHistoryView
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
@@ -215,7 +228,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     now: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    view: 'table'
   })
 
   const emit = defineEmits<{
@@ -306,13 +320,27 @@ Each variant is the same screen in another state: `get_block("account/account-ac
   })
 
   const activityTableEl = ref<InstanceType<typeof ActivityTable> | null>(null)
-  const exportCsv = () => activityTableEl.value?.exportCsv()
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
+  const activityTimelineEl = ref<InstanceType<typeof ActivityTimeline> | null>(null)
+  const exportCsv = () =>
+    props.view === 'timeline'
+      ? activityTimelineEl.value?.exportCsv()
+      : activityTableEl.value?.exportCsv()
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    :data-layout-fill="view === 'timeline' ? '' : undefined"
+    class="flex h-full flex-1 flex-col"
+  >
+    <div
+      :data-view="view"
+      class="group/page layout-boundary flex flex-1 flex-col data-[view=timeline]:h-full data-[view=timeline]:max-h-dvh"
+    >
+      <div
+        class="layout-column flex flex-1 flex-col group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+      >
         <PageHeader
           title="Activity history"
           description="Who did what in this account, from where and when. Events are kept for 90 days."
@@ -330,7 +358,9 @@ Each variant is the same screen in another state: `get_block("account/account-ac
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+        >
           <ActivityControls
             v-model:range="range"
             :property-filter-props="propertyFilterProps"
@@ -338,6 +368,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             :relative-options="relativeOptions"
             :loading="loading"
             :export-disabled="!matchingItems.length"
+            :show-preferences="view === 'table'"
             @refresh="emit('refresh', $event)"
             @export="exportCsv"
           />
@@ -374,14 +405,26 @@ Each variant is the same screen in another state: `get_block("account/account-ac
           <ActivityEmptyPeriod
             key="card-1"
             v-else-if="!loading && status === 'empty'"
+            class="flex-1"
             :widen-label="widenLabel"
             @widen="widenRange"
+          />
+
+          <ActivityTimeline
+            key="card-3"
+            v-else-if="view === 'timeline'"
+            ref="activityTimelineEl"
+            :events="matchingItems"
+            :loading="loading"
+            @clear="clearFilters"
           />
 
           <ActivityTable
             key="card-2"
             v-else
             ref="activityTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
@@ -488,6 +531,17 @@ export const sampleEvents: ActivityHistoryEvent[] = [
     at: ago(21 * DAY)
   }
 ]
+
+const earlierSignIns: ActivityHistoryEvent[] = Array.from({ length: 24 }, (_, index) => ({
+  id: `evt-${1038 - index}`,
+  event: index % 3 === 2 ? 'Failed to sign in: wrong password' : 'Signed in',
+  category: 'Sign-in',
+  user: index % 2 ? 'jonas.weber@example.com' : 'grace.hall@example.com',
+  ip: index % 2 ? '198.51.100.7' : '203.0.113.24',
+  at: ago(22 * DAY + index * 7 * HOUR)
+}))
+
+export const sampleHistory: ActivityHistoryEvent[] = [...sampleEvents, ...earlierSignIns]
 ```
 
 ## `use-account-activity-history.ts`
@@ -594,6 +648,23 @@ export function useAccountActivityHistory(
 }
 ```
 
+## `lib/category-icons.ts`
+
+```ts
+import type { ActivityHistoryCategory } from '../account-activity-history.vue'
+
+export const categoryIcons: Record<ActivityHistoryCategory, string> = {
+  'Sign-in': 'az az-log-in',
+  Security: 'az az-shield',
+  Deploy: 'az az-cloud-upload',
+  Users: 'az az-users',
+  Billing: 'az az-credit-card'
+}
+
+export const categoryIconOf = (category: string): string =>
+  categoryIcons[category as ActivityHistoryCategory] ?? 'az az-tag'
+```
+
 ## `parts/activity-controls.vue`
 
 ```ts
@@ -620,9 +691,11 @@ export function useAccountActivityHistory(
     loading: boolean
     /** No event matches; Download CSV is disabled. */
     exportDisabled: boolean
+    /** Shows the table preferences; the timeline has no columns to choose. */
+    showPreferences?: boolean
   }
 
-  defineProps<ActivityControlsProps>()
+  withDefaults(defineProps<ActivityControlsProps>(), { showPreferences: true })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -677,6 +750,7 @@ export function useAccountActivityHistory(
         />
       </Tooltip>
       <CollectionPreferences
+        v-if="showPreferences"
         v-bind="preferencesProps"
         title="Table preferences"
       />
@@ -710,6 +784,7 @@ export function useAccountActivityHistory(
     <template #default>
       <EmptyState
         size="medium"
+        class="flex-1"
         icon="az az-history"
         title="No activity in this period"
         :description="
@@ -754,10 +829,8 @@ export function useAccountActivityHistory(
   } from '@aziontech/ui/use-collection'
   import { ref } from 'vue'
 
-  import type {
-    ActivityHistoryCategory,
-    ActivityHistoryEvent
-  } from '../account-activity-history.vue'
+  import type { ActivityHistoryEvent } from '../account-activity-history.vue'
+  import { categoryIconOf } from '../lib/category-icons'
 
   export interface ActivityTableProps {
     /** The table bindings from the collection. */
@@ -773,14 +846,6 @@ export function useAccountActivityHistory(
   const emit = defineEmits<{
     clear: [event: MouseEvent]
   }>()
-
-  const categoryIcons: Record<ActivityHistoryCategory, string> = {
-    'Sign-in': 'az az-log-in',
-    Security: 'az az-shield',
-    Deploy: 'az az-cloud-upload',
-    Users: 'az az-users',
-    Billing: 'az az-credit-card'
-  }
 
   const activityTableEl = ref<TableExposed<ActivityHistoryEvent> | null>(null)
 
@@ -804,7 +869,7 @@ export function useAccountActivityHistory(
         <template #cell-category="{ value }">
           <Tag
             :label="value"
-            :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
+            :icon="categoryIconOf(value)"
             severity="neutral"
             size="small"
           />
@@ -824,7 +889,7 @@ export function useAccountActivityHistory(
               <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <Tag
                   :label="row.category"
-                  :icon="categoryIcons[row.category] ?? 'az az-tag'"
+                  :icon="categoryIconOf(row.category)"
                   severity="neutral"
                   size="small"
                 />
@@ -889,5 +954,169 @@ export function useAccountActivityHistory(
       </DataTable>
     </template>
   </Card>
+</template>
+```
+
+## `parts/activity-timeline.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import ScrollArea from '@aziontech/ui/scroll-area'
+  import Timeline from '@aziontech/ui/timeline'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
+  import { computed, onMounted, ref, watch } from 'vue'
+
+  import type { ActivityHistoryEvent } from '../account-activity-history.vue'
+  import { categoryIconOf } from '../lib/category-icons'
+
+  export interface ActivityTimelineProps {
+    /** The events that match the period and the filter. */
+    events: ActivityHistoryEvent[]
+    /** A request is in flight; the timeline shows its loading items. */
+    loading: boolean
+    /** How many events show before Load more. */
+    pageSize?: number
+  }
+
+  const props = withDefaults(defineProps<ActivityTimelineProps>(), { pageSize: 20 })
+
+  const emit = defineEmits<{
+    clear: [event: MouseEvent]
+  }>()
+
+  const { formatDate } = useLocale()
+  const mounted = ref(false)
+  onMounted(() => (mounted.value = true))
+  const zone = computed(() => (mounted.value ? undefined : 'UTC'))
+
+  const limit = ref(props.pageSize)
+  watch(
+    () => props.events,
+    () => (limit.value = props.pageSize)
+  )
+
+  const newestFirst = computed(() =>
+    [...props.events].sort((a, b) => b.at.getTime() - a.at.getTime())
+  )
+  const shown = computed(() => newestFirst.value.slice(0, limit.value))
+  const moreRows = computed(() => limit.value < newestFirst.value.length)
+
+  const days = computed(() => {
+    const groups: { label: string; events: ActivityHistoryEvent[] }[] = []
+    for (const event of shown.value) {
+      const label = formatDate(event.at, { dateStyle: 'long', timeZone: zone.value })
+      const last = groups.at(-1)
+      if (last?.label === label) last.events.push(event)
+      else groups.push({ label, events: [event] })
+    }
+    return groups
+  })
+
+  const loadMore = () => (limit.value += props.pageSize)
+
+  defineExpose({
+    /** Downloads the matching events as a CSV file. */
+    exportCsv: () =>
+      downloadCsv(
+        'activity-history.csv',
+        toCsv({
+          columns: [
+            { id: 'event', header: 'Event' },
+            { id: 'category', header: 'Category' },
+            { id: 'user', header: 'User' },
+            { id: 'ip', header: 'IP address' },
+            { id: 'date', header: 'Date' }
+          ],
+          rows: newestFirst.value.map((event) => ({ ...event, date: event.at.toISOString() }))
+        })
+      )
+  })
+</script>
+
+<template>
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    <EmptyState
+      v-if="!loading && !events.length"
+      size="small"
+      class="flex-1"
+      icon="az az-search"
+      title="No matching events"
+      description="No event in this period matches these filters."
+    >
+      <template #actions>
+        <Button
+          label="Clear filters"
+          variant="outline"
+          size="small"
+          @click="emit('clear', $event)"
+        />
+      </template>
+    </EmptyState>
+    <ScrollArea
+      v-else
+      fade
+      aria-label="Activity history"
+      class="min-h-0 flex-1"
+    >
+      <div class="flex flex-col gap-(--spacing-md) pe-(--spacing-sm) pb-(--spacing-md)">
+        <Timeline
+          size="small"
+          time-format="local"
+          aria-label="Activity history"
+          :heading-level="3"
+          :loading="loading"
+        >
+          <Timeline.Group
+            v-for="day in days"
+            :key="day.label"
+            :label="day.label"
+          >
+            <Timeline.Item
+              v-for="event in day.events"
+              :key="event.id"
+              :title="event.event"
+              :actor="event.user"
+              :time="event.at"
+              :icon="categoryIconOf(event.category)"
+            >
+              <div
+                class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+              >
+                <span class="text-body-xs text-(--text-muted)">{{ event.category }}</span>
+                <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+                  <span
+                    class="min-w-0 truncate text-body-xs text-(--text-muted) tabular-nums"
+                    dir="ltr"
+                    >{{ event.ip }}</span
+                  >
+                  <CopyButton
+                    variant="ghost"
+                    :value="event.ip"
+                    aria-label="Copy IP address"
+                    size="small"
+                  />
+                </span>
+              </div>
+            </Timeline.Item>
+          </Timeline.Group>
+        </Timeline>
+        <div
+          v-if="moreRows && !loading"
+          class="flex justify-center"
+        >
+          <Button
+            label="Load more"
+            variant="outline"
+            size="small"
+            @click="loadMore"
+          />
+        </div>
+      </div>
+    </ScrollArea>
+  </div>
 </template>
 ```

@@ -27,19 +27,19 @@
 
 ## Don’t
 
-- The heading of one band inside a page → use `subheader`.
-- A settings band with a Hint and a card of rows → use `settings-group`.
-- A documentation page heading → use `doc-page-header`.
+- The heading of one band inside a page: use `subheader`.
+- A settings band with a Hint and a card of rows: use `settings-group`.
+- A documentation page heading: use `doc-page-header`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [subheader](subheader.md) — the h2 band heading inside a page.
-- [page-tabs](page-tabs.md) — the second-level navigation strip that sits above a detail page's header; a header-local tab row goes in the `tabs` slot.
-- [breadcrumb](breadcrumb.md) — the usual content of the `breadcrumbs` slot.
-- [tag](tag.md) — the usual content of the `meta` slot (a status, an environment, a version).
-- [console-layout](console-layout.md) — `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.
-- [button](button.md) — the usual content of the `actions` slot (`size="medium"`; the create action primary, the others outlined).
+- [subheader](subheader.md): the h2 band heading inside a page.
+- [page-tabs](page-tabs.md): the second-level navigation strip that sits above a detail page's header; a header-local tab row goes in the `tabs` slot.
+- [breadcrumb](breadcrumb.md): the usual content of the `breadcrumbs` slot.
+- [tag](tag.md): the usual content of the `meta` slot (a status, an environment, a version).
+- [console-layout](console-layout.md): `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.
+- [button](button.md): the usual content of the `actions` slot (`size="medium"`; the create action primary, the others outlined).
 
 ## Props
 

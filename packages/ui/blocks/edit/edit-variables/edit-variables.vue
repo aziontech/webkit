@@ -219,8 +219,11 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-column layout-boundary flex flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-column layout-boundary flex flex-1 flex-col">
       <PageHeader
         :title="title"
         :description="description"

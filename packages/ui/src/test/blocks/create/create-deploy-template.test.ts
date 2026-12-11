@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { type Component, createApp } from 'vue'
 
 import CreateDeployTemplate from '../../../../blocks/create/create-deploy-template/create-deploy-template.vue'
+import DeployForm from '../../../../blocks/create/create-deploy-template/parts/deploy-form.vue'
 import BuildSettings from '../../../../blocks/create/create-deploy-template/variants/build-settings.vue'
 import DeployTemplateForm from '../../../../blocks/create/create-deploy-template/variants/form.vue'
 import ImportFromGit from '../../../../blocks/create/create-deploy-template/variants/import-from-git.vue'
@@ -17,7 +18,7 @@ useToastRegion()
 describe('create-deploy-template#Upload', () => {
   it('derives the folder summary from the files and scrolls the list from the keyboard', async () => {
     const view = render(DeployTemplateUpload)
-    expect(screen.getByText('acme-landing · 7 files · 241.1 kB')).toBeTruthy()
+    expect(screen.getByText('acme-landing: 7 files, 241.1 kB')).toBeTruthy()
     const region = screen.getByRole('region', { name: 'Files in acme-landing' })
     expect(region.getAttribute('tabindex')).toBe('0')
     const list = within(region).getByRole('list', { name: 'Files in acme-landing' })
@@ -129,14 +130,14 @@ describe('create-deploy-template#InstallIntegration', () => {
 })
 
 describe('create-deploy-template#Form', () => {
-  it('labels the repository name plainly and gives visibility its own labelled switch', async () => {
+  it('puts the visibility switch inside the repository name group and names the state in the label', async () => {
     render(DeployTemplateForm)
-    expect(screen.getByRole('textbox', { name: 'Repository name' })).toBeTruthy()
+    const name = screen.getByRole('textbox', { name: 'Public repository name' })
     const visibility = screen.getByRole('switch', { name: 'Public repository' })
+    expect(name.closest('[role="group"]')?.contains(visibility)).toBe(true)
     expect(visibility.getAttribute('aria-checked')).toBe('true')
     await fireEvent.click(visibility)
-    expect(await screen.findByText('Only people you give access can see the code.')).toBeTruthy()
-    expect(screen.getByRole('textbox', { name: 'Repository name' })).toBeTruthy()
+    expect(await screen.findByRole('textbox', { name: 'Private repository name' })).toBeTruthy()
   })
 
   it('asks before Back discards an edited form, and not while it is untouched', async () => {
@@ -206,6 +207,39 @@ describe('create-deploy-template#Form keyboard', () => {
     expect(screen.queryByText('NUXT_STORE_ACCESS_TOKEN is required.')).toBeNull()
     pressSubmitShortcut(screen.getByRole('textbox', { name: /repository name/i }))
     expect(await screen.findByText('NUXT_STORE_ACCESS_TOKEN is required.')).toBeTruthy()
+  })
+})
+
+describe('create-deploy-template#Form hand-off', () => {
+  it('emits nothing while a required value is missing, then deploy with the values', async () => {
+    const view = render(DeployForm)
+    await userEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    expect(view.emitted('deploy')).toBeUndefined()
+    await fireEvent.update(screen.getByPlaceholderText('Access token'), 'token-123')
+    await userEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const [event, submission] = view.emitted<unknown[]>('deploy')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(submission).toMatchObject({
+      scope: 'jane-doe',
+      repoName: 'nuxt-ecommerce',
+      isPublic: true,
+      values: { storeAccessToken: 'token-123', rootDirectory: '/' }
+    })
+  })
+
+  it('swaps the form for the slot under the same preview card', () => {
+    render(DeployForm, { slots: { default: '<p>Build logs</p>' } })
+    expect(screen.getByText('Build logs')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
+    expect(screen.getAllByText('Nuxt E-commerce').length).toBeGreaterThan(0)
+  })
+
+  it('emits back when nothing was edited and browse from Browse templates', async () => {
+    const view = render(DeployForm)
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to Creation Center' }))
+    await waitFor(() => expect(view.emitted('back')).toHaveLength(1))
+    await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
+    expect(view.emitted('browse')).toHaveLength(1)
   })
 })
 

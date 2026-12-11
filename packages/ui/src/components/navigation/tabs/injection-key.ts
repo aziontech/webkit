@@ -1,5 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 
+import type { EnterFrom } from '../../../composables/use-enter-from'
+
 export type TabsValue = string | number
 
 export interface TabsTabRegistration {
@@ -14,6 +16,8 @@ export interface TabsContext {
   value: Ref<TabsValue | null>
   /** The one tab in the tab order: the selected tab, or the first enabled tab when the selected one is disabled. */
   tabStop: Readonly<Ref<TabsValue | null>>
+  /** The edge the active panel's content enters from: `end` after a later tab, `start` after an earlier one, null on first paint. */
+  enterFrom: Readonly<Ref<EnterFrom | null>>
   setValue: (next: TabsValue | null) => void
   registerTab: (registration: TabsTabRegistration) => void
   /** Hands a registered tab's element over once mounted, so the order follows the document. */

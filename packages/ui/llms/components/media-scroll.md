@@ -1,6 +1,6 @@
 # Media Scroll
 
-> A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position — not a pointer — deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.
+> A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position (not a pointer) deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.
 
 - Import: `import MediaScroll from '@aziontech/ui/media-scroll'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -9,7 +9,7 @@
 ## When to use
 
 - Use MediaScroll (primitive) for claims that open one by one as the reader scrolls past pinned media.
-- For a sequence of claims a reader should take in one at a time, each with a medium worth looking at — five ways a platform is used, each with the file you would actually write.
+- For a sequence of claims a reader should take in one at a time, each with a medium worth looking at: five ways a platform is used, each with the file you would actually write.
 - When the media is the payload and the copy is the caption: a code sample, a console shot, an official scene.
 - As the one band on a page that rewards scrolling slowly, placed where a reader has already committed to the page.
 
@@ -27,20 +27,20 @@
 
 ## Don’t
 
-- For peer claims a reader should be able to jump between at will → use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
-- For one claim beside one picture → use `media-split`.
-- For questions and answers, or any run longer than about six items → use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
+- For peer claims a reader should be able to jump between at will: use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
+- For one claim beside one picture: use `media-split`.
+- For questions and answers, or any run longer than about six items: use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
 - On a page that is already a single short screen: there is no scroll to spend.
-- For the product-page walkthrough placed from page JSON → use `feature-scroll-section`.
+- For the product-page walkthrough placed from page JSON: use `feature-scroll-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [media-tabs](media-tabs.md) — the pointer-driven sibling. Same two-column anatomy; the selection moves on hover, click and a timer, and the band does not pin.
-- [media-split](media-split.md) — one claim, one medium, no selection and no pin.
-- [code-block](code-block.md) — the medium this band most often holds, one sample per claim.
-- [illustration](illustration.md) — the official scene a claim's `media` slot otherwise holds.
-- [module-header](module-header.md) — the heading above the band; this component carries no title of its own.
+- [media-tabs](media-tabs.md): the pointer-driven sibling. Same two-column anatomy; the selection moves on hover, click and a timer, and the band does not pin.
+- [media-split](media-split.md): one claim, one medium, no selection and no pin.
+- [code-block](code-block.md): the medium this band most often holds, one sample per claim.
+- [illustration](illustration.md): the official scene a claim's `media` slot otherwise holds.
+- [module-header](module-header.md): the heading above the band; this component carries no title of its own.
 
 ## Props
 
@@ -86,7 +86,7 @@
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on every claim's title control
-- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own — the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
+- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own: the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
 - ARIA: the claim list is an `<ol>` (the run is ordered); the open claim's control carries `aria-current="true"`; the progress hairline is `aria-hidden="true"`
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at

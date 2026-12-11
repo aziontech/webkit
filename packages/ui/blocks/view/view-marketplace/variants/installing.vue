@@ -4,7 +4,7 @@
 
 <template>
   <ViewMarketplace
-    default-integration="request-signer"
+    active-key="request-signer"
     default-application="storefront"
     installing
   />

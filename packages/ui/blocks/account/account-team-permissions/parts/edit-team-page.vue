@@ -5,13 +5,15 @@
   import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
-  import Field from '@aziontech/ui/field'
+  import FieldError from '@aziontech/ui/field-error'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
@@ -27,6 +29,8 @@
   export interface EditTeamUser {
     email: string
     name: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** The saved team the form edits, and the values Save sends. */
@@ -183,36 +187,47 @@
                 label="General"
                 hint="The name is the only required field."
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-col gap-(--spacing-lg)">
-                      <Field
+                    <Item.List>
+                      <SettingsRow
+                        title="Name"
                         required
-                        :invalid="!!errors.name"
+                        description="Usually the role or the area the team is responsible for."
                       >
-                        <Field.Label for="team-name">Name</Field.Label>
-                        <Input
-                          id="team-name"
-                          v-model="form.name"
-                          placeholder="Developers"
-                          autocomplete="off"
-                          @update:model-value="errors.name = ''"
-                        />
-                        <Field.Description
-                          >Usually the role or the area the team is responsible
-                          for.</Field.Description
-                        >
-                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
-                      </Field>
-                      <Field>
-                        <Field.Label for="team-description">Description</Field.Label>
+                        <div class="flex w-full flex-col gap-(--spacing-xs)">
+                          <Input
+                            id="team-name"
+                            v-model="form.name"
+                            class="w-full"
+                            aria-label="Name"
+                            placeholder="Developers"
+                            autocomplete="off"
+                            required
+                            :invalid="!!errors.name"
+                            :aria-describedby="errors.name ? 'team-name-error' : undefined"
+                            @update:model-value="errors.name = ''"
+                          />
+                          <FieldError
+                            v-if="errors.name"
+                            id="team-name-error"
+                            >{{ errors.name }}</FieldError
+                          >
+                        </div>
+                      </SettingsRow>
+                      <SettingsRow
+                        title="Description"
+                        description="What the team is for, shown in the teams list."
+                        variant="stacked"
+                      >
                         <Textarea
                           id="team-description"
                           v-model="form.description"
+                          aria-label="Description"
                           :rows="3"
                         />
-                      </Field>
-                    </div>
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -221,82 +236,93 @@
                 label="Members"
                 :hint="`People in this team get its permissions. ${members.length} ${members.length === 1 ? 'member' : 'members'}.`"
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-col gap-(--spacing-md)">
-                      <Field :invalid="!!errors.member">
-                        <Field.Label for="team-add-member">Add member</Field.Label>
-                        <div class="flex flex-wrap items-start gap-(--spacing-xs)">
-                          <div class="min-w-0 grow basis-(--container-3xs)">
-                            <Combobox
-                              id="team-add-member"
-                              v-model="candidate"
-                              :options="candidateOptions"
-                              :allow-custom="false"
-                              :invalid="!!errors.member"
-                              placeholder="Search users of this account"
-                              empty-title="Everyone in this account is already a member."
-                              @update:model-value="errors.member = ''"
+                    <Item.List aria-label="Members">
+                      <SettingsRow
+                        title="Add member"
+                        description="Only users of this account can join. Invite new people from Users."
+                        variant="stacked"
+                      >
+                        <div class="flex w-full flex-col gap-(--spacing-xs)">
+                          <div class="flex flex-wrap items-start gap-(--spacing-xs)">
+                            <div class="min-w-0 grow basis-(--container-3xs)">
+                              <Combobox
+                                id="team-add-member"
+                                v-model="candidate"
+                                aria-label="Add member"
+                                :options="candidateOptions"
+                                :allow-custom="false"
+                                :invalid="!!errors.member"
+                                :aria-describedby="
+                                  errors.member ? 'team-add-member-error' : undefined
+                                "
+                                placeholder="Search users of this account"
+                                empty-title="Everyone in this account is already a member."
+                                @update:model-value="errors.member = ''"
+                              />
+                            </div>
+                            <Button
+                              type="button"
+                              label="Add"
+                              variant="outline"
+                              size="medium"
+                              icon="az az-plus"
+                              @click="addMember"
                             />
                           </div>
-                          <Button
-                            type="button"
-                            label="Add"
-                            variant="outline"
-                            size="medium"
-                            icon="az az-plus"
-                            @click="addMember"
-                          />
+                          <FieldError
+                            v-if="errors.member"
+                            id="team-add-member-error"
+                            >{{ errors.member }}</FieldError
+                          >
                         </div>
-                        <Field.Description
-                          >Only users of this account can join. Invite new people from
-                          Users.</Field.Description
-                        >
-                        <Field.Error v-if="errors.member">{{ errors.member }}</Field.Error>
-                      </Field>
-
-                      <ul
-                        v-if="members.length"
-                        aria-label="Members"
-                        class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
-                      >
-                        <li
+                      </SettingsRow>
+                      <template v-if="members.length">
+                        <Item
                           v-for="email in members"
                           :key="email"
-                          class="flex items-center gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) first:border-t-0"
+                          size="small"
                         >
-                          <Avatar
-                            :label="initials(userByEmail(email)?.name ?? email)"
-                            size="small"
-                            variant="square"
-                          />
-                          <span class="flex min-w-0 flex-1 flex-col">
-                            <span
-                              data-member-name
-                              class="truncate text-label-sm text-(--text-default)"
-                              >{{ userByEmail(email)?.name ?? email }}</span
-                            >
-                            <span class="truncate text-body-xs text-(--text-muted)">{{
-                              email
-                            }}</span>
-                          </span>
-                          <IconButton
-                            :id="`team-member-remove-${email}`"
-                            icon="az az-x"
-                            variant="ghost"
-                            size="small"
-                            :aria-label="`Remove ${userByEmail(email)?.name ?? email}`"
-                            @click="removeMember(email)"
-                          />
-                        </li>
-                      </ul>
-                      <p
+                          <Item.Media>
+                            <Avatar
+                              :src="userByEmail(email)?.avatar"
+                              :alt="userByEmail(email)?.name ?? email"
+                              :label="initials(userByEmail(email)?.name ?? email)"
+                              size="small"
+                              variant="square"
+                            />
+                          </Item.Media>
+                          <Item.Content>
+                            <Item.Title>
+                              <span data-member-name>{{ userByEmail(email)?.name ?? email }}</span>
+                            </Item.Title>
+                            <Item.Description>{{ email }}</Item.Description>
+                          </Item.Content>
+                          <Item.Actions>
+                            <IconButton
+                              :id="`team-member-remove-${email}`"
+                              icon="az az-x"
+                              variant="ghost"
+                              size="small"
+                              :aria-label="`Remove ${userByEmail(email)?.name ?? email}`"
+                              @click="removeMember(email)"
+                            />
+                          </Item.Actions>
+                        </Item>
+                      </template>
+                      <Item
                         v-else
-                        class="m-0 rounded-(--shape-control) border border-dashed border-(--border-muted) px-(--spacing-md) py-(--spacing-lg) text-center text-body-sm text-(--text-muted)"
+                        size="small"
                       >
-                        No members. The team grants nothing until someone joins it.
-                      </p>
-                    </div>
+                        <Item.Content>
+                          <Item.Description
+                            >No members. The team grants nothing until someone joins
+                            it.</Item.Description
+                          >
+                        </Item.Content>
+                      </Item>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -312,21 +338,24 @@
                 label="Delete team"
                 hint="Members lose the permissions this team grants. Their user accounts stay."
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-wrap items-center justify-between gap-(--spacing-md)">
-                      <p class="m-0 text-body-sm text-(--text-default)">
-                        Deleting cannot be undone.
-                      </p>
-                      <Button
-                        type="button"
-                        label="Delete team"
-                        variant="danger"
-                        size="medium"
-                        icon="az az-trash"
-                        @click="deleteOpen = true"
-                      />
-                    </div>
+                    <Item.List>
+                      <SettingsRow
+                        title="Delete this team"
+                        description="Deleting cannot be undone."
+                        variant="compact"
+                      >
+                        <Button
+                          type="button"
+                          label="Delete team"
+                          variant="danger"
+                          size="medium"
+                          icon="az az-trash"
+                          @click="deleteOpen = true"
+                        />
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -334,50 +363,45 @@
           </div>
         </div>
 
-        <SaveBar
-          variant="centered"
-          shortcut="meta+s"
-          @save="onSaveShortcut"
+        <Transition
+          enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+          enter-from-class="translate-y-2 opacity-0"
+          leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+          leave-to-class="translate-y-2 opacity-0"
         >
-          <template v-if="dirty">You have unsaved changes.</template>
-          <template #actions>
-            <Button
-              key="discard"
-              v-if="dirty"
-              type="button"
-              label="Discard"
-              variant="outline"
-              size="medium"
-              :disabled="submitting"
-              @click="discard"
-            />
-            <Button
-              key="back"
-              v-else
-              type="button"
-              label="Back to teams"
-              variant="outline"
-              size="medium"
-              href="/account/teams"
-            />
-            <Button
-              variant="primary"
-              size="medium"
-              type="submit"
-              :disabled="!dirty"
-              :loading="submitting"
-              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-            >
-              Save changes
-              <Kbd
-                meta
-                size="small"
-                aria-hidden="true"
-                >S</Kbd
+          <SaveBar
+            v-if="dirty || submitting"
+            shortcut="meta+s"
+            @save="onSaveShortcut"
+          >
+            You have unsaved changes.
+            <template #actions>
+              <Button
+                type="button"
+                label="Discard"
+                variant="outline"
+                size="medium"
+                :disabled="submitting"
+                @click="discard"
+              />
+              <Button
+                variant="primary"
+                size="medium"
+                type="submit"
+                :loading="submitting"
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
-            </Button>
-          </template>
-        </SaveBar>
+                Save
+                <Kbd
+                  meta
+                  size="small"
+                  aria-hidden="true"
+                  >S</Kbd
+                >
+              </Button>
+            </template>
+          </SaveBar>
+        </Transition>
       </form>
     </div>
 

@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 38e45523c8ca697fa6230b9fa85ef9b6094c1807bdb710d21d641e408064d6e1
+checksum: 935a16831923f41912e8bf88d79bb6abac29e4515cb1e626342d4a16767c1f1a
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-02
 ---
 
 # ChatMessage — Component Spec
@@ -16,7 +16,7 @@ last_updated: 2026-11-27
 ## Purpose
 
 One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the
-content and — once the response is complete — the action row a reader uses on it (copy, the
+content and (once the response is complete) the action row a reader uses on it (copy, the
 a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat, the sources), and on
 the reader's own prompt Copy and Edit. It owns the message lifecycle:
 `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no
@@ -28,7 +28,7 @@ Assistant messages are plain text across the reading column at the prose reading
 filled bubble at the inline end, at most 70 % wide; system
 messages a muted centered line. A user message opens for editing (`v-model:editing`)
 and Send emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on
-hover over the user's bubble). Alignment comes from the enclosing `Conversation`.
+hover, at the start of a user message's action row). Alignment comes from the enclosing `Conversation`.
 
 ## When to use
 
@@ -37,17 +37,17 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
 
 ## When NOT to use
 
-- A generated block outside a conversation (a summary on a page) → `StreamingResponse` alone.
-- A notification or toast about the product → `alert` / `toast`.
-- A comment thread between people → not this component; it carries AI semantics (feedback thumbs, regenerate).
+- A generated block outside a conversation (a summary on a page): `StreamingResponse` alone.
+- A notification or toast about the product: `alert` / `toast`.
+- A comment thread between people: not this component; it carries AI semantics (feedback thumbs, regenerate).
 
 ## Related
 
-- `conversation` — the log that holds messages, sets alignment and announces finished ones.
-- `streaming-response` — the safe Markdown renderer for assistant content.
-- `reasoning`, `sources`, `tool-call`, `artifact-preview` — parts that stack inside an assistant message.
-- `copy-button`, `icon-button` — the actions composed into `ChatMessage.Actions`.
-- `response-loading` — what `pending` renders.
+- `conversation`: the log that holds messages, sets alignment and announces finished ones.
+- `streaming-response`: the safe Markdown renderer for assistant content.
+- `reasoning`, `sources`, `tool-call`, `artifact-preview`: parts that stack inside an assistant message.
+- `copy-button`, `icon-button`: the actions composed into `ChatMessage.Actions`.
+- `response-loading`: what `pending` renders.
 
 ## Best practices
 
@@ -109,15 +109,15 @@ Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`);
 `chat-message-root`, `chat-message-actions`, `chat-message-feedback`. The root provides
 `{ from, status, contentText }` (`injection-key.ts`; `contentText()` reads the `StreamingResponse` text, `lib/content-text.ts`); `useChatMessageContext()` throws outside a `ChatMessage`. `./chat-message` exports `useChatMessageContext` and the `ChatMessageContext` type, so an app can write its own context-aware part (`CODE_QUALITY.md` § 3.5).
 
-- `chat-message-actions/chat-message-actions.vue` — `role="group"` row of actions on one line (it never wraps); renders nothing unless `status` is `success`. Built-in actions are turned on by props and keep one order: `leading`, Copy, Edit, Feedback, Read aloud, Share, Try again, `default`, More, `trailing`. It measures its own width: below 480 px (`data-compact`) Feedback's two choices and Try again move into More, so a phone shows Copy, Read aloud, Share, More and the Sources pill. More is a `DropdownMenu` (an ellipsis `IconButton`, `More actions`) holding the moved actions and Branch in new chat; it renders only when it holds an item. On a user message the row sits at the inline end and is transparent until the message is hovered or holds focus (always visible on a coarse pointer).
-  - Props: `ariaLabel?: string` (default `''` — empty uses `Message actions`); `copyable?: boolean` (default `false` — shows Copy, a `CopyButton`); `copyText?: string` (default `''` — what Copy copies; empty copies `contentText()`); `editable?: boolean` (default `false` — shows Edit on a user message, which opens the root's editor); `showFeedback?: boolean` (default `false` — shows Feedback, a `ChatMessage.Feedback` bound to `v-model:feedback`); `showReadAloud?: boolean` (default `false` — shows Read aloud); `readAloudText?: string` (default `''` — the text Read aloud speaks; empty reads `contentText()`); `shareable?: boolean` (default `false` — shows Share); `retryable?: boolean` (default `false` — shows Try again); `branchable?: boolean` (default `false` — adds Branch in new chat to More); `disabled?: boolean` (default `false` — locks Edit, Try again and Branch in new chat).
-  - v-model: `v-model:feedback` — `'up' | 'down' | null` through `defineModel('feedback')` (default `null`; emits `update:feedback`). Choosing the chosen item again clears it, in Feedback and in More.
-  - Events: `share` — `(event: MouseEvent)`, Share pressed; `retry` — `(event: MouseEvent | KeyboardEvent)`, Try again pressed or chosen in More; `branch` — `(event: MouseEvent | KeyboardEvent)`, Branch in new chat chosen.
-  - Slots: `leading` — before Copy, a `ResponseBranches` pager; `default` — app actions after the built-in ones; `trailing` — the `Sources` pill, at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the pill for its focus ring).
+- `chat-message-actions/chat-message-actions.vue`: `role="group"` row of actions on one line (it never wraps); renders nothing unless `status` is `success`. Built-in actions are turned on by props and keep one order: `leading`, Copy, Edit, Feedback, Read aloud, Share, Try again, `default`, More, `trailing`. It measures its own width: below 480 px (`data-compact`) Feedback's two choices and Try again move into More, so a phone shows Copy, Read aloud, Share and More. More is a `DropdownMenu` (an ellipsis `IconButton`, `More actions`) holding the moved actions and Branch in new chat; it renders only when it holds an item. On a user message the row sits at the inline end and is transparent until the message is hovered or holds focus (always visible on a coarse pointer).
+  - Props: `ariaLabel?: string` (default `''`: empty uses `Message actions`); `copyable?: boolean` (default `false`: shows Copy, a `CopyButton`); `copyText?: string` (default `''`: what Copy copies; empty copies `contentText()`); `editable?: boolean` (default `false`: shows Edit on a user message, which opens the root's editor); `showFeedback?: boolean` (default `false`: shows Feedback, a `ChatMessage.Feedback` bound to `v-model:feedback`); `showReadAloud?: boolean` (default `false`: shows Read aloud); `readAloudText?: string` (default `''`: the text Read aloud speaks; empty reads `contentText()`); `shareable?: boolean` (default `false`: shows Share); `retryable?: boolean` (default `false`: shows Try again); `branchable?: boolean` (default `false`: adds Branch in new chat to More); `disabled?: boolean` (default `false`: locks Edit, Try again and Branch in new chat).
+  - v-model: `v-model:feedback`: `'up' | 'down' | null` through `defineModel('feedback')` (default `null`; emits `update:feedback`). Choosing the chosen item again clears it, in Feedback and in More.
+  - Events: `share`: `(event: MouseEvent)`, Share pressed; `retry`: `(event: MouseEvent | KeyboardEvent)`, Try again pressed or chosen in More; `branch`: `(event: MouseEvent | KeyboardEvent)`, Branch in new chat chosen.
+  - Slots: `leading`: before Copy, a `ResponseBranches` pager; `default`: app actions after the built-in ones; `trailing`: the `Sources` pill, at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the pill for its focus ring).
   - Test ids: `__copy`, `__edit`, `__feedback`, `__read-aloud`, `__share`, `__retry`, `__more`, `__trailing`.
   - Read aloud (private part `parts/chat-message-read-aloud.vue`, test id `chat-message-actions__read-aloud`): a 40 px ghost `IconButton` that speaks the text with `speechSynthesis` in the active locale; while speaking it is `Stop reading` (`data-speaking`). Pressing it again, another message's Read aloud or unmounting stops it. Rendered after mount, only where the browser has speech synthesis.
   - `data-testid` fallback: `chat-message-actions`.
-- `chat-message-feedback/chat-message-feedback.vue` — one medium ghost `IconButton` named `Feedback` (`__trigger`, a thumbs-up glyph) that opens a `DropdownMenu` (side `bottom`, align `start`) with two items: Good response (`__up`, thumbs up) and Bad response (`__down`, thumbs down). Choosing one closes the menu and sets the value; the chosen item is checked (`menuitemradio`, `aria-checked`) and the trigger shows its filled thumb with `data-selected`; choosing it again clears the choice. While `loading` the trigger shows a spinner and the menu stays shut. A visually hidden `role="status"` line reads `Submitting feedback` (while `loading`) then `Thanks for your feedback`; nothing is written in the row. The menu (`parts/chat-message-feedback-menu.vue`) loads as a lazy chunk; until then an inert copy of the trigger holds its place.
+- `chat-message-feedback/chat-message-feedback.vue`: one medium ghost `IconButton` named `Feedback` (`__trigger`, a thumbs-up glyph) that opens a `DropdownMenu` (side `bottom`, align `start`) with two items: Good response (`__up`, thumbs up) and Bad response (`__down`, thumbs down). Choosing one closes the menu and sets the value; the chosen item is checked (`menuitemradio`, `aria-checked`) and the trigger shows its filled thumb with `data-selected`; choosing it again clears the choice. While `loading` the trigger shows a spinner and the menu stays shut. A visually hidden `role="status"` line reads `Submitting feedback` (while `loading`) then `Thanks for your feedback`; nothing is written in the row. The menu (`parts/chat-message-feedback-menu.vue`) loads as a lazy chunk; until then an inert copy of the trigger holds its place.
   - Props: `loading?: boolean` (default `false`).
   - v-model: `'up' | 'down' | null` through `defineModel` (default `null`; emits `update:modelValue`).
   - `data-testid` fallback: `chat-message-feedback`.
@@ -150,7 +150,7 @@ packages/ui/src/components/ai/chat-message/
 | -------------- | -------------------------------------------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `from`         | `'user' \| 'assistant' \| 'system'`                | `'assistant'` | false    | Who wrote the message: the person (`user`), the generative AI assistant, or the product (`system`).                                                        |
 | `author`       | `string`                                           | `''`          | false    | Author name read in the message's accessible name; it is not shown. Empty uses the locale catalog (`You`, `AI assistant`, `System`).                       |
-| `timestamp`    | `string`                                           | `''`          | false    | Time the message was sent, already formatted for display (`10:42`). Added to the accessible name and shown on hover over the user's bubble.                |
+| `timestamp`    | `string`                                           | `''`          | false    | Time the message was sent, already formatted for display (`10:42`). Added to the accessible name; a user message shows it at the start of its action row.  |
 | `status`       | `'pending' \| 'streaming' \| 'success' \| 'error'` | `'success'`   | false    | Lifecycle: `pending` shows the loading text, `streaming` marks the content busy, `success` shows the actions, `error` shows the error line with Try again. |
 | `grouped`      | `boolean`                                          | `false`       | false    | Follows a message by the same author: tightens the gap above it so stacked messages read as one turn.                                                      |
 | `errorMessage` | `string`                                           | `''`          | false    | Error text shown while `status` is `error`. Empty uses the locale catalog.                                                                                 |
@@ -179,34 +179,34 @@ packages/ui/src/components/ai/chat-message/
 ## States
 
 - `data-from` (`user` | `assistant` | `system`), `data-status` (mirrors `status`), `data-alignment` (from the conversation), `data-grouped`.
-- A visually hidden line (`__author`, dropped when `grouped`) reads the accessible name; the user bubble has the time as `title`, wrapped in first-strong isolate marks (U+2068 … U+2069) so `03:02 PM` keeps its order inside a right-to-left page.
+- A visually hidden line (`__author`, dropped when `grouped`) reads the accessible name; a user message with a `timestamp` shows it (`__time`, `aria-hidden`: the accessible name already holds it) at the start of its action row, which shows on hover or focus; the row renders for the time alone when there are no actions.
 - `aria-busy="true"` while `pending` or `streaming`.
-- `pending`: `ResponseLoading` (inline, no delay — the owner decides when a message exists) in place of the content.
+- `pending`: `ResponseLoading` (inline, no delay, the owner decides when a message exists) in place of the content.
 - `error`: the content (whatever streamed) stays; an error line with a danger glyph and a Try again `Button` follows.
 - `success`: the `actions` slot renders (`__actions`, `data-from`).
-- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor` — a filled `--shape-card` panel holding an auto-growing `Textarea` (`__field`, 1 to 12 rows, `Edit your message`) with Cancel (`__cancel`) and Send (`__send`, disabled while the text is empty). The actions are hidden meanwhile; closing returns focus to the control that opened it.
+- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor`, a filled `--shape-card` panel holding an auto-growing `Textarea` (`__field`, 1 to 12 rows, `Edit your message`) with Cancel (`__cancel`) and Send (`__send`, disabled while the text is empty). The actions are hidden meanwhile; closing returns focus to the control that opened it.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ Enter / Ctrl Enter does not send an edit; Save and Cancel do, and `Esc` still cancels.
 
 ## Motion & Animations
 
 | Trigger                                            | Animation / Transition                                            | Token                                          | Reduced-motion fallback         |
 | -------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------- | ------------------------------- |
-| hover or focus on a user message shows its actions | `transition-opacity` on the actions (`opacity-0` → `opacity-100`) | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| hover or focus on a user message shows its actions | `transition-opacity` on the actions (`opacity-0` > `opacity-100`) | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
 
 `ResponseLoading` owns the pulsing dots shown while `pending`, `IconButton` its loading spinner and hover fades.
 
 ## Tokens
 
-| Region              | Token                                                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| user bubble surface | `var(--bg-selected)` (stands apart from `--bg-canvas` and `--bg-surface` in both themes), `var(--shape-card)` (the radius of `PromptInput` and every card), at most 70 % wide |
-| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                     |
-| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                |
-| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                          |
-| error line          | `.text-body-sm`, `var(--danger-foreground)`                                                                                                                                   |
-| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                |
-| grouped message     | `var(--spacing-md)` off the gap above it                                                                                                                                      |
-| action row          | medium ghost `IconButton`s (32 px; 44 px target on a coarse pointer), icons `.text-body-lg` in `var(--text-muted)`, `var(--text-default)` on hover and when pressed; the assistant row starts `var(--spacing-xs)` before the text |
+| Region              | Token                                                                                                                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| user bubble surface | `var(--bg-surface-raised)` (a raised surface that stands apart from `--bg-canvas` in both themes), `var(--text-default)`, `var(--shape-card)` with the inline-end bottom corner square (the tail, toward the speaker), at most 70 % wide |
+| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                                                                                |
+| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-sm)` apart                                                                                                                                                           |
+| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                                     |
+| error line          | `.text-body-sm`, `var(--danger-foreground)`                                                                                                                                                                                              |
+| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                                                                           |
+| grouped message     | `var(--spacing-xs)` off the gap above it                                                                                                                                                                                                 |
+| action row          | medium ghost `IconButton`s (32 px; 44 px target on a coarse pointer), icons `.text-body-lg` in `var(--text-muted)`, `var(--text-default)` on hover and when pressed; the assistant row starts `var(--spacing-xs)` before the text        |
 
 ## Theme gaps
 
@@ -272,7 +272,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources pill), Edit (a prompt's Copy and Edit, the editor and its versions), Pending and streaming, Error with retry, Grouped and system._
+_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources list under the answer), Edit (a prompt's Copy and Edit, the editor and its versions), Pending and streaming, Error with retry, Grouped and system._
 
 ## Constraints — DO NOT
 

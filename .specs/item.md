@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-05-24
 last_updated: 2026-11-27
-checksum: 2768bd3562f9b914f66a12ad8455de5bc373a49d465c461ab6e20bac83dd6309
+checksum: 48177d9824d09ba39ca50086031cc62c0471bb1d8dfe433f0814d739b74c68ce
 ---
 
 # Item — Component Spec
@@ -19,29 +19,29 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 
 ## When to use
 
-- A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.
+- A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions: settings entries, team members, next steps, notifications.
 - A list of such rows: `Item.Group` for gapped rows off a card, `Item.List` for divided rows inside a `card`.
-- A whole row that is one link or button — set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
-- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px — `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md` — and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
+- A whole row that is one link or button: set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
+- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px (`--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md`) and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
 
 ## When NOT to use
 
-- Records that share columns and need sorting, selection or paging → use `table`.
-- Hierarchical navigation rows in a sidebar → use `sidebar-menu`.
-- A grid of selectable option cards → use `radio-group` with `variant="card"`.
-- A single surface that frames arbitrary content → use `card`.
+- Records that share columns and need sorting, selection or paging: use `table`.
+- Hierarchical navigation rows in a sidebar: use `sidebar-menu`.
+- A grid of selectable option cards: use `radio-group` with `variant="card"`.
+- A single surface that frames arbitrary content: use `card`.
 
 ## Related
 
-- `card` — the surface an `Item.List` sits in (with `:padded="false"`).
-- `table` — columnar data; below `sm`, `listing-table-section` swaps its table rows for `item` rows.
-- `sidebar-menu` — navigation rows with nesting and drill levels.
-- `avatar` — the usual leading media for people rows inside `Item.Media`.
+- `card`: the surface an `Item.List` sits in (with `:padded="false"`).
+- `table`: columnar data; below `sm`, `listing-table-section` swaps its table rows for `item` rows.
+- `sidebar-menu`: navigation rows with nesting and drill levels.
+- `avatar`: the usual leading media for people rows inside `Item.Media`.
 
 ## Best practices
 
 - Use `Item.Group` off-card and `Item.List` inside a `card` with `:padded="false"`; both force their child items' `variant` (`inline` in a group, `default` in a list), so do not set `variant` on rows inside them.
-- `Item.List` draws its own dividers — do not add `Item.Separator` inside it.
+- `Item.List` draws its own dividers: do not add `Item.Separator` inside it.
 - With `href` or `clickable` the whole row is one focusable control with the row's hover, active and focus ring, so do not also put buttons or links inside that row.
 - Set `Item.Media` `type="icon"` for a glyph and `type="image"` for a picture; the frame sizes and clips the content.
 - Use `size="small"` for dense lists; `medium` is the default.
@@ -105,17 +105,17 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 
 ## Sub-components
 
-- `item.vue` — Root row container (`variant`, `size`).
-- `item-group.vue` — Vertical list (`ul`) with a gap between rows; for off-card lists. Forces its descendant Items to render inline (no per-item surface or padding) to avoid a box-in-box effect.
-- `item-list.vue` — Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`). Forces its descendant Items to the `default` variant (padded rows, transparent surface, no per-item border) to avoid a box-in-box effect.
-- `item-separator.vue` — Horizontal divider between rows in a group.
-- `item-media.vue` — Leading media slot (`type` for icon/image frames).
-- `item-content.vue` — Main text column (title + description).
-- `item-title.vue` — Primary label line.
-- `item-description.vue` — Secondary muted text. It wraps in full and never clamps to an ellipsis: the description is often the one fact that tells two rows apart, so on a phone it takes the lines it needs (a consumer that wants a clamp adds `line-clamp-2` through `class`).
-- `item-actions.vue` — Trailing actions cluster.
-- `item-header.vue` — Optional top band (e.g. cover image).
-- `item-footer.vue` — Optional bottom band.
+- `item.vue`: Root row container (`variant`, `size`).
+- `item-group.vue`: Vertical list (`ul`) with a gap between rows; for off-card lists. Forces its descendant Items to render inline (no per-item surface or padding) to avoid a box-in-box effect.
+- `item-list.vue`: Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`). Forces its descendant Items to the `default` variant (padded rows, transparent surface, no per-item border) to avoid a box-in-box effect.
+- `item-separator.vue`: Horizontal divider between rows in a group.
+- `item-media.vue`: Leading media slot (`type` for icon/image frames).
+- `item-content.vue`: Main text column (title + description).
+- `item-title.vue`: Primary label line.
+- `item-description.vue`: Secondary muted text. It wraps in full and never clamps to an ellipsis: the description is often the one fact that tells two rows apart, so on a phone it takes the lines it needs (a consumer that wants a clamp adds `line-clamp-2` through `class`).
+- `item-actions.vue`: Trailing actions cluster.
+- `item-header.vue`: Optional top band (e.g. cover image).
+- `item-footer.vue`: Optional bottom band.
 
 ## Props
 
@@ -126,7 +126,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 | `href`      | `string`                                                    | `''`        | false    | When set, the whole row renders as an anchor link to this URL.                                                                                                                                                                                            |
 | `clickable` | `boolean`                                                   | `false`     | false    | Renders the whole row as a button; bind the click handler on the Item. Ignored when href is set.                                                                                                                                                          |
 
-> `ItemMedia` carries its own `type` prop (`'default' | 'icon' | 'image'`, default `'default'`) — see the Sub-components section. It is not a root `Item` prop.
+> `ItemMedia` carries its own `type` prop (`'default' | 'icon' | 'image'`, default `'default'`): see the Sub-components section. It is not a root `Item` prop.
 
 ## Events
 
@@ -198,15 +198,15 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 - Outline
 - Muted
 - Small
-- WithIconMedia — `ItemMedia` with `type="icon"` and a leading icon (security-style row).
-- WithAvatar — `ItemMedia` wrapping `Avatar` for profile list rows.
-- WithImageMedia — `ItemMedia` with `type="image"` and a thumbnail image.
-- Groups — `ItemGroup` with multiple items, avatars, and actions; gapped off-card list.
-- WithList — `ItemList` inside a `Card` (`padded=false`); rows separated by full-width dividers.
-- WithListLinks — `ItemList` of `href` rows inside a `Card`; whole-row links with dividers, row-level hover, and focus-visible ring.
-- Inline — `variant="inline"` items in an `ItemGroup`, placed directly on the page (no card, no outer padding).
-- WithLink — `href` on `Item`; the row renders as an anchor and draws the focus ring itself.
-- Option — `variant="option"` rows under a search field, one pressed; justified because `option` is a `variant` value.
+- WithIconMedia: `ItemMedia` with `type="icon"` and a leading icon (security-style row).
+- WithAvatar: `ItemMedia` wrapping `Avatar` for profile list rows.
+- WithImageMedia: `ItemMedia` with `type="image"` and a thumbnail image.
+- Groups: `ItemGroup` with multiple items, avatars, and actions; gapped off-card list.
+- WithList: `ItemList` inside a `Card` (`padded=false`); rows separated by full-width dividers.
+- WithListLinks: `ItemList` of `href` rows inside a `Card`; whole-row links with dividers, row-level hover, and focus-visible ring.
+- Inline: `variant="inline"` items in an `ItemGroup`, placed directly on the page (no card, no outer padding).
+- WithLink: `href` on `Item`; the row renders as an anchor and draws the focus ring itself.
+- Option: `variant="option"` rows under a search field, one pressed; justified because `option` is a `variant` value.
 
 ## Constraints — DO NOT
 

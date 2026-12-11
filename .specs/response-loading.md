@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: ddcd11cc05019da1710f8e92469e615fba93b7a1f0eec807a635cfba94bec759
+checksum: 5a4036e6db21f3e9f6f1c1a129da8ce70d5735beeb52d730714875fa44ca8b07
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-03
 ---
 
 # ResponseLoading — Component Spec
@@ -18,8 +18,8 @@ last_updated: 2026-11-15
 Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable).
 
 The loading state of a generative AI response (Cloudscape generative AI loading states and loading
-bar, AI Elements Loader): visible loading text — `Generating a response`, `Loading list of workloads`
-— paired with three pulsing dots (`inline`, for text) or an indeterminate bar (`bar`, where a table,
+bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads`
+paired with three pulsing dots (`inline`, for text) or an indeterminate bar (`bar`, where a table,
 list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a
 response that arrives within a second never flickers a loading state.
 
@@ -30,15 +30,15 @@ response that arrives within a second never flickers a loading state.
 
 ## When NOT to use
 
-- Model reasoning with a trace → `reasoning`.
-- Loading a page or table of product data → `skeleton`, `spinner`, `progress`.
-- Determinate progress → `progress`.
+- Model reasoning with a trace: `reasoning`.
+- Loading a page or table of product data: `skeleton`, `spinner`, `progress`.
+- Determinate progress: `progress`.
 
 ## Related
 
-- `chat-message` — renders this while `pending`.
-- `progress` — the indeterminate bar it draws.
-- `reasoning` — thinking with a trace.
+- `chat-message`: renders this while `pending`.
+- `progress`: the indeterminate bar it draws.
+- `reasoning`: thinking with a trace.
 
 ## Best practices
 
@@ -88,10 +88,11 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition                   | Token          | Reduced-motion fallback                    |
-| ------- | ---------------------------------------- | -------------- | ------------------------------------------ |
-| dots    | `animate-status-pulse`, staggered 200 ms | `status-pulse` | `motion-reduce:animate-none` (static dots) |
-| bar     | `Progress` indeterminate sweep           | component      | handled by `Progress` (full static bar)    |
+| Trigger | Animation / Transition                                                                                                                                      | Token          | Reduced-motion fallback                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------- |
+| dots    | `animate-status-pulse`, staggered 200 ms                                                                                                                    | `status-pulse` | `motion-reduce:animate-none` (static dots)                                            |
+| text    | text shimmer: a `var(--text-muted)` → `var(--text-default)` gradient clipped to the text, `bg-[length:200%_100%] animate-shimmer`, as the `Reasoning` label | `shimmer`      | `motion-safe:` only, `motion-reduce:animate-none`; the text stays `var(--text-muted)` |
+| bar     | `Progress` indeterminate sweep                                                                                                                              | component      | handled by `Progress` (full static bar)                                               |
 
 ## Tokens
 
@@ -113,7 +114,7 @@ _No slots._
 - Visible focus: nothing focusable.
 - Keyboard map: none.
 - ARIA: `role="status"` (polite) holds the visible text; dots and bar are `aria-hidden`. Loading is always conveyed in text, not only in motion.
-- Reduced motion: dots stop pulsing; the bar stops sweeping.
+- Reduced motion: dots stop pulsing; the text stops shimmering; the bar stops sweeping.
 
 ## Internationalization
 

@@ -290,3 +290,15 @@ export const traceFrom = (tree: MapTree, start: string): Set<string> => {
 export const isTraced = (tree: MapTree, trace: Set<string>, id: string): boolean =>
   chainOf(id, tree.parents).some((entry) => trace.has(entry)) ||
   [...trace].some((entry) => chainOf(entry, tree.parents).includes(id))
+
+export const stepEdgesOf = (
+  nodes: FlowDiagramNodeData[],
+  groups: FlowDiagramGroupData[],
+  edges: FlowDiagramEdgeData[]
+): FlowDiagramEdgeData[] => {
+  if (edges.length || groups.length) return edges
+  return nodes.slice(1).flatMap((node, index) => {
+    const from = nodes[index]
+    return from.terminal ? [] : [{ from: from.id, to: node.id }]
+  })
+}

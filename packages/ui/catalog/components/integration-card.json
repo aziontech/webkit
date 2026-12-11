@@ -95,17 +95,17 @@
   "A starter template or next-step tile that carries a mark, a name and a short description and links somewhere."
  ],
  "avoidWhen": [
-  "A bordered box of related content with a title, a body and a footer → use `card`.",
-  "One record of a resource list shown as cards, with selection and fields → use `card-list` (with `useCollection`).",
-  "One tier of a pricing comparison → use `pricing-card`.",
-  "A single row of title, description, media and actions → use `item`."
+  "A bordered box of related content with a title, a body and a footer: use `card`.",
+  "One record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).",
+  "One tier of a pricing comparison: use `pricing-card`.",
+  "A single row of title, description, media and actions: use `item`."
  ],
  "related": [
-  "`card` — the content box this tile was split from; shares its surface tokens.",
-  "`tag` — renders the badges and the Installed state.",
-  "`third-party-logo` — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.",
-  "`card-list` — the resource list in card form, with selection.",
-  "`view/view-marketplace` — the block that lays these tiles out in a filtered grid."
+  "`card`: the content box this tile was split from; shares its surface tokens.",
+  "`tag`: renders the badges and the Installed state.",
+  "`third-party-logo`: draws the vendor logo when `logoName` is set, loaded as an async chunk only then.",
+  "`card-list`: the resource list in card form, with selection.",
+  "`view/view-marketplace`: the block that lays these tiles out in a filtered grid."
  ],
  "bestPractices": [
   "The tile is laid out from props: `title`, `logo` (or the `logo` slot), `vendor`, `description`, `badges` and `installed`. The title becomes a link when `href` is set, otherwise a button that emits `select`, and it stretches over the whole tile so the tile is one target. Put a single action (Install, Configure) in the `actions` slot; it sits above the stretched target and stays reachable on its own.",

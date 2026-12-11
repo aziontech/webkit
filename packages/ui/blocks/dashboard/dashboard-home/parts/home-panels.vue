@@ -16,8 +16,8 @@
     path: string
     /** The panel lists recently opened resources. */
     recent: boolean
-    /** The rows carry the project preset icon. */
-    marked: boolean
+    /** Icon class shown before each row whose resource names no icon of its own. */
+    icon: string
     /** The rows. */
     resources: HomeDashboardResource[]
   }
@@ -34,7 +34,7 @@
   defineProps<HomePanelsProps>()
 
   const CARD_GRID_CLASS =
-    'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
+    'grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
@@ -96,30 +96,20 @@
             >
               <Item.Content>
                 <Item.Title class="w-full">
-                  <template v-if="panel.recent">
-                    <span
-                      class="flex shrink-0 items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      <i class="az az-history text-body-xs leading-none text-(--text-muted)" />
-                    </span>
-                    <span class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
-                      >{{ resource.typeLabel }} /</span
-                    >
-                  </template>
-
                   <span
-                    v-else-if="panel.marked"
                     class="flex shrink-0 items-center justify-center"
                     aria-hidden="true"
                   >
                     <i
-                      v-if="resource.presetIcon"
-                      :class="resource.presetIcon"
-                      class="text-body-lg leading-none"
-                      :title="resource.presetLabel"
+                      :class="panel.recent ? panel.icon : resource.icon || panel.icon"
+                      class="text-body-md leading-none text-(--text-muted)"
                     />
                   </span>
+                  <span
+                    v-if="panel.recent"
+                    class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
+                    >{{ resource.typeLabel }} /</span
+                  >
                   <span
                     class="min-w-0 truncate text-label-md text-(--text-default)"
                     dir="auto"

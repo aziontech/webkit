@@ -194,16 +194,16 @@ To go live, render the block from a page that owns the request:
 
 - Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` shows the danger `Alert` with Retry under the heading. Importing a zone file belongs to CreateZone, not to this page.
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts the records back. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
-- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast that names the organization or the danger `Alert` with Retry.
+- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with an Owner `Tag` and an Active `StatusIndicator`, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast that names the organization or the danger `Alert` with Retry.
 - CreatePurge: a Target band of radio choice cards for Layer and Purge type, an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
 - CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each under an `h2`, under the same centred `SaveBar` with Cancel and Save.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 
 ## Related
 
-- `create/create-wizard` — the same job split into steps.
-- `create/create-drawer` — create inside a resource without leaving it.
-- `settings/settings-form` — the edit page that reuses these sections.
-- `state/state-form-validation` — required and invalid states on submit.
-- `view/view-table` — the list whose `Create <Object>` button opens this page.
-- `SettingsRow` — the field row every section is built from; see `skills/azion-ui-form`.
+- `create/create-wizard`: the same job split into steps.
+- `create/create-drawer`: create inside a resource without leaving it.
+- `settings/settings-form`: the edit page that reuses these sections.
+- `state/state-form-validation`: required and invalid states on submit.
+- `view/view-table`: the list whose `Create <Object>` button opens this page.
+- `SettingsRow`: the field row every section is built from; see `skills/azion-ui-form`.

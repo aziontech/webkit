@@ -1,26 +1,58 @@
 <script setup lang="ts">
-  import Accordion from '@aziontech/ui/accordion'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
+  import Timestamp from '@aziontech/ui/timestamp'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
+
+  import DeploymentSettingsBand, {
+    type DeploymentSettingsField
+  } from './deployment-settings-band.vue'
+
+  /** A link to a record of the deployment, as its name and the in-app route that opens it. */
+  export interface DeploymentTargetLink {
+    /** The name shown. */
+    label: string
+    /** The in-app route that opens it. */
+    to: string
+  }
+
+  /** Where the deployment went and what it was built from. */
+  export interface DeploymentTarget {
+    /** The address the deployment serves, without the scheme. */
+    domain: string
+    /** The service the deployment went to. */
+    service: DeploymentTargetLink
+    /** The resource the deployment built. */
+    resource: DeploymentTargetLink
+    /** The build preset of the project. */
+    preset: string
+    /** The bucket the assets were uploaded to, with the route that opens it. */
+    bucket: DeploymentTargetLink
+    /** The deployment settings the service follows, with the route to edit them. */
+    settings: DeploymentTargetLink & {
+      /** The settings it holds, in order. */
+      fields: DeploymentSettingsField[]
+      /** The other workloads that deploy with the same setting. */
+      sharedWith?: string[]
+    }
+  }
 
   export interface DeploymentDetailsCardProps {
     /** The deployment serves traffic, so Visit opens its address. */
     live: boolean
     /** Who started the deployment. */
     author: string
-    /** The full date and time the deployment was created at. */
-    createdAt: string
-    /** When the deployment was created, as an ISO date; the card shows it as a relative time. */
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
+    /** When the deployment was created, as an ISO date; the card shows it as a relative time that opens the exact date and time. */
     createdOn: string
     /** The status of the deployment. */
     status: { severity: StatusIndicatorSeverity; label: string }
@@ -30,29 +62,19 @@
     environment: string
     /** What started the deployment: its name, its icon and the command behind it. */
     trigger: { label: string; icon: string; command: string }
-    /** The storage prefix the assets were uploaded under. */
-    storagePrefix: string
+    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version. */
+    storageVersion: DeploymentTargetLink
+    /** Where the deployment went and what it was built from. */
+    target: DeploymentTarget
   }
 
-  const props = defineProps<DeploymentDetailsCardProps>()
+  const props = withDefaults(defineProps<DeploymentDetailsCardProps>(), { authorAvatar: '' })
 
-  const { formatRelativeTime } = useLocale()
-  const createdAgo = computed(() => formatRelativeTime(new Date(props.createdOn)))
+  const emit = defineEmits<{
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 
-  const DOMAIN = 'web-app-mh2saq.example.com'
-  const URL = `https://${DOMAIN}`
-
-  const SETTINGS = [
-    { label: 'Binding policy', value: 'Strict' },
-    { label: 'Deployment policy', value: 'Single' },
-    { label: 'Canary', value: '' },
-    { label: 'Skew protection', value: '' }
-  ]
-
-  const DEPLOYMENT_SETTINGS_SUMMARY_CLASS =
-    'flex flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md) ' +
-    '@lg/band:pointer-events-none @lg/band:absolute @lg/band:inset-y-0 @lg/band:end-0 @lg/band:max-w-[calc(100%-12rem)] @lg/band:justify-end @lg/band:px-0 @lg/band:pe-(--spacing-md) ' +
-    '@lg/band:pb-0'
+  const url = computed(() => `https://${props.target.domain}`)
 </script>
 
 <template>
@@ -61,7 +83,7 @@
       <p class="text-title-sm text-(--text-default)">Deployment details</p>
 
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-        <Tooltip :content="live ? URL : 'Available once the deployment is live'">
+        <Tooltip :content="live ? url : 'Available once the deployment is live'">
           <Button
             label="Visit"
             variant="secondary"
@@ -69,7 +91,7 @@
             icon="az az-external-link"
             v-bind="
               live
-                ? { href: URL, target: '_blank', 'aria-label': 'Visit (opens in a new tab)' }
+                ? { href: url, target: '_blank', 'aria-label': 'Visit (opens in a new tab)' }
                 : { disabled: true, disabledReason: 'Available once the deployment is live' }
             "
           />
@@ -78,6 +100,7 @@
         <DropdownMenu
           side="bottom"
           align="end"
+          @select="(event, value) => emit('select', event, value)"
         >
           <DropdownMenu.Trigger>
             <Tooltip content="Deployment actions">
@@ -131,79 +154,69 @@
     </template>
 
     <template #default>
-      <div
-        class="grid grid-cols-1 gap-(--spacing-lg) p-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Created</span>
-          <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <Tooltip :content="`${author} · ${createdAt}`">
+      <div class="p-(--spacing-md)">
+        <KeyValueList
+          :columns="3"
+          aria-label="Deployment details"
+        >
+          <KeyValueList.Item label="Created">
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Avatar
+                :src="authorAvatar"
                 :alt="author"
                 :label="author"
                 size="small"
                 variant="square"
               />
-            </Tooltip>
-            <span class="truncate text-body-sm text-(--text-default)">{{ author }}</span>
-            <span class="shrink-0 text-body-sm text-(--text-muted)">{{ createdAgo }}</span>
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Status</span>
-          <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <StatusIndicator v-bind="status" />
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Duration</span>
-          <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <i
-              class="az az-clock shrink-0 text-(--text-muted)"
-              aria-hidden="true"
-            />
-            <span
-              v-if="duration"
-              class="truncate text-body-sm text-(--text-default)"
-              >{{ duration }}</span
-            >
-            <span
-              v-else
-              class="truncate text-body-sm text-(--text-muted)"
-            >
-              Not started
+              <span class="truncate">{{ author }}</span>
+              <span class="shrink-0 text-(--text-muted)">
+                <Timestamp
+                  :value="createdOn"
+                  format="relative"
+                />
+              </span>
             </span>
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Environment</span>
-          <div class="flex min-w-0 items-center">
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Status">
+            <StatusIndicator v-bind="status" />
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Duration">
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+              <i
+                class="az az-clock shrink-0 text-(--text-muted)"
+                aria-hidden="true"
+              />
+              <span
+                class="truncate"
+                :class="duration ? '' : 'text-(--text-muted)'"
+                >{{ duration || 'Not started' }}</span
+              >
+            </span>
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Environment">
             <Tag
               severity="neutral"
               size="medium"
               :label="environment"
             />
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Service</span>
-          <TableCellLink
-            label="web-app"
-            href="/services/1784675753"
-            destination="Services"
-          />
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Resource</span>
-          <TableCellLink
-            label="web-app"
-            href="/resources/1784552864"
-            destination="Resources"
-          />
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Triggered by</span>
-          <div class="flex min-w-0 items-center">
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Service">
+            <TableCellLink
+              :label="target.service.label"
+              :to="target.service.to"
+              destination="Services"
+              icon="az az-server"
+            />
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Resource">
+            <TableCellLink
+              :label="target.resource.label"
+              :to="target.resource.to"
+              destination="Resources"
+              icon="az az-box"
+            />
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Triggered by">
             <Tooltip :content="trigger.command">
               <Tag
                 severity="neutral"
@@ -212,123 +225,54 @@
                 :label="trigger.label"
               />
             </Tooltip>
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs)">
-          <span class="text-label-sm text-(--text-muted)">Preset</span>
-          <div class="flex min-w-0 items-center">
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Preset">
             <Tooltip content="build.preset in platform.config.js">
               <Tag
                 severity="neutral"
                 size="medium"
                 icon="az az-wrench"
-                label="vue"
+                :label="target.preset"
               />
             </Tooltip>
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs) sm:col-span-2 lg:col-span-3">
-          <span class="text-label-sm text-(--text-muted)">Storage</span>
-          <div
-            class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) text-body-sm text-(--text-default)"
-          >
-            <i
-              class="az az-inbox shrink-0 text-(--text-muted)"
-              aria-hidden="true"
-            />
-            <span class="truncate">web-app-assets</span>
-            <span
-              class="text-body-xs text-(--text-muted)"
-              aria-hidden="true"
-              >·</span
-            >
-            <span class="text-label-code-sm text-(--text-muted)">{{ storagePrefix }}</span>
-          </div>
-        </div>
-        <div class="flex flex-col gap-(--spacing-2xs) sm:col-span-2 lg:col-span-3">
-          <span class="text-label-sm text-(--text-muted)">Domains</span>
-          <div class="flex w-fit min-w-0 max-w-full items-center gap-(--spacing-xs)">
-            <i
-              class="az az-globe shrink-0 text-body-lg text-(--text-muted)"
-              aria-hidden="true"
-            />
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Storage">
+            <span class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+              <TableCellLink
+                :label="target.bucket.label"
+                :to="target.bucket.to"
+                destination="Object Storage"
+                icon="az az-inbox"
+              />
+              <Tooltip :content="`Open ${target.bucket.label} at version ${storageVersion.label}`">
+                <Tag
+                  severity="neutral"
+                  size="medium"
+                  icon="az az-tag"
+                  :label="storageVersion.label"
+                  :href="storageVersion.to"
+                  :aria-label="`Version ${storageVersion.label} of ${target.bucket.label}`"
+                />
+              </Tooltip>
+            </span>
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Domains">
             <TableCellLink
-              :label="DOMAIN"
-              :href="URL"
+              :label="target.domain"
+              :href="url"
+              icon="az az-globe"
+              copyable
             />
-            <CopyButton
-              variant="outline"
-              :value="DOMAIN"
-              aria-label="Copy domain name"
-              class="shrink-0"
-              size="small"
-            />
-          </div>
-        </div>
+          </KeyValueList.Item>
+        </KeyValueList>
       </div>
 
-      <div
-        class="@container/band flex min-h-(--size-12) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas)"
-      >
-        <Accordion
-          type="single"
-          icon-position="leading"
-          collapsible
-        >
-          <Accordion.Item value="deployment-settings">
-            <div class="relative">
-              <Accordion.Trigger :heading-level="3">
-                <span class="flex min-h-12 items-center">
-                  <span class="text-label-md text-(--text-default)">Deployment Settings</span>
-                </span>
-              </Accordion.Trigger>
-
-              <div :class="DEPLOYMENT_SETTINGS_SUMMARY_CLASS">
-                <div class="pointer-events-auto">
-                  <TableCellLink
-                    label="Default"
-                    href="/account/build-deployment"
-                    destination="Build and deployment settings"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <Accordion.Content>
-              <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2 lg:grid-cols-4">
-                <div
-                  v-for="setting in SETTINGS"
-                  :key="setting.label"
-                  class="flex min-w-0 flex-col gap-(--spacing-2xs)"
-                >
-                  <span class="text-label-sm text-(--text-muted)">{{ setting.label }}</span>
-                  <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                    <template v-if="setting.value">
-                      <span class="truncate text-body-sm text-(--text-default)">{{
-                        setting.value
-                      }}</span>
-                    </template>
-                    <template v-else>
-                      <svg
-                        class="h-(--size-4) w-(--size-4) shrink-0 text-(--text-muted)"
-                        viewBox="0 0 16 16"
-                        fill="currentColor"
-                        fill-rule="evenodd"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M8 0a8 8 0 100 16A8 8 0 008 0z M4.25 8a.75.75 0 01.75-.75h6a.75.75 0 010 1.5H5A.75.75 0 014.25 8z"
-                        />
-                      </svg>
-                      <span class="truncate text-body-sm text-(--text-muted)"> Disabled </span>
-                    </template>
-                  </span>
-                </div>
-              </div>
-            </Accordion.Content>
-          </Accordion.Item>
-        </Accordion>
-      </div>
+      <DeploymentSettingsBand
+        :name="target.settings.label"
+        :to="target.settings.to"
+        :fields="target.settings.fields"
+        :shared-with="target.settings.sharedWith"
+      />
     </template>
   </Card>
 </template>

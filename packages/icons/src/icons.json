@@ -1168,6 +1168,16 @@
       "legacy": ["ai ai-angle-double-up", "ai ai-chevrons-up", "pi pi-angle-double-up"]
     },
     {
+      "name": "chevrons-up-down",
+      "set": "mono",
+      "group": "interface",
+      "category": "arrow",
+      "shows": "A chevron pointing up over a chevron pointing down",
+      "means": "Unsorted column or a list that opens to pick a value",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "circle-arrow-down",
       "set": "mono",
       "group": "interface",
@@ -3096,6 +3106,16 @@
       "legacy": ["ai ai-ellipsis-v", "ai ai-ellipsis-vertical", "pi pi-ellipsis-v"]
     },
     {
+      "name": "grip-vertical",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "Six dots in two columns of three",
+      "means": "Drag handle: grab to move a column or an item sideways",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "expand",
       "set": "mono",
       "group": "interface",
@@ -3130,6 +3150,26 @@
         "pi pi-objects-column",
         "pi pi-th-large"
       ]
+    },
+    {
+      "name": "panel-left-close",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "A framed window with a side panel on the left and a chevron pointing left",
+      "means": "Hide the side panel",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "panel-left-open",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "A framed window with a side panel on the left and a chevron pointing right",
+      "means": "Show the side panel",
+      "status": "stable",
+      "legacy": []
     },
     {
       "name": "maximize",

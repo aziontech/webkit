@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-resource/edit-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-resource")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [OutcomeIcon](../../components/outcome-icon.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -43,13 +43,13 @@ A small `PageHeader` titled Settings with one sentence about what these settings
 
 One `form` with a `fieldset` and a visually hidden legend; while saving, every field turns read-only. Each `SettingsGroup` has a title, a `hint` and an `anchor` for deep links, over a flush `Card :padded="false"` with an `Item.List` of `SettingsRow`s. Text values are large `Input`s; an empty Name flags on Save with a required `FieldError` and takes focus; on and off values are `Switch`es in compact rows. Sections run in a fixed order: General first, optional groups in the middle, Status or Danger zone last. Every state with a save bar runs through it (`useSettingsDraft` builds on `useLeaveGuard`, so a dirty form also asks before any route change once the app has called `installLeaveGuard(router)`; pass `persist: (values) => api.save(values)` and a rejection keeps the edits and raises a permanent error toast with Retry, while left out a sample save runs), and `SettingsSaveBar` renders the leave dialog when it is handed the guard, so no copy hand-rolls its own dirty check. See `skills/azion-ui-form`.
 
-### D. Locked settings — `Tooltip`, `Switch`, `Link` (optional)
+### D. Locked settings — `Tooltip`, `Switch`, `Tag` (optional)
 
-A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a `readonly` `Switch` (never `disabled`, which leaves the tab order and hides the reason from keyboard, touch and screen-reader users) inside a `Tooltip` that says why, which opens on focus and long-press too, and a small `Link` beside the switch, in the control cell, to where it can be changed, e.g. Contact sales, opening in a new tab and named for the module ("Contact sales about WebSocket Proxy"). Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the locked switch is left with no way to turn it on.
+A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a `readonly` `Switch` (never `disabled`, which leaves the tab order and hides the reason from keyboard, touch and screen-reader users) inside a `Tooltip` that says why, which opens on focus and long-press too. A module that depends on sales (a subscription module) says so with an **Upgrade to Pro** `Tag` beside its title, never a Contact sales link: in the row's `title` slot, the title then an `accent` `small` `Tag` labelled `Upgrade to Pro`. Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the locked switch is left with no way to turn it on.
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Retry.
+Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region; `test/standards/save-bar-placement.test.mjs` holds it) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Retry.
 
 ### F. Conditional fields — `SettingsRow`, `Input`, `FieldError` (optional)
 
@@ -141,6 +141,7 @@ Then delete `sample.ts` and its import.
 - Say when the record changed elsewhere as soon as it is known, and ask before Save overwrites it.
 - Keep the edits on screen after a reload with an Undo, so a stale form never loses work silently.
 - Ask for the resource name before a delete, through `ConfirmDialog` `confirmation-phrase`.
+- In the Domains section, show each certificate as a small `OutcomeIcon` beside its name: the `success` check when the domain has one, the `neutral` dash and "No certificate" when it has none, the way `detail/detail-domains-card` does.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
@@ -156,6 +157,7 @@ Then delete `sample.ts` and its import.
 - Don't overwrite a record that changed elsewhere without the overwrite confirmation.
 - Don't put Delete in the save bar, the page heading or a menu of the form; it lives in the Danger zone.
 - Don't enable the delete confirm button before the typed name matches.
+- Don't show a certificate as a `Tag`, or a missing one as `danger`; a domain waiting for a certificate is not a failure.
 
 ## Copy
 
@@ -163,7 +165,7 @@ Then delete `sample.ts` and its import.
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
 - **Save bar:** state what changed and when it applies, e.g. "Project settings changed." with the hint "Saving publishes them on the next deployment."; buttons "Discard" and "Save".
-- **Locked reason:** one sentence with the way out, e.g. "Contact sales to activate this module."
+- **Locked reason:** one sentence with the way out, e.g. "Upgrade to Pro to activate this module."
 - **Server error on a section:** what happened, then what was kept, e.g. "The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here."; the field reason is one line, e.g. "The endpoint did not answer within 10 seconds."
 - **Leave dialog:** "Unsaved changes", "This page has changes you haven't saved. If you leave now, they're discarded." (with Save: "Save them before you leave, or discard them and continue."); buttons "Keep editing", "Discard changes", "Save changes". These are the built-in `unsavedChanges` messages in en, pt-BR and es.
 - **Changed elsewhere:** "Changed elsewhere." + "This project was saved by someone else after you opened it. …"; button "Reload"; dialog "Overwrite changes made elsewhere?" with "Go back" and "Overwrite and save"; after a reload "Edits discarded." with "Undo".
@@ -215,15 +217,15 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
-- `create/create-page` — the create page that shares this field list.
-- `detail/detail-domains-card` — the Domains section body in DeployableSettings.
-- `edit/edit-delete-dialog` — the dialog behind the Danger zone action.
-- `settings/settings-form` — account settings that end with the same save band.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
-- `state/state-form-validation` (SectionRejected) — the section-scoped server error DataStream and the changed-elsewhere notice follow.
-- `dashboard/dashboard-analytics` (Metrics) — where the records a stream sends are counted.
-- `useUnsavedChanges` — the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
+- `create/create-page`: the create page that shares this field list.
+- `detail/detail-domains-card`: the Domains section body in DeployableSettings.
+- `edit/edit-delete-dialog`: the dialog behind the Danger zone action.
+- `settings/settings-form`: account settings that end with the same save band.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.
+- `state/state-form-validation` (SectionRejected): the section-scoped server error DataStream and the changed-elsewhere notice follow.
+- `dashboard/dashboard-analytics` (Metrics): where the records a stream sends are counted.
+- `useUnsavedChanges`: the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.
 
 ## Variants
 
@@ -254,13 +256,13 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
+  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
@@ -433,7 +435,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -455,7 +457,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
             @submit.prevent="save"
           >
             <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+              class="layout-column-form layout-boundary flex min-w-0 flex-col"
             >
               <PageHeader
                 title="Settings"
@@ -475,7 +477,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">Changed elsewhere.</strong>
+                  <strong class="text-title-sm">Changed elsewhere.</strong>
                   This project was saved by someone else after you opened it. Reload to see their
                   values, or keep editing and confirm the overwrite when you save.
                   <template #actions>
@@ -497,7 +499,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">Edits discarded.</strong>
+                  <strong class="text-title-sm">Edits discarded.</strong>
                   The form now shows the values saved elsewhere. Undo brings your edits back.
                   <template #actions>
                     <Button
@@ -593,7 +595,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
 
                 <SettingsGroup
                   label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  hint="Paid add-ons that come with the Pro plan, not from this page."
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -603,40 +605,24 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
+                          :description="mod.description"
                           variant="compact"
                         >
-                          <template #description>
-                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                              <span>{{ mod.description }}</span>
-                              <span class="sm:hidden">
-                                <Link
-                                  label="Contact sales"
-                                  href="https://example.com/contact-sales"
-                                  target="_blank"
-                                  size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
-                                />
-                              </span>
-                            </span>
+                          <template #title>
+                            {{ mod.title }}
+                            <Tag
+                              label="Upgrade to Pro"
+                              variant="accent"
+                              size="small"
+                            />
                           </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <span class="max-sm:hidden">
-                              <Link
-                                label="Contact sales"
-                                href="https://example.com/contact-sales"
-                                target="_blank"
-                                size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
-                              />
-                            </span>
-                            <Tooltip content="Contact sales to activate this module.">
-                              <Switch
-                                v-model="form.modules[mod.key]"
-                                readonly
-                                :aria-label="mod.title"
-                              />
-                            </Tooltip>
-                          </div>
+                          <Tooltip content="Upgrade to Pro to activate this module.">
+                            <Switch
+                              v-model="form.modules[mod.key]"
+                              readonly
+                              :aria-label="mod.title"
+                            />
+                          </Tooltip>
                         </SettingsRow>
                       </Item.List>
                     </template>
@@ -935,7 +921,7 @@ export interface DeployableDomainRow {
   environment: string
   /** The deployment policy of that environment. */
   policy: string
-  /** The certificate the domain is served with. */
+  /** The certificate the domain is served with; empty when none is issued yet. */
   certificate: string
   /** The platform generated the domain; it cannot be edited or deleted. */
   generated: boolean
@@ -957,12 +943,20 @@ export const sampleDeployableDomains: DeployableDomainRow[] = [
     policy: 'Single',
     certificate: 'example.com wildcard',
     generated: false
+  },
+  {
+    id: 'd-7732',
+    domain: 'shop.example.com',
+    environment: 'Production',
+    policy: 'Single',
+    certificate: '',
+    generated: false
   }
 ]
 
 export const sampleDeployableDomainColumns: TableColumn[] = [
   { accessorKey: 'domain', header: 'Domain', principal: true, grow: 2 },
-  { accessorKey: 'environment', header: 'Environment' },
+  { accessorKey: 'environment', header: 'Environment', minWidth: 104 },
   { accessorKey: 'policy', header: 'Policy' },
   { accessorKey: 'certificate', header: 'Certificate' },
   { id: 'actions', type: 'action', hideable: false }
@@ -1040,10 +1034,10 @@ export const sampleDeployableCipherSuites = [
   { value: 7, label: 'Modern v2025Q1' },
   { value: 6, label: 'Compatible v2025Q1' },
   { value: 5, label: 'Legacy v2025Q1' },
-  { value: 4, label: 'Modern v2022Q1 (migration TLS 1.3)' },
-  { value: 3, label: 'Modern v2022Q1 - TLS 1.2' },
-  { value: 2, label: 'Compatible v2018Q1 - TLS 1.2' },
-  { value: 1, label: 'Legacy v2018Q1 - TLS 1.2' }
+  { value: 4, label: 'Modern v2022Q1: TLS 1.3 migration' },
+  { value: 3, label: 'Modern v2022Q1: TLS 1.2' },
+  { value: 2, label: 'Compatible v2018Q1: TLS 1.2' },
+  { value: 1, label: 'Legacy v2018Q1: TLS 1.2' }
 ]
 
 export const sampleDeployableMtlsModes = [
@@ -1627,7 +1621,7 @@ export function useDeployOnSave<T extends object>(
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -3605,7 +3599,7 @@ export const ttlDuration = (
     <div class="flex min-w-0 flex-col">
       <SettingsGroup
         label="Deployment Settings"
-        hint="Which shared configuration each of this resource’s environments publishes with, linked automatically by deployment policy."
+        hint="The shared configuration each environment of this resource deploys with, linked automatically by its deployment policy."
         anchor="deployment-settings"
       >
         <div class="flex min-w-0 flex-col gap-(--spacing-md)">
@@ -3688,6 +3682,7 @@ export const ttlDuration = (
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -3706,7 +3701,7 @@ export const ttlDuration = (
   const { saving, domains } = useDeployableSettingsContext()
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
-    if (value === 'delete') emit('remove', event, row)
+    if (value === 'remove') emit('remove', event, row)
   }
 </script>
 
@@ -3738,15 +3733,18 @@ export const ttlDuration = (
               <template v-if="row.environment">{{ value }}</template>
             </template>
             <template #cell-certificate="{ value }">
-              <span
-                v-if="value"
-                class="inline-flex min-w-0 items-center gap-(--spacing-2xs)"
-              >
-                <i
-                  class="az az-verified shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
+              <span class="inline-flex min-w-0 items-center gap-(--spacing-xs)">
+                <OutcomeIcon
+                  :severity="value ? 'success' : 'neutral'"
+                  size="small"
+                  :aria-label="value ? 'Verified' : undefined"
+                  :aria-hidden="value ? undefined : 'true'"
                 />
-                <span class="min-w-0 truncate">{{ value }}</span>
+                <span
+                  class="min-w-0 truncate"
+                  :class="value ? '' : 'text-(--text-muted)'"
+                  >{{ value || 'No certificate' }}</span
+                >
               </span>
             </template>
             <template #cell-actions="{ row }">
@@ -3781,13 +3779,13 @@ export const ttlDuration = (
                 </DropdownMenu.Group>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
-                    value="delete"
-                    label="Delete"
+                    value="remove"
+                    label="Remove"
                     severity="danger"
                   >
                     <template #leading
                       ><i
-                        class="az az-trash"
+                        class="az az-circle-minus"
                         aria-hidden="true"
                     /></template>
                   </DropdownMenu.Item>
@@ -4340,7 +4338,7 @@ export const ttlDuration = (
     <DeployableEnvironmentSwitcher />
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -4363,7 +4361,7 @@ export const ttlDuration = (
     <section class="min-h-0 flex-1">
       <div>
         <div
-          class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+          class="layout-column-form layout-boundary flex min-w-0 flex-col"
         >
           <PageHeader
             title="Settings"
@@ -4500,7 +4498,6 @@ export const ttlDuration = (
     <ConfirmDialog
       v-model:open="domainDeleteOpen"
       title="Delete domain"
-      size="medium"
       confirm-label="Delete domain"
       @confirm="confirmDomainDelete"
     >

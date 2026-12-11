@@ -4,10 +4,16 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, useId, watch } from 'vue'
 
   import {
+    ancestorsIn,
     buildTree,
     descendantsIn,
     plural,
@@ -15,7 +21,7 @@
     type ResourceNode,
     types
   } from './hierarchy-model'
-  import HierarchyDetails from './parts/hierarchy-details.vue'
+  import HierarchyDetails, { type HierarchyDetailsBinding } from './parts/hierarchy-details.vue'
   import HierarchyLabelsDialog from './parts/hierarchy-labels-dialog.vue'
   import HierarchyMoveDialog from './parts/hierarchy-move-dialog.vue'
   import HierarchyResources from './parts/hierarchy-resources.vue'
@@ -45,6 +51,8 @@
     status?: AccountHierarchyResourceStatus
     /** Estimated month-to-date charges in USD. */
     charges?: number
+    /** The three theme colours of an organization's mark, the accent picked at onboarding. */
+    colors?: string[]
   }
 
   /** One role and how many members hold it on the selected resource. */
@@ -53,6 +61,8 @@
     role: string
     /** Members bound to the role. */
     members: number
+    /** The id of the resource the binding is set on; it reaches everything inside. Left out, it is set on the selected resource. */
+    sourceId?: string
   }
 
   export interface AccountHierarchyProps {
@@ -60,7 +70,7 @@
     resources?: AccountHierarchyResource[]
     /** The id of the workspace the person is in, marked with a check. */
     currentId?: string
-    /** Role bindings of the single selected resource, shown in the details panel. */
+    /** Role bindings of the account; the inspector lists the ones set on the selected resource or on one of its ancestors. */
     roleBindings?: AccountHierarchyRoleBinding[]
     /** A request is in flight: with no resources it is the first load, with resources a refresh. */
     loading?: boolean
@@ -108,14 +118,40 @@
 
   const tree = computed<ResourceNode[]>(() => buildTree(items.value))
 
-  const query = ref('')
-  const needle = computed(() => query.value.trim().toLowerCase())
-  const matchesQuery = (item: Resource) =>
-    [item.name, item.id, types[item.type].label, ...(item.labels ?? [])].some((value) =>
-      value.toLowerCase().includes(needle.value)
-    )
+  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
+  const filtered = computed(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length > 0)
+  )
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: 'Name' },
+    { key: 'id', label: 'ID' },
+    {
+      key: 'type',
+      label: 'Type',
+      options: Object.entries(types).map(([value, meta]) => ({ value, label: meta.label }))
+    },
+    {
+      key: 'labels',
+      label: 'Label',
+      options: [...new Set(items.value.flatMap((item) => item.labels ?? []))]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value }))
+    }
+  ])
+  const matches = (item: Resource) =>
+    matchesQuery({ ...item, typeLabel: types[item.type].label }, query.value, properties.value, [
+      'name',
+      'id',
+      'typeLabel',
+      'labels'
+    ])
   const visibleTree = computed<ResourceNode[]>(() =>
-    needle.value ? pruneTree(tree.value, matchesQuery) : tree.value
+    filtered.value ? pruneTree(tree.value, matches) : tree.value
+  )
+  const empty = computed<boolean>(
+    () => !blank.value && (!items.value.length || (filtered.value && !visibleTree.value.length))
   )
 
   const expanded = ref<string[]>(['org-1001', 'grp-2101'])
@@ -123,9 +159,9 @@
     ...new Set(items.value.map((item) => item.parentId).filter((id) => id !== null))
   ])
   const tableExpanded = computed<string[]>({
-    get: () => (needle.value ? parentIds.value : expanded.value),
+    get: () => (filtered.value ? parentIds.value : expanded.value),
     set: (value) => {
-      if (!needle.value) expanded.value = value
+      if (!filtered.value) expanded.value = value
     }
   })
 
@@ -138,12 +174,41 @@
   const descendantsOf = (id: string): Resource[] => descendantsIn(items.value, id)
 
   const detailsOpen = ref(true)
-  const detailsTab = ref('permissions')
-  const detailsTitle = computed(() =>
-    selectedCount.value === 0
-      ? 'No resource selected'
-      : `${plural(selectedCount.value, 'resource', 'resources')} selected`
+  const inspecting = computed(() => detailsOpen.value && selectedCount.value > 0 && !props.error)
+  watch(selectedCount, (count, before) => {
+    if (count > 0 && !before) detailsOpen.value = true
+  })
+  const focusedPath = computed(() =>
+    focused.value ? ancestorsIn(items.value, focused.value.id) : []
   )
+  const focusedBindings = computed<HierarchyDetailsBinding[]>(() => {
+    const target = focused.value
+    if (!target) return []
+    const reach = new Map([...focusedPath.value, target].map((item) => [item.id, item]))
+    return roleBindings.value
+      .filter((binding) => !binding.sourceId || reach.has(binding.sourceId))
+      .map((binding) => ({
+        role: binding.role,
+        members: binding.members,
+        source:
+          binding.sourceId && binding.sourceId !== target.id
+            ? (reach.get(binding.sourceId) ?? null)
+            : null
+      }))
+  })
+  const focusedTotals = computed(() => {
+    const inside = focused.value
+      ? descendantsOf(focused.value.id).filter((item) => item.type === 'workspace')
+      : []
+    return {
+      workspaces: inside.length,
+      charges: inside.reduce((sum, item) => sum + (item.charges ?? 0), 0)
+    }
+  })
+  const openInspector = (_event: MouseEvent | KeyboardEvent, row: Resource) => {
+    selectedKeys.value = [row.id]
+    detailsOpen.value = true
+  }
   const notify = (...args: Parameters<typeof toast.success>) => {
     if (!props.resources) toast.success(...args)
   }
@@ -288,8 +353,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Manage resources"
         description="Organize workspaces into a hierarchy of organizations and groups. Role bindings set on a parent apply to everything under it."
@@ -308,16 +373,15 @@
       <HierarchyToolbar
         v-model:details-open="detailsOpen"
         :uid="uid"
-        :selected-count="selectedCount"
         :refreshing="refreshing"
-        :details-available="!error"
-        @move="openMove(selectedResources)"
-        @labels="openLabels(selectedResources)"
-        @delete="openDelete(selectedResources)"
+        :details-available="!error && selectedCount > 0"
         @refresh="(event) => emit('refresh', event)"
       />
 
-      <div class="layout-group-start flex min-w-0 flex-col gap-(--spacing-lg) 2xl:flex-row">
+      <div
+        :data-empty="empty || undefined"
+        class="layout-group-start flex min-w-0 flex-col gap-(--spacing-lg) data-[empty]:flex-1 xl:flex-row xl:items-start"
+      >
         <HierarchyResources
           v-model:query="query"
           v-model:open-keys="tableExpanded"
@@ -327,22 +391,30 @@
           :loading="loading"
           :item-count="items.length"
           :selected-count="selectedCount"
-          :needle="needle"
+          :properties="properties"
+          :filtered="filtered"
           :visible-tree="visibleTree"
           :current-id="currentId"
+          :compact="inspecting"
           @retry="(event) => emit('retry', event)"
           @row-action="onRowAction"
+          @row-click="openInspector"
         />
 
         <HierarchyDetails
-          v-show="detailsOpen && !error"
-          v-model:tab="detailsTab"
+          v-if="selectedCount > 0 && !error"
+          v-show="detailsOpen"
           :uid="uid"
-          :details-title="detailsTitle"
-          :selected-count="selectedCount"
           :focused="focused"
-          :role-bindings="roleBindings"
-          @edit-labels="(resource) => openLabels([resource])"
+          :selected="selectedResources"
+          :path="focusedPath"
+          :bindings="focusedBindings"
+          :totals="focusedTotals"
+          :current-id="currentId"
+          @close="detailsOpen = false"
+          @move="openMove(selectedResources)"
+          @labels="openLabels(selectedResources)"
+          @delete="openDelete(selectedResources)"
         />
       </div>
     </div>

@@ -339,7 +339,6 @@ packages/ui/src/components/ai/prompt-input/
   import Button from '@aziontech/ui/button'
   import PromptInput from '@aziontech/ui/prompt-input'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { ref } from 'vue'
 
   const prompt = ref('')
@@ -347,8 +346,7 @@ packages/ui/src/components/ai/prompt-input/
   const model = ref('gemini-4-neon')
   const mode = ref('medium')
   const favorites = ref(['gemini-4-neon', 'claude-opus-4-5'])
-  const speed = ref('standard')
-  const ultracode = ref(false)
+  const settings = ref([])
   const access = ref('full')
   const project = ref('')
   const tools = ref([])
@@ -356,7 +354,7 @@ packages/ui/src/components/ai/prompt-input/
   const voiceActive = ref(false)
 
   const providers = [
-    { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
+    { value: 'azion', label: 'Azion AI', icon: 'az az-azion text-(--primary)' },
     { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
     { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
     { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
@@ -379,13 +377,20 @@ packages/ui/src/components/ai/prompt-input/
   ]
   const modes = [
     { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
+    { value: 'medium', label: 'Medium', description: 'Recommended' },
     { value: 'high', label: 'High' },
-    { value: 'extra', label: 'Extra' }
+    { value: 'extra', label: 'Extra' },
+    {
+      value: 'max',
+      label: 'Max',
+      description: '3.5× or more usage',
+      severity: 'warning',
+      icon: 'az az-triangle-alert'
+    }
   ]
-  const speeds = [
-    { value: 'standard', label: 'Standard' },
-    { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+  const toggles = [
+    { value: 'ultracode', label: 'Ultracode' },
+    { value: 'fast', label: 'Fast mode' }
   ]
   const accessModes = [
     {
@@ -481,36 +486,6 @@ packages/ui/src/components/ai/prompt-input/
         <PromptInput.AttachButton />
       </template>
       <template #end>
-        <PromptInput.ModelPicker
-          v-model="model"
-          v-model:mode="mode"
-          v-model:favorite-keys="favorites"
-          :providers="providers"
-          :models="models"
-          :modes="modes"
-          mode-label="Thinking Level"
-        >
-          <template #footer>
-            <ToggleGroup
-              v-model="speed"
-              :options="speeds"
-              size="small"
-              aria-label="Response speed"
-            />
-            <Button
-              label="Ultracode"
-              icon="az az-sparkles"
-              :variant="ultracode ? 'secondary' : 'ghost'"
-              size="small"
-              :aria-pressed="ultracode"
-              @click="ultracode = !ultracode"
-            />
-            <PromptInput.AccessPicker
-              v-model="access"
-              :options="accessModes"
-            />
-          </template>
-        </PromptInput.ModelPicker>
         <PromptInput.DictateButton />
       </template>
       <template #footer>
@@ -530,12 +505,28 @@ packages/ui/src/components/ai/prompt-input/
           :tools="toolOptions"
           label="Plugins"
         />
+        <PromptInput.AccessPicker
+          v-model="access"
+          :options="accessModes"
+        />
         <Button
           label="Open desktop app"
           icon="az az-desktop"
           variant="ghost"
           size="small"
           href="https://example.com/download"
+        />
+        <PromptInput.ModelPicker
+          v-model="model"
+          v-model:mode="mode"
+          v-model:favorite-keys="favorites"
+          v-model:toggle-keys="settings"
+          :providers="providers"
+          :models="models"
+          :modes="modes"
+          :toggles="toggles"
+          mode-label="Effort"
+          mode-description="More effort gives more complete answers, but takes longer and uses your limits faster."
         />
       </template>
       <template #hint>The AI assistant can make mistakes. Check important information.</template>

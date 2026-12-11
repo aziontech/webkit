@@ -2,8 +2,8 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import PageTabs from '@aziontech/ui/page-tabs'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tabs from '@aziontech/ui/tabs'
-  import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import type {
@@ -52,12 +52,10 @@
       >
         Created {{ viewed.createdOn }}
       </span>
-      <Tag
+      <StatusIndicator
         :label="tag.label"
-        :variant="tag.variant"
         :severity="tag.severity"
-        :icon="tag.icon"
-        size="medium"
+        :loading="tag.loading"
       />
       <DropdownMenu
         side="bottom"
@@ -67,7 +65,7 @@
         <DropdownMenu.Trigger>
           <IconButton
             icon="az az-ellipsis"
-            variant="ghost"
+            variant="outline"
             size="small"
             aria-label="Version actions"
           />

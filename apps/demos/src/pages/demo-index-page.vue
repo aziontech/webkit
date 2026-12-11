@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import index from '@aziontech/ui/catalog/demos.json'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import Table from '@aziontech/ui/table'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
 
   type DemoRoute = (typeof index.routes)[number]
 
@@ -72,39 +72,23 @@
               :key="route.path"
             >
               <Table.Cell principal>
-                <span class="flex min-w-0 flex-col">
-                  <RouterLink
-                    v-if="route.url"
-                    v-slot="{ href, navigate }"
-                    :to="route.url"
-                    custom
-                  >
-                    <Link
-                      :href="href"
-                      :label="route.title"
-                      size="medium"
-                      @click="navigate"
-                    />
-                  </RouterLink>
-                  <span
-                    v-else
-                    class="text-label-md"
-                    >{{ route.title }}</span
-                  >
+                <div class="flex min-w-0 flex-col">
+                  <TableCellLink
+                    :label="route.title"
+                    :to="route.url || undefined"
+                  />
                   <code class="truncate text-body-xs text-(--text-muted)">{{ route.path }}</code>
-                </span>
+                </div>
               </Table.Cell>
               <Table.Cell>
-                <span class="flex min-w-0 flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
-                  <Link
+                <div class="flex min-w-0 flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
+                  <TableCellLink
                     v-for="block in route.blocks"
                     :key="block.id"
                     :href="`${DOCS}${block.docs}`"
                     :label="block.id"
-                    size="small"
-                    target="_blank"
                   />
-                </span>
+                </div>
               </Table.Cell>
               <Table.Cell>
                 <span class="flex min-w-0 flex-col text-body-xs text-(--text-muted)">

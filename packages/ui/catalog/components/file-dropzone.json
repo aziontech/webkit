@@ -90,10 +90,10 @@
   "The consumer needs the accepted and rejected files separated by an `accept` filter before it uploads anything."
  ],
  "avoidWhen": [
-  "Picking files by keyboard or click only, with no drag affordance → a `button` that opens a native file input is enough.",
-  "Showing the chosen files, their progress or their errors → render them yourself with `progress`, `message` or `field-error`. The dropzone renders none of these.",
-  "Dragging items inside the page (reordering rows, moving cards) → this component only reacts to OS drags that carry `Files`. In-page drag and drop is out of scope.",
-  "A static \"nothing here yet\" panel with no drop behavior → use `empty-state`."
+  "Picking files by keyboard or click only, with no drag affordance: a `button` that opens a native file input is enough.",
+  "Showing the chosen files, their progress or their errors: render them yourself with `progress`, `message` or `field-error`. The dropzone renders none of these.",
+  "Dragging items inside the page (reordering rows, moving cards): this component only reacts to OS drags that carry `Files`. In-page drag and drop is out of scope.",
+  "A static \"nothing here yet\" panel with no drop behavior: use `empty-state`."
  ],
  "related": [
   "`button`: the \"Browse files\" action composed into the default slot. It is the keyboard path to the same outcome as a drop.",

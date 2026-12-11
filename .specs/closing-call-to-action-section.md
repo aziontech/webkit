@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 8bd5a8619a573b5bc0ed484c1df37cf3a14bab50cbf44a35c79a6d3f238faab1
+checksum: 52890f10be3def1bc3791365a0af752aad6e6631dc083c6d1812ce3dbfd7fdd4
 template: 2
 ---
 
@@ -14,26 +14,26 @@ template: 2
 
 ## Purpose
 
-The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one. It is a page section — the site places it from a `{ _id: 'closing-call-to-action-section', props }` entry and binds `props` straight onto it — and it composes `module`, `call-to-action`, `button`, `registration-frame` and `texture`. `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
+The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one. It is a page section (the site places it from a `{ _id: 'closing-call-to-action-section', props }` entry and binds `props` straight onto it) and it composes `module`, `call-to-action`, `button`, `registration-frame` and `texture`. `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
 
 ## When to use
 
 - Use ClosingCallToActionSection for the last band before the site footer that asks for one action, with links or a command.
-- Rendering page JSON, or you need a whole band with no custom content → this section. Building an SFC by hand, needing slots, or nesting inside another band → the `call-to-action` primitive.
+- Rendering page JSON, or you need a whole band with no custom content: this section. Building an SFC by hand, needing slots, or nesting inside another band: the `call-to-action` primitive.
 - In `primary` with `audiences`, to close a page whose reader may be a person or an agent, each with its own way in.
 - To close a solution or product page on its one or two asks, or a page such as Careers on one action (`panel`), or a page that ends on its one loud ask (`primary`).
 
 ## When NOT to use
 
-- For a newsletter sign-up close → use `newsletter-section`.
-- For a close that lists deployable templates → use `template-gallery-section` with `closing`.
-- For an ask in the middle of a page → compose `call-to-action` directly.
+- For a newsletter sign-up close: use `newsletter-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For an ask in the middle of a page: compose `call-to-action` directly.
 
 ## Related
 
-- `call-to-action` — the framed band this section renders.
-- `newsletter-section` — the closing band whose ask is a subscribe form.
-- `template-gallery-section` — with `closing`, the closing band that lists deployable templates.
+- `call-to-action`: the framed band this section renders.
+- `newsletter-section`: the closing band whose ask is a subscribe form.
+- `template-gallery-section`: with `closing`, the closing band that lists deployable templates.
 
 ## Best practices
 
@@ -133,8 +133,8 @@ The last ask at the end of a landing page, followed by a hatched closing frame w
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the typed line loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start under a reduced-motion preference. The `primary` texture's waves are owned by `texture`.
 - ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
-- Touch target ≥40×40 px — the actions are large buttons.
+- `motion-reduce:transition-none motion-reduce:transform-none`: see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
+- Touch target ≥40×40 px: the actions are large buttons.
 
 ## Internationalization
 
@@ -165,10 +165,10 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 ## Examples
 
 - Default
-- Types — composite story rendering the `panel` and `primary` values stacked.
-- Command — justification: the `command` line is a part no other example shows (the `primary` close with a copyable install command before its actions).
-- Audiences — justification: `audiences` is the one part that swaps content on input (a person or an agent), with the typed line under it; no other example reaches it.
-- Stacked — justification: `hatch` and `frame` change how bands close a page; a `panel` close with `hatch` off over a `primary` close, then a page ending on the bare `frame`.
+- Types: composite story rendering the `panel` and `primary` values stacked.
+- Command: justification: the `command` line is a part no other example shows (the `primary` close with a copyable install command before its actions).
+- Audiences: justification: `audiences` is the one part that swaps content on input (a person or an agent), with the typed line under it; no other example reaches it.
+- Stacked: justification: `hatch` and `frame` change how bands close a page; a `panel` close with `hatch` off over a `primary` close, then a page ending on the bare `frame`.
 
 ## Constraints — DO NOT
 

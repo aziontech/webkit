@@ -3,7 +3,7 @@
   import Button from '@aziontech/ui/button'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import Input from '@aziontech/ui/input'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { useLocale } from '@aziontech/ui/use-locale'
 
   import type { DeployDrawerDependency } from '../types'
@@ -92,6 +92,7 @@
       >
         <template #leading>
           <Avatar
+            :src="entry.authorAvatar"
             :alt="entry.author"
             :label="entry.author"
             size="small"
@@ -100,11 +101,10 @@
         </template>
         <span class="inline-flex min-w-0 items-center gap-(--spacing-xs)">
           <span class="truncate">{{ entry.name }}</span>
-          <Tag
+          <StatusIndicator
             v-if="entry.active"
             label="Active"
             severity="success"
-            size="small"
             class="shrink-0"
           />
         </span>

@@ -243,7 +243,7 @@
           >
           <span
             v-else-if="!mark.art"
-            class="whitespace-nowrap font-medium text-heading-xs"
+            class="whitespace-nowrap text-heading-xs"
             >{{ mark.label }}</span
           >
         </li>

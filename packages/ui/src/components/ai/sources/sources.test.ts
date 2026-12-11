@@ -3,7 +3,9 @@ import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 
+import PatternSourcesDefault from '../../../../examples/sources/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import SourcesMark from './parts/sources-mark.vue'
 import Sources from './sources.vue'
@@ -21,9 +23,10 @@ const items = [
   { title: 'Cache settings', href: '/cache' }
 ]
 
-const panel = () => document.body.querySelector<HTMLElement>('[data-testid="sources__menu__panel"]')
-const menuItems = () =>
-  Array.from(panel()?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+const list = (testId = 'sources') =>
+  document.body.querySelector<HTMLElement>(`[data-testid="${testId}__list"]`)
+const links = () =>
+  Array.from(list()?.querySelectorAll<HTMLElement>('[data-testid="sources__item"]') ?? [])
 
 describe('Sources', () => {
   it('renders the fallback data-testid and lets a consumer override it', () => {
@@ -37,23 +40,22 @@ describe('Sources', () => {
     expect(render(Sources).queryByTestId('sources')).toBeNull()
   })
 
-  it('titles the pill with the count and starts closed', async () => {
-    const { findByTestId, getByRole } = render(Sources, { props: { items } })
-    await findByTestId('sources__host')
+  it('names the toggle with the count and starts closed', () => {
+    const { getByRole } = render(Sources, { props: { items } })
     const trigger = getByRole('button', { name: /2 sources/ })
     expect(trigger).toHaveTextContent('Sources')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
-    expect(panel()).toBeNull()
+    expect(trigger).not.toHaveAttribute('aria-haspopup')
+    expect(list()).not.toBeVisible()
   })
 
-  it('names the pill by its title when one is given', () => {
+  it('names the toggle by its title when one is given', () => {
     const { getByRole } = render(Sources, { props: { items, title: 'References' } })
     expect(getByRole('button', { name: 'References' })).toBeTruthy()
   })
 
-  it('draws up to three marks of the cited sources', () => {
-    const { getAllByTestId } = render(Sources, {
+  it('stacks up to three marks of the cited sources and counts the rest', () => {
+    const { getAllByTestId, getByTestId } = render(Sources, {
       props: {
         items: [
           { title: 'Searched only', href: 'https://www.npmjs.com/', cited: false },
@@ -69,66 +71,64 @@ describe('Sources', () => {
     expect(marks[1]).toHaveTextContent('C')
     expect(marks[2]?.querySelector('i')).toHaveClass('az-github')
     expect(marks[0]?.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(getByTestId('sources__extra')).toHaveTextContent('+2')
   })
 
-  it('opens a DropdownMenu in place, never a drawer, and closes on Escape', async () => {
+  it('shows no extra count for three sources or fewer', () => {
+    const { queryByTestId } = render(Sources, { props: { items } })
+    expect(queryByTestId('sources__extra')).toBeNull()
+  })
+
+  it('opens the list in place under the toggle and closes it again', async () => {
     const { getByRole, emitted } = render(Sources, { props: { items } })
     const trigger = getByRole('button')
+    expect(trigger).toHaveAttribute('aria-controls', list()!.id)
     await userEvent.click(trigger)
     expect(emitted('update:open')?.[0]).toEqual([true])
-    await waitFor(() => expect(panel()).not.toBeNull())
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(panel()!.querySelector('[role="menu"]')).not.toBeNull()
-    expect(panel()).toHaveAttribute('data-side')
-    expect(document.body.querySelector('[data-testid*="drawer"]')).toBeNull()
+    await waitFor(() => expect(list()).toBeVisible())
+    expect(document.body.querySelector('[role="menu"]')).toBeNull()
     expect(document.body.querySelector('[aria-modal="true"]')).toBeNull()
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(panel()).toBeNull())
-    expect(document.activeElement).toBe(trigger)
+    await userEvent.keyboard('{Enter}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await waitFor(() => expect(list()).not.toBeVisible())
   })
 
-  it('moves between the sources with the arrow keys', async () => {
-    const { getByRole } = render(Sources, { props: { items } })
-    getByRole('button').focus()
-    await userEvent.keyboard('{ArrowDown}')
-    await waitFor(() => expect(menuItems()).toHaveLength(2))
-    await waitFor(() => expect(document.activeElement).toBe(menuItems()[0]))
-    await userEvent.keyboard('{ArrowDown}')
-    expect(document.activeElement).toBe(menuItems()[1])
-    await userEvent.keyboard('{ArrowDown}')
-    expect(document.activeElement).toBe(menuItems()[0])
-  })
-
-  it('lists each source as a menu link with its mark, title and site, publisher and date', async () => {
-    const { getByRole } = render(Sources, { props: { items } })
-    await userEvent.click(getByRole('button'))
-    await waitFor(() => expect(menuItems()).toHaveLength(2))
-    const [first, second] = menuItems() as [HTMLElement, HTMLElement]
+  it('lists each source as a link with its mark, title and one line under it', async () => {
+    render(Sources, { props: { items, defaultOpen: true } })
+    await waitFor(() => expect(links()).toHaveLength(2))
+    const [first, second] = links() as [HTMLElement, HTMLElement]
     expect(first.tagName).toBe('A')
-    expect(first).toHaveAttribute('data-testid', 'sources__item')
-    expect(
-      first.querySelector('[data-testid="sources__item__leading"] [data-size="medium"]')
-    ).not.toBeNull()
-    expect(first).toHaveAccessibleName('Real-Time Purge (opens in a new tab)')
-    expect(first).toHaveAccessibleDescription('Azion · Acme Inc. · Mar 2, 2026')
-    expect(first).not.toHaveTextContent('Removes cached objects')
+    expect(first.querySelector('[data-testid="sources-mark"]')).not.toBeNull()
+    expect(first).toHaveAccessibleName(
+      'Real-Time Purge (opens in a new tab) Removes cached objects from every data center.'
+    )
+    expect(first.querySelector('[data-testid="sources__item__line"]')).toHaveTextContent(
+      'Removes cached objects from every data center.'
+    )
     expect(first).toHaveAttribute('target', '_blank')
     expect(first).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(first.querySelector('.az-external-link')).toHaveAttribute('aria-hidden', 'true')
     expect(second).not.toHaveAttribute('target')
-    expect(second.querySelector('.az-external-link')).toBeNull()
-    expect(second.querySelector('[data-testid="sources__item__description"]')).toBeNull()
-    expect(second).toHaveAccessibleName('Cache settings')
+    expect(second.querySelector('[data-testid="sources__item__line"]')).toBeNull()
   })
 
-  it('takes the hover fill from the menu row and never underlines the title', async () => {
+  it('falls back to the site, publisher and date without a snippet', async () => {
+    render(Sources, {
+      props: { items: [{ ...items[0]!, description: '' }], defaultOpen: true }
+    })
+    await waitFor(() => expect(links()).toHaveLength(1))
+    expect(links()[0]!.querySelector('[data-testid="sources__item__line"]')).toHaveTextContent(
+      'Azion · Acme Inc. · Mar 2, 2026'
+    )
+  })
+
+  it('fills the row on hover and never underlines the title', async () => {
     render(Sources, { props: { items, defaultOpen: true } })
-    await waitFor(() => expect(menuItems()).toHaveLength(2))
-    const row = menuItems()[0]!
-    expect(row.className).toContain('hover:bg-(--bg-hover)')
+    await waitFor(() => expect(links()).toHaveLength(2))
+    const row = links()[0]!
+    expect(row.className).toContain('data-[link]:hover:bg-(--bg-hover)')
     expect(row.className).toContain('bg-clip-padding')
-    expect(panel()!.innerHTML).not.toContain('hover:underline')
-    expect(panel()!.innerHTML).not.toContain('has-[a:hover]')
+    expect(list()!.innerHTML).not.toContain('hover:underline')
   })
 
   it('groups cited sources under Citations and the rest under More', async () => {
@@ -138,28 +138,28 @@ describe('Sources', () => {
         defaultOpen: true
       }
     })
-    await waitFor(() => expect(panel()).not.toBeNull())
-    const groups = panel()!.querySelectorAll('[data-testid="sources__group"]')
+    await waitFor(() => expect(list()).toBeVisible())
+    const groups = list()!.querySelectorAll('[data-testid="sources__group"]')
     expect(groups).toHaveLength(2)
     expect(groups[0]).toHaveAccessibleName('Citations')
-    expect(groups[0]!.querySelectorAll('[role="menuitem"]')).toHaveLength(2)
+    expect(groups[0]!.querySelectorAll('a')).toHaveLength(2)
     expect(groups[1]).toHaveAccessibleName('More')
     expect(groups[1]).toHaveTextContent('Searched')
   })
 
   it('shows no group headings when every source is cited', async () => {
     render(Sources, { props: { items, defaultOpen: true } })
-    await waitFor(() => expect(panel()).not.toBeNull())
-    const group = panel()!.querySelector('[data-testid="sources__group"]')
+    await waitFor(() => expect(list()).toBeVisible())
+    const group = list()!.querySelector('[data-testid="sources__group"]')
     expect(group).not.toHaveAttribute('aria-labelledby')
-    expect(panel()!.querySelector('[data-testid="sources__group__label"]')).toBeNull()
+    expect(list()!.querySelector('[data-testid="sources__group-label"]')).toBeNull()
   })
 
   it.each(UNSAFE_URLS)('renders the title as plain text for the unsafe href %j', async (href) => {
     render(Sources, { props: { items: [{ title: 'Poisoned', href }], defaultOpen: true } })
-    await waitFor(() => expect(panel()).not.toBeNull())
-    expect(panel()!.querySelector('a')).toBeNull()
-    expect(panel()).toHaveTextContent('Poisoned')
+    await waitFor(() => expect(list()).toBeVisible())
+    expect(list()!.querySelector('a')).toBeNull()
+    expect(list()).toHaveTextContent('Poisoned')
   })
 
   it('follows a bound v-model:open and does not open itself while controlled', async () => {
@@ -175,11 +175,12 @@ describe('Sources', () => {
   })
 
   it('has no axe violations, closed and open', async () => {
-    const { container } = render(Sources, { props: { items } })
+    const closed = render(Sources, { props: { items } })
+    await expectNoA11yViolations(closed.container)
+    closed.unmount()
+    const { container } = render(Sources, { props: { items, defaultOpen: true } })
+    await waitFor(() => expect(list()).toBeVisible())
     await expectNoA11yViolations(container)
-    render(Sources, { props: { items, defaultOpen: true } })
-    await waitFor(() => expect(panel()).not.toBeNull())
-    await expectNoA11yViolations(panel()!)
   })
 
   describe('mark', () => {
@@ -233,3 +234,5 @@ describe('Sources', () => {
     })
   })
 })
+
+describeDisclosurePattern(PatternSourcesDefault)

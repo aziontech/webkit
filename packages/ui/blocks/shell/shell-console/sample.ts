@@ -1,23 +1,40 @@
+import danielParkAvatar from '@aziontech/ui/assets/placeholder-avatar-10.jpg'
 import type { ConsoleLayoutAccount, ConsoleLayoutNavGroup } from '@aziontech/ui/console-layout-root'
+import type { ConversationHistoryItem } from '@aziontech/ui/conversation-history'
 import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
 
 import type { ShellConsoleRecent } from './shell-console.vue'
 
 export const sampleNavigation: ConsoleLayoutNavGroup[] = [
   {
+    id: 'overview',
+    label: 'Overview',
+    icon: 'az az-layout-grid',
     items: [
-      { id: 'overview', label: 'Overview', icon: 'az az-home', href: '/' },
-      { id: 'workloads', label: 'Workloads', icon: 'az az-workloads', href: '/workloads' },
       {
-        id: 'deployments',
-        label: 'Deployments',
-        icon: 'az az-deploy-pillar',
-        href: '/deployments'
+        id: 'dashboard',
+        label: 'Dashboard',
+        icon: 'az az-chart-bar',
+        href: '/'
+      },
+      {
+        id: 'activity-feed',
+        label: 'Activity Feed',
+        icon: 'az az-wave-pulse',
+        href: '/activity'
       }
     ]
   },
   {
+    id: 'ai',
+    label: 'AI',
+    icon: 'az az-ask-azion',
+    items: []
+  },
+  {
+    id: 'build',
     label: 'Build',
+    icon: 'az az-build-pillar',
     items: [
       {
         id: 'applications',
@@ -25,8 +42,18 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
         icon: 'az az-applications',
         href: '/applications'
       },
-      { id: 'functions', label: 'Functions', icon: 'az az-functions', href: '/functions' },
-      { id: 'variables', label: 'Variables', icon: 'az az-variables', href: '/variables' },
+      {
+        id: 'functions',
+        label: 'Functions',
+        icon: 'az az-functions',
+        href: '/functions'
+      },
+      {
+        id: 'variables',
+        label: 'Variables',
+        icon: 'az az-variables',
+        href: '/variables'
+      },
       {
         id: 'connectors',
         label: 'Connectors',
@@ -38,15 +65,38 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
         label: 'Custom Pages',
         icon: 'az az-custom-pages',
         href: '/custom-pages'
+      },
+      {
+        id: 'marketplace',
+        label: 'Marketplace',
+        icon: 'az az-marketplace',
+        href: '/marketplace'
       }
     ]
   },
   {
+    id: 'secure',
     label: 'Secure',
+    icon: 'az az-secure-pillar',
     items: [
-      { id: 'firewall', label: 'Firewall', icon: 'az az-firewall', href: '/firewall' },
-      { id: 'edge-dns', label: 'Edge DNS', icon: 'az az-edge-dns', href: '/edge-dns' },
-      { id: 'waf-rules', label: 'WAF Rules', icon: 'az az-waf', href: '/waf-rules' },
+      {
+        id: 'firewall',
+        label: 'Firewall',
+        icon: 'az az-firewall',
+        href: '/firewall'
+      },
+      {
+        id: 'edge-dns',
+        label: 'Edge DNS',
+        icon: 'az az-edge-dns',
+        href: '/edge-dns'
+      },
+      {
+        id: 'waf-rules',
+        label: 'WAF Rules',
+        icon: 'az az-waf',
+        href: '/waf-rules'
+      },
       {
         id: 'certificate-manager',
         label: 'Certificate Manager',
@@ -62,7 +112,9 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
     ]
   },
   {
+    id: 'store',
     label: 'Store',
+    icon: 'az az-store-pillar',
     items: [
       {
         id: 'object-storage',
@@ -80,7 +132,9 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
     ]
   },
   {
+    id: 'observe',
     label: 'Observe',
+    icon: 'az az-observe-pillar',
     items: [
       {
         id: 'data-stream',
@@ -88,7 +142,12 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
         icon: 'az az-data-stream',
         href: '/data-stream'
       },
-      { id: 'edge-pulse', label: 'Edge Pulse', icon: 'az az-edge-pulse', href: '/edge-pulse' },
+      {
+        id: 'edge-pulse',
+        label: 'Edge Pulse',
+        icon: 'az az-edge-pulse',
+        href: '/edge-pulse'
+      },
       {
         id: 'real-time-metrics',
         label: 'Real-Time Metrics',
@@ -110,64 +169,100 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
     ]
   },
   {
-    label: 'More',
+    id: 'settings',
+    label: 'Settings',
+    icon: 'az az-settings',
+    pinned: true,
     items: [
       {
-        id: 'marketplace',
-        label: 'Marketplace',
-        icon: 'az az-marketplace',
-        href: '/marketplace'
+        id: 'settings-general',
+        label: 'General',
+        icon: 'az az-sliders-horizontal',
+        href: '/settings'
       },
       {
-        id: 'settings',
-        label: 'Settings',
-        icon: 'az az-settings',
-        type: 'drill',
-        groups: [
-          {
-            label: 'Settings',
-            items: [
-              { id: 'settings-general', label: 'General', href: '/settings' },
-              {
-                id: 'settings-build',
-                label: 'Build and deployment',
-                href: '/settings/build-deployment'
-              },
-              {
-                id: 'settings-environments',
-                label: 'Environments',
-                href: '/settings/environments'
-              },
-              { id: 'settings-users', label: 'Users management', href: '/settings/users' },
-              { id: 'settings-teams', label: 'Teams and permissions', href: '/settings/teams' }
-            ]
-          },
-          {
-            label: 'Access',
-            items: [
-              { id: 'settings-tokens', label: 'Personal tokens', href: '/settings/tokens' },
-              { id: 'settings-credentials', label: 'Credentials', href: '/settings/credentials' },
-              { id: 'settings-mfa', label: 'Multi-factor auth', href: '/settings/mfa' },
-              { id: 'settings-sessions', label: 'Active sessions', href: '/settings/sessions' },
-              { id: 'settings-activity', label: 'Activity history', href: '/settings/activity' }
-            ]
-          },
-          {
-            label: 'Billing',
-            items: [
-              { id: 'settings-billing', label: 'Billing and plan', href: '/settings/billing' },
-              { id: 'settings-invoices', label: 'Invoices', href: '/settings/invoices' }
-            ]
-          }
-        ]
+        id: 'settings-build',
+        label: 'Build and deployment',
+        icon: 'az az-hammer',
+        href: '/settings/build-deployment'
+      },
+      {
+        id: 'settings-environments',
+        label: 'Environments',
+        icon: 'az az-layers',
+        href: '/settings/environments'
+      },
+      {
+        id: 'settings-users',
+        label: 'Users management',
+        icon: 'az az-users',
+        href: '/settings/users'
+      },
+      {
+        id: 'settings-teams',
+        label: 'Teams and permissions',
+        icon: 'az az-id-card',
+        href: '/settings/teams'
+      },
+      {
+        id: 'settings-tokens',
+        label: 'Personal tokens',
+        icon: 'az az-key',
+        href: '/settings/tokens'
+      },
+      {
+        id: 'settings-credentials',
+        label: 'Credentials',
+        icon: 'az az-fingerprint-pattern',
+        href: '/settings/credentials'
+      },
+      {
+        id: 'settings-mfa',
+        label: 'Multi-factor auth',
+        icon: 'az az-lock',
+        href: '/settings/mfa'
+      },
+      {
+        id: 'settings-sessions',
+        label: 'Active sessions',
+        icon: 'az az-laptop',
+        href: '/settings/sessions'
+      },
+      {
+        id: 'settings-activity',
+        label: 'Activity history',
+        icon: 'az az-history',
+        href: '/settings/activity'
+      },
+      {
+        id: 'settings-billing',
+        label: 'Billing and plan',
+        icon: 'az az-credit-card',
+        href: '/settings/billing'
+      },
+      {
+        id: 'settings-invoices',
+        label: 'Invoices',
+        icon: 'az az-receipt',
+        href: '/settings/invoices'
       }
     ]
   }
 ]
 
+export const sampleChatsNow = '2026-12-03T12:00:00Z'
+
+export const sampleChats: ConversationHistoryItem[] = [
+  { id: 'c1', title: 'Why does acme-store return 502 errors?', updatedAt: '2026-12-03T11:10:00Z' },
+  { id: 'c2', title: 'Purge the cache after a deploy', updatedAt: '2026-12-03T09:40:00Z' },
+  { id: 'c3', title: 'A Firewall rule for login attempts', updatedAt: '2026-12-02T17:15:00Z' },
+  { id: 'c4', title: 'Move docs-site redirects to Functions', updatedAt: '2026-11-30T10:20:00Z' }
+]
+
 export const sampleAccount: ConsoleLayoutAccount = {
-  name: 'Amy Chen',
-  email: 'amy.chen@example.com'
+  name: 'Daniel Park',
+  email: 'daniel.park@example.com',
+  src: danielParkAvatar
 }
 
 export const sampleRecents: ShellConsoleRecent[] = [
@@ -203,6 +298,8 @@ export interface ShellConsoleSwitchAccount {
   type: ShellConsoleAccountType
   /** The parent account, or null for a root. */
   parentId: string | null
+  /** An organization's mark palette, the accent picked at onboarding: three theme colors. */
+  colors?: string[]
 }
 
 export const sampleAccountTypes: Record<ShellConsoleAccountType, ShellConsoleAccountTypeMeta> = {
@@ -217,16 +314,26 @@ export const sampleSwitchAccounts: ShellConsoleSwitchAccount[] = [
     clientId: '7f3a1',
     name: 'Acme Inc.',
     type: 'organization',
-    parentId: null
+    parentId: null,
+    colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   { id: '1140', clientId: '7f3b9', name: 'Retail', type: 'group', parentId: '1001' },
   { id: '2201', clientId: '8a0c2', name: 'Storefront EU', type: 'workspace', parentId: '1140' },
   { id: '2202', clientId: '8a0c7', name: 'Storefront US', type: 'workspace', parentId: '1140' },
   { id: '1150', clientId: '7f3c4', name: 'Media', type: 'group', parentId: '1001' },
   { id: '2310', clientId: '8b114', name: 'Video platform', type: 'workspace', parentId: '1150' },
-  { id: '3001', clientId: '9c201', name: 'Acme Labs', type: 'organization', parentId: null },
+  {
+    id: '3001',
+    clientId: '9c201',
+    name: 'Acme Labs',
+    type: 'organization',
+    parentId: null,
+    colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
+  },
   { id: '3105', clientId: '9c2e8', name: 'Research', type: 'workspace', parentId: '3001' }
 ]
+
+export const sampleWorkspaceKey = '2201'
 
 /** What a notification reports. */
 export type ShellConsoleNotificationKind = 'deploy-failed' | 'deploy-succeeded' | 'info'
@@ -272,4 +379,38 @@ export const sampleNotifications: ShellConsoleNotification[] = [
     time: 'Yesterday',
     read: true
   }
+]
+
+export const sampleAgentPrompt =
+  'Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account.'
+
+/** One metered resource of the plan, shown in the rail's plan usage card. */
+export interface ShellConsoleLimit {
+  /** Stable key. */
+  id: string
+  /** What is metered. */
+  label: string
+  /** How much of it the account has used this cycle. */
+  used: number
+  /** How much the plan includes. */
+  included: number
+  /** The unit both amounts are in: `M` joins the number (`82M`), any other follows it (`88 GB`). */
+  unit: string
+}
+
+export const NEAR_LIMIT = 80
+
+export const sampleLimits: ShellConsoleLimit[] = [
+  { id: 'object-storage', label: 'Object Storage', used: 88, included: 100, unit: 'GB' },
+  { id: 'firewall-requests', label: 'Firewall requests', used: 82, included: 100, unit: 'M' },
+  {
+    id: 'function-compute',
+    label: 'Function compute time',
+    used: 31.5,
+    included: 50,
+    unit: 'hours'
+  },
+  { id: 'application-requests', label: 'Application requests', used: 6.2, included: 10, unit: 'M' },
+  { id: 'sql-storage', label: 'SQL Database storage', used: 0.41, included: 1, unit: 'GB' },
+  { id: 'events-storage', label: 'Real-Time Events storage', used: 2.3, included: 10, unit: 'GB' }
 ]

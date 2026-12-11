@@ -1,12 +1,12 @@
 # DetailCustomer (`detail/detail-customer`)
 
-> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization `Link`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `Link`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.
+> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.
 
 - Surface: app
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `alexMorganAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [KeyValueList](../../components/key-value-list.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -42,9 +42,9 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Retry in place of the details and tabs.
 
-### D. Details — `Card`, `KeyValueList`, `CopyButton`, `Link`, `Tag`
+### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (an inline `Link` to the organization page, plain text without one), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization page with `destination="Organizations"`, so it reads as text and underlines on hover like every value that opens something; plain text without a link), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 
@@ -54,9 +54,9 @@ A second `Card` titled Satisfaction: a small read-only `Rating` of the average, 
 
 `Tabs` bound to `v-model:tab` with Tickets, Activity and Notes, plain words with no count in the label.
 
-### G. Tickets — `DataTable`, `Link`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
+### G. Tickets — `DataTable`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
 
-A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then a small `Link` to the ticket that emits `open-ticket`. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
+A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then the subject as a `TableCellLink` to the ticket (`destination="Tickets"`) that emits `open-ticket`, so it reads as text and underlines on hover like every name in a table. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
 
 ### H. Activity — `Timeline`
 
@@ -189,11 +189,11 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 
 ## Related
 
-- `account/account-users` — your own team, not the people who contact support.
-- `view/view-table` — the list a customer is opened from.
-- `detail/detail-resource` — the same page shape for a resource.
-- `settings/settings-form` — the edit page Edit leads to.
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
+- `account/account-users`: your own team, not the people who contact support.
+- `view/view-table`: the list a customer is opened from.
+- `detail/detail-resource`: the same page shape for a resource.
+- `settings/settings-form`: the edit page Edit leads to.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
 
 ## Variants
 
@@ -388,7 +388,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 
 <template>
   <CustomerClock :now="clock">
-    <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-col">
+    <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader :title="customer?.name ?? 'Customer'">
         <template #icon>
           <Skeleton
@@ -488,7 +488,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col">
         <Alert
           v-if="error"
           severity="danger"
@@ -499,7 +499,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
         />
         <div
           v-else
-          class="grid min-w-0 grid-cols-1 items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[minmax(0,var(--container-xs))_minmax(0,1fr)]"
+          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[minmax(0,var(--container-xs))_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr]"
         >
           <CustomerDetailsPanel
             :customer="customer"
@@ -509,7 +509,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
           />
           <Tabs
             v-model="tab"
-            class="min-w-0"
+            class="min-w-0 self-stretch"
           >
             <Tabs.List>
               <Tabs.Trigger
@@ -525,7 +525,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 label="Notes"
               />
             </Tabs.List>
-            <Tabs.Content value="tickets">
+            <Tabs.Content
+              value="tickets"
+              class="flex-1"
+            >
               <CustomerTicketsTab
                 :tickets="tickets"
                 :name="name"
@@ -563,6 +566,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+
 import type {
   DetailCustomerCustomer,
   DetailCustomerEvent,
@@ -584,7 +590,7 @@ export const sampleCustomer: DetailCustomerCustomer = {
   organizationHref: '/organizations/acme',
   tags: ['enterprise', 'billing', 'priority-support'],
   customerSince: '2024-03-12T15:00:00Z',
-  avatarSrc: ''
+  avatarSrc: janeDoeAvatar
 }
 
 export const sampleSatisfaction: DetailCustomerSatisfaction = {
@@ -696,7 +702,7 @@ export const sampleNewCustomer: DetailCustomerCustomer = {
   organizationHref: '/organizations/acme',
   tags: [],
   customerSince: '2026-11-24T09:30:00Z',
-  avatarSrc: ''
+  avatarSrc: alexMorganAvatar
 }
 
 export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
@@ -734,7 +740,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   <ConfigProvider
     :now="now"
     :time-zone="now === undefined ? undefined : 'UTC'"
-    class="min-w-0 flex-1"
+    class="flex min-w-0 flex-1 flex-col"
   >
     <slot />
   </ConfigProvider>
@@ -748,9 +754,9 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import Rating from '@aziontech/ui/rating'
   import Skeleton from '@aziontech/ui/skeleton'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -848,14 +854,11 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
         </KeyValueList.Item>
         <KeyValueList.Item label="Organization">
           <template v-if="customer">
-            <Link
-              v-if="customer.organizationHref"
+            <TableCellLink
+              :label="customer.organization"
               :href="customer.organizationHref"
-              inline
-            >
-              <bdi>{{ customer.organization }}</bdi>
-            </Link>
-            <bdi v-else>{{ customer.organization }}</bdi>
+              destination="Organizations"
+            />
           </template>
         </KeyValueList.Item>
         <KeyValueList.Item label="Tags">
@@ -918,8 +921,8 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import Countdown from '@aziontech/ui/countdown'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Link from '@aziontech/ui/link'
   import PriorityTag from '@aziontech/ui/priority-tag'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
@@ -974,16 +977,15 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
       <span class="sr-only">{{ name ? `Tickets from ${name}` : 'Tickets' }}</span>
     </template>
     <template #cell-subject="{ row }">
-      <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+      <div class="flex min-w-0 items-center gap-(--spacing-xs)">
         <span class="shrink-0 text-body-sm text-(--text-muted)">#{{ row.id }}</span>
-        <Link
-          class="min-w-0"
+        <TableCellLink
           :label="row.subject"
           :href="`/tickets/${row.id}`"
-          size="small"
+          destination="Tickets"
           @click="(event: MouseEvent) => emit('open-ticket', event, row)"
         />
-      </span>
+      </div>
     </template>
     <template #cell-status="{ row }">
       <TableCellStatus

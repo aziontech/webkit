@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import Security, {
   type SecuritySourceIp
@@ -15,15 +14,17 @@ afterEach(() => cleanup())
 const byTestId = (id: string, root: Document | HTMLElement = document) =>
   root.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 describe('dashboard/dashboard-security#ByActor', () => {
-  it('narrows the log by destination and offers Clear filters when nothing matches', async () => {
+  it('narrows the log with the PropertyFilter and offers Clear filters when nothing matches', async () => {
     const view = render(SecurityByActor)
     const table = () => byTestId('data-table', view.container as HTMLElement)
     expect(table()?.textContent).toContain('storage.example.com')
-    const input = view.getByRole('textbox', { name: 'Destination host' })
-    await userEvent.fill(input, 'storage.example.com')
+    const input = view.getByRole('combobox', { name: 'Filter requests' })
+    await fireEvent.update(input, 'storage.example.com')
+    await fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => expect(table()?.textContent).not.toContain('api.example.com'))
     expect(table()?.textContent).toContain('storage.example.com')
-    await userEvent.fill(input, 'nothing.example.org')
+    await fireEvent.update(input, 'nothing.example.org')
+    await fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() =>
       expect(view.container.textContent).toContain('No requests match these filters')
     )
@@ -34,17 +35,12 @@ describe('dashboard/dashboard-security#ByActor', () => {
     await waitFor(() => expect(table()?.textContent).toContain('api.example.com'))
   })
 
-  it('labels the destination filter visibly and hints with its placeholder', () => {
+  it('keeps the time range in the header and filters with one PropertyFilter', () => {
     const view = render(SecurityByActor)
-    const input = view.getByRole('textbox', { name: 'Destination host' }) as HTMLInputElement
-    expect(input.placeholder).toBe('Filter by host')
-    expect(input.parentElement?.parentElement?.textContent).toContain('Destination')
-  })
-
-  it('moves the time range to the header and the closed-set filters into FilterMenu', async () => {
-    const view = render(SecurityByActor)
-    expect(byTestId('filter-menu', view.container as HTMLElement)).not.toBeNull()
-    expect(view.getByRole('combobox', { name: 'Time range' })).toBeTruthy()
+    expect(byTestId('filter-menu', view.container as HTMLElement)).toBeNull()
+    expect(view.getByRole('combobox', { name: 'Filter requests' })).toBeTruthy()
+    const range = view.getByRole('combobox', { name: 'Time range' })
+    expect(range.closest('[data-variant="ghost"]')).toBeNull()
   })
 
   it('emits refresh from the Refresh button', async () => {

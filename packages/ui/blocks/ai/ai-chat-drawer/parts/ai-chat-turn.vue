@@ -21,6 +21,7 @@
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
+    type AiChatAnswer,
     type AiChatMessage,
     type AiChatSegment,
     type AiChatStructuredView,
@@ -65,7 +66,7 @@
     ]
   }>()
 
-  const answers = defineModel<Record<string, string>>('answers', { required: true })
+  const answers = defineModel<Record<string, AiChatAnswer>>('answers', { required: true })
 
   defineSlots<{
     tool?(props: AiChatToolView): unknown
@@ -208,6 +209,10 @@
       >
         You stopped this response.
       </p>
+      <Sources
+        v-if="!stopped && status === 'success' && turn.metadata?.sources?.length"
+        :items="turn.metadata.sources"
+      />
     </template>
     <template
       v-if="turn.role === 'user'"
@@ -263,12 +268,6 @@
             :disabled="!ready"
             @update:model-value="page"
           />
-        </template>
-        <template
-          v-if="!stopped && turn.metadata?.sources?.length"
-          #trailing
-        >
-          <Sources :items="turn.metadata.sources" />
         </template>
       </ChatMessage.Actions>
     </template>

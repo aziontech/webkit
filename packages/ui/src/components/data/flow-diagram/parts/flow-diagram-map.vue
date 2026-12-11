@@ -1,16 +1,20 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, provide, ref, shallowRef, watch } from 'vue'
+  import { computed, provide, ref, watch } from 'vue'
 
   import { useLocale } from '../../../../composables/use-locale/use-locale'
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import * as en from '../../../../locales/en'
-  import IconButton from '../../../action/icon-button/icon-button.vue'
+  import { useFlowDiagramArrange } from '../composables/use-flow-diagram-arrange'
   import { useFlowDiagramPaths } from '../composables/use-flow-diagram-paths'
+  import { useFlowDiagramView } from '../composables/use-flow-diagram-view'
+  import { useFlowDiagramViewport } from '../composables/use-flow-diagram-viewport'
   import {
     FlowDiagramMapInjectionKey,
     type FlowDiagramRenderGroupActions,
     type FlowDiagramRenderNodeActions
   } from '../injection-key'
-  import { buildMapTree, isTraced, type MapEdge, traceFrom } from '../lib/map-tree'
+  import { mapBoxOf } from '../lib/edge-route'
+  import { buildMapTree, isTraced, type MapEdge, stepEdgesOf, traceFrom } from '../lib/map-tree'
   import type {
     FlowDiagramAlign,
     FlowDiagramEdgeData,
@@ -19,6 +23,10 @@
     FlowDiagramNodePosition
   } from '../types'
   import FlowDiagramColumns from './flow-diagram-columns.vue'
+  import FlowDiagramControls from './flow-diagram-controls.vue'
+  import FlowDiagramEdges from './flow-diagram-edges.vue'
+  import FlowDiagramMenu, { type FlowDiagramMenuAction } from './flow-diagram-menu.vue'
+  import FlowDiagramMinimap from './flow-diagram-minimap.vue'
 
   defineOptions({ name: 'FlowDiagramMap' })
 
@@ -57,19 +65,11 @@
   const positions = defineModel<Record<string, FlowDiagramNodePosition>>('positions', {
     required: true
   })
+  const zoomLevel = defineModel<number | null>('zoom', { default: null })
 
-  const ToggleGroup = defineAsyncComponent(
-    () => import('../../../action/toggle-group/toggle-group.vue')
-  )
   const { t, formatList } = useLocale({ flowDiagram: en.flowDiagram })
 
-  const chained = computed<FlowDiagramEdgeData[]>(() => {
-    if (props.edges.length || props.groups.length) return props.edges
-    return props.nodes.slice(1).flatMap((node, index) => {
-      const from = props.nodes[index]
-      return from.terminal ? [] : [{ from: from.id, to: node.id }]
-    })
-  })
+  const chained = computed(() => stepEdgesOf(props.nodes, props.groups, props.edges))
 
   const titles = computed(
     () =>
@@ -94,40 +94,46 @@
   const isOpen = (id: string): boolean => openKeys.value?.includes(id) ?? groupIds.value.has(id)
   const tree = computed(() => buildMapTree(props.nodes, props.groups, chained.value, isOpen))
 
-  const previewKey = ref<string | null>(null)
   const known = (id: string | null): id is string => Boolean(id && titles.value.has(id))
-  const focusKey = computed(() =>
-    known(previewKey.value) ? previewKey.value : known(selectedKey.value) ? selectedKey.value : null
-  )
   const trace = computed<Set<string> | null>(() => {
-    if (focusKey.value) return traceFrom(tree.value, focusKey.value)
+    if (known(selectedKey.value)) return traceFrom(tree.value, selectedKey.value)
     const keys = props.highlightedKeys.filter(known).map((id) => tree.value.shown(id))
     return keys.length ? new Set(keys) : null
   })
   const onPath = (id: string): boolean => !trace.value || isTraced(tree.value, trace.value, id)
 
-  const dragged = shallowRef<{ id: string; position: FlowDiagramNodePosition } | null>(null)
   const rootEl = ref<HTMLElement | null>(null)
   const viewportEl = ref<HTMLElement | null>(null)
   const canvasEl = ref<HTMLElement | null>(null)
-  const { paths, size, extent, zoom, stacked, row, overflowing, ready, zoomBy, fit, refresh } =
-    useFlowDiagramPaths(
-      rootEl,
-      viewportEl,
-      canvasEl,
-      () => tree.value.edges,
-      () => orientation.value,
-      () => dragged.value !== null
-    )
-
-  const offsetOf = (id: string): FlowDiagramNodePosition | null =>
-    dragged.value?.id === id ? dragged.value.position : (positions.value[id] ?? null)
-  const place = (id: string, position: FlowDiagramNodePosition | null, commit: boolean): void => {
-    dragged.value = position && !commit ? { id, position } : null
-    if (position && commit) positions.value = { ...positions.value, [id]: position }
+  const measured = useFlowDiagramPaths(
+    rootEl,
+    viewportEl,
+    canvasEl,
+    () => tree.value.edges,
+    () => orientation.value,
+    () => arrange.dragged.value !== null
+  )
+  const { paths, size, extent, boxes, zoom, stacked, row, ready, refresh } = measured
+  const zoomTo = (next: number): void => {
+    measured.zoomTo(next)
+    zoomLevel.value = zoom.value
   }
-  const moved = computed(() => Object.keys(positions.value).length > 0)
+  const fit = (): void => {
+    measured.fit()
+    zoomLevel.value = null
+  }
+  if (zoomLevel.value !== null) measured.zoomTo(zoomLevel.value)
+
+  const arrange = useFlowDiagramArrange(positions, (id) =>
+    canvasEl.value ? mapBoxOf(canvasEl.value, id) : null
+  )
+  const { dragged, locked, snapped, canUndo, moved, offsetOf, undo, redo } = arrange
+  const movable = computed(() => props.movable && row.value)
   watch([dragged, positions], refresh)
+  const toggle = (id: string): void => {
+    const open = openKeys.value ?? props.groups.map((group) => group.id)
+    openKeys.value = isOpen(id) ? open.filter((entry) => entry !== id) : [...open, id]
+  }
 
   provide(FlowDiagramMapInjectionKey, {
     testId: computed(() => props.testId),
@@ -146,46 +152,54 @@
     select: ({ id }) => {
       selectedKey.value = selectedKey.value === id ? null : id
     },
-    preview: (id) => {
-      previewKey.value = id
-    },
-    toggle: (id) => {
-      const open = openKeys.value ?? props.groups.map((group) => group.id)
-      openKeys.value = isOpen(id) ? open.filter((entry) => entry !== id) : [...open, id]
-    },
-    movable: computed(() => props.movable && row.value),
+    toggle,
+    movable: computed(() => movable.value && !locked.value),
     zoom,
     offsetOf,
-    place
+    place: arrange.place
   })
+
+  const { view, centreOn, focusOn, reveal, update } = useFlowDiagramView(viewportEl, canvasEl, {
+    ...measured,
+    zoomTo
+  })
+  const focusSelection = (): void => {
+    if (known(selectedKey.value)) void focusOn(selectedKey.value)
+  }
+  const { enabled: shortcuts } = useShortcutsEnabled()
+  const viewport = useFlowDiagramViewport(viewportEl, canvasEl, selectedKey, {
+    measured: { ...measured, zoomTo, fit },
+    controls: () => props.showControls,
+    focusSelection,
+    undoable: () => movable.value && !locked.value && shortcuts.value,
+    undo,
+    redo
+  })
+  const { pannable, zoomable, panning, focusable, zoomCentre } = viewport
+  watch(zoomLevel, (next) => {
+    if (next === null) measured.fit()
+    else if (next !== zoom.value) zoomCentre(next)
+  })
+  watch(selectedKey, (id) => {
+    if (known(id) && pannable.value) reveal(id)
+  })
+  watch([ready, zoom, extent, boxes], update)
+
+  const menuActions: Record<FlowDiagramMenuAction, (id: string | null) => void> = {
+    focus: (id) => id && void focusOn(id),
+    details: (id) => id && toggle(id),
+    reset: (id) => id && arrange.reset(id),
+    fit,
+    actual: () => zoomCentre(1),
+    lock: arrange.toggleLock,
+    snap: arrange.toggleSnap,
+    'reset-layout': () => arrange.reset()
+  }
 
   const labelled = computed(() =>
     tree.value.edges.some((edge) => Boolean(edge.label) || Boolean(edge.step))
   )
   const shownLayout = computed(() => (row.value ? 'horizontal' : 'vertical'))
-  const layoutOptions = computed(() => [
-    { value: 'horizontal', label: t('flowDiagram.graph'), icon: 'az az-sitemap' },
-    { value: 'vertical', label: t('flowDiagram.list'), icon: 'az az-list' }
-  ])
-  const onLayout = (value: string | number | undefined): void => {
-    if (value === 'horizontal' || value === 'vertical') orientation.value = value
-  }
-
-  const drawn = computed(() =>
-    paths.value
-      .map((path) => {
-        const active = Boolean(trace.value) && onPath(path.from) && onPath(path.to)
-        return { ...path, active, faded: Boolean(trace.value) && !active }
-      })
-      .sort((a, b) => Number(a.active) - Number(b.active))
-  )
-  const ports = computed(() => {
-    if (!props.showPorts) return []
-    const byKey = new Map(
-      drawn.value.flatMap((path) => path.ends.map((end) => [end.key, { ...end, ...path, ...end }]))
-    )
-    return [...byKey.values()]
-  })
 
   const frameStyle = computed(() =>
     ready.value && !stacked.value
@@ -201,33 +215,14 @@
 
   const VIEWPORT_CLASS =
     'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +
+    'min-h-0 flex-1 group-data-[row]/flow-diagram:overflow-hidden data-[pannable]:cursor-grab data-[zoomable]:touch-pan-y data-[pannable]:touch-pan-y ' +
+    'data-[panning]:cursor-grabbing data-[panning]:select-none group-data-[controls]/flow-diagram:pb-(--size-16) ' +
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
-    'pointer-fine:group-data-[actionable]/flow-diagram:pt-(--size-8)'
-
-  const EDGE_CLASS =
-    'stroke-(--border-input) transition-opacity duration-fast-02 motion-reduce:transition-none ' +
-    'data-[severity=danger]:stroke-(--danger-mark) data-[severity=warning]:stroke-(--warning-mark) ' +
-    'data-[severity=success]:stroke-(--success-mark) data-[severity=info]:stroke-(--info-mark) ' +
-    'data-[active]:not-data-[severity]:stroke-(--accent) data-[active]:[stroke-width:2] data-[faded]:opacity-25'
-
-  const PORT_CLASS =
-    'pointer-events-none absolute z-2 size-(--size-2) -translate-1/2 rounded-(--radius-sm) bg-(--border-input) ' +
-    'data-[severity=danger]:bg-(--danger-mark) data-[severity=warning]:bg-(--warning-mark) ' +
-    'data-[severity=success]:bg-(--success-mark) data-[severity=info]:bg-(--info-mark) ' +
-    'data-[active]:not-data-[severity]:bg-(--accent) data-[faded]:opacity-25'
-
-  const LABEL_CLASS =
-    'group/edge-label pointer-events-none absolute z-2 flex -translate-1/2 items-center overflow-hidden rounded-(--shape-control) border border-solid border-(--border-default) ' +
-    'bg-(--bg-canvas) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums data-[faded]:border-(--border-muted) ' +
-    'not-data-[faded]:data-[severity=danger]:border-(--danger-border) not-data-[faded]:data-[severity=danger]:text-(--text-danger) ' +
-    'not-data-[faded]:data-[severity=warning]:border-(--warning-border) not-data-[faded]:data-[severity=warning]:text-(--text-default)'
-
-  const STEP_CLASS =
-    'flex size-(--size-5) items-center justify-center bg-(--primary) text-label-sm text-(--primary-foreground) tabular-nums ' +
-    'group-data-[faded]/edge-label:bg-(--bg-surface-raised) group-data-[faded]/edge-label:text-(--text-muted)'
+    'group-data-[actionable]/flow-diagram:pt-(--size-8)'
 
   const FRAME_CLASS =
-    'm-auto w-full max-w-(--container-xl) shrink-0 group-data-[row]/flow-diagram:w-max group-data-[row]/flow-diagram:max-w-none'
+    'm-auto w-full max-w-(--container-xl) shrink-0 group-data-[row]/flow-diagram:w-max group-data-[row]/flow-diagram:max-w-none ' +
+    'group-data-[controls]/flow-diagram:group-data-[row]/flow-diagram:box-content group-data-[controls]/flow-diagram:group-data-[row]/flow-diagram:p-(--size-12)'
 
   const CANVAS_CLASS =
     'relative isolate flex w-full origin-top-left flex-col rtl:origin-top-right ' +
@@ -246,131 +241,93 @@
     :data-uniform="uniform || null"
     :data-stacked="stacked || null"
     :data-actionable="renderActions ? '' : null"
-    class="group/flow-diagram w-full"
+    :data-controls="showControls || null"
+    class="group/flow-diagram relative flex min-h-0 w-full flex-1 flex-col"
   >
-    <div
-      ref="viewportEl"
-      :tabindex="overflowing || !ready ? 0 : undefined"
-      :role="overflowing ? 'region' : undefined"
-      :aria-label="overflowing ? t('flowDiagram.viewport') : undefined"
-      :data-testid="`${testId}__viewport`"
-      :class="VIEWPORT_CLASS"
-      @pointerleave="previewKey = null"
+    <FlowDiagramMenu
+      :disabled="!showControls || !row"
+      :nodes="nodes"
+      :groups="groups"
+      :open-for="isOpen"
+      :moved-for="(id) => Boolean(positions[id])"
+      :movable="movable"
+      :locked="locked"
+      :snapped="snapped"
+      :moved="moved"
+      :test-id="testId"
+      @action="(action, id) => menuActions[action](id)"
     >
       <div
-        :style="frameStyle"
-        :class="FRAME_CLASS"
+        ref="viewportEl"
+        :tabindex="focusable || !ready ? 0 : undefined"
+        :role="focusable ? 'region' : undefined"
+        :aria-label="focusable ? t('flowDiagram.viewport') : undefined"
+        :data-testid="`${testId}__viewport`"
+        :class="VIEWPORT_CLASS"
+        :data-pannable="pannable || null"
+        :data-zoomable="zoomable || null"
+        :data-panning="panning || null"
+        @pointerdown="viewport.onPointerdown"
+        @pointermove="viewport.onPointermove"
+        @pointerup="viewport.onPointerup"
+        @pointercancel="viewport.onPointerup"
+        @wheel="viewport.onWheel"
+        @click="viewport.onClick"
+        @keydown="viewport.onKeydown"
       >
         <div
-          ref="canvasEl"
-          :style="canvasStyle"
-          :data-ready="ready || null"
-          :data-testid="`${testId}__list`"
-          :class="CANVAS_CLASS"
+          :style="frameStyle"
+          :class="FRAME_CLASS"
         >
-          <FlowDiagramColumns :columns="tree.columns" />
-          <svg
-            v-if="drawn.length"
-            :viewBox="`0 0 ${size.width} ${size.height}`"
-            fill="none"
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 size-full overflow-visible"
+          <div
+            ref="canvasEl"
+            :style="canvasStyle"
+            :data-ready="ready || null"
+            :data-testid="`${testId}__list`"
+            :class="CANVAS_CLASS"
           >
-            <path
-              v-for="path in drawn"
-              :key="path.key"
-              :d="path.d"
-              :data-severity="path.severity"
-              :data-active="path.active || null"
-              :data-faded="path.faded || null"
-              :stroke-dasharray="path.dashed ? '4 4' : undefined"
-              :data-testid="`${testId}__edge`"
-              :class="EDGE_CLASS"
+            <FlowDiagramColumns :columns="tree.columns" />
+            <FlowDiagramEdges
+              :paths="paths"
+              :size="size"
+              :tracing="Boolean(trace)"
+              :traced="onPath"
+              :show-ports="showPorts"
+              :test-id="testId"
             />
-          </svg>
-          <span
-            v-for="port in ports"
-            :key="port.key"
-            aria-hidden="true"
-            data-slot="flow-diagram-port"
-            :data-severity="port.severity"
-            :data-active="port.active || null"
-            :data-faded="port.faded || null"
-            :style="{ left: `${port.x}px`, top: `${port.y}px` }"
-            :class="PORT_CLASS"
-          />
-          <template
-            v-for="path in drawn"
-            :key="`${path.key}:label`"
-          >
-            <span
-              v-if="path.label || path.step"
-              aria-hidden="true"
-              :data-severity="path.severity"
-              :data-faded="path.faded || null"
-              :data-testid="`${testId}__edge-label`"
-              :style="{ left: `${path.x}px`, top: `${path.y}px` }"
-              :class="LABEL_CLASS"
-            >
-              <span
-                v-if="path.step"
-                :class="STEP_CLASS"
-                >{{ path.step }}</span
-              >
-              <bdi
-                v-if="path.label"
-                class="px-(--spacing-2xs)"
-                >{{ path.label }}</bdi
-              >
-            </span>
-          </template>
+          </div>
         </div>
       </div>
-    </div>
-    <div
+    </FlowDiagramMenu>
+    <FlowDiagramControls
       v-if="showControls"
-      :data-testid="`${testId}__controls`"
-      class="flex flex-wrap items-center justify-end gap-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md)"
+      :test-id="testId"
+      :layout="shownLayout"
+      :zoom="zoom"
+      :selected="known(selectedKey)"
+      :movable="movable"
+      :locked="locked"
+      :snapped="snapped"
+      :undoable="canUndo && !locked"
+      :resettable="moved && !locked"
+      @layout="(value) => (orientation = value)"
+      @zoom="zoomCentre"
+      @fit="fit"
+      @focus-selection="focusSelection"
+      @undo="undo"
+      @lock="arrange.toggleLock"
+      @snap="arrange.toggleSnap"
+      @reset-layout="arrange.reset()"
     >
-      <ToggleGroup
-        :model-value="shownLayout"
-        :options="layoutOptions"
-        :aria-label="t('flowDiagram.layout')"
-        class="me-auto"
-        @update:model-value="onLayout"
+      <FlowDiagramMinimap
+        v-if="pannable"
+        :boxes="boxes"
+        :extent="extent"
+        :view="view"
+        :selected-key="selectedKey"
+        :test-id="testId"
+        @centre="(x, y) => centreOn(x, y)"
       />
-      <template v-if="!stacked">
-        <IconButton
-          icon="az az-zoom-out"
-          variant="outline"
-          size="large"
-          :aria-label="t('flowDiagram.zoomOut')"
-          @click="zoomBy(-1)"
-        />
-        <IconButton
-          icon="az az-zoom-in"
-          variant="outline"
-          size="large"
-          :aria-label="t('flowDiagram.zoomIn')"
-          @click="zoomBy(1)"
-        />
-        <IconButton
-          icon="az az-maximize"
-          variant="outline"
-          size="large"
-          :aria-label="t('flowDiagram.fit')"
-          @click="fit"
-        />
-        <IconButton
-          v-if="movable && moved"
-          icon="az az-undo"
-          variant="outline"
-          size="large"
-          :aria-label="t('flowDiagram.resetLayout')"
-          :data-testid="`${testId}__reset`"
-          @click="positions = {}"
-        />
-      </template>
-    </div>
+    </FlowDiagramControls>
   </div>
 </template>

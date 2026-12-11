@@ -20,6 +20,7 @@
     <template #default>
       <EmptyState
         size="medium"
+        class="flex-1"
         icon="az az-history"
         title="No activity in this period"
         :description="

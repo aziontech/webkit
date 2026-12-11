@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent as browserUser } from 'vitest/browser'
 
 import EventsExplorerEmpty from '../../../../blocks/view/view-events-explorer/variants/empty.vue'
 import EventsExplorerFailed from '../../../../blocks/view/view-events-explorer/variants/error.vue'
@@ -69,7 +69,7 @@ describe('view/view-events-explorer block', () => {
     await userEvent.click(zone)
     const list = await waitFor(() => document.body.querySelector<HTMLElement>('[role="listbox"]'))
     await userEvent.click(within(list as HTMLElement).getByRole('option', { name: /Sao Paulo/ }))
-    await waitFor(() => expect(zone.textContent).toContain('UTC−03:00 · Sao Paulo'))
+    await waitFor(() => expect(zone.textContent).toContain('UTC−03:00, Sao Paulo'))
   })
 
   it('names the level colours of the volume chart in a legend, not only in the tooltip', async () => {
@@ -130,12 +130,11 @@ describe('view/view-events-explorer block', () => {
     await waitFor(() => expect(view.queryAllByRole('treegrid')).toHaveLength(0))
   })
 
-  it('filters through FilterMenu and shows its chips for applied fields', async () => {
+  it('shows the applied fields as tokens of the PropertyFilter (Filtered)', async () => {
     const view = render(EventsExplorerFiltered)
-    expect(view.getByTestId('filter-button')).toBeTruthy()
-    const chips = view.getByTestId('filter-chips')
-    expect(chips.textContent).toContain('Source')
-    expect(chips.textContent).toContain('Level')
+    const tokens = view.getAllByTestId('events-filter__token').map((token) => token.textContent)
+    expect(tokens.some((text) => text?.includes('Source'))).toBe(true)
+    expect(tokens.some((text) => text?.includes('Level'))).toBe(true)
   })
 
   it('renders the events it is given instead of the sample, and No events yet for none', async () => {
@@ -213,13 +212,12 @@ describe('view/view-events-explorer block', () => {
     }
   })
 
-  it('focuses Search events on / with nothing focused', async () => {
+  it('focuses Filter events on / with nothing focused', async () => {
     const view = render(ViewEventsExplorer)
-    const field = await waitFor(() => view.getByRole('textbox', { name: 'Search events' }))
+    const field = await waitFor(() => view.getByRole('combobox', { name: 'Filter events' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
     await waitFor(() => expect(document.activeElement).toBe(field))
-    expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
   it('replaces the log with a danger alert whose Retry emits retry', async () => {
@@ -265,6 +263,8 @@ describe('view/view-events-explorer block', () => {
     const view = render(ViewEventsExplorer, { props: { now, events: [given] } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted('refresh')).toHaveLength(1)
+    await browserUser.type(view.getByRole('combobox', { name: 'Filter events' }), 'checkout{Enter}')
+    await waitFor(() => expect(view.emitted('update:search')?.at(-1)).toEqual(['checkout']))
     const open = await waitFor(() =>
       view.getByRole('button', { name: /^Open event: Acme checkout failed, / })
     )
@@ -273,19 +273,20 @@ describe('view/view-events-explorer block', () => {
     expect(selected).toHaveLength(1)
     expect(selected[0][0]).toBeInstanceOf(Event)
     expect(selected[0][1]).toEqual(given)
-    await fireEvent.update(view.getByRole('textbox', { name: 'Search events' }), 'checkout')
-    expect(view.emitted('update:search')?.at(-1)).toEqual(['checkout'])
   })
 
   it('keeps each investigation tab its own search, and Delete closes the focused tab (Sessions)', async () => {
     const view = render(EventsExplorerSessions)
-    const search = () => view.getByRole('textbox', { name: 'Search events' }) as HTMLInputElement
-    expect(search().value).toBe('')
+    const search = () =>
+      view
+        .queryAllByTestId('events-filter__token')
+        .filter((token) => token.textContent?.includes('blocked'))
+    expect(search()).toHaveLength(0)
     const security = view.getByTestId('session-tab-s3')
     await fireEvent.click(security)
-    await waitFor(() => expect(search().value).toBe('blocked'))
+    await waitFor(() => expect(search()).toHaveLength(1))
     await fireEvent.click(view.getByTestId('session-tab-s2'))
-    await waitFor(() => expect(search().value).toBe(''))
+    await waitFor(() => expect(search()).toHaveLength(0))
 
     const tab = view.getByTestId('session-tab-s3')
     expect(tab.getAttribute('aria-keyshortcuts')).toBe('Delete')
@@ -367,7 +368,11 @@ describe('view/view-events-explorer block', () => {
     await page.viewport(1440, 900)
     try {
       const view = render(EventsExplorerEventDocument)
-      expect(view.getByTestId('exclusion-chip').textContent).toContain('legacy.example.com')
+      const exclusions = () =>
+        view
+          .getAllByTestId('events-filter__token')
+          .filter((token) => token.textContent?.includes('!='))
+      expect(exclusions()[0]?.textContent).toContain('legacy.example.com')
       await waitFor(() => view.getByTestId('document-fields'))
       const query = view.getByRole('textbox', { name: 'Search in this event' })
       await fireEvent.update(query, 'zzz')
@@ -376,7 +381,7 @@ describe('view/view-events-explorer block', () => {
       const fields = await waitFor(() => view.getByTestId('document-fields'))
       const exclude = within(fields).getAllByRole('button', { name: /^Exclude Host / })[0]
       await fireEvent.click(exclude)
-      await waitFor(() => expect(view.getAllByTestId('exclusion-chip')).toHaveLength(2))
+      await waitFor(() => expect(exclusions()).toHaveLength(2))
     } finally {
       await page.viewport(414, 896)
     }

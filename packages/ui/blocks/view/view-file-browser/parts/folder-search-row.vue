@@ -1,78 +1,100 @@
 <script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
-  import TableSearch from '@aziontech/ui/table-search'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
+  import type {
+    CollectionColumnPreference,
+    CollectionPreferencesProps,
+    FilteringProperty,
+    PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
 
-  withDefaults(defineProps<{ loading: boolean; exportable: boolean; disabled?: boolean }>(), {
-    disabled: false
+  import ColumnsMenu from './columns-menu.vue'
+  import ViewSettings from './view-settings.vue'
+
+  const props = withDefaults(
+    defineProps<{
+      loading: boolean
+      exportable: boolean
+      preferencesProps?: CollectionPreferencesProps
+      properties?: FilteringProperty[]
+      disabled?: boolean
+    }>(),
+    { preferencesProps: undefined, properties: () => [], disabled: false }
+  )
+
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
   })
-
-  const search = defineModel<string>('search', { default: '' })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const setColumns = (columns: CollectionColumnPreference[]) =>
+    props.preferencesProps?.['onUpdate:preferences']({ columns })
+
+  const resetColumns = () =>
+    props.preferencesProps?.['onUpdate:preferences']({
+      columns: undefined,
+      columnWidths: undefined
+    })
 </script>
 
 <template>
-  <div class="flex w-full items-center gap-(--spacing-xs)">
-    <div class="flex flex-1">
-      <Input
-        v-if="disabled"
-        size="medium"
-        placeholder="Search in folder"
-        aria-label="Search the table"
-        disabled
-        class="w-full"
-      >
-        <template #leading>
-          <i
-            class="az az-search text-button-md"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
-      <TableSearch
-        v-else
-        v-model="search"
-        size="medium"
-        placeholder="Search in folder"
-        class="w-full"
+  <header class="flex items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :disabled="disabled"
+        placeholder="Filter in folder"
+        aria-label="Filter files"
       />
     </div>
-    <Tooltip
-      content="Refresh"
-      class="shrink-0"
-    >
-      <IconButton
-        icon="az az-refresh"
-        variant="outline"
-        size="medium"
-        :loading="loading"
-        aria-label="Refresh"
-        @click="(event: MouseEvent) => emit('refresh', event)"
-      />
-    </Tooltip>
-    <Tooltip
-      content="Download CSV"
-      class="shrink-0"
-    >
-      <IconButton
-        icon="az az-download"
-        variant="outline"
-        size="medium"
-        :disabled="disabled || !exportable"
-        aria-label="Download CSV"
-        @click="(event: MouseEvent) => emit('download', event)"
-      />
-    </Tooltip>
-    <CollectionPreferences
-      :sections="['columns']"
-      :disabled="disabled"
-      class="shrink-0"
-    />
-  </div>
+    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="disabled || !exportable"
+          aria-label="Download CSV"
+          @click="(event: MouseEvent) => emit('download', event)"
+        />
+      </Tooltip>
+      <template v-if="preferencesProps">
+        <ColumnsMenu
+          :columns="preferencesProps.columns"
+          :model-value="preferencesProps.preferences.columns"
+          :disabled="disabled"
+          @update:model-value="setColumns"
+        />
+        <ViewSettings
+          :preferences="preferencesProps.preferences"
+          :disabled="disabled"
+          @update:preferences="preferencesProps['onUpdate:preferences']"
+          @reset="resetColumns"
+        />
+      </template>
+    </div>
+  </header>
 </template>

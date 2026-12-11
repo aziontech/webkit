@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 4f5020e6becfc3d59e6ece496530ddf708b98430064f20c145239b42a3aecf1c
+checksum: 908cc60a4266471237eddf6e7d6112a9881ea4830cc10e014efd2fe4772bcafe
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,14 +24,14 @@ The card-brand plate shown beside a payment card: a small bordered plate with th
 
 ## When NOT to use
 
-- The Azion logo → use `Brand`.
-- A partner or integration logo (Git providers, clouds) → use the product's logo asset or an `Avatar`.
-- A status or category of the card (expired, default) → use `Tag` beside the plate.
+- The Azion logo: use `Brand`.
+- A partner or integration logo (Git providers, clouds): use the product's logo asset or an `Avatar`.
+- A status or category of the card (expired, default): use `Tag` beside the plate.
 
 ## Related
 
-- `brand` — the same idea for the Azion lockup: an inline mark, sized by token.
-- `tag` — put `Default` or `Expired` next to the plate, not inside it.
+- `brand`: the same idea for the Azion lockup: an inline mark, sized by token.
+- `tag`: put `Default` or `Expired` next to the plate, not inside it.
 
 ## Best practices
 
@@ -137,8 +137,8 @@ _none_
 
 ## Examples
 
-- Default — a Visa plate before `Ending in 4242`.
-- Brands — every drawn mark plus the generic glyph, at both sizes.
+- Default: a Visa plate before `Ending in 4242`.
+- Brands: every drawn mark plus the generic glyph, at both sizes.
 
 ## Constraints — DO NOT
 

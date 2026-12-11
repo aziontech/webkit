@@ -20,6 +20,17 @@ interface Row {
   requests: number
 }
 
+interface ViewColumn {
+  id?: string
+  accessorKey?: string
+  header?: string
+  type?: 'default' | 'action'
+  width?: number
+  resizable?: boolean
+  movable?: boolean
+  divided?: boolean
+}
+
 const rows: Row[] = Array.from({ length: 23 }, (_, i) => ({
   id: String(i + 1),
   name: `edge-${String(i + 1).padStart(2, '0')}`,
@@ -315,6 +326,118 @@ describe('useCollection — preferences', () => {
     expect(JSON.parse(storage.data['widths-prefs'] ?? '{}')).toMatchObject({
       columnWidths: { name: 240, status: 180 }
     })
+  })
+
+  it('saves a moved column in the preferences order and hands the columns back in it', () => {
+    const storage = memoryStorage()
+    const columns = [
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'status', header: 'Status' },
+      { accessorKey: 'requests', header: 'Requests' },
+      { id: 'actions', type: 'action' as const }
+    ]
+    const c = setup({ items: rows, columns, preferences: { storageKey: 'order-prefs', storage } })
+    c.tableProps.value.onColumnMove(new Event('pointerup'), {
+      id: 'status',
+      from: 1,
+      to: 2,
+      order: ['name', 'requests', 'status', 'actions']
+    })
+    expect(c.tableProps.value.columns.map((col) => col.accessorKey ?? col.id)).toEqual([
+      'name',
+      'requests',
+      'status',
+      'actions'
+    ])
+    expect(JSON.parse(storage.data['order-prefs'] ?? '{}').columns).toEqual([
+      { id: 'name', visible: true },
+      { id: 'requests', visible: true },
+      { id: 'status', visible: true }
+    ])
+  })
+
+  it('applies the resizable, movable and column line settings to every column but the actions', () => {
+    const storage = memoryStorage()
+    const columns: ViewColumn[] = [
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'status', header: 'Status', resizable: false, movable: false },
+      { id: 'actions', type: 'action' }
+    ]
+    const c = setup({ items: rows, columns, preferences: { storageKey: 'view-prefs', storage } })
+    const flags = () =>
+      c.tableProps.value.columns.map((col) => [col.resizable, col.movable, col.divided])
+    expect(c.preferences.value).toMatchObject({
+      resizableColumns: true,
+      movableColumns: false,
+      columnLines: false
+    })
+    expect(flags()).toEqual([
+      [undefined, false, undefined],
+      [false, false, undefined],
+      [undefined, undefined, undefined]
+    ])
+    c.setPreferences({ resizableColumns: false, movableColumns: true, columnLines: true })
+    expect(flags()).toEqual([
+      [false, true, true],
+      [false, false, true],
+      [undefined, undefined, undefined]
+    ])
+    expect(JSON.parse(storage.data['view-prefs'] ?? '{}')).toEqual({
+      resizableColumns: false,
+      movableColumns: true,
+      columnLines: true
+    })
+  })
+
+  it('takes the column settings defaults of the collection and goes back to them when a preference is cleared', () => {
+    const storage = memoryStorage({
+      'reset-prefs': JSON.stringify({
+        columns: [
+          { id: 'status', visible: true },
+          { id: 'name', visible: true }
+        ],
+        columnWidths: { name: 240 }
+      })
+    })
+    const columns: ViewColumn[] = [
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'status', header: 'Status' }
+    ]
+    const c = setup({
+      items: rows,
+      columns,
+      preferences: {
+        storageKey: 'reset-prefs',
+        storage,
+        defaults: { resizableColumns: false, columns: [{ id: 'status', visible: false }] }
+      }
+    })
+    expect(c.preferences.value.resizableColumns).toBe(false)
+    expect(c.tableProps.value.columns.map((col) => col.accessorKey)).toEqual(['status', 'name'])
+    c.setPreferences({ columns: undefined, columnWidths: undefined })
+    expect(c.tableProps.value.columns.map((col) => [col.accessorKey, col.width])).toEqual([
+      ['name', undefined],
+      ['status', undefined]
+    ])
+    expect(c.tableProps.value.columnVisibility).toEqual({ status: false })
+    expect(JSON.parse(storage.data['reset-prefs'] ?? '{}')).toEqual({})
+  })
+
+  it('ignores a saved width narrower than the column minWidth or that is not a positive number', () => {
+    const storage = memoryStorage({
+      'stale-prefs': JSON.stringify({ columnWidths: { name: 24, status: 0, requests: 'wide' } })
+    })
+    const columns = [
+      { accessorKey: 'name', header: 'Name', minWidth: 150 },
+      { accessorKey: 'status', header: 'Status' },
+      { accessorKey: 'requests', header: 'Requests' }
+    ]
+    const c = setup({ items: rows, columns, preferences: { storageKey: 'stale-prefs', storage } })
+    expect(c.tableProps.value.columns.map((col) => col.width)).toEqual([
+      undefined,
+      undefined,
+      undefined
+    ])
   })
 
   it('works without storage (server render)', () => {

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 44164e22cec389af09db27a5c8f4d9e3a1df4b61e73b174a00c48b1b9ff55550
+checksum: 5dd604f63844e3043d95e87ee175907219464645ad92fb5cfe1450ba916c2e4e
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -25,18 +25,18 @@ The side panel that shows one generated artifact in full next to the conversatio
 
 ## When NOT to use
 
-- A short snippet that fits the message → `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.
-- A setting or a form the reader must fill → `Drawer` with the form.
-- Help text about the page → `HelpPanel`.
+- A short snippet that fits the message: `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.
+- A setting or a form the reader must fill: `Drawer` with the form.
+- Help text about the page: `HelpPanel`.
 - A narrow screen: show the same canvas in a full-height `Drawer` instead of a side pane (see Responsive).
 
 ## Related
 
-- `artifact-preview` — the card in the message; its Open opens this canvas.
-- `response-branches` — the version pager the toolbar reuses.
-- `resizable` — the split the owner puts the canvas in (pane, handle, collapse).
-- `chat-message`, `conversation` — the thread beside the canvas.
-- `copy-button` — the Copy control.
+- `artifact-preview`: the card in the message; its Open opens this canvas.
+- `response-branches`: the version pager the toolbar reuses.
+- `resizable`: the split the owner puts the canvas in (pane, handle, collapse).
+- `chat-message`, `conversation`: the thread beside the canvas.
+- `copy-button`: the Copy control.
 
 ## Best practices
 
@@ -97,14 +97,14 @@ The side panel that shows one generated artifact in full next to the conversatio
 
 ## Sub-components
 
-_none_ — monolithic. The split and the handle are `Resizable`'s; the pager is `ResponseBranches`. Exposes `focus()`, which moves focus to the panel title (`tabindex="-1"`) for the owner to call after opening.
+_none_: monolithic. The split and the handle are `Resizable`'s; the pager is `ResponseBranches`. Exposes `focus()`, which moves focus to the panel title (`tabindex="-1"`) for the owner to call after opening.
 
 ## Props
 
 | Prop           | Type                              | Default      | Required | JSDoc                                                                                                   |
 | -------------- | --------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------- |
 | `title`        | `string`                          | —            | true     | File name or title of the artifact (`top-orders.sql`); names the panel.                                 |
-| `meta`         | `string`                          | `''`         | false    | Facts that help recognize it, after the title: language, size, rows (`SQL · 12 lines`).                 |
+| `meta`         | `string`                          | `''`         | false    | Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`).                 |
 | `type`         | `'code' \| 'table' \| 'document'` | `'document'` | false    | What the artifact is; picks the icon and `data-type`. The body is always the owner's slot.              |
 | `versions`     | `number`                          | `1`          | false    | How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager.            |
 | `copyValue`    | `string`                          | `''`         | false    | Text the Copy control puts on the clipboard, of the version shown. Empty hides Copy.                    |
@@ -203,8 +203,8 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 ## Examples
 
-- Default — a SQL artifact with three versions beside a conversation in a `Resizable` split; Close and Open return focus to each other.
-- Table — a table artifact with one version and Download; Regenerate shows the streaming state.
+- Default: a SQL artifact with three versions beside a conversation in a `Resizable` split; Close and Open return focus to each other.
+- Table: a table artifact with one version and Download; Regenerate shows the streaming state.
 
 ## Constraints — DO NOT
 

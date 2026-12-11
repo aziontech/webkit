@@ -72,15 +72,14 @@ describe('AgentQuestion', () => {
     )
   })
 
-  it('submits the picked option with the event, keeping Submit disabled until one is picked', async () => {
+  it('submits the picked option with the event', async () => {
     const { getByRole, emitted } = render(AgentQuestion, { props: base })
     expect(document.activeElement).toBe(document.body)
     const submit = getByRole('button', { name: 'Submit' })
-    expect(submit).toBeDisabled()
+    expect(submit).not.toBeDisabled()
     expect(getByRole('radiogroup', { name: titleName })).toBeTruthy()
     await userEvent.click(getByRole('radio', { name: 'Production' }))
     expect(emitted<string[]>('update:modelValue')!.at(-1)).toEqual(['production'])
-    expect(submit).not.toBeDisabled()
     await userEvent.click(submit)
     const [event, value] = emitted<unknown[]>('submit')![0]!
     expect(event).toBeInstanceOf(Event)
@@ -105,20 +104,39 @@ describe('AgentQuestion', () => {
     const field = getByRole('textbox', { name: 'Which domain should I use?' })
     expect(field).toHaveAttribute('placeholder', 'example.com')
     expect(field).toHaveAttribute('dir', 'auto')
-    expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
     await userEvent.type(field, 'shop.example.com{Enter}')
     const [event, value] = emitted<unknown[]>('submit')![0]!
     expect(event).toBeInstanceOf(Event)
     expect(value).toBe('shop.example.com')
   })
 
-  it('does not submit a blank answer', async () => {
-    const { getByRole, emitted } = render(AgentQuestion, {
+  it('does not submit a blank answer and asks for one through the field error', async () => {
+    const { getByRole, getByTestId, queryByTestId, emitted } = render(AgentQuestion, {
       props: { title: 'Which domain?', type: 'text' }
     })
-    await userEvent.type(getByRole('textbox'), '   {Enter}')
-    expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
+    expect(queryByTestId('agent-question__error')).toBeNull()
+    const field = getByRole('textbox')
+    await userEvent.type(field, '   {Enter}')
     expect(emitted('submit')).toBeUndefined()
+    const line = getByTestId('agent-question__error')
+    expect(line).toHaveTextContent('Enter an answer.')
+    expect(line).toHaveAttribute('role', 'alert')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field.getAttribute('aria-describedby')).toContain(line.id)
+    expect(field).toHaveFocus()
+  })
+
+  it('asks for a pick when Submit is pressed with no option, and clears it once one is picked', async () => {
+    const { getByRole, getByTestId, queryByTestId, emitted } = render(AgentQuestion, {
+      props: base
+    })
+    await userEvent.click(getByRole('button', { name: 'Submit' }))
+    expect(emitted('submit')).toBeUndefined()
+    expect(getByTestId('agent-question__error')).toHaveTextContent('Pick an answer.')
+    expect(getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true')
+    expect(getByRole('radio', { name: 'Staging' })).toHaveFocus()
+    await userEvent.click(getByRole('radio', { name: 'Production' }))
+    expect(queryByTestId('agent-question__error')).toBeNull()
   })
 
   it('uses the submit label', () => {
@@ -189,6 +207,7 @@ describe('AgentQuestion', () => {
     const { getByRole, getByTestId, emitted, rerender } = render(AgentQuestion, {
       props: { title: 'Which domain?', type: 'text', status: 'error', modelValue: 'shop' }
     })
+    await nextTick()
     const field = getByRole('textbox')
     const line = getByTestId('agent-question__error')
     expect(line).toHaveTextContent('The answer could not be sent. Try again.')
@@ -198,7 +217,7 @@ describe('AgentQuestion', () => {
     expect(getByTestId('agent-question__error')).toHaveTextContent(
       'Enter a domain such as example.com.'
     )
-    expect(announced()).toBe('Enter a domain such as example.com.')
+    expect(getByTestId('agent-question__error')).toHaveAttribute('role', 'alert')
     await userEvent.click(getByRole('button', { name: 'Submit' }))
     expect(emitted<unknown[]>('submit')![0]![1]).toBe('shop')
   })
@@ -292,13 +311,13 @@ describe('AgentQuestion', () => {
   })
 
   it('round-trips v-model in a parent', async () => {
-    const answer = ref('')
+    const answer = ref<string | string[]>('')
     const Host = defineComponent({
       setup: () => () =>
         h(AgentQuestion, {
           ...base,
           modelValue: answer.value,
-          'onUpdate:modelValue': (value: string) => (answer.value = value)
+          'onUpdate:modelValue': (value: string | string[]) => (answer.value = value)
         })
     })
     const { getByRole } = render(Host)
@@ -385,7 +404,9 @@ describe('AgentQuestion', () => {
       { ...base, status: 'error' as const },
       { title: 'Which domain?', type: 'text' as const, status: 'error' as const },
       { title: 'Keep it?', type: 'confirm' as const, status: 'error' as const },
-      { ...base, status: 'running' as const, modelValue: 'staging' }
+      { ...base, status: 'running' as const, modelValue: 'staging' },
+      { ...base, multiple: true, modelValue: ['staging'], questionNumber: 1, questionCount: 3 },
+      { ...base, multiple: true, status: 'error' as const }
     ]) {
       const view = render(AgentQuestion, { props, slots: { default: () => 'Context' } })
       await expectNoA11yViolations(view.container)
@@ -395,5 +416,76 @@ describe('AgentQuestion', () => {
       props: { ...base, status: 'success', modelValue: 'staging' }
     })
     await expectNoA11yViolations(resolved.container)
+  })
+
+  it('picks an option with its letter and draws the letter beside it', async () => {
+    const { getByRole, getAllByTestId, emitted } = render(AgentQuestion, { props: base })
+    expect(getAllByTestId('agent-question__key').map((el) => el.textContent?.trim())).toEqual([
+      'A',
+      'B'
+    ])
+    getByRole('radio', { name: 'Staging' }).focus()
+    await userEvent.keyboard('b')
+    expect(emitted('update:modelValue')?.at(-1)).toEqual(['production'])
+    expect(getByRole('radio', { name: 'Production' })).toHaveFocus()
+  })
+
+  it('takes several answers with checkboxes when multiple, in option order', async () => {
+    const value = ref<string | string[]>([])
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(AgentQuestion, {
+            ...base,
+            multiple: true,
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: string | string[]) => (value.value = next)
+          })
+      })
+    )
+    expect(view.queryByRole('radio')).toBeNull()
+    expect(view.getAllByRole('group', { name: titleName })).toHaveLength(2)
+    await userEvent.click(view.getByRole('checkbox', { name: 'Production' }))
+    await userEvent.click(view.getByRole('checkbox', { name: 'Staging' }))
+    expect(value.value).toEqual(['staging', 'production'])
+    await userEvent.click(view.getByRole('checkbox', { name: 'Production' }))
+    expect(value.value).toEqual(['staging'])
+  })
+
+  it('shows Back from the second question on and emits previous', async () => {
+    const first = render(AgentQuestion, { props: { ...base, questionNumber: 1, questionCount: 3 } })
+    expect(first.queryByRole('button', { name: 'Back' })).toBeNull()
+    first.unmount()
+    const { getByRole, emitted, rerender } = render(AgentQuestion, {
+      props: { ...base, questionNumber: 2, questionCount: 3 }
+    })
+    await userEvent.click(getByRole('button', { name: 'Back' }))
+    expect(emitted('previous')).toHaveLength(1)
+    await rerender({ ...base, questionNumber: 2, questionCount: 3, status: 'running' })
+    expect(getByRole('button', { name: 'Back' })).toBeDisabled()
+  })
+
+  it('submits the picked values of a multiple question and reads them back as the answer', async () => {
+    const { getByRole, emitted, rerender, getByTestId } = render(AgentQuestion, {
+      props: { ...base, multiple: true, modelValue: ['staging', 'production'] }
+    })
+    await userEvent.click(getByRole('button', { name: 'Submit' }))
+    expect(emitted<unknown[]>('submit')?.[0]?.[1]).toEqual(['staging', 'production'])
+    await rerender({
+      ...base,
+      multiple: true,
+      modelValue: ['staging', 'production'],
+      status: 'success'
+    })
+    expect(getByTestId('agent-question__outcome')).toHaveTextContent('Staging, Production')
+  })
+
+  it('counts the question in a run only when the run holds more than one', async () => {
+    const { queryByTestId, rerender } = render(AgentQuestion, {
+      props: { ...base, questionNumber: 2, questionCount: 3 }
+    })
+    expect(queryByTestId('agent-question__counter')).toHaveTextContent('Question 2 of 3')
+    await rerender({ ...base, questionNumber: 1, questionCount: 1 })
+    expect(queryByTestId('agent-question__counter')).toBeNull()
   })
 })

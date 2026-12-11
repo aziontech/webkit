@@ -225,12 +225,12 @@ The drawer never lists the items it creates: the list lives on the screen the dr
 
 ## Related
 
-- `view/view-table` — the list a create drawer usually opens over.
-- `detail/detail-resource` — where Add actions on a resource's tabs open this drawer.
-- `create/create-page` — the page a first-level resource creates on instead.
-- `create/create-deploy-drawer` — the drawer that deploys rather than creates.
-- `state/state-form-validation` — the submit-time validation this drawer follows.
-- `SettingsGroup` — the band each section is built from; see `skills/azion-ui-form` for fields and validation.
+- `view/view-table`: the list a create drawer usually opens over.
+- `detail/detail-resource`: where Add actions on a resource's tabs open this drawer.
+- `create/create-page`: the page a first-level resource creates on instead.
+- `create/create-deploy-drawer`: the drawer that deploys rather than creates.
+- `state/state-form-validation`: the submit-time validation this drawer follows.
+- `SettingsGroup`: the band each section is built from; see `skills/azion-ui-form` for fields and validation.
 
 ## Variants
 

@@ -6,14 +6,14 @@
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
-The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -57,7 +57,7 @@ The same layout as the full page: the reader's prompts in a bubble at the inline
 
 ### G. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
 
-The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the drawer's narrow column Good response, Bad response and Try again sit in More), the Sources pill at its end on the same line, a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section K).
+The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the drawer's narrow column Good response, Bad response and Try again sit in More), the Sources list under the answer (`+N Sources` over the stacked marks, opening in place), a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section K).
 
 ### H. Follow-up questions — `SuggestionGroup`
 
@@ -65,7 +65,7 @@ After the last complete response, aligned with its text.
 
 ### I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
 
-The `#composer` of `Conversation`: one floating pill at the foot of the drawer, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, Dictate and the model picker (Favorites, and a footer with the speed `ToggleGroup`, Ultracode and the access mode `PromptInputAccessPicker`) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored.
+The `#composer` of `Conversation`: one floating pill at the foot of the drawer, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, Dictate the access mode `PromptInputAccessPicker` and the model picker at the end of the row under the pill (the starred models, the Effort sub-menu with the Ultracode and Fast mode switches, More models, colour model logos) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored.
 
 ### J. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
 
@@ -201,7 +201,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
-```ts
+```ts chat.ts
 // server: POST /api/chat
 import { chat, chatParamsFromRequest, toServerSentEventsResponse } from '@tanstack/ai'
 
@@ -326,10 +326,10 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Related
 
-- `ai/ai-chat` — the full-page assistant.
-- `ai/ai-action-approval` — authorization of an action the assistant proposes.
-- `create/create-drawer` — the drawer for forms, not conversations.
-- `skills/azion-ui-ai-surfaces` — the rules for generative AI surfaces.
+- `ai/ai-chat`: the full-page assistant.
+- `ai/ai-action-approval`: authorization of an action the assistant proposes.
+- `create/create-drawer`: the drawer for forms, not conversations.
+- `skills/azion-ui-ai-surfaces`: the rules for generative AI surfaces.
 
 ## Variants
 
@@ -365,6 +365,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
+    type AiChatAnswer,
     type AiChatConnection,
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -503,7 +504,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
       reply: (message: McpAppFrameMessage) => void
     ]
     'load-more': [event: Event]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'answer-tool': [event: Event, answer: AiChatToolAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
@@ -544,7 +545,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   const files = ref<PromptInputFile[]>([])
   const composerEl = ref<InstanceType<typeof DrawerChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
 
   const turns = computed(() =>
     props.messages.filter((message) => message.role === 'user' || message.role === 'assistant')
@@ -872,7 +873,7 @@ export const sampleStreamingMessages: AiChatMessage[] = [
       {
         title: 'Troubleshooting 502 responses',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Observe'
+        description: 'Azion documentation: Observe'
       }
     ]
   })
@@ -888,12 +889,12 @@ export const sampleInterruptedMessages: AiChatMessage[] = [
       {
         title: 'Real-Time Purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · Cache'
+        description: 'Azion documentation: Cache'
       },
       {
         title: 'Azion CLI: purge',
         href: 'https://www.azion.com/en/documentation/',
-        description: 'Azion documentation · CLI'
+        description: 'Azion documentation: CLI'
       }
     ]
   })
@@ -928,7 +929,7 @@ const cacheKeySources: SourcesItem[] = [
   {
     title: 'Cache settings',
     href: 'https://www.azion.com/en/documentation/',
-    description: 'Azion documentation · Cache'
+    description: 'Azion documentation: Cache'
   },
   {
     title: 'aziontech/azion',
@@ -939,7 +940,7 @@ const cacheKeySources: SourcesItem[] = [
   {
     title: 'HTTP Caching',
     href: 'https://www.w3.org/Protocols/',
-    description: 'W3C · HTTP'
+    description: 'W3C: HTTP'
   }
 ]
 
@@ -955,22 +956,21 @@ export const sampleLongThread: AiChatMessage[] = history.flatMap(
 )
 
 export const sampleLongThreadFollowUps: SuggestionGroupItem[] = [
-  { id: 'apply', label: 'Apply the allowlist to storefront', icon: 'az az-bolt' },
-  { id: 'ratio', label: 'How much would the hit ratio improve?', icon: 'az az-chart-line' }
+  { id: 'apply', label: 'Apply the allowlist to storefront' },
+  { id: 'ratio', label: 'How much would the hit ratio improve?' }
 ]
 
 export const sampleSuggestions: SuggestionGroupItem[] = [
   {
     id: 'errors',
-    label: 'Why is storefront answering with 502 errors?',
-    icon: 'az az-triangle-alert'
+    label: 'Why is storefront answering with 502 errors?'
   },
-  { id: 'purge', label: 'How do I purge the cache of one URL?', icon: 'az az-bolt' },
-  { id: 'domains', label: 'Which domains does storefront answer on?', icon: 'az az-globe' }
+  { id: 'purge', label: 'How do I purge the cache of one URL?' },
+  { id: 'domains', label: 'Which domains does storefront answer on?' }
 ]
 
 export const sampleProviders: PromptInputMenuOption[] = [
-  { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
+  { value: 'azion', label: 'Azion AI', icon: 'az az-azion text-(--primary)' },
   { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
   { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
   { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
@@ -1038,19 +1038,19 @@ export const sampleModels: PromptInputMenuOption[] = [
     value: 'auto',
     label: 'Azion Auto',
     provider: 'azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     description: 'AI Gateway router'
   }
 ]
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
+  { value: 'medium', label: 'Medium', description: 'Recommended' },
   { value: 'high', label: 'High' }
 ]
 
 export const sampleContexts: PromptInputMenuOption[] = [
-  { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
+  { value: 'storefront', label: 'storefront', description: 'Workload: Production' },
   { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
 ]
 
@@ -1087,9 +1087,9 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
-export const sampleSpeeds: PromptInputMenuOption[] = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+export const sampleToggles: PromptInputMenuOption[] = [
+  { value: 'ultracode', label: 'Ultracode' },
+  { value: 'fast', label: 'Fast mode' }
 ]
 
 export interface SampleWorkloadMetrics {
@@ -1508,6 +1508,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import ToolApproval from '@aziontech/ui/tool-approval'
   import ToolCall from '@aziontech/ui/tool-call'
   import {
+    type AiChatAnswer,
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
@@ -1532,13 +1533,13 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   }>()
 
   const emit = defineEmits<{
-    answer: [event: Event, value: string]
+    answer: [event: Event, value: AiChatAnswer]
     edit: [text: string]
     approve: [event: MouseEvent, text: string]
     deny: [event: MouseEvent]
   }>()
 
-  const answer = defineModel<string>('answer')
+  const answer = defineModel<AiChatAnswer>('answer')
 
   defineSlots<{
     /** Your own view of the tool's result, under its row. */
@@ -1578,6 +1579,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         :code="json(call.input ?? call.arguments)"
         language="json"
         :show-line-numbers="false"
+        show-label
       />
     </ToolApproval>
     <ToolCall
@@ -1594,6 +1596,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
           :code="json(call.input ?? call.arguments)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <template
@@ -1619,6 +1622,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
           :code="json(result?.error || call.output || result?.content)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>
@@ -1659,6 +1663,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
+    type AiChatAnswer,
     type AiChatMessage,
     type AiChatSegment,
     type AiChatStructuredView,
@@ -1703,7 +1708,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     ]
   }>()
 
-  const answers = defineModel<Record<string, string>>('answers', { required: true })
+  const answers = defineModel<Record<string, AiChatAnswer>>('answers', { required: true })
 
   defineSlots<{
     tool?(props: AiChatToolView): unknown
@@ -1846,6 +1851,10 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
       >
         You stopped this response.
       </p>
+      <Sources
+        v-if="!stopped && status === 'success' && turn.metadata?.sources?.length"
+        :items="turn.metadata.sources"
+      />
     </template>
     <template
       v-if="turn.role === 'user'"
@@ -1902,12 +1911,6 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
             @update:model-value="page"
           />
         </template>
-        <template
-          v-if="!stopped && turn.metadata?.sources?.length"
-          #trailing
-        >
-          <Sources :items="turn.metadata.sources" />
-        </template>
       </ChatMessage.Actions>
     </template>
   </ChatMessage>
@@ -1941,7 +1944,6 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import type {
     PromptInputFile,
     PromptInputMenuOption,
@@ -1953,10 +1955,9 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import PromptInputDictateButton from '@aziontech/ui/prompt-input-dictate-button'
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { ref } from 'vue'
 
-  import { sampleAccessModes, sampleProviders, sampleSpeeds } from '../sample'
+  import { sampleAccessModes, sampleProviders, sampleToggles } from '../sample'
 
   defineProps<{
     state: PromptInputStatus
@@ -1988,8 +1989,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
 
   const accessKey = ref('full')
-  const speedKey = ref('standard')
-  const ultracode = ref(false)
+  const toggleKeys = ref<string[]>([])
   const favoriteKeys = ref<string[]>(['gemini-4-neon', 'claude-opus-4-5'])
 
   const inputEl = ref<InstanceType<typeof PromptInput> | null>(null)
@@ -2033,6 +2033,19 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
       />
     </template>
     <template #end>
+      <PromptInputDictateButton />
+    </template>
+    <template #footer>
+      <PromptInputContextPicker
+        v-if="contexts.length"
+        v-model="contextKey"
+        :options="contexts"
+        placeholder="Choose project"
+      />
+      <PromptInputAccessPicker
+        v-model="accessKey"
+        :options="sampleAccessModes"
+      />
       <PromptInputModelPicker
         v-if="models.length"
         v-model="modelKey"
@@ -2041,40 +2054,10 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
-      >
-        <template #footer>
-          <ToggleGroup
-            v-model="speedKey"
-            :options="sampleSpeeds"
-            size="small"
-            aria-label="Response speed"
-          />
-          <Button
-            label="Ultracode"
-            icon="az az-sparkles"
-            :variant="ultracode ? 'secondary' : 'ghost'"
-            size="small"
-            :aria-pressed="ultracode"
-            @click="ultracode = !ultracode"
-          />
-          <PromptInputAccessPicker
-            v-model="accessKey"
-            :options="sampleAccessModes"
-          />
-        </template>
-      </PromptInputModelPicker>
-      <PromptInputDictateButton />
-    </template>
-    <template
-      v-if="contexts.length"
-      #footer
-    >
-      <PromptInputContextPicker
-        v-if="contexts.length"
-        v-model="contextKey"
-        :options="contexts"
-        placeholder="Choose project"
+        v-model:toggle-keys="toggleKeys"
+        :toggles="sampleToggles"
+        mode-label="Effort"
+        mode-description="More effort gives more complete answers, but takes longer and uses your limits faster."
       />
     </template>
     <template
@@ -2203,7 +2186,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
         title="storefront"
-        description="Workload · Production"
+        description="Workload, Production"
       >
         <template #actions>
           <Button

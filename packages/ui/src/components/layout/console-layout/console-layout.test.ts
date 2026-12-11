@@ -6,11 +6,13 @@ import { createSSRApp, defineComponent, h, KeepAlive, nextTick, onMounted, ref }
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 import type { Router } from 'vue-router'
 
+import ActivityBarExample from '../../../../examples/console-layout/activity-bar.vue'
 import FillPageExample from '../../../../examples/console-layout/fill-page.vue'
 import HelpInfoExample from '../../../../examples/console-layout/help-info.vue'
 import NavigationOpenExample from '../../../../examples/console-layout/navigation-open.vue'
 import PageBreadcrumbsExample from '../../../../examples/console-layout/page-breadcrumbs.vue'
 import SidebarHeaderExample from '../../../../examples/console-layout/sidebar-header.vue'
+import SidebarSecondaryExample from '../../../../examples/console-layout/sidebar-secondary.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { testRouter, withRouter } from '../../../test/test-router'
 import DropdownMenuGroup from '../../navigation/dropdown-menu/dropdown-menu-group/dropdown-menu-group.vue'
@@ -329,16 +331,19 @@ describe('ConsoleLayout', () => {
       expect(await waitFor(() => within(document.body).getByRole('dialog'))).toBeTruthy()
     })
 
-    it('shows the account and opens the account menu from the header avatar', async () => {
-      const { getByRole, getByText } = mount(
+    it('keeps the account out of the header and opens its menu from the rail (SHELL-AC-1)', async () => {
+      const { getByRole, getByTestId } = mount(
         { account: { name: 'Ana Souza', email: 'ana@example.com' } },
         {},
         { 'account-menu': () => h('p', 'Account settings') }
       )
-      expect(getByText('Ana Souza')).toBeTruthy()
-      const trigger = within(getByRole('banner')).getByRole('button', {
-        name: 'AS, Ana Souza, account menu'
-      })
+      const header = within(getByRole('banner'))
+      expect(header.queryByText('Ana Souza')).toBeNull()
+      expect(header.queryByRole('button', { name: /account menu/i })).toBeNull()
+      expect(header.queryByText('AS')).toBeNull()
+      const footer = within(getByTestId('console-layout__account'))
+      expect(footer.getByText('Ana Souza')).toBeTruthy()
+      const trigger = footer.getByRole('button', { name: 'Account menu' })
       await userEvent.click(trigger)
       await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'))
       expect(within(document.body).getAllByText('Account settings').length).toBeGreaterThan(0)
@@ -352,13 +357,13 @@ describe('ConsoleLayout', () => {
 
     it('emits account-select when an account option is chosen with the keyboard', async () => {
       const onAccountSelect = vi.fn()
-      const { getByRole } = mount(
+      const { getByTestId } = mount(
         { account: { name: 'Jane Doe' }, onAccountSelect },
         {},
         { 'account-menu': accountMenu }
       )
-      const trigger = within(getByRole('banner')).getByRole('button', {
-        name: 'JD, Jane Doe, account menu'
+      const trigger = within(getByTestId('console-layout__account')).getByRole('button', {
+        name: 'Account menu'
       })
       await userEvent.click(trigger)
       const option = await waitFor(() =>
@@ -401,13 +406,13 @@ describe('ConsoleLayout', () => {
       expect(value).toBe('settings')
     })
 
-    it('starts the header avatar trigger name with the visible initials, then the full name', async () => {
-      const { container, getByRole } = mount(
-        { account: { name: 'Jane Doe' } },
+    it('starts the icon rail avatar trigger name with the visible initials, then the full name', async () => {
+      const { container, getByTestId } = mount(
+        { account: { name: 'Jane Doe' }, navigationOpen: false, navigationCollapsible: 'icon' },
         {},
         { 'account-menu': accountMenu }
       )
-      const trigger = within(getByRole('banner')).getByRole('button', {
+      const trigger = within(getByTestId('console-layout__account')).getByRole('button', {
         name: 'JD, Jane Doe, account menu'
       })
       expect(trigger.textContent?.trim()).toBe('JD')
@@ -419,13 +424,19 @@ describe('ConsoleLayout', () => {
       await expectNoA11yViolations(container)
     })
 
-    it('names the header avatar trigger Account menu when the account has an image', () => {
-      const { getByRole } = mount(
-        { account: { name: 'Jane Doe', src: 'https://example.com/jane.png' } },
+    it('names the icon rail avatar trigger Account menu when the account has an image', () => {
+      const { getByTestId } = mount(
+        {
+          account: { name: 'Jane Doe', src: 'https://example.com/jane.png' },
+          navigationOpen: false,
+          navigationCollapsible: 'icon'
+        },
         {},
         { 'account-menu': accountMenu }
       )
-      expect(within(getByRole('banner')).getByRole('button', { name: 'Account menu' })).toBeTruthy()
+      expect(
+        within(getByTestId('console-layout__account')).getByRole('button', { name: 'Account menu' })
+      ).toBeTruthy()
     })
 
     it('renders the actions slot with the compact flag', () => {
@@ -533,6 +544,78 @@ describe('ConsoleLayout', () => {
         rail.getByRole('link', { name: 'Azion home' }).compareDocumentPosition(region) &
           Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy()
+    })
+
+    it('renders the sidebar-secondary slot between the navigation and the account row', () => {
+      const { getByTestId } = mount(
+        { account: { name: 'Jane Doe' } },
+        {},
+        {
+          'sidebar-secondary': ({ rail, compact }: { rail: boolean; compact: boolean }) =>
+            h(
+              'p',
+              { 'data-testid': 'extra' },
+              `${rail ? 'rail' : 'full'} ${compact ? 'compact' : 'wide'}`
+            )
+        }
+      )
+      const region = getByTestId('console-layout__navigation__secondary')
+
+      expect(region.contains(getByTestId('extra'))).toBe(true)
+      expect(getByTestId('extra').textContent).toBe('full wide')
+      expect(
+        region.compareDocumentPosition(getByTestId('console-layout__account')) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
+    it('renders no sidebar-secondary region without the slot', () => {
+      const { queryByTestId } = mount()
+
+      expect(queryByTestId('console-layout__navigation__secondary')).toBeNull()
+    })
+
+    it('collapses off-canvas by default and to an icon rail with navigationCollapsible="icon"', async () => {
+      const offcanvas = mount({ navigationOpen: false })
+      const out = offcanvas.getByTestId('console-layout__navigation')
+      expect(out.hasAttribute('inert')).toBe(true)
+      expect(out.hasAttribute('data-rail')).toBe(false)
+      offcanvas.unmount()
+
+      const view = mount(
+        { navigationOpen: false, navigationCollapsible: 'icon', account: { name: 'Jane Doe' } },
+        {},
+        {
+          'sidebar-header': () => h('button', { type: 'button' }, 'Rail switcher'),
+          'sidebar-secondary': ({ rail }: { rail: boolean }) =>
+            h('p', { 'data-testid': 'extra' }, rail ? 'rail' : 'full'),
+          'account-menu': () =>
+            h(DropdownMenuGroup, null, {
+              default: () => h(DropdownMenuItem, { value: 'sign-out', label: 'Sign out' })
+            })
+        }
+      )
+      const railEl = view.getByTestId('console-layout__navigation')
+
+      expect(railEl.hasAttribute('data-rail')).toBe(true)
+      expect(railEl.hasAttribute('inert')).toBe(false)
+      expect(view.getByTestId('extra').textContent).toBe('rail')
+      expect(view.queryByTestId('console-layout__sidebar-header')).toBeNull()
+      expect(view.queryByRole('button', { name: 'Rail switcher' })).toBeNull()
+      expect(within(railEl).getByRole('link', { name: 'Azion home' })).toBeTruthy()
+
+      const account = within(view.getByTestId('console-layout__account'))
+      expect(account.queryByText('Jane Doe')).toBeNull()
+      await userEvent.click(account.getByRole('button', { name: 'JD, Jane Doe, account menu' }))
+      await waitFor(() =>
+        expect(within(document.body).getByRole('menuitem', { name: 'Sign out' })).toBeTruthy()
+      )
+    })
+
+    it('renders the SidebarSecondary example without axe violations', async () => {
+      const { container, getByTestId } = render(SidebarSecondaryExample)
+      expect(getByTestId('console-layout__navigation__secondary')).toBeTruthy()
+      await expectNoA11yViolations(container)
     })
 
     it('renders no sidebar-header region without the slot', () => {
@@ -1474,6 +1557,274 @@ describe('ConsoleLayout', () => {
       await expectNoA11yViolations(container)
       await userEvent.click(getByRole('button', { name: 'Close help' }))
       await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
+      await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('activity bar', () => {
+    const sections: ConsoleLayoutNavGroup[] = [
+      {
+        id: 'home',
+        label: 'Home',
+        icon: 'az az-home',
+        items: [{ id: 'home', label: 'Home', icon: 'az az-home', href: '/' }]
+      },
+      {
+        id: 'secure',
+        label: 'Secure',
+        icon: 'az az-shield',
+        items: [
+          { id: 'firewall', label: 'Firewall', icon: 'az az-firewall', href: '/firewall' },
+          { id: 'edge-dns', label: 'Edge DNS', icon: 'az az-edge-dns', href: '/edge-dns' }
+        ]
+      },
+      { id: 'ai', label: 'AI', icon: 'az az-ask-azion', items: [] }
+    ]
+
+    const panel = (view: ReturnType<typeof mount>) =>
+      within(view.getByTestId('console-layout__activity-panel'))
+
+    it('opens the panel on the group of the current row, one button per group', () => {
+      const view = mount({ navigation: sections, activityBar: true, activeId: 'firewall' })
+
+      expect(view.getByTestId('console-layout__activity-home')).toBeTruthy()
+      expect(view.getByTestId('console-layout__activity-ai')).toBeTruthy()
+      expect(view.getByTestId('console-layout__activity-secure').getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+      const secure = view.getByTestId('console-layout__activity-secure')
+      const home = view.getByTestId('console-layout__activity-home')
+      expect(secure.hasAttribute('data-selected')).toBe(true)
+      expect(home.hasAttribute('data-selected')).toBe(false)
+      expect(panel(view).getByRole('link', { name: 'Edge DNS' })).toBeTruthy()
+      expect(panel(view).queryByRole('link', { name: 'Home' })).toBeNull()
+      expect(panel(view).getByText('Secure')).toBeTruthy()
+      expect(view.queryByTestId('console-layout__activity-title')).toBeNull()
+    })
+
+    it('lists the labelled groups of a section under one button', () => {
+      const settings: ConsoleLayoutNavGroup[] = [
+        ...sections,
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: 'az az-settings',
+          items: [],
+          groups: [
+            {
+              label: 'Account',
+              items: [{ id: 'profile', label: 'Profile', href: '/profile' }]
+            },
+            {
+              label: 'Organization',
+              items: [{ id: 'billing', label: 'Billing', href: '/billing' }]
+            }
+          ]
+        }
+      ]
+      const view = mount({ navigation: settings, activityBar: true, activeId: 'billing' })
+
+      expect(view.queryByTestId('console-layout__activity-account')).toBeNull()
+      expect(
+        view.getByTestId('console-layout__activity-settings').getAttribute('aria-pressed')
+      ).toBe('true')
+      expect(panel(view).getByText('Account')).toBeTruthy()
+      expect(panel(view).getByText('Organization')).toBeTruthy()
+      expect(panel(view).getByRole('link', { name: 'Profile' })).toBeTruthy()
+      expect(panel(view).getByRole('link', { name: 'Billing' })).toBeTruthy()
+      expect(panel(view).queryByText('Settings')).toBeNull()
+    })
+
+    it('renders sidebar-secondary in the icon bar while the sidebar is open, and drops an empty sidebar region', () => {
+      const view = mount(
+        { navigation: sections, activityBar: true },
+        {},
+        {
+          'sidebar-secondary': ({ rail }: { rail: boolean }) =>
+            rail ? h('a', { href: '/usage' }, 'Usage') : null
+        }
+      )
+
+      expect(
+        within(view.getByTestId('console-layout__activity')).getByRole('link', { name: 'Usage' })
+      ).toBeTruthy()
+      expect(view.queryByTestId('console-layout__navigation__secondary')).toBeNull()
+    })
+
+    it('pins a pinned group to the foot of the bar, apart from the product groups', async () => {
+      const pinned: ConsoleLayoutNavGroup[] = [
+        ...sections,
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: 'az az-settings',
+          pinned: true,
+          items: [{ id: 'billing', label: 'Billing', href: '/billing' }]
+        }
+      ]
+      const view = mount({ navigation: pinned, activityBar: true, activeId: 'firewall' })
+      const products = view.getByRole('list', { name: 'Sections' })
+      const settings = view.getByTestId('console-layout__activity-settings')
+
+      expect(within(products).queryByTestId('console-layout__activity-settings')).toBeNull()
+      expect(products.contains(view.getByTestId('console-layout__activity-secure'))).toBe(true)
+      expect(
+        products.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      await fireEvent.click(settings)
+      expect(settings.getAttribute('aria-pressed')).toBe('true')
+      expect(panel(view).getByRole('link', { name: 'Billing' })).toBeTruthy()
+    })
+
+    it('switches the panel and writes v-model:activity-key, the app drawing a group with no rows', async () => {
+      const onKey = vi.fn()
+      const view = mount(
+        {
+          navigation: sections,
+          activityBar: true,
+          activeId: 'firewall',
+          'onUpdate:activityKey': onKey
+        },
+        {},
+        { 'activity-panel': ({ id }: { id: string }) => h('p', `Panel of ${id}`) }
+      )
+
+      await fireEvent.click(view.getByTestId('console-layout__activity-ai'))
+
+      expect(onKey).toHaveBeenLastCalledWith('ai')
+      await waitFor(() => expect(panel(view).getByText('Panel of ai')).toBeTruthy())
+    })
+
+    it('collapses the sidebar beside the bar from a drag on its edge, the bar staying', async () => {
+      const onOpen = vi.fn()
+      const view = mount({
+        navigation: sections,
+        activityBar: true,
+        activeId: 'firewall',
+        'onUpdate:navigationOpen': onOpen
+      })
+      const sidebar = view.getByTestId('console-layout__navigation')
+      const handle = view.getByTestId('console-layout__navigation__handle')
+
+      await fireEvent.pointerDown(handle, { clientX: 400 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 20 }))
+      await nextTick()
+      expect(onOpen).toHaveBeenLastCalledWith(false)
+      expect(sidebar.hasAttribute('data-resizing')).toBe(true)
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await nextTick()
+      expect(sidebar.hasAttribute('data-resizing')).toBe(false)
+      expect(view.getByTestId('console-layout__activity')).toBeTruthy()
+    })
+
+    it('keeps the bar when the sidebar beside it collapses, and reopens it from a button', async () => {
+      const onOpen = vi.fn()
+      const view = mount({
+        navigation: sections,
+        activityBar: true,
+        activeId: 'firewall',
+        'onUpdate:navigationOpen': onOpen
+      })
+      const sidebar = view.getByTestId('console-layout__navigation')
+
+      expect(sidebar.dataset.state).toBe('open')
+      expect(view.getByTestId('app-layout__navigation').contains(sidebar)).toBe(true)
+      expect(view.queryByTestId('app-layout__navigation-panel')).toBeNull()
+      expect(
+        view.getByTestId('console-layout__header').closest('[data-testid="app-layout__navigation"]')
+      ).toBeNull()
+      expect(view.queryByTestId('console-layout__navigation__collapse')).toBeNull()
+      expect(view.queryByTestId('console-layout__navigation__expand')).toBeNull()
+      expect(view.queryByTestId('console-layout__navigation__expand-button')).toBeNull()
+      await fireEvent.click(view.getByTestId('console-layout__activity-secure'))
+      expect(onOpen).toHaveBeenLastCalledWith(false)
+      view.unmount()
+
+      const onReopen = vi.fn()
+      const onKey = vi.fn()
+      const closed = mount(
+        {
+          navigation: sections,
+          activityBar: true,
+          activeId: 'firewall',
+          navigationOpen: false,
+          'onUpdate:navigationOpen': onReopen,
+          'onUpdate:activityKey': onKey
+        },
+        {},
+        {
+          'sidebar-secondary': ({ rail }: { rail: boolean }) =>
+            h('p', rail ? 'Usage gauge' : 'Usage card')
+        }
+      )
+      const bar = within(closed.getByTestId('console-layout__activity'))
+      const secure = bar.getByRole('button', { name: 'Secure' })
+      const closedSidebar = closed.getByTestId('console-layout__navigation')
+      expect(closedSidebar.dataset.state).toBe('closed')
+      expect(closedSidebar.hasAttribute('inert')).toBe(true)
+      expect(closedSidebar.hasAttribute('data-rail')).toBe(false)
+      expect(secure.getAttribute('aria-pressed')).toBe('false')
+      expect(secure.hasAttribute('data-selected')).toBe(true)
+      expect(bar.getByText('Usage gauge')).toBeTruthy()
+      expect(closed.queryByTestId('console-layout__navigation__expand-button')).toBeNull()
+
+      const edge = closed.getByTestId('console-layout__navigation__expand')
+      expect(edge.getAttribute('role')).toBe('separator')
+      await fireEvent.keyDown(edge, { key: 'ArrowRight' })
+      expect(onReopen).toHaveBeenLastCalledWith(true)
+
+      await fireEvent.click(bar.getByRole('button', { name: 'Home' }))
+      expect(onKey).toHaveBeenLastCalledWith('home')
+      expect(onReopen).toHaveBeenLastCalledWith(true)
+    })
+
+    it('toggles the sidebar from the bar, and holds the brand and the account menu in the bar', async () => {
+      const onOpen = vi.fn()
+      const onSelect = vi.fn()
+      const view = mount(
+        {
+          navigation: sections,
+          activityBar: true,
+          activeId: 'firewall',
+          account: { name: 'Jane Doe' },
+          'onUpdate:navigationOpen': onOpen,
+          onAccountSelect: onSelect
+        },
+        {},
+        {
+          'account-menu': () =>
+            h(DropdownMenuGroup, null, () =>
+              h(DropdownMenuItem, { value: 'profile', label: 'Profile' })
+            )
+        }
+      )
+      const bar = within(view.getByTestId('console-layout__activity'))
+      const toggle = bar.getByRole('button', { name: 'Collapse sidebar' })
+
+      expect(
+        within(bar.getByRole('link', { name: 'Azion home' })).getByTestId(
+          'console-layout__brand-tile'
+        )
+      ).toBeTruthy()
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+      expect(
+        within(view.getByTestId('console-layout__navigation')).queryByTestId(
+          'console-layout__account'
+        )
+      ).toBeNull()
+      await fireEvent.click(toggle)
+      expect(onOpen).toHaveBeenLastCalledWith(false)
+
+      await fireEvent.click(within(bar.getByTestId('console-layout__account')).getByRole('button'))
+      await fireEvent.click(await within(document.body).findByRole('menuitem', { name: 'Profile' }))
+      expect(onSelect).toHaveBeenCalledTimes(1)
+      expect(onSelect.mock.calls[0]?.[1]).toBe('profile')
+    })
+
+    it('renders the ActivityBar example without axe violations', async () => {
+      const { container, getByTestId } = render(ActivityBarExample)
+
+      expect(getByTestId('console-layout__activity')).toBeTruthy()
       await expectNoA11yViolations(container)
     })
   })

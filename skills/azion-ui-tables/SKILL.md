@@ -1,8 +1,8 @@
 ---
 name: azion-ui-tables
-description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (one chip per row), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
+description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (the state as a StatusIndicator dot and word; a result or a category is a Tag), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-09
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-tokens, ui-verify]
 ---
@@ -13,8 +13,8 @@ enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-t
 
 - One data-driven `Table`: `:data`, `:columns` and `row-key`, with cells through `#cell-<key>`.
 - A table that lists a collection binds `tableProps` from `useCollection`.
-- Exactly one principal column; the actions column comes last; the toolbar reads Filter, Search,
-  Refresh, Export, then the preferences.
+- Exactly one principal column, first, with the largest share of the width; the actions column
+  comes last; the toolbar reads Filter, Search, Refresh, Export, then the preferences.
 - The body scrolls inside the table, never the page.
 - Every recurring cell has one recipe: `TableCellLink`, `TableCellId`, `TableCellTime`,
   `TableCellStatus`, `TableCellActions`.
@@ -30,15 +30,15 @@ same and every recurring cell type (name, status, domain, actions, copy) looks i
 
 It is the tabular companion to [Forms](../azion-ui-form/SKILL.md) (form layout) and [Loading, empty and error states](../azion-ui-states/SKILL.md) (the loading / empty /
 error states a table must render). This pattern owns **the Table setup, the column model, the toolbar,
-internal scroll, and the cell recipes** — including the aligned domain cell.
+internal scroll, and the cell recipes**: including the aligned domain cell.
 
 Find the `Table` and its sub-components through the `azion-ui` MCP (`suggest_component` / `get_component`)
-or `node_modules/@aziontech/ui/catalog.json` — never by reading a component source path.
+or `node_modules/@aziontech/ui/catalog.json`: never by reading a component source path.
 
 ## How to use
 
-- [Tables](../azion-ui-tables/SKILL.md) — apply the structure + cell recipes below to any table you build in this conversation.
-- `/azion-ui-tables <file>` — review the file's table against the patterns; per gap report the exact
+- [Tables](../azion-ui-tables/SKILL.md): apply the structure + cell recipes below to any table you build in this conversation.
+- `/azion-ui-tables <file>`: review the file's table against the patterns; per gap report the exact
   line/element (quoted), which pattern it breaks (one sentence), and the concrete fix naming the Azion UI
   component to use.
 
@@ -53,7 +53,7 @@ or `node_modules/@aziontech/ui/catalog.json` — never by reading a component so
 
 Tables are **data-driven**, not hand-authored rows: pass `:data` + `:columns` and render each column
 through a `#cell-<accessorKey>` slot. Never build `<tr>`/`<td>` by hand, and never restyle the Table's
-internals — compose inside its slots.
+internals: compose inside its slots.
 
 `DataTable` (`@aziontech/ui/data-table`) is the data-driven table: `DataTable :data :columns`
 renders the header, rows, selection, paging and states, and carries the `@tanstack/vue-table` engine.
@@ -71,7 +71,7 @@ A table that lists records is a collection: bind it to `useCollection`
 (`@aziontech/ui/use-collection`, see [List pages](../azion-ui-lists/SKILL.md)) and let the composable own the filter, the
 sort, the page, the selection and the saved preferences. One `v-bind` carries all of it:
 
-```vue
+```vue list-page.vue
 <script setup>
   import PropertyFilter from '@aziontech/ui/property-filter'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -108,6 +108,13 @@ sort, the page, the selection and the saved preferences. One `v-bind` carries al
 `tableProps` sets `manualSorting` / `manualFiltering` and `<DataTablePagination v-bind="paginationProps" manual />`
 in the `pagination` slot pages it, so the table renders the one page it is given; the header checkbox selects that page and the selection survives paging. The columns
 arrive ordered and hidden per the saved preferences, with `density`, `wrapLines` and `striped`.
+Three more preferences are column settings `tableProps` applies to every column but the actions:
+`resizableColumns` (default `true`; `false` sets `resizable: false`), `movableColumns` (default
+`false`; `true` sets `movable: true` unless the column says `movable: false`) and `columnLines`
+(default `false`; `true` sets `divided: true`, a line between the columns). A list page offers them
+in its View settings, they are saved with the others, and `preferences: { defaults }` sets where a
+list starts. `setPreferences({ columns: undefined, columnWidths: undefined })` puts the order, the
+visibility and the widths back to the list's defaults.
 
 Every column resizes: its header has a drag handle, on by default. Leave it on; set `resizable: false`
 only on a column whose width must not change (frozen and action columns never resize). When a drag
@@ -115,11 +122,61 @@ ends the table emits `column-resize` with the column id and its new width; `tabl
 the width in the saved preferences and passes it back as the column's `width`, so with
 `preferences: { storageKey }` a resized column keeps its width after a reload. A table without
 `useCollection` does the same itself: save the width from `@column-resize` in `localStorage` under a
-key unique to that table and merge it into the column's `width`. Pass
+key unique to that table and merge it into the column's `width`.
+
+A drag never pushes a column out of the table (TBL-RS-2). The dragged column takes its room from the
+columns after it: they narrow down to their floors (the larger of `minWidth` and the header label),
+and then the divider stops. A table that fits its box never starts to scroll sideways because of a
+drag, so the columns at the end of the row (the action column, the last values) stay in view. The
+room a drag has is therefore the spare width of the following columns, and it is decided by the
+`minWidth`s you set:
+
+- Keep the sum of the `minWidth`s (plus 40 px for the action column and the selection column) well
+  under the width the table usually gets: a console list in the content column of a 1280 px screen
+  has about 1,000 px of floors at most, so every column has room to give.
+- `minWidth` is the narrowest a column may get, not its preferred width; the table measures the
+  preferred width from the content. Set it to what keeps the value readable (an ID, a date), not to
+  the width the column looks good at.
+
+A column moves when its definition sets `movable: true` (off by default). Its header then shows a
+grip: dragging it with a mouse or pen lifts the column and drops it between its neighbours, and on
+the keyboard the grip takes Arrow Left / Arrow Right and Home / End; every move is announced.
+Frozen and `action` columns never move, and a column moves only among the movable columns next to
+it. When a move ends the table emits `column-move` with `{ id, from, to, order }`; `tableProps`
+listens and saves the new order in the preferences' columns, so it survives a reload with
+`preferences: { storageKey }`. A table without `useCollection` reorders its own `columns` array from
+`order`. Turn it on where people compare columns side by side (a wide list, a report), not on
+every table; the `view/view-table` block offers it as a setting, next to its Columns menu.
+
+- Too many columns to fit with room to spare: hide the secondary ones by default
+  (`CollectionPreferences`, `columnVisibility`) or drop them below `--container-sm` with
+  `narrow: false`, instead of raising the floors until the row is full.
+- Never "fix" a crowded table with `resizable: false`, fixed `width`s on every column or an extra
+  `overflow-x-auto` wrapper around the `DataTable`; the table owns its scroll and its widths.
+
+The table scrolls sideways only when it must: when the sum of the floors is wider than its box. A
+width is never a reason to scroll. A `width` you declare, and the width a person dragged or saved in
+the preferences, is the column's preferred width: when the box is narrower than the row, the other
+columns give way to their floors first, then the chosen widths shrink toward theirs. A column that
+must never get narrower declares `minWidth` at that width; that is what makes the table scroll on a
+narrow screen, so keep it for values that are unreadable when cut (an ID, a date).
+
+The row always fills the table. A table with few columns (a dashboard card with Host, Service and
+Requests) splits the whole width between its text columns, Host and Service, while Requests stays as
+wide as its figures, whatever the person drags: narrowing a column gives
+its width to the columns after it, the last column always ends at the table's edge, and when every
+column has a chosen width they grow and shrink together in proportion to those widths. The
+table's end edge is not a divider: while the table fits, the last column has no handle there, and
+the person resizes it from the divider on its start side, which follows the pointer. Do not add a
+handle or a spacer column to get one back. Do not
+narrow a short table by hand (a fixed `width` on every column, a `max-w-*` on the `DataTable`) to
+make it look compact; give it a narrower card or column in the page grid instead.
+
+Pass
 `:data` and a plain `DataTablePagination` by hand only for a short, static table with no filter (a settings
 sub-list).
 
-```vue
+```vue applications-table.vue
 <script setup>
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -155,7 +212,7 @@ sub-list).
   (`@aziontech/ui/table-cell-status`, `@aziontech/ui/table-search`, …): the `table` compound
   carries only the structural parts, so a DataTable never needs it.
 - In a `lang="ts"` component DataTable is generic over its rows: type the data
-  (`ref<Application[]>([])`, `useCollection<Application>(…)`) and every slot scope follows —
+  (`ref<Application[]>([])`, `useCollection<Application>(…)`) and every slot scope follows:
   `#cell-status="{ row, value }"` gives `row: Application` and `value: Application['status']`, the
   toolbar's `selectedRows` and the `@row-click` row are `Application` too. A column whose id is not a
   row field (`actions`) gets `value: unknown`. Keep `id` equal to `accessorKey` (or omit it); never
@@ -179,7 +236,7 @@ One flat `columns` array, typed `TableColumn[]` so `grow: 2` stays the literal t
 takes (untyped, it widens to `number` and `vue-tsc` rejects it). Each column is `{ accessorKey, header }`
 plus the options it needs:
 
-```ts
+```ts list-page.vue
 import type { TableColumn } from '@aziontech/ui/data-table'
 
 const columns: TableColumn[] = [
@@ -193,12 +250,65 @@ const columns: TableColumn[] = [
 ]
 ```
 
-- **`principal: true`** marks the emphasized identity column (the name) — one per table.
+- **`principal: true`** marks the emphasized identity column (the name): one per table.
 - **`grow: N`** gives a flexible column a larger share of the width (default share is `1`). Use it for
   long-content columns (repository, domain, timestamps).
 - **`type: 'action'`** is the trailing actions column; it auto-pins to the right edge. Pair with
   `hideable: false` so CollectionPreferences lists it locked.
 - **`sortable: true`** per sortable column (with `sortable` on the root).
+
+### Column widths: the first column is the most important
+
+The columns split the width in proportion to what they hold, and the principal column, first in the
+row, always gets the largest share. A reader scans a list by its first column, so that is where the
+spare width goes; a short value never sits in a wide empty column at the end of the row.
+
+Every column is one of three kinds:
+
+| Kind        | Columns                                                       | Sizing                                                                  |
+| ----------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Principal   | the name or version a reader opens                            | no `minWidth`, no `grow`: it takes the largest share                    |
+| Long text   | repository, domain, description, path, user agent             | no `minWidth`; `grow: 2` only when the text is long and varied          |
+| Short value | ID, status, environment, a tag, a date, a short resource name | `minWidth` at the narrowest readable width: the column fits its content |
+| Number      | a count, an amount, a size, a percentage, a duration          | `align: 'end'`, no `grow`: the column fits its figures                  |
+
+- **The principal column takes one step more than any other column.** It defaults to `grow: 2`;
+  when another column sets `grow: 2`, it becomes `grow: 3`. Leave its `grow` unset so the table
+  keeps the order; a `grow` you set on it is kept as it is.
+- **A short value fits its content, in every layout.** Give it a `minWidth` and the table measures
+  the header and the cells and draws the column at that width. It never takes the spare width while
+  a principal, a long-text or a `grow` column is in the row: not beside a flexible column, not when
+  every column declares a `minWidth`, and not after a drag frees width. A short value grows only when
+  nothing else can: every other column is hidden, or the principal column already reached its cap
+  (half the table), so the row still ends at the table's edge.
+- **A number never grows.** A count, an amount, a size or a percentage is `align: 'end'`: the
+  figures and the header label line up on the end edge, and the column counts as a short value even
+  without a `minWidth` (its floor is the header label). Never give it `grow`, a wide `width` or a
+  `minWidth` wider than its longest figure: a few digits at the end of a wide empty column read as
+  detached from their row.
+- **A short name is a short value.** A workload, an application or a project name in a list of
+  deployments is a link to another resource, not the row's identity; leave it at the default share
+  (or give it a `minWidth`), never `grow: 2`.
+
+```ts deployments.ts
+const columns: TableColumn[] = [
+  { accessorKey: 'version', header: 'Version', principal: true, hideable: false },
+  { accessorKey: 'status', header: 'Status', minWidth: 128 },
+  { accessorKey: 'workload', header: 'Workload' },
+  { accessorKey: 'environment', header: 'Environment', minWidth: 104 },
+  { accessorKey: 'requests', header: 'Requests', align: 'end' },
+  { accessorKey: 'deployedAt', header: 'Deployed', minWidth: 120 },
+  { id: 'actions', type: 'action', hideable: false }
+]
+```
+
+- **Do:** put the principal column first, leave its `grow` unset, give `minWidth` to every short
+  value, align every number to the end, and check at 1280 px and 1536 px that the principal column
+  is the widest of the row and no number sits in a wide empty column.
+- **Don't:** set `grow: 2` or `grow: 3` on a secondary column to match the principal column, leave a
+  short value without `minWidth` at the end of the row where it collects the spare width, give a
+  number column `grow` or a wide `width`, or fix the proportions with a pixel `width` on every
+  column.
 
 ### Toolbar + applied filters
 
@@ -219,7 +329,7 @@ An applied filter is a `Chip` of the default `variant="filled"` (the grey `--bg-
 `clickable` to edit it and `removable` to drop it; a value it could still take is `outline`, and
 "Add filter" is `dashed`. Never restyle a chip's fill with a class to get one of those looks.
 
-```vue
+```vue list-page.vue
 <template #toolbar>
   <div class="flex w-full items-center gap-(--spacing-xs)">
     <TableFilter />
@@ -239,15 +349,15 @@ An applied filter is a `Chip` of the default `variant="filled"` (the grey `--bg-
 </template>
 ```
 
-Order left→right: **Filter · Search (`flex-1`) · Refresh · Export · CollectionPreferences**. `TableSearch`
-drives the global filter through the injected table context — it takes no `v-model` (compound API).
+Order left > right: **Filter · Search (`flex-1`) · Refresh · Export · CollectionPreferences**. `TableSearch`
+drives the global filter through the injected table context: it takes no `v-model` (compound API).
 
 ### Refresh — the button, when it last updated, and auto-refresh
 
 A list whose rows change on their own (deployments, purges, certificates being issued) offers a
 refresh, says when it last loaded, and only refreshes by itself when the reader would expect it to.
 
-```vue
+```vue list-page.vue
 <template #toolbar>
   <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)">
     <span class="shrink-0">Updated</span>
@@ -281,7 +391,7 @@ refresh, says when it last loaded, and only refreshes by itself when the reader 
 A full-height index scrolls its own **body** while the toolbar/header stay pinned. Do it with a height
 chain, not a fixed pixel height:
 
-```vue
+```vue list-page.vue
 <section class="flex min-h-0 flex-1 flex-col">
   <Card :padded="false" class="h-full">
     <template #default>
@@ -291,8 +401,34 @@ chain, not a fixed pixel height:
 </section>
 ```
 
-`min-h-0` on the flex parent (so it can shrink), `h-full` down the chain (`Card` → `Table`), and
-`max-height="100%"` on the `Table` — the body scrolls inside, the toolbar and column headers don't move.
+`min-h-0` on the flex parent (so it can shrink), `h-full` down the chain (`Card` > `Table`), and
+`max-height="100%"` on the `Table`: the body scrolls inside, the toolbar and column headers don't move.
+
+### Empty, no match and failed — the state fills the table
+
+While a state replaces the rows (empty, no match, a failed load; never loading), `DataTable` sets
+`data-empty` on its root and grows to the height its flex column parent gives it: the column headers stay
+at the top, the pagination band at the foot, and the state centres in the space between. In a parent
+with no height the table keeps its content height, so nothing changes where the page does not pass one.
+
+A page whose main content is the table passes the height: every wrapper from the page root down is a
+flex column with `flex-1`, and the section around the `Card` grows only while the list is empty, so a
+short list never stretches ([List pages](../azion-ui-lists/SKILL.md)):
+
+```vue list-page.vue
+<section
+  :data-empty="empty || undefined"
+  class="flex min-h-0 flex-col data-[empty]:flex-1"
+>
+  <Card :padded="false" class="flex-1">
+    <template #default>
+      <DataTable v-bind="tableProps" :bordered="false">…</DataTable>
+    </template>
+  </Card>
+</section>
+```
+
+`empty` is `status === 'empty' || status === 'no-match'` from `useCollection`, false while loading.
 
 ### Narrow boxes — the grid scrolls sideways; stacked rows are opt-in
 
@@ -300,7 +436,7 @@ On a phone, in a drawer or in one pane of a split view, a console table keeps it
 sideways inside its own viewport (the page never scrolls sideways). This is the default and what the
 Azion console does on an iPhone: the reader keeps the column headers and compares rows across them.
 
-```vue
+```vue list-page.vue
 <DataTable :data="rows" :columns="columns" row-key="id" />
 ```
 
@@ -324,9 +460,9 @@ A table that must show every row at once (a log, an export preview) with more th
 sets `virtual`: only the rows in view (plus 8 above and below) render, the rest are space, so 10,000 rows
 mount and scroll fast. The viewport scrolls within `max-height` (40rem when unset); a row counts 48 px
 until the first row is measured. The root keeps `aria-rowcount` and every row its
-`aria-rowindex`. A paged list does not need it — page instead.
+`aria-rowindex`. A paged list does not need it: page instead.
 
-```vue
+```vue logs-page.vue
 <DataTable :data="logLines" :columns="columns" virtual max-height="32rem" />
 ```
 
@@ -349,7 +485,7 @@ Arrow Down, Home or End. Every move is announced (`Moved Block unknown bots to p
 focus stays on the moved row's grip, and the table emits `reorder` with `{ from, to, row }` for the
 save call.
 
-```vue
+```vue rules-page.vue
 <DataTable
   v-model:data="rules"
   :columns="columns"
@@ -376,7 +512,7 @@ identical across every table. `examples/table/cell-presets.vue` shows all of the
 
 ### Principal / name cell — icon + truncate + hover-underline
 
-```vue
+```vue list-page.vue
 <template #cell-name="{ value, row }">
   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
     <i
@@ -392,14 +528,30 @@ identical across every table. `examples/table/cell-presets.vue` shows all of the
 `min-w-0` on the wrapper + `truncate` on the label so a long name ellipsizes instead of overflowing; the
 leading glyph is `shrink-0`.
 
+### Truncated text — the full value on hover
+
+**Text a cell cuts off shows its whole value in a tooltip.** An ellipsis hides part of the value, so
+the reader must be able to read the rest without opening the record. `Table` and `DataTable` do it
+for you: hovering any `truncate` (or `line-clamp-2`) element inside a cell, header cells included,
+opens a tooltip with its full text after the usual 200 ms delay, and only when the text is really
+cut off: a value that fits shows nothing.
+
+- **Put `truncate` on the element that holds the text** (`<span class="min-w-0 truncate">`), not on
+  the cell or a wrapper with other content, so the tooltip reads exactly the value.
+- **Never add a `title` or your own `Tooltip` for the same text.** The table already shows it, and a
+  second hint stacks on the first. A preset with its own tooltip (`TableCellLink`'s "Open …", which
+  names the full label) keeps it, and the table stays out of its way.
+- **Touch has no hover**: the person reads the full value on the record's page, or turns on wrapped
+  lines (`wrap-lines`) in the preferences.
+
 **Name the whole, not one of its parts.** The principal column carries the unit a reader owns,
-recognises and can open — the workload, the project, the account. It does **not** name an artifact
+recognises and can open: the workload, the project, the account. It does **not** name an artifact
 that unit happens to contain, with a second column beside it chipping that artifact's kind: that
 spends two columns and two chips to say what the reader was not looking for. The contained thing
 belongs on the record's own page, and its kind stays available as a **filter field**.
 
 **A leading glyph that is the same on every row names the COLUMN; one that varies names the VALUE.**
-Both are legitimate and they do different jobs — a per-row product mark tells rows apart, a constant
+Both are legitimate and they do different jobs: a per-row product mark tells rows apart, a constant
 mark tells the reader what the column holds. What is never legitimate is a constant glyph you cannot
 explain: if it varies with nothing and identifies nothing, it is decoration in the row's most
 valuable space. A decorative glyph is `aria-hidden`; when it is the only thing carrying a fact (the
@@ -408,21 +560,22 @@ only.
 
 ### Tag / chip cell + status-severity cell
 
-Use `Tag` for a chip; for status, map the value to a semantic `severity` — **never a raw color**.
+The **state** of a resource is a `StatusIndicator` (in a cell, `TableCellStatus`, below); a
+**category** or a **result** is a `Tag`. Both map the value to a semantic `severity`: **never a raw
+color**.
 
-**One status chip per row.** A row where three columns are chips has no emphasis left to spend on
-the one fact a reader scans the list for. Chip the thing that is genuinely a _status_ — what
-happened, what is live — and render every other enumerable value as a glyph plus plain text, with
-two exceptions the console uses: one **category** chip (the environment, below) and one **marker**
-tag on the version that is live (`Current`). If two chips both survive that test, check whether they
-are restating one fact.
+**One coloured mark per row.** A row where three columns are coloured has no emphasis left to spend
+on the one fact a reader scans the list for. The state is the dot and word of `TableCellStatus`;
+render every other enumerable value as a glyph plus plain text, with two exceptions the console
+uses: one **category** chip (the environment, below) and one **marker** tag on the version that is
+live (`Current`). If two chips both survive that test, check whether they are restating one fact.
 
 The one highlighted value of a set (the `Owner` role among Admin / Member) is
-`variant="highlight"`, the orange tint; an `Inactive` state is `neutral`, never `danger` — nothing
+`variant="highlight"`, the orange tint; an `Inactive` state is `neutral`, never `danger`: nothing
 failed.
 
 **A CATEGORY chip is one tag in one severity.** A category says _which kind_, not _how it
-is going_ — an environment, a type, a tier. Branching its colour (`Production` blue, everything else
+is going_: an environment, a type, a tier. Branching its colour (`Production` blue, everything else
 grey) makes the tag carry a second meaning the reader has to learn, and it competes with the status
 colour that earned the row's attention. The tag's **name** is what distinguishes the values, so the
 severity is a constant. Keep that constant in **one shared helper** rather than per call site: the
@@ -431,7 +584,12 @@ moment two lists map the same category themselves, they drift into two palettes.
 Reserve the branching severity for genuine status (`success` / `danger` / `warning`), where the
 colour _is_ the information.
 
-```vue
+**A short type code is plain text, not a tag.** A value every row has and that is already a short
+code (a DNS record type: `A`, `CNAME`, `MX`, `TXT`) reads as text in a `truncate` span; a chip around
+it adds weight to every row and says nothing the letters do not. The DNS zone records table renders
+its Type column this way.
+
+```vue list-page.vue
 <template #cell-repository="{ value }">
   <Tag
     severity="neutral"
@@ -464,8 +622,8 @@ per code set gives the label, and the same map feeds the filter options and the 
 
 ### Cross-resource link — `TableCellLink`
 
-A name that opens **something other than this row** — the workload a deployment belongs to, the
-function an instance runs, the site a domain serves — is `TableCellLink`, in a table cell and in a
+A name that opens **something other than this row**: the workload a deployment belongs to, the
+function an instance runs, the site a domain serves: is `TableCellLink`, in a table cell and in a
 detail panel alike. It carries three rules, and each is a real bug when a hand-made copy skips one:
 
 1. **Every external mark says where it goes.** The glyph announces the name leaves; the **tooltip
@@ -475,7 +633,7 @@ detail panel alike. It carries three rules, and each is a real bug when a hand-m
 2. **The mark is a fixed 12px `az-external-link`**, never sized from the text around it.
 3. **No destination, no mark, no tooltip.** Without `href` or `to` it renders plain truncating text.
 
-```vue
+```vue list-page.vue
 <template #cell-workload="{ row }">
   <TableCellLink
     :label="row.workload.name"
@@ -486,12 +644,42 @@ detail panel alike. It carries three rules, and each is a real bug when a hand-m
 ```
 
 - `to` renders the app's registered `RouterLink`; with no router it falls back to a plain `href`.
-- It underlines on hover, not at rest, and stops the click so the row's `@row-click` does not fire.
+- It is `--text-default` with no underline at rest and underlines on hover only, and it stops the
+  click so the row's `@row-click` does not fire.
+- **Outside a table it reads the same** (LNK-2): a reference to an internal resource in a
+  `KeyValueList.Item` or a summary fact (the deploy summary, a details card) stays
+  `--text-default`, no underline at rest, underlined on hover, never the link colour. Never add an
+  underline at rest with a class or a wrapper. It carries the muted glyph of
+  its resource type in `icon`, the same glyph the resource carries in the topology and the menu:
+  `az az-server` for a service, `az az-box` for a resource, `az az-inbox` for a storage bucket,
+  `az az-globe` for a domain, `az az-github` for a repository. A domain there keeps its external
+  mark and takes `copyable` instead of a hand-placed `CopyButton`.
+- **A version of a resource is a tag that opens it** (LNK-2): the version a deployment uploaded to
+  (a storage version, a function version) sits after the resource name as a neutral `Tag` with
+  `az az-tag` and `href` set to the resource at that version (the Tag renders as the link), an
+  `aria-label` naming both (`Version <version> of <name>`) and a tooltip `Open <name> at version
+<version>`. Never muted mono text after a `·`, which reads as metadata and opens nothing, and
+  never a hand-made anchor around a Tag.
 - A provider or resource-type glyph before the name (the GitHub mark of a repository, the workload
   glyph of a workload) is `icon="az az-github"` / `icon="az az-workloads"`: muted, outside the
   link, hidden from screen readers. Never a hand-written `<i>` beside the preset.
-- An action that only looks like a link (`Connect Git Repository` in an empty repository cell) is
-  `Button variant="link"`, not a `CellLink` with no destination.
+- A name that opens something on this screen instead of an address (a setting, a rule, an account,
+  a folder that lists its files) is `TableCellLink` with `clickable`: a button that reads like
+  every other name (default text, the muted glyph, underline on hover) and emits `click`; `active`
+  marks the open one with `aria-current`. Never `Button variant="link"` for a name in a table or a
+  list: the link colour is for an action inside running text, and it makes one column read as two
+  kinds of thing.
+- A cell with no value whose fix is an action (`Connect Git repository` in an empty Repository
+  column) is `Button variant="link"` that emits an event (`connect-repository`): it is not a name,
+  so the link colour is what tells it apart from the names above and below it, and the app decides
+  where the event goes. `TableCellLink` would give it a name's tooltip
+  (`Open Connect Git repository`), and a `Link` with a placeholder `href="#…"` goes nowhere. The
+  same rule holds for an empty fact in a summary card or a `KeyValueList` (Source with no
+  repository yet): the action fills it. A value that exists and opens something (a deployment, an
+  organization, a website, a domain) is `TableCellLink` there as well, never a blue `Link`: outside
+  a table it sizes to its content, so it sits in a `KeyValueList.Item` or a `SummaryFact` with no
+  wrapper. A standalone call to action under the facts (Add custom domain, View customer profile)
+  stays a `Link`.
 - Do not re-type its markup per call site. The hand-made copies drift on every axis at once (glyph,
   icon size, underline at rest, tooltip or none), and a `Tooltip` trigger in a flex cell needs
   `shrink!` to let the name truncate, which the preset already sets.
@@ -503,7 +691,7 @@ the domain's length). `copyable` pins it to the cell's end edge, the link trunca
 fills its column, so every copy button lines up. `more` puts the other domains behind a `+N`
 `OverflowCount`:
 
-```vue
+```vue list-page.vue
 <template #cell-domains="{ row }">
   <TableCellLink
     :label="row.domains[0]"
@@ -533,7 +721,7 @@ and a `noun`; an item with `href` opens in a new tab, and the `item` slot takes 
 A list of tags shows as many as fit the cell and moves the rest behind `+N`; it measures itself, so
 the same column reads well at every width. Tags are neutral (a category, not a status).
 
-```vue
+```vue list-page.vue
 <template #cell-tags="{ value }">
   <TableCellTags :items="value" />
 </template>
@@ -542,9 +730,9 @@ the same column reads well at every width. Tags are neutral (a category, not a s
 ### Identifier — `TableCellId`
 
 An ID, token or other copyable value uses the **text-then-copy** shape with the copy button pinned to
-the end edge, named after what it copies (`resource="workload"` → `Copy workload ID`):
+the end edge, named after what it copies (`resource="workload"` > `Copy workload ID`):
 
-```vue
+```vue list-page.vue
 <template #cell-id="{ value }">
   <TableCellId
     :value="value"
@@ -555,17 +743,26 @@ the end edge, named after what it copies (`resource="workload"` → `Copy worklo
 
 ### Status — `TableCellStatus`
 
-```vue
+```vue list-page.vue
 <template #cell-status="{ value }">
   <TableCellStatus
     :label="value"
     :severity="statusSeverity(value)"
+    :loading="value === 'Deploying'"
   />
 </template>
 ```
 
-`statusSeverity` is one shared helper per status set (see the chip rules above). An empty value
-renders a muted dash.
+`TableCellStatus` draws a `StatusIndicator`: a dot in the severity colour beside the word. A state
+that ends on its own (`Deploying`, `Building`) passes `loading`, which turns the dot into a spinner;
+a list never pulses (`live` belongs to the one status in a detail header). `statusSeverity` is one
+shared helper per status set (see the chip rules above). An empty value renders a muted dash.
+
+**State or result.** A state is what the resource is now and can change: `Active`, `Inactive`,
+`Failed`, `Deploying`, `Paid`, `Open`, `Expired`. It is `TableCellStatus`. A result or a category
+is a word about what happened or what kind of thing it is: `Allowed`, `Blocked`, `Clean`,
+`Suspicious`, `Production`, `Owner`, `Organization`. It is a `Tag` with `size="medium"`, never
+`TableCellStatus`, so the dot stays the one sign of a state across every list.
 
 ### Last modified — `TableCellTime`
 
@@ -578,7 +775,7 @@ raw absolute date. Two shapes, both from the console:
 - **One column** where the screen has room for only one: `TableCellTime` with `author`, which puts the
   author's avatar before the time.
 
-With `author`, the name is on the avatar's tooltip (an email reads as a name: `jane.doe@example.com` → `Jane Doe`); the absolute
+With `author`, the name is on the avatar's tooltip (an email reads as a name: `jane.doe@example.com` > `Jane Doe`); the absolute
 time is on the time's tooltip and in visually hidden text, so a screen reader hears both. Every
 mounted cell shares one minute clock, so "just now" turns into "1 minute ago" without a reload.
 Where the text must not depend on when it renders (an example, a test, a server render the browser
@@ -587,7 +784,7 @@ hydrates), set `now` on the app's `ConfigProvider` and count the sample dates ba
 instead of the clock. Never build sample dates from `Date.now()` / `new Date()` in setup: the server
 and the browser read different clocks, so hydration mismatches across a minute boundary.
 
-```vue
+```vue list-page.vue
 <template #cell-updatedAt="{ row }">
   <TableCellTime
     :value="row.updatedAt"
@@ -601,9 +798,9 @@ and the browser read different clocks, so hydration mismatches across a minute b
 The trailing `type: 'action'` column renders `TableCellActions`: an outlined ellipsis trigger named
 `Actions for <row name>` (so a screen reader's button list tells the rows apart) opening a
 `DropdownMenu`. Destructive options go in their own last `DropdownMenu.Group`. Give the column a
-visually hidden header (`#header-actions` → `<span class="sr-only">Actions</span>`).
+visually hidden header (`#header-actions` > `<span class="sr-only">Actions</span>`).
 
-```vue
+```vue list-page.vue
 <template #cell-actions="{ row }">
   <TableCellActions
     :name="row.name"
@@ -634,35 +831,47 @@ visually hidden header (`#header-actions` → `<span class="sr-only">Actions</sp
 
 ## How to check it works
 
-- Table is data-driven: `:data` + `:columns` + `row-key`, rows via `#cell-<key>` — no hand-built `<tr>`.
+- Table is data-driven: `:data` + `:columns` + `row-key`, rows via `#cell-<key>`, no hand-built `<tr>`.
 - A table that lists a collection is bound with `v-bind="tableProps"` from `useCollection`; filters, sort, page and selection are not kept in loose refs.
-- More than a few hundred rows on one screen → `virtual` with a `max-height`; otherwise paginate.
+- More than a few hundred rows on one screen: `virtual` with a `max-height`; otherwise paginate.
 - Density, wrap and stripes come from the saved preferences, not hard-coded per page.
 - Columns resize (no `resizable: false` without a reason) and the widths are saved: `tableProps`
   with a `storageKey`, or `@column-resize` kept in `localStorage`.
+- Dragging a divider to the end of the row at the usual width adds no horizontal scroll and keeps the
+  last columns in view: the sum of the `minWidth`s leaves room under the table's box.
+- Saved widths never cause a scroll: with a wide width saved for a column (or `width` on several),
+  the table still fits its box at the usual width; it scrolls only when the floors do not fit.
+- The row never ends before the table: narrow every column of a short table one after another and
+  widen the window; the columns still reach the table's end edge.
 - Exactly one `principal: true` column; the actions column is `{ type: 'action', hideable: false }`.
-- `grow: N` on long columns (repository, domain, timestamps); no fixed pixel widths.
-- Toolbar order: Filter · Search (`flex-1`) · Refresh · Export · CollectionPreferences; `#filters` → `FilterMenu.ChipGroup` (menu kind).
-- Body scrolls internally: `min-h-0 flex-1` parent → `Card h-full` → `Table max-height="100%" class="h-full"` — the page doesn't scroll.
+- The principal column is the widest column of the row at 1280 px and 1536 px; no secondary column
+  sets a `grow` equal to or above it.
+- Short values (ID, status, environment, dates, short resource names) carry a `minWidth` and fit
+  their content; `grow: 2` only on long, varied text; no fixed pixel widths.
+- Toolbar order: Filter · Search (`flex-1`) · Refresh · Export · CollectionPreferences; `#filters` > `FilterMenu.ChipGroup` (menu kind).
+- Body scrolls internally: `min-h-0 flex-1` parent: `Card h-full` > `Table max-height="100%" class="h-full"`, the page doesn't scroll.
+- An empty or filtered-to-nothing table on a list page reaches the bottom of the page with its state centred; the same table with rows is as tall as its rows.
 - Principal column names the **whole** (the unit a reader owns and opens), not an artifact inside it with a second column chipping that artifact's kind.
 - Every name that leaves the screen is `TableCellLink` (12px `az-external-link`, a tooltip naming the destination, underline on hover, **no mark** without a destination); no hand-made copy.
-- Only **one** status chip per row (plus at most one category chip and a `Current` marker), and a category chip is one tag in one severity from a shared helper — branching colour is reserved for real status.
+- Only **one** status chip per row (plus at most one category chip and a `Current` marker), and a category chip is one tag in one severity from a shared helper: branching colour is reserved for real status.
 - Domain cell = `TableCellLink` with `copyable` (and `more` for the other domains); copy buttons align across rows.
 - In a 320 px box the grid scrolls sideways inside the table (no `stackable` on a console list) and the toolbar wraps.
 - Measured at a narrow viewport: **zero** cells where `scrollWidth > clientWidth` (catches a link wrapper that cannot shrink, which looks fine when wide).
 - Every copyable ID or token is `TableCellId`: text then a copy button pinned to the end, named after what it copies.
 - "Last modified" / "Deployed" cell = `TableCellTime` (relative time, `author` only when there is no `Last Editor` column); no raw absolute date.
+- Cut-off cell text shows its full value in the table's tooltip on hover; no `title` or extra `Tooltip` repeats it.
 - Overflow is an `OverflowCount` (`+N` with summary, search past 7, Load more), or `TableCellTags` for tags; never a wrapped inline list.
-- Status via `TableCellStatus :severity` from one shared helper, never a raw color; long text `truncate`s inside `min-w-0`.
+- Status via `TableCellStatus :severity` (a `StatusIndicator`, with `loading` for a state that ends) from one shared helper; a result or a category is a `Tag`, never a raw color; long text `truncate`s inside `min-w-0`.
+- An empty value whose fix is an action (`Connect Git repository`) is `Button variant="link"` that emits an event, in a cell, a `KeyValueList` or a summary card; never a `Link` with a placeholder `href`.
 - Row actions are `TableCellActions :name` (trigger named after the row), destructive options in their own last group.
 - A list whose rows change on their own: `TableRefreshButton :loading` keeps the rows, an `Updated` time sits beside it, and auto-refresh follows the six refresh rules.
-- Order that is data → `reorderable` + `v-model:data`; no sort offered on that table.
+- Order that is data: `reorderable` + `v-model:data`; no sort offered on that table.
 - Interactive controls in non-action cells use `@click.stop` when the table has `@row-click`.
 
 ## Related
 
-- [Showing API data](../azion-ui-api-data/SKILL.md) — a cell that holds another resource's ID shows its name (`TableCellLink`),
+- [Showing API data](../azion-ui-api-data/SKILL.md): a cell that holds another resource's ID shows its name (`TableCellLink`),
   and every shape the API sends has one typed formatter.
-- [Forms](../azion-ui-form/SKILL.md) — form layout & accessibility (the create/edit view a table's "New" button opens).
-- [Loading, empty and error states](../azion-ui-states/SKILL.md) — the loading / empty / error states a table must render.
-- `/azion-ui-final-polish` — final rhythm/alignment pass over the assembled table.
+- [Forms](../azion-ui-form/SKILL.md): form layout & accessibility (the create/edit view a table's "New" button opens).
+- [Loading, empty and error states](../azion-ui-states/SKILL.md): the loading / empty / error states a table must render.
+- `/azion-ui-final-polish`: final rhythm/alignment pass over the assembled table.

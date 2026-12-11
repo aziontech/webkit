@@ -1,6 +1,6 @@
 # Stepper
 
-> A vertical rail that names the steps of one task, says which step the reader is on, and carries the progress between them on the line that joins the dots. It is the left column of a multi-step surface — a create wizard, a guided setup — while the content of the current step fills the column beside it. It is **vertical only**, by design. The rail runs the full height of the surface so the connector between two dots is the thing that measures progress; a horizontal variant would be a different component with a different job (a compact progress ribbon), not a prop on this one.
+> A vertical rail that names the steps of one task, says which step the reader is on, and carries the progress between them on the line that joins the dots. It is the left column of a multi-step surface: a create wizard, a guided setup, while the content of the current step fills the column beside it. It is **vertical only**, by design. The rail runs the full height of the surface so the connector between two dots is the thing that measures progress; a horizontal variant would be a different component with a different job (a compact progress ribbon), not a prop on this one.
 
 - Import: `import StepperRoot from '@aziontech/ui/stepper-root'`
 - Compound import (dot notation, not tree-shakeable): `import Stepper from '@aziontech/ui/stepper'`
@@ -18,24 +18,24 @@
 
 - Give every step a title that names the decision (`Where it runs`), not the control (`Select`).
 - Keep steps reachable backwards and closed forwards: mark a step `disabled` until the one before it is answered.
-- Set `status="error"` only after the reader tried to advance — a step is not wrong while it is unanswered.
+- Set `status="error"` only after the reader tried to advance: a step is not wrong while it is unanswered.
 - One `Stepper` per surface. Two rails on one screen ask the reader which task they are in.
 - The rail is navigation, not the form. Put the fields in the content column, never inside a step's slot.
 
 ## Don’t
 
-- Numbered instructions inside a document, where every step is read at once → use `doc-steps` (`DocSteps.Step`).
-- Progress with no discrete, nameable steps (a percentage, an upload) → use `progress`.
-- Switching between peer views that are not ordered and have no completion → use `tabs`.
-- A provisioning log that reports what a server is doing, rather than what the reader must answer → use `flow-diagram`.
+- Numbered instructions inside a document, where every step is read at once: use `doc-steps` (`DocSteps.Step`).
+- Progress with no discrete, nameable steps (a percentage, an upload): use `progress`.
+- Switching between peer views that are not ordered and have no completion: use `tabs`.
+- A provisioning log that reports what a server is doing, rather than what the reader must answer: use `flow-diagram`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [doc-steps](doc-steps.md) — the same numbered-dot shape for prose; static, never current, never navigable.
-- [tabs](tabs.md) — peer views with no order and no completion.
-- [progress](progress.md) — continuous progress with no named steps.
-- [flow-diagram](flow-diagram.md) — a machine's stages, reported rather than navigated.
+- [doc-steps](doc-steps.md): the same numbered-dot shape for prose; static, never current, never navigable.
+- [tabs](tabs.md): peer views with no order and no completion.
+- [progress](progress.md): continuous progress with no named steps.
+- [flow-diagram](flow-diagram.md): a machine's stages, reported rather than navigated.
 
 ## Props
 
@@ -56,11 +56,11 @@
 
 ## Sub-components
 
-The root ships a **compound API**: an `index.ts` (beside `stepper.vue`) attaches the sub-component to the root so `<Stepper.Step>` resolves from one import; the standalone imports remain the tree-shaking path. The rail has no open/closed state, so there is no `Trigger` / `Content` — the anatomy name is `Step`, which is what the thing is. Numbering and the current step flow through `provide`/`inject` (`injection-key.ts`), so the consumer wires nothing: a step reads its own ordinal from its registration order and whether it is `active` from the root's `v-model`.
+The root ships a **compound API**: an `index.ts` (beside `stepper.vue`) attaches the sub-component to the root so `<Stepper.Step>` resolves from one import; the standalone imports remain the tree-shaking path. The rail has no open/closed state, so there is no `Trigger` / `Content`: the anatomy name is `Step`, which is what the thing is. Numbering and the current step flow through `provide`/`inject` (`injection-key.ts`), so the consumer wires nothing: a step reads its own ordinal from its registration order and whether it is `active` from the root's `v-model`.
 
-- `stepper-step/stepper-step.vue` — One dot, its title and description, and the connector down to the step below it. Registers itself with the root on mount and reads back both its ordinal and whether it is the last step (the last renders no connector). Renders an `<li>` holding a `<button type="button">` that sets the root's `v-model` to its own `value`.
-  - Props: `value?: string` (default `''` — identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''` — what this step asks, in the reader's words), `description?: string` (default `''` — one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'` — what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false` — the step cannot be reached yet; not focusable and not clickable).
-  - Slot: `default` — optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Retry button) is never nested inside the button.
+- `stepper-step/stepper-step.vue`: One dot, its title and description, and the connector down to the step below it. Registers itself with the root on mount and reads back both its ordinal and whether it is the last step (the last renders no connector). Renders an `<li>` holding a `<button type="button">` that sets the root's `v-model` to its own `value`.
+  - Props: `value?: string` (default `''`: identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''`, what this step asks, in the reader's words), `description?: string` (default `''`, one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'`: what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false`: the step cannot be reached yet; not focusable and not clickable).
+  - Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Retry button) is never nested inside the button.
 
 Resulting layout (no per-component `package.json`; the root `packages/ui/package.json#exports` resolves every path, and `.d.ts` is generated at publish time):
 
@@ -126,11 +126,11 @@ even when the row carries nothing but its title.
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex — the rail is a list of links to steps, not a tablist.
+- Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex: the rail is a list of links to steps, not a tablist.
 - ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on every animated state
-- Touch target ≥40×40 px — the step button is a full-width row at least 40px tall
+- Touch target ≥40×40 px: the step button is a full-width row at least 40px tall
 
 ## Examples
 

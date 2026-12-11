@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: af6378194547c2e8ff298ef443b4363d561eadd125f7a0de1d8a9adc43cd18f3
+checksum: 23bb448039cd3d9668e905ed36121db3f1401430a950ae37a4dd2ea32d601472
 created: 2026-06-02
 last_updated: 2026-12-05
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-05
 
 ## Purpose
 
-Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it. Use for icon-only buttons, abbreviations, or any control whose meaning is not obvious from its label alone. **Not** for rich content or interactive children — use `popover` instead.
+Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it. Use for icon-only buttons, abbreviations, or any control whose meaning is not obvious from its label alone. **Not** for rich content or interactive children: use `popover` instead.
 
 ## When to use
 
@@ -27,17 +27,17 @@ Surfaces a short hint anchored to a trigger element when the user hovers, focuse
 
 ## When NOT to use
 
-- The content has links, buttons or more than one line of structure → use `popover`.
-- An explanation, an info glyph, or anything over a few words (about 80 characters) → use `hint`.
-- A read-only rich preview (a definition, a glossed term in documentation prose) → use `hover-card`.
-- Guidance or errors the user needs to complete a field → use `field-error`.
+- The content has links, buttons or more than one line of structure: use `popover`.
+- An explanation, an info glyph, or anything over a few words (about 80 characters): use `hint`.
+- A read-only rich preview (a definition, a glossed term in documentation prose): use `hover-card`.
+- Guidance or errors the user needs to complete a field: use `field-error`.
 
 ## Related
 
-- `popover` — click-opened, interactive, with a header, body and footer.
-- `hint` — the info glyph that opens a short note on click; use it for explanations, never a tooltip.
-- `hover-card` — read-only rich preview on hover or focus; DocMarkdown's `<Tooltip>` tag renders one.
-- `icon-button` — the most common trigger; it still needs its own `ariaLabel`.
+- `popover`: click-opened, interactive, with a header, body and footer.
+- `hint`: the info glyph that opens a short note on click; use it for explanations, never a tooltip.
+- `hover-card`: read-only rich preview on hover or focus; DocMarkdown's `<Tooltip>` tag renders one.
+- `icon-button`: the most common trigger; it still needs its own `ariaLabel`.
 
 ## Best practices
 
@@ -103,10 +103,10 @@ _No events of its own: `v-model:open` emits `update:open` (6.0 removed the `show
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-state` values: `open` | `closed`
 - `data-disabled` mirrors the `disabled` prop
-- `data-side`: `top` | `bottom` | `start` | `end` — the side the panel landed on after flipping, on the trigger wrapper and the panel
-- `data-align`: `start` | `center` | `end` — the alignment the panel landed on
+- `data-side`: `top` | `bottom` | `start` | `end`, the side the panel landed on after flipping, on the trigger wrapper and the panel
+- `data-align`: `start` | `center` | `end`, the alignment the panel landed on
 - `start` and `end` follow the text direction: under `dir="rtl"`, `side="start"` opens on the right and `align="start"` lines the panel up with the trigger's right edge
-- `data-anchored` on the panel once its opening position has landed — the flag that lets a re-anchor animate while the entrance stays the open animation
+- `data-anchored` on the panel once its opening position has landed: the flag that lets a re-anchor animate while the entrance stays the open animation
 
 ## Motion & Animations
 
@@ -116,9 +116,9 @@ _No events of its own: `v-model:open` emits `update:open` (6.0 removed the `show
 | close                                        | `animate-popup-scale-out`                                                                    | semantic (110ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
 | re-anchor while open (the text changed size) | `transition-[translate] duration-fast-02 ease-productive-entrance`, gated on `data-anchored` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none`        |
 
-`--popup-origin` is set per instance from the resolved side and alignment (e.g. `top` → `bottom center`).
+`--popup-origin` is set per instance from the resolved side and alignment (e.g. `top` > `bottom center`).
 
-The panel is positioned with the standalone **`translate`** property, never `top`/`left` — that is what lets a re-anchor be a compositor transition, and it keeps the position independent of the `transform: scale()` the open and close animations use. A tooltip whose text changes while it is up (the copy control swapping `Copy` for `Copied` under the pointer) therefore glides back onto its trigger's centre instead of jumping: measured 21px of width lost, 10.4px off-centre, snapped in one frame before this. The entrance is deliberately excluded — `data-anchored` is only set one frame after the opening placement, so the panel scales in where it belongs rather than travelling in from the off-screen seed.
+The panel is positioned with the standalone **`translate`** property, never `top`/`left`: that is what lets a re-anchor be a compositor transition, and it keeps the position independent of the `transform: scale()` the open and close animations use. A tooltip whose text changes while it is up (the copy control swapping `Copy` for `Copied` under the pointer) therefore glides back onto its trigger's centre instead of jumping: measured 21px of width lost, 10.4px off-centre, snapped in one frame before this. The entrance is deliberately excluded: `data-anchored` is only set one frame after the opening placement, so the panel scales in where it belongs rather than travelling in from the off-screen seed.
 
 ## Tokens
 
@@ -149,17 +149,17 @@ The panel is positioned with the standalone **`translate`** property, never `top
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content. A tooltip the parent holds open through `v-model:open` or `defaultOpen` is not counted, so it stays open. Tests: `tooltip.test.ts` › one tooltip at a time.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap). Inside a `Dialog`, `Drawer` or `Popover`, the first `Escape` closes only the tooltip; the next one reaches the host. Tests: `tooltip.test.ts` › inside an open Dialog, Escape closes only the tooltip.
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.
-- Contrast ≥4.5:1 — text against surface verified in both light and dark modes.
+- Contrast ≥4.5:1: text against surface verified in both light and dark modes.
 - `motion-reduce:animate-none` on the panel; reduced-motion users get instant show/hide.
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility — flag in docs).
+- Touch target ≥40×40 px on the trigger (the consumer's responsibility: flag in docs).
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `tooltip`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
-- Default — tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
-- Sides — composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
-- Disabled — trigger present, tooltip activation no-op.
+- Default: tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
+- Sides: composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
+- Disabled: trigger present, tooltip activation no-op.
 
 ## Constraints — DO NOT
 

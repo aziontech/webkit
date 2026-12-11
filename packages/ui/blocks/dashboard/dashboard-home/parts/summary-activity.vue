@@ -18,7 +18,7 @@
       hideable: false
     },
     { id: 'operation', accessorKey: 'operation', header: 'Operation', minWidth: 120 },
-    { id: 'type', accessorKey: 'type', header: 'Type' },
+    { id: 'type', accessorKey: 'type', header: 'Type', minWidth: 96 },
     { id: 'resource', accessorKey: 'resource', header: 'Resource' },
     { id: 'email', accessorKey: 'email', header: 'Author email' }
   ]

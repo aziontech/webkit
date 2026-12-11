@@ -68,15 +68,15 @@
   "A search or filter that returned nothing, with an action to clear it."
  ],
  "avoidWhen": [
-  "The data is still loading → use `skeleton`.",
-  "An inline warning or error about content that is present → use `alert`.",
-  "The empty body of a data-driven `table` → use the `table` `empty` slot, which already renders this block by default."
+  "The data is still loading: use `skeleton`.",
+  "An inline warning or error about content that is present: use `alert`.",
+  "The empty body of a data-driven `table`: use the `table` `empty` slot, which already renders this block by default."
  ],
  "related": [
-  "`skeleton` — the loading placeholder shown before the empty state is known.",
-  "`alert` — inline severity banner, not a zero-data block.",
-  "`table` — renders an empty-state block in its `empty` slot.",
-  "`button` — the usual content of the `actions` slot."
+  "`skeleton`: the loading placeholder shown before the empty state is known.",
+  "`alert`: inline severity banner, not a zero-data block.",
+  "`table`: renders an empty-state block in its `empty` slot.",
+  "`button`: the usual content of the `actions` slot."
  ],
  "bestPractices": [
   "`title` is required. Say what is missing (\"No domains yet\"), not that something went wrong.",

@@ -1,6 +1,6 @@
 # Property Filter
 
-> One field that filters a collection by properties and free text, after Cloudscape's property filter. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Active`); text typed without a property becomes a free-text token. Two or more tokens combine with Match all (and) or Match any (or). With `mode="query"` the same field edits one query string instead (`level = Error AND method = GET`), after the Console Kit events query bar: suggestions follow the word at the caret (a field, an operator, a value, then AND or OR), a check explains what is wrong under the field, and Enter submits the text with its flat token list. Since spec v4, tokens mode also builds one level of nested conditions (`grouped`: each group has its own Match all / Match any, and the groups combine with the query's operation — `(Status = Active or Status = Paused) and (Region = US East or Region = EU West)`), fetches the values of a property as the person types (`loadValues`, with a loading and an error row and a count per value), groups the operator suggestions (Equality, Comparison, Text match), and hands the value of a property marked `customValue` to the `value` slot (a date picker, a number range). It edits a `PropertyFilterQuery` and never filters anything itself: `useCollection` (or the server) applies the query, and `propertyFilterProps` binds the query, the properties and the match count in one `v-bind`.
+> One field that filters a collection by properties and free text, after Cloudscape's property filter. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Active`); text typed without a property becomes a free-text token. Two or more tokens combine with Match all (and) or Match any (or). With `mode="query"` the same field edits one query string instead (`level = Error AND method = GET`), after the Console Kit events query bar: suggestions follow the word at the caret (a field, an operator, a value, then AND or OR), a check explains what is wrong under the field, and Enter submits the text with its flat token list. Since spec v4, tokens mode also builds one level of nested conditions (`grouped`: each group has its own Match all / Match any, and the groups combine with the query's operation, `(Status = Active or Status = Paused) and (Region = US East or Region = EU West)`), fetches the values of a property as the person types (`loadValues`, with a loading and an error row and a count per value), groups the operator suggestions (Equality, Comparison, Text match), and hands the value of a property marked `customValue` to the `value` slot (a date picker, a number range). It edits a `PropertyFilterQuery` and never filters anything itself: `useCollection` (or the server) applies the query, and `propertyFilterProps` binds the query, the properties and the match count in one `v-bind`.
 
 - Import: `import PropertyFilter from '@aziontech/ui/property-filter'`
 - Category: data · Surface: app · Structure: monolithic
@@ -28,18 +28,18 @@
 
 ## Don’t
 
-- A single text search over a short list → use `input` bound to `filterProps`.
-- A few fixed choices always on screen → use `toggle-group` or `chip` filters.
+- A single text search over a short list: use `input` bound to `filterProps`.
+- A few fixed choices always on screen: use `toggle-group` or `chip` filters.
 - Inside a DataTable toolbar, `TableFilter type="property"` renders this field wired to the table's filters; bind PropertyFilter to `useCollection` yourself only for OR queries or free text.
-- Faceted picks from a known set of values per field (status, region, owner), shown as chips → use `filter-menu`. PropertyFilter is for expression search: typed tokens, operators, free text and a query people keep as text.
+- Faceted picks from a known set of values per field (status, region, owner), shown as chips: use `filter-menu`. PropertyFilter is for expression search: typed tokens, operators, free text and a query people keep as text.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `use-collection` — applies the query; `propertyFilterProps` is the binding.
-- [table](table.md) — the collection it usually filters.
-- [card-list](card-list.md) — the card form of a collection.
-- [collection-preferences](collection-preferences.md) — the panel that sits beside it in the controls row.
+- `use-collection`: applies the query; `propertyFilterProps` is the binding.
+- [table](table.md): the collection it usually filters.
+- [card-list](card-list.md): the card form of a collection.
+- [collection-preferences](collection-preferences.md): the panel that sits beside it in the controls row.
 
 ## Props
 
@@ -225,8 +225,8 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name', sortable: true },
-    { accessorKey: 'status', header: 'Status', sortable: true },
-    { accessorKey: 'region', header: 'Region' },
+    { accessorKey: 'status', header: 'Status', minWidth: 112, sortable: true },
+    { accessorKey: 'region', header: 'Region', minWidth: 96 },
     { accessorKey: 'requests', header: 'Requests', sortable: true, align: 'end' }
   ]
 

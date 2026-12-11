@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: c19f279594d81b7ec6170266a1f59fae9344d8b584c1fb926560201d9dd92d36
+checksum: 68b6a2103ca1978ec80b7a22e0077610f27931ce85417ecfd2f0e5eb90a6d285
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -26,16 +26,16 @@ One reading against a known range, drawn as a half-circle dial with the value un
 
 ## When NOT to use
 
-- A number with a change against a period and a trend → use `stat-tile`.
-- A value over time → use `chart` (line or area).
-- Progress of a task toward done → use `progress`.
-- Several readings to compare with each other → use `bar-list` or `chart` with horizontal bars; dials side by side compare badly.
+- A number with a change against a period and a trend: use `stat-tile`.
+- A value over time: use `chart` (line or area).
+- Progress of a task toward done: use `progress`.
+- Several readings to compare with each other: use `bar-list` or `chart` with horizontal bars; dials side by side compare badly.
 
 ## Related
 
-- `stat-tile` — one figure with a delta and a sparkline, for a KPI row.
-- `chart-card` — the box a dashboard gauge sits in; the gauge takes its accessible name from the card title.
-- `progress` — completion of a task, not a reading.
+- `stat-tile`: one figure with a delta and a sparkline, for a KPI row.
+- `chart-card`: the box a dashboard gauge sits in; the gauge takes its accessible name from the card title.
+- `progress`: completion of a task, not a reading.
 
 ## Best practices
 
@@ -171,7 +171,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 - The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`). `aria-valuenow` is clamped to `min`…`max`, as ARIA range roles require, while `aria-valuetext` and the visible figure carry the real reading (an over-quota `130%`).
 - Named by `ariaLabel`, else by `label`, else by the enclosing ChartCard title (`aria-labelledby`); described by the range (`Range 0 to 100`).
-- The SVG is `aria-hidden`; the meaning never rests on color alone — the band name is read and shown with the value.
+- The SVG is `aria-hidden`; the meaning never rests on color alone: the band name is read and shown with the value.
 - The meter is not focusable: it has no interaction (the value is reachable as text).
 - Arc colors clear 3:1 on the surface in both themes (status and series tokens, pinned by the theme chart role test).
 - `motion-reduce:transition-none` on every transition.
@@ -208,12 +208,12 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Examples
 
-- Default — a cache hit ratio with no bands, so the arc takes the first categorical slot.
-- Bands — CPU usage with three named status bands; the one example with semantic colors.
-- Sizes — composite: small, medium and large dials.
-- States — composite: loading, empty and error (the gauge has no `disabled`; its three data states share one frame, as in the examples).
-- Markdown — the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Default: a cache hit ratio with no bands, so the arc takes the first categorical slot.
+- Bands: CPU usage with three named status bands; the one example with semantic colors.
+- Sizes: composite: small, medium and large dials.
+- States: composite: loading, empty and error (the gauge has no `disabled`; its three data states share one frame, as in the examples).
+- Markdown: the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

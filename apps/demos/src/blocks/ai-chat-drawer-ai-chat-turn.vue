@@ -21,6 +21,7 @@
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
+    type AiChatAnswer,
     type AiChatMessage,
     type AiChatSegment,
     type AiChatStructuredView,
@@ -65,7 +66,7 @@
     ]
   }>()
 
-  const answers = defineModel<Record<string, string>>('answers', { required: true })
+  const answers = defineModel<Record<string, AiChatAnswer>>('answers', { required: true })
 
   defineSlots<{
     tool?(props: AiChatToolView): unknown

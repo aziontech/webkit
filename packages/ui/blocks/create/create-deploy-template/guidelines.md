@@ -24,7 +24,7 @@ The creation header from `top-bar/top-bar-creation`: a small outlined back `Icon
 
 ### B. Template and Git step — `Card`, `EmptyState`, `Button`, `Link` (required)
 
-Above the step, a preview `Card` names the template, its one-sentence description and the repository and path it clones from; it stays on screen for the whole flow. Without a Git provider the step is a medium `bordered` `EmptyState` (its own dashed surface, no wrapper): the provider glyph, the title, one sentence on what happens to the clone, then Continue with GitHub as the secondary large `Button`, Continue without Git as a transparent `Button` and Manage connected providers as a `Link`. Once a provider is connected the step becomes the Deploy your project form in a `Card`: the scope and the repository name side by side, a privacy switch on the name, then the template settings, and a full-width primary Deploy in the footer. While the template settings load, three `Skeleton` field bands stand in for them in an `aria-busy` region and Deploy is disabled.
+Above the step, a preview `Card` names the template, its one-sentence description and the repository and path it clones from; it stays on screen for the whole flow. Without a Git provider the step is a medium `bordered` `EmptyState` (its own dashed surface, no wrapper): the provider glyph, the title, one sentence on what happens to the clone, then Continue with GitHub as the secondary large `Button`, Continue without Git as a transparent `Button` and Manage connected providers as a `Link`. Once a provider is connected the step becomes the Deploy your project form in a `Card`: the scope (a GitHub glyph on the trigger and each account) and the repository name side by side, a privacy `Switch` inside the name's input group with a `Tooltip` and a label that names Public or Private, then the template settings, and a full-width primary Deploy in the footer. While the template settings load, three `Skeleton` field bands stand in for them in an `aria-busy` region and Deploy is disabled.
 
 **Advanced settings (when the source builds).** Under the template settings, two collapsible groups, each a large single `Accordion` with the chevron on the start side inside a bordered frame. **Build and output settings** holds the build fields filled with their defaults (root directory, install command), led by a Build preset `Select` when the framework was detected or must be picked. **Environment variables** holds one row pair per variable: a disabled Key row with the variable name, then a Value row with a show or hide `IconButton` for a secret and a locked Secret `Checkbox` whose `Tooltip` says whether the template keeps it secret. On a phone the Secret addon hides so the value input keeps its width, and the same sentence shows as a muted line under the row. A group opens on its own when it holds a required value. Deploy checks the form: each missing required value shows its `Field.Error` and the group that holds it opens.
 
@@ -40,12 +40,13 @@ An outlined medium `Button` under the step that returns to the template list. It
 
 ## Data
 
-The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records.
+The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card.
 
 | Prop            | Type                     | What it does                                                                       |
 | --------------- | ------------------------ | ---------------------------------------------------------------------------------- |
 | `template`      | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. |
 | `account`       | `string`                 | The signed-in account, the avatar label.                                           |
+| `accountSrc`    | `string`                 | Photo URL of the signed-in account; replaces the initials.                         |
 | `providersHref` | `string`                 | Where Manage connected providers leads.                                            |
 | `crumb`         | `string`                 | The way the page was reached, the first crumb; Start from a template by default.   |
 | `service`       | `string`                 | The service the project deploys to, named in the Connect a Git provider step.      |
@@ -75,7 +76,8 @@ To go live, render the block from the page that loads the template and pass it:
 <template>
   <CreateDeployTemplate
     :template="template"
-    :account="account.email"
+    :account="account.name"
+    :account-src="account.src"
     providers-href="/account/git-providers"
     @connect="connectGitHub"
   />
@@ -144,8 +146,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-hub` — where the user picks the template.
-- `detail/detail-deployment-logs` — the build card (InCreateFlow) the column shows after Deploy.
-- `create/create-deploy-success` — the outcome the column ends on.
-- `top-bar/top-bar-creation` — the header this page uses.
-- `state/state-project-intake` — the upload path that reaches this page with files instead of a template.
+- `create/create-hub`: where the user picks the template.
+- `detail/detail-deployment-logs`: the build card (InCreateFlow) the column shows after Deploy.
+- `create/create-deploy-success`: the outcome the column ends on.
+- `top-bar/top-bar-creation`: the header this page uses.
+- `state/state-project-intake`: the upload path that reaches this page with files instead of a template.

@@ -29,7 +29,7 @@
     type Product,
     products as sampleProducts,
     sampleMetricsFilters,
-    statusClasses,
+    statusClassProperties,
     timeQuery
   } from '../metrics-data'
   import {
@@ -84,8 +84,7 @@
   })
 
   const formatters = metricFormatters(useLocale().formatNumber)
-  const searches = ref<Record<string, string>>({})
-  const classes = ref<Record<string, string>>({})
+  const queries = ref<Record<string, PropertyFilterQuery>>({})
   const activeIndex = ref<number | null>(null)
 
   const blankData: MetricsPageData = { labels: [], tiles: {}, panels: {}, breakdowns: {} }
@@ -97,7 +96,6 @@
     product: activeProduct,
     view,
     period,
-    classes,
     formatters
   })
   const { currentPeriod, product, currentView, labels, tiles, panels, breakdowns } = figures
@@ -222,7 +220,7 @@
         />
         <PropertyFilter
           v-if="filterProperties.length"
-          v-model="filters"
+          v-model:query="filters"
           :properties="filterProperties"
           :free-text="false"
           :aria-label="`Filter ${product.label} metrics`"
@@ -298,14 +296,12 @@
             @select="(_event, value) => onBreakdownOption(breakdown, value)"
           >
             <SearchTable
-              v-model:search="searches[breakdown.id]"
-              v-model:filter="classes[breakdown.id]"
+              v-model:query="queries[breakdown.id]"
               :rows="figures.breakdownRows(breakdown)"
               :columns="breakdown.columns"
-              :search-label="breakdown.search"
+              :filter-label="breakdown.search"
               :format-count="formatters.count"
-              :filters="breakdown.classes ? statusClasses : []"
-              :filter-label="`Filter ${breakdown.title.toLowerCase()} by status class`"
+              :filter-properties="breakdown.classes ? statusClassProperties : []"
               :loading="loading && data === undefined"
             />
           </MetricCard>

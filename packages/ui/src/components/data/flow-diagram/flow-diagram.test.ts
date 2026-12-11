@@ -436,6 +436,28 @@ describe('FlowDiagram', () => {
       expect(view.emitted('update:selectedKey')).toEqual([['waf']])
     })
 
+    it('selects a node from a click on its card and clears on the canvas or Escape', async () => {
+      const view = mountMap()
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const body = store.querySelector('[data-slot="flow-diagram-title"]') as HTMLElement
+      await fireEvent.pointerDown(body, { button: 0, clientX: 10, clientY: 10 })
+      await fireEvent.pointerUp(body, { button: 0, clientX: 11, clientY: 10 })
+      expect(view.emitted('update:selectedKey')).toEqual([['app']])
+      expect(store.hasAttribute('data-selected')).toBe(true)
+      await fireEvent.pointerDown(body, { button: 0, clientX: 10, clientY: 10 })
+      await fireEvent.pointerUp(body, { button: 0, clientX: 40, clientY: 10 })
+      expect(view.emitted('update:selectedKey')).toHaveLength(1)
+      const viewport = view.getByTestId('flow-diagram__viewport')
+      await fireEvent.click(store)
+      expect(view.emitted('update:selectedKey')).toHaveLength(1)
+      await fireEvent.click(viewport)
+      expect(view.emitted('update:selectedKey')[1]).toEqual([null])
+      await fireEvent.click(view.getByRole('button', { name: /^WAF/ }))
+      await fireEvent.keyDown(viewport, { key: 'Escape' })
+      expect(view.emitted('update:selectedKey')[3]).toEqual([null])
+    })
+
     it('lights the highlighted path, also inside a closed group', async () => {
       const view = render(AttackPathExample)
       await view.findAllByTestId('flow-diagram__node')
@@ -581,9 +603,10 @@ describe('FlowDiagram', () => {
       await view.findByRole('button', { name: /^Store/ })
       const store = card(view, 'Store')
       const handle = await within(store).findByRole('button', { name: 'Move Store' })
+      await user.click(view.getByRole('button', { name: 'Snap to the grid' }))
       handle.focus()
       await user.keyboard('{ArrowRight}{Shift>}{ArrowDown}{/Shift}')
-      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 8, y: 40 } })
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 16, y: 64 } })
       await view.rerender({
         nodes: mapNodes,
         groups,
@@ -591,11 +614,227 @@ describe('FlowDiagram', () => {
         showControls: true,
         movable: true,
         orientation: 'horizontal',
-        positions: { app: { x: 8, y: 40 } }
+        positions: { app: { x: 16, y: 64 } }
       })
-      await waitFor(() => expect(card(view, 'Store').style.translate).toBe('8px 40px'))
+      await waitFor(() => expect(card(view, 'Store').style.translate).toBe('16px 64px'))
       await user.click(view.getByRole('button', { name: 'Reset the layout' }))
       expect(onPositions).toHaveBeenLastCalledWith({})
+    })
+
+    it('pans a graph wider than its box by dragging the canvas, with no scrollbar', async () => {
+      const box = sized('360px')
+      const view = mountMap({ orientation: 'horizontal', selectedKey: 'app' }, box)
+      const viewport = await view.findByTestId('flow-diagram__viewport')
+      await waitFor(() => expect(viewport.hasAttribute('data-pannable')).toBe(true))
+      expect(getComputedStyle(viewport).overflowX).toBe('hidden')
+      await fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, clientX: 300, clientY: 40 })
+      await fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 240, clientY: 40 })
+      expect(viewport.hasAttribute('data-panning')).toBe(true)
+      await fireEvent.pointerUp(viewport, { pointerId: 1, clientX: 240, clientY: 40 })
+      await fireEvent.click(viewport)
+      expect(viewport.scrollLeft).toBe(60)
+      expect(view.emitted('update:selectedKey')).toBeUndefined()
+      viewport.focus()
+      await fireEvent.keyDown(viewport, { key: 'ArrowLeft' })
+      expect(viewport.scrollLeft).toBe(20)
+      view.unmount()
+      box.remove()
+    })
+
+    it('zooms from the grouped controls, Control and the wheel, and the keys, and shows the level', async () => {
+      const box = sized('1400px')
+      const view = mountMap({ orientation: 'horizontal' }, box)
+      const level = await view.findByTestId('flow-diagram__zoom-level')
+      const viewport = view.getByTestId('flow-diagram__viewport')
+      await waitFor(() => expect(viewport.getAttribute('role')).toBe('region'))
+      expect(level.textContent?.trim()).toBe('100%')
+      expect(within(view.getByRole('group', { name: 'Zoom' })).getAllByRole('button')).toHaveLength(
+        5
+      )
+      await fireEvent.click(view.getByRole('button', { name: 'Zoom out' }))
+      await waitFor(() => expect(level.textContent?.trim()).toBe('90%'))
+      expect(level.getAttribute('aria-label')).toBe('Reset zoom, now 90%')
+      await fireEvent.wheel(viewport, { deltaY: -25, ctrlKey: true, clientX: 200, clientY: 100 })
+      await waitFor(() => expect(level.textContent?.trim()).toBe('116%'))
+      await fireEvent.wheel(viewport, { deltaY: -25 })
+      expect(level.textContent?.trim()).toBe('116%')
+      viewport.focus()
+      await fireEvent.keyDown(viewport, { key: '0' })
+      await waitFor(() => expect(level.textContent?.trim()).toBe('100%'))
+      await fireEvent.keyDown(viewport, { key: '-' })
+      await waitFor(() => expect(level.textContent?.trim()).toBe('83%'))
+      await fireEvent.click(level)
+      await waitFor(() => expect(level.textContent?.trim()).toBe('100%'))
+      view.unmount()
+      box.remove()
+    })
+
+    it('undoes a move with the button or Control Z and locks the nodes in place', async () => {
+      const user = userEvent.setup()
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const undo = view.getByRole('button', { name: 'Undo the last move' })
+      expect(undo.hasAttribute('disabled')).toBe(true)
+      await user.click(view.getByRole('button', { name: 'Snap to the grid' }))
+      within(card(view, 'Store')).getByRole('button', { name: 'Move Store' }).focus()
+      await user.keyboard('{ArrowRight}{ArrowRight}')
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 32, y: 0 } })
+      await user.keyboard('{Control>}z{/Control}')
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 16, y: 0 } })
+      await user.keyboard('{Control>}{Shift>}z{/Shift}{/Control}')
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 32, y: 0 } })
+      await user.click(undo)
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 16, y: 0 } })
+      const lock = view.getByRole('button', { name: 'Lock the nodes in place' })
+      await user.click(lock)
+      expect(lock.getAttribute('aria-pressed')).toBe('true')
+      expect(view.queryByRole('button', { name: 'Move Store' })).toBeNull()
+      expect(undo.hasAttribute('disabled')).toBe(true)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('lands a moved node on the 16 pixel grid of the canvas while snapping is on', async () => {
+      const user = userEvent.setup()
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        zoom: 1,
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const snap = view.getByRole('button', { name: 'Snap to the grid' })
+      expect(snap.getAttribute('aria-pressed')).toBe('true')
+      const canvas = view.getByTestId('flow-diagram__list')
+      const store = card(view, 'Store')
+      const left = store.getBoundingClientRect().left - canvas.getBoundingClientRect().left
+      const top = store.getBoundingClientRect().top - canvas.getBoundingClientRect().top
+      within(store).getByRole('button', { name: 'Move Store' }).focus()
+      await user.keyboard('{ArrowRight}{ArrowDown}')
+      const [{ app }] = onPositions.mock.lastCall as [Record<string, { x: number; y: number }>]
+      expect(Math.abs(app.x - 16)).toBeLessThanOrEqual(8)
+      expect(Math.round((left + app.x) * 100) % 1600).toBe(0)
+      expect(Math.round((top + app.y) * 100) % 1600).toBe(0)
+    })
+
+    it('opens a menu on a right click, for the node under the pointer or the canvas', async () => {
+      const user = userEvent.setup()
+      const box = sized('420px')
+      const onPositions = vi.fn()
+      const view = mountMap(
+        {
+          movable: true,
+          orientation: 'horizontal',
+          zoom: 0.4,
+          positions: { app: { x: 16, y: 0 } },
+          'onUpdate:positions': onPositions
+        },
+        box
+      )
+      const viewport = await view.findByTestId('flow-diagram__viewport')
+      await waitFor(() => expect(viewport.getAttribute('role')).toBe('region'))
+      await fireEvent.contextMenu(card(view, 'Store'), { clientX: 40, clientY: 40 })
+      const menu = await within(document.body).findByRole('menu', { name: 'Diagram actions' })
+      expect(within(menu).getByRole('menuitem', { name: 'Zoom to Store' })).toBeTruthy()
+      await user.click(within(menu).getByRole('menuitem', { name: 'Put Store back in place' }))
+      expect(onPositions).toHaveBeenLastCalledWith({})
+      await new Promise((resolve) => setTimeout(resolve, 450))
+      await fireEvent.contextMenu(viewport, { clientX: 20, clientY: 20 })
+      const canvasMenu = await within(document.body).findByRole('menu', { name: 'Diagram actions' })
+      expect(within(canvasMenu).queryByRole('menuitem', { name: /^Zoom to Store/ })).toBeNull()
+      await user.click(within(canvasMenu).getByRole('menuitem', { name: 'Zoom to 100%' }))
+      const level = view.getByTestId('flow-diagram__zoom-level')
+      await waitFor(() => expect(level.textContent?.trim()).toBe('100%'))
+      await expectNoA11yViolations(view.container)
+      view.unmount()
+      box.remove()
+    })
+
+    it('binds the zoom with v-model, null fitting the box', async () => {
+      const box = sized('1400px')
+      const onZoom = vi.fn()
+      const view = mountMap({ orientation: 'horizontal', zoom: 0.5, 'onUpdate:zoom': onZoom }, box)
+      const level = await view.findByTestId('flow-diagram__zoom-level')
+      await waitFor(() => expect(level.textContent?.trim()).toBe('50%'))
+      await fireEvent.click(view.getByRole('button', { name: 'Zoom in' }))
+      expect(onZoom).toHaveBeenLastCalledWith(0.6)
+      await fireEvent.click(view.getByRole('button', { name: 'Fit the diagram' }))
+      expect(onZoom).toHaveBeenLastCalledWith(null)
+      await view.rerender({ zoom: 1.2 })
+      await waitFor(() => expect(level.textContent?.trim()).toBe('120%'))
+      view.unmount()
+      box.remove()
+    })
+
+    it('zooms to the selected node and brings it into view, from the button or Shift 2', async () => {
+      const box = sized('420px')
+      const view = mountMap({ orientation: 'horizontal', zoom: 0.4 }, box)
+      const viewport = await view.findByTestId('flow-diagram__viewport')
+      const focus = await view.findByTestId('flow-diagram__focus')
+      await waitFor(() => expect(viewport.getAttribute('role')).toBe('region'))
+      expect(focus.hasAttribute('disabled')).toBe(true)
+      await view.rerender({ selectedKey: 'test' })
+      await waitFor(() => expect(focus.hasAttribute('disabled')).toBe(false))
+      await fireEvent.click(focus)
+      const level = view.getByTestId('flow-diagram__zoom-level')
+      await waitFor(() => expect(level.textContent?.trim()).toBe('100%'))
+      const shown = (): boolean => {
+        const node = card(view, 'Test server').getBoundingClientRect()
+        const frame = viewport.getBoundingClientRect()
+        return node.left >= frame.left - 1 && node.right <= frame.right + 1
+      }
+      await waitFor(() => expect(shown()).toBe(true))
+      viewport.scrollLeft = 0
+      expect(shown()).toBe(false)
+      viewport.focus()
+      await fireEvent.keyDown(viewport, { key: '@', code: 'Digit2', shiftKey: true })
+      await waitFor(() => expect(shown()).toBe(true))
+      view.unmount()
+      box.remove()
+    })
+
+    it('shows a minimap of a graph wider than its box and pans from it', async () => {
+      const box = sized('760px')
+      const view = mountMap({ orientation: 'horizontal', zoom: 1.5 }, box)
+      const viewport = await view.findByTestId('flow-diagram__viewport')
+      const minimap = await view.findByTestId('flow-diagram__minimap')
+      expect(minimap.getAttribute('aria-hidden')).toBe('true')
+      expect(minimap.querySelectorAll('rect').length).toBeGreaterThan(5)
+      const rect = minimap.querySelector('svg')?.getBoundingClientRect() as DOMRect
+      await fireEvent.pointerDown(minimap, {
+        button: 0,
+        pointerId: 3,
+        clientX: rect.right - 2,
+        clientY: rect.top + rect.height / 2
+      })
+      await fireEvent.pointerUp(minimap, { pointerId: 3 })
+      await waitFor(() => expect(viewport.scrollLeft).toBeGreaterThan(0))
+      view.unmount()
+      box.remove()
+    })
+
+    it('zooms with a two-finger pinch on the canvas', async () => {
+      const box = sized('1400px')
+      const view = mountMap({ orientation: 'horizontal', zoom: 0.5 }, box)
+      const viewport = await view.findByTestId('flow-diagram__viewport')
+      const level = await view.findByTestId('flow-diagram__zoom-level')
+      await waitFor(() => expect(viewport.hasAttribute('data-zoomable')).toBe(true))
+      const touch = { pointerType: 'touch', button: 0, clientY: 100 }
+      await fireEvent.pointerDown(viewport, { ...touch, pointerId: 1, clientX: 300 })
+      await fireEvent.pointerDown(viewport, { ...touch, pointerId: 2, clientX: 400 })
+      expect(viewport.hasAttribute('data-panning')).toBe(true)
+      await fireEvent.pointerMove(viewport, { ...touch, pointerId: 2, clientX: 500 })
+      await waitFor(() => expect(level.textContent?.trim()).toBe('100%'))
+      await fireEvent.pointerUp(viewport, { ...touch, pointerId: 2 })
+      await fireEvent.pointerUp(viewport, { ...touch, pointerId: 1 })
+      expect(viewport.hasAttribute('data-panning')).toBe(false)
+      view.unmount()
+      box.remove()
     })
 
     it('drags a node with the mouse and keeps its place', async () => {

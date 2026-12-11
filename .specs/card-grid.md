@@ -4,7 +4,7 @@ category: layout
 structure: composition
 status: implemented
 spec_version: 4
-checksum: c3789f35cbd229d7b5c7c4776c522f3997bc1119b8057d054e6e5c06500e8c77
+checksum: 831eef42394064f6e693cd5787a35419f3256da8c57d4f0b4453dced6285d409
 style_seam: true
 created: 2026-09-23
 last_updated: 2026-11-18
@@ -19,37 +19,37 @@ The responsive cell grid of the page language, in three registers: spaced cards 
 ## When to use
 
 - For a row or block of equal cells that should fan out from one column on a phone to several on a wide screen.
-- With `variant` set to `frame` whenever the cells are real content — a `feature-item`, a claim, a figure — and should carry the page's frame language, corner marks included.
+- With `variant` set to `frame` whenever the cells are real content (a `feature-item`, a claim, a figure) and should carry the page's frame language, corner marks included.
 - For the hairline cell grid a `module` body holds, with `variant` set to `divider`.
 - For a row of self-contained cards with gutters between them, with the default `gap`.
 
 ## When NOT to use
 
-- For a mosaic whose cells claim different numbers of columns and rows → use `bento-grid`, which is this grid with spans.
-- For a single framed box → use `registration-frame`.
-- For one card with a header, content and footer → use `card`.
-- For the band that wraps the grid → use `module`.
-- For tabular data a reader scans row by row → use `table`.
+- For a mosaic whose cells claim different numbers of columns and rows: use `bento-grid`, which is this grid with spans.
+- For a single framed box: use `registration-frame`.
+- For one card with a header, content and footer: use `card`.
+- For the band that wraps the grid: use `module`.
+- For tabular data a reader scans row by row: use `table`.
 
 ## Related
 
-- `bento-grid` — the same framed grid with unequal cells; reach for it when one claim deserves more room than the rest.
-- `feature-item` — the glyph, headline and sentence a `frame` cell usually holds.
-- `module` — the band whose body holds this grid.
-- `container` — the column whose vertical rules the `divider` and flush `frame` grids deliberately do not repeat.
-- `registration-frame` — the frame each `frame` cell is drawn with, and the framed box a `gap` cell may be built from.
-- `card` — a padded card surface, the usual child of a `gap` grid.
+- `bento-grid`: the same framed grid with unequal cells; reach for it when one claim deserves more room than the rest.
+- `feature-item`: the glyph, headline and sentence a `frame` cell usually holds.
+- `module`: the band whose body holds this grid.
+- `container`: the column whose vertical rules the `divider` and flush `frame` grids deliberately do not repeat.
+- `registration-frame`: the frame each `frame` cell is drawn with, and the framed box a `gap` cell may be built from.
+- `card`: a padded card surface, the usual child of a `gap` grid.
 
 ## Best practices
 
-- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 → one full-width cell, 2 → halves, 3 → thirds, 4 → 2 × 2, 5 → 3 + 2, 6 → 3 + 3, 7 → 3 + 3 + 1; under `columns: 4`, 4 → four across, 5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3; under `columns: 5`, 5 → five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
-- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 → halves, 4 → 2 × 2), and a short last row is never stretched across the empty tracks — a stretched last cell reads as a different, wider card.
-- **Don't** reach for `layout="fixed"` to fix a count: keep it for tiles whose width must not change from row to row — square logo tiles, a cell that spans rows (`customer-use-cases-section`) or columns (`subject-grid-section`'s closing cell), a floor that keeps its track count whatever it holds (`network-section` benefits), a wall that overrides the track count. Anything else that wants unequal cells belongs in `bento-grid`.
+- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 > one full-width cell, 2 > halves, 3 > thirds, 4 > 2 × 2, 5 > 3 + 2, 6 > 3 + 3, 7 > 3 + 3 + 1; under `columns: 4`, 4 > four across, 5 > 3 + 2, 6 > 3 + 3, 7 > 4 + 3; under `columns: 5`, 5 > five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
+- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 > halves, 4 > 2 × 2), and a short last row is never stretched across the empty tracks: a stretched last cell reads as a different, wider card.
+- **Don't** reach for `layout="fixed"` to fix a count: keep it for tiles whose width must not change from row to row, square logo tiles, a cell that spans rows (`customer-use-cases-section`) or columns (`subject-grid-section`'s closing cell), a floor that keeps its track count whatever it holds (`network-section` benefits), a wall that overrides the track count. Anything else that wants unequal cells belongs in `bento-grid`.
 - Prefer `frame` over `divider` for new work. The hairline register depends on every child filling its own background; the framed register draws real rules, so a cell that forgets its fill still reads correctly, and the corner marks come with it.
 - Give every child of a `divider` grid its own background fill, or the gap trick has nothing to show through and the whole band goes the colour of the rule.
 - Leave the perimeter to the container: the `divider` register draws no outer border, and a `frame` grid set to `flush` withholds its own top and left rules so a surrounding `registration-frame` keeps one hairline per edge.
 - Let the grid draw the rules. Do not add borders inside a `frame` cell, or the shared edges double.
-- Give a cell `variant="none"` and `:padded="false"` when its own content paints the cell — a media layer, a brand fill, or a link that must be the whole tile.
+- Give a cell `variant="none"` and `:padded="false"` when its own content paints the cell: a media layer, a brand fill, or a link that must be the whole tile.
 - Reach for `mobileColumns` of `2` only for short, glyph-led cells; a cell carrying a description reads better one-up on a phone.
 
 ## Usage
@@ -89,7 +89,7 @@ The responsive cell grid of the page language, in three registers: spaced cards 
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and cell from their own entries (no `Object.assign` compound pulled in):
+Tree-shaking alternative: the standalone root and cell from their own entries (no `Object.assign` compound pulled in):
 
 ```vue
 <script setup>
@@ -100,9 +100,9 @@ Tree-shaking alternative — the standalone root and cell from their own entries
 
 ## Sub-components
 
-- `card-grid-cell/card-grid-cell.vue` — one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its content (`padded`). It claims exactly one column — a cell that claims more belongs in `bento-grid`.
+- `card-grid-cell/card-grid-cell.vue`: one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its content (`padded`). It claims exactly one column: a cell that claims more belongs in `bento-grid`.
 
-Cell props: `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`) — the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`) — off for a cell whose content reaches its edges.
+Cell props: `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`), the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`): off for a cell whose content reaches its edges.
 
 The cell's `registration-frame` is set `flush` on its top and left edges, so it draws only its right and bottom rules; the grid root draws the matching top and left ones. That is what gives the block one hairline per edge instead of two at every junction.
 
@@ -117,7 +117,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `mobileColumns` | `CardGridMobileColumns` | `1`          | false    | How many columns the grid holds below the small breakpoint.                                                                                                                                                                                                                                                                                                                              |
 | `dividerColor`  | `CardGridDividerColor`  | `'default'`  | false    | Weight of the hairline rules in the `divider` register.                                                                                                                                                                                                                                                                                                                                  |
 | `flush`         | `boolean`               | `false`      | false    | In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge.                                                                                                                                                       |
-| `layout`        | `CardGridLayout`        | `'balanced'` | false    | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 → halves, 4 → 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 → 3 + 2, 7 → 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
+| `layout`        | `CardGridLayout`        | `'balanced'` | false    | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 > halves, 4 > 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
 
 ## Events
 
@@ -167,21 +167,21 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the grid and its cells are containers; controls composed into a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
-- Keyboard map: none — the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
+- Visible focus: not applicable: the grid and its cells are containers; controls composed into a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
+- Keyboard map: none: the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
 - ARIA: the root adds no role, so a list composed into it keeps its own semantics and the cells reach the accessibility tree unchanged; a cell adds no role either, so headings composed inside it keep the document outline the page intends.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration; a `frame` cell provides `var(--bg-surface)` or `var(--bg-canvas)`, and a `variant="none"` cell hands both the fill and its contrast to the composed content.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, no interactive control of its own.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration; a `frame` cell provides `var(--bg-surface)` or `var(--bg-canvas)`, and a `variant="none"` cell hands both the fill and its contrast to the composed content.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, no interactive control of its own.
 
 ## Examples
 
 - Default
-- Variants — composite story rendering all three registers side-by-side (justified: gutters, hairline rules and framed cells are the same layout drawn three ways, legible only in comparison)
-- Columns — composite story rendering the column counts side-by-side (justified: a column count is only legible against another)
-- Balanced — composite rendering two, four, five and seven framed cells under `columns: 3` (justified: the default row rule only reads across item counts, and it is the behaviour an author most needs to see)
-- DividerColor — the muted hairline weight (mutually-exclusive state of the `dividerColor` prop)
-- Frame — a framed grid whose cells carry a fill and an unpadded one (justified: `CardGrid.Cell`'s `variant` and `padded` only read as a set, on the register the sub-component exists for; one story shows the whole possibility space instead of three near-identical ones)
+- Variants: composite story rendering all three registers side-by-side (justified: gutters, hairline rules and framed cells are the same layout drawn three ways, legible only in comparison)
+- Columns: composite story rendering the column counts side-by-side (justified: a column count is only legible against another)
+- Balanced: composite rendering two, four, five and seven framed cells under `columns: 3` (justified: the default row rule only reads across item counts, and it is the behaviour an author most needs to see)
+- DividerColor: the muted hairline weight (mutually-exclusive state of the `dividerColor` prop)
+- Frame: a framed grid whose cells carry a fill and an unpadded one (justified: `CardGrid.Cell`'s `variant` and `padded` only read as a set, on the register the sub-component exists for; one story shows the whole possibility space instead of three near-identical ones)
 
 ## Constraints — DO NOT
 

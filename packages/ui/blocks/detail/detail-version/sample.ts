@@ -1,3 +1,12 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import ethanBrooksAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import placeholderAvatar4 from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import rileyCarterAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   VersionDetailEnvironment,
   VersionDetailResource,
@@ -22,6 +31,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'draft',
     comment: 'Cache static assets for 30 days',
     author: 'John Smith',
+    authorAvatar: johnSmithAvatar,
     createdAt: '2026-11-09T22:00:00Z',
     createdOn: 'Nov 11, 2026'
   },
@@ -31,6 +41,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'deployed',
     comment: 'Remove rule "Legacy load balancer"',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     createdAt: '2026-11-09T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -40,6 +51,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Enable image optimization',
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     createdAt: '2026-11-07T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -49,6 +61,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Update function "ab-test" arguments',
     author: 'Chris Taylor',
+    authorAvatar: chrisTaylorAvatar,
     createdAt: '2026-11-07T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -58,6 +71,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Add variable "API_URL"',
     author: 'Riley Carter',
+    authorAvatar: rileyCarterAvatar,
     createdAt: '2026-11-06T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -67,6 +81,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Cache static assets for 30 days',
     author: 'Ethan Brooks',
+    authorAvatar: ethanBrooksAvatar,
     createdAt: '2026-11-04T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -76,6 +91,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Remove rule "Legacy load balancer"',
     author: 'Jordan Kim',
+    authorAvatar: placeholderAvatar4,
     createdAt: '2026-11-03T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   }
@@ -123,6 +139,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'mobile',
     userAgent: '(Mobile|iP(hone|od)|Android|IEMobile)',
     author: 'Jane Doe',
+    authorAvatar: janeDoeAvatar,
     modifiedAt: '2026-11-08T12:00:00Z'
   },
   {
@@ -130,6 +147,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'tablet',
     userAgent: '(iPad|Tablet|Kindle|Silk)',
     author: 'Alex Morgan',
+    authorAvatar: placeholderAvatar4,
     modifiedAt: '2026-11-03T12:00:00Z'
   },
   {
@@ -137,6 +155,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'crawlers',
     userAgent: '(Googlebot|Bingbot|DuckDuckBot)',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     modifiedAt: '2026-10-20T12:00:00Z'
   }
 ]
@@ -204,6 +223,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { width: 640, quality: 80, format: 'webp' },
     active: true,
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     modifiedAt: '2026-11-10T07:00:00Z'
   },
   {
@@ -213,6 +233,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { set: { 'strict-transport-security': 'max-age=31536000' } },
     active: true,
     author: 'John Smith',
+    authorAvatar: johnSmithAvatar,
     modifiedAt: '2026-11-07T12:00:00Z'
   },
   {
@@ -222,6 +243,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { message: 'We are upgrading the store. Back soon.', retryAfter: 1800 },
     active: false,
     author: 'Alex Morgan',
+    authorAvatar: placeholderAvatar4,
     modifiedAt: '2026-10-27T12:00:00Z'
   }
 ]
@@ -276,6 +298,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     queryStringBehavior: 'allowlist',
     queryStringFields: 'v, lang',
     author: 'Jane Doe',
+    authorAvatar: janeDoeAvatar,
     modifiedAt: '2026-11-09T22:00:00Z'
   },
   {
@@ -286,6 +309,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     deviceBehavior: 'allowlist',
     deviceGroups: ['mobile', 'tablet'],
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     modifiedAt: '2026-11-08T12:00:00Z'
   },
   {
@@ -295,6 +319,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     browserBehavior: 'no-cache',
     edgeBehavior: 'honor',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     modifiedAt: '2026-11-03T12:00:00Z'
   }
 ]

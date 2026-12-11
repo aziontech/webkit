@@ -29,22 +29,22 @@
 
 ## Don’t
 
-- Showing a snippet to copy, with tabs and a file name → use `code-block`.
-- Showing a read-only change between two versions (what a release or a revert changes, a configuration before and after) → use `code-block` with the tab's `original`; diff mode is for editing beside the original, not for reviewing a change nobody edits.
-- A one-line value such as a header, a regex or a path → use `input` inside a `field`.
-- Free prose or a description → use `textarea`.
-- A stream of log lines → use `log-viewer`.
-- A form generated from a JSON schema → use `schema-form` (the arguments tab of a function pairs both).
+- Showing a snippet to copy, with tabs and a file name: use `code-block`.
+- Showing a read-only change between two versions (what a release or a revert changes, a configuration before and after): use `code-block` with the tab's `original`; diff mode is for editing beside the original, not for reviewing a change nobody edits.
+- A one-line value such as a header, a regex or a path: use `input` inside a `field`.
+- Free prose or a description: use `textarea`.
+- A stream of log lines: use `log-viewer`.
+- A form generated from a JSON schema: use `schema-form` (the arguments tab of a function pairs both).
 - In a docs Markdown page or the site's page JSON. CodeEditor is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): the person edits code in it, so it has no `DocMarkdown` tag and no page JSON entry. A docs page shows code as a code fence (`DocCodeGroup`); the site uses `CodeBlock`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [code-block](code-block.md) — read-only snippets with copy; same syntax colour tokens.
-- [textarea](textarea.md) — plain multi-line text; the fallback editor is built in its spirit but keeps code typography and a gutter.
-- [field](field.md) — wraps the editor with a label, a description and an error; the editor reads id, `aria-describedby`, invalid and disabled from it.
-- [toggle-group](toggle-group.md) — the document switch (Code / Arguments) placed in the `toolbar` slot.
-- [log-viewer](log-viewer.md) — output of a run next to the editor.
+- [code-block](code-block.md): read-only snippets with copy; same syntax colour tokens.
+- [textarea](textarea.md): plain multi-line text; the fallback editor is built in its spirit but keeps code typography and a gutter.
+- [field](field.md): wraps the editor with a label, a description and an error; the editor reads id, `aria-describedby`, invalid and disabled from it.
+- [toggle-group](toggle-group.md): the document switch (Code / Arguments) placed in the `toolbar` slot.
+- [log-viewer](log-viewer.md): output of a run next to the editor.
 
 ## Props
 
@@ -84,7 +84,7 @@
 
 ## Sub-components
 
-_none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the toolbar bar and the problems list are fixed parts.
+_none_: monolithic. The gutter, the fallback textarea, the Monaco host, the toolbar bar and the problems list are fixed parts.
 
 ## v-model
 
@@ -95,7 +95,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 ## States
 
 - Visual states: `default`, `focus-visible` (ring on the frame), `invalid`, `readonly`, `disabled`, `loading` (Monaco on the way, the plain editor is live)
-- `data-mode`: `plain` | `loading` | `monaco` — which editor is live
+- `data-mode`: `plain` | `loading` | `monaco`, which editor is live
 - `data-invalid`, `data-readonly`, `data-disabled`, `data-diff`, `data-fill`, `data-bordered` mirror their props
 - Borderless (`bordered` false): no border and no radius; the focus ring is drawn inset so a pane edge never clips it
 - Each gutter line with a marker carries `data-severity` (`danger` | `warning` | `info`)

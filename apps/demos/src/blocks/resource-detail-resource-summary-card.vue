@@ -2,11 +2,10 @@
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
+  import Timestamp from '@aziontech/ui/timestamp'
   import { computed } from 'vue'
 
   import type { ResourceDetailResource } from './resource-detail.vue'
@@ -18,8 +17,6 @@
   export interface ResourceSummaryCardProps {
     /** The resource the card sums up. */
     resource: ResourceDetailResource
-    /** When and by whom it was created, already formatted. */
-    created: string
   }
 
   const props = defineProps<ResourceSummaryCardProps>()
@@ -69,18 +66,11 @@
           class="lg:col-span-2"
         >
           <template v-if="deployed">
-            <div class="flex min-w-0">
-              <Tooltip
-                :content="`Open ${resource.deploymentId} in Deployments`"
-                class="w-full"
-              >
-                <Link
-                  :label="resource.deploymentId"
-                  :href="`/deployments/${resource.deploymentId}`"
-                  size="small"
-                />
-              </Tooltip>
-            </div>
+            <TableCellLink
+              :label="resource.deploymentId"
+              :href="resource.deploymentHref"
+              destination="Deployments"
+            />
             <Tag
               :label="resource.environment"
               severity="neutral"
@@ -124,19 +114,29 @@
           class="lg:col-span-2"
         >
           <span
-            dir="auto"
             data-testid="resource-detail__created"
-            class="truncate text-body-sm text-(--text-default)"
+            class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm"
           >
-            {{ created }}
+            <Avatar
+              :src="resource.createdByAvatar"
+              :alt="resource.createdBy"
+              :label="resource.createdBy"
+              size="small"
+              variant="square"
+              class="shrink-0"
+            />
+            <span
+              dir="auto"
+              class="truncate text-(--text-default)"
+              >{{ resource.createdBy }}</span
+            >
+            <span class="shrink-0 text-(--text-muted)">
+              <Timestamp
+                :value="resource.createdAt"
+                format="relative"
+              />
+            </span>
           </span>
-          <Avatar
-            :alt="resource.createdBy"
-            :label="resource.createdBy"
-            size="small"
-            variant="square"
-            class="shrink-0"
-          />
         </SummaryFact>
 
         <SummaryFact

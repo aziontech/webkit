@@ -218,8 +218,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Alerts"
         description="What is open, how severe it is, what kind it is and who is involved."
@@ -228,7 +228,6 @@
           <div class="shrink-0">
             <Select
               :options="periods"
-              variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
@@ -278,6 +277,7 @@
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-bell"
         :title="`No alerts in the ${periodPhrase}`"
         description="Alerts appear here when a detection rule flags a user, a device or a service account."

@@ -1,8 +1,8 @@
 ---
 name: azion-ui-navigation
-description: Two navigation shells for UI on @aziontech/ui — the persistent console shell is `ConsoleLayout` (@aziontech/ui/console-layout), composed ONCE in App.vue around RouterView (navigation rail from `navigation` data with an href per row, header breadcrumbs, the ⌘K search palette, the account and its menu, the `actions` slot, `useConsoleLayout().openSearch()` from a page), and every browse page is only a body in its default slot with no `<main>` or chrome of its own; the focused creation shell (no rail, one AppHeader with back + brand + breadcrumb + avatar — the `top-bar/top-bar-creation` block every create block carries) heads create flows (`create/*`: a new resource, an import, deploying a template) routed outside the layout; editing a resource and a resource's deploy progress are page bodies inside it. A page picks exactly ONE shell, renders exactly ONE AppHeader, and the signed-in user stays visible in both. Also fixes the page body inside the console: `layout-boundary` + a column class, a first-level list opening on its PageHeader (the create action primary, medium like every heading action) over one band of controls and a flush borderless Card table, tabbed detail pages opening flush on PageTabs with the primary button on the TAB ROW (medium), and the breadcrumb levels — no trail at first level, `module › resource name` at second level, never a tab. Fixes the navigation levels too: page navigation lives in the rail, two levels at most (a product's resources on level 1 when it has 3 or fewer, a drill level when it has more), a page has only its PageTabs (at most 7) and no in-page menu, a destination offered once per screen, no rail row that routes into a resource, and active rows that agree with the route. Fixes where drawers sit in that path: a drawer opens only over the screen that owns its item (a tab of a resource), never as the first surface of a product or resource — Configure, Settings and Edit navigate to the resource's page — and the stack is one `large` drawer plus at most one `medium` nested drawer, never a third.
+description: Two navigation shells for UI on @aziontech/ui — the persistent console shell is `ConsoleLayout` (@aziontech/ui/console-layout), composed ONCE in App.vue around RouterView (navigation rail from `navigation` data with an href per row, header breadcrumbs, the ⌘K search palette, the account and its menu, the `actions` slot, `useConsoleLayout().openSearch()` from a page), and every browse page is only a body in its default slot with no `<main>` or chrome of its own; the focused creation shell (no rail, one AppHeader with back + brand + breadcrumb + avatar — the `top-bar/top-bar-creation` block every create block carries) heads create flows (`create/*`: a new resource, an import, deploying a template) routed outside the layout; editing a resource and a resource's deploy progress are page bodies inside it. A page picks exactly ONE shell, renders exactly ONE AppHeader, and the signed-in user stays visible in both. Also fixes the page body inside the console: `layout-boundary` + a column class, a first-level list opening on its PageHeader (the create action primary, medium like every heading action) over one band of controls and a flush borderless Card table, tabbed detail pages opening flush on PageTabs with the primary button on the TAB ROW (medium), a tab with its own route nested as a child route so only the content below the tabs changes, and the breadcrumb levels — no trail at first level, `module › resource name` at second level, never a tab. Fixes the navigation levels too: page navigation lives in the rail, two levels at most (a product's resources on level 1 when it has 3 or fewer, a drill level when it has more), a page has only its PageTabs (at most 7) and no in-page menu, a destination offered once per screen, no rail row that routes into a resource, and active rows that agree with the route. Fixes where drawers sit in that path: a drawer opens only over the screen that owns its item (a tab of a resource), never as the first surface of a product or resource — Configure, Settings and Edit navigate to the resource's page — and the stack is one `large` drawer plus at most one `medium` nested drawer, never a third.
 status: active
-last_updated: 2026-12-06
+last_updated: 2026-12-09
 scope: general
 enforced_by: [azion-ui-navigation-levels, azion-ui-accessibility, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -20,8 +20,8 @@ enforced_by: [azion-ui-navigation-levels, azion-ui-accessibility, azion-ui-prefe
 
 ## Purpose
 
-Every screen in a console lives in one of **two** navigation shells, and picking the wrong one — or
-worse, blending them — is where a prototype stops feeling like one product. A browse page with no way
+Every screen in a console lives in one of **two** navigation shells, and picking the wrong one: or
+worse, blending them: is where a prototype stops feeling like one product. A browse page with no way
 back to the rest of the console strands the user; a focused create flow that keeps the full sidebar
 lets the user wander off mid-task and lose their work. This pattern fixes which shell a page uses, how
 each is composed on `@aziontech/ui`, and the one invariant they share: **the signed-in user is
@@ -47,11 +47,11 @@ flow) and `azion-ui-ux-heuristics` (states + feedback).
 
 ## How to find the components
 
-Never guess an import path, and never copy one from another repo or sample app — files move. Resolve
+Never guess an import path, and never copy one from another repo or sample app: files move. Resolve
 every Azion UI primitive the same way:
 
-- Ask the **Azion UI MCP** — `suggest_component` in plain words ("console layout", "breadcrumb", "page tabs").
-- Or read **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real
+- Ask the **Azion UI MCP**: `suggest_component` in plain words ("console layout", "breadcrumb", "page tabs").
+- Or read **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real
   published subpath. If a subpath is not a key there, it does not exist.
 
 **The persistent console shell is one Azion UI component:** `ConsoleLayout`
@@ -68,35 +68,41 @@ your views folder and prints the path it wrote (`src/views/console.vue`); make t
 `brand`, `breadcrumb` and `avatar`. Every `create/*` block already renders it above its own
 `<main>`.
 
-The page bodies use `page-header`, `page-tabs`, `tabs`, `card`, `table` — all resolved the same way.
+The page bodies use `page-header`, `page-tabs`, `tabs`, `card`, `table`: all resolved the same way.
 For spacing / color / typography use the **@aziontech/theme tokens (the Azion UI MCP lists them)** and
-the `layout-*` utilities ([Page layout](../azion-ui-layout/SKILL.md)) — never raw px.
+the `layout-*` utilities ([Page layout](../azion-ui-layout/SKILL.md)): never raw px.
 
 ## The two shells
 
-A page picks **exactly one**. The choice is not stylistic — it follows from what the page is _for_.
+A page picks **exactly one**. The choice is not stylistic: it follows from what the page is _for_.
 
 |                      | **Persistent console shell**                                                                                                    | **Focused creation shell**                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | What it is           | `ConsoleLayout`, composed **once** in `App.vue` around `RouterView` or in one parent route                                      | The `top-bar/top-bar-creation` bar: one `AppHeader` (back + brand + breadcrumb + avatar), no rail          |
 | Use for              | Hubs, lists, dashboards, settings — anywhere the user _browses_ and moves laterally                                             | Create / import / deploy a template / wizard — a single task with a start and an end                       |
 | Rail                 | **Yes** — the layout's navigation rail, built from your `navigation` data                                                       | **No** — removed so the task is the only focus                                                             |
-| Header               | The layout's: `breadcrumbs`, `SearchTrigger` (⌘K palette), your `actions` slot, the account avatar                              | `AppHeader`: back button + Azion brand + breadcrumb + account avatar                                       |
+| Header               | The layout's: `breadcrumbs`, `SearchTrigger` (⌘K palette), your `actions` slot; **no account**                                  | `AppHeader`: back button + Azion brand + breadcrumb + account avatar                                       |
 | Way out              | Lateral — pick any other module from the rail or the ⌘K palette                                                                 | Linear — the **back** button (and breadcrumb) returns to where the flow started                            |
-| Signed-in user       | The rail footer (account + `account-menu`) **and** the header avatar, both from `account`                                       | Header avatar (end of the bar)                                                                             |
+| Signed-in user       | **Only** the foot of the navigation (icon bar or rail footer, opening `account-menu`), from `account`; never the header         | Header avatar (end of the bar)                                                                             |
 | Where the page lives | In the layout's default slot: the page is **only its body** (no `<main>`, no chrome)                                            | A route rendered **outside** `ConsoleLayout`; the flow is a whole screen and owns its bar and its `<main>` |
 | Typical pages        | dashboards, list / index pages, settings hubs, resource-detail pages, edit and settings pages, version editors, deploy progress | create forms, imports, deploying a template, multi-step create wizards (`create/*`)                        |
 
 ### Shell 1 — persistent console: `ConsoleLayout`
 
 For pages the user **browses**. The layout renders the navigation rail (brand on top, the grouped
-console navigation, the account at its foot), one header (breadcrumbs, search, your actions, the
-avatar), the ⌘K `Command` palette and the single `<main>`. Compose it **once**, in `App.vue`, around
+console navigation, the account at its foot), one header (breadcrumbs, search, your actions; no
+account), the ⌘K `Command` palette and the single `<main>`. Compose it **once**, in `App.vue`, around
 `RouterView`, or in one parent route component whose children are the console routes (the
 `create --template app` starter's `console-shell.vue` on `/app`, so sign-in renders without it);
 every route renders only its page body through the default slot.
 
-```vue
+The rail has one more region, between the navigation and the account: the `sidebar-secondary` slot
+(`{ rail, compact }`). It is for what the console says about the account itself, such as plan usage
+or product news; the layout only places it, and the content is yours (the `shell/shell-console`
+block shows a limits card and a news card there). Render a compact form when `rail` is true (the
+navigation is collapsed to icons, `navigation-collapsible="icon"`); never put navigation there.
+
+```vue App.vue
 <!-- App.vue — the console chrome, composed once. Focused create routes
      (meta.shell === 'focused') render outside it, with no rail. -->
 <script setup lang="ts">
@@ -165,7 +171,7 @@ every route renders only its page body through the default slot.
 
 The navigation is **data**, kept in one file the rail and the palette both read:
 
-```ts
+```ts navigation.ts
 // navigation.ts
 import type { ConsoleLayoutNavGroup } from '@aziontech/ui/console-layout'
 
@@ -205,9 +211,9 @@ export const navigation: ConsoleLayoutNavGroup[] = [
 export const account = { name: 'Jane Doe', email: 'jane.doe@example.com' }
 ```
 
-A browse page then renders **only its body** — no shell import, no `<main>`, no header:
+A browse page then renders **only its body**: no shell import, no `<main>`, no header:
 
-```vue
+```vue applications-view.vue
 <!-- views/applications-view.vue — a page body in ConsoleLayout's default slot -->
 <template>
   <div class="layout-boundary">
@@ -227,29 +233,30 @@ A browse page then renders **only its body** — no shell import, no `<main>`, n
 
 What each part of the layout takes:
 
-- **`navigation`** — groups of rows `{ id, label, icon, href }`. An in-app `href` (`/workloads`) is
+- **`navigation`**: groups of rows `{ id, label, icon, href }`. An in-app `href` (`/workloads`) is
   followed with the app's router, a named route becomes one through `router.resolve(...).href`, an
   external URL loads normally. `type: 'drill'` with `groups` opens level 2 in place (Settings): use it for a product with more than
   3 resources, list 3 or fewer right on level 1, and never nest a third level (see "Navigation levels");
   `tagValue` adds a badge (`Preview`). Never `to`, `path` or `route` on a row (lint
   `azion-ui/prefer-href-in-menu-node`). Leave `active-id` empty: the active row follows the route.
-- **`breadcrumbs`** — the trail, `{ label, href? }[]`, derived from the route meta; empty on a
+- **`breadcrumbs`**: the trail, `{ label, href? }[]`, derived from the route meta; empty on a
   first-level page (see "Breadcrumb" below). Hidden while compact. The `breadcrumbs` slot replaces it
   only when a crumb is a control (an environment `Select`).
-- **`account`** + the **`account-menu`** slot — the signed-in user, `{ name, email?, src? }`, shown at
-  the foot of the rail and as the header avatar; the slot holds the menu's `DropdownMenu.Group`s
+- **`account`** + the **`account-menu`** slot: the signed-in user, `{ name, email?, src? }`, shown at
+  the foot of the rail (the foot of the icon bar with `activity-bar`), never in the header; the slot
+  holds the menu's `DropdownMenu.Group`s
   (identity, account settings, the theme, log out).
-- **`actions`** slot — the app's own header actions (`Create`, `Agent`), icon-only with a `Tooltip`
+- **`actions`** slot: the app's own header actions (`Create`, `Agent`), icon-only with a `Tooltip`
   while its `compact` is true. Page actions never go here; they belong to the page's `PageHeader` or
   tab row.
 - **`header-leading`** (an account switcher), **`notifications`** (flash `Alert`s above the page) and
   **`tools`** (help or the notifications list, opened with `v-model:tools-open` or the `actions`
   slot's `toggleTools`).
-- **`search`** slot + **`search-select`** — extra `Command.Group`s (recents, actions) listed before the
+- **`search`** slot + **`search-select`**: extra `Command.Group`s (recents, actions) listed before the
   navigation pages the palette already holds. A page opens the same palette with
   `useConsoleLayout().openSearch()`:
 
-```ts
+```ts applications-view.vue
 import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
 
 const { openSearch } = useConsoleLayout()
@@ -259,7 +266,7 @@ const { openSearch } = useConsoleLayout()
   `useConsoleLayout({ optional: true })`: it returns `null` outside a layout, so guard the call
   (`layout?.openSearch()`). The bare call throws outside a layout; never wrap it in `try` / `catch`.
 
-- The rail is the way out — the user moves laterally to any other module. It is never removed on a
+- The rail is the way out: the user moves laterally to any other module. It is never removed on a
   browse page; it only collapses (below) or moves into a drawer when the layout is narrow.
 
 #### Every browse header carries search (`SearchTrigger`, ⌘K / Ctrl K)
@@ -286,13 +293,14 @@ none.
 
 1. **Collapse.** The rail carries its own collapse control (and an edge affordance): collapsed, it is
    the `Sidebar`'s narrow rail of icons. Bind `v-model:navigation-open` when the state must survive
-   a reload (persist it in the app) or be driven from elsewhere — a `Collapse sidebar` /
+   a reload (persist it in the app) or be driven from elsewhere: a `Collapse sidebar` /
    `Expand sidebar` command in the `search` slot.
 2. **Compact.** Below 768 px of the layout's own width the rail moves into a drawer opened from the
    header's menu button; choosing a row closes it, `Escape` closes it and returns focus. The header
    then shows the brand instead of the breadcrumbs.
-3. **The user stays visible** in every state: the header avatar remains while the rail is collapsed
-   or in the drawer.
+3. **The user stays visible** in every state, at the foot of the navigation: with `activity-bar` the
+   icon bar never collapses, so its account avatar stays while the sidebar is closed; in the compact
+   drawer the account travels with the navigation.
 
 - The breadcrumb and an in-page `PageHeader` are **different roles**: the crumb is top chrome that
   says _where you are_ once you are below a module; the `PageHeader` is the page's own title +
@@ -300,7 +308,7 @@ none.
 
 ### Shell 2 — focused creation: the `top-bar/top-bar-creation` bar
 
-For a **single task** — create a resource, import, deploy a template, a wizard step. Editing an existing resource and watching its deploy stay inside `ConsoleLayout` as page bodies. The rail is gone so nothing competes with
+For a **single task**: create a resource, import, deploy a template, a wizard step. Editing an existing resource and watching its deploy stay inside `ConsoleLayout` as page bodies. The rail is gone so nothing competes with
 the form. The only chrome is one `AppHeader`: a **back** button, the Azion brand, the flow
 breadcrumb and the account avatar.
 
@@ -312,7 +320,7 @@ renders: a focused flow is a whole screen, the one kind of page that owns its he
 Signed-out screens (`auth/auth-sign-in`, headed by `top-bar/top-bar-auth`) are routed outside the layout
 the same way.
 
-```ts
+```ts router.ts
 // router.ts — the flow's route opts out of the console layout
 import ApplicationsView from './views/ApplicationsView.vue'
 import CreateApplicationView from './views/CreateApplicationView.vue'
@@ -330,7 +338,7 @@ const routes = [
 When several flows share the bar, lift it once into your own shell, copied from the block
 (`npx @aziontech/ui add top-bar/top-bar-creation`):
 
-```vue
+```vue CreationShell.vue
 <!-- components/CreationShell.vue — the creation-header block, lifted once for
      every focused route. Not an Azion UI import. -->
 <script setup lang="ts">
@@ -410,7 +418,7 @@ When several flows share the bar, lift it once into your own shell, copied from 
 
 A create page uses **your** shell and wires the exit:
 
-```vue
+```vue create-application-view.vue
 <script setup lang="ts">
   import CreationShell from '@/components/CreationShell.vue'
   import { useRouter } from 'vue-router'
@@ -434,26 +442,34 @@ A create page uses **your** shell and wires the exit:
 </template>
 ```
 
-- The **back** button (and the breadcrumb links) are the _only_ way out — the exit is linear and
+- The **back** button (and the breadcrumb links) are the _only_ way out: the exit is linear and
   explicit, so a half-finished task is never abandoned by an accidental rail click.
 - Drop the back button and the crumb (`terminal`) only on a terminal screen (provisioning, success),
   where there is nowhere left to go back to. The avatar stays.
 
 ## The shared invariant — the user is never signed out
 
-**Both shells keep the signed-in user visible.** A focused flow drops the rail, but it does **not**
-drop the account avatar — it stays at the end of the bar, mirroring the console header. A user who is
+**Both shells keep the signed-in user visible, each in one place.** The account belongs to the
+navigation: in the console shell it sits at the foot of the navigation and the header never shows it.
+A focused flow drops the navigation, so that is the one case where the account moves up into the
+top bar, at its end, and it moves back to the navigation when the flow returns to the console
+(pattern SHELL-AC-1). A user who is
 mid-create must still see they're signed in and reach their account; a header with no identity reads
 as "logged out" and breaks trust.
 
-- **Persistent shell:** `ConsoleLayout` shows the user twice from `account` — the rail footer (opening
-  your `account-menu`) and the header avatar. Never hide the avatar when the rail is collapsed or in
-  the drawer.
-- **Focused shell:** the bar's avatar is the persistent identity. It routes to the same account
-  destination as the console header, so identity is continuous across shells.
+- **Persistent shell:** `ConsoleLayout` shows the user once, from `account`: at the foot of the
+  navigation (the account avatar under the toggle at the foot of the icon bar with `activity-bar`, the
+  account row at the rail's foot without it), opening your `account-menu`. Its header renders no
+  avatar, and you never add one through `actions` or `header-leading` (an organization switcher there
+  is a different control: it picks the workspace, not the person).
+- **Never both.** The account is never in the console header and at the foot of the navigation at
+  once, and never in a top bar while a navigation is on screen.
+- **Focused shell:** the bar's avatar, at the end of the bar, is the identity while the navigation is
+  gone. It opens the same account destinations as the console's account menu, so identity is
+  continuous across shells.
 
 Wire the focused avatar into the shell itself (as `CreationShell` does), so every creation page gets
-it for free — a page must **not** have to remember to add it.
+it for free: a page must **not** have to remember to add it.
 
 ## Content layout (inside `ConsoleLayout`)
 
@@ -495,7 +511,7 @@ narrow the list and the table they narrow.
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-```vue
+```vue applications-view.vue
 <template>
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col">
@@ -551,17 +567,17 @@ narrow the list and the table they narrow.
 ```
 
 - **The heading names the module.** The trail starts at the second level, so at first level the
-  `PageHeader` is the only place the name appears — never a lone crumb repeating it.
+  `PageHeader` is the only place the name appears: never a lone crumb repeating it.
 - **The create action is the heading's**: `primary`, at `medium` like every other heading action; everything on the
   controls row is `medium` too. Never move the create button onto the controls row.
-- **The controls row and the table are ONE band**, stacked at the group step — not two sections.
+- **The controls row and the table are ONE band**, stacked at the group step, not two sections.
 - **The table is framed by the card, not itself:** `Card :padded="false"` + `Table :bordered="false"`
-  — the card is the only border, so the table sits edge-to-edge.
+  : the card is the only border, so the table sits edge-to-edge.
 - **`Documentation` is a first-level affordance only.** It introduces the module. An internal level is
   already inside the module, so it carries only the action that level can perform; reference material
   a band needs is a `documentation` link on that band's own section heading instead.
-- The full list page — `useCollection`, the property filter, the preferences, the empty and no-match
-  states — is [List pages](../azion-ui-lists/SKILL.md) and the `view/view-table` block.
+- The full list page: `useCollection`, the property filter, the preferences, the empty and no-match
+  states: is [List pages](../azion-ui-lists/SKILL.md) and the `view/view-table` block.
 
 ## Second-level navigation — tabs, and where the primary button goes
 
@@ -569,7 +585,7 @@ A resource you navigate INTO (an application, a workload, a DNS zone, a database
 whose contents split into more than one page, carries a **full-bleed tab bar** at the top of its body.
 Each tab is **its own page**, not a filter.
 
-**This is the rule that decides where the page's primary button lives — and there is exactly one
+**This is the rule that decides where the page's primary button lives, and there is exactly one
 answer per page shape:**
 
 | The page…                                     | Second-level nav   | The primary action sits…                                     | Size     |
@@ -578,19 +594,21 @@ answer per page shape:**
 | **Has no tabs** (a plain first-level list)    | none               | **in the `PageHeader`'s actions**, above the controls row    | `medium` |
 
 The reason is positional, not stylistic: on a tabbed page the action belongs to the **page**, so its
-position must never move as tabs change — only its **label** does. On a page with no tabs the heading
+position must never move as tabs change: only its **label** does. On a page with no tabs the heading
 names the page and owns what the page is for, so the create action rides it and the controls row
 only narrows.
 
-### Tabs → the button rides the tab row
+### Tabs > the button rides the tab row
 
 The detail page's trail (`Applications › edge-app`) is `ConsoleLayout`'s `breadcrumbs`; the body
 opens flush on the tab bar:
 
-```vue
+```vue application-detail.vue
 <template>
   <!-- The tab bar opens the body, full-bleed, and stays in view while the tab
-       content scrolls under it. NO PageHeader and NO main on this page. -->
+       content scrolls under it. NO PageHeader and NO main on this page; the h1 is
+       visually hidden because the breadcrumb already shows the name. -->
+  <h1 class="sr-only">{{ application.name }}</h1>
   <div class="sticky top-0 z-1 bg-(--bg-canvas)">
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
@@ -631,36 +649,113 @@ opens flush on the tab bar:
   height so switching between a tab with an action and one without never shifts the page.
 - **The tab owns the flow; the row only positions the button.** Declare the action's _label and icon_
   on the tab entry and its _behaviour_ in the view, reached through the mounted view's `defineExpose`
-  — so the drawer, the form, and the pending flag never leave the file that renders them. A tab with
+  , so the drawer, the form, and the pending flag never leave the file that renders them. A tab with
   nothing to create simply declares no action.
 - **The active tab lives in the URL (`?tab=`)**, so it survives reload and is linkable.
 - **A centred catalog centres its tabs with the prop, not a class.** A page whose content below is
   centred (the Marketplace: Templates / Integrations over a card grid) uses
   `<Tabs.List align="center">`; a `justify-center` class or a centring wrapper is a style override.
   Resource pages and settings keep the default `start` (and `PageTabs`).
-- **Inside a tab, a list keeps its controls row for narrowing but takes no actions** — its create
+- **Inside a tab, a list keeps its controls row for narrowing but takes no actions**: its create
   button was hoisted to the tab row. Two create buttons on one page is the failure this rule prevents.
 
-### No tabs → the button rides the `PageHeader`
+### No tabs > the button rides the `PageHeader`
 
 The first-level list above: the module's create action is in the heading's `#actions`
 (`size="medium"`, like every heading action; lint `azion-ui/consistent-header-action-size`), and the controls row below it only narrows the table.
 
 ### A tabbed page renders no `PageHeader`
 
-The tab bar is **navigation**, not a heading — each tab is its own page, so the bar carries no `<h1>`,
+The tab bar is **navigation**, not a heading: each tab is its own page, so the bar carries no `<h1>`,
 and each tab's own heading (if it needs one) lives inside that tab's view. A `PageHeader` folded into
 the bar would be a heading block that renders no heading.
 
 The one page shape that shows **both** is a first-level list whose tabs sit _in content, below_ the
-heading, with no border and no full-bleed inset — that is a different element, not this bar with a
+heading, with no border and no full-bleed inset: that is a different element, not this bar with a
 flag flipped.
+
+**The page still has one `h1`, and it is visually hidden.** The breadcrumb's last crumb already
+shows the resource name (`Resources › resource-01`), so a visible heading with that name above the
+tabs says the same thing twice. Name the page with `<h1 class="sr-only">{{ resource.name }}</h1>`
+as the first element of the body, before `PageTabs`: screen readers and heading navigation get the
+page's name, and the eye reads it once, in the trail. This holds on every tab of the resource,
+Settings and Edit included: never a `PageHeader`, a `Subheader` or a bare heading whose text is the
+last crumb. A heading that names what a tab holds (`Deployments`, `Main settings`) is a section
+inside that tab's view, never the resource's name.
+
+### A tab with its own route: one nested route, the tabs in the parent
+
+Most tabs travel in `?tab=` and never change the path. When a tab is its own route (a resource's
+Settings at `/resources/:id/edit`, so it has its own URL, its own leave guard and its own save), the
+tabs are the **children of one nested route**, and the parent route's page renders everything that
+stays: the trail, the hidden `h1` and `PageTabs`. Only the child's content changes, under one
+`Transition`:
+
+```ts router.ts
+{
+  path: 'resources/:id',
+  component: () => import('./pages/resource-page.vue'),
+  children: [
+    { path: '', name: 'resource', component: () => import('./pages/resource-overview.vue') },
+    { path: 'edit', name: 'resource-edit', component: () => import('./pages/resource-settings.vue') }
+  ]
+}
+```
+
+```vue resource-page.vue
+<script setup lang="ts">
+  const route = useRoute()
+  const router = useRouter()
+  const activeTab = computed({
+    get: () => (route.name === 'resource-edit' ? 'settings' : 'overview'),
+    set: (tab: string) =>
+      router.push(tab === 'settings' ? `${base.value}/edit` : base.value)
+  })
+  const { enterFrom } = useEnterFrom(['overview', 'settings'], activeTab)
+</script>
+
+<template>
+  <ConsoleLayout.Breadcrumb :items="trail" />
+  <h1 class="sr-only">{{ resource.name }}</h1>
+  <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <PageTabs v-model="activeTab">
+      <Tabs.Trigger value="overview" label="Overview" />
+      <Tabs.Trigger value="settings" label="Settings" />
+    </PageTabs>
+  </div>
+  <RouterView v-slot="{ Component }">
+    <Transition
+      mode="out-in"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
+    >
+      <div :key="route.path" :data-enter-from="enterFrom ?? undefined">
+        <component :is="Component" />
+      </div>
+    </Transition>
+  </RouterView>
+</template>
+```
+
+- **`ConsoleLayout` keeps the page between the children.** It replays `animate-page-enter` on every
+  path change, except between the child routes of one nested page with the same params, so the tabs
+  stay still and only the content below them enters (`.specs/console-layout.md`, decision NAV-2).
+- **The content slides by the tab order.** A later tab enters from the end, an earlier one from the
+  start (`useEnterFrom`, decision NAV-3), the same slide `Tabs.Content` plays between `?tab=` tabs.
+- **A child route renders content only**: never `PageTabs`, the breadcrumb or the `h1`. Two sibling
+  routes that each render the tab bar remount the whole page on every tab switch, and the tabs
+  animate with the content.
+- **The child keeps its own flow**: a form's `onBeforeRouteLeave` leave guard and its `SaveBar` live
+  in the child, so leaving Settings with unsaved edits still asks first.
 
 Each tab renders one of two bodies:
 
-- **A list tab** → the list pattern above (controls row + flush borderless `Table`), with its create
+- **A list tab**: the list pattern above (controls row + flush borderless `Table`), with its create
   action **on the tab row**.
-- **A settings tab** → the `ItemGroup` form: `SettingsGroup` bands each over a flush `Card` +
+- **A settings tab**: the `ItemGroup` form: `SettingsGroup` bands each over a flush `Card` +
   `Item.List` of `SettingsRow` rows, committed as **one block** by a single `SaveBar` pinned below the
   scroll region (see [Forms](../azion-ui-form/SKILL.md) and [Loading, empty and error states](../azion-ui-states/SKILL.md)).
 
@@ -916,7 +1011,7 @@ These rules hold across every row:
 3. **Every non-last crumb links; the last crumb is the current page and never links.** In a focused
    flow the crumb links are the way out alongside the back button, and the last crumb repeats the
    create button's label exactly.
-4. **A tab is never a crumb.** Switching tabs does not change the breadcrumb — the tab is second-level
+4. **A tab is never a crumb.** Switching tabs does not change the breadcrumb: the tab is second-level
    _navigation within one page_, and it already has its own visible bar. It travels in `?tab=`, not in
    the trail.
 5. **A switcher that ends the trail reads as a crumb.** A resource that lives in several environments
@@ -940,7 +1035,7 @@ confuse it with `v-model:path` on `SidebarMenu`, which is the drill stack (ances
 
 With Vue Router, keep the rows real links and let the router do the navigation:
 
-```vue
+```vue page-sidebar.vue
 <script setup lang="ts">
   import BreadcrumbRoot from '@aziontech/ui/breadcrumb-root'
   import type { SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
@@ -1045,7 +1140,7 @@ outcome toast's **Edit** open the run's `href`; the runs themselves start with
 
 ## Hard rules
 
-- **One shell per page.** A page is either a persistent-console page or a focused-creation page —
+- **One shell per page.** A page is either a persistent-console page or a focused-creation page:
   never both, never neither.
 - **`ConsoleLayout` is the console shell, composed once.** One `ConsoleLayout` in `App.vue` around
   `RouterView` or in the one parent route of the console routes; every browse page is only the body of its default slot. Never hand-compose
@@ -1055,8 +1150,9 @@ outcome toast's **Edit** open the run's `href`; the runs themselves start with
   `PageHeader` (or its `PageTabs`). Only a focused flow, rendered outside the layout, owns a `<main>`.
 - **Exactly one `AppHeader` per page.** The layout's on a browse page; the creation bar on a focused
   flow. Never render a second header inside the content.
-- **The user is always visible.** `ConsoleLayout` takes `account` (rail footer + header avatar); a
-  focused flow keeps the avatar at the end of its bar. Never ship a screen where the user looks signed
+- **The user is always visible, in one place.** `ConsoleLayout` takes `account` and shows it only at
+  the foot of the navigation, never in its header; a focused flow, which has no navigation, keeps the
+  avatar at the end of its bar. Never ship a screen where the user looks signed
   out.
 - **Focused flows have no rail.** Route create flows outside `ConsoleLayout` (a route meta
   the `App.vue` reads); if such a page renders the rail, it is the wrong shell.
@@ -1066,6 +1162,11 @@ outcome toast's **Edit** open the run's `href`; the runs themselves start with
   the active row follows the route, so `active-id` stays empty.
 - **The breadcrumb names the level.** No trail at first level; `module › resource name` at second
   level; every non-last crumb links; a tab is never a crumb.
+- **A tab with its own route is a child route.** The tabs live in the parent route's page, the
+  child renders only the content below them, under one `Transition`; never a tab bar in each of two
+  sibling routes.
+- **The name shows once.** Where the last crumb shows the resource name, the page names itself
+  with a visually hidden `h1` (`sr-only`); no visible heading above or below the tabs repeats it.
 - **One search palette.** The layout's; add groups through its `search` slot and open it from a page
   with `useConsoleLayout().openSearch()`. Never a second `Command` or `SearchTrigger`.
 - **The page body owns its boundary.** `layout-boundary` + a column class on a list, dashboard or
@@ -1076,8 +1177,8 @@ outcome toast's **Edit** open the run's `href`; the runs themselves start with
   the table in a padded card, never bury the `PageHeader` in the card's `#header`.
 - **A first-level module list opens on its `PageHeader`.** Title, one line of purpose, Documentation
   and the create action (`medium`); the controls row (`medium`) and the table follow as one band.
-- **One place for the page's primary button, decided by whether the page has tabs.** Tabs → the tab
-  row (`size="medium"`, `items-center`, height reserved). No tabs → the `PageHeader`'s actions
+- **One place for the page's primary button, decided by whether the page has tabs.** Tabs: the tab
+  row (`size="medium"`, `items-center`, height reserved). No tabs: the `PageHeader`'s actions
   (`size="medium"`, lint `azion-ui/consistent-header-action-size`). Never both: a tab's own list must not re-render the create button its tab row
   already carries.
 - **A tabbed page renders no `PageHeader`.** The tab bar is navigation; each tab's heading lives
@@ -1121,6 +1222,10 @@ For `/azion-ui-navigation <file>`, list gaps. Each:
   rule: The user is always visible — a header with no identity reads as signed out.
   fix: render the account avatar at the end of the bar (your CreationShell should anchor it).
 
+✗ ConsoleShell.vue:31  an Avatar / profile menu in the ConsoleLayout `actions` slot
+  rule: One place for the account — inside the console it lives at the foot of the navigation.
+  fix: pass `account` and the `account-menu` slot to ConsoleLayout and drop the header avatar.
+
 ✗ router.ts:18  meta.breadcrumbs: [{ label: 'Applications' }] on the first-level list
   rule: A first-level page passes no trail — its PageHeader names the module.
   fix: drop the crumb; the trail starts at the second level.
@@ -1145,6 +1250,14 @@ For `/azion-ui-navigation <file>`, list gaps. Each:
   rule: A drawer is never the way in; configuring a resource navigates to its page.
   fix: route to the product's page on its settings tab (/products/:id?tab=settings); drawers open from its tabs.
 
+✗ ResourceDetail.vue:12  PageHeader :title="resource.name" above PageTabs, under the trail Resources › resource-01
+  rule: The name shows once; the breadcrumb already shows it.
+  fix: replace the PageHeader with <h1 class="sr-only">{{ resource.name }}</h1> before PageTabs.
+
+✗ router.ts:40  /resources/:id and /resources/:id/edit are sibling routes, each page renders PageTabs
+  rule: A tab with its own route is a child route; the tabs live in the parent.
+  fix: nest Overview and Settings under /resources/:id; the parent renders the trail, the h1 and PageTabs, and its RouterView swaps only the content.
+
 ✗ WorkloadCreate.vue:64  Certificate Select has no create option; the empty state says "Create a certificate first" with a link to /certificates/new
   rule: Create what is missing, where it is missing.
   fix: a "Create certificate" option in the Select #footer opens a large Drawer with the certificate form; on save select the new certificate.
@@ -1162,18 +1275,18 @@ End with: `navigation sound` or `N gaps — fix before polish`.
 
 ## References
 
-- **Persistent console shell** — `ConsoleLayout` (`@aziontech/ui/console-layout`): the rail, the
+- **Persistent console shell**: `ConsoleLayout` (`@aziontech/ui/console-layout`): the rail, the
   header, the ⌘K palette, the account and the single `<main>`, composed once in `App.vue`; its spec
   lists every prop, slot and event. `useConsoleLayout` (`@aziontech/ui/use-console-layout`) opens
   its palette from a page. Start from the `shell/shell-console` block (states `ListPage`, `DetailPage`,
   `Notifications`, `AccountSwitch`).
-- **Focused creation shell** — the `top-bar/top-bar-creation` block (one `AppHeader` with back,
+- **Focused creation shell**: the `top-bar/top-bar-creation` block (one `AppHeader` with back,
   brand, flow breadcrumb and avatar, no rail), carried by every `create/*` block; lift it into
   your own `CreationShell` when several flows share it.
-- **The other app layouts** — `SiteLayout` (`@aziontech/ui/site-layout`) for the marketing site and
+- **The other app layouts**: `SiteLayout` (`@aziontech/ui/site-layout`) for the marketing site and
   `DocLayout` (`@aziontech/ui/doc-layout`) for documentation: same story, composed once around
   `RouterView`.
-- **Page bodies** — `@aziontech/ui/page-header`, `@aziontech/ui/page-tabs`,
+- **Page bodies**: `@aziontech/ui/page-header`, `@aziontech/ui/page-tabs`,
   `@aziontech/ui/breadcrumb` (resolve each via the MCP / catalog).
 - **Companion skills:** [Page layout](../azion-ui-layout/SKILL.md) (the boundary and column of the body), [List pages](../azion-ui-lists/SKILL.md) (the
   index page around the table), [Forms](../azion-ui-form/SKILL.md) (what fills a focused flow), [Errors](../azion-ui-errors/SKILL.md) (where a
@@ -1189,8 +1302,8 @@ End with: `navigation sound` or `N gaps — fix before polish`.
 - A browse page is only a body: no `<main>`, header, rail or `Command` of its own; it opens the
   palette with `useConsoleLayout().openSearch()` when it needs it.
 - Exactly one `AppHeader` renders on the page.
-- The signed-in user is visible: `account` on `ConsoleLayout` (rail footer + header avatar), or the
-  avatar at the end of the creation bar.
+- The signed-in user is visible once: `account` on `ConsoleLayout` (foot of the navigation, nothing in
+  the header), or the avatar at the end of the creation bar.
 - Focused flows route outside `ConsoleLayout` (no rail) and have a working back way out (the back
   button / breadcrumb), dropped only on a terminal screen.
 - The body carries `layout-boundary` + its column (or opens flush on `PageTabs`); no bespoke
@@ -1199,11 +1312,15 @@ End with: `navigation sound` or `N gaps — fix before polish`.
 - A first-level module list opens on its `PageHeader` (the create action `medium`) over one band:
   the controls row (`medium`) and the table.
 - The page's primary button is in exactly one place: the tab row (`medium`) if the page has tabs,
-  the `PageHeader` (`medium`) if it doesn't — never duplicated inside a tab's own list.
+  the `PageHeader` (`medium`) if it doesn't: never duplicated inside a tab's own list.
 - A tabbed page renders no `PageHeader`, keeps the tab row `items-center` with the action's height
   reserved, and carries the active tab in `?tab=`.
 - The breadcrumb matches the level (no trail at first level; `module › resource name` at second
   level), every non-last crumb links, and no tab appears in the trail.
+- On a page whose last crumb is the resource name, the name appears nowhere else as a visible
+  heading; the page's `h1` is `sr-only`.
+- Switching between tabs that have their own routes moves only the content below the tabs; the
+  tab bar does not re-enter.
 - Page navigation is the rail, two levels at most (a product's resources on level 1 when it has
   3 or fewer, a drill level when it has more); a page has only its `PageTabs` (at most 7) and
   no menu or other in-page navigation; no route appears twice on the screen, and each

@@ -1,11 +1,11 @@
 # CreateDeployProgressDialog (`create/create-deploy-progress-dialog`)
 
-> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `Spinner` and a status `Tag` while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `Spinner`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
+> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `StatusIndicator` whose dot turns to a spinner while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `StatusIndicator`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-progress-dialog")`
-- Components: [Button](../../components/button.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [OutcomeIcon](../../components/outcome-icon.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Progress](../../components/progress.md), [Spinner](../../components/spinner.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`, `use-locale`
+- Components: [Button](../../components/button.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [OutcomeIcon](../../components/outcome-icon.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Progress](../../components/progress.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -45,9 +45,9 @@ The share of settled settings while the run goes on, named "Deploy progress", wi
 
 Small, named "Filter deploys by status": All, Remaining n (deploying and queued), Failed n, Done n. It shows while the run goes on and after a failure; a run where everything succeeded has nothing to filter, so it hides. An empty filter shows a small `EmptyState` ("Nothing failed.").
 
-### E. Rows — `Item`, `OutcomeIcon`, `Spinner`, `Tag`, `EmptyState` (required)
+### E. Rows — `Item`, `OutcomeIcon`, `StatusIndicator`, `EmptyState` (required)
 
-An `Item.List` with one small `Item variant="outline"` per Deployment Setting: its name, the environments and projects it reaches, and, when it failed, the reason in danger text. A queued or running row leads with the settings glyph; a settled row leads with a small `OutcomeIcon`. On the end side a `Spinner` while deploying and a status `Tag`: Queued, Deploying, Done, Failed.
+An `Item.List` with one small `Item variant="outline"` per Deployment Setting: its name, the environments and projects it reaches, and, when it failed, the reason in danger text. A queued or running row leads with the settings glyph; a settled row leads with a small `OutcomeIcon`. On the end side a `StatusIndicator`: Queued, Deploying (its dot turns to a spinner), Done, Failed.
 
 ### F. Footer — `PanelFooter`, `Button` (required)
 
@@ -121,17 +121,17 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
-- **Tags:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
+- **Status:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, the progressive verb with `…`.
 
 ## Accessibility
 
 - The dialog traps focus and is named by its title and described by the tally.
 - The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
-- `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
+- `OutcomeIcon` names its outcome; the `StatusIndicator` gives the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
 - Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
-- Motion: the marks honour reduced motion and the `Spinner` stops under it.
+- Motion: the marks honour reduced motion and the Deploying spinner stops under it.
 
 ## States
 
@@ -142,10 +142,10 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 
 ## Related
 
-- `state/state-async-submit` — the toast rule this block follows.
-- `create/create-deploy-drawer` — the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
-- `create/create-release-impact` — what a release reaches, before it runs.
-- `OutcomeIcon` — the settled mark.
+- `state/state-async-submit`: the toast rule this block follows.
+- `create/create-deploy-drawer`: the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
+- `create/create-release-impact`: what a release reaches, before it runs.
+- `OutcomeIcon`: the settled mark.
 
 ## Variants
 
@@ -172,8 +172,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Progress from '@aziontech/ui/progress'
-  import Spinner from '@aziontech/ui/spinner'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -497,16 +496,10 @@ Each variant is the same screen in another state: `get_block("create/create-depl
                   </span>
                 </Item.Content>
                 <Item.Actions>
-                  <span
-                    v-if="item.status === 'deploying'"
-                    class="flex size-4 shrink-0 text-(--text-muted)"
-                  >
-                    <Spinner class="w-full" />
-                  </span>
-                  <Tag
+                  <StatusIndicator
                     :label="STATUS_TAG[item.status].label"
                     :severity="STATUS_TAG[item.status].severity"
-                    size="small"
+                    :loading="STATUS_TAG[item.status].loading"
                   />
                 </Item.Actions>
               </Item>
@@ -569,16 +562,16 @@ const settings = [
   {
     id: 'production-settings',
     name: 'production-settings',
-    environments: 'Production and Preview · 3 projects'
+    environments: 'Production and Preview, 3 projects'
   },
   {
     id: 'storefront-settings',
     name: 'storefront-settings',
-    environments: 'Production · 2 projects'
+    environments: 'Production, 2 projects'
   },
-  { id: 'docs-settings', name: 'docs-settings', environments: 'Production · 1 project' },
-  { id: 'staging-settings', name: 'staging-settings', environments: 'Staging · 2 projects' },
-  { id: 'preview-settings', name: 'preview-settings', environments: 'Preview · 1 project' }
+  { id: 'docs-settings', name: 'docs-settings', environments: 'Production, 1 project' },
+  { id: 'staging-settings', name: 'staging-settings', environments: 'Staging, 2 projects' },
+  { id: 'preview-settings', name: 'preview-settings', environments: 'Preview, 1 project' }
 ]
 
 export const sampleRunningItems: DeployProgressDialogItem[] = settings.map((entry, index) => ({
@@ -628,11 +621,13 @@ export interface DeployStatusMeta {
   label: string
   /** The tag color. */
   severity: TagSeverity
+  /** The work is still in progress. */
+  loading?: boolean
 }
 
 export const STATUS_TAG: Record<DeployProgressDialogStatus, DeployStatusMeta> = {
   queued: { label: 'Queued', severity: 'neutral' },
-  deploying: { label: 'Deploying', severity: 'info' },
+  deploying: { label: 'Deploying', severity: 'info', loading: true },
   done: { label: 'Done', severity: 'success' },
   failed: { label: 'Failed', severity: 'danger' }
 }

@@ -3,11 +3,11 @@ name: hover-card
 category: overlay
 structure: composition
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 280fe1e884bb8d2e5062b51d21f81b828556663b96e90eaa519754ff2cdb283f
+checksum: 343d52f3141bd9b73a34228bcaff7969aa0d16670081834bd8706336fa40150a
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-07
 ---
 
 # HoverCard — Component Spec
@@ -24,15 +24,15 @@ Rich preview that appears beside a link or name when the pointer rests on it or 
 
 ## When NOT to use
 
-- A one-line label or hint for an icon → use `tooltip`.
-- Content the user must act on (buttons, forms) or must be able to reach by touch → use `popover`.
+- A one-line label or hint for an icon: use `tooltip`.
+- Content the user must act on (buttons, forms) or must be able to reach by touch: use `popover`.
 - The only place a piece of information appears. Hover and focus are not available everywhere; the card must repeat what the destination already shows.
 
 ## Related
 
-- `tooltip` — plain-text hint, same hover-and-focus model, no rich content.
-- `popover` — click-opened panel with focus management for interactive content; same positioning.
-- `avatar`, `tag` — typical content of a card.
+- `tooltip`: plain-text hint, same hover-and-focus model, no rich content.
+- `popover`: click-opened panel with focus management for interactive content; same positioning.
+- `avatar`, `tag`: typical content of a card.
 
 ## Best practices
 
@@ -62,7 +62,7 @@ Rich preview that appears beside a link or name when the pointer rests on it or 
 </template>
 ```
 
-Tree-shaking alternative — the same sub-components as standalone imports:
+Tree-shaking alternative: the same sub-components as standalone imports:
 
 ```vue
 <script setup>
@@ -74,14 +74,16 @@ Tree-shaking alternative — the same sub-components as standalone imports:
 
 ## Sub-components
 
-- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
+The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it.
+
+- `hover-card-trigger/hover-card-trigger.vue`: wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` with scope `{ isOpen: boolean }` — the previewed element.
-- `hover-card-content/hover-card-content.vue` — the floating card. Teleported to `body`, rendered only while open, positioned by the root, `data-testid` `hover-card-content`, `data-state`, `data-side`, `data-align`. Entering it with the pointer cancels a pending close and leaving it schedules one, so the pointer can travel from the trigger to the card; focus entering it does the same and focus leaving it to anything but the trigger schedules the close. `Tab` past its last focusable element moves to the element after the trigger in the page, `Shift+Tab` from its first returns to the trigger. It has no role: it is description text for the trigger, not a dialog, and takes focus only when it holds a link or another focusable element.
+  - Slots: `default` with scope `{ isOpen: boolean }`, the previewed element.
+- `hover-card-content/hover-card-content.vue`: the floating card. Teleported to `body`, rendered only while open, positioned by the root, `data-testid` `hover-card-content`, `data-state`, `data-side`, `data-align`. Entering it with the pointer cancels a pending close and leaving it schedules one, so the pointer can travel from the trigger to the card; focus entering it does the same and focus leaving it to anything but the trigger schedules the close. `Tab` past its last focusable element moves to the element after the trigger in the page, `Shift+Tab` from its first returns to the trigger. It has no role: it is description text for the trigger, not a dialog, and takes focus only when it holds a link or another focusable element.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — the card content.
+  - Slots: `default`: the card content.
 
 ## Props
 
@@ -141,7 +143,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## Theme gaps
 
-_none_ — the card uses the same surface tokens as `popover`.
+_none_: the card uses the same surface tokens as `popover`.
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -183,11 +185,11 @@ No built-in strings: the card shows only consumer content.
 
 ## Examples
 
-Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
+Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
-- Default — a user link in a sentence; the card shows an avatar, name, role and a fact. Opens on hover or focus.
-- ResourcePreview — a card on a resource name, opened by the reader's hover or focus, showing status, region and last deploy. Required because table rows are the main use. A floating card never starts open on page load.
-- Disabled — the same link with `disabled`; no card.
+- Default: a user link in a sentence; the card shows an avatar, name, role and a fact. Opens on hover or focus.
+- ResourcePreview: a card on a resource name, opened by the reader's hover or focus, showing status, region and last deploy. Required because table rows are the main use. A floating card never starts open on page load.
+- Disabled: the same link with `disabled`; no card.
 
 ## Constraints — DO NOT
 

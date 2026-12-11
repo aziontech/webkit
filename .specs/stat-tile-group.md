@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: b7a770f43644bfa3c8014d0be7c236168bd00ef2e8b12f4821899979b3e3fbe8
+checksum: bc982bf4b6af0965ab654bc1d0348ab44c3a1e1043d4816f0a3b6fbafcb663b5
 created: 2026-11-12
 last_updated: 2026-12-04
 ---
@@ -25,15 +25,15 @@ One card split into cells, one `StatTile` per cell: the KPI strip at the top of 
 
 ## When NOT to use
 
-- Figures that stand alone or carry their own sparkline history at different periods → separate `StatTile`s in a grid.
-- Marketing figures on a site band → use `stats`.
-- Label/value details of one resource → use `key-value-list`.
+- Figures that stand alone or carry their own sparkline history at different periods: separate `StatTile`s in a grid.
+- Marketing figures on a site band: use `stats`.
+- Label/value details of one resource: use `key-value-list`.
 
 ## Related
 
-- `stat-tile` — the cell; the group changes its chrome through an injected context, so the tiles take no extra prop.
-- `card` — a plain surface; do not hand-build a strip by putting tiles in a `Card` grid.
-- `key-value-list` — static label/value details.
+- `stat-tile`: the cell; the group changes its chrome through an injected context, so the tiles take no extra prop.
+- `card`: a plain surface; do not hand-build a strip by putting tiles in a `Card` grid.
+- `key-value-list`: static label/value details.
 
 ## Best practices
 
@@ -103,7 +103,7 @@ The JSON is a scene a band draws by name (a `console-showcase-section` with `var
 
 ## Events
 
-_No events — the group is layout; each tile is content._
+_No events: the group is layout; each tile is content._
 
 ## Slots
 
@@ -176,11 +176,11 @@ _No events — the group is layout; each tile is content._
 
 ## Examples
 
-- Default — four tiles with deltas in one card: the overview's usage strip.
-- BesideCard — justification: the stretch to a taller neighbour is layout behaviour no prop shows; the strip sits beside a taller card in a dashboard row and fills its height.
-- MissingData — justification: the row rule lives in the group (a cell with no trend shows its placeholder band once a sibling draws one), so only a mixed row shows it: two sparklines, Not enough data, No data and Couldn't load on one line.
-- Markdown — the same data as a `<StatTileGroup>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `StatTileGroup` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Default: four tiles with deltas in one card: the overview's usage strip.
+- BesideCard: justification: the stretch to a taller neighbour is layout behaviour no prop shows; the strip sits beside a taller card in a dashboard row and fills its height.
+- MissingData: justification: the row rule lives in the group (a cell with no trend shows its placeholder band once a sibling draws one), so only a mixed row shows it: two sparklines, Not enough data, No data and Couldn't load on one line.
+- Markdown: the same data as a `<StatTileGroup>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `StatTileGroup` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

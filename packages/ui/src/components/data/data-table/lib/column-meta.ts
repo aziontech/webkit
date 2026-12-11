@@ -6,12 +6,24 @@ import { matchesApplied } from './applied-filter'
 
 export type TableColumnMeta = Pick<
   TableColumn,
-  'grow' | 'frozen' | 'align' | 'type' | 'resizable' | 'label' | 'principal' | 'narrow'
->
+  | 'grow'
+  | 'frozen'
+  | 'align'
+  | 'type'
+  | 'resizable'
+  | 'movable'
+  | 'divided'
+  | 'label'
+  | 'principal'
+  | 'narrow'
+> & { fitsContent?: boolean }
 
 export type ColumnLike = { id: string; columnDef: { meta?: unknown; header?: unknown } }
 
 export const SELECTION_WIDTH = 40
+
+export const shareFloorOf = (share: number, declaredMin: number, floor: number): number =>
+  Math.min(share, Math.max(declaredMin, floor))
 
 export const columnId = (c: TableColumn): string => c.id ?? c.accessorKey ?? c.header ?? ''
 
@@ -22,6 +34,29 @@ export const principalIndexOf = (columns: TableColumn[]): number => {
   const flagged = columns.findIndex((col) => col.principal)
   if (flagged !== -1) return flagged
   return columns.findIndex((col) => col.type !== 'action')
+}
+
+export const contentFloorOf = (c: TableColumn): number | undefined =>
+  c.minWidth ?? (c.align === 'end' && c.type !== 'action' && !c.principal ? 0 : undefined)
+
+export const fitsContentOf = (c: TableColumn, principal: boolean): boolean =>
+  !principal &&
+  c.type !== 'action' &&
+  contentFloorOf(c) != null &&
+  c.width == null &&
+  c.grow == null
+
+export const principalGrowOf = (
+  columns: TableColumn[],
+  principal: number
+): NonNullable<TableColumn['grow']> => {
+  const largest = Math.max(
+    1,
+    ...columns
+      .filter((col, index) => index !== principal && col.type !== 'action')
+      .map((col) => col.grow ?? 1)
+  )
+  return largest >= 2 ? 3 : 2
 }
 
 const appliedFilterFn: FilterFn<DataTableRecord> = (row, id, filterValue) => {
@@ -37,6 +72,7 @@ export const toColumnDefs = (
   sortable: boolean
 ): ColumnDef<DataTableRecord>[] => {
   const principal = principalIndexOf(columns)
+  const principalGrow = principalGrowOf(columns, principal)
   return columns.map((col, index) => ({
     id: columnId(col),
     accessorKey: col.accessorKey,
@@ -46,14 +82,17 @@ export const toColumnDefs = (
     filterFn: appliedFilterFn,
     size: col.width,
     meta: {
-      grow: col.grow ?? (index === principal ? 2 : 1),
+      grow: col.grow ?? (index === principal ? principalGrow : 1),
       frozen: col.frozen,
       align: col.align,
       type: col.type,
       resizable: col.resizable,
+      movable: col.movable,
+      divided: col.divided,
       label: col.label,
       narrow: col.narrow,
-      principal: index === principal
+      principal: index === principal,
+      fitsContent: fitsContentOf(col, index === principal)
     } satisfies TableColumnMeta
   }))
 }
@@ -80,6 +119,11 @@ export const isStackedField = (column: Pick<ColumnLike, 'columnDef'>): boolean =
 export const stackedLabelOf = (column: ColumnLike): string => {
   const header = column.columnDef.header
   return metaOf(column).label ?? (typeof header === 'string' ? header : column.id)
+}
+
+export const isMovableColumn = (column: ColumnLike): boolean => {
+  const meta = metaOf(column)
+  return meta.movable === true && !meta.frozen && meta.type !== 'action'
 }
 
 export const isResizableColumn = (column: ColumnLike): boolean => {

@@ -24,16 +24,16 @@
 ## Don’t
 
 - The only way to reach an action. Right-click is invisible; every action in a context menu must also be reachable from a visible control (a row-actions `DropdownMenu`, a toolbar button).
-- A menu opened from a button → use `dropdown-menu`.
-- A searchable palette of commands → use `command`.
-- Free-form content such as forms → use `popover`.
+- A menu opened from a button: use `dropdown-menu`.
+- A searchable palette of commands: use `command`.
+- Free-form content such as forms: use `popover`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [dropdown-menu](dropdown-menu.md) — same panel, items and keyboard model, opened from a trigger button; `ContextMenu` reuses its item parts.
-- [popover](popover.md) — free-form floating content on the same `usePlacement` positioning.
-- [table](table.md) — row actions usually pair a visible `DropdownMenu` with a `ContextMenu` around the rows.
+- [dropdown-menu](dropdown-menu.md): same panel, items and keyboard model, opened from a trigger button; `ContextMenu` reuses its item parts.
+- [popover](popover.md): free-form floating content on the same `usePlacement` positioning.
+- [table](table.md): row actions usually pair a visible `DropdownMenu` with a `ContextMenu` around the rows.
 
 ## Props
 
@@ -61,10 +61,10 @@
 
 ## Sub-components
 
-- `context-menu-trigger/context-menu-trigger.vue` — the area that opens the menu. Renders a block `div` that carries `data-testid` (`context-menu-trigger`), `data-state` and `data-disabled` and receives the consumer's attributes. It is not focusable itself and has no role; the focusable content inside it (rows, buttons, links) keeps its own semantics. It listens for `contextmenu` (opens at the pointer and prevents the native menu), `keydown` `Shift+F10` and the `ContextMenu` key from any focused descendant (opens at the inline-start bottom corner of the focused element), and a 500 ms touch long-press that does not move more than 10 px (opens at the touch point). When the root is disabled it does nothing and the native menu appears.
+- `context-menu-trigger/context-menu-trigger.vue`: the area that opens the menu. Renders a block `div` that carries `data-testid` (`context-menu-trigger`), `data-state` and `data-disabled` and receives the consumer's attributes. It is not focusable itself and has no role; the focusable content inside it (rows, buttons, links) keeps its own semantics. It listens for `contextmenu` (opens at the pointer and prevents the native menu), `keydown` `Shift+F10` and the `ContextMenu` key from any focused descendant (opens at the inline-start bottom corner of the focused element), and a 500 ms touch long-press that does not move more than 10 px (opens at the touch point). When the root is disabled it does nothing and the native menu appears.
   - Props: _none_.
   - Events: _none_ (the root handles `update:open`).
-  - Slots: `default` with scope `{ isOpen: boolean }` — the area's content.
+  - Slots: `default` with scope `{ isOpen: boolean }`, the area's content.
 - Item parts, shared with `DropdownMenu` and attached to the compound under the same names: `ContextMenu.Group` (`dropdown-menu-group`), `ContextMenu.Item` (`dropdown-menu-item`, including `type="checkbox"` / `type="radio"` and `command`), `ContextMenu.Sub`, `ContextMenu.SubTrigger` and `ContextMenu.SubContent` (`dropdown-menu-sub*`). Their props, slots and behaviour are specified in `.specs/dropdown-menu.md`; inside a `ContextMenu` they emit through this root's `select`.
 
 ## v-model

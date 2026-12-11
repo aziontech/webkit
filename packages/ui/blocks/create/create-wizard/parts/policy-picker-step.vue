@@ -1,32 +1,34 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import type { CreateWizardPolicy } from '../types'
 
   export interface PolicyPickerStepProps {
+    /** The create this choice opens, shown as the heading above the chooser. */
+    title: string
     /** The policies the list can run in. */
     policies: CreateWizardPolicy[]
     /** The policy picked, empty for none. */
     choice: string
-    /** Next was pressed with no answer: the step says to pick one. */
-    missing?: boolean
   }
 
-  const props = withDefaults(defineProps<PolicyPickerStepProps>(), { missing: false })
+  const props = defineProps<PolicyPickerStepProps>()
 
   const emit = defineEmits<{
     /** A policy was picked, or Continue without a policy pressed (an empty value). */
     answer: [value: string]
+    /** Create policy was pressed. */
+    'create-policy': [event: MouseEvent]
   }>()
 
-  const VISIBLE = 5
+  const VISIBLE = 6
 
+  const titleId = useId()
   const query = ref('')
 
   const matches = computed(() => {
@@ -54,68 +56,93 @@
 </script>
 
 <template>
-  <section class="flex w-full flex-col gap-(--spacing-lg)">
+  <section
+    class="mx-auto flex w-full max-w-(--container-md) flex-col items-center gap-(--spacing-lg)"
+    :aria-labelledby="titleId"
+  >
+    <header class="flex flex-col items-center gap-(--spacing-xs) text-center">
+      <span
+        class="flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+      >
+        <i
+          class="az az-shield text-body-lg leading-none text-(--text-default)"
+          aria-hidden="true"
+        />
+      </span>
+      <h1
+        :id="titleId"
+        class="text-heading-xs text-(--text-default)"
+      >
+        {{ title }}
+      </h1>
+      <p class="text-body-sm text-(--text-muted)">Choose a policy to continue</p>
+    </header>
+
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-xs)">
       <Input
         v-model="query"
         size="large"
         class="w-full"
-        placeholder="Search policies"
-        aria-label="Search policies"
+        placeholder="Find policy"
+        aria-label="Find policy"
         autocomplete="off"
         @keydown.enter.prevent="onSearchEnter"
-      />
-
-      <div
-        class="flex flex-col"
-        role="radiogroup"
-        aria-label="Policies"
       >
-        <Item
-          v-for="option in visible"
-          :key="option.value"
-          size="small"
-          clickable
-          role="radio"
-          @keydown="onRadioListKeydown"
-          :aria-checked="choice === option.value"
-          :tabindex="
-            radioListTabIndex(
-              option.value,
-              choice,
-              visible.map((entry) => entry.value)
-            )
-          "
-          @click="choose(option)"
+        <template #leading>
+          <i
+            class="az az-search"
+            aria-hidden="true"
+          />
+        </template>
+      </Input>
+
+      <div class="flex flex-col">
+        <div
+          class="flex flex-col"
+          role="radiogroup"
+          aria-label="Policies"
         >
-          <Item.Media>
-            <i
-              class="az az-shield text-body-md leading-none text-(--text-muted)"
-              aria-hidden="true"
-            />
-          </Item.Media>
-          <Item.Content>
-            <Item.Title>{{ option.label }}</Item.Title>
-          </Item.Content>
-          <Item.Actions>
-            <Tag
-              v-if="!option.ready"
-              label="IP filtering off"
-              severity="warning"
-              size="small"
-            />
-            <i
-              v-if="choice === option.value"
-              class="az az-circle-on text-body-sm leading-none text-(--text-default)"
-              aria-hidden="true"
-            />
-            <i
-              v-else
-              class="az az-circle text-body-sm leading-none text-(--text-muted)"
-              aria-hidden="true"
-            />
-          </Item.Actions>
-        </Item>
+          <Item
+            v-for="option in visible"
+            :key="option.value"
+            variant="option"
+            clickable
+            role="radio"
+            :aria-checked="choice === option.value"
+            :tabindex="
+              radioListTabIndex(
+                option.value,
+                choice,
+                visible.map((entry) => entry.value)
+              )
+            "
+            @keydown="onRadioListKeydown"
+            @click="choose(option)"
+          >
+            <Item.Media>
+              <i
+                class="az az-shield text-body-md leading-none text-(--text-muted)"
+                aria-hidden="true"
+              />
+            </Item.Media>
+            <Item.Content>
+              <Item.Title>{{ option.label }}</Item.Title>
+            </Item.Content>
+            <Item.Actions>
+              <Tag
+                v-if="!option.ready"
+                label="IP filtering off"
+                severity="warning"
+                size="small"
+              />
+              <i
+                v-if="choice === option.value"
+                class="az az-check text-body-sm leading-none text-(--text-default)"
+                aria-hidden="true"
+              />
+            </Item.Actions>
+          </Item>
+        </div>
 
         <p
           v-if="hidden"
@@ -129,24 +156,31 @@
         >
           No policy matches “{{ query.trim() }}”.
         </p>
+
+        <Item
+          variant="option"
+          clickable
+          @click="(event: MouseEvent) => emit('create-policy', event)"
+        >
+          <Item.Media>
+            <i
+              class="az az-plus text-body-sm leading-none text-(--text-muted)"
+              aria-hidden="true"
+            />
+          </Item.Media>
+          <Item.Content>
+            <Item.Title>Create policy</Item.Title>
+          </Item.Content>
+        </Item>
       </div>
-      <FieldError v-if="missing">Select a policy, or continue without one.</FieldError>
     </div>
 
-    <div class="flex flex-col items-start gap-(--spacing-2xs)">
-      <Button
-        type="button"
-        label="Create a policy"
-        variant="ghost"
-        size="small"
-      />
-      <Button
-        type="button"
-        label="Continue without a policy"
-        variant="ghost"
-        size="small"
-        @click="skip"
-      />
-    </div>
+    <Button
+      type="button"
+      label="Continue without a policy"
+      variant="ghost"
+      size="small"
+      @click="skip"
+    />
   </section>
 </template>

@@ -15,7 +15,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`)."
+   "doc": "Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`)."
   },
   {
    "name": "defaultOpen",
@@ -32,25 +32,25 @@
    "doc": "Two-way value (`v-model:open`)."
   }
  ],
- "purpose": "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a small `Sources` pill with the overlapping marks of up to three cited sources that opens, in place, a `DropdownMenu` of link items, one per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. The pill ends the message's action row (`ChatMessage.Actions` `#trailing`), on the same line as the actions. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.",
+ "purpose": "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. It sits in the message body, after the response and above `ChatMessage.Actions`. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.",
  "useWhen": [
   "A response is grounded in documents, pages or records the reader may want to open or verify."
  ],
  "avoidWhen": [
-  "Related links that the response did not use → `help-panel` links or a plain list.",
-  "A single source → cite it inline with `Citation`; a list of one is noise."
+  "Related links that the response did not use: `help-panel` links or a plain list.",
+  "A single source: cite it inline with `Citation`; a list of one is noise."
  ],
  "related": [
-  "`citation` — the inline chip whose numbers point at these items.",
-  "`streaming-response` — renders the citations; pass it the same items.",
-  "`chat-message` — the pill goes in the `#trailing` slot of `ChatMessage.Actions`, after the icon actions.",
-  "`dropdown-menu` — the menu the pill opens; its items draw every row."
+  "`citation`: the inline chip whose numbers point at these items.",
+  "`streaming-response`: renders the citations; pass it the same items.",
+  "`chat-message`: the toggle goes in the message body, after the response and before the action row.",
+  "`reasoning`: the same quiet toggle and in-place reveal."
  ],
  "bestPractices": [
   "Order items as the response first cites them, so `[1]` is item 1; put uncited items (`cited: false`) last so the numbers stay aligned.",
   "Use the page title as the title and the site's own name as `site` (`Azion`, `GitHub`); without `site` the host of `href` shows.",
   "Pass `publisher` and `publishedAt` when you have them.",
-  "Keep the panel closed by default; the inline citations are the primary path.",
+  "Keep the list closed by default; the inline citations are the primary path.",
   "Give `image` the site's favicon URL when the app has one (from the search tool's result); otherwise `icon` for a site in the icon set, or nothing for the lettered mark."
  ]
 }

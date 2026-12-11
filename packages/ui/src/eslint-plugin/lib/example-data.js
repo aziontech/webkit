@@ -137,8 +137,8 @@ export const EXAMPLE_DATA_MESSAGES = {
     'its own sandbox. Drop allow-same-origin, or build the token list with Embed, which adds it ' +
     'only for a foreign origin (audit A5-488).',
   'required-suffix':
-    'A "(Required)" word after a field label in an example or block. REQ-1 marks a required ' +
-    'field with a lone * after its label: set required on Field or SettingsRow and drop the word ' +
+    'A "(Required)" word after a field label in an example or block. REQ-2 marks a required ' +
+    'field with a Required tag after its label: set required on Field or SettingsRow and drop the word ' +
     '(audit A6-249).',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +

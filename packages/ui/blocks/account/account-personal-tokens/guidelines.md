@@ -25,7 +25,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` bound with `
 
 ### C. Token table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
 
-One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`. Columns: Name, Description (muted; `No description` when empty), Status, Expires, Last used, Created, and the row menu. Status uses `TableCellStatus`: Active (success), `Expires in N days` within 7 days (warning), Expired (danger), Revoked (secondary). Last used and Created use `TableCellTime` (relative time, exact time on the tooltip, the creator's avatar on Created); a token never used reads `Never used`.
+One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`. Columns: Name, Description (muted; `No description` when empty), Status, Expires, Last used, Created, and the row menu. Status uses `TableCellStatus`: Active (success), `Expires in N days` within 7 days (warning), Expired (danger), Revoked (neutral). Last used and Created use `TableCellTime` (relative time, exact time on the tooltip, the creator's avatar on Created); a token never used reads `Never used`.
 
 ### D. Row actions — `DropdownMenu` (required)
 
@@ -183,7 +183,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `create/create-drawer` — the drawer pattern behind Create.
-- `account/account-team-permissions` — who can do what; tokens act with the creator's permissions.
-- `account/account-activity-history` — where token creation and revocation are audited.
+- `view/view-table`: the list page this one follows.
+- `create/create-drawer`: the drawer pattern behind Create.
+- `account/account-team-permissions`: who can do what; tokens act with the creator's permissions.
+- `account/account-activity-history`: where token creation and revocation are audited.

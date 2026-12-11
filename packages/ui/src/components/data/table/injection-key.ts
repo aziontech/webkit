@@ -197,9 +197,9 @@ export interface TableColumn {
   header?: string
   /** Allow sorting on this column; overrides the table-wide `sortable`. */
   sortable?: boolean
-  /** Flex weight; the principal column uses 2 (see `principal`). */
+  /** Flex weight; the principal column takes one step more than any other column (see `principal`). */
   grow?: 1 | 2 | 3
-  /** Mark this as the principal column — it defaults to `grow: 2`. When no column sets it, the first non-checkbox column is principal. */
+  /** Mark this as the principal column: it defaults to `grow: 2`, or `grow: 3` in a DataTable where another column sets `grow: 2` or more, so it always takes the largest share. When no column sets it, the first non-action column is principal. */
   principal?: boolean
   /** Pin this column to the start or end edge. */
   frozen?: 'start' | 'end'
@@ -208,15 +208,21 @@ export interface TableColumn {
   /**
    * Minimum width (px). The column resolves to the widest of this floor and its own content (its header, with
    * the sort affordance, and every rendered cell) — one width for the whole column, so a chip column reserves
-   * nothing it is not using and never clips a chip. `width` wins when both are set.
+   * nothing it is not using and never clips a chip. `width` wins when both are set. A column with a
+   * minWidth and no grow is a short value: it keeps its content width and leaves the spare width to the
+   * principal, long-text and grow columns.
    */
   minWidth?: number
-  /** Cell alignment. */
+  /** Cell alignment; end aligns a number column, which then keeps its content width like a short value. */
   align?: 'start' | 'center' | 'end'
   /** Body cell type (action renders a 40px trailing cell, auto-pinned to the right edge). */
   type?: 'default' | 'action'
   /** Drag-to-resize on this column's header (defaults true; frozen and action columns never resize). */
   resizable?: boolean
+  /** Draws a grip in this column's header that drags it, or moves it with the arrow keys, among its neighbours (defaults false; frozen and action columns never move). */
+  movable?: boolean
+  /** Draws a line on this column's end edge, in its header and every row (defaults false; the last column of a row never draws one). */
+  divided?: boolean
   /** Column label in CollectionPreferences and the stacked layout when `header` is not a string. */
   label?: string
   /** Lists the column as hideable in CollectionPreferences (defaults true; action columns default false). */

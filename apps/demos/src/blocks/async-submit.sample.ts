@@ -180,7 +180,7 @@ export const sampleFailedSteps: AsyncSubmitStep[] = [
         id: '2',
         time: '13:47:56',
         type: 'text',
-        message: '214 modules transformed · dist/assets 1.2 MB'
+        message: '214 modules transformed, dist/assets 1.2 MB'
       },
       {
         id: '3',

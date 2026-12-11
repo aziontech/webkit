@@ -4,16 +4,16 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 1cf083f52093e9b63161a2c8e61926c69d08761c3167fd16c2174620edb513f2
+checksum: 8438e8049606575787ea7932bc85b8640e24de255bae2b6e50821034597aa52a
 created: 2026-09-26
-last_updated: 2026-11-25
+last_updated: 2026-12-03
 ---
 
 # Network Map — Component Spec
 
 ## Purpose
 
-A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material — it takes no content and claims no space — but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.
+A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material (it takes no content and claims no space) but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.
 
 ## When to use
 
@@ -24,17 +24,17 @@ A decorative, full-bleed layer that paints the dotted world map with Azion's dat
 
 ## When NOT to use
 
-- For a real node/edge diagram driven by data → use `flow-diagram`.
+- For a real node/edge diagram driven by data: use `flow-diagram`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 
 ## Related
 
-- `registration-frame` — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
+- `registration-frame`: the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
 
 ## Best practices
 
 - Give the layer a positioned ancestor (`relative overflow-hidden`); it fills that box and nothing else.
-- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the map inside that box — so a fade measures from the band's own edges. An offset box moves the fade's edges off the band's and makes the two placements fight.
+- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the map inside that box, so a fade measures from the band's own edges. An offset box moves the fade's edges off the band's and makes the two placements fight.
 - To make the map smaller or larger inside its box, set `scale` instead of resizing the layer. The map shrinks toward its `position` corner, so there is no hard edge and the fade keeps measuring from the band's edges.
 - Keep `opacity` low (the default `0.4`) when copy sits over the landmass; the data centers keep full strength so the network still reads.
 - For copy on one side of a band, park the map on the other side with `position` and fade it toward the copy (`position="right"` + `fade="left"`); the default stops need no consumer class.
@@ -42,7 +42,7 @@ A decorative, full-bleed layer that paints the dotted world map with Azion's dat
 - Leave `animated` off by default; turn it on for the one band per page whose subject is the network.
 - To nudge the map or let it run off the band, set `offsetX` / `offsetY` (for example `:offset-x="0.15"` to bleed right, `:offset-y="-0.1"` to bleed up) instead of offsetting the layer.
 - The landmass is the design's pixel map cell for cell (4,987 cells on a 10-unit grid), and the default `medium` density lights the design's data center field exactly: 172 cells, each metro a capital with up to two satellites, pulsing in the design's three phases. `low` lights the capitals alone (71); `high` adds 31 outlying data centers.
-- `asia` and `oceania` hold no data centers — the artwork carries no accent field there — so either region lights none and the map reads as landmass alone, which looks like a broken map or no coverage on a page: do not place them, and the Regions example leaves them out.
+- `asia` and `oceania` hold no data centers (the artwork carries no accent field there) so either region lights none and the map reads as landmass alone, which looks like a broken map or no coverage on a page: do not place them, and the Regions example leaves them out.
 
 ## Usage
 
@@ -95,10 +95,10 @@ A decorative, full-bleed layer that paints the dotted world map with Azion's dat
 
 - Visual states: `default`
 - `data-region`, `data-density` and `data-fade` on the root mirror their props; `data-fade` drives the mask that fades the layer out
-- `density="none"` draws the landmass alone, with no hole where a data center would be — every data center cell is also a landmass cell
+- `density="none"` draws the landmass alone, with no hole where a data center would be: every data center cell is also a landmass cell
 - `density` levels are cumulative: `low` (65 data centers) ⊂ `medium` (186) ⊂ `high` (275); `core` carries a data center on every main Brazilian capital, so they light at every density
 - Each data center path carries `data-animated` (present only when `animated` is set) and `data-phase` (`0` / `1` / `2`), which select the pulse and its wave delay
-- The map always frames the whole world; `region` only chooses which data centers light — a data center renders when its cell falls inside the region's bounds, and a phase with no data center left renders no path
+- The map always frames the whole world; `region` only chooses which data centers light: a data center renders when its cell falls inside the region's bounds, and a phase with no data center left renders no path
 - `scale` sizes the map around the `position` anchor, so it renders at that fraction of its fitted size while the anchored edge stays put; a value of 0 or below falls back to `1`
 - `offsetX` / `offsetY` translate the map after `position` and `scale` place it, by that fraction of the map's own width / height; the sign is the direction (negative left / up, positive right / down), so each axis moves independently of the anchor
 - The default `scale` of `0.85` leaves room on both axes, so every `position` moves the map in any box shape. At `1` the fitted map fills one axis edge to edge, so `position` acts only on the other axis: `top` / `center` / `bottom` render alike in a wide box, and `left` / `center` / `right` in a tall one
@@ -111,7 +111,7 @@ A decorative, full-bleed layer that paints the dotted world map with Azion's dat
 | ----------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
 | `animated` set — data center pulse, three waves at 0 / 400 / 700ms, two pulses each, then still | `animate-pulse-settle` | catalog `pulse-settle` (2s, 2 runs; last wave ends at 4.7s) | `motion-reduce:animate-none` (static data centers) |
 
-| `traffic` with `animated` — a packet grows out of one data center, crosses its ray and is absorbed into the other (dash length 0 → 30 → 0 and offset 0 → −100 over the first 45% of the ray's cycle, then parked); each ray stops by itself within 4.8 s of mount, on a parked frame | Web Animations API on each packet path; every ray on its own 3.4–6.2 s clock so the field never pulses in step, with a finite iteration count that ends either at the 4.8 s mark (when that falls in the parked part of the cycle) or at the last whole cycle before it | — (one-off geometry, no token) | none: the packets stay parked at zero length and the links draw at 0.24 instead of 0.12, the still frame of the mesh |
+| `traffic` with `animated` — a packet grows out of one data center, crosses its ray and is absorbed into the other (dash length 0 > 30 > 0 and offset 0 > −100 over the first 45% of the ray's cycle, then parked); each ray stops by itself within 4.8 s of mount, on a parked frame | Web Animations API on each packet path; every ray on its own 3.4–6.2 s clock so the field never pulses in step, with a finite iteration count that ends either at the 4.8 s mark (when that falls in the parked part of the cycle) or at the last whole cycle before it | — (one-off geometry, no token) | none: the packets stay parked at zero length and the links draw at 0.24 instead of 0.12, the still frame of the mesh |
 
 Static by default: without `animated` no data center carries an animation class. `traffic` builds the mesh from the lit data centers, deterministically (a fixed-seed generator, so server and client and every export draw the same network): 14 participants by farthest-point sampling, each linked to at least two and at most three others no closer than 60 map units, each ray a quadratic bowed 5–9% of its length to a random side. Links are `--border-strong`, packets `--primary`, both `non-scaling-stroke` so they stay hairlines at any size. The server renders the links and the parked packets; the packets start on mount.
 
@@ -131,7 +131,7 @@ Static by default: without `animated` no data center carries an animation class.
 ## Accessibility (WCAG 2.1 AA)
 
 - Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims are carried by the band's copy, never by the artwork
-- Keyboard map: none — the layer is not focusable and has no interactive parts
+- Keyboard map: none: the layer is not focusable and has no interactive parts
 - Visible focus: not applicable (nothing receives focus)
 - Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
 - `motion-reduce:animate-none` stops the pulse under reduced motion
@@ -140,15 +140,15 @@ Static by default: without `animated` no data center carries an animation class.
 
 ## Examples
 
-`region`, `density` and `fade` are this component's multi-option axes — its equivalent of `kind` — so each gets one composite story in place of Types / Sizes, which it does not have. `animated` is the one state prop, so it gets the one state story. `position` is left to the Default story's controls: it only shows when the box's ratio differs from the region's, so nine frames of the same map would teach little. `scale`, `offsetX` and `offsetY` are left there too, since they are continuous ranges rather than sets of options.
+`region`, `density` and `fade` are this component's multi-option axes (its equivalent of `kind`) so each gets one composite story in place of Types / Sizes, which it does not have. `animated` is the one state prop, so it gets the one state story. `position` is left to the Default story's controls: it only shows when the box's ratio differs from the region's, so nine frames of the same map would teach little. `scale`, `offsetX` and `offsetY` are left there too, since they are continuous ranges rather than sets of options.
 
 - Default
-- Regions — composite story rendering every `region` value that holds data centers side-by-side (`asia` and `oceania` are left out).
-- Densities — composite story rendering every `density` value side-by-side.
-- Fades — composite story rendering every `fade` value side-by-side.
-- Traffic — `traffic` with `animated` over the Atlantic at high density.
-- Animated — state story; the Default args plus `animated: true`.
-- Markdown — a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Regions: composite story rendering every `region` value that holds data centers side-by-side (`asia` and `oceania` are left out).
+- Densities: composite story rendering every `density` value side-by-side.
+- Fades: composite story rendering every `fade` value side-by-side.
+- Traffic: `traffic` with `animated` over the Atlantic at high density.
+- Animated: state story; the Default args plus `animated: true`.
+- Markdown: a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

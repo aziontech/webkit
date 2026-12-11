@@ -23,17 +23,17 @@
 
 ## Don’t
 
-- The action needs a visible label → use `button`.
-- Copying a value to the clipboard → use `copy-button`, which already wires the icon swap, the tooltip and the `copy` event.
-- Choosing one of a few mutually exclusive options → use `toggle-group`.
+- The action needs a visible label: use `button`.
+- Copying a value to the clipboard: use `copy-button`, which already wires the icon swap, the tooltip and the `copy` event.
+- Choosing one of a few mutually exclusive options: use `toggle-group`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — labelled counterpart; sizes line up and its `text` variant matches `ghost` here.
-- [copy-button](copy-button.md) — IconButton plus Tooltip with the clipboard write built in.
-- [tooltip](tooltip.md) — wrap an IconButton to show its name on hover and focus.
-- [split-button](split-button.md) — uses an IconButton as its chevron menu toggle.
+- [button](button.md): labelled counterpart; sizes line up and its `text` variant matches `ghost` here.
+- [copy-button](copy-button.md): IconButton plus Tooltip with the clipboard write built in.
+- [tooltip](tooltip.md): wrap an IconButton to show its name on hover and focus.
+- [split-button](split-button.md): uses an IconButton as its chevron menu toggle.
 
 ## Props
 

@@ -1,12 +1,14 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import Timestamp from '@aziontech/ui/timestamp'
 
   import { buildApplication as APP } from '../sample'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
   import SummaryStateBand from './summary-state-band.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
@@ -16,9 +18,6 @@
   }
 
   defineProps<ApplicationBuildOverviewProps>()
-
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 
   const menu = [
     [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
@@ -41,87 +40,100 @@
           :menu="menu"
         />
 
-        <div
-          class="grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
-        >
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Deployment</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Link
-                :label="APP.deployment"
-                :href="`/deployments/${APP.deployment}`"
-                size="small"
-              />
-              <Tag
-                label="Production"
-                severity="neutral"
-                size="small"
-                class="shrink-0"
-              />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Domains</span>
-            <div class="flex min-h-7 min-w-0 items-center">
-              <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Status</span>
-            <div class="flex min-h-7 min-w-0 items-center">
-              <StatusIndicator
-                severity="success"
-                label="Ready"
-              />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Created</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-sm text-(--text-default)"
-                >{{ ago('2026-11-10T09:00:00Z') }} by Priya Patel</span
-              >
+        <SummaryFacts>
+          <SummaryFact
+            label="Deployment"
+            class="lg:col-span-2"
+          >
+            <TableCellLink
+              :label="APP.deployment"
+              :href="APP.deploymentHref"
+              destination="Deployments"
+            />
+            <Tag
+              label="Production"
+              severity="neutral"
+              size="small"
+              class="shrink-0"
+            />
+          </SummaryFact>
+          <SummaryFact
+            label="Domains"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
+          </SummaryFact>
+          <SummaryFact
+            label="Status"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <StatusIndicator
+              severity="success"
+              label="Ready"
+            />
+          </SummaryFact>
+          <SummaryFact
+            label="Created"
+            class="lg:col-span-2"
+          >
+            <span
+              data-testid="resource-detail__created"
+              class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm"
+            >
               <Avatar
-                alt="Priya Patel"
-                label="Priya Patel"
+                :src="APP.createdByAvatar"
+                :alt="APP.createdBy"
+                :label="APP.createdBy"
                 size="small"
                 variant="square"
                 class="shrink-0"
               />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Source</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-sm)">
-              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <i
-                  class="az az-github shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
+              <span
+                dir="auto"
+                class="truncate text-(--text-default)"
+                >{{ APP.createdBy }}</span
+              >
+              <span class="shrink-0 text-(--text-muted)">
+                <Timestamp
+                  :value="APP.createdAt"
+                  format="relative"
                 />
-                <span class="truncate text-body-sm text-(--text-default)">{{
-                  APP.repository
-                }}</span>
               </span>
-              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <i
-                  class="az az-git-branch shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
-                />
-                <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
-              </span>
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Framework</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+            </span>
+          </SummaryFact>
+          <SummaryFact
+            label="Source"
+            value-class="gap-(--spacing-sm)"
+            class="lg:col-span-2"
+          >
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
-                class="az-color az-vue shrink-0 text-body-lg"
+                class="az az-github shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">Vue</span>
-            </div>
-          </div>
-        </div>
+              <span class="truncate text-body-sm text-(--text-default)">{{ APP.repository }}</span>
+            </span>
+            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+              <i
+                class="az az-git-branch shrink-0 text-(--text-muted)"
+                aria-hidden="true"
+              />
+              <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
+            </span>
+          </SummaryFact>
+          <SummaryFact
+            label="Framework"
+            class="lg:col-span-2"
+          >
+            <i
+              class="az-color az-vue shrink-0 text-body-lg"
+              aria-hidden="true"
+            />
+            <span class="truncate text-body-sm text-(--text-default)">Vue</span>
+          </SummaryFact>
+        </SummaryFacts>
 
         <SummaryStateBand docs="https://example.com/docs/cli">
           <p

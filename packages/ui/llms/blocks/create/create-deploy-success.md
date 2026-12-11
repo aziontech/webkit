@@ -1,11 +1,11 @@
 # CreateDeploySuccess (`create/create-deploy-success`)
 
-> The outcome screen a create flow ends on, in the terminal column of the wizard page: a heading with its lead and, for a Git source, the scope as a Tag; the deployment card with the service name with a Live Tag and its creation time, Visit site, the domain with Add custom domain, and the repository with its branch; the Resources list that tags each row Created or Bound; Next steps as `IntegrationCard`s that open the docs or carry on in the console; Get started with the CLI or GitHub Actions for a resource made from the CLI; and the Manage service button (Manage resource when nothing serves it yet). Any create flow can end on it, with its own title and, when there is no Git source, no scope. Built from `Card`, `IntegrationCard`, `Tag`, `Button`, `Link`, `Tooltip`, `Item`, `ToggleGroup` and `CodeBlock`.
+> The outcome screen a create flow ends on, in the terminal column of the wizard page: a heading with its lead; the deployment card with the service name with a Live StatusIndicator and its creation time, Visit site, the domain with Add custom domain, and the repository with its branch; the Resources list that tags each row Created or Bound; Next steps as `IntegrationCard`s that open the docs or carry on in the console; Get started with the CLI or GitHub Actions for a resource made from the CLI; and the Manage service button (Manage resource when nothing serves it yet). Any create flow can end on it, with its own title and, when there is no Git source, no scope. Built from `Card`, `IntegrationCard`, `StatusIndicator`, `Tag`, `Button`, `TableCellLink`, `Item`, `ToggleGroup` and `CodeBlock`.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-success/create-deploy-success.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-success")`
-- Components: [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Link](../../components/link.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md)
+- Components: [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Link](../../components/link.md), [StatusIndicator](../../components/status-indicator.md), `TableCellLink`, [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md)
 - Skills: `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -31,11 +31,11 @@ The screen a create flow ends on. The user has just watched a deploy finish and 
 
 ### A. Outcome heading — `Tag` (required)
 
-A large `h1` stating the outcome and one muted lead sentence under it. For a Git source the lead ends with the scope as a secondary `Tag` with the provider glyph; without a Git source there is no scope tag. The heading enters with the content animation and respects reduced motion.
+A large `h1` stating the outcome and one muted lead sentence under it. The lead names no source: the repository row of the deployment card already shows it. The heading enters with the content animation and respects reduced motion.
 
-### B. Deployment card — `Card`, `Tag`, `Button`, `Link`, `Tooltip` (required)
+### B. Deployment card — `Card`, `StatusIndicator`, `Button`, `Link`, `TableCellLink` (required)
 
-The live service: the service name as an `h2` with a small success `Tag` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (an `inline` `Link` in body-sm text, the same size as the link `Button` beside it, with `target="_blank"`) with Add custom domain beside it (a small `Button variant="link"` with `href`), and one row for the repository (the same `inline` `Link`) with its branch. Each external `Link` carries a `Tooltip` naming where it goes and its external-link glyph. Never hand-roll the anchors. Leave the card out when nothing serves the resource yet.
+The live service: the service name as an `h2` with a success `StatusIndicator` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (a `TableCellLink` with the external `href`: default text, underlined on hover, the external-link glyph, Open … in a new tab as its tooltip and the new-tab notice for screen readers) with Add custom domain beside it (a small `Link` with `href`: it goes to another page, so it is a link, never a `Button`), and one row for the repository (the same `TableCellLink`) with its branch. A value that opens something reads as text, not in the link colour (LNK-1). Never hand-roll the anchors. Leave the card out when nothing serves the resource yet.
 
 ### C. Resources list — `Card`, `Item`, `Tag` (required)
 
@@ -60,7 +60,7 @@ The block takes what the flow made through props and emits its actions; it fetch
 | Prop          | Type                              | What it does                                                                                      |
 | ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `title`       | `string`                          | The outcome heading, "Resource deployed" by default.                                              |
-| `description` | `string`                          | The lead sentence; "Source:" and the scope tag follow it when the deployment has a Git `source`.  |
+| `description` | `string`                          | The lead sentence under the heading.                                                              |
 | `deployment`  | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` leaves the card out when nothing serves it.       |
 | `resources`   | `DeploySuccessResource[]`         | One row per resource the flow created or bound.                                                   |
 | `nextSteps`   | `DeploySuccessNextStep[]`         | The next-step tiles; a step without `href` is a button that emits `next-step`.                    |
@@ -96,8 +96,8 @@ Then delete `sample.ts` and its import.
 
 - Lead with the outcome and the live address; the user came to see it work.
 - Tag every resource Created or Bound so the list doubles as a receipt of what the flow touched.
-- Open the domain and the repository in a new tab with `Link target="_blank"`, and a `Tooltip` saying so.
-- Drop the scope tag and the repository row when the flow had no Git source.
+- Open the domain and the repository in a new tab with `TableCellLink` and an absolute `href`; it adds the tooltip and the new-tab notice.
+- Drop the repository row when the flow had no Git source.
 - In CliCreated, replace the deployment card with next steps that deploy the resource, and add the Get started paths for the CLI and GitHub Actions.
 
 ## Don't
@@ -111,8 +111,8 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Heading:** the object and the past-tense result in sentence case, e.g. "Resource deployed", or "Resource created" when nothing serves it.
-- **Lead:** one sentence with a period, e.g. "You deployed a new resource." followed by "Source:" and the source tag. Never a dangling fragment after the period.
-- **Status tag:** one word, e.g. "Live"; resource tags "Created" or "Bound".
+- **Lead:** one sentence with a period, e.g. "You deployed a new resource." Never a dangling fragment after the period; the source is the repository row of the deployment card, not repeated in the lead.
+- **Status:** one word in a `StatusIndicator`, e.g. "Live"; resource tags "Created" or "Bound".
 - **Links:** verb first, e.g. "Visit site", "Add custom domain"; tooltips name the target, e.g. "Open acme/web-app in a new tab".
 - **Next steps:** title verb first in two or three words, e.g. "Customize domain", "View analytics"; description one sentence with a period.
 - **Exit:** "Manage service", or "Manage resource" when nothing serves it yet: the verb and its object.
@@ -121,23 +121,23 @@ Then delete `sample.ts` and its import.
 ## Accessibility
 
 - The heading is the page's only `h1`; the service name and the section titles are `h2`.
-- Links that open a new tab say so in their `Tooltip`, not only with the external-link glyph.
+- Links that open a new tab say so in their tooltip, not only with the external-link glyph (`TableCellLink` does it).
 - Glyphs in rows and cards are decorative and carry `aria-hidden="true"`; the Created or Bound tag gives the state in words.
 - A next-step card is one focusable link or button with a visible focus ring; its title and description are its name.
 - Focus order follows reading order: heading, deployment card, resources, next steps, Manage.
 
 ## States
 
-- Default: a deployed service from a Git source (`deployment` with a `source`), with the scope, the deployment card, four `resources` and three `nextSteps`.
+- Default: a deployed service from a Git source (`deployment` with a `source`), with the deployment card, four `resources` and three `nextSteps`.
 - CliCreated: a resource made from the CLI that nothing serves yet; `:deployment="null"` leaves out the deployment card, one resource row, next steps to deploy it here or on a new service, and `get-started` shows the Get started paths.
 
 ## Related
 
-- `detail/detail-deployment-logs` — the run this screen follows (InCreateFlow).
-- `create/create-deploy-template` — a flow that ends here.
-- `create/create-wizard` — its CreateAndDeploy variant ends here with its own title.
-- `detail/detail-get-started` — the source of the CLI and GitHub Actions steps the CliCreated state embeds; CliCreated copies its section verbatim, so change the command copy there first and copy it here.
-- `detail/detail-resource` — where Manage leads.
+- `detail/detail-deployment-logs`: the run this screen follows (InCreateFlow).
+- `create/create-deploy-template`: a flow that ends here.
+- `create/create-wizard`: its CreateAndDeploy variant ends here with its own title.
+- `detail/detail-get-started`: the source of the CLI and GitHub Actions steps the CliCreated state embeds; CliCreated copies its section verbatim, so change the command copy there first and copy it here.
+- `detail/detail-resource`: where Manage leads.
 
 ## Variants
 
@@ -177,7 +177,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   export interface DeploySuccessProps {
     /** The outcome heading. */
     title?: string
-    /** The lead sentence; the scope tag follows it when the deployment has a Git source. */
+    /** The lead sentence under the heading. */
     description?: string
     /** The live service; null leaves the card out when nothing serves the resource. Left out, the sample renders. */
     deployment?: DeploySuccessDeployment | null
@@ -210,8 +210,6 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   const currentDeployment = computed(() =>
     props.deployment === undefined ? sampleDeployment : props.deployment
   )
-  const source = computed(() => currentDeployment.value?.source)
-  const lead = computed(() => (source.value ? `${props.description} Source:` : props.description))
   const currentResources = computed(() => props.resources ?? sampleResources)
   const currentNextSteps = computed(() => props.nextSteps ?? sampleNextSteps)
   const manageLabel = computed(() =>
@@ -230,17 +228,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             class="animate-content-enter motion-reduce:animate-none flex w-full flex-col gap-(--spacing-2xs)"
           >
             <h1 class="text-balance text-title-md text-(--text-default)">{{ title }}</h1>
-            <p
-              class="flex flex-wrap items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
-            >
-              {{ lead }}
-              <Tag
-                v-if="source"
-                :label="source.scope"
-                severity="neutral"
-                :icon="source.icon"
-              />
-            </p>
+            <p class="text-body-sm text-(--text-muted)">{{ description }}</p>
           </header>
 
           <div
@@ -275,7 +263,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
                       <Item.Content>
                         <Item.Title>{{ resource.name }}</Item.Title>
                         <Item.Description>
-                          {{ resource.kind }} · {{ resource.reference }}
+                          {{ resource.kind }}: {{ resource.reference }}
                         </Item.Description>
                       </Item.Content>
                       <Item.Actions>
@@ -348,7 +336,6 @@ export const sampleDeployment: DeploySuccessDeployment = {
   url: 'https://web-app-k3x9q2.example.com',
   addDomainHref: '/services/1482736015?name=web-app&tab=settings',
   source: {
-    scope: 'acme',
     icon: 'az az-github',
     repository: 'acme/web-app',
     href: 'https://github.example.com/acme/web-app',
@@ -387,7 +374,7 @@ export const sampleResources: DeploySuccessResource[] = [
     icon: 'az az-inbox',
     name: 'web-app-assets',
     state: 'created',
-    reference: '24 files · 1.2 MB'
+    reference: '24 files, 1.2 MB'
   }
 ]
 
@@ -661,8 +648,8 @@ jobs:
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Link from '@aziontech/ui/link'
-  import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { computed } from 'vue'
 
   import type { DeploySuccessDeployment } from '../types'
@@ -687,10 +674,9 @@ jobs:
               <h2 class="min-w-0 truncate text-title-sm text-(--text-default)">
                 {{ deployment.name }}
               </h2>
-              <Tag
+              <StatusIndicator
                 label="Live"
                 severity="success"
-                size="small"
               />
             </div>
             <span class="text-body-sm text-(--text-muted)">{{ deployment.created }}</span>
@@ -715,28 +701,16 @@ jobs:
                 class="az az-globe shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <div class="min-w-0">
-                <Tooltip
-                  :content="`Open ${deployment.domain} in a new tab`"
-                  class="w-full"
-                >
-                  <span class="text-body-sm">
-                    <Link
-                      :label="deployment.domain"
-                      :href="deployment.url"
-                      target="_blank"
-                      inline
-                    />
-                  </span>
-                </Tooltip>
-              </div>
+              <TableCellLink
+                :label="deployment.domain"
+                :href="deployment.url"
+              />
             </span>
-            <Button
-              label="Add custom domain"
-              variant="link"
-              size="small"
-              icon="az az-circle-plus"
+            <Link
               :href="deployment.addDomainHref"
+              label="Add custom domain"
+              icon="az az-circle-plus"
+              size="small"
             />
           </li>
           <li
@@ -749,21 +723,10 @@ jobs:
                 class="shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <div class="min-w-0">
-                <Tooltip
-                  :content="`Open ${source.repository} in a new tab`"
-                  class="w-full"
-                >
-                  <span class="text-body-sm">
-                    <Link
-                      :label="source.repository"
-                      :href="source.href"
-                      target="_blank"
-                      inline
-                    />
-                  </span>
-                </Tooltip>
-              </div>
+              <TableCellLink
+                :label="source.repository"
+                :href="source.href"
+              />
             </span>
             <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
               <i
@@ -788,8 +751,6 @@ export type DeploySuccessResourceState = 'created' | 'bound'
 
 /** The Git source the service deploys from. */
 export interface DeploySuccessSource {
-  /** The account or organization, shown as the scope tag in the lead. */
-  scope: string
   /** Provider glyph class. */
   icon: string
   /** The repository as owner and name. */
@@ -812,7 +773,7 @@ export interface DeploySuccessDeployment {
   url: string
   /** Where Add custom domain leads. */
   addDomainHref: string
-  /** The Git source; left out, the lead drops the scope tag and the repository row. */
+  /** The Git source; left out, the card drops the repository row. */
   source?: DeploySuccessSource
 }
 

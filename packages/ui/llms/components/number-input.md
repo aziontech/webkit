@@ -18,13 +18,13 @@
 
 ## Don’t
 
-- The value is free text → use `input`.
-- The user picks from a fixed set of numbers → use `select`.
+- The value is free text: use `input`.
+- The user picks from a fixed set of numbers: use `select`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [input](input.md) — free-text sibling with the same field API.
+- [input](input.md): free-text sibling with the same field API.
 
 ## Props
 

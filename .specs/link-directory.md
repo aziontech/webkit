@@ -4,16 +4,16 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 4
-checksum: c6907beae24dde26a6ef9c5e027cf34ca820a50409f18f05e57859ea805ed051
+checksum: a71b2b6124d3bcba7ea5d4c035f6a91c47d5b08db1935c75cb60062e8b5b890a
 created: 2026-09-24
-last_updated: 2026-11-18
+last_updated: 2026-12-10
 ---
 
 # Column Navigation — Component Spec
 
 ## Purpose
 
-A directory of destinations laid out in columns on one set of shared hairlines: each column carries an overline heading over a rule, then its rows — a glyph, the destination's name, and one line of what it is. It is the page-level navigation band a marketing page closes a section with, so a reader who got that far can leave for anything the platform holds without going back to the bar.
+A directory of destinations laid out in columns on one set of shared hairlines: each column carries an overline heading over a rule, then its rows, a glyph, the destination's name, and one line of what it is. It is the page-level navigation band a marketing page closes a section with, so a reader who got that far can leave for anything the platform holds without going back to the bar.
 
 ## When to use
 
@@ -25,25 +25,25 @@ A directory of destinations laid out in columns on one set of shared hairlines: 
 
 ## When NOT to use
 
-- For the header's mega-menu → use `navigation-menu`, which owns the trigger, the panel, and the open/closed state this block deliberately has none of.
-- For a set of claims rather than destinations → use `card-grid` with `feature-item`, or `bento-grid` when the claims are unequal.
-- For the site-wide link directory at the foot of the page → use `footer`, which already lays its columns out.
-- For a trail back up the current hierarchy → use `breadcrumb`.
-- For the headings of the page currently being read → use `doc-table-of-contents`.
+- For the header's mega-menu: use `navigation-menu`, which owns the trigger, the panel, and the open/closed state this block deliberately has none of.
+- For a set of claims rather than destinations: use `card-grid` with `feature-item`, or `bento-grid` when the claims are unequal.
+- For the site-wide link directory at the foot of the page: use `footer`, which already lays its columns out.
+- For a trail back up the current hierarchy: use `breadcrumb`.
+- For the headings of the page currently being read: use `doc-table-of-contents`.
 
 ## Related
 
-- `card-grid` — the equal-cell grid whose `divider` register draws its rules the same way; reach for it when the cells are cards rather than columns of links.
-- `bento-grid` — unequal cells on the same shared rules.
-- `navigation-menu` — the same anatomy inside an overlay, with a trigger and a panel.
-- `footer` — the other place a directory of links is laid out in columns.
-- `module` / `registration-frame` — the frame this block is normally dropped into.
+- `card-grid`: the equal-cell grid whose `divider` register draws its rules the same way; reach for it when the cells are cards rather than columns of links.
+- `bento-grid`: unequal cells on the same shared rules.
+- `navigation-menu`: the same anatomy inside an overlay, with a trigger and a panel.
+- `footer`: the other place a directory of links is laid out in columns.
+- `module` / `registration-frame`: the frame this block is normally dropped into.
 
 ## Best practices
 
 - Name the block with `ariaLabel`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
 - Let the grid draw the rules: a column paints the page canvas and the 1px gaps between columns are the hairlines, so a border added inside a column doubles them.
-- Keep the column count and the number of groups in step — four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.
+- Keep the column count and the number of groups in step: four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.
 - Give every row in a column a `description`, or give none of them one; a single row without its line reads as a mistake rather than as brevity.
 - Leave `href` empty for a destination that does not exist yet. The row still renders and still reads, and it does not answer the pointer or take focus.
 - Inside a framed page column, set the surrounding `registration-frame` to `flush` so the column's rules stay one hairline each.
@@ -89,12 +89,12 @@ A directory of destinations laid out in columns on one set of shared hairlines: 
 
 ## Sub-components
 
-- `link-directory-column/link-directory-column.vue` — one column of the directory: its overline heading over a rule, then the rows it holds, as a list that heading names.
-- `link-directory-item/link-directory-item.vue` — one destination row: a glyph, the destination's name, and one line of what it is.
+- `link-directory-column/link-directory-column.vue`: one column of the directory: its overline heading over a rule, then the rows it holds, as a list that heading names.
+- `link-directory-item/link-directory-item.vue`: one destination row: a glyph, the destination's name, and one line of what it is.
 
-Column props: `title` (`string`, default `''`) — the column's overline heading, which also names its list for a screen reader. Column slot: `default` — the column's rows, composed as `LinkDirectory.Item` elements.
+Column props: `title` (`string`, default `''`), the column's overline heading, which also names its list for a screen reader. Column slot: `default`, the column's rows, composed as `LinkDirectory.Item` elements.
 
-Item props: `icon` (`string`, default `''`) — icon-font class for the glyph, e.g. `az az-workloads`; `title` (`string`, default `''`) — the destination's name, the row's first line; `description` (`string`, default `''`) — one line of what the destination is, omitted when empty; `href` (`string`, default `''`) — the destination, where empty renders a row that is not a link and not focusable. Item event: `click` — `(event: MouseEvent, item: LinkDirectoryItemTarget)`, fired only by a row that has an `href`, with `item` carrying `{ title, href }` so a consuming app can `preventDefault()` and route the destination itself instead of reloading.
+Item props: `icon` (`string`, default `''`), icon-font class for the glyph, e.g. `az az-workloads`; `title` (`string`, default `''`): the destination's name, the row's first line; `description` (`string`, default `''`): one line of what the destination is, omitted when empty; `href` (`string`, default `''`): the destination, where empty renders a row that is not a link and not focusable. Item event: `click`, `(event: MouseEvent, item: LinkDirectoryItemTarget)`, fired only by a row that has an `href`, with `item` carrying `{ title, href }` so a consuming app can `preventDefault()` and route the destination itself instead of reloading.
 
 The compound `index.ts` annotates the `Object.assign` result with an explicit `typeof LinkDirectory & { Column: typeof LinkDirectoryColumn; Item: typeof LinkDirectoryItem }` type. Without it, declaration emit expands the root's private `Props` interface and `vue-tsc` fails with TS4082 ("default export of the module has or is using private name"). Do not simplify it back to a bare `Object.assign`.
 
@@ -139,7 +139,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | column surface                      | `var(--bg-canvas)`                                                             |
 | column heading rule                 | `var(--border-default)`                                                        |
 | typography (column heading)         | `.text-overline-md`                                                            |
-| column heading ink                  | `var(--text-default)`, underlined in `var(--primary)` (2px, a decorative mark) |
+| column heading ink                  | `var(--primary)`, the logo orange (owner-accepted exception in light, EB-2) |
 | typography (row title)              | `.text-label-md`                                                               |
 | row title ink                       | `var(--text-default)`                                                          |
 | typography (row description)        | `.text-body-sm`                                                                |
@@ -175,8 +175,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 - Default
-- Columns — the same directory at two, three and four tracks (justified: `columns` is the block's only variant axis — it declares no `variant` and no `size` — so this composite story is what `Types` is for every other component, and the fan-out is invisible on a single default block).
-- Rows — one column holding a row with no description and a row with nowhere to go (justified: `description` and an empty `href` are the row's two state deltas, and neither of them renders on the default block).
+- Columns: the same directory at two, three and four tracks (justified: `columns` is the block's only variant axis (it declares no `variant` and no `size`) so this composite story is what `Types` is for every other component, and the fan-out is invisible on a single default block).
+- Rows: one column holding a row with no description and a row with nowhere to go (justified: `description` and an empty `href` are the row's two state deltas, and neither of them renders on the default block).
 
 ## Constraints — DO NOT
 

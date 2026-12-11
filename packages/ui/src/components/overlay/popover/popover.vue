@@ -252,7 +252,7 @@
     :data-disabled="disabled || null"
     :data-side="side"
     :data-align="align"
-    class="inline-block"
+    class="inline-flex align-middle"
   >
     <slot />
   </div>

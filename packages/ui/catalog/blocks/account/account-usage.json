@@ -1,0 +1,31 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "The first load: three cards of Skeleton rows in place of the bands, the heading kept and Change plan disabled.",
+   "file": "blocks/account/account-usage/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The usage did not load: a danger Alert with Retry replaces the bands; Retry emits `retry`.",
+   "file": "blocks/account/account-usage/variants/error.vue"
+  },
+  {
+   "name": "NoSubscription",
+   "summary": "An account with no plan: no plan Tag and no Change plan; a flush EmptyState offers Choose a plan, which emits `change-plan`.",
+   "file": "blocks/account/account-usage/variants/no-subscription.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "A plan with no usage yet (`limits` is `[]`): a flush EmptyState says limits and usage appear when the first billing cycle starts.",
+   "file": "blocks/account/account-usage/variants/empty.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-usage/account-usage.vue",
+ "guidelinesFile": "blocks/account/account-usage/guidelines.md",
+ "fileSources": [
+  "sample.ts",
+  "usage-format.ts",
+  "parts/usage-bands.vue"
+ ]
+}

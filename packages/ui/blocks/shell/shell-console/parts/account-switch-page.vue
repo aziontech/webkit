@@ -123,8 +123,14 @@
     }
     currentAccountId.value = row.id
     toast.success(`Switched to ${row.name}.`, {
-      description: `ID ${row.id} · Client ID ${row.clientId}`
+      description: `ID ${row.id}, Client ID ${row.clientId}`
     })
+  }
+
+  const onAccountSelect = (_event: MouseEvent | KeyboardEvent, value: string) => {
+    if (value === 'switch-account') openSwitch()
+    const chosen = accounts.find((entry) => `organization:${entry.id}` === value)
+    if (chosen) chooseAccount(chosen)
   }
 
   const isMac = () => /mac/i.test(navigator.platform || navigator.userAgent || '')
@@ -151,7 +157,11 @@
 
 <template>
   <div>
-    <ShellConsole @sign-out="(event) => emit('sign-out', event)">
+    <ShellConsole
+      v-model:workspace-key="currentAccountId"
+      @account-select="onAccountSelect"
+      @sign-out="(event) => emit('sign-out', event)"
+    >
       <template #sidebar-header="{ compact }">
         <Tooltip
           v-if="!compact"
@@ -169,6 +179,8 @@
           >
             <Avatar
               :label="currentAccount.name"
+              :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+              :colors="currentAccount.colors"
               size="small"
               variant="square"
             />
@@ -202,6 +214,8 @@
             <template #leading>
               <Avatar
                 :label="currentAccount.name"
+                :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+                :colors="currentAccount.colors"
                 size="small"
                 variant="square"
               />
@@ -261,6 +275,8 @@
             <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
               <Avatar
                 :label="currentAccount.name"
+                :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+                :colors="currentAccount.colors"
                 size="medium"
                 variant="square"
               />
@@ -269,7 +285,7 @@
                   currentAccount.name
                 }}</span>
                 <span class="text-body-xs text-(--text-muted)"
-                  >Current · ID {{ currentAccount.id }} · Client ID
+                  >Current, ID {{ currentAccount.id }}, Client ID
                   {{ currentAccount.clientId }}</span
                 >
               </div>

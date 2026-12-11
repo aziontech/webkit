@@ -159,31 +159,24 @@ export function applyThemeOnce(
   return true
 }
 
-const CODE_EDITOR_LINE_HEIGHT = 16
-
 const toPixels = (raw: string, root: number, fallback: number): number => {
   const amount = parseFloat(raw)
-  if (Number.isNaN(amount) || amount <= 0) return fallback
-  return raw.endsWith('rem') ? amount * root : amount
+  if (Number.isNaN(amount) || amount < 0) return fallback
+  return Math.round((raw.endsWith('rem') ? amount * root : amount) * 10) / 10
 }
 
-export function fontFromTokens(element: Element) {
+export function metricsFromTokens(element: Element) {
   const style = getComputedStyle(element)
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  const fontSize = toPixels(
-    style.getPropertyValue('--text-body-code-sm-font-size').trim(),
-    root,
-    12
-  )
-  const lineHeight = toPixels(
-    style.getPropertyValue('--code-editor-line-height').trim(),
-    root,
-    CODE_EDITOR_LINE_HEIGHT
-  )
-  const family = style.getPropertyValue('--text-body-code-sm-font-family').trim()
+  const token = (name: string, fallback: number) =>
+    toPixels(style.getPropertyValue(`--${name}`).trim(), root, fallback)
+  const family = style.getPropertyValue('--text-label-code-sm-font-family').trim()
+  const padding = token('spacing-sm', 12)
   return {
     fontFamily: family ? `${family}, monospace` : 'monospace',
-    fontSize,
-    lineHeight: Math.round(lineHeight)
+    fontSize: token('text-label-code-sm-font-size', 12),
+    letterSpacing: token('text-label-code-sm-letter-spacing', 0),
+    lineHeight: Math.round(token('code-editor-line-height', 20)),
+    padding: { top: padding, bottom: padding }
   }
 }

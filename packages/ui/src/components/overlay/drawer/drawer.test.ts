@@ -291,7 +291,7 @@ describe('Drawer', () => {
     })
 
     describe('side prop flows through the injected context', () => {
-      it.each(['start', 'end'] as const)(
+      it.each(['start', 'end', 'bottom'] as const)(
         'renders the Teleported role=dialog panel for side=%s',
         async (side) => {
           const { getByTestId } = render(composed({ defaultOpen: true, side }))
@@ -301,6 +301,7 @@ describe('Drawer', () => {
           const dlg = panel()
           expect(dlg).not.toBeNull()
           expect(dlg!.getAttribute('role')).toBe('dialog')
+          expect(dlg!.getAttribute('data-side')).toBe(side)
         }
       )
     })

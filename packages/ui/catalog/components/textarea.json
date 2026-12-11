@@ -86,11 +86,11 @@
   "Capture multiple lines of free-form text (descriptions, comments, messages)."
  ],
  "avoidWhen": [
-  "The value is a single line → use `input`.",
-  "The value is strictly numeric → use `number-input`."
+  "The value is a single line: use `input`.",
+  "The value is strictly numeric: use `number-input`."
  ],
  "related": [
-  "`input` — single-line sibling with the same field API."
+  "`input`: single-line sibling with the same field API."
  ],
  "bestPractices": [
   "Give it a sensible default size; avoid auto-growing beyond the viewport.",

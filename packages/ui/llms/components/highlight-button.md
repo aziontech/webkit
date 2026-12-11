@@ -22,15 +22,15 @@
 
 ## Don’t
 
-- A regular primary or secondary action → use `button`.
-- An icon-only control → use `icon-button`.
-- A default action with related alternatives in a menu → use `split-button`.
+- A regular primary or secondary action: use `button`.
+- An icon-only control: use `icon-button`.
+- A default action with related alternatives in a menu: use `split-button`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — the default action control; adds `variant`, `iconPosition`, `animated`, `type` and a `leading` slot that this component does not have.
-- [icon-button](icon-button.md) — icon-only action when there is no room for a label.
+- [button](button.md): the default action control; adds `variant`, `iconPosition`, `animated`, `type` and a `leading` slot that this component does not have.
+- [icon-button](icon-button.md): icon-only action when there is no room for a label.
 
 ## Props
 

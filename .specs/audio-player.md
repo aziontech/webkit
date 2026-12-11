@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: bb533a460a1fe114eccecd11bbb92405b22e7bcb1f97ba6411b47a4a6a7b7205
+checksum: 5722629e6191e6694ac937d884ee72f7e815dee7608e3f215db4b9025b1db50d
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -24,17 +24,17 @@ A compact player for one audio clip: play and pause, a seek bar between the curr
 
 ## When NOT to use
 
-- Video, or audio that needs a picture → use `DocFrame` (a captured clip) or `Embed` (a hosted player).
-- Recording audio or a live voice conversation → use `PromptInput` and its dictate button.
-- A file of any type with a type-aware fallback → use `FilePreview`.
-- Background or decorative sound that the reader did not ask for → do not autoplay audio; leave it out.
+- Video, or audio that needs a picture: use `DocFrame` (a captured clip) or `Embed` (a hosted player).
+- Recording audio or a live voice conversation: use `PromptInput` and its dictate button.
+- A file of any type with a type-aware fallback: use `FilePreview`.
+- Background or decorative sound that the reader did not ask for: do not autoplay audio; leave it out.
 
 ## Related
 
-- `FilePreview` — the preview of a stored file of any type; an audio file can open in an `AudioPlayer` instead.
-- `ChatMessage` — the message an audio reply sits in.
-- `Slider` — the seek and volume controls inside this component.
-- `IconButton` — the play, mute and download controls inside this component.
+- `FilePreview`: the preview of a stored file of any type; an audio file can open in an `AudioPlayer` instead.
+- `ChatMessage`: the message an audio reply sits in.
+- `Slider`: the seek and volume controls inside this component.
+- `IconButton`: the play, mute and download controls inside this component.
 
 ## Best practices
 
@@ -206,11 +206,11 @@ _none_
 
 The component has no `variant` or `size`; the examples show the states an AI reply goes through and the optional controls.
 
-- Default — a clip with a title, its duration and the transcript.
-- Playback rates — the speed control with the Download link (`playbackRates`, `downloadable`, `fileName`), file `playback-rates.vue`.
-- Loading — the player while the speech is still being generated.
-- Error — the player when the audio cannot play, with the app's message and Try again.
-- Disabled — every control disabled.
+- Default: a clip with a title, its duration and the transcript.
+- Playback rates: the speed control with the Download link (`playbackRates`, `downloadable`, `fileName`), file `playback-rates.vue`.
+- Loading: the player while the speech is still being generated.
+- Error: the player when the audio cannot play, with the app's message and Try again.
+- Disabled: every control disabled.
 
 ## Constraints — DO NOT
 

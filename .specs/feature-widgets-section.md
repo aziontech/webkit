@@ -6,14 +6,14 @@ status: implemented
 spec_version: 10
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: d7d45153886b0cd4ecb727c2ad303a60ade12e2fc72cdd0c3125a1f9a060035b
+checksum: a713e38be4cbb693c762cc6eb41863c4fd6f46e3deba5bb4667e811df4b5b935
 ---
 
 # FeatureWidgetsSection — Component Spec
 
 ## Purpose
 
-The "three ways to start" band of a product page: a centered section title with up to two calls to action, over a bento grid where every cell is a live console scene (or an illustration) above a bold-led sentence and its affordances — a link button, a copy button that puts a prompt on the clipboard and confirms it with "Copied" for two seconds, or both. A cell's scene plays its beat while the pointer is over the cell. It is a page section — the site places it from a `{ _id: 'feature-widgets-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `button`, `registration-frame`, `bento-grid`, `illustration`, `highlight-button` and the Azion UI scene assets.
+The "three ways to start" band of a product page: a centered section title with up to two calls to action, over a bento grid where every cell is a live console scene (or an illustration) above a bold-led sentence and its affordances, a link button, a copy button that puts a prompt on the clipboard and confirms it with "Copied" for two seconds, or both. A cell's scene plays its beat while the pointer is over the cell. It is a page section: the site places it from a `{ _id: 'feature-widgets-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `button`, `registration-frame`, `bento-grid`, `illustration`, `highlight-button` and the Azion UI scene assets.
 
 ## When to use
 
@@ -22,13 +22,13 @@ The "three ways to start" band of a product page: a centered section title with 
 
 ## When NOT to use
 
-- For reasons without an action per cell → use `feature-tiles-section` (with pictures) or `capability-grid-section` (without).
-- For a long argument per feature → use `feature-scroll-section`.
+- For reasons without an action per cell: use `feature-tiles-section` (with pictures) or `capability-grid-section` (without).
+- For a long argument per feature: use `feature-scroll-section`.
 
 ## Related
 
-- `bento-grid` — the grid the cells are laid in.
-- `highlight-button` — the copy affordance a cell renders when it carries `copy`.
+- `bento-grid`: the grid the cells are laid in.
+- `highlight-button`: the copy affordance a cell renders when it carries `copy`.
 
 ## Best practices
 
@@ -99,7 +99,7 @@ The "three ways to start" band of a product page: a centered section title with 
 ## States
 
 - Visual states: `default`
-- Empty: when `items` is empty the band renders nothing — not the header, not the frame
+- Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
 - A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A failed write leaves the label as it was
 - The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
@@ -136,13 +136,13 @@ _none_
 - Keyboard map: `Tab` moves between the header actions and each cell's buttons; `Enter` / `Space` activates. The scene's hover beat is decorative, so keyboard users lose nothing without it.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the grid is an unnamed `bento-grid` inside that landmark, so the name is not duplicated; the cell lead is a `strong` inside the sentence, not a heading, so the outline stays the band's `h2`; a copy announces its "Copied" label through the page's one polite live region (`useAnnouncer`). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): lead `var(--text-default)`, copy `var(--text-muted)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the buttons' motion carries its own fallback; this band adds no motion.
-- Touch target ≥40×40 px — the cell buttons are medium `button` / `highlight-button`.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the buttons' motion carries its own fallback; this band adds no motion.
+- Touch target ≥40×40 px: the cell buttons are medium `button` / `highlight-button`.
 
 ## Examples
 
 - Default
-- Live scenes — each cell draws a `ConsoleMockup` fragment that plays while the pointer is over it; one cell carries a link and a copy button.
+- Live scenes: each cell draws a `ConsoleMockup` fragment that plays while the pointer is over it; one cell carries a link and a copy button.
 
 ## Constraints — DO NOT
 

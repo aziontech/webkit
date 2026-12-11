@@ -1,6 +1,6 @@
 # Quote Tabs
 
-> A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself — clicking a card brings that client's quotation in. It is the band a page reaches for when several customers have one strong sentence each and only one of them should be read at a time. The band owns the selection and nothing else. The featured quotation is `quote` in its `highlight` register, and every card is the same framed cell `logo-wall` draws, so a quotation and a client card look the same here as everywhere else on the page. The quotation travels sideways in the direction of the choice — a card later in the wall brings its quotation in from the right, an earlier one from the left — so the reader feels the wall as a sequence. Left alone it moves through the clients on its own, the way `media-tabs` does: a hairline along the panel's bottom edge fills toward the next client, and the band holds still while the reader points at it or works it from the keyboard.
+> A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself, clicking a card brings that client's quotation in. It is the band a page reaches for when several customers have one strong sentence each and only one of them should be read at a time. The band owns the selection and nothing else. The featured quotation is `quote` in its `highlight` register, and every card is the same framed cell `logo-wall` draws, so a quotation and a client card look the same here as everywhere else on the page. The quotation travels sideways in the direction of the choice (a card later in the wall brings its quotation in from the right, an earlier one from the left) so the reader feels the wall as a sequence. Left alone it moves through the clients on its own, the way `media-tabs` does: a hairline along the panel's bottom edge fills toward the next client, and the band holds still while the reader points at it or works it from the keyboard.
 
 - Import: `import QuoteTabs from '@aziontech/ui/quote-tabs'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -8,7 +8,7 @@
 
 ## When to use
 
-- Rendering page JSON, or you need a whole band with no custom content → the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`quote-tabs`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`quote-tabs`).
 - Use QuoteTabs in a hand-built SFC that needs the `#actions` slot.
 - To feature one client quotation at a time out of three to twelve peers, with every other client one click away on the wall below.
 - As a success-story band where the wall of customers and the quotation are the same content, not two lists.
@@ -18,27 +18,27 @@
 - Give the wall a full row: six clients fill it from `lg` up and three from below `sm`, so six or twelve leave no empty cell.
 - Give every item a `logo` in the client's own colours; it is drawn as-is on its card and in the featured quotation, so pick artwork that carries its own contrast on both themes. Without one, `mark` names a one-ink mark from the brand registry instead.
 - Let `clientName` default to the registry's label for `mark`; set it when the item has only a `logo`, or a client the registry does not carry. It is the card's accessible name, so it is never optional in practice.
-- Keep each quotation to one or two sentences, verbatim, without typed quotation marks — `quote` draws its own glyph. The panel holds the tallest quotation's height for all of them and floors the attribution and the `actions` control, so one much longer quotation opens a wide gap under every shorter one.
+- Keep each quotation to one or two sentences, verbatim, without typed quotation marks: `quote` draws its own glyph. The panel holds the tallest quotation's height for all of them and floors the attribution and the `actions` control, so one much longer quotation opens a wide gap under every shorter one.
 - Every card is a tab that features its client's quotation, so every item carries `text`. When the page has a quotation for only some clients, list only those: a logo with nothing to feature is not a tab. For a strip of client logos without quotations, use `logo-wall` (or `logo-wall-section` for one quotation beside the logos).
 - Keep each quotation readable inside `autoplayInterval`; raise the interval before shortening a verbatim quotation, and turn `autoplay` off when the band sits beside other moving content.
 
 ## Don’t
 
-- For one quotation on its own → use `quote` with `variant="highlight"`.
-- For a band of customer quotes the reader browses by client → use `client-quotes-section`.
-- For a wall whose cards link to each customer's story → use `logo-wall`.
-- For a moving strip of marks with no links → use `marquee`.
-- For switching a page's content between views → use `tabs`.
+- For one quotation on its own: use `quote` with `variant="highlight"`.
+- For a band of customer quotes the reader browses by client: use `client-quotes-section`.
+- For a wall whose cards link to each customer's story: use `logo-wall`.
+- For a moving strip of marks with no links: use `marquee`.
+- For switching a page's content between views: use `tabs`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [quote](quote.md) — the `highlight` register this band renders for the selected client.
-- [logo-wall](logo-wall.md) — the same framed client cells, as links out rather than as a selector.
-- [card-grid](card-grid.md) — the framed grid the cards are laid out on.
-- [registration-frame](registration-frame.md) — the registration frame the quotation panel is drawn in, with the same corner marks as the cards below it; also what a page wraps the band in to close its outer edges.
-- [client-quotes-section](client-quotes-section.md) — the page-section band of customer quotes browsed by client.
-- [media-tabs](media-tabs.md) — the same timer and progress hairline, for claims paired with a medium.
+- [quote](quote.md): the `highlight` register this band renders for the selected client.
+- [logo-wall](logo-wall.md): the same framed client cells, as links out rather than as a selector.
+- [card-grid](card-grid.md): the framed grid the cards are laid out on.
+- [registration-frame](registration-frame.md): the registration frame the quotation panel is drawn in, with the same corner marks as the cards below it; also what a page wraps the band in to close its outer edges.
+- [client-quotes-section](client-quotes-section.md): the page-section band of customer quotes browsed by client.
+- [media-tabs](media-tabs.md): the same timer and progress hairline, for claims paired with a medium.
 
 ## Props
 
@@ -70,10 +70,10 @@
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on each card
-- The band is two regions: the quotation panel on top, drawn as a `registration-frame` with all four corner marks and only its bottom rule — the seam it shares with the wall of client cards below it. The band draws no outer frame of its own, exactly like `logo-wall`: the wall's flush grid pulls its right and bottom rules onto whatever frames the band, so a page places it inside its framed column (a `registration-frame` with `borders="y"`, the column supplying the sides) and every edge is a single hairline, never doubled against the page's own rules
+- The band is two regions: the quotation panel on top, drawn as a `registration-frame` with all four corner marks and only its bottom rule, the seam it shares with the wall of client cards below it. The band draws no outer frame of its own, exactly like `logo-wall`: the wall's flush grid pulls its right and bottom rules onto whatever frames the band, so a page places it inside its framed column (a `registration-frame` with `borders="y"`, the column supplying the sides) and every edge is a single hairline, never doubled against the page's own rules
 - The wall is a `card-grid` of framed cells at 3:2, three columns below `lg` and six from `lg`, drawn from `--border-default`; each cell is one card
 - `data-active` marks the selected card; it sits on `--bg-selected` while the others rest on the plain surface
-- Hover paints `--bg-hover` as a `::before` ghost layer over a resting card; the selected card shows no ghost. A card reveals no link label — clicking it selects, it never navigates
+- Hover paints `--bg-hover` as a `::before` ghost layer over a resting card; the selected card shows no ghost. A card reveals no link label: clicking it selects, it never navigates
 - The panel renders every item's `quote` with `variant="highlight"` in one shared grid cell; only the selected one is visible, and the others are transparent (`opacity-0`), `inert` and `aria-hidden`. The panel is therefore always as tall as the tallest quotation, so its height never changes between clients or during a change. They are hidden by opacity, never by `visibility: hidden`: a registry mark's SVG clip path is resolved by id from its first copy in the document, and a clip path inside a `visibility: hidden` subtree clips every copy of that mark to nothing
 - The visible quotation fills that held height, and `quote` gives the slack to the quotation itself, so the attribution and the `actions` control sit on the same line for every client and a change of client never moves them
 - `data-direction` on the panel is `forward` when the new card sits after the previous one in the wall and `back` when it sits before it; an arrow key that wraps keeps its own direction (`ArrowRight` from the last card to the first is `forward`, `ArrowLeft` from the first to the last is `back`). It decides which side the quotations travel to and from

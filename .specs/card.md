@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6473
   node_id: 562:6473
-checksum: ed9481f1e87e0ccae98167ac3a0dd35dbe9fd1dda86eb95527abadd0e1ddee53
+checksum: 4c1d4d40bc85c06f09494f68ef95e4c4334f4c291ad14a77af9e317919f2c01f
 created: 2026-05-22
 last_updated: 2026-11-21
 ---
@@ -29,21 +29,21 @@ A bordered surface that groups related content under a title, with a header, a b
 
 ## When NOT to use
 
-- The surface sits above the page as a modal or a side sheet → use `dialog` or `drawer`.
-- It is one tier of a pricing comparison → use `pricing-card`.
-- It is a framed cell or band of a marketing page → use `registration-frame` or `card-grid`.
-- It is a single row of title, description, media and actions → use `item`.
-- It is one record of a resource list shown as cards, with selection and fields → use `card-list` (with `useCollection`).
-- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state) → use `integration-card`.
+- The surface sits above the page as a modal or a side sheet: use `dialog` or `drawer`.
+- It is one tier of a pricing comparison: use `pricing-card`.
+- It is a framed cell or band of a marketing page: use `registration-frame` or `card-grid`.
+- It is a single row of title, description, media and actions: use `item`.
+- It is one record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state): use `integration-card`.
 
 ## Related
 
-- `item` — rows inside the card; with `padded` set to false, an `Item` list runs its dividers to the card edges.
-- `integration-card` — the catalog tile, split out of Card in 6.0.
-- `pricing-card` — pricing tier card with its own price hierarchy and action.
-- `card-grid` — responsive grid of cells for marketing pages.
-- `panel` — the layered shell behind overlays, not an in-page card.
-- `empty-state` — goes in the default slot when the card has no data yet.
+- `item`: rows inside the card; with `padded` set to false, an `Item` list runs its dividers to the card edges.
+- `integration-card`: the catalog tile, split out of Card in 6.0.
+- `pricing-card`: pricing tier card with its own price hierarchy and action.
+- `card-grid`: responsive grid of cells for marketing pages.
+- `panel`: the layered shell behind overlays, not an in-page card.
+- `empty-state`: goes in the default slot when the card has no data yet.
 
 ## Best practices
 
@@ -176,12 +176,12 @@ A bordered surface that groups related content under a title, with a header, a b
 
 ## Examples
 
-- Default — title header + default slot body
-- Header — an action rendered in the `header` slot, aligned to the end (justified: demonstrates the full-control header path)
-- Footer — `footer` region with actions (justified: the footer bar only renders when the slot is filled)
-- Flush — `padded=false` edge-to-edge content (mutually-exclusive boolean state of the `padded` prop)
-- Link — `href` set: the whole card is one link (justified: the anchor root is its own state, with its own focus ring)
-- Page JSON — a `Card` scene with a title and a text child in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Default: title header + default slot body
+- Header: an action rendered in the `header` slot, aligned to the end (justified: demonstrates the full-control header path)
+- Footer: `footer` region with actions (justified: the footer bar only renders when the slot is filled)
+- Flush: `padded=false` edge-to-edge content (mutually-exclusive boolean state of the `padded` prop)
+- Link: `href` set: the whole card is one link (justified: the anchor root is its own state, with its own focus ring)
+- Page JSON: a `Card` scene with a title and a text child in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

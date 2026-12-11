@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Plan",
-   "summary": "Step 2 of 3: the three plans as full-width rows; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed.",
+   "summary": "Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.",
    "file": "blocks/account/account-onboarding-form/variants/plan.vue"
   },
   {
@@ -16,8 +16,10 @@
  "fileSources": [
   "sample.ts",
   "onboarding-form-data.ts",
+  "composables/use-card-height.ts",
   "parts/organization-preview.vue",
   "parts/organization-step.vue",
+  "parts/plan-step.vue",
   "parts/profile-step.vue",
   "parts/upgrade-address-card.vue",
   "parts/upgrade-charge-card.vue",

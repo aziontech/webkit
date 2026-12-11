@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
 
   export interface ResourceVersionsControlOption {
     /** Value toggled by the menu row. */
@@ -14,8 +13,8 @@
   }
 
   export interface ResourceVersionsControlsProps {
-    /** The states the Filter menu offers. */
-    states: ResourceVersionsControlOption[]
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
     /** The columns the Columns menu can hide. */
     columns: ResourceVersionsControlOption[]
     /** The list is reloading. */
@@ -31,70 +30,29 @@
     export: [event: MouseEvent]
   }>()
 
-  const search = defineModel<string>('search', { default: '' })
-  const shownStates = defineModel<string[]>('shownStates', { default: () => [] })
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
+  })
   const hidden = defineModel<string[]>('hidden', { default: () => [] })
-
-  const filterLabel = computed(() =>
-    shownStates.value.length ? `Filter (${shownStates.value.length})` : 'Filter'
-  )
 
   const toggle = (list: string[], value: string) =>
     list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]
 
-  const pickState = (_event: Event, value: string | number) => {
-    shownStates.value = toggle(shownStates.value, String(value))
-  }
   const pickColumn = (_event: Event, value: string | number) => {
     hidden.value = toggle(hidden.value, String(value))
   }
 </script>
 
 <template>
-  <header class="flex items-center gap-(--layout-group-gap)">
-    <div class="flex min-w-0 grow items-center gap-(--spacing-xs)">
-      <div class="flex shrink-0 items-center">
-        <DropdownMenu
-          side="bottom"
-          align="start"
-          @select="pickState"
-        >
-          <DropdownMenu.Trigger>
-            <Button
-              :label="filterLabel"
-              variant="outline"
-              size="medium"
-              icon="az az-filter"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group label="Status">
-            <DropdownMenu.Item
-              v-for="option in states"
-              :key="option.value"
-              type="checkbox"
-              :value="option.value"
-              :label="option.label"
-              :selected="shownStates.includes(option.value)"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
-      </div>
-      <div class="flex min-w-36 grow basis-(--container-2xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          placeholder="Search versions"
-          aria-label="Search versions"
-          class="w-full"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
-      </div>
+  <header class="flex items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        placeholder="Filter versions"
+        aria-label="Filter versions"
+      />
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip

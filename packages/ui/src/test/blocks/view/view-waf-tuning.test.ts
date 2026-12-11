@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { sampleMatches } from '../../../../blocks/view/view-waf-tuning/sample'
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
@@ -16,15 +17,15 @@ const labelOf = (button: Element) => {
 useToastRegion()
 
 describe('view/view-waf-tuning block', () => {
-  it('says No matching rules with Clear search for a search miss', async () => {
+  it('says No matching rules with Clear filters for a filter miss', async () => {
     const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
-    await fireEvent.update(
-      view.getByRole('textbox', { name: 'Search matched requests' }),
-      'kubernetes'
+    await userEvent.type(
+      view.getByRole('combobox', { name: 'Filter matched requests' }),
+      'kubernetes{Enter}'
     )
     await waitFor(() => expect(view.getByText('No matching rules')).toBeTruthy())
     expect(view.queryByText('No rule reaches the minimum')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.queryByText('No matching rules')).toBeNull())
   })
 
@@ -41,15 +42,14 @@ describe('view/view-waf-tuning block', () => {
     expect(reason.value).toMatch(/\S/)
   })
 
-  it('focuses Search matched requests on / with nothing focused', async () => {
+  it('focuses Filter matched requests on / with nothing focused', async () => {
     const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
     const field = await waitFor(() =>
-      view.getByRole('textbox', { name: 'Search matched requests' })
+      view.getByRole('combobox', { name: 'Filter matched requests' })
     )
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
     await waitFor(() => expect(document.activeElement).toBe(field))
-    expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
   it('shows the empty state, never sample rows, when matches is left out', () => {

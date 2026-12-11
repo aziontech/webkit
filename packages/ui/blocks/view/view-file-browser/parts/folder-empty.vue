@@ -5,10 +5,10 @@
 
   import { addToFilesActions } from '../lib/file-rows'
 
-  defineProps<{ search: string }>()
+  defineProps<{ filtered: boolean }>()
 
   const emit = defineEmits<{
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
     add: [event: MouseEvent]
     'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
   }>()
@@ -17,18 +17,18 @@
 <template>
   <EmptyState
     key="empty-state-1"
-    v-if="search"
+    v-if="filtered"
     size="medium"
-    icon="az az-search"
+    icon="az az-filter-off"
     title="No matching files"
-    :description="`Nothing in this folder matches “${search}”.`"
+    description="Nothing in this folder matches these filters."
   >
     <template #actions>
       <Button
-        label="Clear search"
+        label="Clear filters"
         variant="outline"
         size="small"
-        @click="(event: MouseEvent) => emit('clear-search', event)"
+        @click="(event: MouseEvent) => emit('clear-filters', event)"
       />
     </template>
   </EmptyState>

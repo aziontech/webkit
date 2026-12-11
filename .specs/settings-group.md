@@ -3,7 +3,7 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 3bbe6335f41804b9a318b3201d0fec654a8fca8bd47adba893828953bf3898e7
+checksum: 16f74156a677aba49ffab03de5acf10032801464d0052aec4c6c13a4a51ad222
 spec_version: 11
 template: 2
 created: 2026-11-10
@@ -24,16 +24,16 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 
 ## When NOT to use
 
-- A band whose heading carries a description line and actions → use `subheader`.
-- The page title → use `page-header`.
-- A disclosure list of several independent panels → use `accordion`.
+- A band whose heading carries a description line and actions: use `subheader`.
+- The page title: use `page-header`.
+- A disclosure list of several independent panels: use `accordion`.
 
 ## Related
 
-- `settings-row` — the rows inside the band's card.
-- `card` — the flush (`:padded="false"`) surface the rows sit on.
-- `hint` — the guidance glyph beside the title.
-- `subheader` — the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change.
+- `settings-row`: the rows inside the band's card.
+- `card`: the flush (`:padded="false"`) surface the rows sit on.
+- `hint`: the guidance glyph beside the title.
+- `subheader`: the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change.
 
 ## Best practices
 
@@ -95,7 +95,7 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `false`. Whether a collapsible band is unfolded; it updates when the disclosure toggles. Ignored unless `collapsible`.
+- **`v-model:open`**: `boolean`, default `false`. Whether a collapsible band is unfolded; it updates when the disclosure toggles. Ignored unless `collapsible`.
 
 ## Events
 
@@ -185,10 +185,10 @@ _none_
 
 ## Examples
 
-- Default — one anchored band.
-- Stacked — two bands stacked; justified because the stacking margin is part of the contract.
-- Collapsible — the Advanced disclosure, closed; justified because the disclosure is a distinct rendered state.
-- WithInfo — a help button in the `info` slot of a collapsible band, opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place outside the disclosure is the contract.
+- Default: one anchored band.
+- Stacked: two bands stacked; justified because the stacking margin is part of the contract.
+- Collapsible: the Advanced disclosure, closed; justified because the disclosure is a distinct rendered state.
+- WithInfo: a help button in the `info` slot of a collapsible band, opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place outside the disclosure is the contract.
 
 ## Constraints — DO NOT
 

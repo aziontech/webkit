@@ -1,15 +1,13 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import PageHeader from '@aziontech/ui/page-header'
   import { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { computed } from 'vue'
 
   import { resourceTabs, sampleResource } from './resource-detail.sample'
   import ResourceGetStarted from './resource-detail-resource-get-started.vue'
   import ResourceSummaryCard from './resource-detail-resource-summary-card.vue'
-  import ResourceTabBar from './resource-detail-resource-tab-bar.vue'
   import TabRouteEmpty from './resource-detail-tab-route-empty.vue'
 
   /** A tab of the resource page. */
@@ -21,8 +19,10 @@
     name: string
     /** The live address, without the scheme; Visit and both address links open it. */
     domain: string
-    /** The deployment that serves the address, linked to its page; empty when it was never deployed, which shows the Not deployed yet state. */
+    /** The deployment that serves the address; empty when it was never deployed, which shows the Not deployed yet state. */
     deploymentId: string
+    /** The link of that deployment's page, from the app; empty shows the ID as text. */
+    deploymentHref?: string
     /** The environment of that deployment, shown as a tag. */
     environment: string
     /** The status label. */
@@ -33,6 +33,8 @@
     createdAt: Date
     /** Who created it, shown with an avatar. */
     createdBy: string
+    /** The creator's photo URL; empty shows the initials. */
+    createdByAvatar?: string
     /** The framework preset label. */
     framework: string
     /** The framework icon class, a colored icon such as az-color az-nextjs. */
@@ -57,39 +59,32 @@
   }>()
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
-  const tabs = [...resourceTabs, { value: 'settings', label: 'Settings' }]
 
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
 
-  const { formatRelativeTime } = useLocale()
-  const created = computed(
-    () => `${formatRelativeTime(resource.value.createdAt)} by ${resource.value.createdBy}`
+  const { enterFrom } = useEnterFrom(
+    resourceTabs.map((tab) => tab.value),
+    activeTab
   )
 
-  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+  const tabLabel = computed(
+    () => resourceTabs.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div
-      class="layout-column layout-boundary-inline flex min-w-0 flex-col pt-(--layout-boundary-start)"
-    >
-      <PageHeader
-        :title="resource.name"
-        size="small"
-      />
-    </div>
-    <ResourceTabBar
-      v-model="activeTab"
-      :tabs="tabs"
-    />
-
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <div
         v-if="activeTab === 'overview'"
+        :data-enter-from="enterFrom ?? undefined"
         class="relative flex min-h-0 flex-1 flex-col"
       >
         <section class="min-h-0 flex-1">
@@ -100,7 +95,6 @@
               >
                 <ResourceSummaryCard
                   :resource="resource"
-                  :created="created"
                   @action="(event, value) => emit('resource-action', event, value)"
                 >
                   <template #source>
@@ -132,6 +126,7 @@
       <div
         v-else
         :key="activeTab"
+        :data-enter-from="enterFrom ?? undefined"
         class="relative flex min-h-0 flex-1 flex-col"
       >
         <TabRouteEmpty

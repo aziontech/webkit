@@ -77,55 +77,57 @@
         </PanelHeader>
 
         <PanelBody>
-          <div
-            class="grid grid-cols-1 gap-(--spacing-lg) lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-(--spacing-xl)"
-          >
-            <aside
-              v-if="upgrade"
-              class="flex flex-col gap-(--spacing-md)"
+          <div class="@container w-full">
+            <div
+              class="grid grid-cols-1 gap-(--spacing-lg) @3xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] @3xl:gap-(--spacing-xl)"
             >
-              <div class="flex flex-col gap-(--spacing-xs)">
-                <h3
-                  class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) lg:py-(--spacing-sm)"
-                >
-                  What's included
-                </h3>
+              <aside
+                v-if="upgrade"
+                class="flex flex-col gap-(--spacing-md)"
+              >
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <h3
+                    class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) @3xl:py-(--spacing-sm)"
+                  >
+                    What's included
+                  </h3>
 
-                <div class="px-(--spacing-xs)">
-                  <PlanFeatureList :items="upgradeFeatures" />
+                  <div class="px-(--spacing-xs)">
+                    <PlanFeatureList :items="upgradeFeatures" />
+                  </div>
                 </div>
-              </div>
 
-              <div class="flex flex-col gap-(--spacing-xs)">
-                <Separator />
-                <div
-                  v-for="link in pricingLinks"
-                  :key="link.label"
-                  class="ms-(--spacing-xs) w-fit"
-                >
-                  <Link
-                    :label="link.label"
-                    :href="link.href"
-                    target="_blank"
-                    size="small"
-                    class="w-full"
-                  />
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <Separator />
+                  <div
+                    v-for="link in pricingLinks"
+                    :key="link.label"
+                    class="ms-(--spacing-xs) w-fit"
+                  >
+                    <Link
+                      :label="link.label"
+                      :href="link.href"
+                      target="_blank"
+                      size="small"
+                      class="w-full"
+                    />
+                  </div>
                 </div>
+              </aside>
+
+              <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
+                <UpgradeChargeCard
+                  v-model:period="period"
+                  :charge="charge"
+                />
+
+                <UpgradePaymentCard
+                  v-model:card="card"
+                  v-model:editing="editing"
+                />
+
+                <UpgradeAddressCard v-model:address="address" />
               </div>
-            </aside>
-
-            <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
-              <UpgradeChargeCard
-                v-model:period="period"
-                :charge="charge"
-              />
-
-              <UpgradePaymentCard
-                v-model:card="card"
-                v-model:editing="editing"
-              />
-
-              <UpgradeAddressCard v-model:address="address" />
             </div>
           </div>
         </PanelBody>

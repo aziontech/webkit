@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: b0750276e63d564a28fd670ecb8f13cd698763c524e57525dae1d7d125701d63
+checksum: 535bc2d74c462f64dcd1f47f63a1686301412976cd7a74da7dce6a181776a70e
 created: 2026-11-11
 last_updated: 2026-12-05
 ---
@@ -24,17 +24,17 @@ Key and value tags of one resource, after Cloudscape's tag editor, built on `Att
 
 ## When NOT to use
 
-- Environment variables, headers or any pairs without tag rules → use `attribute-editor`.
-- Showing tags read-only → use `tag` (or `key-value-list`).
-- Picking from a fixed list of labels → use `multi-select`.
+- Environment variables, headers or any pairs without tag rules: use `attribute-editor`.
+- Showing tags read-only: use `tag` (or `key-value-list`).
+- Picking from a fixed list of labels: use `multi-select`.
 
 ## Related
 
-- `attribute-editor` — the rows, Add, Remove, limit text, focus and announcements underneath.
-- `input` — key and value controls when there is nothing to suggest.
-- `combobox` — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
-- `tag` — how the saved tags read outside the editor.
-- `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
+- `attribute-editor`: the rows, Add, Remove, limit text, focus and announcements underneath.
+- `input`: key and value controls when there is nothing to suggest.
+- `combobox`: key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
+- `tag`: how the saved tags read outside the editor.
+- `state/state-form-validation` (SectionRejected): the rule for server errors passed through `errors`.
 
 ## Best practices
 
@@ -179,8 +179,8 @@ _none_
 
 ## Examples
 
-- Default — saved and new tags with key and value suggestions.
-- Validation — reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
+- Default: saved and new tags with key and value suggestions.
+- Validation: reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
 
 ## Decisions and open questions
 

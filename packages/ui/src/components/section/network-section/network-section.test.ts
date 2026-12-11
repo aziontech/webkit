@@ -1,5 +1,6 @@
-import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { fireEvent, render } from '@testing-library/vue'
+import { describe, expect, it, vi } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import NetworkSection from './network-section.vue'
@@ -86,7 +87,7 @@ describe('NetworkSection', () => {
     expect(queryByTestId(TESTID)).toBeNull()
   })
 
-  it.each(['outcomes', 'benefits', 'stats'] as const)(
+  it.each(['outcomes', 'benefits', 'stats', 'globe'] as const)(
     'mirrors variant=%s on data-variant',
     (variant) => {
       const { getByTestId } = band({ variant })
@@ -298,5 +299,164 @@ describe('NetworkSection', () => {
     })
 
     await expectNoA11yViolations(container)
+  })
+  describe('globe layout', () => {
+    const STAGE = 'network-section-globe-stage'
+    const DESCRIPTION = 'Compute, AI, data and security run on 100+ data centers worldwide.'
+
+    const globe = async (props: Record<string, unknown> = {}) => {
+      const view = band({ variant: 'globe', description: DESCRIPTION, outcomes: [], ...props })
+      await vi.waitFor(() => expect(view.getByTestId(STAGE)).toBeInTheDocument())
+      return view
+    }
+
+    const card = (view: ReturnType<typeof render>) => view.getByTestId(`${STAGE}__card`)
+
+    it('renders the title as the h2 with the description under it, and no claims', async () => {
+      const view = await globe()
+
+      expect(view.getByRole('heading', { level: 2, name: TITLE })).toBeInTheDocument()
+      expect(view.getByText(DESCRIPTION)).toBeInTheDocument()
+      expect(view.queryByText(LEAD)).toBeNull()
+      expect(view.queryAllByRole('listitem').map((item) => item.textContent)).not.toContain(
+        claims[0]
+      )
+    })
+
+    it('renders every benefit once as an h3 for assistive technology', async () => {
+      const view = await globe()
+
+      expect(
+        view.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
+      ).toEqual(benefits.map((benefit) => benefit.title))
+    })
+
+    it('shows the first benefit card at the first spot, hidden from assistive technology', async () => {
+      const view = await globe()
+
+      expect(card(view).getAttribute('data-spot')).toBe('0')
+      expect(card(view).textContent).toContain(benefits[0]!.title)
+      expect(card(view).closest('[aria-hidden="true"]')).not.toBeNull()
+    })
+
+    it('advances to the next benefit and spot every autoplayInterval', async () => {
+      const view = await globe({ autoplayInterval: 60 })
+
+      await vi.waitFor(() => expect(card(view).getAttribute('data-spot')).toBe('1'))
+      expect(card(view).textContent).toContain(benefits[1]!.title)
+    })
+
+    it('keeps a single benefit in place', async () => {
+      const view = await globe({ benefits: benefits.slice(0, 1), autoplayInterval: 40 })
+
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      expect(card(view).getAttribute('data-spot')).toBe('0')
+    })
+
+    it('holds the card while the pointer is over the stage', async () => {
+      const view = await globe({ autoplayInterval: 80 })
+
+      await fireEvent.pointerEnter(view.getByTestId(STAGE))
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(card(view).getAttribute('data-spot')).toBe('0')
+    })
+
+    it('brings the globe in once the stage is on screen', async () => {
+      const view = await globe()
+
+      await vi.waitFor(() =>
+        expect(view.getByTestId(`${STAGE}__globe`).hasAttribute('data-in-view')).toBe(true)
+      )
+      expect(view.getByTestId(`${STAGE}__globe`).querySelector('canvas')).toBeInTheDocument()
+    })
+
+    it('renders the globe alone without benefits', async () => {
+      const view = await globe({ benefits: [] })
+
+      expect(view.queryByTestId(`${STAGE}__card`)).toBeNull()
+      expect(view.getByTestId(`${STAGE}__globe`)).toBeInTheDocument()
+    })
+
+    it('holds and resumes the rotation from the pause control', async () => {
+      const view = await globe({ autoplayInterval: 80 })
+      const stage = view.getByTestId(STAGE)
+
+      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true))
+      const pause = view.getByRole('button', { name: 'Pause rotation' })
+      await fireEvent.click(pause)
+
+      expect(stage.hasAttribute('data-paused')).toBe(true)
+      expect(view.getByRole('button', { name: 'Resume rotation' })).toBe(pause)
+      const spot = card(view).getAttribute('data-spot')
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(card(view).getAttribute('data-spot')).toBe(spot)
+
+      await fireEvent.click(pause)
+      expect(stage.hasAttribute('data-paused')).toBe(false)
+    })
+
+    it('reaches the pause control with Tab and toggles it with Enter and Space', async () => {
+      const view = await globe()
+      const stage = view.getByTestId(STAGE)
+      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true))
+
+      await userEvent.tab()
+      const pause = view.getByRole('button', { name: 'Pause rotation' })
+      expect(document.activeElement).toBe(pause)
+
+      await userEvent.keyboard('{Enter}')
+      expect(stage.hasAttribute('data-paused')).toBe(true)
+
+      await userEvent.keyboard(' ')
+      expect(stage.hasAttribute('data-paused')).toBe(false)
+    })
+
+    it('renders no pause control for a single benefit', async () => {
+      const view = await globe({ benefits: benefits.slice(0, 1) })
+
+      expect(view.queryByRole('button')).toBeNull()
+    })
+
+    it('has no a11y violations', async () => {
+      const view = await globe()
+
+      await expectNoA11yViolations(view.container)
+    })
+
+    describe('with outcomes', () => {
+      it('keeps the benefits in the cards and closes the band with the client quotes', async () => {
+        const view = await globe({ outcomes })
+
+        expect(card(view).textContent).toContain(benefits[0]!.title)
+        const grid = view.getByTestId('network-section-quote-grid')
+        expect(view.getByTestId(STAGE).contains(grid)).toBe(false)
+        expect(
+          Array.from(grid.querySelectorAll('blockquote')).map((quote) => quote.textContent?.trim())
+        ).toEqual(outcomes.map((outcome) => outcome.text))
+        expect(grid.querySelector('img[alt="Dafiti"]')?.getAttribute('data-treatment')).toBe(
+          'monochrome'
+        )
+      })
+
+      it('sets one column per client quote', async () => {
+        const view = await globe({ outcomes })
+
+        expect(view.getByTestId('network-section-quote-grid').getAttribute('data-columns')).toBe(
+          String(outcomes.length)
+        )
+      })
+
+      it('draws no quote floor without outcomes', async () => {
+        const view = await globe()
+
+        expect(view.queryByTestId('network-section-quote-grid')).toBeNull()
+      })
+
+      it('has no a11y violations', async () => {
+        const view = await globe({ outcomes })
+
+        await expectNoA11yViolations(view.container)
+      })
+    })
   })
 })

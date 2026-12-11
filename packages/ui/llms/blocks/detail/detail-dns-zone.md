@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [FileDropzone](../../components/file-dropzone.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `InputGroupRoot`, `ItemList`, [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-file-picker`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [FileDropzone](../../components/file-dropzone.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `InputGroupRoot`, `ItemList`, [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -39,7 +39,7 @@ Main settings is a form in the form column with four `SettingsGroup` bands: Gene
 
 ### C. Copyable values — `InputGroupRoot`, `Input`, `CopyButton` (required)
 
-Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside an `InputGroupRoot` that ends with a transparent `CopyButton`. Their rows set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
+Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside a large `InputGroupRoot` that ends with a transparent large `CopyButton`, a square as tall as the field. Their rows sit beside their title and set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
 
 ### D. Toggles — `Switch` (required)
 
@@ -47,7 +47,7 @@ Enable DNSSEC and Active are compact `SettingsRow`s whose control is a `Switch`.
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-A docked `SaveBar` slides up at the bottom of the form on the first edit, with the unsaved-changes label, an outlined Discard and a primary Save, both medium. While saving, the fieldset is disabled, Save shows its loading state and Discard is disabled. The bar leaves when Save lands or Discard restores the record.
+A floating `SaveBar` slides up at the bottom of the page on the first edit, with the unsaved-changes label, an outlined Discard and a primary Save, both medium. While saving, the fieldset is disabled, Save shows its loading state and Discard is disabled. The bar leaves when Save lands or Discard restores the record.
 
 ### F. Records heading — `PageHeader`, `Button` (required)
 
@@ -57,9 +57,9 @@ The Records tab opens with a small `PageHeader` titled Records with a one-senten
 
 One row above the table: a `PropertyFilter` ("Filter records") that takes free text or a property token (Name, Type, Policy, Value), then outlined `IconButton`s for Refresh and Download CSV, each named by a `Tooltip`, and `CollectionPreferences` for page size and visible columns. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
 
-### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions`, `Tag` (required)
+### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
 
-`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is a secondary `Tag`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
+`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, CNAME, MX), never a `Tag`: every record has one, so a chip would only add noise. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
 
 ### I. Empty and no-match — `EmptyState`, `Button` (required)
 
@@ -185,7 +185,7 @@ Then delete `sample.ts` and its import.
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
 - Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
-- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
+- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `StatusIndicator`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
 - Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
 - Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
@@ -199,11 +199,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the index this page is opened from, and the source of the controls row recipe.
-- `edit/edit-resource` — the settings form and save bar pattern used by Main settings.
-- `detail/detail-domains-card` — a short related list inside a settings section.
-- `edit/edit-delete-dialog` — the dialog behind the row menu's Delete.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
+- `view/view-table`: the index this page is opened from, and the source of the controls row recipe.
+- `edit/edit-resource`: the settings form and save bar pattern used by Main settings.
+- `detail/detail-domains-card`: a short related list inside a settings section.
+- `edit/edit-delete-dialog`: the dialog behind the row menu's Delete.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.
 
 ## Variants
 
@@ -212,7 +212,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.
 - `Empty` — A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.
 - `Error` — The records could not load: the heading stays, the controls disable, and a danger Alert with Retry takes the table's place.
-- `ImportZoneFile` — The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `Tag`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.
+- `ImportZoneFile` — The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `StatusIndicator`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.
 
 Each variant is the same screen in another state: `get_block("detail/detail-dns-zone", { variant })`, or the file under `blocks/detail/detail-dns-zone/variants/`.
 
@@ -224,6 +224,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { computed, reactive, ref, useId, watch } from 'vue'
 
   import { DNS_ZONE_POLICY_TYPES } from './dns-zone-policy'
@@ -334,6 +335,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
     { value: 'main-settings', label: 'Main settings' },
     { value: 'records', label: 'Records' }
   ]
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const settingsOf = (source: DnsZoneDetailZone): DnsZoneDetailSettings => ({
     name: source.name,
@@ -421,7 +426,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div class="sticky top-0 z-10 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -434,10 +439,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <DnsZoneSettingsTab
         v-if="activeTab === 'main-settings'"
+        :data-enter-from="enterFrom ?? undefined"
         :settings="settings"
         :errors="errors"
         :zone="zone"
@@ -453,6 +463,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
       <DnsZoneRecordsTab
         v-else
+        :data-enter-from="enterFrom ?? undefined"
         :zone="zone"
         :collection="collection"
         :loading="loading"
@@ -550,10 +561,9 @@ export const dnsZonePolicyLabel = (value: string) =>
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { DnsZoneDetailRecord, DnsZoneDetailZone } from '../detail-dns-zone.vue'
   import { dnsZonePolicyLabel as policyLabel } from '../dns-zone-policy'
@@ -601,11 +611,15 @@ export const dnsZonePolicyLabel = (value: string) =>
     emit('row-action', event, { value, record })
 
   const tableEl = ref<TableExposed<DnsZoneDetailRecord> | null>(null)
+
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 </script>
 
 <template>
-  <section class="min-h-0 flex-1">
-    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+  <section class="flex min-h-0 flex-1 flex-col">
+    <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
         title="Records"
         description="The authoritative records this zone answers with."
@@ -638,8 +652,8 @@ export const dnsZonePolicyLabel = (value: string) =>
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <header class="flex items-start gap-(--layout-group-gap)">
             <div class="flex min-w-0 grow">
               <PropertyFilter
@@ -690,137 +704,139 @@ export const dnsZonePolicyLabel = (value: string) =>
             action-label="Retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
-          <Card
+          <section
             v-else
-            :padded="false"
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
-            <template #default>
-              <DataTable
-                ref="tableEl"
-                v-bind="tableProps"
-                :loading="loading || fetching"
-                sortable
-                :bordered="false"
-              >
-                <template #cell-name="{ value }">
-                  <span class="min-w-0 truncate">{{ value }}</span>
-                </template>
-                <template #cell-id="{ value }">
-                  <TableCellId
-                    :value="value"
-                    resource="record"
-                  />
-                </template>
-                <template #cell-type="{ value }">
-                  <Tag
-                    :label="value"
-                    severity="neutral"
-                    size="medium"
-                  />
-                </template>
-                <template #cell-value="{ value }">
-                  <TableCellLink
-                    :label="value"
-                    copyable
-                    @click.stop
-                  />
-                </template>
-                <template #cell-policy="{ value }">
-                  <span class="min-w-0 truncate">{{ policyLabel(value) }}</span>
-                </template>
-                <template #cell-weight="{ value }">
-                  <span class="min-w-0 truncate">{{ value ?? '' }}</span>
-                </template>
-                <template #cell-description="{ value }">
-                  <span class="min-w-0 truncate">{{ value }}</span>
-                </template>
-                <template #cell-actions="{ row }">
-                  <TableCellActions
-                    :name="row.name"
-                    @select="(event, value) => onRowAction(event, value, row)"
-                  >
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        value="edit"
-                        label="Edit"
-                      >
-                        <template #leading
-                          ><i
-                            class="az az-pencil"
-                            aria-hidden="true"
-                        /></template>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        value="delete"
-                        label="Delete"
-                        severity="danger"
-                      >
-                        <template #leading
-                          ><i
-                            class="az az-trash"
-                            aria-hidden="true"
-                        /></template>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </TableCellActions>
-                </template>
-                <template #empty>
-                  <EmptyState
-                    key="empty-state-1"
-                    v-if="status === 'no-match'"
-                    size="medium"
-                    icon="az az-filter-off"
-                    title="No matching records"
-                    description="No record matches these filters."
-                  >
-                    <template #actions>
-                      <Button
-                        label="Clear filters"
-                        variant="outline"
-                        size="small"
-                        @click="clearFilters"
-                      />
-                    </template>
-                  </EmptyState>
-                  <EmptyState
-                    key="empty-state-2"
-                    v-else
-                    size="medium"
-                    icon="az az-list"
-                    title="No records yet"
-                    :description="`Add a record, or import a zone file, so this zone starts answering for ${zone.domain}.`"
-                  >
-                    <template #actions>
-                      <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
+            <Card
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <DataTable
+                  ref="tableEl"
+                  v-bind="tableProps"
+                  :loading="loading || fetching"
+                  sortable
+                  :bordered="false"
+                >
+                  <template #cell-name="{ value }">
+                    <span class="min-w-0 truncate">{{ value }}</span>
+                  </template>
+                  <template #cell-id="{ value }">
+                    <TableCellId
+                      :value="value"
+                      resource="record"
+                    />
+                  </template>
+                  <template #cell-type="{ value }">
+                    <span class="min-w-0 truncate">{{ value }}</span>
+                  </template>
+                  <template #cell-value="{ value }">
+                    <TableCellLink
+                      :label="value"
+                      copyable
+                      @click.stop
+                    />
+                  </template>
+                  <template #cell-policy="{ value }">
+                    <span class="min-w-0 truncate">{{ policyLabel(value) }}</span>
+                  </template>
+                  <template #cell-weight="{ value }">
+                    <span class="min-w-0 truncate">{{ value ?? '' }}</span>
+                  </template>
+                  <template #cell-description="{ value }">
+                    <span class="min-w-0 truncate">{{ value }}</span>
+                  </template>
+                  <template #cell-actions="{ row }">
+                    <TableCellActions
+                      :name="row.name"
+                      @select="(event, value) => onRowAction(event, value, row)"
+                    >
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          value="edit"
+                          label="Edit"
+                        >
+                          <template #leading
+                            ><i
+                              class="az az-pencil"
+                              aria-hidden="true"
+                          /></template>
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          value="delete"
+                          label="Delete"
+                          severity="danger"
+                        >
+                          <template #leading
+                            ><i
+                              class="az az-trash"
+                              aria-hidden="true"
+                          /></template>
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </TableCellActions>
+                  </template>
+                  <template #empty>
+                    <EmptyState
+                      key="empty-state-1"
+                      v-if="status === 'no-match'"
+                      size="medium"
+                      icon="az az-filter-off"
+                      title="No matching records"
+                      description="No record matches these filters."
+                    >
+                      <template #actions>
                         <Button
-                          label="Add record"
-                          icon="az az-plus"
-                          variant="secondary"
-                          size="small"
-                          @click="(event: MouseEvent) => emit('create', event)"
-                        />
-                        <Button
-                          label="Import zone file"
-                          icon="az az-upload"
+                          label="Clear filters"
                           variant="outline"
                           size="small"
-                          @click="(event: MouseEvent) => emit('import', event)"
+                          @click="clearFilters"
                         />
-                      </div>
-                    </template>
-                  </EmptyState>
-                </template>
-                <template #pagination>
-                  <DataTablePagination
-                    v-bind="paginationProps"
-                    manual
-                  />
-                </template>
-              </DataTable>
-            </template>
-          </Card>
+                      </template>
+                    </EmptyState>
+                    <EmptyState
+                      key="empty-state-2"
+                      v-else
+                      size="medium"
+                      icon="az az-list"
+                      title="No records yet"
+                      :description="`Add a record, or import a zone file, so this zone starts answering for ${zone.domain}.`"
+                    >
+                      <template #actions>
+                        <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
+                          <Button
+                            label="Add record"
+                            icon="az az-plus"
+                            variant="secondary"
+                            size="small"
+                            @click="(event: MouseEvent) => emit('create', event)"
+                          />
+                          <Button
+                            label="Import zone file"
+                            icon="az az-upload"
+                            variant="outline"
+                            size="small"
+                            @click="(event: MouseEvent) => emit('import', event)"
+                          />
+                        </div>
+                      </template>
+                    </EmptyState>
+                  </template>
+                  <template #pagination>
+                    <DataTablePagination
+                      v-bind="paginationProps"
+                      manual
+                    />
+                  </template>
+                </DataTable>
+              </template>
+            </Card>
+          </section>
         </section>
       </section>
     </div>
@@ -903,9 +919,7 @@ export const dnsZonePolicyLabel = (value: string) =>
   ])
 
   const DNSSEC_DESCRIPTION =
-    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing ' +
-    'attacks. Configure the key tag and digest values in your domain provider to ' +
-    'complete the setup.'
+    'After you enable it, add the key tag and digest to your domain provider.'
 </script>
 
 <template>
@@ -1014,7 +1028,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                             variant="ghost"
                             :value="ns"
                             :aria-label="'Copy nameserver ' + (index + 1)"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </div>
@@ -1053,7 +1067,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                         :key="key.label"
                         :title="key.label"
                         :description="key.description"
-                        variant="stacked"
+                        stackable
                       >
                         <InputGroupRoot
                           size="large"
@@ -1071,7 +1085,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                             variant="ghost"
                             :value="key.value"
                             :aria-label="'Copy ' + key.label"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </SettingsRow>
@@ -1115,7 +1129,6 @@ export const dnsZonePolicyLabel = (value: string) =>
       >
         <SaveBar
           v-if="dirty || saving"
-          variant="docked"
           shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >

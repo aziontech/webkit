@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: b3654895bea9d6a2e00f267042c878c6141c8dde7e49b16e7bf60e56f3e72482
+checksum: 1cf900e2290f4711ec702c133507bde1606c8ca7aa06b3c0facb5a4313316fff
 created: 2026-11-23
 last_updated: 2026-12-04
 ---
@@ -32,19 +32,19 @@ generative AI chat (decision SUP-03).
 
 ## When NOT to use
 
-- A chat with the generative AI assistant → `chat-message` inside `conversation`.
-- A log of what happened to a resource, with no messages (deploys, status changes, audit entries) → the Timeline component planned in SUP-01.
-- A single notice on a page → `alert`.
-- Comments on a code line or a review → not this component; it carries support semantics (channels, recipients, internal notes).
+- A chat with the generative AI assistant: `chat-message` inside `conversation`.
+- A log of what happened to a resource, with no messages (deploys, status changes, audit entries): the Timeline component planned in SUP-01.
+- A single notice on a page: `alert`.
+- Comments on a code line or a review: not this component; it carries support semantics (channels, recipients, internal notes).
 
 ## Related
 
-- `chat-message` — the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).
-- Timeline (planned in SUP-01) — an activity log of events; a thread interleaves a few event lines between messages.
-- `timestamp` — the sent time of each item; it opens the full date in every zone.
-- `avatar` — the author's picture or initials.
-- `file-token-group`, `file-preview` — the attachments composed into an item's `attachments` slot.
-- `icon-button`, `dropdown-menu` — the Reply button and the More menu (Forward, …) composed into an item's `actions` slot.
+- `chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).
+- Timeline (planned in SUP-01): an activity log of events; a thread interleaves a few event lines between messages.
+- `timestamp`: the sent time of each item; it opens the full date in every zone.
+- `avatar`: the author's picture or initials.
+- `file-token-group`, `file-preview`: the attachments composed into an item's `attachments` slot.
+- `icon-button`, `dropdown-menu`: the Reply button and the More menu (Forward, …) composed into an item's `actions` slot.
 
 ## Best practices
 
@@ -129,7 +129,7 @@ generative AI chat (decision SUP-03).
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and each part from its own entry:
+Tree-shaking alternative: the standalone root and each part from its own entry:
 
 ```vue
 <script setup>
@@ -150,20 +150,20 @@ with its type, `CODE_QUALITY.md` § 3.5 point 6, so an app can write its own con
 The root is an `ol` (`role="list"`): every Item is an `li`, and a Group is an `li` holding a nested
 `ol` of its Items once open. The parts never read their slot vnodes.
 
-- `message-thread-item/message-thread-item.vue` — one item of the thread, an `li`.
+- `message-thread-item/message-thread-item.vue`: one item of the thread, an `li`.
   - `type="reply"` and `type="note"`: an `article` card. Header, three columns: the author's `Avatar` (`medium`, decorative, initials from `author` when `avatarSrc` is empty) at the inline start; in the middle a wrapping meta block of the identity (the name `__author`, the role `Customer` / `Agent` `__role`, the channel `via Email` with its glyph `__channel`, replies only) followed by the sent `Timestamp` (`__time`); and the `actions` slot (`__actions`) at the inline end, outside the meta block, so it never wraps away from the first line. Under the header, for a reply with recipients, a line `To: …` and `Cc: …` (`__recipients`, one `To` and one `Cc` line, the address list isolated). Then the body (`__content`, the default slot), the quoted-text toggle and region (`__quoted-toggle`, `__quoted`) when the `quoted` slot is given, and the `attachments` slot (`__attachments`).
   - `type="note"` adds a band across the top of the card (`__note`): a lock glyph and the words `Internal note`, on the warning fill. Channel and recipients are not shown on a note.
   - `type="event"`: no card, no article; one muted line (`__event`) with a history glyph, the default slot (the sentence) and the `Timestamp`. Author, avatar, role, channel, recipients, `quoted`, `attachments` and `actions` are not rendered.
   - Props: see the table below (`MessageThreadItemProps`).
-  - v-model: `v-model:quotedOpen` — `boolean`, `defineModel('quotedOpen')`, default `false`, emits `update:quotedOpen`. The quoted-text toggle flips it.
-  - Slots: `default` — the body (plain text keeps its line breaks, or composed content); `actions` — a Reply `IconButton` and a More `DropdownMenu` (Forward, …) at the end of the header; `attachments` — a read-only `FileTokenGroup` or `FilePreview`s under the body; `quoted` — the earlier messages an email quotes, hidden until the toggle opens it.
+  - v-model: `v-model:quotedOpen`: `boolean`, `defineModel('quotedOpen')`, default `false`, emits `update:quotedOpen`. The quoted-text toggle flips it.
+  - Slots: `default`: the body (plain text keeps its line breaks, or composed content); `actions`: a Reply `IconButton` and a More `DropdownMenu` (Forward, …) at the end of the header; `attachments`: a read-only `FileTokenGroup` or `FilePreview`s under the body; `quoted`: the earlier messages an email quotes, hidden until the toggle opens it.
   - `data-testid` fallback `message-thread-item`; `data-slot="message-thread-item"`.
-- `message-thread-group/message-thread-group.vue` — a run of items collapsed behind one button, an `li`.
+- `message-thread-group/message-thread-group.vue`: a run of items collapsed behind one button, an `li`.
   - Closed: a `Button` (`variant="outline"`, `size="small"`, `__toggle`) reading `Show {count} earlier messages`, centred between two hairlines. It reveals and is then replaced, like a load-more button, so it carries no `aria-expanded` or `aria-controls`; focus moves into what it revealed.
   - Open: a nested `ol` (`role="list"`, `__list`, named `Earlier messages`) holding the default slot. Opening moves focus to the first item's `article` (or `li` for an event) inside it, so a keyboard or screen reader user lands on the first revealed message.
-  - Props: `count?: number` (default `0` — how many items the group holds, read in the button; `0` reads `Show earlier messages`).
-  - v-model: `v-model:open` — `boolean`, `defineModel('open')`, default `false`, emits `update:open`.
-  - Slots: `default` — the hidden `MessageThread.Item`s.
+  - Props: `count?: number` (default `0`: how many items the group holds, read in the button; `0` reads `Show earlier messages`).
+  - v-model: `v-model:open`: `boolean`, `defineModel('open')`, default `false`, emits `update:open`.
+  - Slots: `default`: the hidden `MessageThread.Item`s.
   - `data-testid` fallback `message-thread-group`; `data-slot="message-thread-group"`; `data-state="open|closed"`.
 
 Exported types: `MessageThreadProps`, `MessageThreadItemProps`, `MessageThreadGroupProps`,
@@ -183,8 +183,8 @@ packages/ui/src/components/content/message-thread/
 └── message-thread-group/message-thread-group.vue
 ```
 
-Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message-thread.vue`,
-`./message-thread-item`, `./message-thread-group` → their `.vue` files.
+Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thread.vue`,
+`./message-thread-item`, `./message-thread-group` > their `.vue` files.
 
 ### MessageThread.Item props
 
@@ -232,7 +232,7 @@ adds no action events.
 
 ## Motion & Animations
 
-_none_ — the thread does not animate. `Timestamp` owns its panel motion and `Button` / `IconButton`
+_none_: the thread does not animate. `Timestamp` owns its panel motion and `Button` / `IconButton`
 their hover fades, each with its `motion-reduce:` fallback.
 
 ## Tokens
@@ -256,15 +256,15 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Structure: the root is an `ol` with `role="list"` (kept under `list-style: none`), named by `ariaLabel` or `Conversation`; each Item is an `li`. A reply or note is an `article` named by `aria-labelledby`: for a note the `Internal note` band, then the author name, then the Timestamp's text — so every message has a unique name ("Internal note Jane Doe Nov 20, 2026, 10:05 AM"). An event line is plain text in its `li`. It is a list of articles, not the APG Feed pattern (`role="feed"`): the thread does not load more as the reader scrolls; it collapses its middle behind a Group button instead.
+- Structure: the root is an `ol` with `role="list"` (kept under `list-style: none`), named by `ariaLabel` or `Conversation`; each Item is an `li`. A reply or note is an `article` named by `aria-labelledby`: for a note the `Internal note` band, then the author name, then the Timestamp's text, so every message has a unique name ("Internal note Jane Doe Nov 20, 2026, 10:05 AM"). An event line is plain text in its `li`. It is a list of articles, not the APG Feed pattern (`role="feed"`): the thread does not load more as the reader scrolls; it collapses its middle behind a Group button instead.
 - Never colour alone: a note carries the visible words `Internal note` and a lock glyph; the role is written (`Customer`, `Agent`); the channel is written beside its glyph. Every glyph is `aria-hidden`.
 - The avatar is decorative (`aria-hidden`): the name beside it is the text.
-- Keyboard map: `Tab` moves through the controls in reading order — each Timestamp, the item's actions, the quoted-text toggle, links and attachments in the content, the Group button. `Enter` / `Space` activate. Opening a Group moves focus to the first revealed item (`tabindex="-1"` on its `article` or `li`); nothing else moves focus.
+- Keyboard map: `Tab` moves through the controls in reading order, each Timestamp, the item's actions, the quoted-text toggle, links and attachments in the content, the Group button. `Enter` / `Space` activate. Opening a Group moves focus to the first revealed item (`tabindex="-1"` on its `article` or `li`); nothing else moves focus.
 - Quoted text: the toggle follows the WAI-ARIA APG Disclosure (Show/Hide) pattern: a small ghost `IconButton` (ellipsis glyph) named `Show quoted text` / `Hide quoted text`, with `aria-expanded` and `aria-controls` pointing at the region (`useId`), which is `hidden` while closed.
 - Group: the button is a native `Button` that reveals and is replaced (no `aria-expanded`); open, the nested list is named `Earlier messages` and focus is on its first item.
 - Loading: `aria-busy="true"` on the list; the placeholders are `aria-hidden`; the start and end are announced through `useAnnouncer`.
 - Visible focus: the composed controls draw the ring token; the focused `article` after opening a Group draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
-- Contrast: `--text-default` and `--text-muted` on `--bg-surface`, `--warning-foreground` on `--warning` — documented pairs in both themes.
+- Contrast: `--text-default` and `--text-muted` on `--bg-surface`, `--warning-foreground` on `--warning`, documented pairs in both themes.
 - Touch target: the quoted toggle and the app's `IconButton`s are 32 px with a 44 px hit area on a coarse pointer; the Group button is a `Button` with the same hit area.
 
 ## Internationalization
@@ -317,12 +317,12 @@ _None._
 
 ## Examples
 
-- Default — the first example, file `default.vue`: a customer email with recipients, an attachment and quoted text, an agent reply with a Reply button and a More menu holding Forward, and a status event line.
-- Types — `types.vue`: one item of each `type` (`reply`, `note`, `event`) side by side; the component has a `type` prop.
-- Channels — `channels.vue`: one reply per `channel` value (email, chat, phone, web, api), the channel axis of the Item; kept apart from `types.vue` because channel applies to replies only, so crossing it with `type` would show five near-identical cards.
-- Earlier messages — `with-earlier-messages.vue`: a ten-message thread whose middle six sit in a closed `MessageThread.Group`; justified because the collapsed middle is the thread's own state and is shown nowhere else.
-- Quoted text — `with-quoted-text.vue`: an email reply whose quoted history starts closed; justified because the quoted toggle is the Item's `v-model:quotedOpen` and only shows when the slot is used.
-- Loading — `loading.vue`: the root with `loading`.
+- Default: the first example, file `default.vue`: a customer email with recipients, an attachment and quoted text, an agent reply with a Reply button and a More menu holding Forward, and a status event line.
+- Types: `types.vue`: one item of each `type` (`reply`, `note`, `event`) side by side; the component has a `type` prop.
+- Channels: `channels.vue`: one reply per `channel` value (email, chat, phone, web, api), the channel axis of the Item; kept apart from `types.vue` because channel applies to replies only, so crossing it with `type` would show five near-identical cards.
+- Earlier messages: `with-earlier-messages.vue`: a ten-message thread whose middle six sit in a closed `MessageThread.Group`; justified because the collapsed middle is the thread's own state and is shown nowhere else.
+- Quoted text: `with-quoted-text.vue`: an email reply whose quoted history starts closed; justified because the quoted toggle is the Item's `v-model:quotedOpen` and only shows when the slot is used.
+- Loading: `loading.vue`: the root with `loading`.
 
 ## Constraints — DO NOT
 

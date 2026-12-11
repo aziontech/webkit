@@ -6,7 +6,7 @@ status: implemented
 spec_version: 4
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: db623327956b7d3d0b8f3dc0556efc387411956bc20973ac810837f841f56c8d
+checksum: 40028b1501ab365c2ade2db4fb05d8d4a2b2b34eaa764816a99971e8e388eec7
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -24,15 +24,15 @@ Structural layout primitive for scrolling regions: native overflow with themed t
 
 ## When NOT to use
 
-- The region is one of several the reader resizes by dragging → use `resizable`, with a ScrollArea inside a pane if its content overflows.
-- It is an application navigation rail → use `sidebar`, which already scrolls its items.
-- It is a code sample → use `code-block`, which already scrolls its lines.
+- The region is one of several the reader resizes by dragging: use `resizable`, with a ScrollArea inside a pane if its content overflows.
+- It is an application navigation rail: use `sidebar`, which already scrolls its items.
+- It is a code sample: use `code-block`, which already scrolls its lines.
 
 ## Related
 
-- `sidebar` — scrolls its navigation inside a built-in ScrollArea.
-- `code-block` — runs its code lines in a ScrollArea with `orientation="both"`.
-- `resizable` — draggable regions; each pane can hold a ScrollArea.
+- `sidebar`: scrolls its navigation inside a built-in ScrollArea.
+- `code-block`: runs its code lines in a ScrollArea with `orientation="both"`.
+- `resizable`: draggable regions; each pane can hold a ScrollArea.
 
 ## Best practices
 
@@ -112,7 +112,7 @@ _none_
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; with `fade`, whose mask would hide an outer ring, a 2px `inset-ring-2` in `--ring-color` instead.
 - Keyboard map: `Tab` reaches the viewport while it is a tab stop (see Best practices); on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control.
-- ARIA: the viewport sets only `aria-label` (from the prop), `tabindex`, and `role="region"` when `ariaLabel` is set (a name on a role-less `div` is not exposed; a named, focusable scroll region is the APG pattern). Every other consumer attribute — `role`, `aria-*`, `id`, listeners — is forwarded to it, so a log body can be `role="log"` with `aria-live`.
+- ARIA: the viewport sets only `aria-label` (from the prop), `tabindex`, and `role="region"` when `ariaLabel` is set (a name on a role-less `div` is not exposed; a named, focusable scroll region is the APG pattern). Every other consumer attribute (`role`, `aria-*`, `id`, listeners) is forwarded to it, so a log body can be `role="log"` with `aria-live`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px where the control is interactive.

@@ -9,7 +9,7 @@ import type { MarkdownInline as MarkdownInlineNode } from './parse-markdown'
 const EXTERNAL = /^https?:/i
 
 const CODE_CLASS =
-  'rounded-(--shape-control) bg-(--bg-surface-raised) box-decoration-clone px-1 py-px font-medium text-(--text-default)'
+  'rounded-(--shape-control) bg-(--bg-surface-raised) box-decoration-clone px-1 py-px text-(--text-default)'
 const SHORT_CODE = 24
 const EXTERNAL_ICON_CLASS =
   'az az-external-link ms-0.5 inline-block text-body-xs leading-none no-underline'
@@ -40,7 +40,7 @@ function renderContainer(node: ContainerNode, context: RenderContext): VNodeChil
   const children = renderNodes(node.children, context)
   switch (node.type) {
     case 'strong':
-      return h('strong', { class: 'font-semibold' }, children)
+      return h('strong', { class: '[font-weight:inherit] text-(--text-default)' }, children)
     case 'em':
       return h('em', children)
     case 'link':

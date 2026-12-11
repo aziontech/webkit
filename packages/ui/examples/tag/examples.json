@@ -9,7 +9,7 @@
     },
     {
       "name": "Severities",
-      "summary": "The five status colours, picked by meaning: `neutral` for a plain or inactive value, `info` for a second category, `success`, `warning` and `danger` for outcomes.",
+      "summary": "The five colours, picked by meaning, on category and outcome words: `neutral` for a plain category, `info` for a second category, `success`, `warning` and `danger` for outcomes. The state of a resource (Active, Pending) is a `StatusIndicator`, never a Tag.",
       "file": "severities.vue"
     },
     {
@@ -26,6 +26,11 @@
       "name": "WithIcon",
       "summary": "Leading icon via the `icon` prop (Azion icon class) across severity variants.",
       "file": "with-icon.vue"
+    },
+    {
+      "name": "Link",
+      "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version (LNK-2). Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
+      "file": "link.vue"
     }
   ]
 }

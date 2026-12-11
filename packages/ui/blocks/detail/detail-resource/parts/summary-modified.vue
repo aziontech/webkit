@@ -8,9 +8,11 @@
     at: string
     /** Who changed it. */
     by: string
+    /** Their photo URL; empty shows the initials. */
+    byAvatar?: string
   }
 
-  const props = defineProps<SummaryModifiedProps>()
+  const props = withDefaults(defineProps<SummaryModifiedProps>(), { byAvatar: '' })
 
   const { formatRelativeTime } = useLocale()
   const ago = computed(() => (props.at ? formatRelativeTime(new Date(props.at)) : ''))
@@ -19,6 +21,7 @@
 <template>
   <span class="truncate text-body-sm text-(--text-default)"> {{ ago }} by {{ by }} </span>
   <Avatar
+    :src="byAvatar"
     :alt="by"
     :label="by"
     size="small"

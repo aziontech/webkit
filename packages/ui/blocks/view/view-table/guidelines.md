@@ -35,31 +35,35 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the
 
 Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
-### D. Table preferences — `CollectionPreferences` (required)
+### D. Columns menu — `DropdownMenu` (required)
 
-The last control of the row. `CollectionPreferences` bound with `v-bind="preferencesProps"` opens a dialog that edits a draft and applies it on Confirm: the page size (10, 25, 50), the columns (shown, hidden and reordered), wrapped lines, striped rows and density. The Name and actions columns are `hideable: false`, so the panel locks them. `preferences.storageKey` saves the choice in localStorage per list; `defaults.columns` hides the ID column until someone shows it.
+An outlined medium Columns button (the `az-columns-3` icon with its label from 40rem up, the icon alone below it, named Columns either way) opens a `DropdownMenu` of checkbox items, one per column, that shows or hides the column at once and stays open. The columns are listed in groups (General, Settings, Activity; `lib/column-groups.ts` sorts them by key and a `groups` prop can claim ids), and a list with a single group reads Toggle columns. A column with `hideable: false` (Name) is checked and disabled with the reason Always shown; the actions column is never listed. It writes the `columns` of the collection preferences through `preferencesProps`, so the choice is saved in localStorage per list (`preferences.storageKey`), and `defaults.columns` hides the ID column until someone shows it.
 
-### E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
+### E. View settings — `Popover`, `Select`, `Switch` (required)
+
+The last control of the row: an outlined medium `IconButton` (View settings, with a `Tooltip` of the same words) opens a `Popover` in two labelled sections; its tooltip closes when the popover opens. Appearance holds Density (a small `Select`: Comfortable or Compact), Column lines, Row stripes and Wrap lines. Columns holds Resizable columns and Movable columns. Every one is a collection preference (`density`, `columnLines`, `striped`, `wrapLines`, `resizableColumns`, `movableColumns`), so the part only reads `preferencesProps.preferences` and writes through its `onUpdate:preferences`: `tableProps` sets `divided`, `resizable` and `movable` on every column but the actions, the headers show their lines, resize dividers and grips, the settings are saved with the list (`storageKey`), and a list page needs no wiring of its own. All start off: the block sets `defaults: { resizableColumns: false }`, since a collection resizes by default. A column moved by its grip or with the arrow keys is saved in the preferences' column order by `tableProps`. Reset Columns clears the saved order, visibility and widths, which puts them back to the list's defaults (`defaults.columns`). Each setting applies at once; there is no Confirm. The page size stays in the pagination footer.
+
+### F. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
 
 `Card :padded="false"` around `DataTable :bordered="false"` bound with `v-bind="tableProps"`, which hands it one page of rows, the ordered and visible columns, the sort, density, wrap and stripes, while `<DataTablePagination v-bind="paginationProps" manual />` in its `pagination` slot is the pagination footer; the table renders and never filters or slices on its own. `sortable` makes Name, Status and Last modified sortable; `:loading` joins Refresh with the collection's own fetch. The Name column is `principal`; the actions column is `type: 'action'`. Status comes right after Name, so a phone shows the column people scan without scrolling. While the table is narrower than `--container-sm` (a phone), ID, Domains and Last modified hide (`narrow: false`), so Name, Status and the row menu fit whole and the frozen actions column never covers half a cell; from there up the table keeps its grid and scrolls sideways inside the card, as the console does. Do not set `stackable` on a resource index, whose rows are compared across columns.
 
-### F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
+### G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
 
 Every cell is a preset from `@aziontech/ui/table`, so the list reads like every other Azion UI list. Name is `TableCellLink` with `to` and `destination="Resources"` (the tooltip says where it leads). ID is `TableCellId` (copy button named after the resource). The domain is `TableCellLink` with `href` (opens in a new tab, external mark, copy button) and the other domains as `more`: a `+N` `OverflowCount` whose popover counts them and searches once the list is long. Status is `TableCellStatus`. Last modified is `TableCellTime` on the `modifiedAt` timestamp: the author's avatar and a relative time that updates every minute, the absolute time in its tooltip.
 
-### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
 `TableCellActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
 
-### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+### I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
 The `edit/edit-delete-dialog` contract, drawn by the page and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
-### I. No matching resources — `EmptyState`, `Button` (required)
+### J. No matching resources — `EmptyState`, `Button` (required)
 
 When `status` is `no-match`, the table's `#empty` slot holds a medium `EmptyState` with the filter-slash glyph, "No matching resources", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The heading, the filter tokens and the table header stay, so the user can see and undo what hid the rows.
 
-### J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
+### K. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 
 When `error` is set, the error's kind picks the state (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`): a 401 or 403 is a permission state (a flush `Card` with a lock `EmptyState`, "You can't view these resources", no Retry, since retrying will not help), a 404 or 410 a not-found state, and anything else a danger `Alert` with the message, the request ID when the error carries one, and a Retry action bound to the app's reload. The heading and the controls row stay.
 
@@ -69,7 +73,7 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV, Columns and View settings) is the private part `parts/collection-controls.vue`, which renders `parts/columns-menu.vue` and `parts/view-settings.vue` from the collection's `preferencesProps` alone; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 | Prop          | Type                      | What it does                                                                                                                                                                                                               |
 | ------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -140,7 +144,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - Keep the controls row and the table in one band at the group gap; the heading sits one section step above.
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
-- Keep `CollectionPreferences` the last control of the row and every control on it medium.
+- Keep Columns and View settings the last two controls of the row, in that order, and every control on it medium.
 - Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for the permission or not-found state (403, 404) or a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
@@ -149,7 +153,8 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 
 - Don't add a search `Input`, a filter popover, a chip row or a row of `Select`s beside the `PropertyFilter`; one control narrows the list.
 - Don't filter, sort or page rows in a `computed` outside the collection, or pass `:data`, a non-manual `DataTablePagination` or a `TableSearch` `v-model` by hand beside `tableProps`; page with `<DataTablePagination v-bind="paginationProps" manual />` in the `pagination` slot.
-- Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
+- Don't add a preferences dialog beside the Columns menu and View settings, or a second place that hides, orders or resizes columns; both write the one collection preferences value.
+- Don't turn Movable columns on by default; the grips are for someone arranging the table, not for every visit.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
 - Don't show the state-first-use empty state when filters hide every row, or Clear filters when the account has none.
@@ -161,7 +166,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
 - **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
-- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Table preferences".
+- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". The column controls are "Columns" and "View settings"; the settings read "Density", "Column lines", "Row stripes", "Wrap lines", "Resizable columns", "Movable columns" and "Reset Columns".
 - **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
 - **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to start serving traffic on your domains." The noun is used as written, so acronyms keep their capitals ("No DNS zones yet").
@@ -173,9 +178,10 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder; each token's remove button names the token, and the match count is announced after each change.
 - Every icon-only button has an `aria-label`; decorative icons carry `aria-hidden="true"`.
-- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Preferences, table, pagination.
+- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Columns, View settings, table, pagination.
 - The delete dialog traps focus, is named by its title and labels its input by the prompt.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu is a menu of `menuitemcheckbox` items that stays open while columns are toggled; the View settings popover labels each switch with its row text and the Density select with `aria-label`, and both return focus to their trigger when they close.
+- A column moves without a pointer: Tab to its grip, then Arrow Left or Arrow Right (Home and End for the ends); the move is announced.
 - Sorting is announced by the table header; the row menu is reachable by keyboard and closes back to its trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the focused row as View details does (a click on the row itself does nothing; the name link opens it), and Delete or Backspace opens the delete dialog for it. After a delete, focus lands on the next row (the previous one when the last row went).
@@ -183,19 +189,19 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 
 ## States
 
-- Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
+- Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
 - Empty: `resources` is `[]` with no filter; `useCollection` reports `empty`, the heading and controls stay, and the `#first-use` slot (when the page fills it and `firstUse` is not `false`) or a flush card with Create resource replaces the table.
-- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and the table's place goes to a permission state for a 401/403 (no Retry), a not-found state for a 404/410, or else a danger `Alert` with the message, the request ID and Retry. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
+- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and the table's place goes to a permission state for a 401/403 (no Retry), a not-found state for a 404/410, or else a danger `Alert` with the message, the request ID and Retry. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV, Columns and View settings are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
 
-- `view/view-card` — the same collection, rendered as selectable cards.
-- `create/create-page` — where the Create action leads for a short form.
-- `create/create-drawer` — create without leaving the list when the form is three fields or fewer.
-- `detail/detail-resource` — where a row name leads; its Deployments tab renders the Deployments table without the page heading.
-- `edit/edit-delete-dialog` — the dialog behind the row menu's Delete.
-- `state/state-first-use` — the module before its first resource.
-- `DataTable` and `useCollection` — the table this page wraps and the state behind it; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.
+- `view/view-card`: the same collection, rendered as selectable cards.
+- `create/create-page`: where the Create action leads for a short form.
+- `create/create-drawer`: create without leaving the list when the form is three fields or fewer.
+- `detail/detail-resource`: where a row name leads; its Deployments tab renders the Deployments table without the page heading.
+- `edit/edit-delete-dialog`: the dialog behind the row menu's Delete.
+- `state/state-first-use`: the module before its first resource.
+- `DataTable` and `useCollection`: the table this page wraps and the state behind it; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.

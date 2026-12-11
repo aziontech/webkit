@@ -22,13 +22,13 @@ shadcn's AI Elements.
 
 ## How to use
 
-- [AI chat and actions](../azion-ui-ai-surfaces/SKILL.md) — apply these rules to the AI surface you are building in this conversation.
-- `/azion-ui-ai-surfaces <file>` — review the file and report, per gap: the quoted line, the rule it breaks
+- [AI chat and actions](../azion-ui-ai-surfaces/SKILL.md): apply these rules to the AI surface you are building in this conversation.
+- `/azion-ui-ai-surfaces <file>`: review the file and report, per gap: the quoted line, the rule it breaks
   (from **Hard rules**), and the concrete fix with the component that solves it.
 
 ## How to find the components
 
-Never guess an import path. Ask the **Azion UI MCP** — `get_block ai/ai-chat` (or
+Never guess an import path. Ask the **Azion UI MCP**: `get_block ai/ai-chat` (or
 `ai-chat-drawer`, `ai-action-approval`) returns the full screen to copy; `suggest_component` with the
 moment in plain words ("streamed answer", "ask before running a command") returns the component. Or
 read the `imports` keys in **`node_modules/@aziontech/ui/catalog.json`**: a subpath that is not a
@@ -57,7 +57,7 @@ expired and irreversible for approval) as variants. Adapt the words and the data
 | A table or code block about to appear while text streams                | `ResponseLoading variant="bar"`                                                 |
 | The model's Markdown, streamed or finished                              | `StreamingResponse`                                                             |
 | The model reasoning before it answers                                   | `Reasoning`                                                                     |
-| Where a statement comes from                                            | `[n]` in the Markdown → `Citation`; the list → `Sources` with the same `anchor` |
+| Where a statement comes from                                            | `[n]` in the Markdown > `Citation`; the list > `Sources` with the same `anchor` |
 | What to ask next, or what the assistant can do before the first message | `SuggestionGroup` (horizontal after a response, vertical in the empty state)    |
 | A tool or command the agent called                                      | `ToolCall`                                                                      |
 | Permission before something with side effects                           | `ToolApproval`                                                                  |
@@ -145,18 +145,18 @@ model writes it; `call.input` arrives only once the arguments are complete.
 
 Drive `ChatMessage` from your request, never from timers in the view:
 
-1. Submit → push the user's message and an assistant message with `status="pending"`; set the
+1. Submit: push the user's message and an assistant message with `status="pending"`; set the
    composer's `status="pending"`. `ResponseLoading` shows only after one second, so fast responses never
    flicker.
-2. Reasoning tokens → `Reasoning :streaming="true"` inside the message (collapsed). Thinking ends →
+2. Reasoning tokens: `Reasoning :streaming="true"` inside the message (collapsed). Thinking ends > 
    `streaming=false` and, if the server reports it, `duration`.
-3. First answer token → `status="streaming"` on the message and the composer; pass the accumulated
+3. First answer token: `status="streaming"` on the message and the composer; pass the accumulated
    text to `StreamingResponse :streaming="true"`.
-4. Done → `status="success"`: the actions render and the `Conversation` reads the finished text once
+4. Done: `status="success"`: the actions render and the `Conversation` reads the finished text once
    to screen readers. Show `Sources` and the follow-up `SuggestionGroup` now, not before.
-5. Failure → `status="error"` with an `error-message` saying what happened; keep the partial text;
+5. Failure: `status="error"` with an `error-message` saying what happened; keep the partial text;
    `@retry` regenerates in place.
-6. Stop → `PromptInput @stop` aborts the request; mark the message complete and say it was stopped.
+6. Stop: `PromptInput @stop` aborts the request; mark the message complete and say it was stopped.
 
 ## Safety
 

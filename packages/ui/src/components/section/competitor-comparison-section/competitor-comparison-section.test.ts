@@ -150,14 +150,14 @@ describe('CompetitorComparisonSection', () => {
     expect(legend.nextElementSibling?.tagName).toBe('TABLE')
   })
 
-  it('aligns the capability column head to the start and marks category heads with the brand orange bar', () => {
+  it('aligns the capability column head to the start and sets category heads in the brand orange', () => {
     const { getByRole, getByText } = band()
 
     expect(getByRole('columnheader', { name: 'Capability' }).classList.contains('text-start')).toBe(
       true
     )
-    expect(getByText('Security').classList.contains('text-(--text-default)')).toBe(true)
-    expect(getByText('Security').classList.contains('border-(--primary)')).toBe(true)
+    expect(getByText('Security').classList.contains('text-(--primary)')).toBe(true)
+    expect(getByText('Security').classList.contains('border-s-2')).toBe(false)
   })
 
   it('sticks the category heads under the column heads from the layout sticky offset', () => {

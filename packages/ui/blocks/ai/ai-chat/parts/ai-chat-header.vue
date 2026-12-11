@@ -118,7 +118,7 @@
             <IconButton
               icon="az az-ellipsis"
               aria-label="More conversation actions"
-              variant="ghost"
+              variant="outline"
               :disabled="empty"
             />
           </DropdownMenuTrigger>
@@ -157,7 +157,7 @@
             <IconButton
               icon="az az-ellipsis"
               aria-label="More conversation actions"
-              variant="ghost"
+              variant="outline"
               size="medium"
               :disabled="empty"
             />

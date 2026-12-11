@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 3336b3ba6f884d2a8f258ebf8d5415da2d0f3d579deb5f5c19191546a1c0134b
+checksum: 92affce900dbd96ac16d7ebced3b7270b02775e0ea82af5f34cf34eb4b8a795a
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,19 +24,19 @@ A documentation section heading that is also the link to itself. The whole text 
 
 ## When NOT to use
 
-- For the page title — use `DocPageHeader`.
-- On marketing pages — use `ModuleHeader`.
+- For the page title: use `DocPageHeader`.
+- On marketing pages: use `ModuleHeader`.
 
 ## Related
 
-- `DocTableOfContents` — the rail that points at the ids.
-- `useHeadingNavigation` — the page-provided scroll handler.
-- `DocProse` — skips `[data-doc-anchor]` in its link rules.
+- `DocTableOfContents`: the rail that points at the ids.
+- `useHeadingNavigation`: the page-provided scroll handler.
+- `DocProse`: skips `[data-doc-anchor]` in its link rules.
 
 ## Best practices
 
 - Give every heading a stable, slug-like `anchor`.
-- Without an `anchor` the heading renders plain text with no anchor — a link to nowhere is never drawn — and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
+- Without an `anchor` the heading renders plain text with no anchor (a link to nowhere is never drawn) and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
 
 ## Usage
 
@@ -122,8 +122,8 @@ The glyph fades in with `transition-opacity duration-moderate-01`; `motion-reduc
 
 ## Examples
 
-- Default — an `h2` with an anchor, inside `DocProse`, which owns the type scale.
-- Levels — `h1` to `h4`, inside `DocProse`, so each level shows its size.
+- Default: an `h2` with an anchor, inside `DocProse`, which owns the type scale.
+- Levels: `h1` to `h4`, inside `DocProse`, so each level shows its size.
 
 ## Constraints — DO NOT
 

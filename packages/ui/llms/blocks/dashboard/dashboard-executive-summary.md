@@ -1,11 +1,11 @@
 # DashboardExecutiveSummary (`dashboard/dashboard-executive-summary`)
 
-> An executive summary dashboard: one page a lead reads to see how the quarter went. A page heading with the quarter Select and Export sits over a scorecard row of six StatTiles (revenue, monthly active users, net revenue retention, NPS, uptime and cost per request), each with its delta against last quarter and a Hint that defines it. Below, a trend grid of small multiples, one ChartCard per metric with a compact Chart (Area or Line) over the last 12 months and a Tag with the twelve-month change, shares one active index so hovering a month moves the crosshair on every card. A side column holds the goals, a Card of goal bars where each goal shows its label, a status Tag (On track, At risk, Off track), a Progress of current against target and both figures, and the commentary, a Card of Item rows with the author Avatar, role, date and the note itself. Built from `Avatar`, `Button`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Progress`, `Select`, `Skeleton`, `StatTile`, `Tag` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> An executive summary dashboard: one page a lead reads to see how the quarter went. A page heading with the quarter Select and Export sits over a scorecard row of six StatTiles (revenue, monthly active users, net revenue retention, NPS, uptime and cost per request), each with its delta against last quarter and a Hint that defines it. Below, a trend grid of small multiples, one ChartCard per metric with a compact Chart (Area or Line) over the last 12 months and a Tag with the twelve-month change, shares one active index so hovering a month moves the crosshair on every card. A side column holds the goals, a Card of goal bars where each goal shows its label, a StatusIndicator (On track, At risk, Off track), a Progress of current against target and both figures, and the commentary, a Card of Item rows with the author Avatar, role, date and the note itself. Built from `Avatar`, `Button`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Progress`, `Select`, `Skeleton`, `StatTile`, `StatusIndicator`, `Tag` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
+- Components: [Alert](../../components/alert.md), `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -40,7 +40,7 @@ Title `Executive summary` and one sentence on what it contains. Actions hold the
 
 ### B. Quarter — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 The reporting period, labelled `Quarter`. It scopes every region, including goals and commentary.
 
@@ -67,17 +67,17 @@ the reader compares shapes, not axes.
 ### G. Twelve-month change — `Tag` (required)
 
 The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names
-its window, so it never reads as the tile's change against last quarter beside it; and each goal's status (`On track`, `At risk`,
-`Off track`).
+its window, so it never reads as the tile's change against last quarter beside it.
 
 ### H. Compact trends — `Chart` (required)
 
 Area or Line over the last 12 months. Every trend card shares one `active-index`, so hovering a month
 moves the crosshair on all of them and the reader reads one month across every metric.
 
-### I. Goals and commentary — `Card` (required)
+### I. Goals and commentary — `Card`, `StatusIndicator` (required)
 
-The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card.
+The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card. Each goal's
+status (`On track`, `At risk`, `Off track`) is a `StatusIndicator`.
 
 ### J. Loading rows — `Skeleton` (required)
 
@@ -183,7 +183,7 @@ Then delete `sample.ts` and its import.
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
 - Each goal `Progress` has an `aria-label` with the goal name; current and target are visible text.
-- Goal status is a word in a `Tag`, never color alone.
+- Goal status is a word in a `StatusIndicator`, never color alone.
 - Figures use `tabular-nums`.
 
 ## States
@@ -195,8 +195,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-breakdown` — where a cost metric breaks down.
-- `dashboard/dashboard-analytics` — the detail behind a traffic metric.
+- `dashboard/dashboard-breakdown`: where a cost metric breaks down.
+- `dashboard/dashboard-analytics`: the detail behind a traffic metric.
 
 ## Variants
 
@@ -303,6 +303,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     author: string
     /** The avatar initials. */
     initials: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The author's role. */
     role: string
     /** When it was written, as an ISO date. */
@@ -455,8 +457,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Executive summary"
         description="Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads."
@@ -464,7 +466,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <template #actions>
           <div class="shrink-0">
             <Select
-              variant="ghost"
               v-model="quarter"
               size="medium"
             >
@@ -529,6 +530,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-line"
         :title="'No results reported for ' + quarter"
         description="The scorecard, trends, goals and notes fill in once the quarter reports its first month."
@@ -639,6 +641,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 ## `sample.ts`
 
 ```ts
+import danielMooreAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import priyaNairAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import emmaWilsonAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import davidKimAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   ExecutiveSummaryDashboardGoal,
   ExecutiveSummaryDashboardKpis,
@@ -791,6 +798,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-04',
     author: 'Emma Wilson',
     initials: 'EW',
+    avatar: emmaWilsonAvatar,
     role: 'Head of Finance',
     date: '2026-09-30',
     dateLabel: 'Sep 30, 2026',
@@ -800,6 +808,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-03',
     author: 'David Kim',
     initials: 'DK',
+    avatar: davidKimAvatar,
     role: 'VP of Product',
     date: '2026-09-26',
     dateLabel: 'Sep 26, 2026',
@@ -809,6 +818,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-02',
     author: 'Priya Nair',
     initials: 'PN',
+    avatar: priyaNairAvatar,
     role: 'Head of Customer Success',
     date: '2026-09-19',
     dateLabel: 'Sep 19, 2026',
@@ -818,6 +828,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-01',
     author: 'Daniel Moore',
     initials: 'DM',
+    avatar: danielMooreAvatar,
     role: 'VP of Engineering',
     date: '2026-09-12',
     dateLabel: 'Sep 12, 2026',
@@ -995,7 +1006,6 @@ export const trendCharts: {
         >
           <Item.Media>
             <Skeleton
-              variant="circle"
               width="2rem"
               height="2rem"
             />
@@ -1023,6 +1033,8 @@ export const trendCharts: {
         >
           <Item.Media>
             <Avatar
+              :src="note.avatar"
+              :alt="note.author"
               :label="note.initials"
               size="medium"
             />
@@ -1030,7 +1042,7 @@ export const trendCharts: {
           <Item.Content>
             <Item.Title>{{ note.author }}</Item.Title>
             <Item.Description>
-              {{ note.role }} · <time :datetime="note.date">{{ note.dateLabel }}</time>
+              {{ note.role }}, <time :datetime="note.date">{{ note.dateLabel }}</time>
             </Item.Description>
             <p class="mt-(--spacing-xs) text-pretty text-body-sm text-(--text-default)">
               {{ note.body }}
@@ -1058,7 +1070,7 @@ export const trendCharts: {
   import EmptyState from '@aziontech/ui/empty-state'
   import Progress from '@aziontech/ui/progress'
   import Skeleton from '@aziontech/ui/skeleton'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   import type {
     ExecutiveSummaryDashboardFormat,
@@ -1122,10 +1134,9 @@ export const trendCharts: {
         >
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-sm)">
             <span class="truncate text-label-md text-(--text-default)">{{ goal.label }}</span>
-            <Tag
+            <StatusIndicator
               :label="goal.status.label"
               :severity="goal.status.severity"
-              size="small"
             />
           </div>
           <Progress

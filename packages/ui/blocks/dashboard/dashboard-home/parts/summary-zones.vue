@@ -7,8 +7,8 @@
   import Link from '@aziontech/ui/link'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
 
   import { sampleSummaryZones, type SummaryZone } from '../sample'
@@ -68,10 +68,9 @@
             />
           </template>
           <template #cell-status="{ value }">
-            <Tag
+            <TableCellStatus
               :label="value"
               :severity="value === 'Active' ? 'success' : 'neutral'"
-              size="small"
             />
           </template>
           <template #cell-lastModified="{ row }">

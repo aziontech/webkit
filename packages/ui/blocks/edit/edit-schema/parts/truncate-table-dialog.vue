@@ -18,7 +18,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="`Truncate ${table?.name ?? ''}`"
-    size="medium"
     confirm-label="Truncate table"
     :confirmation-phrase="table?.name ?? ''"
     :loading="submitting"

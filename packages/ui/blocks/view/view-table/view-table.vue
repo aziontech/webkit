@@ -190,7 +190,7 @@
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: `${nounKey(noun.value)}-table`,
-      defaults: { columns: [{ id: 'id', visible: false }] }
+      defaults: { columns: [{ id: 'id', visible: false }], resizableColumns: false }
     },
     url: true
   })
@@ -200,6 +200,9 @@
   const emptyList = computed(() => status.value === 'empty' && !props.loading)
   const showFirstUse = computed(() => props.firstUse ?? emptyList.value)
   const showEmpty = computed(() => showFirstUse.value || emptyList.value)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const pending = ref(null) as Ref<TRow | null>
   const deleteOpen = ref(false)
@@ -239,8 +242,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="title"
         :description="description"
@@ -268,8 +271,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -280,7 +283,10 @@
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <TableViewError
               v-if="error"
               :error="error"
@@ -298,10 +304,12 @@
               key="card-1"
               v-else-if="showEmpty"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-box"
                   :title="copy.emptyTitle"
                   :description="copy.emptyDescription"
@@ -323,6 +331,7 @@
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DataTable
@@ -358,7 +367,6 @@
                       "
                       :noun="{ one: 'domain', other: 'domains' }"
                       copyable
-                      wrap-lines
                     />
                   </template>
                   <template #cell-status="{ row }">

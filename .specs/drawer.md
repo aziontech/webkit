@@ -2,9 +2,8 @@
 name: drawer
 category: overlay
 structure: composition
-status: implemented
+status: draft
 spec_version: 12
-checksum: a2270921d69696e0010f8ed18c546dcb4611f18c09f444bd6dc8deb618c84684
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -24,15 +23,15 @@ A panel that slides in from an edge of the screen and keeps the page behind it i
 
 ## When NOT to use
 
-- It is a short, focused confirmation/task best centered and fully blocking → use `dialog`.
-- It is a small overlay anchored to a trigger → use a popover / `dropdown`.
-- It opens, configures or edits a product or a resource (Configure, Settings, Edit) → navigate to the resource's page, on its settings tab.
-- It needs tabs, a breadcrumb or its own navigation, or a third drawer would stack → it is a page.
+- It is a short, focused confirmation/task best centered and fully blocking: use `dialog`.
+- It is a small overlay anchored to a trigger: use a popover / `dropdown`.
+- It opens, configures or edits a product or a resource (Configure, Settings, Edit): navigate to the resource's page, on its settings tab.
+- It needs tabs, a breadcrumb or its own navigation, or a third drawer would stack: it is a page.
 
 ## Related
 
-- `dialog` — centered, blocking modal for focused tasks/confirmations.
-- `sidebar` — persistent (non-overlay) side navigation.
+- `dialog`: centered, blocking modal for focused tasks/confirmations.
+- `sidebar`: persistent (non-overlay) side navigation.
 
 ## Best practices
 
@@ -97,12 +96,12 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 ## Sub-components
 
-- `index.ts` — the compound: the root with every part attached by `Object.assign` (`Drawer.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`), plus the shared Panel regions as `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`, each importable on its own as `@aziontech/ui/drawer-header`, `drawer-body` and `drawer-footer` (the same `panel-header`, `panel-body` and `panel-footer` files). It adds no component of its own. Exported at `@aziontech/ui/drawer`; the root alone is `@aziontech/ui/drawer-root`. The parts stay in the root folder (flat).
-- `drawer-close.vue` — Public sub-component `drawer-close`: the close (X) `IconButton`. `Drawer.Content` puts one at the end of its `PanelHeader` while `closable` is true, so a consumer places it by hand only in a custom header with `:closable="false"`. It always closes the drawer.
-- `drawer-content.vue` — Public sub-component `drawer-content`: the drawer itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay while `modal` (`aria-hidden`, `drawer-content__backdrop` test id; a click on it closes the drawer when `dismissible`) and the `role="dialog"` panel, traps focus and scroll-locks the page while `modal`, and restores focus on close.
-- `drawer-description.vue` — Public sub-component `drawer-description`.
-- `drawer-title.vue` — Public sub-component `drawer-title`.
-- `drawer-trigger.vue` — Public sub-component `drawer-trigger`. As-child trigger: a non-interactive inline wrapper (no `role`, no `tabindex`) that opens the drawer on the bubbling `click` and gives `aria-haspopup="dialog"` and `aria-expanded` to the slotted control, which is the one tab stop and the element focus returns to on close. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"`, opening on `Enter` / `Space`; for these and for native elements this is in the server HTML too.
+- `index.ts`: the compound: the root with every part attached by `Object.assign` (`Drawer.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`), plus the shared Panel regions as `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`, each importable on its own as `@aziontech/ui/drawer-header`, `drawer-body` and `drawer-footer` (the same `panel-header`, `panel-body` and `panel-footer` files). It adds no component of its own. Exported at `@aziontech/ui/drawer`; the root alone is `@aziontech/ui/drawer-root`. The parts stay in the root folder (flat).
+- `drawer-close.vue`: Public sub-component `drawer-close`: the close (X) `IconButton`. `Drawer.Content` puts one at the end of its `PanelHeader` while `closable` is true, so a consumer places it by hand only in a custom header with `:closable="false"`. It always closes the drawer.
+- `drawer-content.vue`: Public sub-component `drawer-content`: the drawer itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay while `modal` (`aria-hidden`, `drawer-content__backdrop` test id; a click on it closes the drawer when `dismissible`) and the `role="dialog"` panel, traps focus and scroll-locks the page while `modal`, and restores focus on close.
+- `drawer-description.vue`: Public sub-component `drawer-description`.
+- `drawer-title.vue`: Public sub-component `drawer-title`.
+- `drawer-trigger.vue`: Public sub-component `drawer-trigger`. As-child trigger: a non-interactive inline wrapper (no `role`, no `tabindex`) that opens the drawer on the bubbling `click` and gives `aria-haspopup="dialog"` and `aria-expanded` to the slotted control, which is the one tab stop and the element focus returns to on close. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"`, opening on `Enter` / `Space`; for these and for native elements this is in the server HTML too.
 
 - Test ids: each part falls back to its own name (`drawer-trigger`, `drawer-content`, `drawer-title`, `drawer-description`, `drawer-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a `data-testid` passed to the part wins; the root's `data-testid` does not rename the parts. The inner overlay and shell of `drawer-content` are `drawer-content__backdrop`, `__portal` and `__panel-shell`. The close button `Drawer.Content` adds while `closable` belongs to the root: `drawer__close`, or `<root test id>__close`.
 
@@ -110,14 +109,14 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 ## Props
 
-| Prop          | Type         | Default   | Required | JSDoc                                                                                                                                                                                                                                                                                 |
-| ------------- | ------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen` | `boolean`    | `false`   | false    | Initial open state when uncontrolled.                                                                                                                                                                                                                                                 |
-| `closable`    | `boolean`    | `true`    | false    | Shows the close (X) button at the end of the drawer header. False removes it; Escape and overlay click still follow `dismissible`.                                                                                                                                                    |
-| `dismissible` | `boolean`    | `true`    | false    | Light-dismiss: when true, overlay click and Escape close the drawer. It does not govern the close button; see `closable`.                                                                                                                                                             |
-| `modal`       | `boolean`    | `true`    | false    | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work. |
-| `side`        | `DrawerSide` | `'end'`   | false    | Edge the drawer panel slides from, in reading direction (`start` or `end`).                                                                                                                                                                                                           |
-| `size`        | `DrawerSize` | `'large'` | false    | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. Height is always 100% viewport.                                                              |
+| Prop          | Type         | Default   | Required | JSDoc                                                                                                                                                                                                                                                                                        |
+| ------------- | ------------ | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultOpen` | `boolean`    | `false`   | false    | Initial open state when uncontrolled.                                                                                                                                                                                                                                                        |
+| `closable`    | `boolean`    | `true`    | false    | Shows the close (X) button at the end of the drawer header. False removes it; Escape and overlay click still follow `dismissible`.                                                                                                                                                           |
+| `dismissible` | `boolean`    | `true`    | false    | Light-dismiss: when true, overlay click and Escape close the drawer. It does not govern the close button; see `closable`.                                                                                                                                                                    |
+| `modal`       | `boolean`    | `true`    | false    | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work.        |
+| `side`        | `DrawerSide` | `'end'`   | false    | Edge the drawer panel slides from: `start` or `end` in reading direction, or `bottom`, which rises from the foot of the screen at the height of its content.                                                                                                                                 |
+| `size`        | `DrawerSize` | `'large'` | false    | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content. |
 
 - Two close paths: `dismissible` gates the light-dismiss paths (`Esc`, overlay click); `closable` shows or removes the close (X) button, as Radix and the prop vocabulary separate them. `Drawer.Close` and the context `close()` always close. Tests: `drawer.test.ts` › closable.
 - `modal` (default `true`) is the only way to drop the overlay. Tests: `drawer.test.ts` › modal.
@@ -142,22 +141,22 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). The `PanelFooter` stays pinned under the scrolling content with full-width actions.
+- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
 - Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element.
 
 ## Motion & Animations
 
-| Trigger                         | Animation / Transition                                                                                                                                                    | Token                                                                                                       | Reduced-motion fallback                                               |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| panel open / close (from `md`)  | `animate-slide-in-end` / `animate-slide-out-end` (`side="end"`), `animate-slide-in-start` / `animate-slide-out-start` (`side="start"`)                                    | `animate['slide-in-*']` / `animate['slide-out-*']` from `@aziontech/theme/animations`                       | `motion-reduce:animate-none` (and the closed panel is hidden at once) |
-| panel open / close (below `md`) | bottom sheet: `transition-[translate] duration-slow-02 ease-expressive-entrance`, closing `data-[state=closed]:duration-slow-01 data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none`                                       |
-| overlay open / close            | `animate-fade-in` / `animate-fade-out`                                                                                                                                    | `animate['fade-in']` / `animate['fade-out']`                                                                | `motion-reduce:animate-none`                                          |
+| Trigger                                                             | Animation / Transition                                                                                                                                                        | Token                                                                                                                                                         | Reduced-motion fallback                                               |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| panel open / close (from `md`)                                      | `animate-slide-in-end` / `animate-slide-out-end` (`side="end"`), `animate-slide-in-start` / `animate-slide-out-start` (`side="start"`)                                        | `animate['slide-in-*']` (`slow-01` · `expressive-entrance`) / `animate['slide-out-*']` (`moderate-02` · `expressive-exit`) from `@aziontech/theme/animations` | `motion-reduce:animate-none` (and the closed panel is hidden at once) |
+| panel open / close (below `md`, and `side="bottom"` at every width) | bottom sheet: `transition-[translate] duration-slow-01 ease-expressive-entrance`, closing `data-[state=closed]:duration-moderate-02 data-[state=closed]:ease-expressive-exit` | `duration['slow-01']` / `duration['moderate-02']` + `curve['expressive-entrance']` / `curve['expressive-exit']`                                               | `motion-reduce:transition-none`                                       |
+| overlay open / close                                                | `transition-opacity duration-moderate-02 ease-productive-entrance`, closing `data-[state=closed]:duration-slow-01 data-[state=closed]:ease-productive-exit`                   | `duration['moderate-02']` / `duration['slow-01']` + `curve['productive-entrance']` / `curve['productive-exit']`                                               | `motion-reduce:transition-none`                                       |
 
-No element sets an inline `transition` or `animation`, so the `motion-reduce:` classes win and the panel appears in place under `prefers-reduced-motion` (pinned by `dialog-motion.test.ts`). The panel stays mounted until its exit has run (`duration['slow-01']`, the longest exit, the bottom sheet's).
+No element sets an inline `transition` or `animation`, so the `motion-reduce:` classes win and the panel appears in place under `prefers-reduced-motion` (pinned by `dialog-motion.test.ts`). The panel stays mounted until every exit has run (`duration['slow-01']`, the overlay's fade, the longest one).
 
-- From `md` up the panel slides in from its `side` edge and out to it, on the catalog side-panel pair. `side` is logical (`start` | `end`) and the panel anchors on that edge (`start-0` / `end-0`); the slide keyframes read `--direction-sign`, so under `dir="rtl"` the slide mirrors with it: a `start` drawer sits on the right and leaves to the right.
+- From `md` up the panel slides in from its `side` edge and out to it, on the catalog side-panel pair. `side` is logical (`start` | `end`) and the panel anchors on that edge (`start-0` / `end-0`); the slide keyframes read `--direction-sign`, so under `dir="rtl"` the slide mirrors with it: a `start` drawer sits on the right and leaves to the right. A `bottom` drawer rises from the foot of the screen at every width and leaves the same way, on the bottom-sheet transition.
 
 ## Tokens
 
@@ -193,7 +192,8 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 
 - Default
 - Sizes
-- ScrollContent — long `PanelBody` scrolls inside `ScrollArea`; header and footer stay in the panel flex layout (not sticky).
+- Bottom: `side="bottom"`, a short choice in a sheet that rises from the foot of the screen.
+- ScrollContent: long `PanelBody` scrolls inside `ScrollArea`; header and footer stay in the panel flex layout (not sticky).
 
 ## Constraints — DO NOT
 

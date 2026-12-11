@@ -1,6 +1,6 @@
 # Photo Marquee Section
 
-> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header` and `registration-frame`.
+> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section (the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header` and `registration-frame`.
 
 - Import: `import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -18,12 +18,12 @@
 
 ## Don’t
 
-- For quotes → use `recognition-marquee-section`.
+- For quotes: use `recognition-marquee-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [recognition-marquee-section](recognition-marquee-section.md) — the sibling strip of quotes with the same loop.
+- [recognition-marquee-section](recognition-marquee-section.md): the sibling strip of quotes with the same loop.
 
 ## Props
 
@@ -47,10 +47,10 @@
 
 - Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the photographs and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
-- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once — the duplicate copy is `aria-hidden` with empty `alt`.
+- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once: the duplicate copy is `aria-hidden` with empty `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`.
 - `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
-- Touch target ≥40×40 px — not applicable beyond the focusable region.
+- Touch target ≥40×40 px, not applicable beyond the focusable region.
 
 ## Right-to-left
 

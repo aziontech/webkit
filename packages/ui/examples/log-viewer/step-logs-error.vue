@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import LogViewer, { type LogViewerStep } from '@aziontech/ui/log-viewer'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   const steps: LogViewerStep[] = [
     {
@@ -51,17 +51,16 @@
     <LogViewer.Steps :steps="steps">
       <template #header>
         <h2 class="m-0 text-heading-2xs text-(--text-default)">Deployment logs</h2>
-        <Tag
+        <StatusIndicator
           label="Failed: Routing Rules"
           severity="danger"
         />
       </template>
       <template #step-meta="{ step }">
-        <Tag
+        <StatusIndicator
           v-if="step.status === 'skipped'"
           label="Skipped"
           severity="neutral"
-          size="small"
         />
       </template>
       <template #step-empty="{ step }">

@@ -66,7 +66,7 @@ export const sampleStreamingMessages: AiChatMessage[] = [
         href: 'https://www.azion.com/en/documentation/',
         description: 'A 502 means the edge reached the origin but got no valid answer back.',
         site: 'Azion',
-        icon: 'az az-azion',
+        icon: 'az az-azion text-(--primary)',
         publisher: 'Azion Technologies',
         publishedAt: '2026-09-14'
       }
@@ -86,7 +86,7 @@ export const sampleInterruptedMessages: AiChatMessage[] = [
         href: 'https://www.azion.com/en/documentation/',
         description: 'Removes a cached object from every data center in a few seconds.',
         site: 'Azion',
-        icon: 'az az-azion',
+        icon: 'az az-azion text-(--primary)',
         publisher: 'Azion Technologies',
         publishedAt: '2026-03-02'
       },
@@ -159,7 +159,7 @@ const cacheKeySources: SourcesItem[] = [
     href: 'https://www.azion.com/en/documentation/',
     description: 'Choose which query string parameters build the cache key of each path.',
     site: 'Azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     publisher: 'Azion Technologies',
     publishedAt: '2026-08-21'
   },
@@ -426,7 +426,7 @@ export const sampleThreads: AiChatThread[] = [
     age: '55m',
     environment: 'prod-eu-west',
     modelLabel: 'Azion Auto',
-    providerIcon: 'az az-azion',
+    providerIcon: 'az az-azion text-(--primary)',
     products: ['applications', 'functions']
   },
   {
@@ -485,14 +485,14 @@ export const sampleThreads: AiChatThread[] = [
     age: '1mo',
     environment: 'media-bucket',
     modelLabel: 'Azion Auto',
-    providerIcon: 'az az-azion',
+    providerIcon: 'az az-azion text-(--primary)',
     products: ['image-processor', 'object-storage'],
     settled: true
   }
 ]
 
 export const sampleProviders: PromptInputMenuOption[] = [
-  { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
+  { value: 'azion', label: 'Azion AI', icon: 'az az-azion text-(--primary)' },
   { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
   { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
   { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
@@ -535,7 +535,13 @@ export const sampleModels: PromptInputMenuOption[] = [
     icon: 'az-color az-claude',
     shortcut: '⌘5'
   },
-  { value: 'gpt-5-2', label: 'GPT-5.2', provider: 'openai', icon: 'az-color az-openai', shortcut: '⌘6' },
+  {
+    value: 'gpt-5-2',
+    label: 'GPT-5.2',
+    provider: 'openai',
+    icon: 'az-color az-openai',
+    shortcut: '⌘6'
+  },
   {
     value: 'gpt-5-mini',
     label: 'GPT-5 Mini',
@@ -554,14 +560,14 @@ export const sampleModels: PromptInputMenuOption[] = [
     value: 'auto',
     label: 'Azion Auto',
     provider: 'azion',
-    icon: 'az az-azion',
+    icon: 'az az-azion text-(--primary)',
     description: 'AI Gateway router'
   }
 ]
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
+  { value: 'medium', label: 'Medium', description: 'Recommended' },
   { value: 'high', label: 'High' },
   { value: 'extra', label: 'Extra' }
 ]
@@ -604,9 +610,9 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
-export const sampleSpeeds: PromptInputMenuOption[] = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+export const sampleToggles: PromptInputMenuOption[] = [
+  { value: 'ultracode', label: 'Ultracode' },
+  { value: 'fast', label: 'Fast mode' }
 ]
 
 const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']

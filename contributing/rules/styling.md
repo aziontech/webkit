@@ -299,7 +299,7 @@ Shipped in `StreamingResponse` until 2026-11-24 (the virtual DataTable's scroll 
 
 ## One orange: the logo orange
 
-Content uses one orange, the logo orange `#F3652B` (owner decisions 2026-11-18 and 2026-11-22), and it is never the colour of text: as text it misses WCAG AA on light surfaces (about 3:1). It is `--primary`, in two shapes: a **fill** behind `--primary-foreground` text (the button, `Tag variant="highlight"`, the `HeroTitle` highlight), or a **mark** beside text in `--text-default`: a bar (the `Quote` name, a comparison group title; never before an `Eyebrow`, whose only mark is its `//` prefix, EB-1), an underline (a `LinkDirectory` column title, a hovered linked `FeatureItem`), a glyph or a glow fading to transparent. A mark is decoration, so it carries no contrast requirement; the text beside it does, and passes.
+Content uses one orange, the logo orange `#F3652B` (owner decisions 2026-11-18 and 2026-11-22), and it is never the colour of text: as text it misses WCAG AA on light surfaces (about 3:1). It is `--primary`, in two shapes: a **fill** behind `--primary-foreground` text (the button, `Tag variant="primary"`), or a **mark** beside text in `--text-default`: a bar, an underline, a glyph or a glow fading to transparent (never a mark before an `Eyebrow`, EB-1). A mark is decoration, so it carries no contrast requirement; the text beside it does, and passes. The exception is brand text, set in `--primary` with no mark (owner decision EB-2, 2026-12-10): the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem`; the Eyebrow's `//` prefix stays `--text-default`, and no other text takes the orange.
 
 ```html
 <!-- ❌ the orange as text: 3:1 on white, and a second orange -->
@@ -311,7 +311,7 @@ Content uses one orange, the logo orange `#F3652B` (owner decisions 2026-11-18 a
 <span class="rounded-(--shape-control) bg-(--primary) px-(--spacing-xs) text-(--primary-foreground)">Build and run</span>
 ```
 
-`--text-primary` and `--text-brand` were removed in 6.0 (`azion-ui migrate` rewrites `--text-primary` to `--text-default`). The other steps of the orange scale stay inside the theme, where the chart and severity scales use them as data colours. No part needs a contrast exception for brand colour: `packages/ui/src/test/a11y-accepted.json` is empty. The **`off-brand-orange`** token check blocks `--text-primary`, `--text-brand` and any orange step but `500` at write time and in the CI ratchet, over components, examples, blocks and the docs and demos apps.
+`--text-primary` and `--text-brand` were removed in 6.0 (`azion-ui migrate` rewrites `--text-primary` to `--text-default`). The other steps of the orange scale stay inside the theme, where the chart and severity scales use them as data colours. The brand text above is the one contrast exception for brand colour, in light, listed part by part in `packages/ui/src/test/a11y-accepted.json`. The **`off-brand-orange`** token check blocks `--text-primary`, `--text-brand` and any orange step but `500` at write time and in the CI ratchet, over components, examples, blocks and the docs and demos apps.
 
 ## Never double a line
 
@@ -339,6 +339,7 @@ How the library keeps it, so a page composed from it inherits the single line:
 - **A frame that closes a band hands the next seam over.** A frame's bottom rule (`Spacer`, a framed grid) is the next band's top edge, so the `Module` after it passes `divided` as `false`.
 - **Drop the part's own frame when it sits in one.** `CodeEditor` and `LogViewer` take `:bordered="false"` inside a pane, card or accordion that already frames them.
 - **When two parts must both keep a rule, lay one exactly on the other** (`CardGrid`'s `flush`, a cell's `ring-1` painted into its frame's pixel). Coinciding on the same pixel reads as one line; touching or 1px apart reads as two.
+- **A frame and its dividers share one width: `--border-width-default`.** The frame is 0.8px, and a bare `border-b` / `border-t` on this branch is 1px. Chrome snaps both to device pixels, so at DPR 2 the frame paints 1 pixel and the divider 2, and the divider reads as a second line under the frame. A part that rules a seam inside a bordered container writes the width as the token (`border-b-(length:--border-width-default)`), like its frame (the `Card` header and footer until 2026-12-09).
 
 A static lint cannot see rendered borders, so this rule is gated where the CSS is real: the styled visual suite measures every page it visits and fails on a doubled line (see Enforcement).
 
@@ -446,6 +447,25 @@ How the library keeps it:
 - **The hero keeps its dots off its windows** (RV-H2-1). `Hero`'s backdrop runs behind the copy; when its `bottom` window holds `data-plain-ground` content the backdrop stops at that window's top edge, and when the `top` window or the `media` cell does, the band paints no backdrop. `HeroSection` (`center`) inherits it, so a topology under the headline sits on the plain canvas while the dots stay behind the copy.
 - **The rule is checked where the content is placed**, so it fails at write time and in CI, not in review (see Enforcement).
 
+## The weight comes from the typography class
+
+Every `text-*` typography class sets its own weight: the roles are regular (400), `text-title-*` is medium (500) and `text-title-nested` is 600. A weight utility next to it (`font-medium`, `font-semibold`, `font-normal`, a `font-[600]` or `[font-weight:500]` value) overrides the role, so two labels with the same class stop matching. When the text needs another weight, it needs another class.
+
+```html
+<!-- ❌ the weight is added beside the role -->
+<span class="text-label-sm font-medium text-(--text-muted)">Region</span>
+<strong class="font-medium text-(--text-default)">Changed elsewhere.</strong>
+
+<!-- ✅ the class carries the weight; emphasis in a sentence is colour -->
+<span class="text-label-sm text-(--text-muted)">Region</span>
+<strong class="text-title-sm">Changed elsewhere.</strong>
+<strong class="[font-weight:inherit] text-(--text-default)">Cache</strong> keeps responses at the edge.
+```
+
+- **A browser bold is reset, not restyled.** A `th`, `strong` or `b` comes bold from the browser. Give it a typography class (its weight wins), or `[font-weight:inherit]` so it takes the weight of the text around it. `inherit` is the one weight value allowed.
+- **A lead-in inside a sentence** (a bold name before its description) marks itself with `--text-default` against the sentence's `--text-muted`, never with weight.
+- **A search match** in a list row is underlined in `--text-default`, never bolded.
+
 ## A zero length carries no unit
 
 A zero is the one value that is identical in every unit, so the unit is pure noise — and it makes the same zero read three different ways across the codebase (`0px` here, `0rem` there, `0em` in a token). **Write `0`.**
@@ -494,6 +514,7 @@ padding: 0 var(--spacing-md);
 - Never let text sit on a border or divider: outside its own control, text keeps at least `--spacing-2xs` from any line, and a block above or below a rule pads both block sides.
 - Never give a sibling variant a universal subject (`[&+*]:`, `[&~*]:`, `[&>*+*]:`); use `gap-*`, `not-first:` / `not-last:`, or name the sibling.
 - Never draw anything but text on a `Texture`: no chart, diagram, map or stat, and no page-JSON content scene. Use `ConsoleShowcaseSection variant="diagram"`, `texture="none"`, or a band without a texture.
+- No weight utility beside a typography class (`font-medium`, `font-semibold`, `font-normal`, `font-[600]`, `[font-weight:500]`): the class owns the weight. Reset a browser bold with a typography class or `[font-weight:inherit]`.
 - No zero with a length unit — `0`, never `0px` / `0rem` / `0em` (in tokens, arbitrary Tailwind values, inline `style`, or authored CSS). The single exception is inside `calc()`/`min()`/`max()`/`clamp()`, where CSS requires a unit and that unit is **`rem`**.
 - No malformed token shorthand — no whitespace inside the parens (`bg-(--token )`, `bg-( --token)`) and never the inverted `[--(token)]`. The style silently never applies; blocked by `dead-token-shorthand`.
 - No `const sharedClasses = [...]`, `const variantClasses = {...}`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`. The whole "class map" pattern goes away.
@@ -593,6 +614,7 @@ Use a `data-*` attribute + a Tailwind variant. The decision lives in HTML, not i
 - **`status-fill-as-text`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a status fill (`--danger`, `--success`, `--warning`, `--info`) used as a text or icon colour: an icon on a surface is the `-mark` token, error text `--text-danger`, text on the fill its `-foreground` (`rules/azion-ui-tokens.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`color-logo-interpolated`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a colour logo class built at runtime (`` `az-color az-${name}` ``, `'az-color az-' + name`): the stylesheet compiles only the colour logos whose whole class appears in scanned source, so a built class paints nothing. A logo that only arrives in data (page JSON, an API) is listed with `@source inline("az-react")` in the app's `azion-ui.css` (`rules/azion-ui-performance.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`dead-token-shorthand`** (same shared token-checks engine, so write-time hook **and** the `check-authoring` CI ratchet) blocks a malformed shorthand — whitespace inside the parens, or the inverted `[--(token)]`. It is the only gate that sees this class of defect: the utility never exists, so nothing else in the pipeline has anything to complain about, and the unit suite runs unstyled. Pinned both directions (fires / stays silent on ordinary subtraction and on a nested `var()` fallback) in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
+- **`font-weight-raw`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a named weight utility (`font-thin` … `font-black`, under any variant), a `font-[<number>]`, `font-[weight:…]` or `font-(weight:…)` value and a `[font-weight:…]` declaration other than `inherit`; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **Zero-unit** is gated on four surfaces, so no authoring path escapes it: the `zero-with-unit` check in the shared token-checks engine (write-time hook **and** the `check-authoring` CI ratchet, over component sources); `length-zero-no-unit` in [`.stylelintrc.json`](../../.stylelintrc.json) for authored CSS/SCSS/Vue `<style>` — set to plain `true` so the preset's `ignore: ['custom-properties']` does **not** apply, since a design system is authored almost entirely as custom properties; the same rule in the shipped [`stylelint-config.js`](../../packages/ui/src/stylelint-config.js) so consumers inherit it; and a build-time assertion in the theme's `build:tokens`, which is the only gate that sees token values (they are authored in JS and compiled, so no linter reads them). A `length-zero-no-unit` canary fixture keeps the stylelint side from being relaxed.
 - **The `rem`-in-math-function carve-out** is gated by the two engines we own — the `zero-unit-in-calc` token check and the same assertion in `build:tokens`. Stylelint's `length-zero-no-unit` deliberately skips math functions (a unit is required there), so it accepts `calc(100% - 0px)`; the token check is what makes that `0rem`.
 - **Never double a line** is gated by the `visual` CI job: [`apps/visual/tests/doubled-lines.spec.ts`](../../apps/visual/tests/doubled-lines.spec.ts) runs [`findDoubledLines`](../../apps/visual/tests/doubled-lines.ts) once per page in the browser — the first example of every component, the primary state of every block, and the docs home and foundation pages, at 390 and 1280 — and fails listing every pair of visible borders (non-zero width, opaque color, not inside a form control, not hidden or zero-size) that lie flush or 1px apart and overlap along at least 4px. [`apps/visual/scripts/doubled-lines.mjs`](../../apps/visual/scripts/doubled-lines.mjs) runs the same detector over every docs route, example and block state against a built docs site, for a full sweep before a PR.

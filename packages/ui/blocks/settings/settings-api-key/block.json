@@ -3,7 +3,7 @@
   "name": "SettingsApiKey",
   "title": "Blocks/Settings/SettingsApiKey",
   "surface": "app",
-  "summary": "Integration API key management: the reader picks an external provider or integration (such as GitHub, an AI model provider, or an observability service) in a `Select`, pastes a key in a masked `PasswordInput` (never prefilled, cleared once saved) and saves or replaces it; a status row shows whether a key is saved (only its masked tail) and the result of Test connection, a failure shows in an `Alert`, and Remove key asks in a `ConfirmDialog`. The block stores nothing: it emits save, test and remove for the app's key store (a backend integration store or TanStack AI's `useByok`). Built from `PageHeader`, `Subheader`, `Card`, `Item`, `SettingsRow`, `Select`, `PasswordInput`, `FieldError`, `StatusIndicator`, `Alert`, `Button` and `ConfirmDialog`. A page body for ConsoleLayout.",
+  "summary": "Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does. A saved key shows its status (Connected, Key rejected, Testing, Not tested), only its masked tail and the date it was added; an outlined options menu tests, replaces or removes it. A provider with no key offers Add key, which opens a dialog with a masked `PasswordInput` (never prefilled, cleared once saved); a failed save shows in an `Alert` in the dialog, and Remove key asks in a `ConfirmDialog`. Rows lay out by the card's width: on a narrow card the key details and Add key move under the description. The block stores nothing: it emits save, test and remove for the app's key store (a backend integration store or TanStack AI's `useByok`). Built from `PageHeader`, `Subheader`, `Card`, `Item`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `Button`, `Dialog`, `Field`, `PasswordInput`, `Alert` and `ConfirmDialog`. A page body for ConsoleLayout.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -24,43 +24,37 @@
     "usar minha própria chave de api",
     "chave de api do provedor",
     "clave de api de integración",
-    "usar mi propia clave de api"
+    "usar mi propia clave de api",
+    "manage integration keys",
+    "connected integrations list",
+    "chaves de integração conectadas",
+    "claves de integración conectadas"
   ],
-  "skills": ["azion-ui-form", "azion-ui-states", "azion-ui-errors"],
+  "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
   "primary": {
     "name": "Saved",
     "file": "settings-api-key.vue"
   },
-  "files": ["sample.ts", "parts/api-key-actions.vue", "parts/api-key-status-row.vue"],
+  "files": ["sample.ts", "parts/provider-row.vue", "parts/key-dialog.vue"],
   "variants": [
     {
       "name": "Empty",
-      "summary": "No key saved: only Save key shows.",
+      "summary": "No key saved: every provider offers Add key.",
       "file": "variants/empty.vue"
     },
     {
       "name": "Saving",
-      "summary": "The save is in flight: the controls lock and Replace key spins, keeping focus.",
+      "summary": "A replacement key is saving: the dialog locks and Replace key spins.",
       "file": "variants/saving.vue"
     },
     {
       "name": "Testing",
-      "summary": "Test connection runs: the status reads Testing, Remove key and the Provider lock.",
+      "summary": "A key test runs: its row reads Testing and Test key locks.",
       "file": "variants/testing.vue"
     },
     {
-      "name": "Success",
-      "summary": "The test passed: the status reads Connected.",
-      "file": "variants/success.vue"
-    },
-    {
-      "name": "Error",
-      "summary": "The test failed: the status reads Connection failed and an Alert gives the reason with Enter a new key.",
-      "file": "variants/error.vue"
-    },
-    {
       "name": "SaveError",
-      "summary": "The save failed: an Alert gives the reason with no action; Replace key retries.",
+      "summary": "The save failed: the dialog keeps the typed key and an Alert gives the reason; Replace key retries.",
       "file": "variants/save-error.vue"
     }
   ]

@@ -2,12 +2,12 @@
   import Card from '@aziontech/ui/card'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
 
   import type { VersionDetailSettings } from '../detail-version.vue'
@@ -78,9 +78,7 @@
             novalidate
             @submit.prevent
           >
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 title="Settings"
                 description="Core configuration for this resource."
@@ -100,10 +98,12 @@
                       <Item.List>
                         <SettingsRow
                           title="Name"
+                          required
                           description="A unique and descriptive name to identify the resource."
                         >
                           <Input
                             v-model="form.name"
+                            required
                             size="large"
                             class="w-full"
                             aria-label="Name"
@@ -151,7 +151,7 @@
 
                 <SettingsGroup
                   label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  hint="Paid add-ons that come with the Pro plan, not from this page."
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -159,19 +159,18 @@
                       <Item.List>
                         <SettingsRow
                           title="WebSocket Proxy"
+                          description="Enhance real-time data exchange between your resource and backend services using the WebSocket protocol."
                           variant="compact"
                         >
-                          <template #description>
-                            Enhance real-time data exchange between your resource and backend
-                            services using the WebSocket protocol.
-                            <Link
-                              href="https://example.com/contact-sales"
-                              target="_blank"
-                              inline
-                              >Contact sales</Link
-                            >
+                          <template #title>
+                            WebSocket Proxy
+                            <Tag
+                              label="Upgrade to Pro"
+                              variant="accent"
+                              size="small"
+                            />
                           </template>
-                          <Tooltip content="Contact sales to activate this module.">
+                          <Tooltip content="Upgrade to Pro to activate this module.">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
                               readonly

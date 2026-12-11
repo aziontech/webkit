@@ -7,6 +7,7 @@
     type OnboardingFormDraft,
     type OnboardingFormValues
   } from '../blocks/onboarding-form.vue'
+  import { CURRENT_ORGANIZATION_ID, organizationAccents } from '../lib/organization-marks'
 
   const STEPS = ['/app/onboarding', '/app/onboarding/plan', '/app/onboarding/profile']
   const STEP_DRAFTS: OnboardingFormDraft[] = [
@@ -27,7 +28,8 @@
   })
   const defaultValues = STEP_DRAFTS[step.value] ?? {}
 
-  const onSubmit = (_event: MouseEvent, values: OnboardingFormValues) => {
+  const onSubmit = (_event: Event, values: OnboardingFormValues) => {
+    organizationAccents[CURRENT_ORGANIZATION_ID] = values.accent
     creating.value = true
     setTimeout(() => {
       creating.value = false
@@ -43,6 +45,5 @@
     :default-values="defaultValues"
     :loading="creating"
     @submit="onSubmit"
-    @cancel="router.push('/app/onboarding')"
   />
 </template>

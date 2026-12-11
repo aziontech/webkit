@@ -1,6 +1,6 @@
 # Client Story Columns Section
 
-> Three featured success stories side by side: each column is a client's mark on a face painted in the client's own brand colour, over a one-line story that links to the case. With `reveal="hover"` each column is one card instead: the client's reversed logo on its brand face, which opens while hovered or focused to reveal the story line and a "Read story" cue, the whole card linking to the case; below the large breakpoint those cards stack and stay open. It is a page section — the site places it from a `{ _id: 'client-story-columns-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame` and `logo-wall`. The retired `'customer-spotlight'` `_id` resolves here with `reveal: 'hover'`.
+> Three featured success stories side by side: each column is a client's mark on a face painted in the client's own brand colour, over a one-line story that links to the case. With `reveal="hover"` each column is one card instead: the client's reversed logo on its brand face, which opens while hovered or focused to reveal the story line and a "Read story" cue, the whole card linking to the case; below the large breakpoint those cards stack and stay open. It is a page section (the site places it from a `{ _id: 'client-story-columns-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame` and `logo-wall`. The retired `'customer-spotlight'` `_id` resolves here with `reveal: 'hover'`.
 
 - Import: `import ClientStoryColumnsSection from '@aziontech/ui/client-story-columns-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -19,14 +19,14 @@
 
 ## Don’t
 
-- For a bento of client stories with photos and logos → use `client-mosaic-section`.
-- For a quotation → use `client-quotes-section` or `logo-wall-section` `variant="quote"`.
+- For a bento of client stories with photos and logos: use `client-mosaic-section`.
+- For a quotation: use `client-quotes-section` or `logo-wall-section` `variant="quote"`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [client-mosaic-section](client-mosaic-section.md) — the bento sibling.
-- [logo-wall](logo-wall.md) — the single-mark wall each column's face is rendered with.
+- [client-mosaic-section](client-mosaic-section.md): the bento sibling.
+- [logo-wall](logo-wall.md): the single-mark wall each column's face is rendered with.
 
 ## Props
 
@@ -53,7 +53,7 @@
 - ARIA: the band is a `<section>`; the grid is a list named by `ariaLabel` whose items are the columns; each mark carries the client `name` as `alt`, and the one focusable link per column is named "<link label>, <client>: <story>" so the story is read with it; the story panel is `aria-hidden` with `tabindex="-1"` so the case is reachable once.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the link line ink follows `brand.ink`; the story text is `var(--text-default)` on `var(--bg-canvas)`.
 - `motion-reduce:before:transition-none` on the hover fill.
-- Touch target ≥40×40 px — each mark face spans its column.
+- Touch target ≥40×40 px: each mark face spans its column.
 - `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<link label>, <client>: <story>", so its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
 
 ## Internationalization

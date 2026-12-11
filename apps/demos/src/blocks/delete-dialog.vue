@@ -68,7 +68,6 @@
   <ConfirmDialog
     v-model:open="open"
     title="Delete resource"
-    size="medium"
     confirm-label="Delete resource"
     cancel-label="Cancel"
     :loading="deleting"

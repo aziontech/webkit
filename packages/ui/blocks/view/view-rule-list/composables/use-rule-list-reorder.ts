@@ -25,7 +25,7 @@ export interface UseRuleListReorderReturn {
 
 const lockText = {
   locked: 'The default rule runs first and stays first.',
-  searching: 'Clear the search to change the order rules run in.',
+  searching: 'Clear the filters to change the order rules run in.',
   saving: 'Wait for the save to finish.',
   readonly: 'This list is read-only.',
   alone: 'There is no other rule in this phase to move it past.'

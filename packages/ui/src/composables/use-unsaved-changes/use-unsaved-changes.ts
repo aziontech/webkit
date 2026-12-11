@@ -33,6 +33,7 @@ export interface UnsavedChangesDialogProps {
   title: string
   description: string
   variant: 'danger' | 'primary'
+  size: 'small' | 'medium'
   loading: boolean
   'onUpdate:open': (open: boolean) => void
 }

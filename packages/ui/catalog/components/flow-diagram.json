@@ -3,7 +3,8 @@
   "openKeys",
   "selectedKey",
   "orientation",
-  "positions"
+  "positions",
+  "zoom"
  ],
  "props": [
   {
@@ -117,6 +118,13 @@
    "default": "—",
    "required": "false",
    "doc": "Two-way value (`v-model:positions`)."
+  },
+  {
+   "name": "zoom",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:zoom`)."
   }
  ],
  "events": [
@@ -135,7 +143,7 @@
   {
    "name": "actions",
    "scope": "{ node: FlowDiagramNodeData }",
-   "notes": "Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9)."
+   "notes": "Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, joined in one bordered group, while the node is selected, and never take room from the title (AM-9, AM-11)."
   },
   {
    "name": "group-actions",
@@ -157,12 +165,12 @@
   "A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots)."
  ],
  "avoidWhen": [
-  "A marketing architecture drawing from the official library → use `diagram`.",
-  "A numbered set of instructions → use `doc-steps`."
+  "A marketing architecture drawing from the official library: use `diagram`.",
+  "A numbered set of instructions: use `doc-steps`."
  ],
  "related": [
-  "`diagram` — the marketing figure (closed drawing library).",
-  "`status-indicator` — the status dot and text in a node header."
+  "`diagram`: the marketing figure (closed drawing library).",
+  "`status-indicator`: the status dot and text in a node header."
  ],
  "bestPractices": [
   "Prefer data mode; compose by hand only for markup the card cannot express.",

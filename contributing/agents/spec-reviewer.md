@@ -59,7 +59,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
    `data-*` attribute and what renders. A state the component cannot be in is named as such.
    A component that shows a list takes the list state contract (`loading`, `error` + `retry`,
    `moreRows` + `load-more`, `emptyTitle`, `noMatch`; `CODE_QUALITY.md` § 3.7). A form control
-   marks required with the lone `*` after its label and `required` / `aria-required` (REQ-1).
+   marks required with the neutral Required `Tag` after its label and `required` / `aria-required` (REQ-2).
 5. **Internationalization.** `## Internationalization` lists every built-in string (visible text,
    `aria-label`, live-region text, placeholder) as a message key with its English source and the
    override prop. Keys sit in the camelCase component namespace (`naming.md` § 13; shared words in

@@ -10,9 +10,9 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { reactive, watch } from 'vue'
 
-  const sizes = ['small', 'medium', 'large']
-  const sizeLabels = { small: 'Small', medium: 'Medium', large: 'Large' }
-  const openBySize = reactive({ small: false, medium: false, large: false })
+  const sizes = ['small', 'medium', 'large', 'xlarge']
+  const sizeLabels = { small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large' }
+  const openBySize = reactive({ small: false, medium: false, large: false, xlarge: false })
 
   watch(
     openBySize,

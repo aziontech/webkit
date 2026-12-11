@@ -16,6 +16,17 @@ body {
   overflow-x: clip;
 }
 
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
 .azion {
   font-family: Rubik, ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizelegibility;

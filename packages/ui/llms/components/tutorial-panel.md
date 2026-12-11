@@ -19,7 +19,7 @@
 - Wrap the whole page in `TutorialPanel.Provider`, so the panel and every hotspot share one state.
 - Start a tutorial on a reader's action (the panel's Start, or a call to action that sets `activeKey`), never by presetting `activeKey` on the page's first render: a step popover over the page before the reader asked for it hides what they came to read.
 - One step is open on a page at a time. When a provider starts or moves a tutorial it takes the open step, and the step another provider had open closes (its marker stays and reopens it).
-- Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right — the step content is shown away from where it is declared.
+- Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
 - Place every `TutorialPanelHotspot` a tutorial names on the page that runs it. A step whose hotspot is missing still shows in the panel, and focus moves to it there.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
@@ -27,19 +27,19 @@
 
 ## Don’t
 
-- Static help beside the page, with no guided run → use `help-panel`.
-- The step rail of a multi-step task in the app → use `stepper`, or `wizard` for a create flow with its footer.
-- A multi-step create flow whose steps are forms in one surface → use `wizard`.
-- Ordered steps the reader navigates inside a page → use `stepper`.
-- A single tip pinned to one control → use `popover` or `hint`.
-- An empty page that needs one call to action → use `empty-state`.
+- Static help beside the page, with no guided run: use `help-panel`.
+- The step rail of a multi-step task in the app: use `stepper`, or `wizard` for a create flow with its footer.
+- A multi-step create flow whose steps are forms in one surface: use `wizard`.
+- Ordered steps the reader navigates inside a page: use `stepper`.
+- A single tip pinned to one control: use `popover` or `hint`.
+- An empty page that needs one call to action: use `empty-state`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [help-panel](help-panel.md) — the parts the panel draws with; use it alone for help without a guided run.
-- [popover](popover.md) — what a `TutorialPanelHotspot` opens; the step's title, content and Previous / Next live in it.
-- [drawer](drawer.md) — the host of the tools region on narrow screens; the panel goes inside it.
+- [help-panel](help-panel.md): the parts the panel draws with; use it alone for help without a guided run.
+- [popover](popover.md): what a `TutorialPanelHotspot` opens; the step's title, content and Previous / Next live in it.
+- [drawer](drawer.md): the host of the tools region on narrow screens; the panel goes inside it.
 
 ## Props
 
@@ -74,23 +74,23 @@ provider takes it when it starts or moves a tutorial (or, on mount or when `acti
 outside, only if no provider holds it), and gives it back on exit and unmount. A provider that does
 not hold it reports its step as dismissed, so its popover is closed and its marker stays.
 
-- `tutorial-panel-provider/tutorial-panel-provider.vue` — Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current step, and the hotspots on the page. Renders only its slot (no element).
+- `tutorial-panel-provider/tutorial-panel-provider.vue`: Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current step, and the hotspots on the page. Renders only its slot (no element).
   - Props: `tutorials?: TutorialPanelTutorial[]` (default `[]`).
-  - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null` — the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished).
-  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)` — the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)` — on Exit or Back to tutorials), `complete` (`(event: Event, id: string)` — on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
-  - Slot: `default` — the page, with the panel and every hotspot inside.
+  - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished).
+  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
+  - Slot: `default`: the page, with the panel and every hotspot inside.
 
-- `tutorial-panel-hotspot/tutorial-panel-hotspot.vue` — **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good.
-  - Props: `hotspotId: string` (required) — matches the `hotspotId` of a tutorial step; `side?: 'start' | 'end'` (default `'end'`, type `TutorialPanelHotspotSide`) — which side of the wrapped control the marker sits on, in reading direction.
-  - Events: none — moves go through the provider.
-  - Slot: `default` — the real control the step is about.
+- `tutorial-panel-hotspot/tutorial-panel-hotspot.vue`: **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good.
+  - Props: `hotspotId: string` (required): matches the `hotspotId` of a tutorial step; `side?: 'start' | 'end'` (default `'end'`, type `TutorialPanelHotspotSide`), which side of the wrapped control the marker sits on, in reading direction.
+  - Events: none: moves go through the provider.
+  - Slot: `default`: the real control the step is about.
   - States: `idle` (no marker), `marked` (static marker), `active` (the current step: filled, pulsing, popover open), `dismissed` (the current step closed by the reader, or by another provider taking the open step: filled, no pulse, popover closed). `data-marker` on the root when the marker shows; `data-active` on the root and the marker for the current step; `data-side` mirrors `side`; the popover's `data-state` is owned by `Popover`.
   - `data-testid` fallback `tutorial-panel-hotspot`; inner parts `__marker`, `__popover`, `__trigger`, `__step`, `__title`, `__close`, `__previous`, `__next`.
   - Keyboard and ARIA: the marker is a `button` in the tab order after the wrapped control (before it with `side="start"`), named `Tutorial step: <title>`, with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` from `Popover.Trigger`; `Enter` / `Space` opens its step and makes it current. The popover is a non-modal `dialog` labelled by the step title and described by `Step n of N`; `Tab` cycles Close, Previous and Next; `Esc` closes the step and returns focus to the marker. Next, Previous and the marker move focus into the new step's popover. The pulse ring and dot are `aria-hidden`; the ring pings three times and stops (WCAG 2.2.2).
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px; the root reserves `--spacing-xs` on the marker's outer side so a hotspot flush with a narrow row does not scroll the page sideways.
 
-- `parts/tutorial-panel-tasks.vue` — internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
-- `parts/tutorial-panel-task.vue` — internal, not exported: one task, a numbered marker, a title and its steps. An `<li>` that registers with the task list on mount (ordinal + `status`), `data-status` mirrors `status` (`pending` / `success`), the `active` task (boolean prop) carries `data-active` and `aria-current="step"`, and an `sr-only` status word (`Not started`, `Current task`, `Complete`). Throws outside the task list. `data-testid` fallback `tutorial-panel-task`.
+- `parts/tutorial-panel-tasks.vue`: internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
+- `parts/tutorial-panel-task.vue`: internal, not exported: one task, a numbered marker, a title and its steps. An `<li>` that registers with the task list on mount (ordinal + `status`), `data-status` mirrors `status` (`pending` / `success`), the `active` task (boolean prop) carries `data-active` and `aria-current="step"`, and an `sr-only` status word (`Not started`, `Current task`, `Complete`). Throws outside the task list. `data-testid` fallback `tutorial-panel-task`.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
 
@@ -178,7 +178,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## Responsive
 
-- Container queries: inherits `@container/help-panel` from `HelpPanel`; no breakpoint of its own — the list and the task rows stack at every width.
+- Container queries: inherits `@container/help-panel` from `HelpPanel`; no breakpoint of its own: the list and the task rows stack at every width.
 - Narrow: the panel goes inside a `Drawer` (the tools region on phones); its content reflows to the drawer width.
 - Touch: targets are the composed small `Button`s (≥ 24 px; the drawer host gives them room).
 - Reflow: no horizontal scroll at 320 px; titles wrap.
@@ -381,7 +381,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
       <TutorialPanel>
         <template #completion>
           <Link
-            href="#feedback"
+            href="https://example.com/tutorials/feedback"
+            target="_blank"
             label="Tell us how this tutorial went"
             size="small"
           />

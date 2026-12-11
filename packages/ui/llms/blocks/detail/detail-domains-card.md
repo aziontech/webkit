@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `TableCellActions`, [Tag](../../components/tag.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [OutcomeIcon](../../components/outcome-icon.md), `TableCellActions`, [Tag](../../components/tag.md)
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -40,21 +40,25 @@ A data-driven `DataTable :bordered="false"` given `:data`, `:columns` and `row-k
 
 ### C. Environment chip — `Tag` (optional)
 
-One chip per row, following `skills/azion-ui-tables`: Environment is a `Tag` with `severity="neutral"`, `size="medium"`, `rounded` and the layers glyph. Policy is plain text and Certificate is the verified glyph beside plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
+One chip per row, following `skills/azion-ui-tables`: Environment is a `Tag` with `severity="neutral"`, `size="medium"`, `rounded` and the layers glyph. Policy is plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
 
-### D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### D. Certificate — `OutcomeIcon` (required)
+
+The Certificate cell is a small `OutcomeIcon` beside the certificate's name, never a `Tag`: a domain with a certificate shows the `success` check and the certificate it is served with (`*.example.com`, `Platform (free)`); a domain with none shows the `neutral` dash and "No certificate" in `--text-muted`. The words name the certificate, so the check is named "Verified"; "No certificate" already says the state, so the dash is hidden from screen readers. The same rule holds wherever a certificate is listed: the Domains list of the console and the domains of a workload (`edit/edit-resource`).
+
+### E. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
 `TableCellActions`, named after the record ("Actions for shop.example.com"), opens a menu placed `bottom-end`: Edit in the first group, Delete alone in the last. A record the platform generated (the default domain) has no menu, because it cannot be edited or deleted.
 
-### E. Footer — `Button` (required)
+### F. Footer — `Button` (required)
 
 Below a top rule, a muted count on the left ("3 domains") and an outlined medium `Add <Module>` `Button` with a plus icon on the right. The row wraps on narrow cards.
 
-### F. Load failure — `Alert` (optional)
+### G. Load failure — `Alert` (optional)
 
 When `error` is set, a danger `Alert` with Retry takes the table's place inside the card; the footer keeps Add domain and drops the count, since nothing was counted.
 
-### G. No domains — `EmptyState` (optional)
+### H. No domains — `EmptyState` (optional)
 
 With no domains, the table's `#empty` slot holds a medium `EmptyState`: "No domains yet" and "Add a domain so this resource answers on your own hostname.", with no button of its own, since the footer's Add domain is the one way to add.
 
@@ -130,6 +134,7 @@ Then delete `sample.ts` and its import.
 - The menu is reachable by keyboard, opens on Enter or Space and returns focus to its trigger on close.
 - The count is plain text, read after the table, before the Add button.
 - Hostnames and certificate names render `dir="ltr"`, so `*.example.com` keeps its order in right-to-left.
+- The certificate check is named "Verified"; the dash beside "No certificate" is `aria-hidden`, since the words already say it.
 
 ## States
 
@@ -140,10 +145,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `edit/edit-resource` — the Settings tab whose Domains section renders this card.
-- `view/view-table` — the full list, with filters and pages, for longer related lists.
-- `edit/edit-delete-dialog` — the dialog behind the row menu's Delete.
-- `DataTable` — the table this card wraps; see `skills/azion-ui-tables`.
+- `edit/edit-resource`: the Settings tab whose Domains section renders this card.
+- `view/view-table`: the full list, with filters and pages, for longer related lists.
+- `edit/edit-delete-dialog`: the dialog behind the row menu's Delete.
+- `DataTable`: the table this card wraps; see `skills/azion-ui-tables`.
 
 ## Variants
 
@@ -166,6 +171,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -182,7 +188,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
     environment: string
     /** The deployment policy label. */
     policy: string
-    /** The certificate label. */
+    /** The certificate label; empty when none is issued yet. */
     certificate: string
     /** Generated by the platform, so it has no row menu. */
     generated: boolean
@@ -218,7 +224,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
 
   const columns: TableColumn[] = [
     { accessorKey: 'domain', header: 'Domain', principal: true, grow: 2 },
-    { accessorKey: 'environment', header: 'Environment' },
+    { accessorKey: 'environment', header: 'Environment', minWidth: 104 },
     { accessorKey: 'policy', header: 'Policy' },
     { accessorKey: 'certificate', header: 'Certificate' },
     { id: 'actions', type: 'action', hideable: false }
@@ -262,15 +268,18 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
             <template v-if="row.environment">{{ value }}</template>
           </template>
           <template #cell-certificate="{ value }">
-            <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <i
-                class="az az-verified shrink-0 text-(--text-muted)"
-                aria-hidden="true"
+            <span class="inline-flex min-w-0 items-center gap-(--spacing-xs)">
+              <OutcomeIcon
+                :severity="value ? 'success' : 'neutral'"
+                size="small"
+                :aria-label="value ? 'Verified' : undefined"
+                :aria-hidden="value ? undefined : 'true'"
               />
               <span
                 class="min-w-0 truncate"
-                dir="ltr"
-                >{{ value }}</span
+                :class="value ? '' : 'text-(--text-muted)'"
+                :dir="value ? 'ltr' : undefined"
+                >{{ value || 'No certificate' }}</span
               >
             </span>
           </template>

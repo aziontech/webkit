@@ -1,0 +1,24 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "The first load: three cards of Skeleton rows in place of the groups, the heading kept.",
+   "file": "blocks/settings/settings-general/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The settings did not load: a danger Alert with Retry replaces the groups; Retry emits `retry`.",
+   "file": "blocks/settings/settings-general/variants/error.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "The server rejects the save: the save bar says the settings weren't saved with the reason beside Save, which retries; the edited time zone stays in place.",
+   "file": "blocks/settings/settings-general/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/settings/settings-general/settings-general.vue",
+ "guidelinesFile": "blocks/settings/settings-general/guidelines.md",
+ "fileSources": [
+  "sample.ts"
+ ]
+}

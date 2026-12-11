@@ -218,6 +218,37 @@ describe('Toast', () => {
         expect(onRedeploy).toHaveBeenCalledTimes(1)
         expect(onEdit).not.toHaveBeenCalled()
       })
+
+      it('puts the actions in a row under the text and keeps the close control apart', async () => {
+        await mountToaster({ position: 'bottom-end', duration: 0, closable: true })
+
+        toast.success('Payload Limit is installed on storefront.', {
+          description: 'It runs from the next request to the application.',
+          actions: [
+            { label: 'Configure', onClick: () => {} },
+            { label: 'Open application', onClick: () => {} }
+          ]
+        })
+        const region = await regionFor('bottom-end')
+        const scope = within(region!)
+        const row = scope.getByTestId('toast__actions')
+        const description = scope.getByTestId('toast-description')
+
+        expect(within(row).getAllByTestId('toast-action')).toHaveLength(2)
+        expect(row.parentElement).toBe(description.parentElement)
+        expect(row.contains(scope.getByTestId('toast-close'))).toBe(false)
+        expect(
+          description.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy()
+      })
+
+      it('renders no actions row when the toast has no action', async () => {
+        await mountToaster({ position: 'bottom-end', duration: 0 })
+
+        toast('Saved')
+        const region = await regionFor('bottom-end')
+        expect(within(region!).queryByTestId('toast__actions')).toBeNull()
+      })
     })
 
     describe('close control (ToastClose) dismisses the toast', () => {

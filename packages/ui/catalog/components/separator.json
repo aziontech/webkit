@@ -36,12 +36,12 @@
   "A vertical rule between inline items in a toolbar or meta line."
  ],
  "avoidWhen": [
-  "The break between two page sections → use `spacer`.",
-  "A bounded region that scrolls → use `scroll-area`."
+  "The break between two page sections: use `spacer`.",
+  "A bounded region that scrolls: use `scroll-area`."
  ],
  "related": [
-  "`spacer` — the frame that divides page sections, with its own rules and vertical air.",
-  "`scroll-area` — scrolling container; Separator adds no scrolling."
+  "`spacer`: the frame that divides page sections, with its own rules and vertical air.",
+  "`scroll-area`: scrolling container; Separator adds no scrolling."
  ],
  "bestPractices": [
   "Size a vertical divider through its wrapper (`flex h-4 items-center`); its own `h-full` beats a height class passed to it, and in an `items-center` row it collapses to zero height.",

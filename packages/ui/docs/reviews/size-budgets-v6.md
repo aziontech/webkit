@@ -333,6 +333,10 @@ Budget-raise: copy-command-section 10.85 KB → 11.05 KB (+0.1 to +0.25 KB): cop
 Budget-raise: timestamp 18.95 KB → 19.1 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: section-header 10.2 KB → 10.4 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: code-block 31.4 KB → 31.55 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
+
+Budget-raise: code-editor 11.65 KB → 11.75 KB (measured 11.70 KB): Monaco reads the CodeBlock row from the theme (letter spacing, the panel padding above and below, the 20 px line step) and lays its gutter out so the code starts where CodeBlock's does, so reading a file and editing it no longer move the text.
+
+Budget-raise: table-cell-link 20.55 KB → 20.7 KB (measured 20.63 KB): `clickable`, which draws a name that opens a drawer, an editor or a picker as a button that reads like every other name, and `active`, which marks the open one with `aria-current`, so no table draws its names in the link colour.
 Budget-raise: log-viewer-content 28.2 KB → 28.4 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: trace 20.85 KB → 21.1 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: topology-diagram 27.25 KB → 27.35 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
@@ -1124,7 +1128,7 @@ Budget-raise: tree 10.35 KB → 10.9 KB (measured 10.85 KB): CODE_QUALITY 3.1 sp
 Budget-raise: data-grid 11.55 KB → 13.25 KB (measured 13.22 KB): CODE_QUALITY 3.1 split of the 844-line root into six composables, two private parts and lib modules; the option and return keys between them and the two part components are not mangled by the minifier.
 Budget-raise: data-table 58.05 KB → 58.5 KB (measured 58.46 KB): CODE_QUALITY 3.1 first split of the 2,156-line root (filter matchers as a table, row heights and row focus composables, lib helpers); the host and return keys between them are not mangled by the minifier.
 Budget-raise: navigation-menu 26.1 KB → 26.55 KB (measured 26.52 KB): split of the root, positioner and highlight composables into sub-60-line functions (CODE_QUALITY 3.1); esbuild cannot mangle the context keys the split functions share.
-Budget-raise: navigation-menu-root 15.55 KB → 15.8 KB (measured 15.76 KB): same split: the 290-line root composable becomes trigger registry, element slots, value state, popup state, timers and a keyboard composable that share their state through object keys.
+Budget-raise: navigation-menu-root 15.55 KB → 15.8 KB (measured 15.76 KB): the same letter spacing on every Rubik text class (TRK-1), on top of the R1-HFONT-1 faces above, in the stylesheet of an app that imports Button and the icons.
 Budget-raise: navigation-menu-viewport 18.35 KB → 18.4 KB (measured 18.38 KB): carries the navigation menu root composable split.
 Budget-raise: sidebar-menu 21.95 KB → 22 KB (measured 21.98 KB): drill levels moved to use-sidebar-menu-levels to bring the script under 200 lines; the levels object is spread into the context.
 Budget-raise: sidebar-menu-root 21.5 KB → 21.6 KB (measured 21.55 KB): same levels composable split as sidebar-menu.
@@ -1980,7 +1984,7 @@ Budget-raise: language-select 29.05 KB → 29.1 KB (measured 29.07 KB): shared p
 Budget-raise: select 23.35 KB → 23.4 KB (measured 23.37 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: chat-message 20.35 KB → 20.4 KB (measured 20.38 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: chat-message-feedback 9.5 KB → 9.55 KB (measured 9.52 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
-Budget-raise: citation 11.45 KB → 11.5 KB (measured 11.46 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
+Budget-raise: citation 11.45 KB → 11.5 KB (measured 11.46 KB): every Rubik text class now sets a letter spacing by its size (TRK-1), on top of the four `Rubik Fallback` faces of R1-HFONT-1 above.
 Budget-raise: prompt-input 15.6 KB → 15.65 KB (measured 15.62 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: prompt-input-attach-button 6.7 KB → 6.75 KB (measured 6.73 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: prompt-input-model-picker 15.35 KB → 15.45 KB (measured 15.40 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
@@ -4654,6 +4658,7 @@ Budget-raise: table-cell-link 20.4 KB → 20.55 KB (measured 20.50 KB): the Data
 ## Component leftovers of audit 7 (2026-11-29, run R1 lane N3)
 
 Budget-raise: doc-prose 5 KB → 5.05 KB (measured 5.01 KB): the small size for prose inside a drawer or card (size prop, data-size, A7-149, R1-N3)
+Budget-raise: doc-prose 5.05 KB → 5.1 KB (measured 5.08 KB): the `variant` prop (`page`, `answer`) and its rule that sets running text in default text for an assistant's answer (the owner's call, 2026-12-02).
 
 Budget-raise: console-trace-scene 76.6 KB → 77.45 KB (measured 77.44 KB): the scene clips its page at the top of the first row its frame would cut (useSceneRowClip with its resize, mutation and animation listeners, A7-235, R1-N3-7), and FlowDiagram inside it draws branch connectors (A7-218)
 
@@ -4972,6 +4977,8 @@ Budget-raise: agent-question 12.45 KB → 13.05 KB (measured 13.00 KB): its Mark
 Budget-raise: conversation 7.65 KB → 8.5 KB (measured 8.47 KB): scrolling after a send follows ChatGPT: the sent prompt glides to the top over a measured runway and the log stops following the stream until the reader goes to the end (OD-1129-15)
 
 Budget-raise: streaming-response 28.05 KB → 28.95 KB (measured 28.90 KB): renders maths (`$…$`, `\(…\)`, `$$`, `\[`) through the MathFormula part, whose KaTeX chunk is lazy, and its fences at CodeBlock size medium (OD-1129-14, OD-1129-16)
+Budget-raise: streaming-response 28.95 KB → 33.2 KB (measured 33.11 KB): the answer renders inside `DocProse`, the library's typography contract, instead of its own type classes, and a Markdown table is a `DataTable` (a lazy chunk, excluded here) instead of a hand-styled table (the owner's call, 2026-12-02).
+Budget-raise: streaming-response 33.2 KB → 33.25 KB (measured 33.20 KB): it passes `variant="answer"` to `DocProse`, whose new variant sets the answer's running text in default text (the owner's call, 2026-12-02).
 
 Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.47 KB): its chat answer renders maths through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
 
@@ -5137,11 +5144,13 @@ Budget-raise: prompt-input 16.8 KB → 16.95 KB (measured 16.90 KB): the slash a
 
 Budget-raise: prompt-input-root 12.6 KB → 12.7 KB (measured 12.66 KB): the same popup-scale menu motion as prompt-input (MO-3).
 
-Budget-raise: reasoning 5.25 KB → 5.3 KB (measured 5.26 KB): its body fades in and out when it opens and closes (MO-3).
+Budget-raise: reasoning 5.25 KB → 5.5 KB (measured 5.47 KB): the trace grows and shrinks with a `Transition` on its rows (fast-02, productive) and the label shimmers while the model thinks (MRG-1, MRG-2).
 
 Budget-raise: subagent-card 6.9 KB → 7 KB (measured 6.97 KB): its body fades in and out when it opens and closes (MO-3).
 
-Budget-raise: tool-call 3.55 KB → 3.7 KB (measured 3.64 KB): its body fades in and out when it opens and closes (MO-3).
+Budget-raise: tool-call 3.55 KB → 3.75 KB (measured 3.73 KB): the input and output panel grows and shrinks with a `Transition` on its rows (fast-02, productive) (MRG-1).
+
+Budget-raise: response-loading 2.7 KB → 2.8 KB (measured 2.78 KB): the loading text shimmers while the response is on its way (MRG-2).
 
 Budget-raise: date-picker 16.2 KB → 16.25 KB (measured 16.22 KB): the phone backdrop of its popover fades in and out (MO-3).
 
@@ -5853,4 +5862,76 @@ Budget-raise: package unpacked 39,000,000 → 39,010,000 bytes: the conformance 
 
 Budget-raise: architecture-tabs-section 19.45 KB → 19.5 KB: `useAutoplayProgress` reading reduced motion after mount (run R4) and the chart `formatSignedNumber` of the console navigation kit each raised it 0.05 KB from 19.4 KB, added together as R4-INT-2 asks.
 
+## Raises after the CodeBlock markup grammar (2026-11-30)
+
+Budget-raise: code-block 30.8 KB → 31.4 KB (measured 31.31 KB): the markup grammar that colours Vue, HTML, XML and SVG code (tags, attributes, a script block read as JavaScript), with the one-line copy that runs its row under the floating copy button
+
+Budget-raise: doc-code-group 31.05 KB → 31.85 KB (measured 31.76 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: console-application-scene 122.55 KB → 123.6 KB (measured 123.53 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: cli-terminal-section 43.7 KB → 44.4 KB (measured 44.35 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: feature-tabs-section 56.2 KB → 56.65 KB (measured 56.59 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: agent-question 13.35 KB → 13.7 KB (measured 13.67 KB): the question is a card now (body, footer holding the buttons) with a `Question n of m` counter and lettered options that take radios or checkboxes (`multiple`) with a `Kbd` letter that picks them.
+Budget-raise: agent-question 13.7 KB → 18.7 KB (measured 18.60 KB): its options are the library's own choice cards now, `RadioGroup` (card) for one pick and the `Field` choice card with a `Checkbox` when `multiple`, instead of hand-drawn cards, so it bundles `RadioGroup`, `Checkbox` and the `Field` parts; it also gained a Back button for a run of questions (the owner's call, 2026-12-02).
+Budget-raise: agent-question 18.7 KB → 19 KB (measured 18.97 KB): the answer control sits in a `Field` and its errors (an empty submit, a failed send) show through `FieldError`, the library's own validation, instead of a hand-drawn error line (the owner's call, 2026-12-02).
+
+Budget-raise: agent-activity 3.75 KB → 4.05 KB (measured 4.01 KB): the step list is a `TransitionGroup`, so steps grow in and out of the list (fast-02, productive).
+Budget-raise: agent-activity 4.05 KB → 4.1 KB (measured 4.09 KB): the step list takes the item-list anatomy, a bordered frame with a media box and a content column per step, and done steps read muted (the owner's call, 2026-12-02).
+
+Budget-raise: sources 4.85 KB → 5.05 KB (measured 5.02 KB): the list opens in place under the toggle (stacked marks, `+N`, a link row per source with a hover fill) instead of a lazy `DropdownMenu`; the entry grows, and the dropdown chunk it loaded on first open is gone.
+
+Budget-raise: chat-message 17.65 KB → 17.7 KB (measured 17.66 KB): a user message shows its time at the start of its action row on hover.
+
+Budget-raise: chat-message-root 9.25 KB → 9.3 KB (measured 9.25 KB): a user message shows its time at the start of its action row on hover.
+
+## Raises for the letter spacing beside the Rubik fallback faces (2026-12-02)
+
+Budget-raise: css-button 11.45 KB → 11.5 KB (measured 11.46 KB): every Rubik text class now sets a letter spacing by its size (TRK-1), on top of the four `Rubik Fallback` faces of R1-HFONT-1 above.
+
+Budget-raise: css-icons 15.75 KB → 15.8 KB (measured 15.76 KB): the same letter spacing on every Rubik text class (TRK-1), on top of the R1-HFONT-1 faces above, in the stylesheet of an app that imports Button and the icons.
+
+Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.38 KB): the letter spacing on every Rubik text class (TRK-1) across the fourteen console components, together with the four `Rubik Fallback` faces (R1-HFONT-1) in `fonts.css`.
+Budget-raise: code-block 31.4 KB → 32.3 KB (measured 32.19 KB): the stylesheet grammar that colours CSS, SCSS and Less (selectors, properties, at-rules, values, comments over several lines), and `fill`, which lets the block take the height of the pane it reads a whole file in.
+
+## NetworkSection globe layout (2026-12-06, NS-G1)
+
+Budget-raise: network-section 28.6 KB → 29.7 KB (measured 29.62 KB): the `globe` layout (NS-G1) loads its stage in its own chunk, and the stage shares `FeatureItem`, `RegistrationFrame` and the locale with the root, so the build moves them into a shared chunk that is gzipped on its own; the root code itself grew by the layout switch and two props.
+
+New entry: network-section-globe-stage 15 KB (measured 14.33 KB): the globe stage, the dotted globe canvas, its land and node data, the pause control and the autoplay timer, loaded only for `variant="globe"`.
+
+Budget-raise: network-section 29.7 KB → 29.8 KB (measured 29.77 KB): the `globe` layout now closes with the client `outcomes` floor under its stage, as the home design does, so the floor of quotes and marks moved into a private part (`network-section-quote-grid`) that both the `outcomes` and the `globe` layouts render; drawing it inline in both places measured 29.74 KB, over the old limit as well.
+
+## FeatureTilesSection product visuals (2026-12-07)
+
+Budget-raise: feature-tiles-section 6.6 KB → 7.5 KB (measured 7.41 KB): a tile can now draw a product visual (`widget`, a `ConsoleMockup` name) in place of a deprecated illustration, and plays its beat while the pointer is over the tile. `ConsoleMockup` loads in its own chunk, but the lazy import splits the modules the tile shares with it into a shared chunk counted here, and the root gained the hover state and the widget branch.
+
 Budget-raise: media-tabs 10.75 KB → 10.8 KB (measured 10.75 KB), console-trace-scene 78.6 KB → 78.8 KB (measured 78.76 KB), feature-scroll-section 27.85 KB → 28 KB (measured 27.97 KB), feature-tabs-section 59.75 KB → 59.9 KB (measured 59.88 KB): Vite 8.4.1 and rolldown 1.3.4 split these four entries' static imports a little differently (R4-INT-10); every other entry stays within its budget and doc-markdown drops to 43.81 KB.
+
+## Console table columns and sidebar, from the design sandbox (2026-12-08)
+
+Each raise is the growth of this change alone, measured against the tree as it stood before it (a snapshot of the same working tree); `console-layout-root`, `console-layout`, `table` and `data-table` were already over their limits there, from work that is still open, and stay over after these lines.
+
+Budget-raise: sidebar 28.6 KB → 29.65 KB (measured 29.59 KB, 28.58 KB before), sidebar-root 28.35 KB → 29.4 KB (measured 29.32 KB, 28.30 KB before): the icon rail now animates its column between the panel and the rail width in both directions and switches layout only when the column lands (`use-sidebar-rail-motion`), a drag out of the rail previews the panel, a click on the resize handle expands a rail, and the root gained the `secondary` slot between the navigation and the footer.
+
+Budget-raise: console-layout-root 97.3 KB → 98.55 KB (measured 99.24 KB, 98.03 KB before), console-layout 97.9 KB → 99.1 KB (measured 99.81 KB, 98.62 KB before): the Sidebar growth above (1.0 KB), plus the `navigationCollapsible` prop, the `sidebar-secondary` slot and the account row that turns into an avatar menu on the icon rail (`console-layout-account-row`).
+
+Budget-raise: table-head-cell 5.75 KB → 6.3 KB (measured 6.23 KB, 5.70 KB before), table-cell 1.21 KB → 1.32 KB (measured 1.28 KB, 1.17 KB before), table 10.9 KB → 11.45 KB (measured 12.27 KB, 11.72 KB before): a movable head cell draws a named grip button with its hint and reports the press and the move keys, a sortable header takes a hover fill, and head and body cells carry the classes of a lifted and of a sliding column.
+
+Budget-raise: data-table 66.75 KB → 68.15 KB (entry and its static imports measured 70.45 KB, 69.06 KB before): `TableColumn.movable`, the `column-move` event and the composable that commits a move, announces it and keeps focus on the grip. The drag itself (`lib/column-drag`, `lib/column-move`, about 3.4 KB) is a lazy chunk loaded on the first grip press or move key, so a table with no movable column never loads it; the entry already loaded a lazy chunk without `entryOnly` and needs that flag set with its limit.
+
+Budget-raise: use-collection 6.65 KB → 6.75 KB (measured 6.71 KB, 6.65 KB before): `tableProps` listens to `column-move` and saves the dropped order in the preferences' columns.
+
+Budget-raise: table-head-cell 6.3 KB → 6.45 KB (measured 6.36 KB, 6.23 KB before), table-cell 1.32 KB → 1.45 KB (measured 1.41 KB, 1.28 KB before), table 11.45 KB → 11.65 KB (measured 12.45 KB, 12.27 KB before): the compact density of the body cells is back on the root (TBL-CS-5), the `divided` option (a line on the end edge of a head cell and of a body cell, TBL-CS-4), and the lifted column of a move now draws a line and a shadow on each side and none above or below, in place of `--shadow-md`, so its cells read as one sheet.
+
+Budget-raise: data-table 68.15 KB → 68.6 KB (estimated from its parts: the two cells above, 0.26 KB, and about 0.15 KB of its own; the entry still needs `entryOnly` set with its limit, so the gate reports its total, 79.43 KB): `TableColumn.divided` reaches the head and the rows (and the selection and row-grip cells beside a divided column), and the drag engine is loaded once a table mounts with a movable column, so the first press on a grip already has it.
+
+Budget-raise: use-collection 6.75 KB → 6.85 KB (measured 6.80 KB, 6.71 KB before): the `columnLines`, `resizableColumns` and `movableColumns` preferences, applied to the columns `tableProps` hands the table, and a preference set to `undefined` is dropped from the saved value.
+
+Budget-raise: field-label 2.6 KB → 3.3 KB (measured 3.26 KB), field 4.75 KB → 5.45 KB (measured 5.38 KB), settings-row 12.7 KB → 14.5 KB (measured 14.45 KB), attribute-editor 22.45 KB → 23.2 KB (measured 23.14 KB): a required field is marked with a neutral small `Tag` reading "Required" in place of the `*` (REQ-2), so `Field.Label`, the `SettingsRow` title and the `AttributeEditor` column header import `Tag`, and `SettingsRow` reads the `field.required` message through `useTranslate`.
+
+## Tag links to the record it names (2026-12-09, LNK-2)
+
+Budget-raise: tag 1.15 KB → 1.35 KB (measured 1.31 KB, 1.11 KB before): `Tag` gains `href`, so a version of a resource (the storage version of a deployment) is a tag that opens the resource at that version; the root switches to an anchor through `inAppPath` and carries the focus ring and the hover underline. The smaller `inAppPath` check replaced `safeHref` (1.41 KB) because a tag links only inside the app.

@@ -7,7 +7,7 @@
       href: 'https://www.azion.com/en/documentation/products/cache/real-time-purge/',
       description: 'Removes a cached object from every data center in a few seconds.',
       site: 'Azion',
-      icon: 'az az-azion',
+      icon: 'az az-azion text-(--primary)',
       publisher: 'Azion Technologies',
       publishedAt: '2026-03-02'
     },

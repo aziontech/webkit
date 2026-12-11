@@ -5,6 +5,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import Tag from '../../content/tag/tag.vue'
   import Separator from '../../layout/separator/separator.vue'
   import { useAttributeEditorDrag } from './composables/use-attribute-editor-drag'
   import {
@@ -111,7 +112,7 @@
   >()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ attributeEditor: en.attributeEditor })
+  const { t } = useTranslate({ attributeEditor: en.attributeEditor, field: en.field })
   const baseId = useId()
   const rootEl = ref<HTMLElement | null>(null)
   const addEl = ref<{ $el?: HTMLElement } | null>(null)
@@ -330,15 +331,16 @@
               <span
                 v-for="column in definition"
                 :key="column.key"
-                class="min-w-0 truncate"
-                >{{ column.label
-                }}<span
+                class="flex min-w-0 items-center gap-(--spacing-2xs)"
+                ><span class="min-w-0 truncate">{{ column.label }}</span
+                ><Tag
                   v-if="column.required"
+                  :label="t('field.required')"
+                  severity="neutral"
+                  size="small"
+                  class="shrink-0"
                   :data-testid="`${testId}__header-required`"
-                  class="ms-(--spacing-2xs) text-label-sm text-(--text-default)"
-                  >*</span
-                ></span
-              >
+              /></span>
               <span class="flex justify-end gap-(--spacing-2xs)">
                 <span
                   v-for="slot in actionCount(group)"

@@ -1,18 +1,18 @@
 # ViewFileBrowser (`view/view-file-browser`)
 
-> The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, New folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The file browser a storage resource opens on. A header row carries the folder path as a `Breadcrumb` that starts at the storage name, with the primary Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned to it; below it the controls row every list uses: the table's `PropertyFilter`, the Refresh and Download CSV IconButtons, the Columns menu and the view settings, all on `useCollection` preferences. Then one flush `Card` holding a borderless `DataTable`. Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a filter that matches nothing shows No matching files with Clear filters; inside a folder the .. row always remains. Selected files show a `SelectionBar` docked at the bottom of the page. Built from `Card`, `DataTable`, `PropertyFilter`, `IconButton`, `Tooltip`, `DropdownMenu`, `Popover`, `Breadcrumb`, `SplitButton`, `SelectionBar`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main; the list of storages it opens from is `view/view-table`.
 
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SelectionBar](../../components/selection-bar.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
 
 file browser; file manager; storage browser; bucket browser; object storage; folders and files; upload files; navegador de arquivos; gerenciador de arquivos; arquivos do bucket; upload progress; move files; move objects; drag and drop upload; enviar arquivos; mover arquivos; file preview; preview a file; object preview; visualizar arquivo
 
-The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The table's toolbar is the whole page header, so the storage name, search, the folder path and Add to files all sit on the one surface the files live on.
+The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The page opens on the folder path with Add to files beside it, then the controls row every list uses, then the files. The bucket opens from the list of storages, a `view/view-table` page.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -24,7 +24,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When not to use
 
-- A first-level list of resources of one type: use `view/view-table`.
+- A first-level list of resources of one type, such as the list of storages this page opens from: use `view/view-table`.
 - Rows of one resource that are records, not files (database rows, variables): use `detail/detail-dns-zone`.
 - Events or logs explored over time: use `view/view-events-explorer`.
 - Tables and queries of a database: use `view/view-query-editor`.
@@ -34,23 +34,23 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
 
-One `Card :padded="false"` around a `DataTable :bordered="false"` with `row-key`, `sortable` with `manual-sorting` and `v-model:sorting` (the block orders the rows so `..` and the folders stay first: Size sorts on a numeric `bytes` field and Last modified on the `modifiedAt` timestamp, within folders and within files), the search text bound to the toolbar `TableSearch` `v-model` (through `FolderSearchRow` `v-model:search`), `DataTablePagination` in the `pagination` slot at 50 rows (25, 50, 100), shown only while a row is listed (an empty folder or a search with no match prints no `0 of 0` pager), and `:loading`; Download CSV calls `exportCsv({ filename: 'files.csv' })`. Name is the `principal` column; actions are `type: 'action'` and not hideable. Everything above the rows lives in the table's `#toolbar` slot, so there is no separate page heading.
+One `Card :padded="false"` around a `DataTable :bordered="false"` with `row-key`, `sortable` with `manual-sorting` and `v-model:sorting` (the block orders the rows so `..` and the folders stay first: Size sorts on a numeric `bytes` field and Last modified on the `modifiedAt` timestamp, within folders and within files), the filter bound to the toolbar `PropertyFilter` `v-model:query` (through `FolderSearchRow` `v-model:query`; the page filters the rows it passes the table), `DataTablePagination` in the `pagination` slot at 50 rows (25, 50, 100), shown only while a row is listed (an empty folder or a search with no match prints no `0 of 0` pager), and `:loading`; Download CSV calls `exportCsv({ filename: 'files.csv' })`. Name is the `principal` column; actions are `type: 'action'` and not hideable. The path header and the controls row sit above the card, as on every list, and the table has no toolbar.
 
-### B. Storage title and search — `TableSearch` (required)
+### B. Filter — `PropertyFilter` (required)
 
-The toolbar opens with the storage glyph and the storage name, the page's `h1`, truncated on one line. Below it a medium `TableSearch` fills the row, searching inside the table with the placeholder "Search in folder"; it searches the current folder, not the whole bucket.
+Under the path header, the controls row of every list: a `PropertyFilter` (placeholder "Filter in folder") grows to fill the row, with free text and the Name, Type and Last modified properties, then Refresh, Download CSV, Columns and the view settings; it filters the current folder, not the whole bucket. There is no visible storage title: the path already names the storage, and the page's `h1` is the storage name for assistive technology only.
 
 ### C. Toolbar actions — `Tooltip`, `IconButton` (optional)
 
 Medium outlined `IconButton`s for Refresh (`:loading` while the listing reloads) and Download CSV (`exportCsv` on the table ref), each named by a `Tooltip` and an `aria-label` with the same words. They sit on the search row and act on the listing.
 
-### D. Columns — `CollectionPreferences` (optional)
+### D. Columns and view settings — `DropdownMenu`, `Popover`, `Select`, `Switch` (optional)
 
-The last toolbar control is `CollectionPreferences` with only its columns section (`:sections="['columns']"`), which reads the table's columns from context: one switch per column with its order, Name locked, and Confirm writes them back to the table. Its trigger is medium, so every control of the search row is medium and the row reads as one height. Do not build a popover of `Switch`es by hand.
+The row ends with the same two controls as every list: the Columns `DropdownMenu` (Toggle columns, Name locked; a labelled outline button on wide screens, an icon button below 40rem) and the view settings `Popover` (density, column lines, row stripes, wrap lines, resizable and movable columns, Reset columns). Both read and write `useCollection` preferences (`storageKey: 'view-file-browser'`), and the page passes the ordered columns, widths, visibility and appearance from `tableProps` to the `DataTable`; the block keeps its own sort and filter, so folders stay first. Every control of the row is medium, so it reads as one height.
 
-### E. Path and create — `Breadcrumb`, `SplitButton` (required)
+### E. Path header — `Breadcrumb`, `SplitButton` (required)
 
-A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and New folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
+The page opens on its header row: a `Breadcrumb` of the folder path that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
 
 ### F. Cell recipes — `TableCellTime` (optional)
 
@@ -66,7 +66,7 @@ The root's `select` event hands the option and the row to the page: Open enters 
 
 ### I. Empty folder — `EmptyState`, `SplitButton` (required)
 
-When the search is set, the table's `#empty` slot holds a medium `EmptyState`, No matching files, with an outlined Clear search; otherwise it holds a medium `EmptyState` with one sentence and a secondary Add to files `SplitButton` with the same options as the toolbar's. Inside a folder the `..` row always remains, so the user can still go back up.
+When the search is set, the table's `#empty` slot holds a medium `EmptyState`, No matching files, with an outlined Clear filters; otherwise it holds a medium `EmptyState` with one sentence and a secondary Add to files `SplitButton` with the same options as the toolbar's. Inside a folder the `..` row always remains, so the user can still go back up.
 
 ### J. Upload — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 
@@ -82,13 +82,13 @@ Every transfer (upload, move) runs in one floating `UploadProgress` at the inlin
 
 When a transfer finishes the page reports it with a toast as well as the card, because the card may be collapsed or the person may be elsewhere. Its actions fit the files, never a deploy action: after a clean upload or move, `Open folder` (sets `path` to the destination); after a partial upload, a danger toast `1 of 5 files weren't uploaded.` that says where the rest went and offers `Retry failed`. Storage objects are not deployed, so the state-async-submit Edit and Redeploy pair does not apply. Each of these toasts passes `position: 'top-end'` so it never covers the transfer card, whatever corner the app's region defaults to.
 
-### L. Selection and Move — `DataTable`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
+### L. Selection and Move — `DataTable`, `SelectionBar`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
 
-With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox column, and `:row-selectable="(row) => row.kind === 'file'"` keeps it to files: folders and the `..` row draw no checkbox and Select all skips them; the toolbar slot's `selectedCount`, `selectedRows` and `clearSelection` drive a selection bar (`2 selected`, Clear selection, Move), and the selected names are the `selection` model. Every file's row menu gains Move between Download and Delete. Move opens a medium `Dialog` titled `Move index.html` or `Move 2 files`, with focus on the list of files (`data-autofocus`), so the destination list opens only when the person clicks or types in the field; its description gives the count, the total size and the folder they leave, the files are listed by name and size, and one `Field` holds a large clearable `Combobox` of the `destinations` (the root first, as `/`) that also accepts a new path (`A folder that does not exist yet is created with the move.`). On Move the path is normalised (one slash between segments, no leading slash, a trailing slash) and validated: printable ASCII only, no `..`, not the folder the files are in; each failure is a `Field.Error` under the field and nothing moves. A valid path emits `move` with the files and the destination.
+With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox column, and `:row-selectable="(row) => row.kind === 'file'"` keeps it to files: folders and the `..` row draw no checkbox and Select all skips them; while files are selected, a `SelectionBar`, the last child of the page column, docks at the bottom of the page on the inverted surface (`2 selected`, Clear selection, and an outlined Move, disabled with a reason when only folders are picked); Clear selection empties `selectedKeys` and returns focus to the table's header checkbox, and the selected names are the `selection` model. Every file's row menu gains Move between Download and Delete. Move opens a medium `Dialog` titled `Move index.html` or `Move 2 files`, with focus on the list of files (`data-autofocus`), so the destination list opens only when the person clicks or types in the field; its description gives the count, the total size and the folder they leave, the files are listed by name and size, and one `Field` holds a large clearable `Combobox` of the `destinations` (the root first, as `/`) that also accepts a new path (`A folder that does not exist yet is created with the move.`). On Move the path is normalised (one slash between segments, no leading slash, a trailing slash) and validated: printable ASCII only, no `..`, not the folder the files are in; each failure is a `Field.Error` under the field and nothing moves. A valid path emits `move` with the files and the destination.
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, new folder, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the name cell, the row menu, the empty folder, the error card, the upload, new folder, move and delete dialogs and the transfer card.
 
 | Prop / model            | Type                    | What it does                                                                                                            |
 | ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -246,13 +246,13 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 
 ## Related
 
-- `view/view-table` — the first-level list a storage resource is opened from.
-- `edit/edit-delete-dialog` — the dialog behind Delete on a file or folder.
-- `detail/detail-resource` — the storage resource's own details and settings.
-- `detail/detail-dns-zone` — records of a resource, not files.
-- `FileTokenGroup`, `FileDropzone` and `UploadProgress` — the upload pieces; see their component docs.
-- `state/state-async-submit` — the rule for long actions; storage transfers follow it with item actions instead of Edit and Redeploy.
-- `DataTable` — the data-driven table this page wraps; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.
+- `view/view-table`: the first-level list a storage resource is opened from.
+- `edit/edit-delete-dialog`: the dialog behind Delete on a file or folder.
+- `detail/detail-resource`: the storage resource's own details and settings.
+- `detail/detail-dns-zone`: records of a resource, not files.
+- `FileTokenGroup`, `FileDropzone` and `UploadProgress`: the upload pieces; see their component docs.
+- `state/state-async-submit`: the rule for long actions; storage transfers follow it with item actions instead of Edit and Redeploy.
+- `DataTable`: the data-driven table this page wraps; see `skills/azion-ui-tables` and `skills/azion-ui-lists`.
 
 ## Variants
 
@@ -280,19 +280,26 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
-  import { fileColumns, type FileRow } from './lib/file-rows'
+  import { useFileTableView } from './composables/use-file-table-view'
+  import type { FileRow } from './lib/file-rows'
   import DeleteEntryDialog from './parts/delete-entry-dialog.vue'
   import FileNameCell from './parts/file-name-cell.vue'
   import FileRowActions from './parts/file-row-actions.vue'
-  import FilesToolbar from './parts/files-toolbar.vue'
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
+  import FolderSearchRow from './parts/folder-search-row.vue'
   import MoveDialog from './parts/move-dialog.vue'
+  import MoveSelectionBar from './parts/move-selection-bar.vue'
   import NewFolderDialog from './parts/new-folder-dialog.vue'
   import PageDropZone from './parts/page-drop-zone.vue'
+  import PathHeader from './parts/path-header.vue'
   import TransferCard from './parts/transfer-card.vue'
   import UploadDialog from './parts/upload-dialog.vue'
   import { type FileBrowserSort, useViewFileBrowser } from './use-view-file-browser'
@@ -362,7 +369,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     movable?: boolean
     /** Opens the Move dialog on mount for the selected files. */
     defaultMoveOpen?: boolean
-    /** The search the table opens with. */
+    /** The free-text filter the table opens with. */
     defaultSearch?: string
     /** The files in the floating transfer card; empty hides it. */
     transfers?: FileBrowserTransfer[]
@@ -409,9 +416,32 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const sorting = ref<FileBrowserSort[]>([])
-  const search = ref(props.defaultSearch)
+  const query = ref<PropertyFilterQuery>({
+    tokens: props.defaultSearch ? [{ operator: ':', value: props.defaultSearch }] : [],
+    operation: 'and'
+  })
+  const filterProperties: FilteringProperty[] = [
+    { key: 'name', label: 'Name' },
+    {
+      key: 'kind',
+      label: 'Type',
+      options: [
+        { value: 'folder', label: 'Folder' },
+        { value: 'file', label: 'File' }
+      ]
+    },
+    { key: 'modifiedAt', label: 'Last modified', type: 'date' }
+  ]
+  const filtered = computed(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length > 0)
+  )
   const tableEl = ref<TableExposed<FileRow> | null>(null)
-  const toolbarEl = ref<InstanceType<typeof FilesToolbar> | null>(null)
+  const headerEl = ref<InstanceType<typeof PathHeader> | null>(null)
+  const controlsEl = ref<HTMLElement | null>(null)
+
+  const { tableView, preferencesProps } = useFileTableView()
 
   const {
     rootName,
@@ -476,8 +506,17 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     if (item.kind !== 'parent') onRowAction(event, 'delete', item)
   }
 
-  const hasSelectedFiles = (selectedRows: FileRow[]) =>
-    selectedRows.some((item) => item.kind === 'file')
+  const filesSectionEl = ref<HTMLElement | null>(null)
+  const selectedRows = computed(() =>
+    rows.value.filter((item) => selectedKeys.value.includes(item.id))
+  )
+  const movableSelection = computed(() => selectedRows.value.some((item) => item.kind === 'file'))
+
+  const clearSelection = async () => {
+    selectedKeys.value = []
+    await nextTick()
+    filesSectionEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
+  }
 
   const uploadOpen = ref(false)
   const uploadMode = ref<UploadMode>('files')
@@ -505,145 +544,163 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     const moved = props.transferOperation === 'move'
     emit('close-transfer', event)
     await nextTick()
-    toolbarEl.value?.focusAfterTransfer(moved)
+    if (moved) controlsEl.value?.querySelector<HTMLElement>('input, button')?.focus()
+    else headerEl.value?.focusAdd()
   }
 
   if (props.defaultMoveOpen) {
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
 
-  const hasListedRows = computed(() =>
-    sortedRows.value.some(
-      (row) =>
-        row.kind !== 'parent' &&
-        matchesText({ ...row, bytes: String(row.bytes) }, search.value, [
-          'name',
-          'bytes',
-          'modifiedAt'
-        ])
-    )
+  const filteredRows = computed(() =>
+    filtered.value
+      ? sortedRows.value.filter(
+          (row) =>
+            row.kind !== 'parent' &&
+            matchesQuery({ ...row, bytes: String(row.bytes) }, query.value, filterProperties, [
+              'name',
+              'bytes',
+              'modifiedAt'
+            ])
+        )
+      : sortedRows.value
   )
+  const hasListedRows = computed(() => filteredRows.value.some((row) => row.kind !== 'parent'))
+  const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="flex h-full min-h-0 flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col">
+      <PathHeader
+        ref="headerEl"
+        :root-name="rootName"
+        :crumbs="pathCrumbs"
+        :disabled="!!error"
+        @navigate="onCrumb"
+        @add="onAddClick"
+        @add-item="onAddItem"
+      />
+
       <section
-        key="section-error"
-        v-if="error"
-        class="flex min-h-0 flex-col"
+        ref="filesSectionEl"
+        class="layout-section-start relative flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
       >
+        <div ref="controlsEl">
+          <FolderSearchRow
+            v-model:query="query"
+            :properties="filterProperties"
+            :preferences-props="preferencesProps"
+            :loading="loading"
+            :exportable="!!tableEl && !error"
+            :disabled="!!error"
+            @refresh="refresh"
+            @download="tableEl?.exportCsv({ filename: 'files.csv' })"
+          />
+        </div>
+
         <FolderErrorCard
-          :root-name="rootName"
-          :crumbs="pathCrumbs"
+          v-if="error"
+          key="files-error"
           :error="error"
-          @navigate="onCrumb"
-          @refresh="refresh"
           @retry="(event) => emit('retry', event)"
         />
-      </section>
-      <section
-        key="section-files"
-        v-else
-        class="relative flex min-h-0 flex-col"
-      >
-        <PageDropZone
-          :title="`Drop files to upload them to ${folderPath.length ? folderPath.at(-1) : rootName}`"
-          @upload="(event, files) => emit('upload', event, { files, path })"
-        />
-        <Card :padded="false">
-          <template #default>
-            <DataTable
-              ref="tableEl"
-              v-model:sorting="sorting"
-              v-model:selected-keys="selectedKeys"
-              :selectable="movable"
-              :row-selectable="isFile"
-              :data="sortedRows"
-              :columns="fileColumns"
-              row-key="id"
-              sortable
-              manual-sorting
-              :bordered="false"
-              :loading="loading"
-              @row-click="onRowClick"
-              @row-remove="onRowRemove"
+        <template v-else>
+          <PageDropZone
+            :title="`Drop files to upload them to ${folderPath.length ? folderPath.at(-1) : rootName}`"
+            @upload="(event, files) => emit('upload', event, { files, path })"
+          />
+          <section
+            :data-empty="noRows || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
+            <Card
+              key="files-table"
+              :padded="false"
+              class="flex-1"
             >
-              <template #toolbar="{ selectedRows, selectedCount, clearSelection }">
-                <FilesToolbar
-                  ref="toolbarEl"
-                  v-model:search="search"
-                  :root-name="rootName"
-                  :crumbs="pathCrumbs"
+              <template #default>
+                <DataTable
+                  ref="tableEl"
+                  v-bind="tableView"
+                  v-model:sorting="sorting"
+                  v-model:selected-keys="selectedKeys"
+                  :selectable="movable"
+                  :row-selectable="isFile"
+                  :data="filteredRows"
+                  row-key="id"
+                  sortable
+                  manual-sorting
+                  :bordered="false"
                   :loading="loading"
-                  :exportable="!!tableEl"
-                  :movable="movable"
-                  :selected-count="selectedCount"
-                  :movable-selection="hasSelectedFiles(selectedRows)"
-                  @refresh="refresh"
-                  @download="tableEl?.exportCsv({ filename: 'files.csv' })"
-                  @navigate="onCrumb"
-                  @add="onAddClick"
-                  @add-item="onAddItem"
-                  @clear="clearSelection()"
-                  @move="openMove(selectedRows)"
-                />
-              </template>
-
-              <template #cell-name="{ value, row: item }">
-                <FileNameCell
-                  :item="item"
-                  :value="value"
-                  @go-up="goUp"
-                  @open="openEntry"
-                />
-              </template>
-
-              <template #cell-bytes="{ row: item }">
-                <span
-                  dir="ltr"
-                  class="text-(--text-muted)"
-                  >{{ item.size }}</span
+                  aria-label="Files"
+                  @row-click="onRowClick"
+                  @row-remove="onRowRemove"
                 >
-              </template>
+                  <template #cell-name="{ value, row: item }">
+                    <FileNameCell
+                      :item="item"
+                      :value="value"
+                      @go-up="goUp"
+                      @open="openEntry"
+                    />
+                  </template>
 
-              <template #cell-modifiedAt="{ row: item }">
-                <TableCellTime
-                  v-if="item.modifiedAt"
-                  :value="item.modifiedAt"
-                  :author="item.author"
-                />
-              </template>
+                  <template #cell-bytes="{ row: item }">
+                    <span
+                      dir="ltr"
+                      class="text-(--text-muted)"
+                      >{{ item.size }}</span
+                    >
+                  </template>
 
-              <template #cell-actions="{ row: item }">
-                <FileRowActions
-                  :item="item"
-                  :movable="movable"
-                  @select="(event, { value }) => onRowAction(event, value, item)"
-                />
-              </template>
+                  <template #cell-modifiedAt="{ row: item }">
+                    <TableCellTime
+                      v-if="item.modifiedAt"
+                      :value="item.modifiedAt"
+                      :author="item.author"
+                    />
+                  </template>
 
-              <template #empty>
-                <FolderEmpty
-                  :search="search"
-                  @clear-search="search = ''"
-                  @add="onAddClick"
-                  @add-item="onAddItem"
-                />
+                  <template #cell-actions="{ row: item }">
+                    <FileRowActions
+                      :item="item"
+                      :movable="movable"
+                      @select="(event, { value }) => onRowAction(event, value, item)"
+                    />
+                  </template>
+
+                  <template #empty>
+                    <FolderEmpty
+                      :filtered="filtered"
+                      @clear-filters="query = { tokens: [], operation: 'and' }"
+                      @add="onAddClick"
+                      @add-item="onAddItem"
+                    />
+                  </template>
+                  <template
+                    v-if="hasListedRows"
+                    #pagination
+                  >
+                    <DataTablePagination
+                      :page-size="50"
+                      :page-size-options="[25, 50, 100]"
+                    />
+                  </template>
+                </DataTable>
               </template>
-              <template
-                v-if="hasListedRows"
-                #pagination
-              >
-                <DataTablePagination
-                  :page-size="50"
-                  :page-size-options="[25, 50, 100]"
-                />
-              </template>
-            </DataTable>
-          </template>
-        </Card>
+            </Card>
+          </section>
+        </template>
       </section>
+
+      <MoveSelectionBar
+        v-if="movable && selectedKeys.length && !error"
+        :count="selectedKeys.length"
+        :movable="movableSelection"
+        @clear="clearSelection"
+        @move="openMove(selectedRows)"
+      />
     </div>
     <DeleteEntryDialog
       v-model:open="deleteOpen"
@@ -1010,7 +1067,6 @@ export const destinationOptionsOf = (paths: string[]) => [
   <ConfirmDialog
     v-model:open="open"
     :title="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
-    size="medium"
     :confirm-label="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
@@ -1036,7 +1092,7 @@ export const destinationOptionsOf = (paths: string[]) => [
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
@@ -1050,44 +1106,27 @@ export const destinationOptionsOf = (paths: string[]) => [
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+  <TableCellLink
+    v-if="item.kind !== 'file'"
+    :label="item.kind === 'parent' ? '..' : value"
+    :icon="item.kind === 'parent' ? 'az az-folder-open' : 'az az-folder'"
+    :description="item.kind === 'parent' ? 'Parent folder' : ''"
+    clickable
+    @click="
+      (event: MouseEvent) =>
+        item.kind === 'parent' ? emit('go-up', event) : emit('open', event, item)
+    "
+  />
+  <div
+    v-else
+    class="flex min-w-0 items-center gap-(--spacing-xs)"
+  >
     <i
-      v-if="item.kind === 'parent'"
-      class="az az-folder-open shrink-0 text-body-lg text-(--text-muted)"
-      aria-hidden="true"
-    />
-    <i
-      v-else-if="item.kind === 'folder'"
-      class="az az-folder shrink-0 text-body-lg text-(--text-link)"
-      aria-hidden="true"
-    />
-    <i
-      v-else
       :class="item.icon"
       class="shrink-0 text-body-lg text-(--text-muted)"
       aria-hidden="true"
     />
-    <Button
-      key="button-1"
-      v-if="item.kind === 'parent'"
-      variant="link"
-      label=".."
-      aria-label="Go up to the parent folder"
-      @click.stop="(event: MouseEvent) => emit('go-up', event)"
-    />
-    <Button
-      key="button-2"
-      v-else-if="item.kind === 'folder'"
-      variant="link"
-      :label="value"
-      dir="ltr"
-      class="min-w-0"
-      @click.stop="(event: MouseEvent) => emit('open', event, item)"
-    />
-    <div
-      v-else
-      class="flex min-w-0 flex-col"
-    >
+    <div class="flex min-w-0 flex-col">
       <span
         dir="ltr"
         class="truncate"
@@ -1201,10 +1240,10 @@ export const destinationOptionsOf = (paths: string[]) => [
 
   import { addToFilesActions } from '../lib/file-rows'
 
-  defineProps<{ search: string }>()
+  defineProps<{ filtered: boolean }>()
 
   const emit = defineEmits<{
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
     add: [event: MouseEvent]
     'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
   }>()
@@ -1213,18 +1252,18 @@ export const destinationOptionsOf = (paths: string[]) => [
 <template>
   <EmptyState
     key="empty-state-1"
-    v-if="search"
+    v-if="filtered"
     size="medium"
-    icon="az az-search"
+    icon="az az-filter-off"
     title="No matching files"
-    :description="`Nothing in this folder matches “${search}”.`"
+    description="Nothing in this folder matches these filters."
   >
     <template #actions>
       <Button
-        label="Clear search"
+        label="Clear filters"
         variant="outline"
         size="small"
-        @click="(event: MouseEvent) => emit('clear-search', event)"
+        @click="(event: MouseEvent) => emit('clear-filters', event)"
       />
     </template>
   </EmptyState>
@@ -1255,23 +1294,13 @@ export const destinationOptionsOf = (paths: string[]) => [
 ```ts
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Card from '@aziontech/ui/card'
-  import SplitButton from '@aziontech/ui/split-button'
-
-  import { addToFilesActions } from '../lib/file-rows'
-  import FolderSearchRow from './folder-search-row.vue'
-  import StorageTitle from './storage-title.vue'
 
   defineProps<{
-    rootName: string
-    crumbs: { label: string; href: string }[]
     error: string
   }>()
 
   const emit = defineEmits<{
-    navigate: [event: MouseEvent, href: string]
-    refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
 </script>
@@ -1279,40 +1308,12 @@ export const destinationOptionsOf = (paths: string[]) => [
 <template>
   <Card>
     <template #default>
-      <div class="flex w-full flex-col gap-(--spacing-sm)">
-        <StorageTitle :name="rootName" />
-        <FolderSearchRow
-          :loading="false"
-          :exportable="false"
-          disabled
-          @refresh="(event: MouseEvent) => emit('refresh', event)"
-        />
-        <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
-          <div class="min-w-0 flex-1">
-            <Breadcrumb
-              :items="crumbs"
-              class="w-full"
-              @navigate="(event: MouseEvent, href: string) => emit('navigate', event, href)"
-            />
-          </div>
-          <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-            <SplitButton
-              label="Add to files"
-              icon="az az-plus"
-              variant="primary"
-              size="medium"
-              :items="addToFilesActions"
-              disabled
-            />
-          </div>
-        </div>
-        <Alert
-          severity="danger"
-          :label="error"
-          action-label="Retry"
-          @action="(event) => emit('retry', event)"
-        />
-      </div>
+      <Alert
+        severity="danger"
+        :label="error"
+        action-label="Retry"
+        @action="(event) => emit('retry', event)"
+      />
     </template>
   </Card>
 </template>
@@ -1322,82 +1323,104 @@ export const destinationOptionsOf = (paths: string[]) => [
 
 ```ts
 <script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
-  import TableSearch from '@aziontech/ui/table-search'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
+  import type {
+    CollectionColumnPreference,
+    CollectionPreferencesProps,
+    FilteringProperty,
+    PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
 
-  withDefaults(defineProps<{ loading: boolean; exportable: boolean; disabled?: boolean }>(), {
-    disabled: false
+  import ColumnsMenu from './columns-menu.vue'
+  import ViewSettings from './view-settings.vue'
+
+  const props = withDefaults(
+    defineProps<{
+      loading: boolean
+      exportable: boolean
+      preferencesProps?: CollectionPreferencesProps
+      properties?: FilteringProperty[]
+      disabled?: boolean
+    }>(),
+    { preferencesProps: undefined, properties: () => [], disabled: false }
+  )
+
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
   })
-
-  const search = defineModel<string>('search', { default: '' })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const setColumns = (columns: CollectionColumnPreference[]) =>
+    props.preferencesProps?.['onUpdate:preferences']({ columns })
+
+  const resetColumns = () =>
+    props.preferencesProps?.['onUpdate:preferences']({
+      columns: undefined,
+      columnWidths: undefined
+    })
 </script>
 
 <template>
-  <div class="flex w-full items-center gap-(--spacing-xs)">
-    <div class="flex flex-1">
-      <Input
-        v-if="disabled"
-        size="medium"
-        placeholder="Search in folder"
-        aria-label="Search the table"
-        disabled
-        class="w-full"
-      >
-        <template #leading>
-          <i
-            class="az az-search text-button-md"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
-      <TableSearch
-        v-else
-        v-model="search"
-        size="medium"
-        placeholder="Search in folder"
-        class="w-full"
+  <header class="flex items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :disabled="disabled"
+        placeholder="Filter in folder"
+        aria-label="Filter files"
       />
     </div>
-    <Tooltip
-      content="Refresh"
-      class="shrink-0"
-    >
-      <IconButton
-        icon="az az-refresh"
-        variant="outline"
-        size="medium"
-        :loading="loading"
-        aria-label="Refresh"
-        @click="(event: MouseEvent) => emit('refresh', event)"
-      />
-    </Tooltip>
-    <Tooltip
-      content="Download CSV"
-      class="shrink-0"
-    >
-      <IconButton
-        icon="az az-download"
-        variant="outline"
-        size="medium"
-        :disabled="disabled || !exportable"
-        aria-label="Download CSV"
-        @click="(event: MouseEvent) => emit('download', event)"
-      />
-    </Tooltip>
-    <CollectionPreferences
-      :sections="['columns']"
-      :disabled="disabled"
-      class="shrink-0"
-    />
-  </div>
+    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="disabled || !exportable"
+          aria-label="Download CSV"
+          @click="(event: MouseEvent) => emit('download', event)"
+        />
+      </Tooltip>
+      <template v-if="preferencesProps">
+        <ColumnsMenu
+          :columns="preferencesProps.columns"
+          :model-value="preferencesProps.preferences.columns"
+          :disabled="disabled"
+          @update:model-value="setColumns"
+        />
+        <ViewSettings
+          :preferences="preferencesProps.preferences"
+          :disabled="disabled"
+          @update:preferences="preferencesProps['onUpdate:preferences']"
+          @reset="resetColumns"
+        />
+      </template>
+    </div>
+  </header>
 </template>
 ```
 
@@ -1713,65 +1736,6 @@ export const destinationOptionsOf = (paths: string[]) => [
 </template>
 ```
 
-## `parts/selection-bar.vue`
-
-```ts
-<script setup lang="ts">
-  import Button from '@aziontech/ui/button'
-
-  defineProps<{ selectedCount: number; movableSelection: boolean }>()
-
-  const emit = defineEmits<{
-    clear: [event: MouseEvent]
-    move: [event: MouseEvent]
-  }>()
-</script>
-
-<template>
-  <div
-    class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-  >
-    <span class="text-label-sm text-(--text-default)">{{ selectedCount }} selected</span>
-    <Button
-      label="Clear selection"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('clear', event)"
-    />
-    <div class="ms-auto flex items-center gap-(--spacing-xs)">
-      <Button
-        label="Move"
-        icon="az az-arrow-right-left"
-        variant="outline"
-        size="small"
-        :disabled="!movableSelection"
-        @click="(event: MouseEvent) => emit('move', event)"
-      />
-    </div>
-  </div>
-</template>
-```
-
-## `parts/storage-title.vue`
-
-```ts
-<script setup lang="ts">
-  defineProps<{ name: string }>()
-</script>
-
-<template>
-  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-    <i
-      class="az az-database shrink-0 text-body-lg text-(--text-muted)"
-      aria-hidden="true"
-    />
-    <h1 class="min-w-0 truncate text-heading-2xs text-(--text-default)">
-      {{ name }}
-    </h1>
-  </div>
-</template>
-```
-
 ## `parts/transfer-card.vue`
 
 ```ts
@@ -1963,113 +1927,6 @@ export const destinationOptionsOf = (paths: string[]) => [
       </PanelFooter>
     </DialogContent>
   </Dialog>
-</template>
-```
-
-## `parts/files-toolbar.vue`
-
-```ts
-<script setup lang="ts">
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
-  import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
-  import { ref } from 'vue'
-
-  import { addToFilesActions } from '../lib/file-rows'
-  import type { FileBrowserCrumb } from '../use-view-file-browser'
-  import FolderSearchRow from './folder-search-row.vue'
-  import SelectionBar from './selection-bar.vue'
-  import StorageTitle from './storage-title.vue'
-
-  export interface FilesToolbarProps {
-    /** The storage name, the page heading. */
-    rootName: string
-    /** The crumbs of the folder path. */
-    crumbs: FileBrowserCrumb[]
-    /** The listing is loading: Refresh spins. */
-    loading: boolean
-    /** Download CSV is available. */
-    exportable: boolean
-    /** Files can be selected and moved. */
-    movable: boolean
-    /** How many rows are selected; zero hides the selection bar. */
-    selectedCount: number
-    /** The selection holds at least one file. */
-    movableSelection: boolean
-  }
-
-  defineProps<FilesToolbarProps>()
-
-  const search = defineModel<string>('search', { default: '' })
-
-  const emit = defineEmits<{
-    refresh: [event: MouseEvent]
-    download: [event: MouseEvent]
-    navigate: [event: MouseEvent, href: string]
-    add: [event: MouseEvent]
-    'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
-    clear: [event: MouseEvent]
-    move: [event: MouseEvent]
-  }>()
-
-  const selectionHostEl = ref<HTMLElement | null>(null)
-  const addHostEl = ref<HTMLElement | null>(null)
-
-  defineExpose({
-    /** Focuses the first toolbar control after a move, or Add to files after an upload. */
-    focusAfterTransfer: (moved: boolean) => {
-      const host = moved ? selectionHostEl.value : addHostEl.value
-      host?.querySelector<HTMLElement>(moved ? 'input, button' : 'button')?.focus()
-    }
-  })
-</script>
-
-<template>
-  <div
-    ref="selectionHostEl"
-    class="@container/files-toolbar flex w-full flex-col gap-(--spacing-sm)"
-  >
-    <StorageTitle :name="rootName" />
-
-    <FolderSearchRow
-      v-model:search="search"
-      :loading="loading"
-      :exportable="exportable"
-      @refresh="(event) => emit('refresh', event)"
-      @download="(event) => emit('download', event)"
-    />
-
-    <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
-      <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
-        <Breadcrumb
-          :items="crumbs"
-          class="w-full"
-          @navigate="(event, href) => emit('navigate', event, href)"
-        />
-      </div>
-      <div
-        ref="addHostEl"
-        class="shrink-0"
-      >
-        <SplitButton
-          label="Add to files"
-          icon="az az-plus"
-          variant="primary"
-          size="medium"
-          :items="addToFilesActions"
-          @click="(event) => emit('add', event)"
-          @item-click="(event, item) => emit('add-item', event, item)"
-        />
-      </div>
-    </div>
-
-    <SelectionBar
-      v-if="movable && selectedCount"
-      :selected-count="selectedCount"
-      :movable-selection="movableSelection"
-      @clear="(event) => emit('clear', event)"
-      @move="(event) => emit('move', event)"
-    />
-  </div>
 </template>
 ```
 
@@ -2342,4 +2199,445 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     ...dialogs
   }
 }
+```
+
+## `composables/use-wide-viewport.ts`
+
+```ts
+import { onMounted, onScopeDispose, readonly, type Ref, ref } from 'vue'
+
+export function useWideViewport(query = '(min-width: 40rem)'): Readonly<Ref<boolean>> {
+  const wide = ref(false)
+  let media: MediaQueryList | null = null
+  const sync = (event: MediaQueryListEvent): void => {
+    wide.value = event.matches
+  }
+  onMounted(() => {
+    media = window.matchMedia(query)
+    wide.value = media.matches
+    media.addEventListener('change', sync)
+  })
+  onScopeDispose(() => media?.removeEventListener('change', sync))
+  return readonly(wide)
+}
+```
+
+## `parts/columns-menu.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import type {
+    CollectionColumnPreference,
+    CollectionPreferenceColumn
+  } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
+
+  import { useWideViewport } from '../composables/use-wide-viewport'
+
+  export interface ColumnsMenuProps {
+    /** The columns the menu lists: id, label and whether the column always shows. */
+    columns: CollectionPreferenceColumn[]
+    /** The list is not ready: the trigger is disabled. */
+    disabled?: boolean
+  }
+
+  withDefaults(defineProps<ColumnsMenuProps>(), { disabled: false })
+
+  /** Every column in display order with whether it shows; the saved `columns` of the collection preferences. */
+  const model = defineModel<CollectionColumnPreference[]>({ default: () => [] })
+
+  const wide = useWideViewport()
+  const shown = computed(
+    () => new Set(model.value.filter((column) => column.visible).map((column) => column.id))
+  )
+
+  const onSelect = (_event: Event, value: string | number) => {
+    const id = String(value)
+    model.value = model.value.map((column) =>
+      column.id === id ? { id, visible: !column.visible } : column
+    )
+  }
+</script>
+
+<template>
+  <DropdownMenu
+    side="bottom"
+    align="end"
+    :disabled="disabled"
+    @select="onSelect"
+  >
+    <DropdownMenu.Trigger>
+      <Button
+        v-if="wide"
+        label="Columns"
+        icon="az az-columns-3"
+        variant="outline"
+        size="medium"
+        :disabled="disabled"
+      />
+      <IconButton
+        v-else
+        icon="az az-columns-3"
+        variant="outline"
+        size="medium"
+        aria-label="Columns"
+        :disabled="disabled"
+      />
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Group label="Toggle columns">
+      <DropdownMenu.Item
+        v-for="column in columns"
+        :key="column.id"
+        type="checkbox"
+        :value="column.id"
+        :label="column.label"
+        :selected="column.locked || shown.has(column.id)"
+        :disabled="column.locked"
+        :disabled-reason="column.locked ? 'Always shown' : ''"
+      />
+    </DropdownMenu.Group>
+  </DropdownMenu>
+</template>
+```
+
+## `parts/path-header.vue`
+
+```ts
+<script setup lang="ts">
+  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
+  import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import { ref } from 'vue'
+
+  import { addToFilesActions } from '../lib/file-rows'
+  import type { FileBrowserCrumb } from '../use-view-file-browser'
+
+  export interface PathHeaderProps {
+    /** The storage name, the page heading for assistive technology. */
+    rootName: string
+    /** The crumbs of the folder path, the storage name first. */
+    crumbs: FileBrowserCrumb[]
+    /** Add to files is unavailable, while the folder could not load. */
+    disabled?: boolean
+  }
+
+  withDefaults(defineProps<PathHeaderProps>(), { disabled: false })
+
+  const emit = defineEmits<{
+    navigate: [event: MouseEvent, href: string]
+    add: [event: MouseEvent]
+    'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
+  }>()
+
+  const addHostEl = ref<HTMLElement | null>(null)
+
+  defineExpose({
+    /** Moves focus to Add to files. */
+    focusAdd: () => addHostEl.value?.querySelector<HTMLElement>('button')?.focus()
+  })
+</script>
+
+<template>
+  <header
+    class="@container/path-header flex w-full flex-wrap items-center justify-between gap-(--spacing-md)"
+  >
+    <h1 class="sr-only">{{ rootName }}</h1>
+    <div class="min-w-0 basis-full @md/path-header:basis-0 @md/path-header:grow">
+      <Breadcrumb
+        :items="crumbs"
+        class="w-full"
+        @navigate="(event, href) => emit('navigate', event, href)"
+      />
+    </div>
+    <div
+      ref="addHostEl"
+      class="shrink-0"
+    >
+      <SplitButton
+        label="Add to files"
+        icon="az az-plus"
+        variant="primary"
+        size="medium"
+        :items="addToFilesActions"
+        :disabled="disabled"
+        @click="(event) => emit('add', event)"
+        @item-click="(event, item) => emit('add-item', event, item)"
+      />
+    </div>
+  </header>
+</template>
+```
+
+## `parts/view-settings.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Popover from '@aziontech/ui/popover'
+  import Select from '@aziontech/ui/select'
+  import Switch from '@aziontech/ui/switch'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type { CollectionPreferencesValue } from '@aziontech/ui/use-collection'
+  import { computed, ref, useId, watch } from 'vue'
+
+  export interface ViewSettingsProps {
+    /** The saved preferences of the collection: every setting of the panel is read from it. */
+    preferences: Required<CollectionPreferencesValue>
+    /** The list is not ready: the trigger is disabled. */
+    disabled?: boolean
+  }
+
+  const props = withDefaults(defineProps<ViewSettingsProps>(), { disabled: false })
+
+  const emit = defineEmits<{
+    'update:preferences': [value: CollectionPreferencesValue]
+    reset: [event: MouseEvent]
+  }>()
+
+  const uid = useId()
+  const open = ref(false)
+  const tipOpen = ref(false)
+  watch(open, (isOpen) => {
+    if (isOpen) tipOpen.value = false
+  })
+
+  const DENSITIES = [
+    { value: 'comfortable', label: 'Comfortable' },
+    { value: 'compact', label: 'Compact' }
+  ]
+
+  const appearance = computed(() => [
+    { key: 'columnLines' as const, label: 'Column lines', value: props.preferences.columnLines },
+    { key: 'striped' as const, label: 'Row stripes', value: props.preferences.striped },
+    { key: 'wrapLines' as const, label: 'Wrap lines', value: props.preferences.wrapLines }
+  ])
+
+  const columnSettings = computed(() => [
+    {
+      key: 'resizableColumns' as const,
+      label: 'Resizable columns',
+      value: props.preferences.resizableColumns
+    },
+    {
+      key: 'movableColumns' as const,
+      label: 'Movable columns',
+      value: props.preferences.movableColumns
+    }
+  ])
+
+  const setDensity = (value: string | undefined) => {
+    emit('update:preferences', { density: value === 'compact' ? 'compact' : 'comfortable' })
+  }
+
+  const ROW_CLASS =
+    'flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default) pointer-coarse:min-h-11'
+  const HEADING_CLASS = 'flex min-h-8 items-center text-label-sm text-(--text-muted)'
+</script>
+
+<template>
+  <Popover
+    v-model:open="open"
+    side="bottom"
+    align="end"
+    :disabled="disabled"
+  >
+    <Popover.Trigger>
+      <Tooltip
+        v-model:open="tipOpen"
+        content="View settings"
+        :disabled="open"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-sliders-vertical"
+          variant="outline"
+          size="medium"
+          aria-label="View settings"
+          :disabled="disabled"
+        />
+      </Tooltip>
+    </Popover.Trigger>
+    <Popover.Content>
+      <div
+        class="flex w-(--container-2xs) max-w-full flex-col gap-(--spacing-sm) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md)"
+      >
+        <section
+          class="flex flex-col"
+          :aria-labelledby="`${uid}-appearance`"
+        >
+          <p
+            :id="`${uid}-appearance`"
+            :class="HEADING_CLASS"
+          >
+            Appearance
+          </p>
+          <div :class="ROW_CLASS">
+            <span>Density</span>
+            <div class="w-36 shrink-0">
+              <Select
+                :model-value="preferences.density"
+                :options="DENSITIES"
+                size="small"
+                aria-label="Density"
+                @update:model-value="setDensity"
+              >
+                <Select.Trigger />
+                <Select.Content />
+              </Select>
+            </div>
+          </div>
+          <label
+            v-for="item in appearance"
+            :key="item.key"
+            :for="`${uid}-${item.key}`"
+            :class="ROW_CLASS"
+          >
+            <span>{{ item.label }}</span>
+            <Switch
+              :id="`${uid}-${item.key}`"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
+          </label>
+        </section>
+        <div
+          role="presentation"
+          class="border-t border-(--border-default)"
+        />
+        <section
+          class="flex flex-col"
+          :aria-labelledby="`${uid}-columns`"
+        >
+          <p
+            :id="`${uid}-columns`"
+            :class="HEADING_CLASS"
+          >
+            Columns
+          </p>
+          <label
+            v-for="item in columnSettings"
+            :key="item.key"
+            :for="`${uid}-${item.key}`"
+            :class="ROW_CLASS"
+          >
+            <span>{{ item.label }}</span>
+            <Switch
+              :id="`${uid}-${item.key}`"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
+          </label>
+        </section>
+        <Button
+          label="Reset Columns"
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          @click="(event: MouseEvent) => emit('reset', event)"
+        />
+      </div>
+    </Popover.Content>
+  </Popover>
+</template>
+```
+
+## `composables/use-file-table-view.ts`
+
+```ts
+import {
+  type CollectionPreferencesProps,
+  type CollectionTableProps,
+  useCollection
+} from '@aziontech/ui/use-collection'
+import { computed, type ComputedRef } from 'vue'
+
+import { fileColumns, type FileRow } from '../lib/file-rows'
+
+type FileTableView = Pick<
+  CollectionTableProps<FileRow, (typeof fileColumns)[number]>,
+  | 'columns'
+  | 'columnVisibility'
+  | 'wrapLines'
+  | 'striped'
+  | 'density'
+  | 'onUpdate:columnVisibility'
+  | 'onColumnResize'
+  | 'onColumnMove'
+>
+
+export interface UseFileTableViewReturn {
+  tableView: ComputedRef<FileTableView>
+  preferencesProps: ComputedRef<CollectionPreferencesProps>
+}
+
+export function useFileTableView(storageKey = 'view-file-browser'): UseFileTableViewReturn {
+  const { tableProps, preferencesProps } = useCollection<FileRow>({
+    columns: fileColumns,
+    preferences: { storageKey }
+  })
+  const tableView = computed<FileTableView>(() => {
+    const view = tableProps.value
+    return {
+      columns: view.columns,
+      columnVisibility: view.columnVisibility,
+      wrapLines: view.wrapLines,
+      striped: view.striped,
+      density: view.density,
+      'onUpdate:columnVisibility': view['onUpdate:columnVisibility'],
+      onColumnResize: view.onColumnResize,
+      onColumnMove: view.onColumnMove
+    }
+  })
+  return { tableView, preferencesProps }
+}
+```
+
+## `parts/move-selection-bar.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import SelectionBar from '@aziontech/ui/selection-bar'
+
+  export interface MoveSelectionBarProps {
+    /** How many files are selected. */
+    count: number
+    /** At least one selected entry is a file, so Move is available. */
+    movable: boolean
+  }
+
+  defineProps<MoveSelectionBarProps>()
+
+  const emit = defineEmits<{
+    clear: [event: MouseEvent]
+    move: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <SelectionBar
+    :count="count"
+    aria-label="File actions"
+    @clear="(event) => emit('clear', event)"
+  >
+    <template #actions>
+      <Button
+        label="Move"
+        icon="az az-arrow-right-left"
+        variant="outline"
+        size="small"
+        :disabled="!movable"
+        disabled-reason="Folders cannot be moved. Select one or more files."
+        @click="(event: MouseEvent) => emit('move', event)"
+      />
+    </template>
+  </SelectionBar>
+</template>
 ```

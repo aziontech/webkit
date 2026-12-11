@@ -45,7 +45,7 @@ it scopes every region on the page.
 
 ### B. Period — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 `Last 7 days`, `Last 30 days`, `Last 90 days`, labelled `Period`. One period for the whole page; never
 a per-card period.
@@ -110,7 +110,7 @@ label and value lines, so the deciding figure never sits off-screen.
 ### M. Alert status — `TableCellStatus`, `Tag` (required)
 
 The status of an alert in the Open alerts table (`Open`, `Investigating`). It is a state,
-so it is a `TableCellStatus` (one semantic `Tag`), separate from severity. The alert type beside it stays a plain neutral `Tag`: it is a category, not a state.
+so it is a `TableCellStatus` (a `StatusIndicator`: a dot and the word), separate from severity. The alert type beside it stays a plain neutral `Tag`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 
@@ -206,10 +206,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-security` (ByActor) — every request and its outcome, not only alerts.
-- `dashboard/dashboard-security` — blocked traffic and the rules that block it.
-- `dashboard/dashboard-service-monitoring` — threshold alerts beside service health.
-- `SeverityTag` — the one severity scale the page shares.
+- `dashboard/dashboard-security` (ByActor): every request and its outcome, not only alerts.
+- `dashboard/dashboard-security`: blocked traffic and the rules that block it.
+- `dashboard/dashboard-service-monitoring`: threshold alerts beside service health.
+- `SeverityTag`: the one severity scale the page shares.
 
 ## Variants
 
@@ -443,8 +443,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Alerts"
         description="What is open, how severe it is, what kind it is and who is involved."
@@ -453,7 +453,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           <div class="shrink-0">
             <Select
               :options="periods"
-              variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
@@ -503,6 +502,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-bell"
         :title="`No alerts in the ${periodPhrase}`"
         description="Alerts appear here when a detection rule flags a user, a device or a service account."

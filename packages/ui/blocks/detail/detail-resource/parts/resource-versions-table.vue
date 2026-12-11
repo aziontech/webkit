@@ -1,17 +1,21 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -24,7 +28,7 @@
 
   /** How a version state reads as a tag. */
   export interface ResourceVersionState {
-    /** Tag label, also the Filter row. */
+    /** Tag label, also the Status filter value. */
     label: string
     /** Tag severity. */
     severity?: TagSeverity
@@ -47,7 +51,7 @@
     exportName?: string
     /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
     versionHref?: (version: ResourceVersionRow) => string
-    /** With no `versionHref`, the name is a link-styled button that emits `open`. */
+    /** With no `versionHref`, the name is a button that emits `open`, drawn like every other name in the table. */
     openable?: boolean
   }
 
@@ -90,8 +94,13 @@
   const latestId = computed(() => props.latestId ?? versions.value[0]?.id)
   const stateOf = (key: string): ResourceVersionState => versionStates.value[key] ?? { label: key }
 
-  const search = ref('')
-  const shownStates = ref<string[]>([])
+  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: 'Version' },
+    { key: 'description', label: 'Description' },
+    { key: 'state', label: 'Status', options: stateOptions.value },
+    { key: 'createdAt', label: 'Created', type: 'date' }
+  ])
   const page = ref(1)
   const tableEl = ref<TableExposed | null>(null)
   const columnVisibility = ref<Record<string, boolean>>({})
@@ -104,16 +113,18 @@
   })
 
   const matchingVersions = computed(() =>
-    versions.value.filter(
-      (row) =>
-        (!shownStates.value.length || shownStates.value.includes(row.state)) &&
-        matchesText(
-          row,
-          search.value,
-          columns.flatMap((column) => column.accessorKey ?? [])
-        )
+    versions.value.filter((row) =>
+      matchesQuery(
+        row,
+        query.value,
+        properties.value,
+        columns.flatMap((column) => column.accessorKey ?? [])
+      )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingVersions.value.length === 0)
+
   const rowAction = (
     event: MouseEvent | KeyboardEvent,
     value: string | number,
@@ -122,12 +133,14 @@
 </script>
 
 <template>
-  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <section
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
     <ResourceVersionsControls
-      v-model:search="search"
-      v-model:shown-states="shownStates"
+      v-model:query="query"
       v-model:hidden="hidden"
-      :states="stateOptions"
+      :properties="properties"
       :columns="hideableColumns"
       :loading="loading"
       :can-export="!!tableEl"
@@ -135,7 +148,10 @@
       @export="tableEl?.exportCsv({ filename: exportName })"
     />
 
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           ref="tableEl"
@@ -150,26 +166,19 @@
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <TableCellLink
-                v-if="versionHref || !openable"
                 :label="value"
                 :href="versionHref?.(row)"
+                :clickable="openable"
                 @click="(event: MouseEvent) => emit('open', event, row)"
               />
-              <Button
-                v-else
-                variant="link"
-                class="min-w-0 max-w-full"
-                :title="value"
-                @click="(event: MouseEvent) => emit('open', event, row)"
-              >
-                <span class="truncate">{{ value }}</span>
-              </Button>
-              <span
+              <Tag
                 v-if="row.id === latestId"
-                class="shrink-0 text-body-sm text-(--text-muted)"
-              >
-                Latest
-              </span>
+                label="Latest"
+                severity="info"
+                size="small"
+                icon="az az-circle-arrow-up"
+                class="shrink-0"
+              />
             </div>
           </template>
 
@@ -178,11 +187,10 @@
           </template>
 
           <template #cell-state="{ value }">
-            <Tag
+            <StatusIndicator
               :label="stateOf(value).label"
-              :variant="stateOf(value).variant"
               :severity="stateOf(value).severity"
-              size="medium"
+              :loading="value === 'building' || value === 'deploying'"
             />
           </template>
 
@@ -190,6 +198,7 @@
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Tooltip :content="row.author">
                 <Avatar
+                  :src="row.authorAvatar"
                   :alt="row.author"
                   :label="row.author"
                   size="small"

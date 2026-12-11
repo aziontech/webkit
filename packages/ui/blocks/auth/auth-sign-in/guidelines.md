@@ -311,7 +311,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Social buttons are `type="button"` so Enter in the email field submits the email, not a provider.
 
 - MFA: the code field is named by its label (`Authentication code`, `Recovery code`), keeps its help text, and shows the reason in its `Field.Error` when rejected; the QR code is an image named after the account, and the setup key is real text.
-- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` named by its heading (`Acme Deploy will be able to`), each scope a `listitem` with a decorative glyph; the request details are a `KeyValueList` named `Request details`.
+- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` in a flush `Card` (`:padded="false"`), named by its heading (`Acme Deploy will be able to`), each scope a `listitem` led by a small decorative circle check; the request details are a `KeyValueList` named `Request details`.
 
 ## States
 
@@ -337,8 +337,8 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Related
 
-- `top-bar/top-bar-auth` — the signed-out bar this block renders at the top.
-- `account/account-onboarding-form` — where a new account goes after it verifies its email.
-- `state/state-page-skeleton` — the session wire painted while an expired session signs out, before this screen.
-- `state/state-form-validation` — the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
-- `PasswordRequirements` — the live password checklist used on sign up and reset.
+- `top-bar/top-bar-auth`: the signed-out bar this block renders at the top.
+- `account/account-onboarding-form`: where a new account goes after it verifies its email.
+- `state/state-page-skeleton`: the session wire painted while an expired session signs out, before this screen.
+- `state/state-form-validation`: the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
+- `PasswordRequirements`: the live password checklist used on sign up and reset.

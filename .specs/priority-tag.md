@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: f4bbe49cb4f32bf6da9220c38fda46dbb7bf2641e9cee9976ad3f2019301e2bf
+checksum: c219d8c10e9ee45a93c2611b7d8336a7c9b100421e9adb7644e9cbc98701c0af
 created: 2026-11-23
 last_updated: 2026-11-23
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-11-23
 
 ## Purpose
 
-Use PriorityTag only for the priority of a ticket, task or request on the urgent → low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag.
+Use PriorityTag only for the priority of a ticket, task or request on the urgent: low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag.
 
 PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag (decision SUP-05).
 
@@ -26,17 +26,17 @@ PriorityTag labels a work item with how soon it should be handled: urgent, high,
 
 ## When NOT to use
 
-- The value is how severe a finding, alert, incident or vulnerability is → use `severity-tag`.
-- The value is the state of the ticket (open, pending, solved) → use `status-indicator` or `tag`.
-- The user picks or changes the priority (a priority field or filter) → use `select` or `chip`; show the chosen value with this tag elsewhere.
-- The value is a count on an icon or avatar → use `badge`.
+- The value is how severe a finding, alert, incident or vulnerability is: use `severity-tag`.
+- The value is the state of the ticket (open, pending, solved): use `status-indicator` or `tag`.
+- The user picks or changes the priority (a priority field or filter): use `select` or `chip`; show the chosen value with this tag elsewhere.
+- The value is a count on an icon or avatar: use `badge`.
 
 ## Related
 
-- `severity-tag` — the same frame and bar glyph for the critical → info findings scale; its accessible name is the level alone.
-- `tag` — a toned status or category label with no order between values.
-- `status-indicator` — the live state of a resource or ticket.
-- `chip` — an interactive or removable token, for priority filters.
+- `severity-tag`: the same frame and bar glyph for the critical: info findings scale; its accessible name is the level alone.
+- `tag`: a toned status or category label with no order between values.
+- `status-indicator`: the live state of a resource or ticket.
+- `chip`: an interactive or removable token, for priority filters.
 
 ## Best practices
 
@@ -159,9 +159,9 @@ _none_
 
 ## Examples
 
-- Default — one tag driven by the controls, file `default.vue`.
-- Priorities — composite example rendering every `priority` value side by side, from urgent to none (`priorities.vue`; the axis is `priority`, so it replaces Variants).
-- Sizes — composite example rendering both `size` values for one level (`sizes.vue`).
+- Default: one tag driven by the controls, file `default.vue`.
+- Priorities: composite example rendering every `priority` value side by side, from urgent to none (`priorities.vue`; the axis is `priority`, so it replaces Variants).
+- Sizes: composite example rendering both `size` values for one level (`sizes.vue`).
 
 ## Constraints — DO NOT
 

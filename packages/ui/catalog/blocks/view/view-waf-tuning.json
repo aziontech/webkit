@@ -22,7 +22,7 @@
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no rule, IP address, country or path: the settings and the search stay, and the table's empty slot says No matching rules with Clear search.",
+   "summary": "A free-text filter that matches no rule, IP address, country or path: the settings and the filter stay, and the table's empty slot says No matching rules with Clear filters.",
    "file": "blocks/view/view-waf-tuning/variants/no-match.vue"
   },
   {

@@ -42,13 +42,13 @@
   "Once per documentation page, last in the right rail."
  ],
  "avoidWhen": [
-  "In the prose column — use `CallToAction` on marketing pages or a `DocCard` link in docs.",
+  "In the prose column: use `CallToAction` on marketing pages or a `DocCard` link in docs.",
   "More than once per page."
  ],
  "related": [
-  "`DocTableOfContents` — the rail it closes.",
-  "`RegistrationFrame` — the frame.",
-  "`CallToAction` — the marketing closing band."
+  "`DocTableOfContents`: the rail it closes.",
+  "`RegistrationFrame`: the frame.",
+  "`CallToAction`: the marketing closing band."
  ],
  "bestPractices": [
   "One primary action; a secondary only when it is a real alternative (talk to sales).",

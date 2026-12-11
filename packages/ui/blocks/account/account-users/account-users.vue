@@ -33,6 +33,8 @@
     name: string
     /** Sign-in email. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The account owner, who cannot be edited or removed. */
     owner: boolean
     /** What they can do on the account. */
@@ -149,6 +151,7 @@
     propertyFilterProps,
     preferencesProps,
     matchingItems,
+    status,
     clearFilters
   } = useCollection({
     items,
@@ -160,6 +163,9 @@
   })
 
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => usersTableEl.value?.exportCsv()
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
@@ -330,8 +336,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Users"
         description="The people who can sign in to this account. Their role decides what they can do on the account; their teams decide which resources they reach."
@@ -356,7 +362,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
         <UsersControls
           v-if="!error"
           :property-filter-props="propertyFilterProps"
@@ -377,6 +383,8 @@
         <UsersTable
           v-else
           ref="usersTableEl"
+          :data-empty="empty || undefined"
+          class="data-[empty]:flex-1"
           :table-props="tableProps"
           :pagination-props="paginationProps"
           :loading="loading"

@@ -13,7 +13,7 @@
 
 ai action approval; approve ai action; user authorized action; agent asks permission; human in the loop; tool call approval; confirm agent command; allow tool; aprovar ação da ia; autorizar ação do agente; confirmar comando; aprobar acción de la ia; approve an agent action; tool approval in chat
 
-The moment an assistant needs permission. The reader asked for something that changes their account — a deployment, a purge, a deletion — and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
+The moment an assistant needs permission. The reader asked for something that changes their account (a deployment, a purge, a deletion) and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -91,7 +91,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
-```ts
+```ts chat.ts
 // server: POST /api/chat
 import { chat, chatParamsFromRequest, toServerSentEventsResponse } from '@tanstack/ai'
 
@@ -189,10 +189,10 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Related
 
-- `ai/ai-chat` — the conversation this card lives in.
-- `ai/ai-chat-drawer` — the same flow in a drawer over a resource page.
-- `edit/edit-delete-dialog` — confirming a destructive action the reader started.
-- `skills/azion-ui-ai-surfaces` — when to ask, what to show and how to record the outcome.
+- `ai/ai-chat`: the conversation this card lives in.
+- `ai/ai-chat-drawer`: the same flow in a drawer over a resource page.
+- `edit/edit-delete-dialog`: confirming a destructive action the reader started.
+- `skills/azion-ui-ai-surfaces`: when to ask, what to show and how to record the outcome.
 
 ## Variants
 
@@ -222,6 +222,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
   import ToolCall from '@aziontech/ui/tool-call'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
+    type AiChatAnswer,
     type AiChatInterrupt,
     type AiChatInterruptError,
     type AiChatMessage,
@@ -287,14 +288,14 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
     stop: [event: MouseEvent]
     retry: [event: MouseEvent, message: AiChatMessage]
     send: [event: MouseEvent | KeyboardEvent, content: AiChatSendContent]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
 
   const { formatDate } = useLocale()
 
   const edits = ref<Record<string, string>>({})
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
   const settled = ref<Record<string, AiChatQuestion>>({})
   const routed = ref<Record<string, boolean>>({})
 
@@ -393,7 +394,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
     return [...live, ...Object.values(settled.value).filter((question) => !ids.has(question.id))]
   })
 
-  function answer(event: Event, question: AiChatQuestion, value: string) {
+  function answer(event: Event, question: AiChatQuestion, value: AiChatAnswer) {
     const interrupt = pendingQuestions.value.find((item) => item.id === question.id)
     settled.value[question.id] = { ...question, status: 'success', error: '' }
     if (question.bound) {
@@ -474,6 +475,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                   :code="json(segment.call.input ?? segment.call.arguments)"
                   language="json"
                   :show-line-numbers="false"
+                  show-label
                 />
               </ToolApproval>
               <ToolCall
@@ -490,6 +492,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                     :code="json(segment.call.input ?? segment.call.arguments)"
                     language="json"
                     :show-line-numbers="false"
+                    show-label
                   />
                 </template>
                 <template
@@ -523,6 +526,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                     "
                     language="json"
                     :show-line-numbers="false"
+                    show-label
                   />
                 </template>
               </ToolCall>
@@ -541,6 +545,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                 :code="structuredOf(segment.part)"
                 language="json"
                 :show-line-numbers="false"
+                show-label
                 :aria-busy="segment.part.status === 'streaming' || undefined"
               />
             </template>
@@ -831,7 +836,7 @@ export const sampleDeleteMessages: AiChatMessage[] = [
     { value: 'high', label: 'High' }
   ]
   const contexts: PromptInputMenuOption[] = [
-    { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
+    { value: 'storefront', label: 'storefront', description: 'Workload, Production' },
     { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
   ]
   const tools: PromptInputMenuOption[] = [
@@ -885,13 +890,6 @@ export const sampleDeleteMessages: AiChatMessage[] = [
       />
     </template>
     <template #end>
-      <PromptInputModelPicker
-        v-model="modelKey"
-        v-model:mode="modeKey"
-        :models="models"
-        :modes="modes"
-        mode-label="Effort"
-      />
       <PromptInputDictateButton />
     </template>
     <template #footer>
@@ -899,6 +897,13 @@ export const sampleDeleteMessages: AiChatMessage[] = [
         v-model="contextKey"
         :options="contexts"
         placeholder="Choose project"
+      />
+      <PromptInputModelPicker
+        v-model="modelKey"
+        v-model:mode="modeKey"
+        :models="models"
+        :modes="modes"
+        mode-label="Effort"
       />
     </template>
   </PromptInput>

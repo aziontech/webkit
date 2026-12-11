@@ -160,11 +160,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-deploy-template` — where Deploy leads; it owns the form, the run and the state-async-submit toast.
-- `state/state-async-submit` — the toast and inline outcome every deploy follows.
-- `view/view-marketplace` — installable integrations into an existing resource; it lists no templates.
-- `create/create-hub` — the creation hub that links here for "Start from a template".
-- `IntegrationCard` and `useCollection` — see `skills/azion-ui-lists`.
+- `create/create-deploy-template`: where Deploy leads; it owns the form, the run and the state-async-submit toast.
+- `state/state-async-submit`: the toast and inline outcome every deploy follows.
+- `view/view-marketplace`: installable integrations into an existing resource; it lists no templates.
+- `create/create-hub`: the creation hub that links here for "Start from a template".
+- `IntegrationCard` and `useCollection`: see `skills/azion-ui-lists`.
 
 ## Variants
 
@@ -302,8 +302,8 @@ Each variant is the same screen in another state: `get_block("view/view-template
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Templates"
         description="Start a project from a template and deploy it in a few steps."
@@ -322,7 +322,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
       </PageHeader>
 
       <section
-        class="@container/templates layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)"
+        class="@container/templates layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
         :aria-busy="loading || undefined"
         :aria-label="loading ? 'Loading templates' : undefined"
       >
@@ -350,7 +350,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
 
           <div
             v-else-if="error"
-            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+            class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
           >
             <Alert
               severity="danger"
@@ -360,6 +360,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
             />
             <EmptyState
               size="medium"
+              class="flex-1"
               icon="az az-layout-grid"
               title="Templates are unavailable"
               description="The catalog shows here once it loads. You can still deploy from your own repository."
@@ -379,6 +380,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
           <EmptyState
             v-else-if="status === 'no-match'"
             size="medium"
+            class="flex-1"
             icon="az az-filter-off"
             title="No matching templates"
             description="No template matches this search. Remove a filter to widen the results."

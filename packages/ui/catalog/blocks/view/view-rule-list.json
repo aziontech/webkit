@@ -17,12 +17,12 @@
   },
   {
    "name": "Searching",
-   "summary": "A search for cache narrows both phases to their matches, the counts read n of total, an info Alert says reordering is off while searching, and every Order control is disabled with the reason in its name and tooltip.",
+   "summary": "A free-text filter for cache narrows both phases to their matches, the counts read n of total, an info Alert says reordering is off while filtering, and every Order control is disabled with the reason in its name and tooltip.",
    "file": "blocks/view/view-rule-list/variants/searching.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no rule: both phases keep their header, each table says no rule in that phase matches with Clear search, and the info Alert still says reordering is off.",
+   "summary": "A filter that matches no rule: both phases keep their header, each table says no rule in that phase matches these filters with Clear filters, and the info Alert still says reordering is off.",
    "file": "blocks/view/view-rule-list/variants/no-match.vue"
   },
   {
@@ -32,17 +32,17 @@
   },
   {
    "name": "Loading",
-   "summary": "While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.",
+   "summary": "While the rules load: both phases read Loading, the filter is disabled, and each table shows three skeleton rows shaped like the columns.",
    "file": "blocks/view/view-rule-list/variants/loading.vue"
   },
   {
    "name": "LoadError",
-   "summary": "The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
+   "summary": "The rules could not load: the heading and the disabled filter stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
    "file": "blocks/view/view-rule-list/variants/load-error.vue"
   },
   {
    "name": "ReadOnly",
-   "summary": "`readonly`: the rules can be read, not changed. No Add rule, no order controls, grip, switches or save bar; the Position column shows the number, names are plain text, statuses are Active or Inactive tags and the description says the list is read-only.",
+   "summary": "`readonly`: the rules can be read, not changed. No Add rule, no order controls, grip, switches or save bar; the Position column shows the number, names are plain text, statuses are Active or Inactive StatusIndicators and the description says the list is read-only.",
    "file": "blocks/view/view-rule-list/variants/read-only.vue"
   },
   {

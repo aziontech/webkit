@@ -90,12 +90,20 @@
   const boxes = computed(() =>
     Array.from({ length: size.value }, (_, index) => ({
       index,
-      char: value.value.charAt(index),
-      separator: props.group > 0 && index > 0 && index % props.group === 0
+      char: value.value.charAt(index)
     }))
   )
 
   const activeIndex = computed<number>(() => Math.min(value.value.length, size.value - 1))
+
+  const groups = computed(() => {
+    const step = props.group > 0 ? props.group : size.value
+    return Array.from({ length: Math.ceil(size.value / step) }, (_, position) => {
+      const start = position * step
+      const members = boxes.value.slice(start, start + step)
+      return { start, boxes: members }
+    })
+  })
 
   const caretToEnd = () => {
     const element = inputEl.value
@@ -159,7 +167,7 @@
   })
 
   const BOX_CLASS =
-    'pointer-events-none flex h-10 w-10 min-w-6 shrink items-center justify-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) text-label-lg ' +
+    'pointer-events-none flex h-10 w-10 min-w-6 shrink grow items-center justify-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) text-label-lg ' +
     'text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[active]:border-(--border-strong) data-[active]:ring-2 data-[active]:ring-(--ring-color) data-[active]:ring-offset-2 data-[active]:ring-offset-(--bg-canvas) ' +
@@ -179,14 +187,14 @@
     :data-invalid="isInvalid || null"
     :data-disabled="isDisabled || null"
     :class="attrs.class"
-    class="group relative inline-flex max-w-full items-center gap-(--spacing-xs)"
+    class="group relative flex w-full items-center gap-(--spacing-xs)"
   >
     <template
-      v-for="box in boxes"
-      :key="box.index"
+      v-for="(segment, position) in groups"
+      :key="segment.start"
     >
       <span
-        v-if="box.separator"
+        v-if="position > 0"
         aria-hidden="true"
         :data-testid="`${testId}__separator`"
         class="pointer-events-none w-(--spacing-sm) shrink-0 text-center text-label-md text-(--text-muted)"
@@ -194,12 +202,20 @@
       >
       <span
         aria-hidden="true"
-        :data-testid="`${testId}__box`"
-        :data-state="box.char ? 'filled' : 'empty'"
-        :data-active="focused && box.index === activeIndex ? '' : null"
-        :class="BOX_CLASS"
-        >{{ box.char }}</span
+        :data-testid="`${testId}__group`"
+        class="flex min-w-0 grow gap-(--spacing-xs)"
       >
+        <span
+          v-for="box in segment.boxes"
+          :key="box.index"
+          aria-hidden="true"
+          :data-testid="`${testId}__box`"
+          :data-state="box.char ? 'filled' : 'empty'"
+          :data-active="focused && box.index === activeIndex ? '' : null"
+          :class="BOX_CLASS"
+          >{{ box.char }}</span
+        >
+      </span>
     </template>
     <input
       ref="inputEl"

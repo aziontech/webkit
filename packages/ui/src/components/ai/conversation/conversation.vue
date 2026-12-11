@@ -14,7 +14,6 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import IconButton from '../../action/icon-button/icon-button.vue'
   import { useConversationPin } from './composables/use-conversation-pin'
   import type { ConversationLayout } from './injection-key'
   import { ConversationInjectionKey } from './injection-key'
@@ -205,14 +204,14 @@
     'focus-ring-inset'
 
   const CONTENT_CLASS =
-    'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-[calc(var(--spacing-lg)+var(--spacing-sm))] px-(--spacing-md) pt-(--spacing-md) ' +
+    'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-md) ' +
     'pb-[calc(var(--conversation-composer-height,0rem)+var(--spacing-md)+var(--conversation-runway,0rem))]'
 
   const COMPOSER_CLASS =
     'pointer-events-none absolute inset-x-0 bottom-0 z-1 bg-[linear-gradient(to_top,var(--conversation-composer-fade,var(--bg-canvas))_60%,transparent)] pt-(--spacing-lg)'
 
   const SCROLL_CLASS =
-    'pointer-events-auto border-(--border-default) bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)]! shadow-(--shadow-md) backdrop-blur-md'
+    'pointer-events-auto rounded-full border-(--border-default) bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)]! shadow-(--shadow-md) backdrop-blur-md'
 
   const COMPOSER_INNER_CLASS =
     'pointer-events-auto mx-auto flex w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col ' +
@@ -266,19 +265,21 @@
       </div>
     </div>
     <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
+      enter-active-class="transition-[opacity,translate,scale] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 scale-96 opacity-0"
+      leave-active-class="transition-[opacity,translate,scale] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 scale-96 opacity-0"
     >
       <div
         v-if="!pinned && !atEnd"
         class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-2 flex justify-center"
       >
-        <IconButton
+        <Button
           icon="az az-arrow-down"
           variant="outline"
-          size="large"
+          size="small"
+          :label="t('conversation.scrollToLatest')"
           :class="SCROLL_CLASS"
-          :ariaLabel="t('conversation.scrollToLatest')"
           :data-testid="`${testId}__scroll-to-latest`"
           @click="scrollToBottom(true)"
         />

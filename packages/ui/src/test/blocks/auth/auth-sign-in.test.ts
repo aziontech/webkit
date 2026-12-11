@@ -139,7 +139,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
     const view = render(OauthConsent)
 
     expect(view.getByRole('heading', { level: 1, name: 'Authorize Acme Deploy' })).toBeTruthy()
-    expect(view.getByText('jane.doe@example.com')).toBeTruthy()
+    expect(view.getByText('john.smith@example.com')).toBeTruthy()
     expect(view.getByRole('link', { name: 'Switch account' })).toHaveAttribute(
       'href',
       '/login?prompt=select_account'
@@ -183,11 +183,11 @@ describe.each([
 ])('auth/auth-sign-in#%s signed-in account', (_, Variant) => {
   it('ends a long name and a long email on an ellipsis with their titles, never breaking the email', () => {
     const view = render(Variant)
-    const name = view.getByText('Jane Doe')
-    expect(name).toHaveAttribute('title', 'Jane Doe')
+    const name = view.getByText('John Smith')
+    expect(name).toHaveAttribute('title', 'John Smith')
     expect(name.classList.contains('truncate')).toBe(true)
-    const email = view.getByText('jane.doe@example.com')
-    expect(email).toHaveAttribute('title', 'jane.doe@example.com')
+    const email = view.getByText('john.smith@example.com')
+    expect(email).toHaveAttribute('title', 'john.smith@example.com')
     expect(email).toHaveAttribute('dir', 'ltr')
     expect(email.classList.contains('truncate')).toBe(true)
     expect(email.classList.contains('wrap-anywhere')).toBe(false)

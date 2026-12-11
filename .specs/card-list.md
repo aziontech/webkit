@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 0ca808a112458e0b0adf5fc1d5c5a18803c5ae1b957a7f15e992c04afc128826
+checksum: 684bc4cc6de7a36a403f6b0a9ef26cfca6f7faecdf6a30d782a911e47e7c72fe
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 
 Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard.
 
-A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model — `items`, `itemKey`, `selectedKeys` (a key array) — which is not yet the same as Table's (`data`, `rowKey`, `rowSelection` record); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
+A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model, `items`, `itemKey`, `selectedKeys` (a key array), which is not yet the same as Table's (`data`, `rowKey`, `rowSelection` record); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
 
 ## When to use
 
@@ -25,16 +25,16 @@ A collection shown as cards, after Cloudscape's cards: one card per item, named 
 
 ## When NOT to use
 
-- Records compared, sorted or scanned across many fields → use `table`.
-- A fixed marketing grid of features or links → use `card-grid`.
-- A single content box → use `card`.
+- Records compared, sorted or scanned across many fields: use `table`.
+- A fixed marketing grid of features or links: use `card-grid`.
+- A single content box: use `card`.
 
 ## Related
 
-- `use-collection` — filters, pages and selects; `cardListProps` is the binding.
-- `table` — the same collection as rows; same item and selection model.
-- `property-filter`, `collection-preferences`, `pagination` — the controls around it.
-- `card` — one standalone card.
+- `use-collection`: filters, pages and selects; `cardListProps` is the binding.
+- `table`: the same collection as rows; same item and selection model.
+- `property-filter`, `collection-preferences`, `pagination`: the controls around it.
+- `card`: one standalone card.
 
 ## Best practices
 
@@ -78,7 +78,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## v-model
 
-- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
+- **`v-model:selected-keys`**: `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
 
 ## Events
 
@@ -170,12 +170,12 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Examples
 
-- Default — four cards, no selection.
-- Selectable — bound to `useCollection` with multiple selection and pagination; justified because the binding is the main use.
-- SingleSelection — `selection-mode="single"`: one radio per card and no select-all; justified because the single mode changes the control and drops the select-all.
-- Loading — placeholder cards while `loading`.
-- Empty — the `empty` slot replacing the default empty state; justified because `empty` is a state the component owns.
-- Error — `error` set after a failed load: the danger state with the message and a Try again button bound to `@retry`, which clears the error and shows the placeholder cards; justified because a failed load is never shown as empty (roadmap 1.11).
+- Default: four cards, no selection.
+- Selectable: bound to `useCollection` with multiple selection and pagination; justified because the binding is the main use.
+- SingleSelection: `selection-mode="single"`: one radio per card and no select-all; justified because the single mode changes the control and drops the select-all.
+- Loading: placeholder cards while `loading`.
+- Empty: the `empty` slot replacing the default empty state; justified because `empty` is a state the component owns.
+- Error: `error` set after a failed load: the danger state with the message and a Try again button bound to `@retry`, which clears the error and shows the placeholder cards; justified because a failed load is never shown as empty (roadmap 1.11).
 
 ## Constraints — DO NOT
 

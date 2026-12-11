@@ -1,6 +1,6 @@
 # Hero Section
 
-> The opening band of a marketing page: the page `h1` with its overline, accent phrase, sentence and up to two actions, full width above the page column, with an optional client strip on the floor. It is a page section — the site places it from a `{ _id: 'hero-section', props }` entry and binds `props` straight onto it — and it composes `hero`, `hero-title`, `button` and `illustration`, plus `flow-diagram` and `tag` for the topology and `container`, `module`, `registration-frame`, `card-grid`, `feature-item` and `spacer` for the argument grid. `variant` picks the layout only: `center` fills a screen over a dot field with the copy centered, `title-band` is a padded band with the copy centered, `copy-beside-art` sets an illustration (or an `image`) beside the copy, sized from that illustration's own drawn bounds so it bleeds past the column edge and trims its empty top and bottom, and `copy-on-top-art` fills a screen with the copy centered over a scene in its `top` or `bottom` slot, unpadded so the scene reaches the band's edges, and draws a `FlowDiagram` topology from `levels` in the bottom window when neither slot is given, so page JSON can carry the scene as data; every layout takes the same copy, actions and client strip, and any layout can set a framed grid of arguments (`items`, three to a row, each a `FeatureItem`) under the band. The client strip's overline falls back to the locale catalog (`Proven on mission-critical workloads`).
+> The opening band of a marketing page: the page `h1` with its overline, accent phrase, sentence and up to two actions, full width above the page column, with an optional client strip on the floor. It is a page section (the site places it from a `{ _id: 'hero-section', props }` entry and binds `props` straight onto it) and it composes `hero`, `hero-title`, `button` and `illustration`, plus `flow-diagram` and `tag` for the topology and `container`, `module`, `registration-frame`, `card-grid`, `feature-item` and `spacer` for the argument grid. `variant` picks the layout only: `center` fills a screen over a dot field with the copy centered, `title-band` is a padded band with the copy centered, `copy-beside-art` sets an illustration (or an `image`) beside the copy, sized from that illustration's own drawn bounds so it bleeds past the column edge and trims its empty top and bottom, and `copy-on-top-art` fills a screen with the copy centered over a scene in its `top` or `bottom` slot, unpadded so the scene reaches the band's edges, and draws a `FlowDiagram` topology from `levels` in the bottom window when neither slot is given, so page JSON can carry the scene as data; every layout takes the same copy, actions and client strip, and any layout can set a framed grid of arguments (`items`, three to a row, each a `FeatureItem`) under the band. The client strip's overline falls back to the locale catalog (`Proven on mission-critical workloads`).
 
 - Import: `import HeroSection from '@aziontech/ui/hero-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -10,7 +10,7 @@
 
 - Use HeroSection for every marketing page opening; pick the layout with `variant`.
 - To open a home, solution, product, listing or contact page with its headline and main actions; add `items` for a grid of arguments under it, or `levels` with `variant="copy-on-top-art"` for a topology under the copy.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`hero-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`hero`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`hero-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`hero`).
 - Pick the layout by page type (azion.com):
 - Home and the product index page: `center` with the client marquee (`marqueeMarks`). No other page type opens with it.
 - Every product page: `title-band` with `size="large"`.
@@ -28,19 +28,19 @@
 
 ## Don’t
 
-- When the page exists to capture a lead and the form sits above the fold → use `hero-form-section`.
-- `center` with the client marquee on any page other than Home and the product index page → use `title-band` (or `center-band` on the pages listed under When to use).
-- In a hand-built SFC that needs slots HeroSection does not offer → use the `hero` primitive.
-- For a band inside the page column → use `module` or a sibling section.
+- When the page exists to capture a lead and the form sits above the fold: use `hero-form-section`.
+- `center` with the client marquee on any page other than Home and the product index page: use `title-band` (or `center-band` on the pages listed under When to use).
+- In a hand-built SFC that needs slots HeroSection does not offer: use the `hero` primitive.
+- For a band inside the page column: use `module` or a sibling section.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [hero](hero.md) — the band primitive every layout is rendered with.
-- `hero-title` — the headline block rendered inside it.
-- [hero-form-section](hero-form-section.md) — the opening band with a lead form beside the copy.
-- [flow-diagram](flow-diagram.md) — the diagram primitive the `levels` topology is drawn with.
-- [feature-item](feature-item.md) — the icon, heading and sentence each argument of `items` is rendered with.
+- [hero](hero.md): the band primitive every layout is rendered with.
+- `hero-title`: the headline block rendered inside it.
+- [hero-form-section](hero-form-section.md): the opening band with a lead form beside the copy.
+- [flow-diagram](flow-diagram.md): the diagram primitive the `levels` topology is drawn with.
+- [feature-item](feature-item.md): the icon, heading and sentence each argument of `items` is rendered with.
 
 ## Props
 
@@ -100,8 +100,8 @@
 - Keyboard map: `Tab` moves through the actions; the client strip is not focusable.
 - ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `hero-title` and `button`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the client strip stops under reduced motion in `marquee`.
-- Touch target ≥40×40 px — the large buttons meet it.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the client strip stops under reduced motion in `marquee`.
+- Touch target ≥40×40 px: the large buttons meet it.
 
 ## Right-to-left
 

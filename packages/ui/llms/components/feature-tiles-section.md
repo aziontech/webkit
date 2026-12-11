@@ -1,6 +1,6 @@
 # Feature Tiles Section
 
-> The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a registry illustration above a short heading and a sentence. It is a page section — the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile` and `illustration`. `variant` picks the layout only: `artwork` is four columns with marks on every corner, `illustrated` is three columns with marks on the bottom rule; the tiles keep the same shape in both.
+> The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product's console UI drawn from real components, which plays its beat while the pointer is over its tile) or a registry illustration. It is a page section (the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `console-mockup` and `illustration`. Illustrations are deprecated, so a new tile takes a `widget`. `variant` picks the layout only: `artwork` is four columns with marks on every corner, `illustrated` is three columns with marks on the bottom rule; the tiles keep the same shape in both.
 
 - Import: `import FeatureTilesSection from '@aziontech/ui/feature-tiles-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -14,19 +14,19 @@
 ## Do
 
 - Match the tile count to the variant: four tiles for `artwork`, three for `illustrated`.
-- Give a tile its art as `illustration`, a name of the illustration registry; a tile without one renders without a picture. `scale` sizes the illustration in its frame.
+- Give a tile its picture as `widget`, a `ConsoleMockup` name (a product fragment reads best at the tile's size); `illustration`, a name of the illustration registry, is the deprecated fallback. A tile without either renders without a picture. `scale` sizes the illustration in its frame and does not apply to a widget.
 - Leave `title` empty to drop the header when the band sits under a hero that already states it; set `anchor` when a link above scrolls to the band.
 
 ## Don’t
 
-- For linked use cases or a grid of claims without pictures → use `capability-grid-section`.
-- For a scroll-driven walkthrough with one screen per feature → use `feature-scroll-section`.
+- For linked use cases or a grid of claims without pictures: use `capability-grid-section`.
+- For a scroll-driven walkthrough with one screen per feature: use `feature-scroll-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [media-tile](media-tile.md) — the picture-over-copy cell each tile is rendered with.
-- [feature-widgets-section](feature-widgets-section.md) — the sibling band whose cells carry an action each.
+- [media-tile](media-tile.md): the picture-over-copy cell each tile is rendered with.
+- [feature-widgets-section](feature-widgets-section.md): the sibling band whose cells carry an action each.
 
 ## Props
 
@@ -37,28 +37,31 @@
 | `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
 | `title` | `string` | `''` | false | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty. |
 | `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `tiles` | `FeatureTilesSectionTile[]` | `[]` | false | The tiles rendered as frame cells, in order; each is `{ title, description, illustration?, scale? }` where `illustration` is a registry name drawn fluid above the caption, and `scale` its media scale. |
+| `tiles` | `FeatureTilesSectionTile[]` | `[]` | false | The tiles rendered as frame cells, in order; each is `{ title, description, widget?, illustration?, scale? }` where `widget` is a `ConsoleMockup` name drawn above the caption, `illustration` a registry name drawn fluid above the caption when there is no widget, and `scale` the illustration's media scale. |
 
 ## Assets
 
 - Illustrations: every valid name is in [illustrations.md](../foundations/illustrations.md) (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
+- Product visuals: every valid name is in [product-visuals.md](../foundations/product-visuals.md) (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the column count and the frame marks
-- Empty: when `tiles` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tiles` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
-- A tile without an `illustration` renders without media; in the `artwork` layout an illustration is drawn in a 170:128 frame at the tile's width
+- Media precedence per tile: `widget`, then `illustration`; a tile with neither renders without media. In the `artwork` layout the picture is drawn in a 170:128 frame at the tile's width
+- A widget plays its beat while the pointer is over its tile (`hover`), and shows its finished state on touch and under reduced motion (owned by `console-mockup`); it draws no collaborator cursor (`cursor` off), so the tile reads as the product screen
 
 ## Accessibility
 
 - Visible focus: nothing in the band is interactive.
 - Keyboard map: none.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2` and each tile's heading is `media-tile`'s; illustrations are decorative and named by the tile's heading.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2` and each tile's heading is `media-tile`'s; illustrations are decorative and named by the tile's heading; a widget is an inert, `aria-hidden` picture of the console, so the tile's heading and sentence carry its meaning.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header` and `media-tile`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; a widget's beat belongs to `console-mockup`, which holds its finished state under reduced motion.
+- Touch target ≥40×40 px, not applicable, nothing is interactive.
 
 ## Examples
 
@@ -150,5 +153,45 @@
       ]"
     />
   </div>
+</template>
+```
+
+### Widgets
+
+```vue
+<script setup>
+  import FeatureTilesSection from '@aziontech/ui/feature-tiles-section'
+</script>
+
+<template>
+  <FeatureTilesSection
+    variant="artwork"
+    eyebrow="Why Azion"
+    title="From commit to observability, on one platform"
+    description="Build, ship, and run an application on the same platform that serves it."
+    :tiles="[
+      {
+        widget: 'workload-deploy',
+        title: 'Build at AI speed.',
+        description: 'Go from commit to a live URL in minutes, and roll back without a rebuild.'
+      },
+      {
+        widget: 'waf-threat',
+        title: 'Secure by default.',
+        description:
+          'Every workload runs isolated, with WAF and rate limits from the first request.'
+      },
+      {
+        widget: 'load-balancer-origins',
+        title: 'No ops required.',
+        description: 'Traffic fails over between origins on its own, with no servers to manage.'
+      },
+      {
+        widget: 'real-time-metrics-panel',
+        title: 'Faster and more efficient workloads.',
+        description: 'Watch latency and errors drop as requests are served close to users.'
+      }
+    ]"
+  />
 </template>
 ```

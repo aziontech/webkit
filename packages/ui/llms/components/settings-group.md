@@ -21,17 +21,17 @@
 
 ## Don’t
 
-- A band whose heading carries a description line and actions → use `subheader`.
-- The page title → use `page-header`.
-- A disclosure list of several independent panels → use `accordion`.
+- A band whose heading carries a description line and actions: use `subheader`.
+- The page title: use `page-header`.
+- A disclosure list of several independent panels: use `accordion`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [settings-row](settings-row.md) — the rows inside the band's card.
-- [card](card.md) — the flush (`:padded="false"`) surface the rows sit on.
-- [hint](hint.md) — the guidance glyph beside the title.
-- [subheader](subheader.md) — the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change.
+- [settings-row](settings-row.md): the rows inside the band's card.
+- [card](card.md): the flush (`:padded="false"`) surface the rows sit on.
+- [hint](hint.md): the guidance glyph beside the title.
+- [subheader](subheader.md): the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change.
 
 ## Props
 
@@ -58,7 +58,7 @@
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `false`. Whether a collapsible band is unfolded; it updates when the disclosure toggles. Ignored unless `collapsible`.
+- **`v-model:open`**: `boolean`, default `false`. Whether a collapsible band is unfolded; it updates when the disclosure toggles. Ignored unless `collapsible`.
 
 ## States
 

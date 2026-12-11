@@ -16,6 +16,16 @@
       "name": "IconRail",
       "summary": "With `collapsible=\"icon\"` a collapsed sidebar stays in the layout as a `--size-14` icon rail instead of leaving it. Each row keeps its icon, its label moves into a `Tooltip` on hover and focus (and stays the accessible name), group labels and rows without an icon step aside, and the footer trigger turns into the expand button. `shortcut` lets Ctrl+B or Cmd+B toggle the rail; the slots receive `{ rail }` so the footer drops the account name while collapsed. The rail sits in `AppLayout`: when the layout is narrower than 768px it moves into a navigation drawer that the header's menu button opens, with the gesture off.",
       "file": "icon-rail.vue"
+    },
+    {
+      "name": "WithSecondary",
+      "summary": "The `secondary` slot pins content between the navigation and the footer band: here a usage card with a progress bar and an upgrade action. It does not scroll with the navigation, so it stays in view however long the menu is. The slot receives `{ rail }`: in the icon rail the card gives way to one button whose tooltip carries the same figure. Collapse the sidebar (Ctrl+B or Cmd+B) to see the column narrow while the full layout fades out and the rail fades in.",
+      "file": "with-secondary.vue"
+    },
+    {
+      "name": "Column",
+      "summary": "With `collapsible=\"column\"` the sidebar is the second level beside a bar its host keeps: collapsed, its column narrows to nothing while the content fades, and it renders no trigger and no edge preview of its own, so the host toggles `v-model:open` (here a button in the bar). With `resizable`, dragging the edge below the minimum keeps following the pointer while the content fades, past the threshold a release collapses it, and a separator stays on the collapsed edge: drag it to pull the sidebar back out, or press it, or `ArrowRight` on it, to expand. Give the sidebar a positioned wrapper (`relative`), which is where that separator sits.",
+      "file": "column.vue"
     }
   ]
 }

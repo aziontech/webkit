@@ -16,12 +16,12 @@
   "A prompt to paste into an AI agent (`shell` off)."
  ],
  "avoidWhen": [
-  "For several lines or output — use `CodeBlock` or `CliTerminalSection`.",
-  "For an editable field — use `Input`."
+  "For several lines or output: use `CodeBlock` or `CliTerminalSection`.",
+  "For an editable field: use `Input`."
  ],
  "related": [
-  "`CopyButton` — the part.",
-  "`CliTerminalSection` — a full terminal session."
+  "`CopyButton`: the part.",
+  "`CliTerminalSection`: a full terminal session."
  ],
  "bestPractices": [
   "One line that works when pasted as is.",

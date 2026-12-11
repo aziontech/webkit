@@ -16,7 +16,7 @@ test('the article reserves the On-this-page column only from the breakpoint that
   )
   assert.notEqual(rail, '', 'the table of contents rail breakpoint was not found')
   for (const page of ['pages/component-page.vue', 'pages/block-page.vue']) {
-    const cap = breakpoint(source(page), /\b(\w+):max-w-\[calc\(100%-var\(--container-3xs\)/)
+    const cap = breakpoint(source(page), /\b(\w+):max-w-\[calc\(100%-var\(--docs-toc-width\)/)
     assert.equal(cap, rail, `${page} caps the article at ${cap}: but the rail shows at ${rail}:`)
   }
 })

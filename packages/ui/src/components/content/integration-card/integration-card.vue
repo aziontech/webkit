@@ -103,6 +103,13 @@
     'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] opacity-10 transition-opacity ' +
     'group-hover/card:opacity-20 motion-reduce:transition-none'
 
+  const FOOTER_CLASS =
+    'mt-auto flex min-w-0 flex-wrap items-center gap-(--spacing-xs) ' +
+    'not-data-[featured]:-mx-(--spacing-md) not-data-[featured]:-mb-(--spacing-md) not-data-[featured]:min-h-12 ' +
+    'not-data-[featured]:border-t not-data-[featured]:border-(--border-default) ' +
+    'not-data-[featured]:px-(--spacing-md) not-data-[featured]:py-(--spacing-xs) ' +
+    'data-[featured]:justify-center'
+
   const LOGO_CLASS =
     'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) ' +
     'data-[wordmark]:w-auto data-[wordmark]:min-w-10 data-[wordmark]:max-w-40 data-[wordmark]:px-(--spacing-xs)'
@@ -146,7 +153,19 @@
         />
       </div>
       <div
-        class="flex min-w-0 items-start gap-(--spacing-md) group-data-[featured]/card:flex-col group-data-[featured]/card:items-center"
+        v-if="installed && !featured"
+        class="pointer-events-none absolute end-(--spacing-md) top-(--spacing-md) flex h-10 items-center"
+      >
+        <Tag
+          :label="t('integrationCard.installed')"
+          severity="success"
+          size="small"
+          icon="az az-check"
+          :data-testid="`${testId}__installed`"
+        />
+      </div>
+      <div
+        class="flex min-w-0 flex-col items-start gap-(--spacing-sm) group-data-[featured]/card:items-center group-data-[featured]/card:gap-(--spacing-md)"
       >
         <span
           :class="LOGO_CLASS"
@@ -170,7 +189,7 @@
           </slot>
         </span>
         <div
-          class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) group-data-[featured]/card:items-center"
+          class="flex min-w-0 flex-col gap-(--spacing-2xs) self-stretch group-data-[featured]/card:items-center"
         >
           <div
             class="flex flex-wrap items-baseline gap-x-(--spacing-xs) group-data-[featured]/card:flex-col group-data-[featured]/card:items-center group-data-[featured]/card:gap-y-(--spacing-2xs)"
@@ -213,11 +232,12 @@
       </div>
       <slot v-if="hasContentSlot()" />
       <div
-        v-if="installed || (badges.length && !featured) || hasActionsSlot()"
-        class="mt-auto flex min-w-0 flex-wrap items-center gap-(--spacing-xs) group-data-[featured]/card:justify-center"
+        v-if="(installed && featured) || (badges.length && !featured) || hasActionsSlot()"
+        :class="FOOTER_CLASS"
+        :data-featured="featured || null"
       >
         <Tag
-          v-if="installed"
+          v-if="installed && featured"
           :label="t('integrationCard.installed')"
           severity="success"
           size="small"

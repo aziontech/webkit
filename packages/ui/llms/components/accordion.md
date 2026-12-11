@@ -18,23 +18,23 @@
 
 - Give every `Accordion.Item` a unique `value`; the open state is keyed by it, and `default-value` / `v-model` refer to it.
 - Bind `v-model` to a string in `type="single"` and to an array in `type="multiple"`; set `collapsible` to `false` only when one item must always stay open.
-- Set the trigger's `headingLevel` to fit the page outline (default `3`) — each trigger is wrapped in a real heading.
+- Set the trigger's `headingLevel` to fit the page outline (default `3`): each trigger is wrapped in a real heading.
 - With `icon-position="leading"` the trigger's label keeps its content width but may shrink, so a long label (or a row of label and tags) wraps inside the trigger instead of running out of it on a narrow screen.
 - `Accordion.Content` pads its body on the trigger's inset (`--accordion-inset`) with `--spacing-xs` above and `--spacing-md` below, so the answer starts on the question's left edge (after the chevron when `icon-position` is `leading`). Pass `:padded="false"` for edge-to-edge content (a `LogViewer`, a table) that owns its spacing.
-- Set `size` and `icon-position` on the root, not per item — they are provided to every item through context.
+- Set `size` and `icon-position` on the root, not per item: they are provided to every item through context.
 
 ## Don’t
 
-- The panels are mutually exclusive views shown in the same place → use `tabs`.
-- It is the frequently-asked-questions band of a marketing page → use `faq-section` (or `faq` for the band without the page-section wiring).
-- It is hierarchical navigation with expandable rows → use `sidebar-menu`.
+- The panels are mutually exclusive views shown in the same place: use `tabs`.
+- It is the frequently-asked-questions band of a marketing page: use `faq-section` (or `faq` for the band without the page-section wiring).
+- It is hierarchical navigation with expandable rows: use `sidebar-menu`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tabs](tabs.md) — switches between panels in place; one panel visible, headers in a row.
-- [faq](faq.md) — the marketing FAQ band that composes `accordion` with a heading column and hairline register.
-- [sidebar-menu](sidebar-menu.md) — expanding rows for navigation, not for revealing content.
+- [tabs](tabs.md): switches between panels in place; one panel visible, headers in a row.
+- [faq](faq.md): the marketing FAQ band that composes `accordion` with a heading column and hairline register.
+- [sidebar-menu](sidebar-menu.md): expanding rows for navigation, not for revealing content.
 
 ## Props
 
@@ -63,17 +63,17 @@
 
 The root ships a **compound API**: an `index.ts` (beside `accordion.vue`) attaches every sub-component to the root so `<Accordion.Item>` / `<Accordion.Trigger>` / `<Accordion.Content>` resolve from one import; the standalone imports above remain the tree-shaking path. The root is a disclosure component with `data-state="open|closed"`, so `Trigger` / `Content` are the correct anatomy names. Shared open-state flows through `provide`/`inject` (`injection-key.ts`), so the consumer wires nothing.
 
-- `accordion-item/accordion-item.vue` — One disclosure row. Registers itself with the root through the shared `useItemRegistry` (document order for roving focus), derives its own open/closed state from the injected context, and groups a `Trigger` + a `Content`.
-  - Props: `value: string` (**required** — unique identifier used by the open-state model), `disabled?: boolean` (default `false` — prevents this item from toggling; from the Figma component description).
-  - Slot: `default` — the item's `Accordion.Trigger` and `Accordion.Content`.
-- `accordion-trigger/accordion-trigger.vue` — The clickable header row (Figma "Header"): renders the title plus the `az az-chevron-down` glyph, toggles the item through the injected context, and exposes `aria-expanded` / `aria-controls`. To satisfy the ARIA accordion pattern, the `<button>` is wrapped in a heading element.
-  - Props: `headingLevel?: 2 | 3 | 4 | 5 | 6` (default `3` — heading level of the wrapping `<h{headingLevel}>` for correct document outline).
-  - Slot: `default` — header title content.
-- `accordion-content/accordion-content.vue` — The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The padding sits on an inner wrapper; the panel appears at its full height and its content fades in.
-  - Props: `padded?: boolean` (default `true` — pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
-  - Slot: `default` — panel body content.
+- `accordion-item/accordion-item.vue`: One disclosure row. Registers itself with the root through the shared `useItemRegistry` (document order for roving focus), derives its own open/closed state from the injected context, and groups a `Trigger` + a `Content`.
+  - Props: `value: string` (**required**: unique identifier used by the open-state model), `disabled?: boolean` (default `false`, prevents this item from toggling; from the Figma component description).
+  - Slot: `default`: the item's `Accordion.Trigger` and `Accordion.Content`.
+- `accordion-trigger/accordion-trigger.vue`: The clickable header row (Figma "Header"): renders the title plus the `az az-chevron-down` glyph, toggles the item through the injected context, and exposes `aria-expanded` / `aria-controls`. To satisfy the ARIA accordion pattern, the `<button>` is wrapped in a heading element.
+  - Props: `headingLevel?: 2 | 3 | 4 | 5 | 6` (default `3`: heading level of the wrapping `<h{headingLevel}>` for correct document outline).
+  - Slot: `default`: header title content.
+- `accordion-content/accordion-content.vue`: The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
+  - Props: `padded?: boolean` (default `true`: pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
+  - Slot: `default`: panel body content.
 
-Resulting layout (no per-component `package.json` — dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
+Resulting layout (no per-component `package.json`: dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
 
 ```
 packages/ui/src/components/content/accordion/
@@ -108,7 +108,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` — on the item, the trigger, and the content
+- `data-state` values: `open` | `closed`, on the item, the trigger, and the content
 - `data-disabled` mirrors the per-item `disabled` prop
 - `data-orientation`: `vertical`
 - Reflow: the trigger label region is `min-w-0`, so long trigger content truncates or wraps instead of overflowing a narrow box.

@@ -2,7 +2,9 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Period, Product } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
+import { statusClassProperties } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
 import MetricsPage from '../../../../blocks/dashboard/dashboard-analytics/parts/metrics-page.vue'
+import SearchTable from '../../../../blocks/dashboard/dashboard-analytics/parts/search-table.vue'
 
 afterEach(() => cleanup())
 
@@ -79,6 +81,40 @@ describe('dashboard/dashboard-analytics Metrics', () => {
       range: null,
       filters: { tokens: [], operation: 'and' }
     })
+  })
+
+  it('binds the filter bar tokens to v-model:filters', () => {
+    const view = render(MetricsPage, {
+      props: {
+        filters: {
+          tokens: [{ propertyKey: 'domain', operator: '=', value: 'api.example.com' }],
+          operation: 'and'
+        }
+      }
+    })
+    expect(view.getByTestId('metrics-page__filters').textContent).toContain('api.example.com')
+  })
+
+  it('filters a breakdown table by status class through its property filter', () => {
+    const view = render(SearchTable, {
+      props: {
+        rows: [
+          { id: 'ok', status: '200', statusClass: '2', requests: 10 },
+          { id: 'down', status: '503', statusClass: '5', requests: 2 }
+        ],
+        columns: [{ id: 'status', accessorKey: 'status', header: 'Status' }],
+        filterLabel: 'Filter status codes',
+        formatCount: String,
+        filterProperties: statusClassProperties,
+        query: {
+          tokens: [{ propertyKey: 'statusClass', operator: '=', value: '5' }],
+          operation: 'and'
+        }
+      }
+    })
+    expect(view.getByRole('combobox', { name: 'Filter status codes' })).toBeTruthy()
+    expect(view.container.textContent).toContain('503')
+    expect(view.container.textContent).not.toContain('200')
   })
 
   it('offers Custom range in the Period Select and shows a range picker for it', async () => {

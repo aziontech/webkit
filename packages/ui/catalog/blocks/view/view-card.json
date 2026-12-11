@@ -26,7 +26,15 @@
  "fileSources": [
   "sample.ts",
   "use-view-card.ts",
+  "frameworks.ts",
+  "composables/use-wide-viewport.ts",
   "parts/delete-applications-dialog.vue",
-  "parts/application-fields.vue"
+  "parts/application-fields.vue",
+  "parts/application-name.vue",
+  "parts/application-table.vue",
+  "parts/application-cards.vue",
+  "parts/applications-no-match.vue",
+  "parts/columns-menu.vue",
+  "parts/view-settings.vue"
  ]
 }

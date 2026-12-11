@@ -161,6 +161,9 @@ export interface AiChatInterrupt {
 export type AiChatInterruptError = Pick<BatchInterruptError, 'message'> &
   Partial<Pick<BatchInterruptError, 'retryable' | 'code'>>
 
+/** The reader's answer to a question: its text or option value, or the values picked on a multiple-choice question. */
+export type AiChatAnswer = string | string[]
+
 /** The answer to a tool the reader answers, in the shape `addToolResult` takes. */
 export interface AiChatToolAnswer {
   toolCallId: string

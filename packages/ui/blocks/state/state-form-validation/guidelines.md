@@ -69,7 +69,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ### Section rejection (Section variants only)
 
-The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a sticky `SaveBar` raised with `z-10` holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
+The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a `SaveBar variant="centered"`, the create-page bar centred over the bottom of the page, holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
 
 ### Result notices — through `toast`
 
@@ -178,9 +178,9 @@ Then delete `sample.ts` and its imports in the variants.
 
 ## Related
 
-- `state/state-async-submit` — the long-running counterpart: use it when the action runs long enough that the user leaves (build, deploy, import) and the result must reach them later.
-- `skills/azion-ui-errors` — where every error renders, row by row.
-- `create/create-page` — the sectioned create page these states apply to.
-- `auth/auth-sign-in` — the signed-out version, where every outcome lands in one card `Alert` and nothing toasts.
-- `settings/settings-form` — the same field states on an existing object.
-- `Field` — the label, description, error and state every field here uses.
+- `state/state-async-submit`: the long-running counterpart: use it when the action runs long enough that the user leaves (build, deploy, import) and the result must reach them later.
+- `skills/azion-ui-errors`: where every error renders, row by row.
+- `create/create-page`: the sectioned create page these states apply to.
+- `auth/auth-sign-in`: the signed-out version, where every outcome lands in one card `Alert` and nothing toasts.
+- `settings/settings-form`: the same field states on an existing object.
+- `Field`: the label, description, error and state every field here uses.

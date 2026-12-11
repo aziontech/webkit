@@ -134,6 +134,7 @@
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <Avatar
             v-if="assignee"
+            :src="assignee.avatar"
             :label="assignee.name"
             :alt="assignee.name"
             :presence="assignee.presence"

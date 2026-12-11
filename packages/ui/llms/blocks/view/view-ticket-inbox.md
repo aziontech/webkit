@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-ticket-inbox")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SelectionBar](../../components/selection-bar.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -36,9 +36,9 @@ Title `Tickets` and one sentence. The one action is the primary medium Create ti
 
 The controls band (`parts/inbox-controls.vue`). A `Select` labelled View leads it: each saved view with its count (`My open tickets (4)`), and a view marked `urgent` (Overdue) says `needs action` with its count above zero. The views are presets of this one list, not pages, so they never become a side menu (the rail navigates, the page does not). The `PropertyFilter` grows beside it, with Status, Priority, Assignee, Group, Channel and Tag as properties and free text over subject, requester, email and number. Refresh and `CollectionPreferences` (page size 25, 50 or 100; columns, Updated, Group and Channel hidden by default) close the row. Below `@2xl` of the band the select takes its own line.
 
-### C. Bulk actions — `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
+### C. Bulk actions — `SelectionBar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
 
-`parts/ticket-bulk-actions.vue`, under the filter in the controls band while tickets are selected: `3 selected` (a polite status), `Select all 12 tickets` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. An action emits `bulk-action` and clears the selection; the app saves, refreshes the list and confirms in a toast.
+`parts/ticket-bulk-actions.vue`, a `SelectionBar` docked at the bottom of the list while tickets are selected (decision SEL-1): `3 selected` (spoken through the shared announcer), `Select all 12 tickets` in its `#start` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then, in `#actions`, Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. The menus open upward, away from the bottom edge. An action emits `bulk-action`, clears the selection and returns focus to the table's header checkbox; the app saves, refreshes the list and confirms in a toast.
 
 ### D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 
@@ -130,9 +130,9 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 ## Accessibility
 
 - No `main` of its own and no second navigation: the `PageHeader` title is the only `h1`; the table is named after the active view.
-- Focus order: Create ticket, View, the filter, Refresh, preferences, the bulk controls while a selection exists, the table (select all, then the rows, one tab stop with the arrow keys), then pagination.
+- Focus order: Create ticket, View, the filter, Refresh, preferences, the table (select all, then the rows, one tab stop with the arrow keys), pagination, then the bulk controls of the docked selection bar while a selection exists.
 - Rows: Arrow Up and Down move, Enter opens the ticket, Space toggles its selection; the subject link is reachable with Tab too.
-- Announcements: the selection count is a polite status; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
+- Announcements: the selection bar speaks the count through the shared announcer; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
 - Presence is part of the assignee avatar's name (`Jane Doe, online`), so the printed name beside it is hidden from screen readers; priority and status are text, never colour alone.
 - Names and numbers keep their own direction (`dir="auto"`, `dir="ltr"`) inside a right-to-left page.
 
@@ -147,8 +147,8 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `account/account-activity-history` — the same filtered table for an audit log.
+- `view/view-table`: the list page this one follows.
+- `account/account-activity-history`: the same filtered table for an audit log.
 
 ## Variants
 
@@ -157,7 +157,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 - `Loading` — The first load: the filter and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - `Error` — The tickets could not load: the disabled controls stay and a danger Alert with Retry takes the table's place.
 - `Filtered` — A Channel = Phone filter on My open tickets hides every ticket: the table shows No matching tickets with Clear filters.
-- `Selected` — Three tickets selected: the bulk bar in the controls band counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).
+- `Selected` — Three tickets selected: the selection bar docked at the bottom counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).
 
 Each variant is the same screen in another state: `get_block("view/view-ticket-inbox", { variant })`, or the file under `blocks/view/view-ticket-inbox/variants/`.
 
@@ -183,7 +183,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     type PropertyFilterQuery,
     useCollection
   } from '@aziontech/ui/use-collection'
-  import { computed, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import {
     optionsOf,
@@ -220,6 +220,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     requester: string
     /** Email of the customer who asked. */
     requesterEmail: string
+    /** The requester's photo URL; empty shows the initials. */
+    requesterAvatar?: string
     /** The agent has not read the latest reply. */
     unread: boolean
     /** Where the ticket stands. */
@@ -230,6 +232,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     assignee: string
     /** Whether the assigned agent is reachable now; empty when unknown. */
     assigneePresence: AvatarPresence | ''
+    /** The assigned agent's photo URL; empty shows the initials. */
+    assigneeAvatar?: string
     /** The team that owns it. */
     group: string
     /** How the request arrived. */
@@ -260,6 +264,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     name: string
     /** Whether the agent is reachable now; empty when unknown. */
     presence: AvatarPresence | ''
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** What a bulk action carries. */
@@ -330,6 +336,9 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'status', label: 'Status', options: TICKET_STATUSES.map((value) => ({ value })) },
@@ -394,16 +403,32 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     emit('open', event, ticket)
   }
 
+  const listSectionEl = ref<HTMLElement | null>(null)
+
+  const focusList = async () => {
+    await nextTick()
+    listSectionEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
+  }
+
+  const onClear = () => {
+    clearSelection()
+    focusList()
+  }
+
   const onBulk = (event: Event, action: TicketInboxBulkAction, value: string) => {
     emit('bulk-action', event, { action, value, tickets: [...selectedItems.value] })
     clearSelection()
+    focusList()
   }
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
-    <div class="layout-boundary">
-      <div class="layout-column flex min-h-full flex-col">
+  <ConfigProvider
+    :now="clock"
+    class="flex flex-1 flex-col"
+  >
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex min-h-full flex-1 flex-col">
         <PageHeader
           title="Tickets"
           description="Answer customer requests from the views your team shares."
@@ -419,7 +444,10 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          ref="listSectionEl"
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
+        >
           <header class="@container/controls flex min-w-0 flex-col gap-(--spacing-xs)">
             <InboxControls
               v-model:view-key="viewKey"
@@ -429,18 +457,6 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
               :loading="loading"
               :disabled="blocked"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
-            />
-            <TicketBulkActions
-              v-if="selectedCount"
-              :selected-count="selectedCount"
-              :total-count="totalCount"
-              :can-select-all="canSelectAll"
-              :agents="agentList"
-              :statuses="TICKET_STATUSES"
-              :tickets="selectedItems"
-              @select-all="selectAllMatching"
-              @clear="clearSelection"
-              @action="onBulk"
             />
           </header>
 
@@ -452,101 +468,122 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
-          <Card
-            key="card-empty"
-            v-else-if="status === 'empty' && !loading"
-            :padded="false"
-          >
-            <template #default>
-              <EmptyState
-                size="medium"
-                icon="az az-inbox"
-                title="You're all caught up"
-                :description="`No tickets in ${activeView?.label ?? 'this view'}.`"
-              >
-                <template
-                  v-if="offerAllOpen"
-                  #actions
-                >
-                  <Button
-                    label="Show all open tickets"
-                    variant="secondary"
-                    size="small"
-                    @click="viewKey = 'all-open'"
-                  />
-                </template>
-              </EmptyState>
-            </template>
-          </Card>
-
-          <Card
-            key="card-table"
+          <div
             v-else
-            :padded="false"
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
-            <template #default>
-              <DataTable
-                v-bind="tableProps"
-                :loading="loading"
-                sortable
-                :bordered="false"
-                :aria-label="activeView?.label ?? 'Tickets'"
-                @row-click="onRowClick"
-              >
-                <template #cell-subject="{ row }">
-                  <TicketSubjectCell :ticket="row" />
-                </template>
-                <template #cell-status="{ row }">
-                  <TableCellStatus
-                    :label="row.status"
-                    :severity="statusSeverity[row.status]"
-                  />
-                </template>
-                <template #cell-priority="{ row }">
-                  <PriorityTag
-                    :priority="row.priority"
-                    size="small"
-                  />
-                </template>
-                <template #cell-assignee="{ row }">
-                  <TicketAssigneeCell :ticket="row" />
-                </template>
-                <template #cell-slaDueAt="{ row }">
-                  <Countdown
-                    :deadline="row.slaDueAt ?? undefined"
-                    :paused="slaPaused(row)"
-                    size="small"
-                  />
-                </template>
-                <template #cell-updatedAt="{ row }">
-                  <TableCellTime :value="row.updatedAt" />
-                </template>
-                <template #empty>
-                  <EmptyState
-                    size="medium"
-                    icon="az az-filter-off"
-                    title="No matching tickets"
-                    description="No ticket in this view matches these filters."
+            <Card
+              key="card-empty"
+              v-if="status === 'empty' && !loading"
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <EmptyState
+                  size="medium"
+                  class="flex-1"
+                  icon="az az-inbox"
+                  title="You're all caught up"
+                  :description="`No tickets in ${activeView?.label ?? 'this view'}.`"
+                >
+                  <template
+                    v-if="offerAllOpen"
+                    #actions
                   >
-                    <template #actions>
-                      <Button
-                        label="Clear filters"
-                        variant="outline"
-                        size="small"
-                        @click="clearFilters"
-                      />
-                    </template>
-                  </EmptyState>
-                </template>
-                <template #pagination>
-                  <DataTablePagination
-                    v-bind="paginationProps"
-                    manual
-                  />
-                </template>
-              </DataTable>
-            </template>
-          </Card>
+                    <Button
+                      label="Show all open tickets"
+                      variant="secondary"
+                      size="small"
+                      @click="viewKey = 'all-open'"
+                    />
+                  </template>
+                </EmptyState>
+              </template>
+            </Card>
+
+            <Card
+              key="card-table"
+              v-else
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <DataTable
+                  v-bind="tableProps"
+                  :loading="loading"
+                  sortable
+                  :bordered="false"
+                  :aria-label="activeView?.label ?? 'Tickets'"
+                  @row-click="onRowClick"
+                >
+                  <template #cell-subject="{ row }">
+                    <TicketSubjectCell :ticket="row" />
+                  </template>
+                  <template #cell-status="{ row }">
+                    <TableCellStatus
+                      :label="row.status"
+                      :severity="statusSeverity[row.status]"
+                    />
+                  </template>
+                  <template #cell-priority="{ row }">
+                    <PriorityTag
+                      :priority="row.priority"
+                      size="small"
+                    />
+                  </template>
+                  <template #cell-assignee="{ row }">
+                    <TicketAssigneeCell :ticket="row" />
+                  </template>
+                  <template #cell-slaDueAt="{ row }">
+                    <Countdown
+                      :deadline="row.slaDueAt ?? undefined"
+                      :paused="slaPaused(row)"
+                      size="small"
+                    />
+                  </template>
+                  <template #cell-updatedAt="{ row }">
+                    <TableCellTime :value="row.updatedAt" />
+                  </template>
+                  <template #empty>
+                    <EmptyState
+                      size="medium"
+                      icon="az az-filter-off"
+                      title="No matching tickets"
+                      description="No ticket in this view matches these filters."
+                    >
+                      <template #actions>
+                        <Button
+                          label="Clear filters"
+                          variant="outline"
+                          size="small"
+                          @click="clearFilters"
+                        />
+                      </template>
+                    </EmptyState>
+                  </template>
+                  <template #pagination>
+                    <DataTablePagination
+                      v-bind="paginationProps"
+                      manual
+                    />
+                  </template>
+                </DataTable>
+              </template>
+            </Card>
+          </div>
+          <TicketBulkActions
+            v-if="selectedCount"
+            :selected-count="selectedCount"
+            :total-count="totalCount"
+            :can-select-all="canSelectAll"
+            :agents="agentList"
+            :statuses="TICKET_STATUSES"
+            :tickets="selectedItems"
+            @select-all="selectAllMatching"
+            @clear="onClear"
+            @action="onBulk"
+          />
         </section>
       </div>
     </div>
@@ -557,6 +594,13 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { TicketInboxAgent, TicketInboxTicket, TicketInboxView } from './view-ticket-inbox.vue'
 
 const MINUTE = 60_000
@@ -570,10 +614,10 @@ const ahead = (ms: number) => new Date(sampleNow.getTime() + ms)
 const sampleAgent = 'Jane Doe'
 
 export const sampleAgents: TicketInboxAgent[] = [
-  { name: 'Jane Doe', presence: 'online' },
-  { name: 'John Smith', presence: 'away' },
-  { name: 'Priya Patel', presence: 'busy' },
-  { name: 'Sam Lee', presence: 'offline' }
+  { name: 'Jane Doe', presence: 'online', avatar: janeDoeAvatar },
+  { name: 'John Smith', presence: 'away', avatar: johnSmithAvatar },
+  { name: 'Priya Patel', presence: 'busy', avatar: priyaPatelAvatar },
+  { name: 'Sam Lee', presence: 'offline', avatar: samLeeAvatar }
 ]
 
 const sampleTickets: TicketInboxTicket[] = [
@@ -582,11 +626,13 @@ const sampleTickets: TicketInboxTicket[] = [
     subject: 'Custom domain returns a certificate error',
     requester: 'Alex Morgan',
     requesterEmail: 'alex.morgan@example.com',
+    requesterAvatar: alexMorganAvatar,
     unread: true,
     status: 'Open',
     priority: 'urgent',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['certificates', 'domains'],
@@ -598,6 +644,7 @@ const sampleTickets: TicketInboxTicket[] = [
     subject: 'Cache purge does not reach every edge location',
     requester: 'Chris Taylor',
     requesterEmail: 'chris.taylor@example.com',
+    requesterAvatar: chrisTaylorAvatar,
     unread: true,
     status: 'New',
     priority: 'high',
@@ -619,6 +666,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Billing',
     channel: 'Web form',
     tags: ['invoice'],
@@ -635,6 +683,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'low',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Accounts',
     channel: 'Email',
     tags: ['access'],
@@ -651,6 +700,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'John Smith',
     assigneePresence: 'away',
+    assigneeAvatar: johnSmithAvatar,
     group: 'Technical',
     channel: 'Chat',
     tags: ['functions', 'performance'],
@@ -667,6 +717,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Priya Patel',
     assigneePresence: 'busy',
+    assigneeAvatar: priyaPatelAvatar,
     group: 'Billing',
     channel: 'Phone',
     tags: ['refund', 'invoice'],
@@ -699,6 +750,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Accounts',
     channel: 'Email',
     tags: ['sso', 'access'],
@@ -731,6 +783,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Sam Lee',
     assigneePresence: 'offline',
+    assigneeAvatar: samLeeAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['logs'],
@@ -747,6 +800,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'low',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Billing',
     channel: 'Web form',
     tags: ['invoice'],
@@ -763,6 +817,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'John Smith',
     assigneePresence: 'away',
+    assigneeAvatar: johnSmithAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['dns', 'domains'],
@@ -983,6 +1038,7 @@ export const ticketHiddenColumns = [
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import RadioGroup from '@aziontech/ui/radio-group'
+  import SelectionBar from '@aziontech/ui/selection-bar'
   import { ref, watch } from 'vue'
 
   import type {
@@ -1040,32 +1096,25 @@ export const ticketHiddenColumns = [
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-    role="group"
+  <SelectionBar
+    :count="selectedCount"
     aria-label="Bulk actions"
+    @clear="(event: MouseEvent) => emit('clear', event)"
   >
-    <span
-      class="text-label-sm text-(--text-default)"
-      role="status"
-      >{{ selectedCount }} selected</span
-    >
-    <Button
+    <template
       v-if="canSelectAll"
-      :label="`Select all ${totalCount} tickets`"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('select-all', event)"
-    />
-    <Button
-      label="Clear selection"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('clear', event)"
-    />
-    <div class="ms-auto flex flex-wrap items-center gap-(--spacing-xs)">
+      #start
+    >
+      <Button
+        :label="`Select all ${totalCount} tickets`"
+        variant="ghost"
+        size="small"
+        @click="(event: MouseEvent) => emit('select-all', event)"
+      />
+    </template>
+    <template #actions>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('assign')"
       >
@@ -1086,6 +1135,7 @@ export const ticketHiddenColumns = [
         >
           <template #leading>
             <Avatar
+              :src="agent.avatar"
               :label="agent.name"
               :alt="agent.name"
               :presence="agent.presence"
@@ -1096,7 +1146,7 @@ export const ticketHiddenColumns = [
         </DropdownMenuItem>
       </DropdownMenuRoot>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('status')"
       >
@@ -1168,8 +1218,8 @@ export const ticketHiddenColumns = [
           />
         </template>
       </ConfirmDialog>
-    </div>
-  </div>
+    </template>
+  </SelectionBar>
 </template>
 ```
 
@@ -1217,6 +1267,8 @@ export const ticketHiddenColumns = [
       </div>
       <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)">
         <Avatar
+          :src="ticket.requesterAvatar"
+          :alt="ticket.requester"
           :label="ticket.requester"
           size="small"
           aria-hidden="true"
@@ -1278,6 +1330,7 @@ export const ticketHiddenColumns = [
     class="flex min-w-0 items-center gap-(--spacing-xs)"
   >
     <Avatar
+      :src="ticket.assigneeAvatar"
       :label="ticket.assignee"
       :alt="ticket.assignee"
       :presence="ticket.assigneePresence"

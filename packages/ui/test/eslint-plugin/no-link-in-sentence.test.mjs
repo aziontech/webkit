@@ -22,7 +22,10 @@ test('no-link-in-sentence', () => {
       sfc('<p>Read the <a href="/terms" class="text-link">terms</a>.</p>'),
       sfc('<label>I accept the <a class="text-link" href="/terms">Terms</a></label>'),
       sfc('<p>Read the <Link href="/terms" inline>terms</Link>.</p>'),
-      sfc('<p>Read the <Link href="/terms" :inline="true">terms</Link>.</p>')
+      sfc('<p>Read the <Link href="/terms" :inline="true">terms</Link>.</p>'),
+      sfc('<p>Did not get it? <Button variant="link" label="Resend" inline @click="resend" /></p>'),
+      sfc('<div><Button variant="link" label="Resend" @click="resend" /></div>'),
+      sfc('<p>Saved. <Button label="Undo" @click="undo" /></p>')
     ],
     invalid: [
       bad(
@@ -30,7 +33,11 @@ test('no-link-in-sentence', () => {
         2
       ),
       bad('<p>See {{ count }} <Link href="/docs" label="docs" /></p>'),
-      bad('<span>Read <link href="/a" label="more" /></span>')
+      bad('<span>Read <link href="/a" label="more" /></span>'),
+      {
+        ...sfc('<p>Did not get it? <Button variant="link" label="Resend" @click="resend" /></p>'),
+        errors: [{ messageId: 'buttonInSentence' }]
+      }
     ]
   })
 })

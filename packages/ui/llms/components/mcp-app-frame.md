@@ -24,19 +24,19 @@
 
 ## Don’t
 
-- A third-party page an author places on purpose (a demo, a player, a form) → `embed`.
+- A third-party page an author places on purpose (a demo, a player, a form): `embed`.
 - A remote multi-page site: the frame blocks a widget that navigates.
-- Live Azion UI components shown in the documentation → `browser-frame`.
-- A generated file the reader may copy, download or open → `artifact-preview`.
-- The record of what the tool did (name, input, output, status) → `tool-call`; the app frame sits after it in the same message.
+- Live Azion UI components shown in the documentation: `browser-frame`.
+- A generated file the reader may copy, download or open: `artifact-preview`.
+- The record of what the tool did (name, input, output, status): `tool-call`; the app frame sits after it in the same message.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tool-call](tool-call.md) — the row that records the call the widget belongs to; render the frame right after it.
-- [tool-approval](tool-approval.md) — ask the reader before acting on a widget's tool request when the tool changes something.
-- [chat-message](chat-message.md) — the message the frame sits in.
-- [embed](embed.md) — the author-placed, trusted counterpart.
+- [tool-call](tool-call.md): the row that records the call the widget belongs to; render the frame right after it.
+- [tool-approval](tool-approval.md): ask the reader before acting on a widget's tool request when the tool changes something.
+- [chat-message](chat-message.md): the message the frame sits in.
+- [embed](embed.md): the author-placed, trusted counterpart.
 
 ## Props
 

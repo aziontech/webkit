@@ -46,16 +46,17 @@
               label="We sent another link to jane.doe@example.com."
             />
 
-            <div class="flex items-center gap-(--spacing-xs)">
-              <p class="text-body-sm text-(--text-default)">Didn't receive the email?</p>
+            <p class="text-body-sm text-(--text-default)">
+              Didn't receive the email?
               <Button
                 type="button"
                 label="Resend email"
                 variant="link"
+                inline
                 :loading="resending"
                 @click="resend"
               />
-            </div>
+            </p>
 
             <Button
               label="Return to sign in"

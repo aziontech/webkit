@@ -5,6 +5,7 @@ export interface Accent {
   value: string
   label: string
   ariaLabel: string
+  color: string
   colors: string[]
 }
 
@@ -13,42 +14,49 @@ export const accents: Accent[] = [
     value: 'orange',
     label: 'Orange',
     ariaLabel: 'Orange mark',
+    color: 'var(--primary)',
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
     value: 'yellow',
     label: 'Yellow',
     ariaLabel: 'Yellow mark',
+    color: 'var(--warning-mark)',
     colors: ['var(--warning)', 'var(--warning)', 'var(--warning-mark)']
   },
   {
     value: 'red',
     label: 'Red',
     ariaLabel: 'Red mark',
+    color: 'var(--danger-mark)',
     colors: ['var(--danger)', 'var(--danger)', 'var(--danger-mark)']
   },
   {
     value: 'green',
     label: 'Green',
     ariaLabel: 'Green mark',
+    color: 'var(--success-mark)',
     colors: ['var(--success)', 'var(--success)', 'var(--success-mark)']
   },
   {
     value: 'blue',
     label: 'Blue',
     ariaLabel: 'Blue mark',
+    color: 'var(--info-mark)',
     colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
   },
   {
     value: 'violet',
     label: 'Violet',
     ariaLabel: 'Violet mark',
+    color: 'var(--chart-series-3)',
     colors: ['var(--chart-series-3)', 'var(--chart-series-3)', 'var(--chart-series-8)']
   },
   {
     value: 'gray',
     label: 'Gray',
     ariaLabel: 'Gray mark',
+    color: 'var(--text-muted)',
     colors: ['var(--bg-selected)', 'var(--text-muted)', 'var(--text-disabled)']
   }
 ]
@@ -110,4 +118,32 @@ export const roleOptions = [
   { value: 'iot_engineer', label: 'IoT engineer' },
   { value: 'team_lead', label: 'Team lead' },
   { value: 'other', label: 'Other' }
+]
+
+/** One step of the onboarding card. */
+export interface OnboardingStep {
+  id: 'organization' | 'plan' | 'profile'
+  title: string
+  description: string
+}
+
+export const onboardingSteps: OnboardingStep[] = [
+  {
+    id: 'organization',
+    title: 'Create your organization',
+    description:
+      'Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards.'
+  },
+  {
+    id: 'plan',
+    title: 'Select your plan',
+    description:
+      'What you are building decides the plan. You can change it later from Billing. Nothing here is locked in.'
+  },
+  {
+    id: 'profile',
+    title: 'Tell us about your work',
+    description:
+      'Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do.'
+  }
 ]

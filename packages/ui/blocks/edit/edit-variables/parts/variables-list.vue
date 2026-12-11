@@ -84,6 +84,10 @@
   })
 
   const tableEl = ref<TableExposed<VariablesRow> | null>(null)
+
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => tableEl.value?.exportCsv({ filename: 'variables.csv' })
 
   const displayValue = (row: VariablesRow) => (row.secret ? SECRET_MASK : row.value)
@@ -94,8 +98,8 @@
 </script>
 
 <template>
-  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-    <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+    <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <header class="flex items-start gap-(--layout-group-gap)">
         <div class="flex min-w-0 grow">
           <PropertyFilter
@@ -138,14 +142,19 @@
         </div>
       </header>
 
-      <section class="flex min-h-0 flex-col">
+      <section
+        :data-empty="empty || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
         <Card
           v-if="status === 'empty' && !loading"
           key="first-use"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <EmptyState
+              class="flex-1"
               size="medium"
               icon="az az-key"
               title="No variables yet"
@@ -178,6 +187,7 @@
           v-else
           key="table"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <DataTable

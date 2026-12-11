@@ -10,7 +10,11 @@ import { LOCALES } from '../../../test/locales'
 import { describeTabsPattern } from '../../../test/patterns'
 import { diffLines, pairDiffLines } from '../../../utils/line-diff'
 import CodeBlock from './code-block.vue'
-import { highlightCodeLine } from './lib/highlight-code'
+import {
+  type CodeBlockHighlightToken,
+  highlightCode,
+  highlightCodeLine
+} from './lib/highlight-code'
 
 // The real Clipboard API rejects in headless Chromium ("Document is not
 // focused"), so writeText is stubbed to resolve. This is NOT a layout/focus
@@ -152,6 +156,18 @@ describe('CodeBlock', () => {
       getAllByRole('tab').forEach((tab) =>
         expect(tab.querySelector('span:not([data-slot="touch-target"])')).toBeNull()
       )
+    })
+
+    it('shows the file icon in a tab whose label names a file', () => {
+      const files = [
+        { label: 'handler.ts', value: 'ts', language: 'typescript', code: CODE_ONE },
+        { label: 'azion.config.json', value: 'json', language: 'json', code: CODE_TWO }
+      ]
+      const { getAllByRole } = render(CodeBlock, { props: { tabs: files, defaultValue: 'ts' } })
+
+      const icons = getAllByRole('tab').map((tab) => tab.querySelector('i')?.className)
+
+      expect(icons).toEqual(['az-color az-typescript', 'az az-json'])
     })
 
     it('does not render a tab header when only one tab is given', () => {
@@ -435,6 +451,28 @@ describe('CodeBlock', () => {
       expect(view.getByTestId('code-block__label-text').textContent?.trim()).toBe('JavaScript')
     })
 
+    it('marks a label that names a file with that file icon, whatever the language', () => {
+      const view = render(CodeBlock, {
+        props: { code: CODE_TWO, language: 'javascript', title: 'list-page.vue', showLabel: true }
+      })
+      expect(view.getByTestId('code-block__label').querySelector('i')?.classList).toContain(
+        'az-vue'
+      )
+    })
+
+    it('marks the label with the language icon, and az-code when the language has none', () => {
+      const vue = render(CodeBlock, { props: { code: CODE_TWO, language: 'vue', showLabel: true } })
+      expect(vue.getByTestId('code-block__label').querySelector('i')?.classList).toContain('az-vue')
+      vue.unmount()
+
+      const plain = render(CodeBlock, {
+        props: { code: CODE_TWO, language: 'markdown', showLabel: true }
+      })
+      expect(plain.getByTestId('code-block__label').querySelector('i')?.classList).toContain(
+        'az-code'
+      )
+    })
+
     it('ignores code when tabs are set', () => {
       const view = render(CodeBlock, { props: { code: CODE_TWO, tabs: singleTab } })
       expect(view.getAllByTestId('code-block__line')).toHaveLength(3)
@@ -554,6 +592,21 @@ describe('CodeBlock', () => {
       })
 
       expect(getByTestId('code-block').getAttribute('data-bordered')).toBeNull()
+    })
+  })
+
+  describe('fill', () => {
+    it('mirrors fill on the root and lifts the height cap of the content', async () => {
+      const { getByTestId, rerender } = render(CodeBlock, { props: { tabs: singleTab } })
+
+      expect(getByTestId('code-block').getAttribute('data-fill')).toBeNull()
+
+      await rerender({ tabs: singleTab, fill: true })
+
+      expect(getByTestId('code-block').getAttribute('data-fill')).toBe('true')
+      expect(getByTestId('code-block__content').className).toContain(
+        'group-data-[fill]/code-block:max-h-none'
+      )
     })
   })
 
@@ -716,6 +769,104 @@ describe('CodeBlock', () => {
     })
   })
 
+  describe('markup highlighting', () => {
+    const vueFile = [
+      '<script setup>',
+      "  import Button from '@aziontech/ui/button'",
+      '</script>',
+      '',
+      '<template>',
+      '  <Button',
+      '    variant="primary"',
+      '    disabled',
+      '  />',
+      '  <!-- one action -->',
+      '  <p>Total: {{ count }}</p>',
+      '</template>'
+    ].join('\n')
+
+    const typeIn = (lines: CodeBlockHighlightToken[][], line: number, text: string) =>
+      lines[line].find((token) => token.text.trim() === text)?.type
+
+    it('reads tags, attributes and values', () => {
+      const lines = highlightCode(vueFile, 'vue')
+
+      expect(typeIn(lines, 5, 'Button')).toBe('type')
+      expect(typeIn(lines, 6, 'variant')).toBe('function')
+      expect(typeIn(lines, 6, '"primary"')).toBe('string')
+      expect(typeIn(lines, 8, '/>')).toBe('punctuation')
+    })
+
+    it('keeps a tag open across lines, so a bare attribute is still an attribute', () => {
+      expect(typeIn(highlightCode(vueFile, 'vue'), 7, 'disabled')).toBe('function')
+    })
+
+    it('reads the script block with the JavaScript grammar', () => {
+      const lines = highlightCode(vueFile, 'vue')
+
+      expect(typeIn(lines, 1, 'import')).toBe('keyword')
+      expect(typeIn(lines, 1, "'@aziontech/ui/button'")).toBe('string')
+      expect(typeIn(lines, 2, 'script')).toBe('type')
+    })
+
+    it('marks comments and tokenises interpolation as JavaScript', () => {
+      const lines = highlightCode(vueFile, 'vue')
+
+      expect(typeIn(lines, 9, '<!-- one action -->')).toBe('comment')
+      expect(typeIn(lines, 10, '{{')).toBe('punctuation')
+      expect(typeIn(lines, 10, 'Total:')).toBe('identifier')
+    })
+
+    it('ends a script or style block at its closing tag on any line', () => {
+      const page = [
+        '<head>',
+        '  <script src="app.js"></script>',
+        '  <script>const ttl = 60</script>',
+        '  <title>Hi</title>',
+        '</head>'
+      ].join('\n')
+      const lines = highlightCode(page, 'html')
+
+      expect(typeIn(lines, 2, 'const')).toBe('keyword')
+      expect(typeIn(lines, 3, 'title')).toBe('type')
+      expect(typeIn(lines, 4, 'head')).toBe('type')
+    })
+
+    it('keeps a quoted value open across lines, so a > inside it does not close the tag', () => {
+      const lines = highlightCode(
+        [
+          '<PromptInput',
+          '  @voice-start="',
+          '    () => {',
+          '      listening = true',
+          '    }',
+          '  "',
+          '  @voice-end="stop"',
+          '/>'
+        ].join('\n'),
+        'vue'
+      )
+
+      expect(typeIn(lines, 2, '() => {')).toBe('string')
+      expect(typeIn(lines, 5, '"')).toBe('string')
+      expect(typeIn(lines, 6, '@voice-end')).toBe('function')
+      expect(typeIn(lines, 7, '/>')).toBe('punctuation')
+    })
+
+    it('reads a doctype or an xml declaration as a comment', () => {
+      const lines = highlightCode('<!DOCTYPE html>\n<?xml version="1.0"?>\n<svg />', 'html')
+
+      expect(typeIn(lines, 0, '<!DOCTYPE html>')).toBe('comment')
+      expect(typeIn(lines, 1, '<?xml version="1.0"?>')).toBe('comment')
+      expect(typeIn(lines, 2, 'svg')).toBe('type')
+    })
+
+    it('covers html, and keeps every line of the source', () => {
+      expect(typeIn(highlightCode('<a href="/docs">Docs</a>', 'html'), 0, 'href')).toBe('function')
+      expect(highlightCode(vueFile, 'vue')).toHaveLength(vueFile.split('\n').length)
+    })
+  })
+
   describe('hcl highlighting', () => {
     const typeOf = (line: string, text: string, language = 'hcl') =>
       highlightCodeLine(language, line).find((token) => token.text.trim() === text)?.type
@@ -828,6 +979,52 @@ describe('CodeBlock', () => {
       expect(typeOf(line, 'INTEGER')).toBe('type')
       expect(typeOf(line, 'F32_BLOB')).toBe('function')
       expect(typeOf(line, '-- vectors')).toBe('comment')
+    })
+  })
+
+  describe('css highlighting', () => {
+    const typeOf = (code: string, text: string, language = 'css') =>
+      highlightCode(code, language)
+        .flat()
+        .find((token) => token.text.trim() === text)?.type
+
+    const sheet =
+      '/* Card styles\n   for the store */\n' +
+      '.card > a:hover {\n' +
+      '  color: var(--brand) !important;\n' +
+      '  margin: 0 auto 1.5rem;\n' +
+      '  &:focus-visible { outline: 2px solid #f3652b; }\n' +
+      '}\n' +
+      '@media (max-width: 600px) { .card { display: grid; } }'
+
+    it('reads selectors, properties and values', () => {
+      expect(typeOf(sheet, '.card')).toBe('type')
+      expect(typeOf(sheet, 'color')).toBe('function')
+      expect(typeOf(sheet, 'var')).toBe('keyword')
+      expect(typeOf(sheet, '!important')).toBe('keyword')
+      expect(typeOf(sheet, '1.5rem')).toBe('string')
+      expect(typeOf(sheet, '#f3652b')).toBe('string')
+      expect(typeOf(sheet, '{')).toBe('punctuation')
+    })
+
+    it('tells a nested rule from a declaration', () => {
+      expect(typeOf(sheet, '&:focus-visible')).toBe('type')
+      expect(typeOf(sheet, 'outline')).toBe('function')
+    })
+
+    it('reads at-rules and the rules inside them', () => {
+      expect(typeOf(sheet, '@media')).toBe('keyword')
+      expect(typeOf(sheet, 'display')).toBe('function')
+    })
+
+    it('keeps a block comment a comment on every line it spans', () => {
+      const [first, second] = highlightCode(sheet, 'css')
+      expect(first).toEqual([{ text: '/* Card styles', type: 'comment' }])
+      expect(second).toEqual([{ text: '   for the store */', type: 'comment' }])
+    })
+
+    it.each(['scss', 'less'])('reads %s with the same grammar', (language) => {
+      expect(typeOf('.card { color: red; }', 'color', language)).toBe('function')
     })
   })
 
@@ -967,12 +1164,31 @@ describe('CodeBlock', () => {
         expect(within(getByTestId('code-block__label')).getByRole('button')).toBeTruthy()
       })
 
-      it('keeps the floating copy anchor and its gutter without a header', () => {
-        const { getByTestId } = render(CodeBlock, { props: { tabs: shell } })
+      it('keeps the floating copy anchor without a header, the lines running the full width under it', () => {
+        const { getByTestId, getAllByTestId } = render(CodeBlock, {
+          props: { tabs: twoTabs.slice(0, 1) }
+        })
+        const scroll = getByTestId('code-block__scroll')
         expect(getByTestId('code-block').hasAttribute('data-copy-gutter')).toBe(true)
         expect(getByTestId('code-block__copy-anchor')).toBeTruthy()
+        expect(scroll.hasAttribute('data-single-line')).toBe(false)
+        expect(scroll.className).not.toContain('me-10')
+        expect(getByTestId('code-block__copy-anchor').className).not.toContain('bg-')
+        for (const line of getAllByTestId('code-block__line-content')) {
+          expect(line.classList.contains('group-data-[copy-gutter]/code-block:pe-11')).toBe(true)
+        }
+      })
+
+      it('runs a one-line block the full width under the floating copy', () => {
+        const { getByTestId } = render(CodeBlock, { props: { tabs: shell } })
+        const scroll = getByTestId('code-block__scroll')
+        expect(getByTestId('code-block').hasAttribute('data-copy-gutter')).toBe(true)
+        expect(scroll.hasAttribute('data-single-line')).toBe(true)
+        expect(getByTestId('code-block__copy-anchor').hasAttribute('data-single-line')).toBe(true)
         expect(
-          getByTestId('code-block__scroll').classList.contains('in-data-[copy-gutter]:me-10')
+          getByTestId('code-block__line-content').classList.contains(
+            'group-data-[copy-gutter]/code-block:pe-11'
+          )
         ).toBe(true)
       })
 

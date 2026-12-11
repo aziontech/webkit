@@ -70,15 +70,15 @@
   "An Advanced band that starts closed (`collapsible`)."
  ],
  "avoidWhen": [
-  "A band whose heading carries a description line and actions → use `subheader`.",
-  "The page title → use `page-header`.",
-  "A disclosure list of several independent panels → use `accordion`."
+  "A band whose heading carries a description line and actions: use `subheader`.",
+  "The page title: use `page-header`.",
+  "A disclosure list of several independent panels: use `accordion`."
  ],
  "related": [
-  "`settings-row` — the rows inside the band's card.",
-  "`card` — the flush (`:padded=\"false\"`) surface the rows sit on.",
-  "`hint` — the guidance glyph beside the title.",
-  "`subheader` — the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change."
+  "`settings-row`: the rows inside the band's card.",
+  "`card`: the flush (`:padded=\"false\"`) surface the rows sit on.",
+  "`hint`: the guidance glyph beside the title.",
+  "`subheader`: the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change."
  ],
  "bestPractices": [
   "One sentence of guidance in `hint`; the title names the band in one or two words.",

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 7d72fbbe35bc9f05da4397bf4c7f94f2b4236589cbf81c02132f5e47e935e944
+checksum: 91daa1a93962e6adad09c69bda2c6697cc0a77b411e2fdcbdd4461bc4f5fae0b
 created: 2026-11-11
 last_updated: 2026-12-05
 ---
@@ -25,19 +25,19 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 ## When NOT to use
 
 - A schema known at build time, an OpenAPI request body included (a resource's create page, settings tab, create drawer or rule drawer) → start from the block (`create/create-page`, `edit/edit-resource`, `create/create-drawer`, `edit/edit-rule-builder`) and write each `field` by hand with the control its value takes. An OpenAPI schema is not a form design.
-- A form with a fixed, designed layout (settings sections, create pages) → compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
-- Rows of key/value pairs the user adds and removes → use `attribute-editor`.
-- Editing the schema itself, or raw JSON → use `code-editor`.
-- A single choice or value → use the control directly inside a `field`.
+- A form with a fixed, designed layout (settings sections, create pages): compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
+- Rows of key/value pairs the user adds and removes: use `attribute-editor`.
+- Editing the schema itself, or raw JSON: use `code-editor`.
+- A single choice or value: use the control directly inside a `field`.
 
 ## Related
 
-- `field` — the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
-- `input`, `select`, `switch`, `textarea`, `password-input` — the controls it renders per type and format.
-- `combobox`, `multi-select` — the controls of a field whose choices come from `ui[path].options`.
-- `accordion` — folds a collapsed section.
-- `attribute-editor` — user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
-- `code-editor` — the JSON view of the same value, when the user prefers to type it.
+- `field`: the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
+- `input`, `select`, `switch`, `textarea`, `password-input`: the controls it renders per type and format.
+- `combobox`, `multi-select`: the controls of a field whose choices come from `ui[path].options`.
+- `accordion`: folds a collapsed section.
+- `attribute-editor`: user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
+- `code-editor`: the JSON view of the same value, when the user prefers to type it.
 
 ## Best practices
 
@@ -194,7 +194,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 | Region                   | Token (TOKENS.md)                                               |
 | ------------------------ | --------------------------------------------------------------- |
 | gap between fields       | `var(--spacing-lg)` (from `Field.Group`)                        |
-| fieldset legend → fields | `var(--spacing-md)` (from `Field.Set`)                          |
+| fieldset legend > fields | `var(--spacing-md)` (from `Field.Set`)                          |
 | list and JSON text       | `.font-code`                                                    |
 | everything else          | inherited from `Field`, `Input`, `Select`, `Switch`, `Textarea` |
 
@@ -279,11 +279,11 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Examples
 
-- Default — a function's arguments: text with a default, a choice, an integer with bounds, a switch and a list.
-- WithValidation — `validate-on="submit"`, a nested object as a fieldset, and a server message by path.
-- CustomField — a `field:<path>` slot, `ui` order and placeholder, and a multiline string.
-- DynamicFields — `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.
-- RequestSchema — an OpenAPI request body: `oneOf` with a `discriminator`, `writeOnly`, `format`, a string map and a collapsed section.
+- Default: a function's arguments: text with a default, a choice, an integer with bounds, a switch and a list.
+- WithValidation: `validate-on="submit"`, a nested object as a fieldset, and a server message by path.
+- CustomField: a `field:<path>` slot, `ui` order and placeholder, and a multiline string.
+- DynamicFields: `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.
+- RequestSchema: an OpenAPI request body: `oneOf` with a `discriminator`, `writeOnly`, `format`, a string map and a collapsed section.
 
 Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the OpenAPI keywords a run-time schema may carry, neither of which the other examples can show.
 

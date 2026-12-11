@@ -4,7 +4,8 @@
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import type { GenerativeAction } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
 
   import { sampleSuggestions } from '../blocks/ai-chat-drawer.sample'
   import AiChatDrawer from '../blocks/ai-chat-drawer.vue'
@@ -20,6 +21,12 @@
     purgeCache,
     renderUiClient
   } from '../lib/assistant-model'
+  import { findWorkload } from '../lib/workloads'
+
+  const route = useRoute()
+  const router = useRouter()
+  const workload = computed(() => findWorkload(route.params.name))
+  if (route.params.name && !workload.value) router.replace('/app/workloads')
 
   const {
     messages,
@@ -80,6 +87,7 @@
 
 <template>
   <AiChatDrawer
+    :data-layout-fill="route.query.tab === 'topology' ? '' : undefined"
     v-model:open="open"
     v-model:model-key="modelKey"
     v-model:tool-keys="toolKeys"
@@ -93,6 +101,7 @@
     :queue="queue"
     :connection="connectionStatus"
     :voice="false"
+    :workload="workload"
     @send="
       (_event, content) => sendMessage(content, { body: { model: modelKey, tools: toolKeys } })
     "

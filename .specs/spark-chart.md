@@ -6,14 +6,14 @@ status: implemented
 spec_version: 4
 created: 2026-11-10
 last_updated: 2026-12-04
-checksum: d30febf7c9a348a9d38f3d54191947fab4c80db36b4af6f94ec60927d3c1d60e
+checksum: 33f48a096c55c8e3af7963b01287b5c33698b14b59bb882482db61e0c4b75d95
 ---
 
 # SparkChart — Component Spec
 
 ## Purpose
 
-A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height. It shows the shape of a recent history next to a number — in a stat tile, a table row or a marquee card — where a full `chart` would be too much.
+A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height. It shows the shape of a recent history next to a number (in a stat tile, a table row or a marquee card) where a full `chart` would be too much.
 
 ## When to use
 
@@ -23,15 +23,15 @@ A word-sized chart: one series drawn as an area, a line or bars, with no axes, g
 
 ## When NOT to use
 
-- The reader needs exact values, a time axis or several series → use `chart`.
-- A ranking across categories → use `bar-list`.
-- Up/down status over discrete periods → use `tracker`.
+- The reader needs exact values, a time axis or several series: use `chart`.
+- A ranking across categories: use `bar-list`.
+- Up/down status over discrete periods: use `tracker`.
 
 ## Related
 
-- `stat-tile` — the KPI tile that renders its sparkline with SparkChart.
-- `chart` — the full history with axes, tooltip and legend.
-- `tracker` — a strip of status blocks rather than a measured shape.
+- `stat-tile`: the KPI tile that renders its sparkline with SparkChart.
+- `chart`: the full history with axes, tooltip and legend.
+- `tracker`: a strip of status blocks rather than a measured shape.
 
 ## Best practices
 
@@ -77,7 +77,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Events
 
-_No events — a spark is a glyph; wrap it in a link or button to make it interactive._
+_No events: a spark is a glyph; wrap it in a link or button to make it interactive._
 
 ## Slots
 
@@ -85,7 +85,7 @@ _No slots._
 
 ## States
 
-- Visual states: `default`, `empty` (no finite value — renders nothing at its reserved height)
+- Visual states: `default`, `empty` (no finite value, renders nothing at its reserved height)
 - `data-type`: `area` | `line` | `bar`
 - `data-size`: `small` | `medium` | `large`
 - Lines and area edges are linear segments with round joins and caps; 2px stroke; the area fill fades from the hue to transparent. Bars have a 1px rounded data end and a 1px gap between them.
@@ -124,12 +124,12 @@ _No slots._
 
 ## Examples
 
-- Default — an area spark.
-- Types — composite: `area`, `line`, `bar` side by side.
-- Sizes — composite: `small`, `medium`, `large`.
-- Cards — a list of marquee rows (name, SparkChart, value, delta); justified because a spark is only legible beside its number, and this is the reference composition.
-- Markdown — the same data as a `<SparkChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `SparkChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Default: an area spark.
+- Types: composite: `area`, `line`, `bar` side by side.
+- Sizes: composite: `small`, `medium`, `large`.
+- Cards: a list of marquee rows (name, SparkChart, value, delta); justified because a spark is only legible beside its number, and this is the reference composition.
+- Markdown: the same data as a `<SparkChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `SparkChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

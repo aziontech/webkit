@@ -74,14 +74,14 @@
   "Any short, fixed-length code the user copies from somewhere else."
  ],
  "avoidWhen": [
-  "A password or a secret of free length → use `PasswordInput`.",
-  "A long token or API key → use `Input` with a copy affordance.",
-  "A number with a range → use `NumberInput`."
+  "A password or a secret of free length: use `PasswordInput`.",
+  "A long token or API key: use `Input` with a copy affordance.",
+  "A number with a range: use `NumberInput`."
  ],
  "related": [
-  "`field` — wrap it in a `Field` for the label, the description and the error; the label names the input.",
-  "`password-input` — the other credential input of the auth screens.",
-  "`input` — the plain text field it shares tokens with."
+  "`field`: wrap it in a `Field` for the label, the description and the error; the label names the input.",
+  "`password-input`: the other credential input of the auth screens.",
+  "`input`: the plain text field it shares tokens with."
  ],
  "bestPractices": [
   "Label it with what the code is and where it comes from: `Authentication code`, and a description `The 6-digit code from your authenticator app.`",

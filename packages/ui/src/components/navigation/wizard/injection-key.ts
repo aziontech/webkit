@@ -7,6 +7,8 @@ export interface WizardStepMeta {
   optional: () => boolean
   /** Reads whether the step holds an error. */
   invalid: () => boolean
+  /** Reads the sort of step: a form of fields, or a choice answered by picking. */
+  type: () => 'form' | 'choice'
 }
 
 export interface WizardStepRecord {
@@ -18,6 +20,8 @@ export interface WizardStepRecord {
   optional: boolean
   /** Whether the step holds an error. */
   invalid: boolean
+  /** The sort of step: a form of fields, or a choice answered by picking. */
+  type: 'form' | 'choice'
 }
 
 export interface WizardStepHandle {

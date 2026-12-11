@@ -1,7 +1,7 @@
 # Rule: deprecate a public part before removing it — mark, keep one major cycle, then delete
 
-Removing or renaming a public part of a component this project authors — the component
-itself, a prop, an event, a slot — is a **breaking change** for everyone who uses it. The
+Removing or renaming a public part of a component this project authors: the component
+itself, a prop, an event, a slot: is a **breaking change** for everyone who uses it. The
 lifecycle is fixed: mark the part `@deprecated` (naming its replacement and its removal
 version), ship it working for **at least one major version**, then remove it in a
 subsequent major. The `azion-ui/require-authoring-standards` ESLint rule blocks a **bare
@@ -23,32 +23,32 @@ when you build on one. The cycle above starts when it becomes GA.
 
 ## Do
 
-- Write the tag as `@deprecated since <version> — use <replacement> instead. Removed in
-<version>.` Both the replacement and the removal version are required — a deprecation
+- Write the tag as `@deprecated since <version>: use <replacement> instead. Removed in
+<version>.` Both the replacement and the removal version are required: a deprecation
   with no exit is a warning that never ends.
 - Ship the marking as a `patch`/`minor`; ship the removal as a **major** (`!` on the
   commit type or a `BREAKING CHANGE:` footer).
-- Keep the deprecated part **fully working** during its cycle — annotate it, do not
+- Keep the deprecated part **fully working** during its cycle: annotate it, do not
   change its behavior.
 - When `azion-ui/no-deprecated-component` flags an import of an Azion UI component marked
   deprecated in the catalog, migrate to the named replacement before the next major.
 
 ## Don't
 
-- Never remove or rename a public part without a deprecation cycle first — no silent
+- Never remove or rename a public part without a deprecation cycle first: no silent
   removals.
-- Never write a bare `@deprecated` (no replacement, no removal version) — blocked by
+- Never write a bare `@deprecated` (no replacement, no removal version): blocked by
   `azion-ui/require-authoring-standards`.
-- Never change a deprecated part's behavior during its cycle — annotate, don't mutate.
+- Never change a deprecated part's behavior during its cycle: annotate, don't mutate.
 - Never ship a removal as anything other than a major, breaking release.
-- Never keep building on a deprecated Azion UI part once the replacement is named — the
+- Never keep building on a deprecated Azion UI part once the replacement is named: the
   lint warning is the migration window, not noise to suppress.
 
 ## Example
 
 ### Do
 
-```ts
+```ts action-button.vue
 import type { ButtonVariant } from '@aziontech/ui/button'
 
 interface Props {
@@ -63,7 +63,7 @@ interface Props {
 
 Deprecating a whole component:
 
-```vue
+```vue empty-results-block.vue
 <script setup lang="ts">
   /** @deprecated since 4.2 — use `EmptyState` instead. Removed in 5.0. */
   defineOptions({ name: 'EmptyResultsBlock' })
@@ -72,14 +72,14 @@ Deprecating a whole component:
 
 ### Don't
 
-```ts
+```ts action-button.vue
 interface Props {
   /** @deprecated */ // bare tag: no replacement, no removal version — blocked by lint
   variant?: string
 }
 ```
 
-```ts
+```ts action-button.vue
 // Renamed `kind` to `variant` outright in a minor release — a silent breaking
 // change. Consumers get no migration window and no machine-readable warning.
 interface Props {

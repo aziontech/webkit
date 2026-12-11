@@ -1,6 +1,6 @@
 # App Layout
 
-> The frame every signed-in product page renders inside. It places named regions — navigation, header, notifications, breadcrumbs, content, tools (the help panel) and the split panel — and owns how they open, close, resize and remember their state. It responds to its **own** width, not the viewport's: below `compactBelow` pixels the navigation and the tools turn into drawers and the split panel moves to the bottom. The regions are slots, so the shell (the `shell/shell-console` block) keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame to `AppLayout`.
+> The frame every signed-in product page renders inside. It places named regions: navigation, header, notifications, breadcrumbs, content, tools (the help panel) and the split panel, and owns how they open, close, resize and remember their state. It responds to its **own** width, not the viewport's: below `compactBelow` pixels the navigation and the tools turn into drawers and the split panel moves to the bottom. The regions are slots, so the shell (the `shell/shell-console` block) keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame to `AppLayout`.
 
 - Import: `import AppLayout from '@aziontech/ui/app-layout'`
 - Category: layout · Surface: app · Structure: monolithic
@@ -27,20 +27,20 @@
 
 ## Don’t
 
-- A single resizable split inside a page, with no shell around it → use `resizable`.
-- A navigation rail on its own (resize, collapse, footer) → use `sidebar`; put it in the `navigation` slot.
-- A one-off overlay for a task (a create form, a detail preview) → use `drawer`.
-- Marketing and documentation pages → use the `shell/shell-site` and `shell/shell-docs` blocks.
+- A single resizable split inside a page, with no shell around it: use `resizable`.
+- A navigation rail on its own (resize, collapse, footer): use `sidebar`; put it in the `navigation` slot.
+- A one-off overlay for a task (a create form, a detail preview): use `drawer`.
+- Marketing and documentation pages: use the `shell/shell-site` and `shell/shell-docs` blocks.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [sidebar](sidebar.md) — the navigation rail that goes in the `navigation` slot; it owns its own width, resize and collapse.
-- [app-header](app-header.md) — the bar that goes in the `header` slot.
-- [help-panel](help-panel.md) — the content of the tools region.
-- [drawer](drawer.md) — what the navigation and tools regions become below `compactBelow`.
-- [resizable](resizable.md) — a split between panes inside a page, without the shell.
-- [alert](alert.md) — the flash messages composed into the `notifications` slot.
+- [sidebar](sidebar.md): the navigation rail that goes in the `navigation` slot; it owns its own width, resize and collapse.
+- [app-header](app-header.md): the bar that goes in the `header` slot.
+- [help-panel](help-panel.md): the content of the tools region.
+- [drawer](drawer.md): what the navigation and tools regions become below `compactBelow`.
+- [resizable](resizable.md): a split between panes inside a page, without the shell.
+- [alert](alert.md): the flash messages composed into the `notifications` slot.
 
 ## Props
 
@@ -64,6 +64,7 @@
 | --- | --- | --- |
 | `default` | — | The page content (the consumer's `<main>`). Fills the content region under the breadcrumbs, so a full-height body (`min-h-full`) takes the rest of the height without overflowing; taller content scrolls. |
 | `navigation` | { drawer: boolean, closeNavigation: () => void } | The navigation rail. Rendered once: beside the content, or inside the navigation drawer when compact. `closeNavigation` closes the drawer, e.g. after an item is chosen. |
+| `navigation-panel` | — | A second navigation level under the header, at the inline start of the content, tools and split panel (the sidebar beside an icon bar in `navigation`). It owns its width. Not rendered while compact: render the same content in `navigation` when its `drawer` flag is true. |
 | `header` | { compact: boolean, openNavigation: () => void, toggleNavigation: () => void, toggleTools: () => void } | The global header, above content, tools and split panel. |
 | `notifications` | — | Flash messages (`Alert`) above the breadcrumbs and the content; stays in place while content scrolls. |
 | `breadcrumbs` | — | Breadcrumbs above the content, inside the scroll area; the page body fills the height left under them. |
@@ -107,7 +108,7 @@ Unbound, each one keeps its own local state.
 
 - Layout: logical utilities only (`border-s`, `border-e`, `ms-auto`); the navigation sits at the inline start and the tools and side split panel at the inline end.
 - Icons: the position toggle icons (`az az-app-window` family) are not mirrored; close is not mirrored.
-- Keyboard: on a side split panel, the arrow that points away from the panel grows it — `ArrowLeft` in LTR, `ArrowRight` in RTL.
+- Keyboard: on a side split panel, the arrow that points away from the panel grows it, `ArrowLeft` in LTR, `ArrowRight` in RTL.
 - User data: none.
 
 ## Internationalization

@@ -17,21 +17,21 @@
   "Any long free-text field whose content is shown later as formatted Markdown (a release note, an incident update)."
  ],
  "avoidWhen": [
-  "Plain text that is never formatted (a description, a reason) → use `textarea`.",
-  "A question to an AI assistant, with send, model picker and attachments → use `prompt-input`.",
-  "Code that people edit with highlighting and line numbers → use `code-editor`.",
-  "Showing Markdown that nobody edits → use `streaming-response` (or `doc-markdown` on a docs page)."
+  "Plain text that is never formatted (a description, a reason): use `textarea`.",
+  "A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.",
+  "Code that people edit with highlighting and line numbers: use `code-editor`.",
+  "Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page)."
  ],
  "related": [
-  "`textarea` — the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.",
-  "`prompt-input` — the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).",
-  "`streaming-response` — the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).",
-  "`tabs` — Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex=\"0\"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex=\"-1\"` (APG tabs pattern; no API change, its test extended).",
+  "`textarea`: the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.",
+  "`prompt-input`: the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).",
+  "`streaming-response`: the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).",
+  "`tabs`: Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex=\"0\"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex=\"-1\"` (APG tabs pattern; no API change, its test extended).",
   "`prompt-input/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.",
   "`prompt-input/parts/prompt-input-menu-list.vue` renders each option's label and description with `dir=\"auto\"`.",
   "`streaming-response/streaming-response.vue` merges the consumer `class` with `cn`.",
   "`navigation/tabs/tabs-content.vue` lets a consumer `tabindex` replace its default `0`.",
-  "`field` — wraps the editor with its label, description and error."
+  "`field`: wraps the editor with its label, description and error."
  ],
  "bestPractices": [
   "Wrap it in a `Field` with a visible label (\"Reply\", \"Internal note\"); without one, the field is named by the built-in \"Message\" label.",

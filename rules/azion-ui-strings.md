@@ -21,7 +21,7 @@ default, is stuck in one language and drifts from the rest of the product.
   `<LanguageSelect v-model="locale" />` on a settings page or in a form. Name every option with a
   BCP 47 tag: the bare language for its main variant (`en`, `es`) and the ISO 3166-1 region for a
   regional one (`pt-BR`, `en-GB`, never `en-UK`). A regional variant reads its language's catalog
-  (`en-GB` → `en`) unless you register one under its own tag. Your own
+  (`en-GB` > `en`) unless you register one under its own tag. Your own
   screen copy follows it too: read `useLocale().locale` and pick the text from a table keyed by
   locale, as the `auth/auth-sign-in` block does.
 - Rename a built-in string for the whole app with `messages` on `ConfigProvider`:
@@ -49,7 +49,7 @@ default, is stuck in one language and drifts from the rest of the product.
 
 ## Example
 
-```vue
+```vue create-page.vue
 <script setup lang="ts">
   import { ptBR } from '@aziontech/ui/locales/pt-BR'
   import ConfigProvider from '@aziontech/ui/config-provider'

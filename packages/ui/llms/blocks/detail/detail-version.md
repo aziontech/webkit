@@ -1,11 +1,11 @@
 # DetailVersion (`detail/detail-version`)
 
-> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or New version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert` and `EmptyState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed and archived; a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`. While the version loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Retry otherwise.
+> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state StatusIndicator, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state StatusIndicator and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or New version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `StatusIndicator`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Timeline`, `Link`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `PropertyFilter`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert` and `EmptyState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed and archived; a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`. While the version loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Retry otherwise.
 
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [StatusCode](../../components/status-code.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-bottom-bar-inset`, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `placeholderAvatar4`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [StatusCode](../../components/status-code.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-bottom-bar-inset`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -29,9 +29,9 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 
 ## Building blocks
 
-### A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
+### A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `StatusIndicator`, `Tag`, `IconButton`, `Tooltip` (required)
 
-The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the `breadcrumbs` prop (Resources and the resource when it is left out), and the slot ends on the version switcher, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `open-version` (cancelable, the same contract as a history link) and then `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `Tag` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
+The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the `breadcrumbs` prop (Resources and the resource when it is left out), and the slot ends on the version switcher, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `open-version` (cancelable, the same contract as a history link) and then `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `StatusIndicator` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
 
 The layout hides its breadcrumbs while compact, so the body opens on a row (`md:hidden`, its own `nav` named Breadcrumb) that carries a Back `IconButton` to the resource's Versions tab and the same `Select` crumbs, full width: the version, and in EnvironmentCrumb the environment before it. A phone keeps every switch the desktop breadcrumb offers.
 
@@ -39,13 +39,13 @@ The layout hides its breadcrumbs while compact, so the body opens on a row (`md:
 
 A horizontal `Resizable` named "Version workspace": the version settings pane, a handle named "Resize the version history", and the collapsible Version history pane. History is closed by default.
 
-### C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
+### C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
 
-`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
+`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `StatusIndicator` (Building and Deploying show its spinner) and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
 
-### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
+### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Tag` (required)
 
-The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
+The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact says Upgrade to Pro beside its title (an `accent` `small` `Tag` in the row's `title` slot) and keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner`, `ConfirmDialog` (required)
 
@@ -63,13 +63,13 @@ A bar pinned to the bottom of the settings pane, aligned with the column above i
 
 With a menu, the primary is a medium `SplitButton`; without one, a `Button`. A menu item runs its action at once: it never relabels the primary. The draft's save actions come from the `actions` prop, primary first; left out, they follow `deploys-on-build`: **Save and build**, with Save in the menu (a save never deploys). Only when the deployment policy is `latest` (`deploys-on-build`), where every build deploys, does the primary read **Build and deploy**, and the bar's line says so. The `building` prop turns a draft into `building`: read-only, a `Spinner`, Building <id>… and "The draft is read-only until the build ends.". `failed` keeps the draft editable and says the last build failed. Each action emits exactly one event: Save, Save and build and Build and deploy emit `save`; Cancel build `cancel-build`; New version `add-version`; Redeploy `redeploy`; Revert `revert` after its dialog; Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`, and the app confirms Delete version itself before it deletes. Deploying a Ready version usually opens `create/create-deploy-drawer`.
 
-### F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
+### F. Version history — `Timeline`, `IconButton`, `StatusIndicator`, `Tag`, `Link`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 
-The side pane titled "Version history", closed with an `IconButton`. It starts on the current version with its `Tag`, its description, its author `Avatar` and a pencil that edits the description in place through a `Field` with a `Textarea` and Cancel and Save `Button`s. Then the changes entry, empty until something is saved, then the five newest earlier versions and Show older for the rest. Each earlier version is a link to `<resource.href>/versions/<id>`, never a button; the one being viewed carries `aria-current="page"`. A plain click does not reload the page: the block emits `open-version` with `(event, versionId)`. The app routes there and calls `event.preventDefault()`; left alone, the block keeps the click in place and switches the version through the leave guard and `version-change`. A modified click (new tab) is left to the browser.
+The side pane titled "Version history", closed with an `IconButton`. The history is a `Timeline` with `size="small"` and `time-format="relative"`: each version is a `Timeline.Item` with the version id as its title, the author and the `Timestamp` as its meta, its description, and the author `Avatar` in the `marker` slot. It starts on the current version with its state `StatusIndicator`, a Current version `Tag`, its description and a pencil that edits the description in place through a `Field` with a `Textarea` and Cancel and Save `Button`s. Then the changes entry, empty until something is saved, then the five newest earlier versions and Show older for the rest. Each earlier version's title is an inline `Link` to `<resource.href>/versions/<id>` (the item's `title` slot), with its state `StatusIndicator` and, on the one being viewed, a Viewing `Tag` under the description; never a button; the one being viewed carries `aria-current="page"`. A plain click does not reload the page: the block emits `open-version` with `(event, versionId)`. The app routes there and calls `event.preventDefault()`; left alone, the block keeps the click in place and switches the version through the leave guard and `version-change`. A modified click (new tab) is left to the browser.
 
 ### G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version; `revertable`)
 
-An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `Tag` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
+An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `StatusIndicator` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
 
 ### H. Clock — `ConfigProvider` (required)
 
@@ -77,7 +77,7 @@ A `ConfigProvider` under the page root passes `now` to every relative time on th
 
 ## List tabs
 
-Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (a `PropertyFilter` with free text and one property per column, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. A state column (Cache Settings' tiered cache Enabled or Disabled, a Functions Instance Active or Inactive) is a `StatusIndicator`. Its `#empty` slot tells a filter that matches nothing (No matching, with Clear filters) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
 
 The list tabs are controlled: each reads its records and request state from `lists` (`deviceGroups`, `cacheSettings`, `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing itself. A valid drawer submit emits `item-submit` with `(event, { list, record })` (`id` is empty on a new record) and Remove in an edit drawer emits `item-remove`; the page saves and passes the new records back. While `saving` is set the drawer buttons load; when it clears with no `error` the drawer closes, and while `error` is set the drawer stays open and shows it in an `Alert` above the fields. `records` left out renders the sample (never while `loading`). On a built or building version the add actions are gone and a row opens its drawer read-only.
 
@@ -200,7 +200,7 @@ Then delete `sample.ts` and its import.
 - Lock the settings fieldset, not each control one by one, when the version is built.
 - Let the user switch versions from the breadcrumb without going back to the list; route on `version-change`, so the URL always names the version.
 - Set the trail from the page with `ConsoleLayout.Breadcrumb`, and mark the root with `data-layout-fill`.
-- Show the state in three places that agree: the breadcrumb option, the tab row tag and the version bar.
+- Show the state in three places that agree: the breadcrumb option, the tab row status and the version bar.
 - Keep the history pane collapsible and resizable so the settings keep their width when it is closed.
 - Show what a revert changes before it runs: the settings with old and new values, and the rules added and removed.
 - Report a revert like any deploy: on `revert`, one toast that turns into the outcome, with Edit and Redeploy.
@@ -222,7 +222,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Version state tags:** short, e.g. "Draft", "Building", "Build failed", "Ready", "Deploying", "Deployed", "Archived", "Editable", "Read-only".
+- **Version states:** short, in a `StatusIndicator`, e.g. "Draft", "Building", "Build failed", "Ready", "Deploying", "Deployed", "Archived". The version bar's tag reads "Editable" or "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
 - **Built version actions:** "New version", "Redeploy", "Deploy", "Archive", "Delete version"; on an earlier version "Revert to <id>".
@@ -265,29 +265,29 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `detail/detail-resource` — its Versions tab lists the versions that open here.
-- `edit/edit-rule-builder` — the content of the Rules Engine tab.
-- `view/view-file-browser` — the full storage page the Source tab embeds.
-- `edit/edit-resource` — its CacheSettings variant holds the rows the Cache Settings drawer reuses.
-- `create/create-drawer` — the add and edit drawers of the list tabs.
-- `state/state-page-skeleton` — the skeleton wires Creating draws.
-- `create/create-deploy-drawer` — deploying a version outside this page.
-- `state/state-async-submit` — how a build or a revert reports through the run store (`@aziontech/ui/use-async-run`).
-- `SettingsRow` — the row primitive of every settings section; see `skills/azion-ui-form` and `skills/azion-ui-layout`.
+- `detail/detail-resource`: its Versions tab lists the versions that open here.
+- `edit/edit-rule-builder`: the content of the Rules Engine tab.
+- `view/view-file-browser`: the full storage page the Source tab embeds.
+- `edit/edit-resource`: its CacheSettings variant holds the rows the Cache Settings drawer reuses.
+- `create/create-drawer`: the add and edit drawers of the list tabs.
+- `state/state-page-skeleton`: the skeleton wires Creating draws.
+- `create/create-deploy-drawer`: deploying a version outside this page.
+- `state/state-async-submit`: how a build or a revert reports through the run store (`@aziontech/ui/use-async-run`).
+- `SettingsRow`: the row primitive of every settings section; see `skills/azion-ui-form` and `skills/azion-ui-layout`.
 
 ## Variants
 
 - `Draft` — primary (the code below)
-- `Deployed` — The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.
+- `Deployed` — The deployed version, read-only: the creation date beside the Deployed StatusIndicator, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.
 - `VersionHistory` — The draft with Version history open beside it: the current version with its description, author and the pencil that edits it in place, the empty changes entry, and the five newest earlier versions with Show older for the rest.
 - `Revert` — An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.
-- `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `Tag`.
+- `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `StatusIndicator`.
 - `Creating` — A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.
 - `Building` — The draft while its build runs (`building`): the settings fieldset disabled, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.
 - `NotFound` — A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.
-- `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (search in folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
+- `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (a `PropertyFilter` over the folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
 - `DeviceGroups` — The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit; a valid submit emits `item-submit` with `(event, { list, record })`, Remove emits `item-remove`, and a `lists.deviceGroups.error` keeps the drawer open with the reason.
-- `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.
+- `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `StatusIndicator`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.
 - `FunctionsInstances` — The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.
 
 Each variant is the same screen in another state: `get_block("detail/detail-version", { variant })`, or the file under `blocks/detail/detail-version/variants/`.
@@ -305,8 +305,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import { useVersionDescription } from './composables/use-version-description'
   import { useVersionNavigation } from './composables/use-version-navigation'
   import { useVersionSettings } from './composables/use-version-settings'
+  import { useVersionTabs } from './composables/use-version-tabs'
   import type { VersionDetailItem, VersionDetailLists } from './detail-version-lists'
-  import { defaultTrail, hasPanel, saveActions, VERSION_TABS } from './detail-version-states'
+  import { defaultTrail, hasPanel, saveActions, unknownVersion } from './detail-version-states'
   import {
     isEditableState,
     saveActionOf,
@@ -407,6 +408,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     comment: string
     /** Who created the version. */
     author: string
+    /** The author's photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When it was created, as an ISO 8601 string. */
     createdAt: string
     /** Creation date shown in the tab row of a built version. */
@@ -563,14 +566,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   const viewed = computed<VersionDetailVersion>(
     () =>
       versions.value.find((entry) => entry.id === versionId.value) ??
-      versions.value[0] ?? {
-        name: versionId.value,
-        id: versionId.value,
-        state: 'ready',
-        comment: '',
-        author: '',
-        createdAt: ''
-      }
+      versions.value[0] ??
+      unknownVersion(versionId.value)
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const viewedState = computed<VersionState>(() =>
@@ -585,7 +582,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   const earlier = computed(() =>
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
-  const tabs = computed(() => props.tabs ?? VERSION_TABS)
+  const { tabs, label: tabLabel, enterFrom } = useVersionTabs(() => props.tabs, activeTab)
   const barActions = computed(() =>
     versionActions(viewedState.value, {
       saveActions: props.actions ?? saveActions(props.deploysOnBuild),
@@ -593,9 +590,6 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     })
   )
   const crumbs = computed(() => props.breadcrumbs ?? defaultTrail(resource.value))
-  const tabLabel = computed(
-    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
-  )
 
   const { form, leaveGuard, snapshot } = useVersionSettings({
     model: settings,
@@ -700,10 +694,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 
                 <Transition
                   mode="out-in"
-                  enter-active-class="animate-content-enter motion-reduce:animate-none"
+                  enter-active-class="
+                    data-[enter-from=end]:animate-content-enter-from-end
+                    data-[enter-from=start]:animate-content-enter-from-start
+                    not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+                  "
                 >
                   <SettingsPanel
                     v-if="activeTab === 'main-settings' && !creating"
+                    :data-enter-from="enterFrom ?? undefined"
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
@@ -711,10 +710,12 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
+                    :data-enter-from="enterFrom ?? undefined"
                     :version-name="viewed.name"
                   />
                   <section
                     v-else-if="hasPanel(activeTab, !!$slots[activeTab])"
+                    :data-enter-from="enterFrom ?? undefined"
                     :key="activeTab"
                     :class="TAB_PANEL_CLASS"
                   >
@@ -734,6 +735,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                   </section>
                   <section
                     v-else
+                    :data-enter-from="enterFrom ?? undefined"
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
                   >
@@ -795,6 +797,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import ethanBrooksAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import placeholderAvatar4 from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import rileyCarterAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   VersionDetailEnvironment,
   VersionDetailResource,
@@ -819,6 +830,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'draft',
     comment: 'Cache static assets for 30 days',
     author: 'John Smith',
+    authorAvatar: johnSmithAvatar,
     createdAt: '2026-11-09T22:00:00Z',
     createdOn: 'Nov 11, 2026'
   },
@@ -828,6 +840,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'deployed',
     comment: 'Remove rule "Legacy load balancer"',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     createdAt: '2026-11-09T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -837,6 +850,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Enable image optimization',
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     createdAt: '2026-11-07T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -846,6 +860,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Update function "ab-test" arguments',
     author: 'Chris Taylor',
+    authorAvatar: chrisTaylorAvatar,
     createdAt: '2026-11-07T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -855,6 +870,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Add variable "API_URL"',
     author: 'Riley Carter',
+    authorAvatar: rileyCarterAvatar,
     createdAt: '2026-11-06T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -864,6 +880,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Cache static assets for 30 days',
     author: 'Ethan Brooks',
+    authorAvatar: ethanBrooksAvatar,
     createdAt: '2026-11-04T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   },
@@ -873,6 +890,7 @@ export const sampleVersions: VersionDetailVersion[] = [
     state: 'ready',
     comment: 'Remove rule "Legacy load balancer"',
     author: 'Jordan Kim',
+    authorAvatar: placeholderAvatar4,
     createdAt: '2026-11-03T12:00:00Z',
     createdOn: 'Nov 5, 2026'
   }
@@ -920,6 +938,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'mobile',
     userAgent: '(Mobile|iP(hone|od)|Android|IEMobile)',
     author: 'Jane Doe',
+    authorAvatar: janeDoeAvatar,
     modifiedAt: '2026-11-08T12:00:00Z'
   },
   {
@@ -927,6 +946,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'tablet',
     userAgent: '(iPad|Tablet|Kindle|Silk)',
     author: 'Alex Morgan',
+    authorAvatar: placeholderAvatar4,
     modifiedAt: '2026-11-03T12:00:00Z'
   },
   {
@@ -934,6 +954,7 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     name: 'crawlers',
     userAgent: '(Googlebot|Bingbot|DuckDuckBot)',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     modifiedAt: '2026-10-20T12:00:00Z'
   }
 ]
@@ -1001,6 +1022,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { width: 640, quality: 80, format: 'webp' },
     active: true,
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     modifiedAt: '2026-11-10T07:00:00Z'
   },
   {
@@ -1010,6 +1032,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { set: { 'strict-transport-security': 'max-age=31536000' } },
     active: true,
     author: 'John Smith',
+    authorAvatar: johnSmithAvatar,
     modifiedAt: '2026-11-07T12:00:00Z'
   },
   {
@@ -1019,6 +1042,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     args: { message: 'We are upgrading the store. Back soon.', retryAfter: 1800 },
     active: false,
     author: 'Alex Morgan',
+    authorAvatar: placeholderAvatar4,
     modifiedAt: '2026-10-27T12:00:00Z'
   }
 ]
@@ -1073,6 +1097,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     queryStringBehavior: 'allowlist',
     queryStringFields: 'v, lang',
     author: 'Jane Doe',
+    authorAvatar: janeDoeAvatar,
     modifiedAt: '2026-11-09T22:00:00Z'
   },
   {
@@ -1083,6 +1108,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     deviceBehavior: 'allowlist',
     deviceGroups: ['mobile', 'tablet'],
     author: 'Priya Patel',
+    authorAvatar: priyaPatelAvatar,
     modifiedAt: '2026-11-08T12:00:00Z'
   },
   {
@@ -1092,6 +1118,7 @@ export const sampleCacheSettings: CacheSetting[] = [
     browserBehavior: 'no-cache',
     edgeBehavior: 'honor',
     author: 'Sam Lee',
+    authorAvatar: samLeeAvatar,
     modifiedAt: '2026-11-03T12:00:00Z'
   }
 ]
@@ -1418,11 +1445,13 @@ export type CacheSetting = {
   deviceBehavior: string
   deviceGroups: string[]
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   modifiedAt: string
 }
 
 /** The fields the drawer edits. */
-export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'modifiedAt'>
+export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'authorAvatar' | 'modifiedAt'>
 
 export const browserBehaviors = [
   { value: 'honor', label: 'Honor origin cache headers' },
@@ -1517,14 +1546,16 @@ export interface VersionDetailStateTag {
   variant?: TagVariant
   /** Tag glyph, or an empty string. */
   icon: string
+  /** The state is still in progress. */
+  loading?: boolean
 }
 
 const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
   draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
-  building: { label: 'Building', severity: 'info', icon: '' },
+  building: { label: 'Building', severity: 'info', icon: '', loading: true },
   failed: { label: 'Build failed', severity: 'danger', icon: '' },
   ready: { label: 'Ready', severity: 'success', icon: '' },
-  deploying: { label: 'Deploying', severity: 'info', icon: '' },
+  deploying: { label: 'Deploying', severity: 'info', icon: '', loading: true },
   deployed: { label: 'Deployed', variant: 'primary', icon: '' },
   archived: { label: 'Archived', severity: 'neutral', icon: 'az az-archive' }
 }
@@ -1560,6 +1591,15 @@ export const saveActions = (deploysOnBuild: boolean): VersionDetailAction[] => [
     : { label: 'Save and build', value: 'build' },
   { label: 'Save', value: 'save' }
 ]
+
+export const unknownVersion = (id: string): VersionDetailVersion => ({
+  name: id,
+  id,
+  state: 'ready',
+  comment: '',
+  author: '',
+  createdAt: ''
+})
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
@@ -1605,7 +1645,7 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
       <div
         role="status"
         aria-busy="true"
-        class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column-form layout-boundary flex min-w-0 flex-col"
         data-testid="version-detail-wire"
       >
         <span class="sr-only">Creating a new version from {{ versionName }}.</span>
@@ -1840,12 +1880,12 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
   import Card from '@aziontech/ui/card'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
 
   import type { VersionDetailSettings } from '../detail-version.vue'
@@ -1917,7 +1957,7 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
             @submit.prevent
           >
             <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+              class="layout-column-form layout-boundary flex min-w-0 flex-col"
             >
               <PageHeader
                 title="Settings"
@@ -1938,10 +1978,12 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
                       <Item.List>
                         <SettingsRow
                           title="Name"
+                          required
                           description="A unique and descriptive name to identify the resource."
                         >
                           <Input
                             v-model="form.name"
+                            required
                             size="large"
                             class="w-full"
                             aria-label="Name"
@@ -1989,7 +2031,7 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
 
                 <SettingsGroup
                   label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  hint="Paid add-ons that come with the Pro plan, not from this page."
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -1997,19 +2039,18 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
                       <Item.List>
                         <SettingsRow
                           title="WebSocket Proxy"
+                          description="Enhance real-time data exchange between your resource and backend services using the WebSocket protocol."
                           variant="compact"
                         >
-                          <template #description>
-                            Enhance real-time data exchange between your resource and backend
-                            services using the WebSocket protocol.
-                            <Link
-                              href="https://example.com/contact-sales"
-                              target="_blank"
-                              inline
-                              >Contact sales</Link
-                            >
+                          <template #title>
+                            WebSocket Proxy
+                            <Tag
+                              label="Upgrade to Pro"
+                              variant="accent"
+                              size="small"
+                            />
                           </template>
-                          <Tooltip content="Contact sales to activate this module.">
+                          <Tooltip content="Upgrade to Pro to activate this module.">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
                               readonly
@@ -2239,10 +2280,11 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
-  import Item from '@aziontech/ui/item-root'
+  import Link from '@aziontech/ui/link'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import Timeline from '@aziontech/ui/timeline'
   import { ref } from 'vue'
 
   import type { VersionDetailVersion } from '../detail-version.vue'
@@ -2266,9 +2308,6 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
 
   defineProps<VersionHistoryProps>()
 
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
-
   const emit = defineEmits<{
     save: [event: MouseEvent]
     open: [event: MouseEvent, versionId: string]
@@ -2279,8 +2318,6 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
   const draftText = defineModel<string>('draftText', { required: true })
 
   const shown = ref(5)
-
-  const VERSION_LINK_CLASS = 'flex w-full min-w-0 gap-(--spacing-sm) text-start'
 </script>
 
 <template>
@@ -2308,34 +2345,37 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
       />
     </header>
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--spacing-lg)">
-      <ol class="flex flex-col">
-        <li class="relative flex gap-(--spacing-sm) pb-(--spacing-lg)">
-          <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <span
-            class="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-(--accent) text-(--accent-foreground)"
-            aria-hidden="true"
-          >
-            <i
-              :class="isEditableState(version.state) ? 'az az-file-pen' : 'az az-code'"
-              class="text-body-xs"
+      <Timeline
+        size="small"
+        time-format="relative"
+        aria-label="Versions"
+      >
+        <Timeline.Item
+          :title="version.name"
+          :actor="version.author"
+          :time="version.createdAt"
+          :description="editing ? '' : description || 'No description'"
+        >
+          <template #marker>
+            <Avatar
+              :src="version.authorAvatar"
+              :alt="version.author"
+              :label="version.author"
+              size="small"
             />
-          </span>
-          <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-0.5">
-            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-label-md text-(--text-default)">
-                {{ version.name }}
-              </span>
-              <span class="flex shrink-0">
-                <Tag
-                  :label="tagFor(version).label"
-                  :variant="tagFor(version).variant"
-                  :severity="tagFor(version).severity"
-                  size="small"
-                />
-              </span>
+          </template>
+          <div class="flex flex-col gap-(--spacing-sm) pt-(--spacing-2xs)">
+            <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+              <StatusIndicator
+                :label="tagFor(version).label"
+                :severity="tagFor(version).severity"
+                :loading="tagFor(version).loading"
+              />
+              <Tag
+                label="Current version"
+                severity="neutral"
+                size="small"
+              />
               <span
                 v-if="isEditableState(version.state) && !editing"
                 class="ms-auto shrink-0"
@@ -2354,11 +2394,9 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
                 />
               </span>
             </div>
-            <p class="text-label-sm text-(--text-muted)">Current version</p>
-
             <div
               v-if="isEditableState(version.state) && editing"
-              class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
+              class="flex flex-col gap-(--spacing-sm)"
             >
               <Field>
                 <Field.Label>Description</Field.Label>
@@ -2385,121 +2423,55 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
                 />
               </div>
             </div>
-            <template v-else>
-              <p
-                :data-empty="!description || null"
-                class="text-body-sm text-(--text-default) data-empty:text-(--text-muted)"
-              >
-                {{ description || 'No description' }}
-              </p>
-              <span
-                class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
-              >
-                <span class="flex shrink-0">
-                  <Avatar
-                    :alt="version.author"
-                    :label="version.author"
-                    size="small"
-                    variant="square"
-                  />
-                </span>
-                <span class="truncate">{{ version.author }} · {{ ago(version.createdAt) }}</span>
-              </span>
-            </template>
           </div>
-        </li>
+        </Timeline.Item>
 
-        <li
+        <Timeline.Item
           v-if="isEditableState(version.state)"
-          class="relative flex flex-col pb-(--spacing-lg)"
-        >
-          <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <p class="flex gap-(--spacing-sm)">
-            <span
-              class="relative flex size-7 shrink-0 items-center justify-center"
-              aria-hidden="true"
-            >
-              <span class="size-2 rounded-full border border-(--border-strong) bg-(--bg-surface)" />
-            </span>
-            <span class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
-              No changes yet. Each change you save shows up here.
-            </span>
-          </p>
-        </li>
+          title="No changes yet"
+          description="Each change you save shows up here."
+        />
 
-        <li
-          v-for="(entry, index) in earlier.slice(0, shown)"
+        <Timeline.Item
+          v-for="entry in earlier.slice(0, shown)"
           :key="entry.id"
-          class="relative flex pb-(--spacing-lg) last:pb-0"
+          :title="entry.name"
+          :actor="entry.author"
+          :time="entry.createdAt"
+          :description="entry.comment"
         >
-          <span
-            v-if="index < earlier.slice(0, shown).length - 1"
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
-            aria-hidden="true"
-          />
-          <Item
-            :href="`${resourceHref}/versions/${entry.id}`"
-            :aria-current="entry.id === viewedId ? 'page' : undefined"
-            variant="inline"
-            @click="(event: MouseEvent) => emit('open', event, entry.id)"
-          >
-            <span :class="VERSION_LINK_CLASS">
-              <span
-                class="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-(--border-default) bg-(--bg-surface) text-(--text-default)"
-                aria-hidden="true"
-              >
-                <i class="az az-code text-body-xs" />
-              </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-0.5">
-                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <span
-                    class="truncate text-label-md text-(--text-default) group-hover/item:underline"
-                  >
-                    {{ entry.name }}
-                  </span>
-                  <span class="flex shrink-0">
-                    <Tag
-                      :label="tagFor(entry).label"
-                      :variant="tagFor(entry).variant"
-                      :severity="tagFor(entry).severity"
-                      size="small"
-                    />
-                  </span>
-                  <span
-                    v-if="entry.id === viewedId"
-                    class="flex shrink-0"
-                  >
-                    <Tag
-                      label="Viewing"
-                      severity="info"
-                      size="small"
-                    />
-                  </span>
-                </span>
-                <span class="line-clamp-2 text-body-sm text-(--text-muted)">
-                  {{ entry.comment }}
-                </span>
-                <span
-                  class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
-                >
-                  <span class="flex shrink-0">
-                    <Avatar
-                      :alt="entry.author"
-                      :label="entry.author"
-                      size="small"
-                      variant="square"
-                    />
-                  </span>
-                  <span class="truncate">{{ entry.author }} · {{ ago(entry.createdAt) }}</span>
-                </span>
-              </span>
-            </span>
-          </Item>
-        </li>
-      </ol>
+          <template #marker>
+            <Avatar
+              :src="entry.authorAvatar"
+              :alt="entry.author"
+              :label="entry.author"
+              size="small"
+            />
+          </template>
+          <template #title>
+            <Link
+              :href="`${resourceHref}/versions/${entry.id}`"
+              :label="entry.name"
+              :aria-current="entry.id === viewedId ? 'page' : undefined"
+              inline
+              @click="(event: MouseEvent) => emit('open', event, entry.id)"
+            />
+          </template>
+          <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) pt-(--spacing-2xs)">
+            <StatusIndicator
+              :label="tagFor(entry).label"
+              :severity="tagFor(entry).severity"
+              :loading="tagFor(entry).loading"
+            />
+            <Tag
+              v-if="entry.id === viewedId"
+              label="Viewing"
+              severity="info"
+              size="small"
+            />
+          </div>
+        </Timeline.Item>
+      </Timeline>
 
       <div
         v-if="earlier.length > shown"
@@ -2575,7 +2547,7 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
 <script setup lang="ts">
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
   import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
@@ -2654,12 +2626,10 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
             >Live in {{ servedIn(entry.id).join(', ') }}</span
           >
           <template #tag>
-            <Tag
+            <StatusIndicator
               :label="tagFor(entry).label"
-              :variant="tagFor(entry).variant"
               :severity="tagFor(entry).severity"
-              :icon="tagFor(entry).icon"
-              size="small"
+              :loading="tagFor(entry).loading"
             />
           </template>
         </Select.Item>
@@ -2692,8 +2662,8 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import PageTabs from '@aziontech/ui/page-tabs'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tabs from '@aziontech/ui/tabs'
-  import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import type {
@@ -2742,12 +2712,10 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
       >
         Created {{ viewed.createdOn }}
       </span>
-      <Tag
+      <StatusIndicator
         :label="tag.label"
-        :variant="tag.variant"
         :severity="tag.severity"
-        :icon="tag.icon"
-        size="medium"
+        :loading="tag.loading"
       />
       <DropdownMenu
         side="bottom"
@@ -2757,7 +2725,7 @@ export const defaultTrail = (resource: { name: string; href: string }) => [
         <DropdownMenu.Trigger>
           <IconButton
             icon="az az-ellipsis"
-            variant="ghost"
+            variant="outline"
             size="small"
             aria-label="Version actions"
           />
@@ -2818,6 +2786,7 @@ export function usePhoneWidth(): Readonly<Ref<boolean>> {
 
 ```ts
 import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
+import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
 
 import type { CacheSetting } from './detail-version-cache'
 
@@ -2831,6 +2800,8 @@ export interface DeviceGroup {
   userAgent: string
   /** Who changed it last. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it changed last, as an ISO 8601 string. */
   modifiedAt: string
 }
@@ -2859,6 +2830,8 @@ export interface FunctionInstance {
   active: boolean
   /** Who changed it last. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it changed last, as an ISO 8601 string. */
   modifiedAt: string
 }
@@ -2896,6 +2869,33 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   /** The version is not an editable draft: no add action and a read-only drawer. */
   readonly?: boolean
 }
+
+export function filterProperties(
+  columns: { accessorKey?: string; header?: unknown }[],
+  rows: Record<string, unknown>[]
+): FilteringProperty[] {
+  return columns.flatMap((column) => {
+    const key = column.accessorKey
+    if (!key || typeof column.header !== 'string') return []
+    if (key === 'modifiedAt') return [{ key, label: column.header, type: 'date' as const }]
+    const raw = rows.map((row) => row[key]).filter((value) => value !== undefined)
+    if (raw.some((value) => typeof value === 'boolean')) return []
+    const values = [...new Set(raw.map(String))].filter(Boolean)
+    const options =
+      values.length > 1 && values.length <= 8
+        ? values.sort((a, b) => a.localeCompare(b)).map((value) => ({ value }))
+        : undefined
+    return [{ key, label: column.header, ...(options ? { options } : {}) }]
+  })
+}
+
+export function isFiltered(query: PropertyFilterQuery): boolean {
+  return (
+    query.tokens.length > 0 || (query.groups ?? []).some((group) => group.tokens.length > 0)
+  )
+}
+
+export const emptyFilter = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
 ```
 
 ## `parts/version-trail.vue`
@@ -3244,7 +3244,6 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -3252,12 +3251,19 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   import Input from '@aziontech/ui/input'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Textarea from '@aziontech/ui/textarea'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
-  import type { DeviceGroup, RecordListProps } from '../detail-version-lists'
+  import {
+    type DeviceGroup,
+    emptyFilter,
+    filterProperties,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleDeviceGroups } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -3292,7 +3298,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     sent
   } = useRecordList(props, () => sampleDeviceGroups)
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const form = reactive({ name: '', userAgent: '' })
@@ -3333,6 +3339,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     emit('submit', event, {
       id: editingId.value,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       userAgent: form.userAgent.trim()
@@ -3344,15 +3351,22 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(groupColumns, groups.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingGroups = computed(() =>
     groups.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         groupColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingGroups.value.length === 0)
 </script>
 
 <template>
@@ -3362,7 +3376,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   >
     <div class="flex min-h-full flex-col">
       <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
       >
         <ListTabHeader
           title="Device Groups"
@@ -3372,14 +3386,21 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
           @action="openGroup()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search device groups"
+            v-model:query="query"
+            filter-label="Filter device groups"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-device-groups.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -3392,14 +3413,11 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 aria-label="Device groups"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openGroup(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-userAgent="{ value }">
                   <span class="truncate text-label-code-sm text-(--text-muted)">{{ value }}</span>
@@ -3407,17 +3425,18 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching device groups"
                     empty-title="No device groups yet"
                     icon="az az-mobile"
                     :empty-action-label="readonly ? '' : 'Add device group'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openGroup()"
                   />
                 </template>
@@ -3491,19 +3510,24 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import ScrollArea from '@aziontech/ui/scroll-area'
-  import Tag from '@aziontech/ui/tag'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
   import { blankSetting, type CacheSetting, cacheSummary } from '../detail-version-cache'
-  import type { RecordListProps } from '../detail-version-lists'
+  import {
+    emptyFilter,
+    filterProperties,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleCacheSettings } from '../sample'
   import CacheBrowserGroup from './cache-browser-group.vue'
   import CacheEdgeGroup from './cache-edge-group.vue'
@@ -3551,7 +3575,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     }))
   )
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const form = reactive(blankSetting())
@@ -3586,6 +3610,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
       deviceGroups: [...form.deviceGroups],
       id: editingId.value,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim()
     })
@@ -3596,15 +3621,22 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(cacheColumns, rows.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         cacheColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingRows.value.length === 0)
 </script>
 
 <template>
@@ -3614,7 +3646,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   >
     <div class="flex min-h-full flex-col">
       <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
       >
         <ListTabHeader
           title="Cache Settings"
@@ -3624,14 +3656,21 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
           @action="openSetting()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search cache settings"
+            v-model:query="query"
+            filter-label="Filter cache settings"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-cache-settings.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -3644,36 +3683,33 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 aria-label="Cache settings"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openSetting(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-tieredCache="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? 'Enabled' : 'Disabled'"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching cache settings"
                     empty-title="No cache settings yet"
                     icon="az az-database"
                     :empty-action-label="readonly ? '' : 'Add cache settings'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openSetting()"
                   />
                 </template>
@@ -3716,7 +3752,6 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
 
 ```ts
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CodeEditor from '@aziontech/ui/code-editor'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
@@ -3728,15 +3763,22 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRecordList } from '../composables/use-record-list'
-  import type { FunctionInstance, FunctionOption, RecordListProps } from '../detail-version-lists'
+  import {
+    emptyFilter,
+    filterProperties,
+    type FunctionInstance,
+    type FunctionOption,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleFunctionInstances, sampleFunctionOptions } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -3784,7 +3826,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     sent
   } = useRecordList(props, () => sampleFunctionInstances)
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const functionSelectOpen = ref(false)
@@ -3857,6 +3899,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
       id: editingId.value,
       active: editing.value?.active ?? true,
       author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
       modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       functionId: form.functionId,
@@ -3869,15 +3912,22 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     emit('remove', event, editing.value)
     void sent()
   }
+  const properties = computed(() =>
+    filterProperties(instanceColumns, instances.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingInstances = computed(() =>
     instances.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         instanceColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingInstances.value.length === 0)
 </script>
 
 <template>
@@ -3887,7 +3937,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   >
     <div class="flex min-h-full flex-col">
       <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
       >
         <ListTabHeader
           title="Functions Instances"
@@ -3897,14 +3947,21 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
           @action="openInstance()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            search-label="Search functions instances"
+            v-model:query="query"
+            filter-label="Filter functions instances"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-functions-instances.csv"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -3917,14 +3974,11 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 aria-label="Functions instances"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openInstance(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-functionId="{ value }">
                   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -3947,26 +4001,26 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                   }}</span>
                 </template>
                 <template #cell-active="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? 'Active' : 'Inactive'"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     no-match="No matching functions instances"
                     empty-title="No functions instances yet"
                     icon="az az-functions"
                     :empty-action-label="readonly ? '' : 'Add function instance'"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openInstance()"
                   />
                 </template>
@@ -4098,11 +4152,13 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { toast } from '@aziontech/ui/toast'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { emptyFilter, filterProperties, isFiltered } from '../detail-version-lists'
   import {
     isSourceFolder as isFolder,
     sampleBucket as bucket,
@@ -4204,18 +4260,23 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
     folderPath.value = folderPath.value.slice(0, Number(href))
   }
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const upload = () =>
     toast.info('Upload files', {
       description: `Files you upload land in ${bucket} and ship with the next build of this version.`
     })
+  const properties = computed(() =>
+    filterProperties(fileColumns, rows.value as unknown as Record<string, unknown>[])
+  )
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         fileColumns.flatMap((column) => column.accessorKey ?? [])
       )
     )
@@ -4229,7 +4290,7 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
   >
     <div class="flex min-h-full flex-col">
       <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column layout-boundary flex min-w-0 flex-col"
       >
         <ListTabHeader
           title="Source"
@@ -4241,8 +4302,9 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
 
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
-            v-model:search="search"
-            search-label="Search in folder"
+            v-model:query="query"
+            filter-label="Filter in folder"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-source.csv"
             :storage-href="`/object-storage/${bucket}`"
@@ -4263,29 +4325,13 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 aria-label="Source files"
               >
                 <template #cell-name="{ row }">
-                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                    <i
-                      :class="row.icon"
-                      class="shrink-0 text-body-lg text-(--text-muted)"
-                      aria-hidden="true"
-                    />
-                    <Button
-                      v-if="row.kind !== 'file'"
-                      variant="link"
-                      class="min-w-0 max-w-full"
-                      :title="row.name"
-                      :aria-label="row.kind === 'parent' ? 'Up one folder' : `Open ${row.name}`"
-                      @click="openRow(row)"
-                    >
-                      <span class="truncate">{{ row.name }}</span>
-                    </Button>
-                    <span
-                      v-else
-                      class="truncate text-body-sm text-(--text-default)"
-                      :title="row.name"
-                      >{{ row.name }}</span
-                    >
-                  </div>
+                  <TableCellLink
+                    :label="row.name"
+                    :icon="row.icon"
+                    :description="row.kind === 'parent' ? 'Parent folder' : ''"
+                    :clickable="row.kind !== 'file'"
+                    @click="openRow(row)"
+                  />
                 </template>
                 <template #cell-size="{ value }">
                   <span class="text-body-sm text-(--text-muted)">{{ value }}</span>
@@ -4300,18 +4346,18 @@ export interface RecordListProps<T> extends VersionDetailListState<T> {
                 <template #empty>
                   <EmptyState
                     key="empty-state-1"
-                    v-if="search.trim()"
+                    v-if="filtered"
                     size="medium"
-                    icon="az az-search"
+                    icon="az az-filter-off"
                     title="No matching source files"
-                    :description="`Nothing matches ${search.trim()}.`"
+                    description="Nothing matches these filters."
                   >
                     <template #actions>
                       <Button
-                        label="Clear search"
+                        label="Clear filters"
                         variant="outline"
                         size="small"
-                        @click="search = ''"
+                        @click="query = emptyFilter()"
                       />
                     </template>
                   </EmptyState>
@@ -4674,18 +4720,50 @@ export function useVersionDescription(
 }
 ```
 
+## `composables/use-version-tabs.ts`
+
+```ts
+import { type EnterFrom, useEnterFrom } from '@aziontech/ui/use-enter-from'
+import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
+
+import type { VersionDetailTab, VersionDetailTabItem } from '../detail-version.vue'
+import { VERSION_TABS } from '../detail-version-states'
+
+export interface UseVersionTabsReturn {
+  /** The workspace tabs: the page's own, or the default set. */
+  tabs: ComputedRef<VersionDetailTabItem[]>
+  /** The label of the active tab. */
+  label: ComputedRef<string>
+  /** The edge the content of the active tab enters from. */
+  enterFrom: Readonly<Ref<EnterFrom | null>>
+}
+
+export function useVersionTabs(
+  custom: MaybeRefOrGetter<VersionDetailTabItem[] | undefined>,
+  active: MaybeRefOrGetter<VersionDetailTab>
+): UseVersionTabsReturn {
+  const tabs = computed(() => toValue(custom) ?? VERSION_TABS)
+  const label = computed(() => tabs.value.find((tab) => tab.value === toValue(active))?.label ?? '')
+  const { enterFrom } = useEnterFrom(() => tabs.value.map((tab) => tab.value), active)
+  return { tabs, label, enterFrom }
+}
+```
+
 ## `parts/list-controls.vue`
 
 ```ts
 <script setup lang="ts">
   import type { TableExposed } from '@aziontech/ui/data-table'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
 
   export interface ListControlsProps {
-    /** The placeholder and accessible name of the search field. */
-    searchLabel: string
+    /** The placeholder and accessible name of the filter. */
+    filterLabel: string
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
     /** The table the Download CSV button exports; null until it mounts. */
     table: TableExposed | null
     /** The file name of the CSV export. */
@@ -4696,26 +4774,19 @@ export function useVersionDescription(
 
   withDefaults(defineProps<ListControlsProps>(), { storageHref: '' })
 
-  const search = defineModel<string>('search', { required: true })
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
 </script>
 
 <template>
-  <header class="flex items-center gap-(--layout-group-gap)">
-    <div class="flex min-w-36 grow basis-(--container-2xs)">
-      <Input
-        v-model="search"
-        size="medium"
-        :placeholder="searchLabel"
-        :aria-label="searchLabel"
-        class="w-full"
-      >
-        <template #leading>
-          <i
-            class="az az-search"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
+  <header class="flex items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :placeholder="filterLabel"
+        :aria-label="filterLabel"
+      />
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip
@@ -4828,11 +4899,13 @@ export function useVersionDescription(
   export interface ModifiedByProps {
     /** Who made the last change; the avatar names them in a tooltip. */
     author: string
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When the last change was made, as an ISO 8601 string; shown as a relative time. */
     modifiedAt: string
   }
 
-  const props = defineProps<ModifiedByProps>()
+  const props = withDefaults(defineProps<ModifiedByProps>(), { authorAvatar: '' })
 
   const { formatRelativeTime } = useLocale()
   const modifiedAgo = computed(() =>
@@ -4844,6 +4917,7 @@ export function useVersionDescription(
   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
     <Tooltip :content="author">
       <Avatar
+        :src="authorAvatar"
         :alt="author"
         :label="author"
         size="small"
@@ -4863,9 +4937,9 @@ export function useVersionDescription(
   import EmptyState from '@aziontech/ui/empty-state'
 
   export interface TableEmptyProps {
-    /** The search term; when set, the state says nothing matches it and offers to clear it. */
-    search: string
-    /** The title when the search matches nothing. */
+    /** A filter is on; the state then says nothing matches it and offers to clear it. */
+    filtered: boolean
+    /** The title when the filter matches nothing. */
     noMatch: string
     /** The title when the version holds no record yet. */
     emptyTitle: string
@@ -4885,16 +4959,16 @@ export function useVersionDescription(
 
 <template>
   <EmptyState
-    v-if="search.trim()"
+    v-if="filtered"
     key="no-match"
     size="medium"
-    icon="az az-search"
+    icon="az az-filter-off"
     :title="noMatch"
-    :description="`Nothing matches ${search.trim()}.`"
+    description="Nothing matches these filters."
   >
     <template #actions>
       <Button
-        label="Clear search"
+        label="Clear filters"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('clear', event)"

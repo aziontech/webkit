@@ -116,6 +116,6 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 
 ## Related
 
-- `state/state-error-page` — the error pages of Azion's own console, site and docs.
-- `FlowDiagram` — the request path (`nodes` + `edges`, `uniform`, `orientation="responsive"`).
-- `state/state-async-submit` — a failed build or deploy inside the console.
+- `state/state-error-page`: the error pages of Azion's own console, site and docs.
+- `FlowDiagram`: the request path (`nodes` + `edges`, `uniform`, `orientation="responsive"`).
+- `state/state-async-submit`: a failed build or deploy inside the console.

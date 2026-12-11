@@ -304,9 +304,7 @@ describe('Conversation', () => {
     log.scrollTop = 0
     log.dispatchEvent(new Event('scroll'))
     await frame()
-    expect(getByTestId('conversation__scroll-to-latest')).toHaveAccessibleName(
-      'Scroll to the latest message'
-    )
+    expect(getByTestId('conversation__scroll-to-latest')).toHaveAccessibleName('Jump to latest')
     await expectNoA11yViolations(container)
   })
 

@@ -187,9 +187,9 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-alerts` — the full alert queue with severity trends.
-- `dashboard/dashboard-health-score` — the same services as one experience score.
-- `dashboard/dashboard-analytics` — volume and status codes over a longer period.
+- `dashboard/dashboard-alerts`: the full alert queue with severity trends.
+- `dashboard/dashboard-health-score`: the same services as one experience score.
+- `dashboard/dashboard-analytics`: volume and status codes over a longer period.
 
 ## Variants
 

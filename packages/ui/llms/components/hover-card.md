@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- A one-line label or hint for an icon → use `tooltip`.
-- Content the user must act on (buttons, forms) or must be able to reach by touch → use `popover`.
+- A one-line label or hint for an icon: use `tooltip`.
+- Content the user must act on (buttons, forms) or must be able to reach by touch: use `popover`.
 - The only place a piece of information appears. Hover and focus are not available everywhere; the card must repeat what the destination already shows.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tooltip](tooltip.md) — plain-text hint, same hover-and-focus model, no rich content.
-- [popover](popover.md) — click-opened panel with focus management for interactive content; same positioning.
-- [avatar](avatar.md), `tag` — typical content of a card.
+- [tooltip](tooltip.md): plain-text hint, same hover-and-focus model, no rich content.
+- [popover](popover.md): click-opened panel with focus management for interactive content; same positioning.
+- [avatar](avatar.md), `tag`: typical content of a card.
 
 ## Props
 
@@ -59,14 +59,16 @@
 
 ## Sub-components
 
-- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
+The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it.
+
+- `hover-card-trigger/hover-card-trigger.vue`: wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` with scope `{ isOpen: boolean }` — the previewed element.
-- `hover-card-content/hover-card-content.vue` — the floating card. Teleported to `body`, rendered only while open, positioned by the root, `data-testid` `hover-card-content`, `data-state`, `data-side`, `data-align`. Entering it with the pointer cancels a pending close and leaving it schedules one, so the pointer can travel from the trigger to the card; focus entering it does the same and focus leaving it to anything but the trigger schedules the close. `Tab` past its last focusable element moves to the element after the trigger in the page, `Shift+Tab` from its first returns to the trigger. It has no role: it is description text for the trigger, not a dialog, and takes focus only when it holds a link or another focusable element.
+  - Slots: `default` with scope `{ isOpen: boolean }`, the previewed element.
+- `hover-card-content/hover-card-content.vue`: the floating card. Teleported to `body`, rendered only while open, positioned by the root, `data-testid` `hover-card-content`, `data-state`, `data-side`, `data-align`. Entering it with the pointer cancels a pending close and leaving it schedules one, so the pointer can travel from the trigger to the card; focus entering it does the same and focus leaving it to anything but the trigger schedules the close. `Tab` past its last focusable element moves to the element after the trigger in the page, `Shift+Tab` from its first returns to the trigger. It has no role: it is description text for the trigger, not a dialog, and takes focus only when it holds a link or another focusable element.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — the card content.
+  - Slots: `default`: the card content.
 
 ## v-model
 
@@ -119,6 +121,7 @@ No built-in strings: the card shows only consumer content.
 
 ```vue
 <script setup>
+  import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import HoverCard from '@aziontech/ui/hover-card'
   import Link from '@aziontech/ui/link'
@@ -132,12 +135,16 @@ No built-in strings: the card shows only consumer content.
         <Link
           href="https://example.com/people/jane-doe"
           label="Jane Doe"
-          size="small"
+          inline
         />
       </HoverCard.Trigger>
       <HoverCard.Content>
         <div class="flex items-center gap-(--spacing-sm)">
-          <Avatar label="Jane Doe" />
+          <Avatar
+            :src="janeDoeAvatar"
+            label="Jane Doe"
+            alt="Jane Doe"
+          />
           <div class="flex flex-col">
             <span class="text-label-md text-(--text-default)">Jane Doe</span>
             <span class="text-body-sm text-(--text-muted)">jane.doe@example.com</span>
@@ -159,7 +166,7 @@ No built-in strings: the card shows only consumer content.
 <script setup>
   import HoverCard from '@aziontech/ui/hover-card'
   import Link from '@aziontech/ui/link'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 </script>
 
 <template>
@@ -179,10 +186,9 @@ No built-in strings: the card shows only consumer content.
       <HoverCard.Content>
         <div class="flex items-center justify-between gap-(--spacing-sm)">
           <span class="text-label-md text-(--text-default)">acme-store</span>
-          <Tag
+          <StatusIndicator
             label="Active"
             severity="success"
-            size="small"
           />
         </div>
         <dl class="grid grid-cols-2 gap-(--spacing-xs) text-body-sm">
@@ -215,7 +221,7 @@ No built-in strings: the card shows only consumer content.
         <Link
           href="https://example.com/people/jane-doe"
           label="Jane Doe"
-          size="small"
+          inline
         />
       </HoverCard.Trigger>
       <HoverCard.Content>

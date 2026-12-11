@@ -24,16 +24,16 @@
 
 ## Don’t
 
-- A card that saves on its own → put the actions in the card footer.
-- A drawer or dialog form → use the `PanelFooter` of `drawer` or `dialog`.
-- A one-off confirmation → use `confirm-dialog`.
+- A card that saves on its own: put the actions in the card footer.
+- A drawer or dialog form: use the `PanelFooter` of `drawer` or `dialog`.
+- A one-off confirmation: use `confirm-dialog`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
-- [settings-group](settings-group.md) — the bands the bar saves.
-- [confirm-dialog](confirm-dialog.md) — the guard shown when someone leaves with unsaved changes.
+- [button](button.md): the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
+- [settings-group](settings-group.md): the bands the bar saves.
+- [confirm-dialog](confirm-dialog.md): the guard shown when someone leaves with unsaved changes.
 
 ## Props
 

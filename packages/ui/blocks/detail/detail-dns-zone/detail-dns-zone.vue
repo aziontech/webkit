@@ -3,6 +3,7 @@
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { computed, reactive, ref, useId, watch } from 'vue'
 
   import { DNS_ZONE_POLICY_TYPES } from './dns-zone-policy'
@@ -113,6 +114,10 @@
     { value: 'main-settings', label: 'Main settings' },
     { value: 'records', label: 'Records' }
   ]
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const settingsOf = (source: DnsZoneDetailZone): DnsZoneDetailSettings => ({
     name: source.name,
@@ -200,7 +205,7 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div class="sticky top-0 z-10 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -213,10 +218,15 @@
 
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <DnsZoneSettingsTab
         v-if="activeTab === 'main-settings'"
+        :data-enter-from="enterFrom ?? undefined"
         :settings="settings"
         :errors="errors"
         :zone="zone"
@@ -232,6 +242,7 @@
 
       <DnsZoneRecordsTab
         v-else
+        :data-enter-from="enterFrom ?? undefined"
         :zone="zone"
         :collection="collection"
         :loading="loading"

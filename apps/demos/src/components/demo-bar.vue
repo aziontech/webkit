@@ -36,6 +36,7 @@
       onboarding: 'Onboarding',
       assistant: 'Agent',
       conversation: 'Agent: a conversation',
+      chatApp: 'Chat app: full screen',
       inbox: 'Support: ticket inbox',
       newTicket: 'Support: create a ticket',
       ticket: 'Support: ticket',
@@ -65,6 +66,7 @@
       onboarding: 'Onboarding',
       assistant: 'Agente',
       conversation: 'Agente: uma conversa',
+      chatApp: 'App de chat: tela cheia',
       inbox: 'Suporte: caixa de tickets',
       newTicket: 'Suporte: criar um ticket',
       ticket: 'Suporte: ticket',
@@ -104,6 +106,7 @@
       label: t.value.conversation,
       icon: 'az az-comments'
     },
+    { value: '/app/chat', label: t.value.chatApp, icon: 'az az-comment' },
     { value: '/app/support', label: t.value.inbox, icon: 'az az-ticket' },
     { value: '/app/support/tickets/new', label: t.value.newTicket, icon: 'az az-plus' },
     {

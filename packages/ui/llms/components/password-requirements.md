@@ -19,14 +19,14 @@
 
 ## Don’t
 
-- A sign-in password field → render `password-input` alone; the rules do not apply to an existing password.
-- A free-form strength meter → not provided; compose your own.
+- A sign-in password field: render `password-input` alone; the rules do not apply to an existing password.
+- A free-form strength meter: not provided; compose your own.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [password-input](password-input.md) — the control whose value this checklist evaluates.
-- [field](field.md) — place both inside one `Field` so the label and description stay together.
+- [password-input](password-input.md): the control whose value this checklist evaluates.
+- [field](field.md): place both inside one `Field` so the label and description stay together.
 
 ## Props
 

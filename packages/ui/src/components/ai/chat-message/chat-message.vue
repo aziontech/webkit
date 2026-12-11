@@ -79,7 +79,8 @@
   )
   const alignment = computed(() => conversation?.alignment.value ?? 'split')
   const busy = computed<boolean>(() => props.status === 'pending' || props.status === 'streaming')
-  const showActions = () => props.status === 'success' && Boolean(slots.actions)
+  const showTime = () => props.from === 'user' && Boolean(props.timestamp)
+  const showActions = () => props.status === 'success' && (Boolean(slots.actions) || showTime())
 
   const bodyEl = ref<HTMLElement | null>(null)
   const editorEl = ref<InstanceType<typeof Textarea> | null>(null)
@@ -172,8 +173,8 @@
     'data-[from=user]:pointer-coarse:opacity-100'
 
   const CONTENT_CLASS =
-    'flex min-w-0 flex-col gap-(--spacing-md) text-body-prose-md text-(--text-default) break-words ' +
-    'data-[from=user]:gap-(--spacing-sm) data-[from=user]:rounded-(--shape-card) data-[from=user]:bg-(--bg-selected) ' +
+    'flex min-w-0 flex-col gap-(--spacing-sm) text-body-prose-md text-(--text-default) break-words ' +
+    'data-[from=user]:rounded-(--shape-card) data-[from=user]:rounded-ee-none data-[from=user]:bg-(--bg-surface-raised) ' +
     'data-[from=user]:px-(--spacing-md) data-[from=user]:py-(--spacing-sm) ' +
     'data-[from=system]:text-body-sm data-[from=system]:text-(--text-muted) data-[from=system]:text-center'
 </script>
@@ -188,7 +189,7 @@
     :data-status="status"
     :data-alignment="alignment"
     :data-grouped="grouped || null"
-    class="group/message flex w-full min-w-0 data-[from=user]:data-[alignment=split]:justify-end data-[from=system]:justify-center data-[grouped]:-mt-(--spacing-md)"
+    class="group/message flex w-full min-w-0 data-[from=user]:data-[alignment=split]:justify-end data-[from=system]:justify-center data-[grouped]:-mt-(--spacing-xs)"
   >
     <div
       :data-from="from"
@@ -247,7 +248,6 @@
         ref="bodyEl"
         :data-from="from"
         :data-testid="`${testId}__content`"
-        :title="from === 'user' && timestamp ? `\u2068${timestamp}\u2069` : undefined"
         :class="CONTENT_CLASS"
       >
         <slot />
@@ -280,6 +280,13 @@
         :data-from="from"
         :class="ACTIONS_CLASS"
       >
+        <span
+          v-if="showTime()"
+          aria-hidden="true"
+          :data-testid="`${testId}__time`"
+          class="px-(--spacing-xs) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums"
+          >{{ timestamp }}</span
+        >
         <slot name="actions" />
       </div>
     </div>

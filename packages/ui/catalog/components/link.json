@@ -64,7 +64,7 @@
    "notes": "The link text. Fallback: `label`, then the locale catalog."
   }
  ],
- "purpose": "Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI — Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).",
+ "purpose": "Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).",
  "useWhen": [
   "Use Link when the text takes the person to another page, resource or URL.",
   "A standalone navigation link: a domain, a repository, a docs page, \"View all\".",
@@ -72,12 +72,13 @@
   "A link inside a sentence: set `inline`, so it takes the size of the text around it and keeps the underline at rest."
  ],
  "avoidWhen": [
-  "An action that changes something instead of navigating → use `button`.",
-  "A text action that runs something instead of navigating → use `button` with `variant=\"link\"`."
+  "An action that changes something instead of navigating: use `button`.",
+  "A text action that runs something instead of navigating: use `button` with `variant=\"link\"`.",
+  "A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover."
  ],
  "related": [
-  "`button` — set `href` when a link must look like a button.",
-  "`breadcrumb` — a trail of links for hierarchical location."
+  "`button`: set `href` when a link must look like a button.",
+  "`breadcrumb`: a trail of links for hierarchical location."
  ],
  "bestPractices": [
   "Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).",

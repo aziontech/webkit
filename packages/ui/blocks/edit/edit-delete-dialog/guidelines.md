@@ -7,7 +7,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 - Use edit-delete-dialog when the user deletes a resource from the UI and must type its name.
 - Any permanent delete of a resource, a folder of files or a record, opened from the row Delete action of `view/view-table`, `view/view-file-browser` or `detail/detail-dns-zone`.
 - The resource takes other things with it (settings, instances, files) and the user must read that before confirming.
-- A delete that lives in a settings page as its own row (the danger zone): use the SettingsRow variant, a labelled field inside the same medium `ConfirmDialog` opened from an outlined `Item`.
+- A delete that lives in a settings page as its own row (the danger zone): use the SettingsRow variant, a labelled field inside the same small `ConfirmDialog` opened from an outlined `Item`.
 
 ## When not to use
 
@@ -20,7 +20,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 
 ### A. Dialog and trigger — `ConfirmDialog`, `Button` (required)
 
-`ConfirmDialog` at `size="medium"`, bound with `v-model:open`, closed by default. Its `#trigger` slot holds the visible `Button variant="danger"` that opens it; in a list the trigger is the row menu's Delete option instead. The title reads Delete plus the resource kind, the same string as the trigger. The body goes in the default slot; the dialog's own Cancel and Delete buttons take `confirm-label`, `cancel-label`, `:confirmation-phrase` and `:loading`.
+`ConfirmDialog` at its default `small` width (never widened for the alert or the sentence), bound with `v-model:open`, closed by default. Its `#trigger` slot holds the visible `Button variant="danger"` that opens it; in a list the trigger is the row menu's Delete option instead. The title reads Delete plus the resource kind, the same string as the trigger. The body goes in the default slot; the dialog's own Cancel and Delete buttons take `confirm-label`, `cancel-label`, `:confirmation-phrase` and `:loading`.
 
 ### B. Consequence — `Alert`, `Link` (required)
 
@@ -28,7 +28,7 @@ A `severity="warning"` `Alert` first in the body states that the action cannot b
 
 ### C. Typed confirmation — `ConfirmDialog` `confirmation-phrase` (required)
 
-Pass the resource name as `confirmation-phrase`; never hand-write the field. `ConfirmDialog` renders the prompt "Type `resource-01` to confirm." with the name in code type and a full-width `Input` labelled by it, moves focus into the field on open, and keeps Delete disabled until the typed text matches the name exactly (case-sensitive, the ends trimmed). Enter in the field confirms only when it matches. The field empties each time the dialog opens, never as it closes, so the content stays put during the exit motion. Every typed confirmation in Azion UI follows this one rule.
+Pass the resource name as `confirmation-phrase`; never hand-write the field. `ConfirmDialog` renders the prompt "Type `resource-01` to confirm." with the name in a `CopyText`, so the reader copies it in one click, and a full-width `Input` named by that sentence, moves focus into the field on open, and keeps Delete disabled until the typed text matches the name exactly (case-sensitive, the ends trimmed). Enter in the field confirms only when it matches. The field empties each time the dialog opens, never as it closes, so the content stays put during the exit motion. Every typed confirmation in Azion UI follows this one rule.
 
 ### D. Trigger — `Button` (required)
 
@@ -116,14 +116,14 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: the danger trigger is visible (`v-model:open` false); opening it shows the warning, the name chip and the empty input with Delete resource disabled.
-- SettingsRow: the settings-page danger zone; an outlined `Item` row opens the medium `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
+- SettingsRow: the settings-page danger zone; an outlined `Item` row opens the small `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
 - Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go. A refusal with no `usedBy` keeps Delete live (in a live flow the typed name stays in the field).
 
 ## Related
 
-- `view/view-table` — the row menu Delete that opens this dialog.
-- `view/view-file-browser` — Delete on a file or folder row.
-- `detail/detail-dns-zone` — Delete on a record of a resource.
-- `settings/settings-form` — where the SettingsRow variant sits.
-- `state/state-async-submit` — a long-running request that reports back later.
-- `ConfirmDialog` — the dialog this block fills; see `skills/azion-ui-form` for the Dialog form type.
+- `view/view-table`: the row menu Delete that opens this dialog.
+- `view/view-file-browser`: Delete on a file or folder row.
+- `detail/detail-dns-zone`: Delete on a record of a resource.
+- `settings/settings-form`: where the SettingsRow variant sits.
+- `state/state-async-submit`: a long-running request that reports back later.
+- `ConfirmDialog`: the dialog this block fills; see `skills/azion-ui-form` for the Dialog form type.

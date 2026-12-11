@@ -6,15 +6,15 @@ status: implemented
 spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 11422c689bb16b671be7736072e3d21d0a3e77fed71be678770e8e786112fab9
+last_updated: 2026-12-10
+checksum: faec51bb2223ba6f87b5050548cbe78194ecb6dc1928ae1031dbdbddaef0ac7d
 ---
 
 # CompetitorComparisonSection — Component Spec
 
 ## Purpose
 
-The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor logo) stays pinned while the page scrolls. Each category opens with a heading row; each cell is a support glyph — full, partial or none — named by a tooltip and by screen-reader text and keyed in a one-line legend above the table (each glyph with its label, for touch and keyboard readers who never see the tooltip), and a capability with a definition carries a `hint` glyph that opens it as a short note. It is a page section — the site places it from a `{ _id: 'competitor-comparison-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `brand`, `hint` and `tooltip`.
+The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor logo) stays pinned while the page scrolls. Each category opens with a heading row; each cell is a support glyph (full, partial or none) named by a tooltip and by screen-reader text and keyed in a one-line legend above the table (each glyph with its label, for touch and keyboard readers who never see the tooltip), and a capability with a definition carries a `hint` glyph that opens it as a short note. It is a page section (the site places it from a `{ _id: 'competitor-comparison-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `brand`, `hint` and `tooltip`.
 
 ## When to use
 
@@ -22,14 +22,14 @@ The capability-by-capability comparison of Azion with one competitor on a migrat
 
 ## When NOT to use
 
-- To compare Azion's own plans or support tiers → use `plan-comparison-section`.
-- For price cards with a billing-period toggle → use `pricing-plans-section`.
+- To compare Azion's own plans or support tiers: use `plan-comparison-section`.
+- For price cards with a billing-period toggle: use `pricing-plans-section`.
 
 ## Related
 
-- `plan-comparison-section` — the plan-by-plan matrix of Pricing.
-- `tooltip` — names each support glyph on hover and focus.
-- `third-party-logo` — draws the competitor's mark right on both themes.
+- `plan-comparison-section`: the plan-by-plan matrix of Pricing.
+- `tooltip`: names each support glyph on hover and focus.
+- `third-party-logo`: draws the competitor's mark right on both themes.
 
 ## Best practices
 
@@ -112,7 +112,7 @@ The capability-by-capability comparison of Azion with one competitor on a migrat
 
 - The competitor head is a `ThirdPartyLogo` (`data-testid="competitor-comparison-section__competitor-logo"`) whose `data-route` is `pair` (light/dark files), `single` (one file) or `wordmark` (the name as text: no logo and no registry entry, or before the registry loads)
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed` (each hint owns its open state)
-- Empty: when `groups` is empty the band renders nothing but its root — no header, no table
+- Empty: when `groups` is empty the band renders nothing but its root, no header, no table
 
 ## Motion & Animations
 
@@ -124,7 +124,7 @@ _none_
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | typography (column heads, category heads)    | `.text-overline-md`                                                                                                |
 | typography (row heads)                       | `.text-label-md`                                                                                                   |
-| category head text                           | `var(--text-default)` after a 2px start bar in `var(--primary)` (`competitor-comparison-section__group-title`)     |
+| category head text                           | `var(--primary)`, the logo orange (`competitor-comparison-section__group-title`, EB-2)                            |
 | column head text (aligned to the start)      | `var(--text-muted)`                                                                                                |
 | row head text                                | `var(--text-default)`                                                                                              |
 | full / partial / none glyph                  | `var(--success-mark)` / `var(--text-muted)` / `var(--text-muted)`                                                  |
@@ -145,10 +145,10 @@ _none_
 - Visible focus: owned by the composed `hint` and `tooltip` triggers.
 - Keyboard map: `Tab` reaches each definition's hint glyph; `Enter` / `Space` opens its note and `Esc` closes it (owned by `hint`).
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the table carries a `caption`, `scope="col"` heads, a `scope="colgroup"` head per category and a `scope="row"` head per capability, so each value is announced with its row and column. The glyphs are `aria-hidden` and every cell carries its level as `sr-only` text; the competitor logo is a `ThirdPartyLogo` named by the platform, inside a head cell that carries the same name.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text and glyph colours are the tokens above. The glyphs on `--bg-canvas`: `--success-mark` Lc 67.0 / 4.43:1 (light) and Lc 49.6 / 7.69:1 (dark); `--text-muted` Lc 80.8 / 7.06:1 (light) and Lc 60.7 / 9.90:1 (dark). The category heads are `--text-default` with a decorative bar in the logo orange (`--primary`); every part passes WCAG 2 AA with no exception (owner decision 2026-11-22).
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text and glyph colours are the tokens above. The glyphs on `--bg-canvas`: `--success-mark` Lc 67.0 / 4.43:1 (light) and Lc 49.6 / 7.69:1 (dark); `--text-muted` Lc 80.8 / 7.06:1 (light) and Lc 60.7 / 9.90:1 (dark). The category heads are the logo orange `--primary`: AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10).
 - Never colour alone: each level has its own glyph and its label as tooltip and `sr-only` text, and the legend above the table pairs each glyph with its label for every reader.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the hint and tooltip carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px — the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the hint and tooltip carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px: the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
 
 ## Internationalization
 
@@ -182,7 +182,7 @@ _none_
 ## Examples
 
 - Default
-- Registry — the competitor given by name only, its logo taken from the competitor registry, and the band reachable at `#compare`.
+- Registry: the competitor given by name only, its logo taken from the competitor registry, and the band reachable at `#compare`.
 
 ## Constraints — DO NOT
 

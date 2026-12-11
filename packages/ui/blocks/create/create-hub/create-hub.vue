@@ -57,6 +57,8 @@
     providersHref?: string
     /** The signed-in account shown at the bar's end. */
     accountName?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
     /** The link of a template card; defaults to `/create/templates/<slug>`. */
     templateHref?: (template: CreateHubTemplate) => string
   }
@@ -74,6 +76,7 @@
     homeHref: '/home',
     providersHref: '',
     accountName: 'name@example.com',
+    accountSrc: '',
     templateHref: undefined
   })
 
@@ -163,6 +166,7 @@
         <AppHeader.End>
           <AppHeaderAccount
             :name="accountName"
+            :src="accountSrc"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -182,12 +186,14 @@
                 project: select a
                 <Button
                   variant="link"
+                  inline
                   label="file"
                   @click="openFilePicker"
                 />
                 or a
                 <Button
                   variant="link"
+                  inline
                   label="folder"
                   @click="openFolderPicker"
                 />.

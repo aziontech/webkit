@@ -2,8 +2,8 @@
   import CopyButton from '@aziontech/ui/copy-button'
   import Hint from '@aziontech/ui/hint'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
 </script>
 
 <template>
@@ -30,10 +30,9 @@
     </KeyValueList.Group>
     <KeyValueList.Group label="Networking">
       <KeyValueList.Item label="Domain">
-        <Link
+        <TableCellLink
           label="shop.example.com"
           href="https://shop.example.com"
-          inline
         />
       </KeyValueList.Item>
       <KeyValueList.Item label="Region">

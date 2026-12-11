@@ -16,12 +16,12 @@
   "A tour of three or four views of one screen."
  ],
  "avoidWhen": [
-  "For a screenshot with copy beside it — use `MediaSplitSection`.",
-  "For code — use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`."
+  "For a screenshot with copy beside it: use `MediaSplitSection`.",
+  "For code: use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`."
  ],
  "related": [
-  "`ConsoleMockup` — the console scenes it frames.",
-  "`ToggleGroup` — the tab control.",
+  "`ConsoleMockup`: the console scenes it frames.",
+  "`ToggleGroup`: the tab control.",
   "`Texture`, `RegistrationFrame`, `ModuleHeader`."
  ],
  "bestPractices": [

@@ -62,6 +62,7 @@
           >
             <div class="flex items-center gap-(--spacing-xs)">
               <Avatar
+                :src="form.avatar"
                 :label="initials"
                 :alt="`${form.firstName} ${form.lastName}`"
               />

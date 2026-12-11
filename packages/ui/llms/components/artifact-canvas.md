@@ -23,26 +23,26 @@
 
 ## Don’t
 
-- A short snippet that fits the message → `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.
-- A setting or a form the reader must fill → `Drawer` with the form.
-- Help text about the page → `HelpPanel`.
+- A short snippet that fits the message: `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.
+- A setting or a form the reader must fill: `Drawer` with the form.
+- Help text about the page: `HelpPanel`.
 - A narrow screen: show the same canvas in a full-height `Drawer` instead of a side pane (see Responsive).
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [artifact-preview](artifact-preview.md) — the card in the message; its Open opens this canvas.
-- [response-branches](response-branches.md) — the version pager the toolbar reuses.
-- [resizable](resizable.md) — the split the owner puts the canvas in (pane, handle, collapse).
-- [chat-message](chat-message.md), `conversation` — the thread beside the canvas.
-- [copy-button](copy-button.md) — the Copy control.
+- [artifact-preview](artifact-preview.md): the card in the message; its Open opens this canvas.
+- [response-branches](response-branches.md): the version pager the toolbar reuses.
+- [resizable](resizable.md): the split the owner puts the canvas in (pane, handle, collapse).
+- [chat-message](chat-message.md), `conversation`: the thread beside the canvas.
+- [copy-button](copy-button.md): the Copy control.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `—` | true | File name or title of the artifact (`top-orders.sql`); names the panel. |
-| `meta` | `string` | `''` | false | Facts that help recognize it, after the title: language, size, rows (`SQL · 12 lines`). |
+| `meta` | `string` | `''` | false | Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`). |
 | `type` | `'code' \| 'table' \| 'document'` | `'document'` | false | What the artifact is; picks the icon and `data-type`. The body is always the owner's slot. |
 | `versions` | `number` | `1` | false | How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager. |
 | `copyValue` | `string` | `''` | false | Text the Copy control puts on the clipboard, of the version shown. Empty hides Copy. |
@@ -66,7 +66,7 @@
 
 ## Sub-components
 
-_none_ — monolithic. The split and the handle are `Resizable`'s; the pager is `ResponseBranches`. Exposes `focus()`, which moves focus to the panel title (`tabindex="-1"`) for the owner to call after opening.
+_none_: monolithic. The split and the handle are `Resizable`'s; the pager is `ResponseBranches`. Exposes `focus()`, which moves focus to the panel title (`tabindex="-1"`) for the owner to call after opening.
 
 ## v-model
 
@@ -205,7 +205,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
           ref="canvasEl"
           v-model:version="version"
           title="top-orders.sql"
-          :meta="`SQL · ${versions[version].split('\n').length} lines`"
+          :meta="`SQL, ${versions[version].split('\n').length} lines`"
           type="code"
           :versions="versions.length"
           :copy-value="versions[version]"
@@ -257,7 +257,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
     >
       <ArtifactCanvas
         title="cache-hits-by-country.csv"
-        meta="Last 7 days · 3 rows"
+        meta="Last 7 days, 3 rows"
         type="table"
         :streaming="streaming"
         download-href="data:text/csv;charset=utf-8,country,requests,hit"

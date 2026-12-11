@@ -1,11 +1,11 @@
 # DashboardScanResults (`dashboard/dashboard-scan-results`)
 
-> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a Link to its list. A Submissions card across the full width holds the filter row (an Input search and Selects for status, verdict and source) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `TableCellStatus`, `Link`, `Input`, `Select`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [Tag](../../components/tag.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -70,25 +70,30 @@ first.
 ### H. Held and flagged — `Card` (required)
 
 Two sentences with counts: deliveries held for a verdict, and alerts for items delivered before they
-were flagged. Each is followed by a link to its list. A card, not a chart, because these are
+were flagged. Each is followed by a link-styled button to its list. A card, not a chart, because these are
 exceptions to act on.
 
 ### I. Loading lines — `Skeleton` (required)
 
 Holds the summary card's sentences while the results load.
 
-### J. Exception links — `Link` (required)
+### J. Exception links — `Button` (required)
 
-`Held deliveries` and `Early delivery alerts`, each to the list that resolves it.
+`Held deliveries` and `Early delivery alerts`, each a `Button variant="link"` that emits `view-held` or
+`view-alerts`, so the app routes to the list that resolves it. Never a `Link` with a placeholder
+`href="#…"`: a link the block cannot point anywhere real is an event.
 
-### K. Search — `Input` (required)
+### K. Filter — `PropertyFilter` (required)
 
-`Search by name or submitter`, in the Submissions card's filter row.
+`Filter submissions`, alone in the Submissions card's filter row and growing to its width, the
+same model as the Applications list. Free text searches name, first submitter, category and type;
+the properties are Status (`In analysis`, `Completed`), Verdict, Source, Name and First submitter.
+Tokens filter the rows in the browser; the count and Clear filters sit beside the tokens.
 
-### L. Filters — `Select` (required)
+### L. Filter properties — `PropertyFilter` (required)
 
-Status, verdict and source, each with an "Any" option (`Any status`, `Any verdict`, `Any source`) and
-an `aria-label`.
+Each property lists its values with labels, so the reader picks a verdict or a source instead of
+typing it. The whole set shows while no token is applied.
 
 ### M. Submissions — `DataTable` (required)
 
@@ -99,11 +104,12 @@ card of label and value lines, so the verdict is never cut off.
 ### N. Empty regions — `EmptyState` (required)
 
 `No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut,
-`No items yet` in sources, and `No matching items` / `Change the search or the filters.` in the table.
+`No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
 
-### O. Verdict — `TableCellStatus` (required)
+### O. Verdict — `Tag` (required)
 
-The verdict of each row, in the same hue as its donut slice.
+The verdict of each row, a medium `Tag` in the same hue as its donut slice. A verdict is a result, not a
+state the item moves through, so it is a `Tag`, never a `TableCellStatus`.
 
 ### P. Load failure — `Alert` (required)
 
@@ -118,17 +124,19 @@ The block takes its records through props and emits every action; it fetches not
 | `summary`       | `ScanResultsSummary`      | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state.                                          |
 | `verdictSplit`  | `ChartSeries[]`           | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`.                                           |
 | `sources`       | `BarListItem[]`           | One bar per source. `[]` shows `No items yet`.                                                                                  |
-| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the search and the filters run on them in the browser. `[]` shows `No items yet`.                         |
+| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the filter tokens run on them in the browser. `[]` shows `No items yet`.                                  |
 | `loading`       | `boolean`                 | The period is loading: every region shows its Skeleton.                                                                         |
 | `error`         | `string`                  | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `defaultSearch` | `string`                  | The Submissions search the dashboard opens with.                                                                                |
+| `defaultSearch` | `string`                  | The free-text filter token the Submissions table opens with.                                                                    |
 
-| Event     | Payload   | When                             |
-| --------- | --------- | -------------------------------- |
-| `refresh` | `(event)` | Refresh in the page heading.     |
-| `retry`   | `(event)` | Retry in the page's error alert. |
+| Event         | Payload   | When                                                  |
+| ------------- | --------- | ----------------------------------------------------- |
+| `refresh`     | `(event)` | Refresh in the page heading.                          |
+| `retry`       | `(event)` | Retry in the page's error alert.                      |
+| `view-held`   | `(event)` | `Held deliveries` in the Held and flagged card.       |
+| `view-alerts` | `(event)` | `Early delivery alerts` in the Held and flagged card. |
 
-The `Held deliveries` and `Early delivery alerts` links point at `#held` and `#alerts`; point them at your pages. To go live, render the block from a page that owns the request and pass what it returns:
+Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
@@ -157,7 +165,7 @@ Then delete `sample.ts` and its import.
 
 - Keep verdict colors identical in the donut and the table.
 - Put the exceptions (held, delivered then flagged) in sentences with links, so each leads to an action.
-- Offer an "Any" option on every filter so the default is the whole set.
+- Use one `PropertyFilter` for the search and every filter, as the Applications list does.
 - When nothing was ever submitted, replace the filters and the table with one empty state.
 
 ## Don't
@@ -173,11 +181,11 @@ Then delete `sample.ts` and its import.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.
 - **Exception sentences:** count first, past tense, period. `12 deliveries held for a verdict now, 4 in the last 24 hours.`
 - **Links:** the destination, not "Click here". `Held deliveries`.
-- **No-match state:** `No matching items` / `Change the search or the filters.`
+- **No-match state:** `No matching items` / `Change or clear the filters.`
 
 ## Accessibility
 
-- Refresh, search and every filter have an `aria-label`.
+- Refresh and the filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
 - Verdicts are words in a `Tag`, never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
@@ -188,7 +196,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -201,7 +209,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the code below)
 - `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
-- `SubmissionsNoMatch` — A Submissions search that matches no item: the figures and charts keep the period, and the table keeps its search and filters over an empty state that says says No matching items.
+- `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over an empty state that says No matching items.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.
@@ -306,6 +314,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
   }>()
 
   const blocked = computed(() => props.loading || props.error !== '')
@@ -327,8 +337,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Scan results"
         description="Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged."
@@ -439,9 +449,19 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :loading="loading"
           :error="error"
           :format-count="formatCount"
+          @view-held="(event: MouseEvent) => emit('view-held', event)"
+          @view-alerts="(event: MouseEvent) => emit('view-alerts', event)"
         />
+      </div>
 
-        <ChartCard :span="12">
+      <div
+        :data-empty="(!blocked && !submissions.length) || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
+        <ChartCard
+          :span="12"
+          class="flex-1"
+        >
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
               <ChartCard.Title>Submissions</ChartCard.Title>
@@ -467,6 +487,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :heading-level="3"
               v-else
               size="small"
+              class="flex-1"
               icon="az az-file"
               title="No items yet"
               description="Items sent for analysis inline or through the API appear here."
@@ -707,50 +728,12 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 ]
 ```
 
-## `parts/filter-select.vue`
-
-```ts
-<script setup lang="ts">
-  import Select from '@aziontech/ui/select'
-
-  import type { ScanFilterOption } from '../scan-results-config'
-
-  export interface FilterSelectProps {
-    /** Accessible name of the filter. */
-    label: string
-    /** The options; the first one keeps every row. */
-    options: ScanFilterOption[]
-  }
-
-  const props = defineProps<FilterSelectProps>()
-
-  const value = defineModel<string>({ required: true })
-
-  const displayValue = (current: unknown) =>
-    props.options.find((option) => option.value === current)?.label ?? String(current)
-</script>
-
-<template>
-  <div class="w-full sm:w-44">
-    <Select
-      :options="options"
-      v-model="value"
-      size="medium"
-      :display-value="displayValue"
-    >
-      <Select.Trigger :aria-label="label" />
-      <Select.Content />
-    </Select>
-  </div>
-</template>
-```
-
 ## `parts/held-flagged-card.vue`
 
 ```ts
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
 
   import type { ScanResultsSummary } from '../dashboard-scan-results.vue'
@@ -767,6 +750,11 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   }
 
   defineProps<HeldFlaggedCardProps>()
+
+  const emit = defineEmits<{
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
+  }>()
 </script>
 
 <template>
@@ -800,10 +788,10 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
               {{ formatCount(summary.held) }} deliveries held for a verdict now,
               {{ formatCount(summary.heldLast24h) }} in the last 24 hours.
             </p>
-            <Link
+            <Button
+              variant="link"
               label="Held deliveries"
-              href="#held"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-held', event)"
             />
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
@@ -811,10 +799,10 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
               {{ formatCount(summary.alertsOpen) }} open alerts of
               {{ formatCount(summary.alertsTotal) }} for items delivered before they were flagged.
             </p>
-            <Link
+            <Button
+              variant="link"
               label="Early delivery alerts"
-              href="#alerts"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-alerts', event)"
             />
           </div>
         </div>
@@ -832,9 +820,9 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import Tag from '@aziontech/ui/tag'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -843,13 +831,11 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     formatScanScore,
     formatScanSize,
     scanColumns,
+    scanFilterProperties,
+    scanSearchFields,
     scanSourceLabels,
-    scanSourceOptions,
-    scanStatusOptions,
-    scanVerdictOptions,
     scanVerdicts
   } from '../scan-results-config'
-  import FilterSelect from './filter-select.vue'
 
   export interface SubmissionsTableProps {
     /** Every submission of the period, filtered here. */
@@ -864,33 +850,23 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 
   const { formatNumber } = useLocale()
 
-  const search = ref(props.defaultSearch)
-  const status = ref('all')
-  const verdict = ref('all')
-  const source = ref('all')
+  const seedQuery = (search: string): PropertyFilterQuery => ({
+    tokens: search ? [{ operator: ':', value: search }] : [],
+    operation: 'and'
+  })
+  const query = ref<PropertyFilterQuery>(seedQuery(props.defaultSearch))
 
   const clearFilters = () => {
-    search.value = ''
-    status.value = 'all'
-    verdict.value = 'all'
-    source.value = 'all'
+    query.value = seedQuery('')
   }
 
-  const rows = computed(() =>
-    props.submissions.filter(
-      (row) =>
-        (status.value === 'all' ||
-          (status.value === 'analyzing') === (row.verdict === 'pending')) &&
-        (verdict.value === 'all' || row.verdict === verdict.value) &&
-        (source.value === 'all' || row.source === source.value)
-    )
-  )
   const matchingRows = computed(() =>
-    rows.value.filter((row) =>
-      matchesText(
-        row,
-        search.value,
-        scanColumns.flatMap((column) => column.accessorKey ?? [])
+    props.submissions.filter((row) =>
+      matchesQuery(
+        { ...row, status: row.verdict === 'pending' ? 'analyzing' : 'completed' },
+        query.value,
+        scanFilterProperties,
+        scanSearchFields
       )
     )
   )
@@ -898,37 +874,17 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <div class="min-w-36 grow basis-(--container-3xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          placeholder="Search by name or submitter"
-          aria-label="Search by name or submitter"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="scanFilterProperties"
+          :total-count="matchingRows.length"
+          :show-clear="loading || matchingRows.length > 0"
+          placeholder="Filter submissions"
+          aria-label="Filter submissions"
+        />
       </div>
-      <FilterSelect
-        v-model="status"
-        label="Status"
-        :options="scanStatusOptions"
-      />
-      <FilterSelect
-        v-model="verdict"
-        label="Verdict"
-        :options="scanVerdictOptions"
-      />
-      <FilterSelect
-        v-model="source"
-        label="Source"
-        :options="scanSourceOptions"
-      />
     </div>
     <DataTable
       :data="matchingRows"
@@ -946,7 +902,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
           size="small"
           icon="az az-search"
           title="No matching items"
-          description="Change the search or the filters."
+          description="Change or clear the filters."
         >
           <template #actions>
             <Button
@@ -968,9 +924,10 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
         </div>
       </template>
       <template #cell-verdict="{ row }">
-        <TableCellStatus
+        <Tag
           :label="scanVerdicts[row.verdict].label"
           :severity="scanVerdicts[row.verdict].severity"
+          size="medium"
         />
       </template>
       <template #cell-score="{ row }">
@@ -1005,6 +962,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 ```ts
 import type { ChartColor } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type {
@@ -1012,14 +970,6 @@ import type {
   ScanResultsSummary,
   ScanResultsVerdict
 } from './dashboard-scan-results.vue'
-
-/** One option of a Submissions filter. */
-export interface ScanFilterOption {
-  /** The value the filter writes. */
-  value: string
-  /** The label the filter shows. */
-  label: string
-}
 
 export const scanFigures: {
   key: keyof ScanResultsSummary
@@ -1091,62 +1041,47 @@ export const scanSourceLabels: Record<ScanResultsSource, string> = {
   scheduled: 'Scheduled scan'
 }
 
-export const scanStatusOptions: ScanFilterOption[] = [
+export const scanFilterProperties: FilteringProperty[] = [
   {
-    value: 'all',
-    label: 'Any status'
+    key: 'status',
+    label: 'Status',
+    operators: ['=', '!='],
+    options: [
+      { value: 'analyzing', label: 'In analysis' },
+      { value: 'completed', label: 'Completed' }
+    ]
   },
   {
-    value: 'analyzing',
-    label: 'In analysis'
+    key: 'verdict',
+    label: 'Verdict',
+    operators: ['=', '!='],
+    options: (['clean', 'suspicious', 'flagged', 'pending'] as const).map((value) => ({
+      value,
+      label: scanVerdicts[value].label
+    }))
   },
   {
-    value: 'completed',
-    label: 'Completed'
+    key: 'source',
+    label: 'Source',
+    operators: ['=', '!='],
+    options: (Object.keys(scanSourceLabels) as ScanResultsSource[]).map((value) => ({
+      value,
+      label: scanSourceLabels[value]
+    }))
+  },
+  {
+    key: 'name',
+    label: 'Name',
+    operators: [':', '!:', '=']
+  },
+  {
+    key: 'submitter',
+    label: 'First submitter',
+    operators: [':', '!:', '=']
   }
 ]
 
-export const scanVerdictOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any verdict'
-  },
-  {
-    value: 'clean',
-    label: 'Clean'
-  },
-  {
-    value: 'suspicious',
-    label: 'Suspicious'
-  },
-  {
-    value: 'flagged',
-    label: 'Flagged'
-  }
-]
-
-export const scanSourceOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any source'
-  },
-  {
-    value: 'inline',
-    label: 'Inline scan'
-  },
-  {
-    value: 'api',
-    label: 'API submission'
-  },
-  {
-    value: 'upload',
-    label: 'Manual upload'
-  },
-  {
-    value: 'scheduled',
-    label: 'Scheduled scan'
-  }
-]
+export const scanSearchFields = ['name', 'submitter', 'category', 'type']
 
 export const scanColumns: TableColumn[] = [
   {

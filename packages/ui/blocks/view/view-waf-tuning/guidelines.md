@@ -22,13 +22,13 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 `PageHeader` at `size="small"` titled Tuning, with a description that says what the list is and what to do with it. Actions: outlined Export to CSV (disabled while loading or empty) and the allow action, which reads Allow selected and is disabled until rows are checked, then reads "Allow 2 selected".
 
-### B. Threshold settings — `Field`, `Select`, `NumberInput`, `Input`, `IconButton`, `Tooltip` (required)
+### B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 
-A wrapping row above the table: a Time range `Select` (Last hour, Last 24 hours, Last 7 days) and a Minimum hits `NumberInput` (whole numbers from 0), each a `Field` with a visible label; a search `Input` named "Search matched requests" that grows to fill the row; and an outlined Refresh `IconButton` with its `Tooltip`. Settings apply as they change, with no Apply button. The row stays when the rule set has no match in the range, so the range can be widened from the empty state; the search and Minimum hits are disabled then, with nothing to filter.
+A wrapping settings row above the table: a bordered Time range `Select` (Last hour, Last 24 hours, Last 7 days) and a Minimum hits `NumberInput` (whole numbers from 0), each a `Field` with a visible label. Under it, the filter row: a `PropertyFilter` named "Filter matched requests" that grows to fill the row (free text, or Rule ID, Threat, Hits, IP address, Country and Path tokens; `/` focuses it), then an outlined Refresh `IconButton` with its `Tooltip`. Settings and filters apply as they change, with no Apply button. Both rows stay when the rule set has no match in the range, so the range can be widened from the empty state; the filter and Minimum hits are disabled then, with nothing to filter.
 
 ### C. Matches table — `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Alert` (required)
 
-A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns and Rule ID take a measured `minWidth`, so a cell always holds one whole value (a full IPv4 address, country or path); Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a small `EmptyState`: with a search set, No matching rules with an outlined Clear search; otherwise it names the minimum and the range and says how to widen them. When the matches fail to load, a danger `Alert` with Retry takes the card's place.
+A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns and Rule ID take a measured `minWidth`, so a cell always holds one whole value (a full IPv4 address, country or path); Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a small `EmptyState`: with a filter set, No matching rules with an outlined Clear filters; otherwise it names the minimum and the range and says how to widen them. When the matches fail to load, a danger `Alert` with Retry takes the card's place.
 
 ### D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
 
@@ -44,7 +44,7 @@ The block takes its matches through props and emits every action; it fetches not
 
 | Prop                  | Type                    | What it does                                                                                                                                                   |
 | --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the search filter them in the browser. `[]` by default: a rule set with no match in the range.           |
+| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the filter narrow them in the browser. `[]` by default: a rule set with no match in the range.           |
 | `v-model:range`       | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`.                                                                                        |
 | `loading`             | `boolean`               | The matches are loading: the settings and actions disable and the table shows skeleton rows.                                                                   |
 | `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Retry that replaces the table.                                                                |
@@ -53,7 +53,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
-| `defaultSearch`       | `string`                | The search the table opens with.                                                                                                                               |
+| `defaultSearch`       | `string`                | The free-text filter the table opens with.                                                                                                                     |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
@@ -113,7 +113,7 @@ Then delete `sample.ts` and the variants that import it.
 ## Copy
 
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
-- **No match:** "No matching rules", "No rule, IP address, country or path matches “cache”.", "Clear search".
+- **No match:** "No matching rules", "Nothing matches these filters.", "Clear filters".
 - **Settings labels:** "Time range", "Minimum hits".
 - **Empty after threshold:** "No rule reaches the minimum", "No rule matched 100 times or more in the last 24 hours. Lower the minimum hits or widen the time range."
 - **No match in the range:** "No matches in the last 24 hours", "This rule set matched no request in the last 24 hours. Widen the time range, or come back as traffic arrives.", with an outlined "Show the last 7 days" while a shorter range is set.
@@ -123,7 +123,7 @@ Then delete `sample.ts` and the variants that import it.
 
 ## Accessibility
 
-- Time range and Minimum hits have visible labels; the search and Refresh have accessible names.
+- Time range and Minimum hits have visible labels; the filter and Refresh have accessible names.
 - The selection checkboxes and sort buttons come from `DataTable` and are named per row and column.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
@@ -139,11 +139,11 @@ Then delete `sample.ts` and the variants that import it.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
 - LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
+- NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related
 
-- `view/view-rule-list` — the firewall's rules, where a WAF rule set is applied.
-- `view/view-table` — the list recipe this table follows.
-- `state/state-form-validation` (SectionRejected) — the failure pattern in the dialog.
-- `dashboard/dashboard-security` — attack volume over time.
+- `view/view-rule-list`: the firewall's rules, where a WAF rule set is applied.
+- `view/view-table`: the list recipe this table follows.
+- `state/state-form-validation` (SectionRejected): the failure pattern in the dialog.
+- `dashboard/dashboard-security`: attack volume over time.

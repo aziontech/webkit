@@ -6,20 +6,20 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: bd64cfd1d60e1ba333e709a95df430b54331e2876f3deb95f701cc4d87962acb
+checksum: b891f2b9edc3b8642c1be5f89995e3ef884216245bb5af5b903a40d575138313
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-02
 ---
 
 # ArtifactPreview — Component Spec
 
 ## Purpose
 
-A card for something the assistant generated — a file, a code snippet, a table, a configuration
+A card for something the assistant generated: a file, a code snippet, a table, a configuration
 (Cloudscape artifact previews, AI Elements Artifact). The header names it (title, description,
 metadata such as size or format, a file-type icon) and carries its actions: Copy (when `copyValue` is
 set), Download (when `downloadHref` is set) and Open (when `openable`, emitting `open` so the owner
-shows the full artifact in a side panel — Cloudscape's canvas preview). The body holds a short inline
+shows the full artifact in a side panel: Cloudscape's canvas preview). The body holds a short inline
 preview (Cloudscape's inline preview): the first lines of code, the first rows of a table.
 
 ## When to use
@@ -28,15 +28,15 @@ preview (Cloudscape's inline preview): the first lines of code, the first rows o
 
 ## When NOT to use
 
-- Short code inside the prose of a response → fenced code in `StreamingResponse` (rendered as `CodeBlock`).
-- A resource that already exists in the product → link to its page; this card is for generated content.
-- Uploads the reader attached → `file-dropzone` items or chips in `PromptInput`'s attachments.
+- Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).
+- A resource that already exists in the product: link to its page; this card is for generated content.
+- Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments.
 
 ## Related
 
-- `code-block` — the usual inline preview body.
-- `drawer` — where an `open` artifact is shown in full.
-- `chat-message` — artifacts stack under the response, not inside its bubble.
+- `code-block`: the usual inline preview body.
+- `drawer`: where an `open` artifact is shown in full.
+- `chat-message`: artifacts stack under the response, not inside its bubble.
 
 ## Best practices
 
@@ -58,7 +58,7 @@ preview (Cloudscape's inline preview): the first lines of code, the first rows o
 <template>
   <ArtifactPreview
     title="cache-rules.json"
-    meta="1 KB · JSON"
+    meta="1 KB, JSON"
     icon="az az-code"
     :copy-value="rules"
     openable
@@ -84,7 +84,7 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
 | -------------- | --------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
 | `title`        | `string`  | —              | true     | File name or title of what was generated (`cache-rules.json`).                                                  |
 | `description`  | `string`  | `''`           | false    | One line on what it is or does.                                                                                 |
-| `meta`         | `string`  | `''`           | false    | Facts that help recognize it: size, rows, language (`2.4 KB · JSON`).                                           |
+| `meta`         | `string`  | `''`           | false    | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`).                                           |
 | `icon`         | `string`  | `'az az-file'` | false    | Icon class for the file type.                                                                                   |
 | `copyValue`    | `string`  | `''`           | false    | Text the Copy control puts on the clipboard. Empty hides Copy.                                                  |
 | `downloadHref` | `string`  | `''`           | false    | URL of the file for the Download control. Empty hides Download.                                                 |

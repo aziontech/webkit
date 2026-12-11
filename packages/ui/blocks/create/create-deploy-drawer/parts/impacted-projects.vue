@@ -73,7 +73,7 @@
             class="az az-sitemap text-body-xs"
             aria-hidden="true"
           />
-          <span>{{ group.environment }} · {{ projectsLabel(group.projects.length) }}</span>
+          <span>{{ group.environment }}, {{ projectsLabel(group.projects.length) }}</span>
         </p>
         <ul
           class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-xs) p-0"

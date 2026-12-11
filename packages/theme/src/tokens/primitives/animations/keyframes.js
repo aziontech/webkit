@@ -23,6 +23,14 @@ export const keyframes = {
     '0%': 'opacity: 0; translate: 0 var(--spacing-xs)',
     '100%': 'opacity: 1; translate: 0 0'
   },
+  contentEnterFromEnd: {
+    '0%': 'opacity: 0; translate: calc(var(--spacing-md) * var(--direction-sign, 1)) 0',
+    '100%': 'opacity: 1; translate: 0 0'
+  },
+  contentEnterFromStart: {
+    '0%': 'opacity: 0; translate: calc(var(--spacing-md) * var(--direction-sign, 1) * -1) 0',
+    '100%': 'opacity: 1; translate: 0 0'
+  },
   popupScaleIn: {
     '0%': 'opacity: 0; transform: scale(0.9)',
     '100%': 'opacity: 1; transform: scale(1)'

@@ -91,6 +91,8 @@
     author: string
     /** The avatar initials. */
     initials: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The author's role. */
     role: string
     /** When it was written, as an ISO date. */
@@ -243,8 +245,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Executive summary"
         description="Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads."
@@ -252,7 +254,6 @@
         <template #actions>
           <div class="shrink-0">
             <Select
-              variant="ghost"
               v-model="quarter"
               size="medium"
             >
@@ -317,6 +318,7 @@
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-line"
         :title="'No results reported for ' + quarter"
         description="The scorecard, trends, goals and notes fill in once the quarter reports its first month."

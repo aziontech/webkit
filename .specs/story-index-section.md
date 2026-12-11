@@ -7,14 +7,14 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 69ed110e1285d32aed525c84c9c952b97f750d089f837eff3de62ba8f8b54df8
+checksum: 645de4391490f1680199d9275e292cc3d4300a923abbc9a753c39abf3776ff24
 ---
 
 # StoryIndexSection — Component Spec
 
 ## Purpose
 
-Every success story of a company as one filterable library. A left-aligned title sits over a toolbar — a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it — then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section — the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
+Every success story of a company as one filterable library. A left-aligned title sits over a toolbar, a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it, then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section (the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
 
 ## When to use
 
@@ -22,14 +22,14 @@ Every success story of a company as one filterable library. A left-aligned title
 
 ## When NOT to use
 
-- For a closing row of three related stories → use `article-cards-section`.
-- For the full filterable list of articles or resources → use `article-index-section`.
-- For a filterable list of non-article rows (jobs) → use `listing-index-section`.
+- For a closing row of three related stories: use `article-cards-section`.
+- For the full filterable list of articles or resources: use `article-index-section`.
+- For a filterable list of non-article rows (jobs): use `listing-index-section`.
 
 ## Related
 
-- `article-index-section` — the filterable list of articles or resources.
-- `empty-state` — the no-match state.
+- `article-index-section`: the filterable list of articles or resources.
+- `empty-state`: the no-match state.
 
 ## Best practices
 
@@ -152,7 +152,7 @@ Every success story of a company as one filterable library. A left-aligned title
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `linkLabel: client name`, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — every card is a full-cell link.
+- Touch target ≥40×40 px: every card is a full-cell link.
 
 ## Internationalization
 
@@ -192,8 +192,8 @@ Every success story of a company as one filterable library. A left-aligned title
 ## Examples
 
 - Default
-- NoResults — the empty state, rendered with no stories.
-- Paged — a `pageSize` of two, so the load-more button reveals the next page (pagination is the library's main interaction beyond filtering).
+- NoResults: the empty state, rendered with no stories.
+- Paged: a `pageSize` of two, so the load-more button reveals the next page (pagination is the library's main interaction beyond filtering).
 
 ## Constraints — DO NOT
 

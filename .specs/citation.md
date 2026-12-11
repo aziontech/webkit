@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 04907ba0a77da3a795847dda9dddc4145cf4f6a7ff82f3e53ea301ac096cb017
+checksum: 15c76759c24559b1b6e5a9a0c9e8c87a1635e46df4f65e4592722f08862a3742
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -27,14 +27,14 @@ opens one card that stacks every cited source. `StreamingResponse` renders it fo
 
 ## When NOT to use
 
-- A link the reader is meant to follow as part of the prose → a normal link.
-- Footnotes in documentation → `doc-prose` conventions.
+- A link the reader is meant to follow as part of the prose: a normal link.
+- Footnotes in documentation: `doc-prose` conventions.
 
 ## Related
 
-- `sources` — the pill and panel that list every source of the response.
-- `streaming-response` — renders citations from `[n]` in Markdown.
-- `hover-card` — the card a chip opens.
+- `sources`: the pill and panel that list every source of the response.
+- `streaming-response`: renders citations from `[n]` in Markdown.
+- `hover-card`: the card a chip opens.
 
 ## Best practices
 

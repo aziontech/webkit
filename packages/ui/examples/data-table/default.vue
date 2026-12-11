@@ -8,7 +8,7 @@
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { ref } from 'vue'
 
   const rows = ref([
@@ -49,8 +49,8 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
-    { accessorKey: 'id', header: 'ID', sortable: false },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', minWidth: 96, sortable: false },
     { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 },
     { id: 'actions', header: '', type: 'action', sortable: false }
@@ -112,7 +112,10 @@
         />
       </template>
       <template #cell-status="{ value }">
-        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+        <TableCellStatus
+          :label="value"
+          :severity="statusSeverity(value)"
+        />
       </template>
       <template #header-actions>
         <span class="sr-only">Actions</span>
@@ -121,9 +124,9 @@
         <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
           <DropdownMenuTrigger>
             <IconButton
-              icon="az az-ellipsis-vertical"
+              icon="az az-ellipsis"
               :aria-label="`Actions for ${row.name}`"
-              variant="ghost"
+              variant="outline"
               size="small"
             />
           </DropdownMenuTrigger>

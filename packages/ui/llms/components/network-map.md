@@ -1,6 +1,6 @@
 # Network Map
 
-> A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material — it takes no content and claims no space — but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.
+> A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material (it takes no content and claims no space) but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.
 
 - Import: `import NetworkMap from '@aziontech/ui/network-map'`
 - Category: content · Surface: app · Structure: monolithic
@@ -16,7 +16,7 @@
 ## Do
 
 - Give the layer a positioned ancestor (`relative overflow-hidden`); it fills that box and nothing else.
-- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the map inside that box — so a fade measures from the band's own edges. An offset box moves the fade's edges off the band's and makes the two placements fight.
+- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the map inside that box, so a fade measures from the band's own edges. An offset box moves the fade's edges off the band's and makes the two placements fight.
 - To make the map smaller or larger inside its box, set `scale` instead of resizing the layer. The map shrinks toward its `position` corner, so there is no hard edge and the fade keeps measuring from the band's edges.
 - Keep `opacity` low (the default `0.4`) when copy sits over the landmass; the data centers keep full strength so the network still reads.
 - For copy on one side of a band, park the map on the other side with `position` and fade it toward the copy (`position="right"` + `fade="left"`); the default stops need no consumer class.
@@ -24,17 +24,17 @@
 - Leave `animated` off by default; turn it on for the one band per page whose subject is the network.
 - To nudge the map or let it run off the band, set `offsetX` / `offsetY` (for example `:offset-x="0.15"` to bleed right, `:offset-y="-0.1"` to bleed up) instead of offsetting the layer.
 - The landmass is the design's pixel map cell for cell (4,987 cells on a 10-unit grid), and the default `medium` density lights the design's data center field exactly: 172 cells, each metro a capital with up to two satellites, pulsing in the design's three phases. `low` lights the capitals alone (71); `high` adds 31 outlying data centers.
-- `asia` and `oceania` hold no data centers — the artwork carries no accent field there — so either region lights none and the map reads as landmass alone, which looks like a broken map or no coverage on a page: do not place them, and the Regions example leaves them out.
+- `asia` and `oceania` hold no data centers (the artwork carries no accent field there) so either region lights none and the map reads as landmass alone, which looks like a broken map or no coverage on a page: do not place them, and the Regions example leaves them out.
 
 ## Don’t
 
-- For a real node/edge diagram driven by data → use `flow-diagram`.
+- For a real node/edge diagram driven by data: use `flow-diagram`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [registration-frame](registration-frame.md) — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
+- [registration-frame](registration-frame.md): the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
 
 ## Props
 
@@ -59,10 +59,10 @@
 
 - Visual states: `default`
 - `data-region`, `data-density` and `data-fade` on the root mirror their props; `data-fade` drives the mask that fades the layer out
-- `density="none"` draws the landmass alone, with no hole where a data center would be — every data center cell is also a landmass cell
+- `density="none"` draws the landmass alone, with no hole where a data center would be: every data center cell is also a landmass cell
 - `density` levels are cumulative: `low` (65 data centers) ⊂ `medium` (186) ⊂ `high` (275); `core` carries a data center on every main Brazilian capital, so they light at every density
 - Each data center path carries `data-animated` (present only when `animated` is set) and `data-phase` (`0` / `1` / `2`), which select the pulse and its wave delay
-- The map always frames the whole world; `region` only chooses which data centers light — a data center renders when its cell falls inside the region's bounds, and a phase with no data center left renders no path
+- The map always frames the whole world; `region` only chooses which data centers light: a data center renders when its cell falls inside the region's bounds, and a phase with no data center left renders no path
 - `scale` sizes the map around the `position` anchor, so it renders at that fraction of its fitted size while the anchored edge stays put; a value of 0 or below falls back to `1`
 - `offsetX` / `offsetY` translate the map after `position` and `scale` place it, by that fraction of the map's own width / height; the sign is the direction (negative left / up, positive right / down), so each axis moves independently of the anchor
 - The default `scale` of `0.85` leaves room on both axes, so every `position` moves the map in any box shape. At `1` the fitted map fills one axis edge to edge, so `position` acts only on the other axis: `top` / `center` / `bottom` render alike in a wide box, and `left` / `center` / `right` in a tall one
@@ -72,7 +72,7 @@
 ## Accessibility
 
 - Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims are carried by the band's copy, never by the artwork
-- Keyboard map: none — the layer is not focusable and has no interactive parts
+- Keyboard map: none: the layer is not focusable and has no interactive parts
 - Visible focus: not applicable (nothing receives focus)
 - Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
 - `motion-reduce:animate-none` stops the pulse under reduced motion

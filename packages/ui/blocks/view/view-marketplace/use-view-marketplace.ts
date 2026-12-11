@@ -2,63 +2,51 @@ import { toast } from '@aziontech/ui/toast'
 import {
   computed,
   type ComputedRef,
-  type DeepReadonly,
   type MaybeRefOrGetter,
   onMounted,
   onScopeDispose,
   reactive,
-  readonly,
   type Ref,
   ref,
   toValue,
   watch
 } from 'vue'
 
-import type { IntegrationDrawerRun } from './parts/integration-drawer.vue'
+import type { IntegrationRun } from './parts/integration-drawer.vue'
 import type { MarketplaceInstall, MarketplaceIntegration } from './view-marketplace.vue'
 
 export interface UseViewMarketplaceOptions {
   /** The catalog the page shows; a finished install adds its application to the item. */
   catalog: Ref<MarketplaceIntegration[]>
-  /** The applications an integration can be installed on. */
-  applications: MaybeRefOrGetter<string[]>
-  /** Whether the detail drawer is open. */
-  detailOpen: Ref<boolean>
-  /** The application picked in the install field. */
-  application: Ref<string>
-  /** Id of the integration the drawer starts on. */
-  defaultIntegration: string
+  /** Id of the integration whose drawer is open; empty while it is closed. */
+  activeKey: Ref<string>
+  /** Application the run starts on, for a page that opens on a run already in flight. */
+  defaultApplication: string
   /** The install request is in flight. */
   installing: MaybeRefOrGetter<boolean>
   /** Why the last install failed. */
   error: MaybeRefOrGetter<string>
   /** The application the last install succeeded on. */
   installedApplication: MaybeRefOrGetter<string>
-  /** Sends a valid install request. */
+  /** Sends an install request. */
   onInstall: (event: Event, payload: MarketplaceInstall) => void
 }
 
 export interface UseViewMarketplaceReturn {
-  /** The integration the drawer shows. */
+  /** The integration the drawer shows, kept while it closes. */
   selected: ComputedRef<MarketplaceIntegration | undefined>
-  /** The applications the selected integration can still be installed on. */
-  available: ComputedRef<string[]>
-  /** The application field shows its error. */
-  applicationInvalid: ComputedRef<boolean>
-  /** The last install run. */
-  run: DeepReadonly<IntegrationDrawerRun>
-  /** Opens the drawer on an integration, resetting the form when it changes. */
-  openDetail: (id: string) => void
-  /** Validates the form, then sends the install. */
-  install: (event: Event) => void
+  /** The last run of the open integration; idle when it has none. */
+  run: ComputedRef<IntegrationRun>
+  /** Sends the install of the open integration on one application. */
+  install: (event: Event, application: string) => void
 }
 
 const INSTALL_TOAST = 'marketplace-install'
 
 const announceRun = (
   item: MarketplaceIntegration,
-  run: IntegrationDrawerRun,
-  configure: () => void,
+  run: IntegrationRun,
+  open: () => void,
   reinstall: (event: MouseEvent) => void
 ) => {
   const { application, reason } = run
@@ -73,7 +61,7 @@ const announceRun = (
       id: INSTALL_TOAST,
       closable: true,
       actions: [
-        { label: 'Configure', onClick: configure },
+        { label: 'Configure', onClick: open },
         { label: 'Open application', onClick: () => toast.dismiss(INSTALL_TOAST) }
       ]
     })
@@ -84,7 +72,7 @@ const announceRun = (
       duration: 0,
       closable: true,
       actions: [
-        { label: 'Edit', onClick: configure },
+        { label: 'Edit', onClick: open },
         { label: 'Reinstall', onClick: (event: MouseEvent) => reinstall(event) }
       ]
     })
@@ -94,64 +82,6 @@ interface InstallResults {
   running: () => void
   succeeded: (application: string) => void
   failed: (reason: string) => void
-}
-
-interface InstallRunnerState {
-  selected: ComputedRef<MarketplaceIntegration | undefined>
-  picked: Ref<string>
-  showErrors: Ref<boolean>
-  detailOpen: Ref<boolean>
-  run: IntegrationDrawerRun
-  configure: () => void
-  install: (event: Event) => void
-}
-
-const installRunner = (state: InstallRunnerState): InstallResults & { announce: () => void } => {
-  const { selected, picked, showErrors, detailOpen, run, configure, install } = state
-  let announced = false
-  const announce = () => {
-    const item = selected.value
-    if (!item || detailOpen.value || run.state === 'idle') {
-      toast.dismiss(INSTALL_TOAST)
-      return
-    }
-    if (announced && run.state !== 'running') return
-    announced = run.state !== 'running'
-    announceRun(item, run, configure, install)
-  }
-
-  const showRunning = () => {
-    const item = selected.value
-    if (!item) return
-    const application = picked.value
-    announced = false
-    Object.assign(run, { state: 'running', application, reason: '' })
-    announce()
-  }
-
-  const showSucceeded = (application: string) => {
-    const item = selected.value
-    if (!item) return
-    if (!item.installedOn.includes(application))
-      item.installedOn = [...item.installedOn, application]
-    picked.value = ''
-    showErrors.value = false
-    announced = false
-    Object.assign(run, { state: 'succeeded', application, reason: '' })
-    announce()
-  }
-
-  const showFailed = (reason: string) => {
-    const item = selected.value
-    if (!item) return
-    const application = run.application || picked.value
-    picked.value = application
-    announced = false
-    Object.assign(run, { state: 'failed', application, reason })
-    announce()
-  }
-
-  return { announce, running: showRunning, succeeded: showSucceeded, failed: showFailed }
 }
 
 const followInstall = (options: UseViewMarketplaceOptions, show: InstallResults) => {
@@ -184,55 +114,81 @@ const followInstall = (options: UseViewMarketplaceOptions, show: InstallResults)
 }
 
 export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewMarketplaceReturn {
-  const { catalog, detailOpen, application: picked } = options
+  const { catalog, activeKey } = options
 
-  const selectedId = ref(options.defaultIntegration || 'request-signer')
-  const selected = computed<MarketplaceIntegration | undefined>(
-    () => catalog.value.find((item) => item.id === selectedId.value) ?? catalog.value[0]
+  const find = (id: string) => catalog.value.find((item) => item.id === id)
+  const shownKey = ref(activeKey.value)
+  watch(activeKey, (next) => {
+    if (next) shownKey.value = next
+  })
+  const selected = computed(() => (shownKey.value ? find(shownKey.value) : undefined))
+
+  const state = reactive<IntegrationRun>({
+    key: activeKey.value,
+    state: 'idle',
+    application: options.defaultApplication,
+    reason: ''
+  })
+  const runItem = computed(() => find(state.key))
+
+  const run = computed<IntegrationRun>(() =>
+    selected.value && state.key === selected.value.id
+      ? { ...state }
+      : { key: selected.value?.id ?? '', state: 'idle', application: '', reason: '' }
   )
-  const available = computed(() =>
-    toValue(options.applications).filter((app) => !selected.value?.installedOn.includes(app))
-  )
 
-  const showErrors = ref(false)
-  const applicationInvalid = computed(() => showErrors.value && !picked.value)
-
-  const run = reactive<IntegrationDrawerRun>({ state: 'idle', application: '', reason: '' })
-
-  const openDetail = (id: string) => {
-    if (selectedId.value !== id) {
-      selectedId.value = id
-      picked.value = ''
-      showErrors.value = false
-      Object.assign(run, { state: 'idle', application: '', reason: '' })
+  let announced = false
+  const announce = () => {
+    const item = runItem.value
+    if (!item || activeKey.value === state.key || state.state === 'idle') {
+      toast.dismiss(INSTALL_TOAST)
+      return
     }
-    detailOpen.value = true
+    if (announced && state.state !== 'running') return
+    announced = state.state !== 'running'
+    announceRun(item, state, openRun, reinstall)
   }
 
-  const configure = () => {
+  const settle = (next: Partial<IntegrationRun>) => {
+    announced = false
+    Object.assign(state, next)
+    announce()
+  }
+
+  const send = (event: Event, item: MarketplaceIntegration, application: string) => {
+    if (!application || toValue(options.installing)) return
+    Object.assign(state, { key: item.id, application })
+    options.onInstall(event, { integration: item, application })
+  }
+
+  function openRun() {
     toast.dismiss(INSTALL_TOAST)
-    openDetail(selectedId.value)
+    activeKey.value = state.key
   }
 
-  const install = (event: Event) => {
-    showErrors.value = true
-    const integration = selected.value
-    if (!integration || !picked.value || toValue(options.installing)) return
-    options.onInstall(event, { integration, application: picked.value })
+  function reinstall(event: Event) {
+    const item = runItem.value
+    if (item) send(event, item, state.application)
   }
 
-  const show = installRunner({ selected, picked, showErrors, detailOpen, run, configure, install })
-  watch(detailOpen, show.announce)
-  followInstall(options, show)
+  const install = (event: Event, application: string) => {
+    const item = selected.value
+    if (item) send(event, item, application)
+  }
 
+  followInstall(options, {
+    running: () => settle({ state: 'running', reason: '' }),
+    succeeded: (application) => {
+      const item = runItem.value
+      if (item && !item.installedOn.includes(application))
+        item.installedOn = [...item.installedOn, application]
+      settle({ state: 'succeeded', application, reason: '' })
+    },
+    failed: (reason) => settle({ state: 'failed', reason })
+  })
+
+  watch(activeKey, announce)
   onScopeDispose(() => toast.dismiss(INSTALL_TOAST))
 
-  return {
-    selected,
-    available,
-    applicationInvalid,
-    run: readonly(run),
-    openDetail,
-    install
-  }
+  return { selected, run, install }
 }

@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- For steps the reader must follow in order — use `DocSteps`.
-- For alternative paths through the same instruction — use `Tabs`.
-- Inside an application screen — use `Accordion` directly.
+- For steps the reader must follow in order: use `DocSteps`.
+- For alternative paths through the same instruction: use `Tabs`.
+- Inside an application screen: use `Accordion` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocAccordion` — the entry it holds.
-- `Accordion` — the design-system surface it renders on.
-- `Faq` — the marketing FAQ band.
+- `DocAccordion`: the entry it holds.
+- `Accordion`: the design-system surface it renders on.
+- `Faq`: the marketing FAQ band.
 
 ## Props
 

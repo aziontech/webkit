@@ -36,7 +36,7 @@
     :data-testid="testId"
     :data-cursor="cursor || null"
     :data-single-line="singleLine || null"
-    class="group/eyebrow relative w-fit max-w-full text-pretty ps-(--spacing-2xs) pe-(--spacing-2xs) font-medium text-overline-md data-[cursor]:pe-0"
+    class="group/eyebrow relative w-fit max-w-full text-pretty ps-(--spacing-2xs) pe-(--spacing-2xs) text-overline-md data-[cursor]:pe-0"
   >
     <span
       v-if="prefix"
@@ -45,7 +45,7 @@
       >{{ prefix }}</span
     ><span
       :data-testid="`${testId}__label`"
-      class="text-(--text-default) uppercase"
+      class="text-(--primary) uppercase"
       ><slot /><span
         v-if="cursor"
         aria-hidden="true"

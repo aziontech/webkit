@@ -3,8 +3,6 @@ export type DeploySuccessResourceState = 'created' | 'bound'
 
 /** The Git source the service deploys from. */
 export interface DeploySuccessSource {
-  /** The account or organization, shown as the scope tag in the lead. */
-  scope: string
   /** Provider glyph class. */
   icon: string
   /** The repository as owner and name. */
@@ -27,7 +25,7 @@ export interface DeploySuccessDeployment {
   url: string
   /** Where Add custom domain leads. */
   addDomainHref: string
-  /** The Git source; left out, the lead drops the scope tag and the repository row. */
+  /** The Git source; left out, the card drops the repository row. */
   source?: DeploySuccessSource
 }
 

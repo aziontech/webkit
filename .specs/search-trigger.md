@@ -3,38 +3,38 @@ name: search-trigger
 category: action
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: f0c2e9f0dc47075ce7468e33418bfcc307cb410fe514ccaca1161dc7de6dd015
+checksum: e09756a274ca87e7b761cd0a66c37e5ecaeac43346b36208d98bc8df6b389113
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-07
 ---
 
 # SearchTrigger — Component Spec
 
 ## Purpose
 
-The field-shaped button in a top bar that opens search: a magnifier, a muted label (`Search` by default) and the keycap of the shortcut that opens the same palette (`⌘K` on macOS, `Ctrl K` elsewhere, drawn by `Kbd`). It looks like an input so the bar reads "you can search here", but it is one `<button>` that emits `open` — on click and on the shortcut itself, which it binds on the window unless a mounted `Command` already listens for it. The consumer opens `Command` (or its own search) from `open`. Every app header — console, demo, docs and site — carries one: it is the single way search is offered in a top bar. With `collapsible` it folds to the magnifier alone inside a narrow container (with its label as a tooltip), so one element serves the wide and the narrow bar.
+The field-shaped button in a top bar that opens search: a magnifier, a muted label (`Search` by default) and the keycap of the shortcut that opens the same palette (`⌘K` on macOS, `Ctrl K` elsewhere, drawn by `Kbd`). It looks like an input so the bar reads "you can search here", but it is one `<button>` that emits `open`: on click and on the shortcut itself, which it binds on the window unless a mounted `Command` already listens for it. The consumer opens `Command` (or its own search) from `open`. Every app header: console, demo, docs and site: carries one: it is the single way search is offered in a top bar. With `collapsible` it folds to the magnifier alone inside a narrow container (with its label as a tooltip), so one element serves the wide and the narrow bar.
 
 ## When to use
 
 - Use SearchTrigger only in the top bar to open the ⌘K palette (Command); search over one table is TableSearch.
-- The search entry of every app header — console, demo, docs or site top bar (`AppHeader.End`) — that opens the `Command` palette or a search dialog. A header without it is incomplete.
+- The search entry of every app header, console, demo, docs or site top bar (`AppHeader.End`), that opens the `Command` palette or a search dialog. A header without it is incomplete.
 - Anywhere a shortcut-backed launcher should look like a field without being one.
 
 ## When NOT to use
 
-- To type a query in place (filter a list, search a table) → use `Input` with a search icon, `PropertyFilter`, or the `Table` search part.
-- For the palette itself → use `Command`; this only opens it.
-- For an icon-only toolbar action that is not search → use `IconButton`.
+- To type a query in place (filter a list, search a table): use `Input` with a search icon, `PropertyFilter`, or the `Table` search part.
+- For the palette itself: use `Command`; this only opens it.
+- For an icon-only toolbar action that is not search: use `IconButton`.
 
 ## Related
 
-- `Command` — the palette this button opens; when it is mounted it owns the global ⌘K / Ctrl+K listener and `v-model:open`, and the trigger stands its own listener down.
-- `Kbd` — draws the keycap with the OS-aware modifier glyph.
-- `IconButton` — the shape the trigger folds to when `collapsible` and the container is narrow.
-- `Tooltip` — shows the label over the folded magnifier on hover and focus.
-- `AppHeader` — the bar it sits in, usually in `AppHeader.End`.
+- `Command`: the palette this button opens; when it is mounted it owns the global ⌘K / Ctrl+K listener and `v-model:open`, and the trigger stands its own listener down.
+- `Kbd`: draws the keycap with the OS-aware modifier glyph.
+- `IconButton`: the shape the trigger folds to when `collapsible` and the container is narrow.
+- `Tooltip`: shows the label over the folded magnifier on hover and focus.
+- `AppHeader`: the bar it sits in, usually in `AppHeader.End`.
 
 ## Best practices
 
@@ -103,7 +103,7 @@ _none_
 | surface  | `var(--bg-surface)`                                         |
 | border   | `var(--border-default)`, hover `var(--border-strong)`       |
 | label    | `.text-label-sm`, `var(--text-muted)`                       |
-| icon     | `var(--text-muted)`                                         |
+| icon     | `.text-label-sm` (the label size), `var(--text-muted)`      |
 | spacing  | `var(--spacing-xs)` gap, `var(--spacing-sm)` inline padding |
 | shape    | `var(--shape-control)`                                      |
 | ring     | `var(--ring-color)`, offset `var(--bg-canvas)`              |
@@ -156,9 +156,9 @@ _none_
 
 ## Examples
 
-- Default — the field with its `⌘K` / `Ctrl K` keycap.
-- Collapsible — the same trigger in a narrow and a wide `@container`, folded (tooltip on hover and focus) and unfolded.
-- Disabled — `disabled`.
+- Default: the field with its `⌘K` / `Ctrl K` keycap.
+- Collapsible: the same trigger in a narrow and a wide `@container`, folded (tooltip on hover and focus) and unfolded.
+- Disabled: `disabled`.
 
 The Collapsible example is justified: `collapsible` is the prop whose output depends on the container, and only a side-by-side frame shows both forms.
 

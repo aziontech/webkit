@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
-checksum: 4908f5908d70d1e67b87394219b3b5ae891732d419bb9588ecb64e62a0581079
+checksum: 5a9506e91e9c344308e95f8f04827df82b1b27db9291a8f4cba0aa67c1714f4e
 created: 2026-06-01
 last_updated: 2026-12-04
 ---
@@ -27,14 +27,14 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 
 ## When NOT to use
 
-- A regular primary or secondary action → use `button`.
-- An icon-only control → use `icon-button`.
-- A default action with related alternatives in a menu → use `split-button`.
+- A regular primary or secondary action: use `button`.
+- An icon-only control: use `icon-button`.
+- A default action with related alternatives in a menu: use `split-button`.
 
 ## Related
 
-- `button` — the default action control; adds `variant`, `iconPosition`, `animated`, `type` and a `leading` slot that this component does not have.
-- `icon-button` — icon-only action when there is no room for a label.
+- `button`: the default action control; adds `variant`, `iconPosition`, `animated`, `type` and a `leading` slot that this component does not have.
+- `icon-button`: icon-only action when there is no room for a label.
 
 ## Best practices
 
@@ -166,11 +166,11 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 ## Examples
 
 - Default
-- Sizes — composite story rendering every `size` value side-by-side.
+- Sizes: composite story rendering every `size` value side-by-side.
 - Loading
-- Icon — composite story showcasing the highlight with a custom `icon`.
+- Icon: composite story showcasing the highlight with a custom `icon`.
 - Disabled
-- DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
+- DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
 
 ## Constraints — DO NOT
 

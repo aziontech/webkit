@@ -63,6 +63,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.                     |
 | `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                |
 | `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                    |
+| `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                       |
 | `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                     |
 | `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                      |
 | `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
@@ -156,7 +157,7 @@ Pass both `repositories` and `templates` (from the template catalog) and the sam
 
 ## Related
 
-- `create/create-deploy-template` — where a template card or Import leads.
-- `state/state-project-intake` — the drop target and upload overlay for a dropped folder.
-- `top-bar/top-bar-creation` — the header this page uses.
-- `dashboard/dashboard-home` — Home, where the back control returns.
+- `create/create-deploy-template`: where a template card or Import leads.
+- `state/state-project-intake`: the drop target and upload overlay for a dropped folder.
+- `top-bar/top-bar-creation`: the header this page uses.
+- `dashboard/dashboard-home`: Home, where the back control returns.

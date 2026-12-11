@@ -1,3 +1,8 @@
+import danielMooreAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+import priyaNairAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import emmaWilsonAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
+import davidKimAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   ExecutiveSummaryDashboardGoal,
   ExecutiveSummaryDashboardKpis,
@@ -150,6 +155,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-04',
     author: 'Emma Wilson',
     initials: 'EW',
+    avatar: emmaWilsonAvatar,
     role: 'Head of Finance',
     date: '2026-09-30',
     dateLabel: 'Sep 30, 2026',
@@ -159,6 +165,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-03',
     author: 'David Kim',
     initials: 'DK',
+    avatar: davidKimAvatar,
     role: 'VP of Product',
     date: '2026-09-26',
     dateLabel: 'Sep 26, 2026',
@@ -168,6 +175,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-02',
     author: 'Priya Nair',
     initials: 'PN',
+    avatar: priyaNairAvatar,
     role: 'Head of Customer Success',
     date: '2026-09-19',
     dateLabel: 'Sep 19, 2026',
@@ -177,6 +185,7 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
     id: 'note-01',
     author: 'Daniel Moore',
     initials: 'DM',
+    avatar: danielMooreAvatar,
     role: 'VP of Engineering',
     date: '2026-09-12',
     dateLabel: 'Sep 12, 2026',

@@ -24,7 +24,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading and period — `PageHeader`, `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 Title `Security` and one sentence on what the page shows, over the rest of the page in the standard
 `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label`
@@ -107,23 +107,23 @@ Each chart keeps its box (`No matched requests in this period` / `Nothing was re
 says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant
 replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
 
-### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `Input`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
+### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
 
-Variant ByActor only; it adds `FilterMenu`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
+Variant ByActor only; it adds `PropertyFilter`, `Tooltip`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
 decided each request. Title `Request activity`. The heading's actions hold the time range `Select`
-(named `Time range`) and a Refresh `IconButton` (`aria-label="Refresh"`, the block emits `refresh`).
-Under it, one `FilterMenu` with three multi-choice fields (Actor, Outcome, Category) in a container
-labelled `Filters`, its `FilterMenu.ChipGroup` on the row below, and a destination `Input` named
-`Destination host`. The filters are global: every tile, chart, breakdown and the log read them; when
+(named `Time range`) and a Refresh `IconButton` in a `Tooltip` (`aria-label="Refresh"`, the block
+emits `refresh`). Under it, one full-width `PropertyFilter` named `Filter requests` in a container
+labelled `Filters`, as on every list: free text, and the properties Actor, Outcome, Category and
+Destination, each token naming its property. The filters are global: every tile, chart, breakdown and the log read them; when
 they match nothing, the chart and the log show `No requests match these filters` with an outlined
 `Clear filters` `Button`, and the tiles show a dash.
 
 Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
 denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise
 is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color
-(allowed success, blocked danger, held warning) — here the color means a state. Three `BarList`s rank
+(allowed success, blocked danger, held warning): here the color means a state. Three `BarList`s rank
 by actor, by category and by destination, largest first. The request log `DataTable` lists time,
-actor, outcome (a `TableCellStatus` in the same hue as its series), category, a `SeverityTag`,
+actor, outcome (a medium `Tag` in the same hue as its series), category, a `SeverityTag`,
 destination, method and the rule that decided it; outcome and severity are two different facts.
 
 ### R. Load failure — `Alert` (required)
@@ -236,7 +236,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-alerts` — the alert queue raised by these rules.
-- `dashboard/dashboard-scan-results` — verdicts from an asynchronous analysis.
-- `view/view-table` — the request log on its own, as a filterable list page.
-- `edit/edit-rule-builder` — where a rule set is edited.
+- `dashboard/dashboard-alerts`: the alert queue raised by these rules.
+- `dashboard/dashboard-scan-results`: verdicts from an asynchronous analysis.
+- `view/view-table`: the request log on its own, as a filterable list page.
+- `edit/edit-rule-builder`: where a rule set is edited.

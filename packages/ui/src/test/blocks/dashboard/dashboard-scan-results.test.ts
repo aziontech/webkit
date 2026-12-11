@@ -36,7 +36,30 @@ describe('dashboard/dashboard-scan-results', () => {
   it('shows one empty state when there are no submissions', () => {
     const view = render(ScanResults, { props: { submissions: [] } })
     expect(view.container.textContent).toContain('No items yet')
-    expect(view.queryByRole('textbox', { name: 'Search by name or submitter' })).toBeNull()
+    expect(view.queryByRole('combobox', { name: 'Filter submissions' })).toBeNull()
+  })
+
+  it('filters the submissions with the property filter and clears to the full set', async () => {
+    const other: ScanResultsSubmission = {
+      ...submission,
+      id: 'submission-held',
+      name: 'pending-invoice.zip',
+      verdict: 'pending',
+      submitter: 'sam.lee'
+    }
+    const view = render(ScanResults, { props: { submissions: [submission, other] } })
+    const input = view.getByRole('combobox', { name: 'Filter submissions' })
+    await fireEvent.update(input, 'invoice')
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(view.container.textContent).not.toContain('acme-contract.pdf'))
+    expect(view.container.textContent).toContain('pending-invoice.zip')
+  })
+
+  it('opens with the default search as a free-text token and shows no match', async () => {
+    const view = render(ScanResults, { props: { defaultSearch: 'kubernetes' } })
+    expect(view.container.textContent).toContain('No matching items')
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(view.container.textContent).toContain('quarterly-report.pdf'))
   })
 
   it('emits refresh from the page heading', async () => {

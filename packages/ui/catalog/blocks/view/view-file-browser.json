@@ -50,12 +50,15 @@
   "parts/folder-search-row.vue",
   "parts/move-dialog.vue",
   "parts/new-folder-dialog.vue",
-  "parts/selection-bar.vue",
-  "parts/storage-title.vue",
   "parts/transfer-card.vue",
   "parts/upload-dialog.vue",
-  "parts/files-toolbar.vue",
   "parts/page-drop-zone.vue",
-  "use-view-file-browser.ts"
+  "use-view-file-browser.ts",
+  "composables/use-wide-viewport.ts",
+  "parts/columns-menu.vue",
+  "parts/path-header.vue",
+  "parts/view-settings.vue",
+  "composables/use-file-table-view.ts",
+  "parts/move-selection-bar.vue"
  ]
 }

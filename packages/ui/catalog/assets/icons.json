@@ -1289,6 +1289,21 @@
    ]
   },
   {
+   "name": "az-chevrons-up-down",
+   "class": "az az-chevrons-up-down",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "arrow",
+   "label": "Unsorted column or a list that opens to pick a value",
+   "keywords": [
+    "double",
+    "arrow",
+    "first",
+    "last",
+    "direction"
+   ]
+  },
+  {
    "name": "az-circle-arrow-down",
    "class": "az az-circle-arrow-down",
    "set": "azionicons",
@@ -3668,6 +3683,17 @@
    ]
   },
   {
+   "name": "az-grip-vertical",
+   "class": "az az-grip-vertical",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Drag handle: grab to move a column or an item sideways",
+   "keywords": [
+    "layout"
+   ]
+  },
+  {
    "name": "az-expand",
    "class": "az az-expand",
    "set": "azionicons",
@@ -3702,6 +3728,28 @@
     "dashboard",
     "objects column",
     "th large"
+   ]
+  },
+  {
+   "name": "az-panel-left-close",
+   "class": "az az-panel-left-close",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Hide the side panel",
+   "keywords": [
+    "layout"
+   ]
+  },
+  {
+   "name": "az-panel-left-open",
+   "class": "az az-panel-left-open",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Show the side panel",
+   "keywords": [
+    "layout"
    ]
   },
   {

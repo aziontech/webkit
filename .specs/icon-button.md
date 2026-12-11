@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 452029ce3c29f9c8ae483b7547ee39872b47c069b2d70781a0331e4dcdee8e7c
+checksum: 899a7f5ca2a1c47f89cbb7a1df8e887598737fdb54282bab27c8ff54a0932f60
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -24,16 +24,16 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## When NOT to use
 
-- The action needs a visible label → use `button`.
-- Copying a value to the clipboard → use `copy-button`, which already wires the icon swap, the tooltip and the `copy` event.
-- Choosing one of a few mutually exclusive options → use `toggle-group`.
+- The action needs a visible label: use `button`.
+- Copying a value to the clipboard: use `copy-button`, which already wires the icon swap, the tooltip and the `copy` event.
+- Choosing one of a few mutually exclusive options: use `toggle-group`.
 
 ## Related
 
-- `button` — labelled counterpart; sizes line up and its `text` variant matches `ghost` here.
-- `copy-button` — IconButton plus Tooltip with the clipboard write built in.
-- `tooltip` — wrap an IconButton to show its name on hover and focus.
-- `split-button` — uses an IconButton as its chevron menu toggle.
+- `button`: labelled counterpart; sizes line up and its `text` variant matches `ghost` here.
+- `copy-button`: IconButton plus Tooltip with the clipboard write built in.
+- `tooltip`: wrap an IconButton to show its name on hover and focus.
+- `split-button`: uses an IconButton as its chevron menu toggle.
 
 ## Best practices
 
@@ -169,12 +169,12 @@ A square control that triggers an action with a glyph and no visible text: close
 ## Examples
 
 - Default
-- Variants — composite story rendering every `variant` value side by side: primary, secondary, outline, ghost and danger.
-- Sizes — composite story rendering every `size` value side by side.
-- Icon transition (`iconTransition`) — a show and hide toggle that swaps its icon in place.
+- Variants: composite story rendering every `variant` value side by side: primary, secondary, outline, ghost and danger.
+- Sizes: composite story rendering every `size` value side by side.
+- Icon transition (`iconTransition`): a show and hide toggle that swaps its icon in place.
 - Loading
 - Disabled
-- DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
+- DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
 
 ## Constraints — DO NOT
 

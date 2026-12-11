@@ -7,14 +7,14 @@ spec_version: 5
 template: 2
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: 14f69d1273ed9f8f70e0ce847df1ce56e1f96c64487dcf50bf68b323448dc1af
+checksum: 72a29492cc4bf11ae27b4c0a9e371266e788f04914210ba0b932925646095bbd
 ---
 
 # ArticleHighlightSection — Component Spec
 
 ## Purpose
 
-The band that opens a blog under its hero. One article is shown large — its cover beside its overline, headline, deck, read time and a button into it — over a wall of the highlight articles that acts as its selector. The wall is a tablist and the large article its panel; selecting a title on the wall swaps the panel with a short slide in the direction of travel, and every article is drawn invisibly under the panel so the band keeps the height of its tallest article and never jumps. With four or more articles the wall runs four across. It is a page section — the site places it from a `{ _id: 'article-highlight-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `card-grid` and `button`; the selection is local state. With `autoplay` the band advances on its own every `autoplayInterval`, drawing a primary progress line at the panel's foot, and pauses while the pointer is over it or keyboard focus is inside it; it never autoplays under reduced motion or with one article. With `fill`, from `lg` the band fills the first viewport under the sticky site header.
+The band that opens a blog under its hero. One article is shown large (its cover beside its overline, headline, deck, read time and a button into it) over a wall of the highlight articles that acts as its selector. The wall is a tablist and the large article its panel; selecting a title on the wall swaps the panel with a short slide in the direction of travel, and every article is drawn invisibly under the panel so the band keeps the height of its tallest article and never jumps. With four or more articles the wall runs four across. It is a page section (the site places it from a `{ _id: 'article-highlight-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `card-grid` and `button`; the selection is local state. With `autoplay` the band advances on its own every `autoplayInterval`, drawing a primary progress line at the panel's foot, and pauses while the pointer is over it or keyboard focus is inside it; it never autoplays under reduced motion or with one article. With `fill`, from `lg` the band fills the first viewport under the sticky site header.
 
 ## When to use
 
@@ -22,13 +22,13 @@ The band that opens a blog under its hero. One article is shown large — its co
 
 ## When NOT to use
 
-- For a closing row of related articles → use `article-cards-section`.
-- For the full list of articles → use `article-index-section`.
+- For a closing row of related articles: use `article-cards-section`.
+- For the full list of articles: use `article-index-section`.
 
 ## Related
 
-- `article-cards-section` — the closing row of related articles.
-- `card-grid` — the frame grid the wall of titles sits on.
+- `article-cards-section`: the closing row of related articles.
+- `card-grid`: the frame grid the wall of titles sits on.
 
 ## Best practices
 
@@ -137,7 +137,7 @@ The band that opens a blog under its hero. One article is shown large — its co
 - ARIA: the wall is a `tablist` named by `ariaLabel`, each title a `tab` with `aria-selected` and `aria-controls`; the panel is a `tabpanel` labelled by the selected tab; the panel headline is an `h2` whose link covers the article; the invisible sizer is `aria-hidden` and `inert`; covers are decorative (`alt=""`). Ids come from `useId`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — every wall title is a full-cell button.
+- Touch target ≥40×40 px: every wall title is a full-cell button.
 
 ## Right-to-left
 
@@ -179,8 +179,8 @@ The band that opens a blog under its hero. One article is shown large — its co
 ## Examples
 
 - Default
-- Selected — `v-model` opens the band on the second article.
-- Autoplay — `autoplay` with `fill`: the band advances on its own with its progress line and fills the first viewport from `lg` (the blog's opening layout).
+- Selected: `v-model` opens the band on the second article.
+- Autoplay: `autoplay` with `fill`: the band advances on its own with its progress line and fills the first viewport from `lg` (the blog's opening layout).
 
 ## Constraints — DO NOT
 

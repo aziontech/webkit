@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: fef059566432fa97fe9cee74b38b29ec5ed4fc66922fc42ad82fdead817e1938
+checksum: 6696931bb9cf7fc19e5f9ed31e1ed706d7ef736f4a7546f5956e0d757fe4ff53
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-12-03
 ---
 
 # Sources — Component Spec
@@ -16,10 +16,10 @@ last_updated: 2026-11-23
 ## Purpose
 
 The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI
-Elements Sources): a small `Sources` pill with the overlapping marks of up to three cited sources
-that opens, in place, a `DropdownMenu` of link items, one per source. Sources the answer searched but did not cite (`cited: false`) are listed
-under More, after the Citations. The pill ends the message's action row (`ChatMessage.Actions`
-`#trailing`), on the same line as the actions. Each mark is the site's favicon (`image`), its icon,
+Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest
+and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed
+under More, after the Citations. It sits in the message body, after the response and above
+`ChatMessage.Actions`. Each mark is the site's favicon (`image`), its icon,
 or its first letter on a colour of its own, so three sources never look alike.
 
 ## When to use
@@ -28,22 +28,22 @@ or its first letter on a colour of its own, so three sources never look alike.
 
 ## When NOT to use
 
-- Related links that the response did not use → `help-panel` links or a plain list.
-- A single source → cite it inline with `Citation`; a list of one is noise.
+- Related links that the response did not use: `help-panel` links or a plain list.
+- A single source: cite it inline with `Citation`; a list of one is noise.
 
 ## Related
 
-- `citation` — the inline chip whose numbers point at these items.
-- `streaming-response` — renders the citations; pass it the same items.
-- `chat-message` — the pill goes in the `#trailing` slot of `ChatMessage.Actions`, after the icon actions.
-- `dropdown-menu` — the menu the pill opens; its items draw every row.
+- `citation`: the inline chip whose numbers point at these items.
+- `streaming-response`: renders the citations; pass it the same items.
+- `chat-message`: the toggle goes in the message body, after the response and before the action row.
+- `reasoning`: the same quiet toggle and in-place reveal.
 
 ## Best practices
 
 - Order items as the response first cites them, so `[1]` is item 1; put uncited items (`cited: false`) last so the numbers stay aligned.
 - Use the page title as the title and the site's own name as `site` (`Azion`, `GitHub`); without `site` the host of `href` shows.
 - Pass `publisher` and `publishedAt` when you have them.
-- Keep the panel closed by default; the inline citations are the primary path.
+- Keep the list closed by default; the inline citations are the primary path.
 - Give `image` the site's favicon URL when the app has one (from the search tool's result); otherwise `icon` for a site in the icon set, or nothing for the lettered mark.
 
 ## Usage
@@ -82,22 +82,22 @@ _None. Data-driven: a source list is a record set the response already holds, li
 Exports: `"./sources"`; exported type `SourcesItem` (`title`, `href?`, `description?`, `site?`,
 `image?`, `icon?`, `publisher?`, `publishedAt?`, `cited?`) from `sources/types.ts`, shared with
 `StreamingResponse` and `Citation`. Private parts: `parts/sources-mark.vue` draws one round mark
-(also the leading slot of each menu item), and `parts/sources-item.vue` the `Citation` card row.
-Composed DS components: `dropdown-menu` (`Trigger`, `Group`, `Item`)._
+(stacked in the toggle and leading each row), `parts/sources-link.vue` one row of the list, and `parts/sources-item.vue` the `Citation` card row.
+Composed DS components: none._
 
 ## Props
 
-| Prop          | Type            | Default | Required | JSDoc                                                                                                          |
-| ------------- | --------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `items`       | `SourcesItem[]` | `[]`    | false    | The sources behind the response, in citation order; item `n` is what `[n]` points at.                          |
-| `title`       | `string`        | `''`    | false    | Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`). |
-| `defaultOpen` | `boolean`       | `false` | false    | Initial open state when uncontrolled.                                                                          |
+| Prop          | Type            | Default | Required | JSDoc                                                                                                             |
+| ------------- | --------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `items`       | `SourcesItem[]` | `[]`    | false    | The sources behind the response, in citation order; item `n` is what `[n]` points at.                             |
+| `title`       | `string`        | `''`    | false    | Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`). |
+| `defaultOpen` | `boolean`       | `false` | false    | Initial open state when uncontrolled.                                                                             |
 
 ## v-model
 
-| Model          | Type      | Default     | Emits         | Notes                                                                                                                                  |
-| -------------- | --------- | ----------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:open` | `boolean` | `undefined` | `update:open` | The panel's open state, by the pill, `Escape` or a press outside the panel. Unbound, the state is local and starts from `defaultOpen`. |
+| Model          | Type      | Default     | Emits         | Notes                                                                                                    |
+| -------------- | --------- | ----------- | ------------- | -------------------------------------------------------------------------------------------------------- |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | The list's open state, toggled by the toggle. Unbound, the state is local and starts from `defaultOpen`. |
 
 ## Events
 
@@ -109,29 +109,29 @@ _No slots._
 
 ## States
 
-- `data-state="open|closed"` on the root and the pill (an open pill keeps the hover fill); renders nothing when `items` is empty.
-- The root is `display: contents` and the pill does not wrap (`whitespace-nowrap`, `shrink-0`), so it sits at the end of the action row.
-- The pill's marks are the first three cited items (all items when none is cited).
-- Panel: a `DropdownMenu` (`side="auto"`, `align="start"`) on every width, never a `Drawer`; it scrolls when taller than the room left.
-- Row: one `DropdownMenu.Item` per source: `value` its index, `label` the title, `href` (a safe URL), `target="_blank"` for an external URL, the 24 px mark in `#leading`, and `description` the line `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). Hover, focus, the highlighted fill with its 2px inset gap, padding and type are the menu item's; no underline. The item `description` (snippet) is not drawn.
-- Groups: when some items have `cited: false`, the menu shows a Citations and a More `DropdownMenu.Group` with their labels and divider; otherwise one unlabelled group.
+- `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- The root is a full-width column: the toggle, then the list.
+- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
+- List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
+- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and one muted line under it: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). Both lines cut with an ellipsis. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
 
 ## Motion & Animations
 
-| Trigger    | Animation / Transition                                        | Token     | Reduced-motion fallback         |
-| ---------- | ------------------------------------------------------------- | --------- | ------------------------------- |
-| pill hover | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
-
-The menu and its rows animate with `DropdownMenu`'s own transitions and reduced-motion fallbacks.
+| Trigger              | Animation / Transition                                                                                                                                                                                                              | Token                                               | Reduced-motion fallback         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                       | `fast-02`                                           | `motion-reduce:transition-none` |
+| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr] opacity-0` ↔ `grid-rows-[1fr] opacity-100`; enter `transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance`, leave `duration-fast-02 ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| chevron              | `transition-[rotate] duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`                                                                                                                                      | `fast-02`                                           | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region      | Token                                                                                                                                                                                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pill        | `.text-label-md`, `var(--text-muted)`, hover and open `var(--bg-hover)` / `var(--text-default)`, `var(--shape-control)`, height 32 px                                                                                                                          |
-| mark        | 20 px (pill) and 24 px (rows) circles; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-n)` mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour; overlap ring `var(--bg-canvas)` |
-| menu        | `DropdownMenu`'s panel, groups, labels, items and description line, unchanged                                                                                                                                                                                  |
+| Region      | Token                                                                                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| toggle      | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; `var(--spacing-xs)` between marks, count, label and chevron                                                            |
+| mark        | 20 px circles; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-n)` mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour; overlap ring `var(--bg-canvas)` |
+| row         | `var(--spacing-2xs)` / `var(--spacing-xs)` padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`                   |
+| group label | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                  |
 
 ## Theme gaps
 
@@ -139,12 +139,13 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the pill shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show the menu item's inset ring.
-- Keyboard map: `DropdownMenu`'s: `Enter` / `Space` / `Down` on the pill opens and focuses the first source, `Up` the last; `Down` / `Up` / `Home` / `End` and typeahead move; `Enter` opens the link; `Escape` closes and returns focus to the pill; `Tab` closes.
-- ARIA: the pill is a `button` with `aria-haspopup="menu"` and `aria-expanded`, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks are `aria-hidden`; the `menu` is labelled by the pill; each source is a link `menuitem` named by its title and described by its meta line; groups are `role="group"` named Citations or More.
-- Touch: the 32 px pill carries an invisible 44 px hit area on coarse pointers.
-- External links open in a new tab (`target="_blank"` on the item: `rel`, glyph and `common.newTab` hint).
-- Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain item; an unsafe `image` is dropped.
+- Visible focus: the toggle shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show an inset ring.
+- Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
+- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`; each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
+- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Touch: the toggle grows to 44 px on coarse pointers.
+- External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
+- Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
 - Contrast: the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
 
 ## Internationalization
@@ -153,6 +154,7 @@ _None._
 | --------------- | ---------------------------- | ------------- |
 | `sources.cited` | `Citations`                  | —             |
 | `sources.count` | `{count} source(s)` (plural) | `title`       |
+| `sources.extra` | `+{count}`                   | —             |
 | `sources.label` | `Sources`                    | `title`       |
 | `sources.more`  | `More`                       | —             |
 
@@ -160,27 +162,27 @@ _None._
 
 ## Right-to-left
 
-- Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows and the menu follow `DropdownMenu`.
-- Icons: site glyphs and favicons are not mirrored.
+- Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
+- Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
 - Keyboard: none.
 - User data: site names, titles and snippets render with the document direction.
 
 ## Responsive
 
 - Container queries: none.
-- Narrow: the menu stays anchored and within the viewport; titles and meta lines cut at two lines.
-- Touch: the pill has a 44 px hit area on coarse pointers.
+- Narrow: titles and lines cut with an ellipsis on one line each.
+- Touch: the toggle grows to 44 px on coarse pointers.
 - Reflow: no horizontal scroll.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`sources`; includes `DropdownMenu`).
-- Runtime budget: the menu renders only while open; favicons load lazily.
+- Bundle budget: see `.size-limit.json` (`sources`).
+- Runtime budget: the list is rendered once and shown with `v-show`; favicons load lazily.
 - Heavy parts: none.
 
 ## Examples
 
-_Examples in `packages/ui/examples/sources/`: Default (the pill, closed; one source under More), Open (the menu open)._
+_Examples in `packages/ui/examples/sources/`: Default (the toggle, closed, with `+N`; one source under More), Open (the list open)._
 
 ## Constraints — DO NOT
 

@@ -42,17 +42,17 @@
   "Any HTML or remote app produced at run time that the reader should use without it getting access to the page."
  ],
  "avoidWhen": [
-  "A third-party page an author places on purpose (a demo, a player, a form) → `embed`.",
+  "A third-party page an author places on purpose (a demo, a player, a form): `embed`.",
   "A remote multi-page site: the frame blocks a widget that navigates.",
-  "Live Azion UI components shown in the documentation → `browser-frame`.",
-  "A generated file the reader may copy, download or open → `artifact-preview`.",
-  "The record of what the tool did (name, input, output, status) → `tool-call`; the app frame sits after it in the same message."
+  "Live Azion UI components shown in the documentation: `browser-frame`.",
+  "A generated file the reader may copy, download or open: `artifact-preview`.",
+  "The record of what the tool did (name, input, output, status): `tool-call`; the app frame sits after it in the same message."
  ],
  "related": [
-  "`tool-call` — the row that records the call the widget belongs to; render the frame right after it.",
-  "`tool-approval` — ask the reader before acting on a widget's tool request when the tool changes something.",
-  "`chat-message` — the message the frame sits in.",
-  "`embed` — the author-placed, trusted counterpart."
+  "`tool-call`: the row that records the call the widget belongs to; render the frame right after it.",
+  "`tool-approval`: ask the reader before acting on a widget's tool request when the tool changes something.",
+  "`chat-message`: the message the frame sits in.",
+  "`embed`: the author-placed, trusted counterpart."
  ],
  "bestPractices": [
   "Write a `title` that says what the widget is (`Plan picker from the billing tool`); it is the frame's accessible name.",

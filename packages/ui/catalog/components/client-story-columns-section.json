@@ -36,17 +36,17 @@
    "doc": "When the story shows: `always` under each face, or `hover`, where each card opens to reveal it while hovered or focused and stays open below the large breakpoint."
   }
  ],
- "purpose": "Three featured success stories side by side: each column is a client's mark on a face painted in the client's own brand colour, over a one-line story that links to the case. With `reveal=\"hover\"` each column is one card instead: the client's reversed logo on its brand face, which opens while hovered or focused to reveal the story line and a \"Read story\" cue, the whole card linking to the case; below the large breakpoint those cards stack and stay open. It is a page section — the site places it from a `{ _id: 'client-story-columns-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame` and `logo-wall`. The retired `'customer-spotlight'` `_id` resolves here with `reveal: 'hover'`.",
+ "purpose": "Three featured success stories side by side: each column is a client's mark on a face painted in the client's own brand colour, over a one-line story that links to the case. With `reveal=\"hover\"` each column is one card instead: the client's reversed logo on its brand face, which opens while hovered or focused to reveal the story line and a \"Read story\" cue, the whole card linking to the case; below the large breakpoint those cards stack and stay open. It is a page section (the site places it from a `{ _id: 'client-story-columns-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame` and `logo-wall`. The retired `'customer-spotlight'` `_id` resolves here with `reveal: 'hover'`.",
  "useWhen": [
   "Use ClientStoryColumnsSection for three or four client cards in brand colours linking to case studies; `reveal=\"hover\"` shows the story on hover."
  ],
  "avoidWhen": [
-  "For a bento of client stories with photos and logos → use `client-mosaic-section`.",
-  "For a quotation → use `client-quotes-section` or `logo-wall-section` `variant=\"quote\"`."
+  "For a bento of client stories with photos and logos: use `client-mosaic-section`.",
+  "For a quotation: use `client-quotes-section` or `logo-wall-section` `variant=\"quote\"`."
  ],
  "related": [
-  "`client-mosaic-section` — the bento sibling.",
-  "`logo-wall` — the single-mark wall each column's face is rendered with."
+  "`client-mosaic-section`: the bento sibling.",
+  "`logo-wall`: the single-mark wall each column's face is rendered with."
  ],
  "bestPractices": [
   "Three cells for `reveal=\"always\"` (the grid is three columns from the medium breakpoint); three or four for `reveal=\"hover\"`, which shares the row between them.",

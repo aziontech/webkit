@@ -22,7 +22,7 @@
 
   const props = defineProps<HourlyScoreCardProps>()
 
-  const hourOf = (label: string | undefined) => (label ?? '').split(' · ')[0] ?? ''
+  const hourOf = (label: string | undefined) => (label ?? '').split(', ')[0] ?? ''
   const firstHour = computed(() => hourOf(props.hourly[0]?.blocks[0]?.label))
   const lastHour = computed(() => hourOf(props.hourly[0]?.blocks.at(-1)?.label))
 </script>

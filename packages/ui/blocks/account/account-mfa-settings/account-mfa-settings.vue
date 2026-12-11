@@ -21,6 +21,8 @@
     name: string
     /** Sign-in email, shown under the name. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The second factor in use, such as Authenticator app; empty when none. */
     method: string
     /** Whether the person signs in with a second factor. */
@@ -128,8 +130,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         title="Multi-factor authentication"
         description="Who signs in with a second factor, and whether the account requires one."
@@ -147,7 +149,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <Card :padded="false">
           <template #default>
             <Item.List>

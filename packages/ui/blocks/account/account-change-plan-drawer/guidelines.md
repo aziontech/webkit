@@ -37,7 +37,7 @@ Names the task: `Change plan`, `Upgrade to Pro`. It labels the drawer for assist
 
 ### F. Body — `PanelBody` (required)
 
-The scrolling body of each drawer, between header and footer. Its layout follows the drawer's own width (`@container` on the body, `@md` / `@3xl` / `@4xl` variants), never the viewport: a large drawer is about 550px wide on a 1280px screen, so the plan cards sit two to a row from the `@md` container width (Free beside Pro, the tiers people compare most) and three to a row at `@4xl`, the upgrade body opens on the charge (plan, period and total) and lists What's included after the form, so what you pay is on the first screen, and the two-field form rows start at `@md`. A wider surface gets What's included as a side column at the end at `@3xl`; below `@md` the cards stack.
+The scrolling body of each drawer, between header and footer. Its layout follows the drawer's own width (`@container` on the body, `@md` / `@3xl` variants), never the viewport: a large drawer is 40% of the screen, at least 512px, so the plan cards stack one to a row, Free, Pro, Enterprise, each the full width of the body, and from the `@md` container width a card splits into the price and its details at the start and the feature list beside it (a two-to-a-row grid leaves the third tier alone on its row and squeezes every card), the upgrade body opens on the charge (plan, period and total) and lists What's included after the form, so what you pay is on the first screen, and the two-field form rows start at `@md`. A wider surface gets What's included as a side column at the end at `@3xl`; below `@md` each plan card puts the features under the price.
 
 ### G. Description — `DrawerDescription` (plan drawer)
 
@@ -196,6 +196,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `account/account-payment-method-card` — the Payment method card on its own, with its editing state.
-- `account/account-onboarding-form` — the plan choice during sign-up opens the same upgrade drawer.
-- `settings/settings-form` (Profile) — the account settings layout Billing shares.
+- `account/account-payment-method-card`: the Payment method card on its own, with its editing state.
+- `account/account-onboarding-form`: the plan choice during sign-up opens the same upgrade drawer.
+- `settings/settings-form` (Profile): the account settings layout Billing shares.

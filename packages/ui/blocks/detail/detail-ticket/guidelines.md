@@ -16,9 +16,9 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ## Building blocks
 
-### A. Page heading — `ConfigProvider`, `PageHeader`, `Tag`, `PriorityTag`, `Countdown`, `Skeleton` (required)
+### A. Page heading — `ConfigProvider`, `PageHeader`, `StatusIndicator`, `PriorityTag`, `Countdown`, `Skeleton` (required)
 
-`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a small `Tag` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render; with a live ticket and no `now` the countdown reads the real clock.
+`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a `StatusIndicator` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render; with a live ticket and no `now` the countdown reads the real clock.
 
 ### B. Header actions — `Avatar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `IconButton` (required)
 
@@ -42,7 +42,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### G. Requester — `Card`, `Avatar`, `Button`, `Skeleton` (required)
 
-`parts/ticket-requester.vue`, titled Requester: the customer's `Avatar`, name and email, their organization and how many other tickets they opened (`4 other tickets`), then View customer profile, a link `Button` that emits `open-customer`.
+`parts/ticket-requester.vue`, titled Requester: the customer's `Avatar`, name and email, their organization and how many other tickets they opened (`4 other tickets`), then View customer profile: a `Link` to the requester's `profileHref` (the route comes from the app, so it shows its address and opens in a new tab with Cmd or Ctrl), which also emits `open-customer` so a router can take the click; with no `profileHref` it is a link `Button` that only emits it.
 
 ### H. Activity — `Card`, `Timeline` (required)
 
@@ -78,7 +78,7 @@ The block takes its records through props and emits every action; it fetches, se
 | ----------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `send`            | `(event, { mode, cc, body, files, status })` | Send, a Send and set item (`status` Pending or Solved), Add note, or Retry after a failed send. |
 | `property-change` | `({ field, value })`                         | A property changed; `value` is a list for tags and empty for Unassigned.                        |
-| `open-customer`   | `(event, requester)`                         | View customer profile.                                                                          |
+| `open-customer`   | `(event, requester)`                         | View customer profile; call `event.preventDefault()` to route it yourself.                      |
 | `merge`           | `(event, ticket)`                            | Merge.                                                                                          |
 | `ticket-action`   | `(event, action)`                            | A More menu action: `copy-link`, `print`, `spam` or `delete`.                                   |
 | `reopen`          | `(event, ticket)`                            | Reopen on a solved ticket.                                                                      |
@@ -165,6 +165,6 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 ## Related
 
-- `view/view-ticket-inbox` — the queue that opens this page.
-- `detail/detail-resource` — the house detail page for a resource.
-- `account/account-activity-history` — the account-wide log of who did what.
+- `view/view-ticket-inbox`: the queue that opens this page.
+- `detail/detail-resource`: the house detail page for a resource.
+- `account/account-activity-history`: the account-wide log of who did what.

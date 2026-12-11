@@ -67,7 +67,7 @@
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger

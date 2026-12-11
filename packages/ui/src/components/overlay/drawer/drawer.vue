@@ -26,12 +26,12 @@
      * focus restore still work.
      */
     modal?: boolean
-    /** Edge the drawer panel slides from, in reading direction: start is the left edge in ltr and the right edge in rtl. */
+    /** Edge the drawer panel slides from: start and end follow the reading direction (start is the left edge in ltr), bottom rises from the foot of the screen at the height of its content. */
     side?: DrawerSide
     /**
      * Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least
      * `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the
-     * default. Height is always 100% viewport.
+     * default. A start or end drawer is the full viewport height; a bottom drawer the height of its content.
      */
     size?: DrawerSize
   }

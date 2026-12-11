@@ -95,6 +95,8 @@
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
   }>()
 
   const blocked = computed(() => props.loading || props.error !== '')
@@ -116,8 +118,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Scan results"
         description="Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged."
@@ -228,9 +230,19 @@
           :loading="loading"
           :error="error"
           :format-count="formatCount"
+          @view-held="(event: MouseEvent) => emit('view-held', event)"
+          @view-alerts="(event: MouseEvent) => emit('view-alerts', event)"
         />
+      </div>
 
-        <ChartCard :span="12">
+      <div
+        :data-empty="(!blocked && !submissions.length) || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
+        <ChartCard
+          :span="12"
+          class="flex-1"
+        >
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
               <ChartCard.Title>Submissions</ChartCard.Title>
@@ -256,6 +268,7 @@
               :heading-level="3"
               v-else
               size="small"
+              class="flex-1"
               icon="az az-file"
               title="No items yet"
               description="Items sent for analysis inline or through the API appear here."

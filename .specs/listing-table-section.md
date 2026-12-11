@@ -7,14 +7,14 @@ spec_version: 8
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 30fb50abb88df2df0ce73e666600e981f9ceb09ea0cc598e77bdc015c45b1ff4
+checksum: 3e32aed2d462148d6f23f3e4d80ba53ee22a4aa9e5083c24d65573647302afa0
 ---
 
 # ListingTableSection — Component Spec
 
 ## Purpose
 
-A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section — the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each cut to one line with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
+A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section (the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each cut to one line with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
 
 ## When to use
 
@@ -22,13 +22,13 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 ## When NOT to use
 
-- For a filterable or paginated listing → use `listing-index-section`.
-- For a comparison of plans or features → use the pricing matrix.
+- For a filterable or paginated listing: use `listing-index-section`.
+- For a comparison of plans or features: use the pricing matrix.
 
 ## Related
 
-- `table` — the composition table the wide layout renders.
-- `listing-index-section` — the full listing this band links into.
+- `table`: the composition table the wide layout renders.
+- `listing-index-section`: the full listing this band links into.
 
 ## Best practices
 
@@ -89,7 +89,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 - Visual states: `default`, `hover` (row fill `var(--bg-hover)` in both the table and the list)
 - Whole-row navigation: a click on a row outside its link is forwarded to the link, keeping `ctrl`/`meta`/`shift`/`alt`; a click that ends a text selection is not forwarded
 - Metadata cells (every column after the first) render `text-overline-sm`, truncated to one line, with their full value as `title`
-- Empty: when `data` or `columns` is empty the band renders nothing — not the header, not the frame
+- Empty: when `data` or `columns` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the footer button only when `primaryAction` is set
 - Below `sm` the table is hidden and the rows render as an item list
 
@@ -123,8 +123,8 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 - Keyboard map: `Tab` reaches each row's link and then the button; `Enter` follows it.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the table keeps its native column headers; the phone list is the same rows as list items.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row titles `var(--text-default)`, values `var(--text-muted)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the button carries its own fallback.
-- Touch target ≥40×40 px — each phone row is a whole-item link; the button is large.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the button carries its own fallback.
+- Touch target ≥40×40 px: each phone row is a whole-item link; the button is large.
 
 ## Internationalization
 

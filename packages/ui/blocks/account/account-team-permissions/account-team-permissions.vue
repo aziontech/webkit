@@ -154,6 +154,9 @@
 
   const loadFailed = computed(() => Boolean(props.error))
   const refreshing = computed(() => props.loading && items.value.length > 0)
+  const noRows = computed(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const pending = ref<TeamPermissionsTeam | null>(null)
   const deleteOpen = ref(false)
@@ -183,8 +186,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Teams and permissions"
         description="A team is a named set of permissions. A person's role decides what they can do on the account; their teams decide which resources they reach."
@@ -209,7 +212,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
         <header
           v-if="!loadFailed && (loading || status !== 'empty')"
           class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -255,156 +258,158 @@
           </div>
         </header>
 
-        <TeamsLoadError
-          v-if="loadFailed"
-          key="blocked"
-          :error="error"
-          @retry="(event) => emit('retry', event)"
-        />
-
-        <Card
-          key="card-1"
-          v-else-if="!loading && status === 'empty'"
-          :padded="false"
+        <section
+          :data-empty="noRows || undefined"
+          class="flex min-h-0 flex-col data-[empty]:flex-1"
         >
-          <template #default>
-            <EmptyState
-              size="medium"
-              icon="az az-users"
-              title="No teams yet"
-              description="Create a team for each role in your organization, then add people to it."
-            >
-              <template #actions>
-                <Button
-                  label="Create team"
-                  icon="az az-plus"
-                  variant="secondary"
-                  size="small"
-                  href="/account/teams/new"
-                />
-              </template>
-            </EmptyState>
-          </template>
-        </Card>
+          <TeamsLoadError
+            v-if="loadFailed"
+            key="blocked"
+            :error="error"
+            @retry="(event) => emit('retry', event)"
+          />
 
-        <Card
-          key="card-2"
-          v-else
-          :padded="false"
-        >
-          <template #default>
-            <DataTable
-              ref="teamsTableEl"
-              v-bind="tableProps"
-              :loading="loading"
-              sortable
-              :bordered="false"
-              aria-label="Teams"
-              @row-click="onRowOpen"
-              @row-remove="(event, row) => onAction(event, 'delete', row)"
-            >
-              <template #cell-name="{ row }">
-                <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <Avatar
-                    :label="row.name"
+          <Card
+            key="card-1"
+            v-else-if="!loading && status === 'empty'"
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <EmptyState
+                size="medium"
+                class="flex-1"
+                icon="az az-users"
+                title="No teams yet"
+                description="Create a team for each role in your organization, then add people to it."
+              >
+                <template #actions>
+                  <Button
+                    label="Create team"
+                    icon="az az-plus"
+                    variant="secondary"
                     size="small"
-                    variant="square"
+                    href="/account/teams/new"
                   />
-                  <div class="flex min-w-0 flex-col">
-                    <TableCellLink
+                </template>
+              </EmptyState>
+            </template>
+          </Card>
+
+          <Card
+            key="card-2"
+            v-else
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <DataTable
+                ref="teamsTableEl"
+                v-bind="tableProps"
+                :loading="loading"
+                sortable
+                :bordered="false"
+                aria-label="Teams"
+                @row-click="onRowOpen"
+                @row-remove="(event, row) => onAction(event, 'delete', row)"
+              >
+                <template #cell-name="{ row }">
+                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                    <Avatar
                       :label="row.name"
-                      :href="`/account/teams/${row.id}`"
-                      destination="Team settings"
+                      size="small"
+                      variant="square"
                     />
-                    <span class="truncate text-body-xs text-(--text-muted)">{{
-                      row.description
-                    }}</span>
-                    <div
-                      aria-hidden="true"
-                      data-slot="narrow-summary"
-                      class="mt-(--spacing-2xs) sm:hidden"
-                    >
-                      <TableCellStatus
-                        :label="row.status"
-                        :severity="statusSeverity(row.status)"
+                    <div class="flex min-w-0 flex-col">
+                      <TableCellLink
+                        :label="row.name"
+                        :href="`/account/teams/${row.id}`"
+                        destination="Team settings"
                       />
+                      <span class="truncate text-body-xs text-(--text-muted)">{{
+                        row.description
+                      }}</span>
+                      <div
+                        aria-hidden="true"
+                        data-slot="narrow-summary"
+                        class="mt-(--spacing-2xs) sm:hidden"
+                      >
+                        <TableCellStatus
+                          :label="row.status"
+                          :severity="statusSeverity(row.status)"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </template>
-              <template #cell-permissionNames="{ value }">
-                <TableCellTags
-                  v-if="value.length < allPermissions.length"
-                  :items="value"
-                />
-                <span
-                  v-else
-                  class="text-body-sm text-(--text-default)"
-                  >All permissions</span
-                >
-              </template>
-              <template #cell-members="{ value }">
-                <span class="tabular-nums">{{ value }}</span>
-              </template>
-              <template #cell-status="{ value }">
-                <TableCellStatus
-                  :label="value"
-                  :severity="statusSeverity(value)"
-                />
-              </template>
-              <template #header-actions>
-                <span class="sr-only">Actions</span>
-              </template>
-              <template #cell-actions="{ row }">
-                <TableCellActions
-                  :name="row.name"
-                  @select="(event, value) => onAction(event, value, row)"
-                >
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="edit"
-                      label="Edit"
-                    />
-                    <DropdownMenu.Item
-                      value="duplicate"
-                      label="Duplicate"
-                    />
-                  </DropdownMenu.Group>
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="delete"
-                      label="Delete"
-                      severity="danger"
-                    />
-                  </DropdownMenu.Group>
-                </TableCellActions>
-              </template>
-              <template #empty>
-                <EmptyState
-                  size="small"
-                  icon="az az-search"
-                  title="No matching teams"
-                  description="No team matches these filters."
-                >
-                  <template #actions>
-                    <Button
-                      label="Clear filters"
-                      variant="outline"
-                      size="small"
-                      @click="clearFilters"
-                    />
-                  </template>
-                </EmptyState>
-              </template>
-              <template #pagination>
-                <DataTablePagination
-                  v-bind="paginationProps"
-                  manual
-                />
-              </template>
-            </DataTable>
-          </template>
-        </Card>
+                </template>
+                <template #cell-permissionNames="{ value }">
+                  <TableCellTags
+                    :items="value.length < allPermissions.length ? value : ['All permissions']"
+                  />
+                </template>
+                <template #cell-members="{ value }">
+                  <span class="tabular-nums">{{ value }}</span>
+                </template>
+                <template #cell-status="{ value }">
+                  <TableCellStatus
+                    :label="value"
+                    :severity="statusSeverity(value)"
+                  />
+                </template>
+                <template #header-actions>
+                  <span class="sr-only">Actions</span>
+                </template>
+                <template #cell-actions="{ row }">
+                  <TableCellActions
+                    :name="row.name"
+                    @select="(event, value) => onAction(event, value, row)"
+                  >
+                    <DropdownMenu.Group>
+                      <DropdownMenu.Item
+                        value="edit"
+                        label="Edit"
+                      />
+                      <DropdownMenu.Item
+                        value="duplicate"
+                        label="Duplicate"
+                      />
+                    </DropdownMenu.Group>
+                    <DropdownMenu.Group>
+                      <DropdownMenu.Item
+                        value="delete"
+                        label="Delete"
+                        severity="danger"
+                      />
+                    </DropdownMenu.Group>
+                  </TableCellActions>
+                </template>
+                <template #empty>
+                  <EmptyState
+                    size="small"
+                    icon="az az-search"
+                    title="No matching teams"
+                    description="No team matches these filters."
+                  >
+                    <template #actions>
+                      <Button
+                        label="Clear filters"
+                        variant="outline"
+                        size="small"
+                        @click="clearFilters"
+                      />
+                    </template>
+                  </EmptyState>
+                </template>
+                <template #pagination>
+                  <DataTablePagination
+                    v-bind="paginationProps"
+                    manual
+                  />
+                </template>
+              </DataTable>
+            </template>
+          </Card>
+        </section>
       </section>
     </div>
 

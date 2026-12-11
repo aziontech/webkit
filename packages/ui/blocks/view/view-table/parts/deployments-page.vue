@@ -7,7 +7,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
@@ -33,12 +33,15 @@
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
-      defaults: { columns: [{ id: 'id', visible: false }] }
+      defaults: { columns: [{ id: 'id', visible: false }], resizableColumns: false }
     },
     url: true
   })
 
   const loading = ref(false)
+  const empty = computed<boolean>(
+    () => !loading.value && (status.value === 'empty' || status.value === 'no-match')
+  )
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
   const refresh = () => {
     if (loading.value) return
@@ -103,8 +106,8 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-h-full flex-col">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         title="Deployments"
         description="Every deployment of your projects, newest first."
@@ -121,8 +124,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -132,15 +135,20 @@
             @refresh="refresh"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <Card
               key="card-1"
               v-if="status === 'empty'"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-cloud-upload"
                   title="No deployments yet"
                   description="Deploy a project and every run shows up here, with its version, status and environment."
@@ -163,6 +171,7 @@
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DeploymentsTable

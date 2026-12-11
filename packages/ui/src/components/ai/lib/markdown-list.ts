@@ -4,9 +4,6 @@ import type { SourcesItem } from '../sources/types'
 import MarkdownInline from './markdown-inline-cited'
 import type { MarkdownList as MarkdownListNode } from './parse-markdown'
 
-const LIST_CLASS =
-  'm-0 flex list-disc flex-col ps-(--spacing-lg) data-[ordered]:list-decimal data-[nested]:not-data-[ordered]:list-[circle]'
-
 function renderList(
   list: MarkdownListNode,
   sources: SourcesItem[],
@@ -18,11 +15,10 @@ function renderList(
     {
       start: list.ordered && list.start !== 1 ? list.start : undefined,
       'data-ordered': list.ordered || undefined,
-      'data-nested': nested || undefined,
-      class: LIST_CLASS
+      'data-nested': nested || undefined
     },
     list.items.map((item, index) =>
-      h('li', { key: index, class: 'ps-(--spacing-xs)' }, [
+      h('li', { key: index }, [
         h(MarkdownInline, { nodes: item.children, sources, revealClass }),
         item.list ? renderList(item.list, sources, true, revealClass) : null
       ])

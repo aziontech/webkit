@@ -114,9 +114,10 @@
     '@max-xl/card-list:nth-[n+3]:hidden @max-4xl/card-list:nth-[n+5]:hidden'
 
   const CARD_CLASS =
-    'flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border ' +
+    'group/card-list-item flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border ' +
     'border-(--border-default) bg-(--bg-surface) p-(--spacing-md) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
+    'not-data-[selected]:hover:bg-(--bg-hover) ' +
     'data-[selected]:border-(--border-selected) data-[selected]:bg-(--bg-selected)'
 </script>
 
@@ -230,7 +231,7 @@
             :data-state="on ? 'selected' : 'unselected'"
             :class="CARD_CLASS"
           >
-            <div class="flex min-w-0 items-start gap-(--spacing-sm)">
+            <div class="flex min-w-0 items-center gap-(--spacing-sm)">
               <div
                 :id="headerId(index)"
                 class="min-w-0 flex-1 text-label-md text-(--text-default)"

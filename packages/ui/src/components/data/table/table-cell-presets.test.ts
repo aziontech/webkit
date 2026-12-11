@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -25,9 +25,17 @@ afterEach(() => cleanup())
 
 describe('Table', () => {
   describe('cell presets', () => {
-    it('CellStatus renders one chip, or a muted dash when empty', () => {
+    it('CellStatus renders the state as a StatusIndicator, a spinner while loading, or a muted dash when empty', () => {
       const view = render(TableCellStatus, { props: { label: 'Active', severity: 'success' } })
       expect(view.getByText('Active')).toBeTruthy()
+      expect(view.getByTestId('table-cell-status').getAttribute('data-severity')).toBe('success')
+      expect(view.getByTestId('table-cell-status__dot')).toBeTruthy()
+      cleanup()
+      const running = render(TableCellStatus, {
+        props: { label: 'Deploying', severity: 'info', loading: true }
+      })
+      expect(running.getByTestId('table-cell-status').getAttribute('aria-busy')).toBe('true')
+      expect(running.getByTestId('table-cell-status__loading')).toBeTruthy()
       cleanup()
       const empty = render(TableCellStatus)
       expect(empty.getByText('—')).toBeTruthy()
@@ -62,6 +70,27 @@ describe('Table', () => {
       cleanup()
       const plain = render(TableCellLink, { props: { label: 'storefront' } })
       expect(plain.container.querySelector('[data-slot="touch-target"]')).toBeNull()
+    })
+
+    it('CellLink: clickable renders the name as a button that emits click and stops the row click', async () => {
+      const onClick = vi.fn()
+      const onRow = vi.fn()
+      const host = document.createElement('div')
+      host.addEventListener('click', onRow)
+      document.body.appendChild(host)
+      const view = render(TableCellLink, {
+        props: { label: 'Default cache', icon: 'az az-settings', clickable: true, onClick },
+        container: host
+      })
+      const button = view.getByRole('button', { name: 'Default cache' })
+      expect(button.getAttribute('type')).toBe('button')
+      expect(button.getAttribute('data-link')).toBe('true')
+      expect(view.queryByRole('link')).toBeNull()
+      await fireEvent.click(button)
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(onClick.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent)
+      expect(onRow).not.toHaveBeenCalled()
+      host.remove()
     })
 
     it('CellLink: a leading icon sits before the name, outside the link and hidden from assistive tech', () => {
@@ -111,6 +140,18 @@ describe('Table', () => {
 
       const single = render(TableCellLink, { props: { label: 'storefront' } })
       expect(single.getByText('storefront').hasAttribute('data-wrap')).toBe(false)
+    })
+
+    it('CellLink: a reference reads as default text and underlines on hover only, in a table or a summary', () => {
+      const view = render(TableCellLink, {
+        props: { label: 'web-app', to: '/services/1784675753', icon: 'az az-server' }
+      })
+      const name = view.getByText('web-app')
+      expect(name.classList.contains('data-[link]:group-hover/link:underline')).toBe(true)
+      expect(name.classList.contains('underline')).toBe(false)
+      expect(view.getByRole('link', { name: 'web-app' }).getAttribute('href')).toBe(
+        '/services/1784675753'
+      )
     })
 
     it('CellLink: no destination renders plain text with no mark', () => {

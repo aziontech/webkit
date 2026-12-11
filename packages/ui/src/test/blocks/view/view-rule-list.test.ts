@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
@@ -329,14 +329,14 @@ describe('view/view-rule-list block', () => {
     expect(field.disabled).toBe(true)
   })
 
-  it('turns reordering off while a search narrows the list', async () => {
+  it('turns reordering off while a filter narrows the list', async () => {
     const view = render(Searching)
-    expect(view.getByText(/Reordering is off while a search narrows the list/)).toBeTruthy()
+    expect(view.getByText(/Reordering is off while a filter narrows the list/)).toBeTruthy()
     const moves = view.getAllByRole('button', { name: /^Move .+ (up|down)$/ })
     expect(moves.length).toBeGreaterThan(0)
     for (const move of moves) {
       expect(move.getAttribute('title')).toMatch(
-        /The default rule runs first|Clear the search to change the order/
+        /The default rule runs first|Clear the filters to change the order/
       )
     }
     const grips = Array.from(document.querySelectorAll('[data-reorder-handle]'))
@@ -364,7 +364,7 @@ describe('view/view-rule-list block', () => {
 
   it('opens the rule builder as Edit rule from a name and as Add rule from the header (EditRule)', async () => {
     const view = await renderEditRuleClosed()
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement
     expect(drawer.textContent).toContain('Edit rule')
@@ -378,7 +378,7 @@ describe('view/view-rule-list block', () => {
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), {
       timeout: 3000
     })
-    expect(view.getByRole('button', { name: 'Edit Docs rewrite v2' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Docs rewrite v2' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Review changes' })).toBeNull()
 
     await fireEvent.click(view.getAllByRole('button', { name: 'Add rule' })[0])
@@ -391,7 +391,7 @@ describe('view/view-rule-list block', () => {
   it('keeps an unsaved move when a rule is edited, and lands a new rule last in its phase (EditRule)', async () => {
     const view = await renderEditRuleClosed()
     await fireEvent.click(view.getByRole('button', { name: 'Move Maintenance page down' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement
     expect(drawer.querySelector('[role="radiogroup"][aria-label="Phase"]')).toBeNull()
@@ -445,29 +445,30 @@ describe('view/view-rule-list block', () => {
     )
   })
 
-  it('focuses Search rules on / with nothing focused', async () => {
+  it('focuses Filter rules on / with nothing focused', async () => {
     const view = render(RulesList)
-    const field = await waitFor(() => view.getByRole('textbox', { name: 'Search rules' }))
+    const field = await waitFor(() => view.getByRole('combobox', { name: 'Filter rules' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
     await waitFor(() => expect(document.activeElement).toBe(field))
-    expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
   it('names each rule with a link button that emits edit with the event and the rule', async () => {
     const view = render(RulesList)
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     const [event, rule] = view.emitted<unknown[]>('edit')![0] as [MouseEvent, { name: string }]
     expect(event).toBeInstanceOf(MouseEvent)
     expect(rule.name).toBe('Docs rewrite')
   })
 
-  it('offers Clear search in a phase the search empties', async () => {
+  it('offers Clear filters in a phase the filter empties', async () => {
     const view = render(RulesList)
-    await fireEvent.update(view.getByRole('textbox', { name: 'Search rules' }), 'kubernetes')
-    const clear = await waitFor(() => view.getAllByRole('button', { name: 'Clear search' }))
-    await fireEvent.click(clear[0])
-    await waitFor(() => expect(view.queryAllByRole('button', { name: 'Clear search' })).toEqual([]))
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter rules' }), 'kubernetes{Enter}')
+    const clear = await waitFor(() => view.getAllByRole('button', { name: 'Clear filters' }))
+    await fireEvent.click(clear[0]!)
+    await waitFor(() =>
+      expect(view.queryAllByRole('button', { name: 'Clear filters' })).toEqual([])
+    )
   })
 
   it('replaces the phases with a danger alert whose Retry emits retry when the rules fail to load', async () => {

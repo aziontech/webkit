@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-763 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+767 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -164,6 +164,7 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-chevrons-left` | Go to the first item or page | double, arrow, last, direction, angle double left |
 | `az az-chevrons-right` | Go to the last item or page | double, arrow, first, direction, angle double right |
 | `az az-chevrons-up` | Collapse all or jump to the top | double, arrow, first, last, direction, angle double up |
+| `az az-chevrons-up-down` | Unsorted column or a list that opens to pick a value | double, arrow, first, last, direction |
 | `az az-circle-arrow-down` | Move down or download | status, shape, direction, navigate |
 | `az az-circle-arrow-left` | Go back or move left | status, shape, direction, navigate |
 | `az az-circle-arrow-right` | Go forward or proceed | status, shape, direction, navigate, move |
@@ -421,9 +422,12 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-columns-3` | A column layout, show or hide columns | layout |
 | `az az-ellipsis` | More options | menu, actions, overflow, ellipsis h |
 | `az az-ellipsis-vertical` | More options menu | actions, overflow, ellipsis v |
+| `az az-grip-vertical` | Drag handle: grab to move a column or an item sideways | layout |
 | `az az-expand` | Expand or full screen | fullscreen, maximize |
 | `az az-layers` | Layers or stacked levels | stack |
 | `az az-layout-grid` | Grid view | tiles, dashboard, objects column, th large |
+| `az az-panel-left-close` | Hide the side panel | layout |
+| `az az-panel-left-open` | Show the side panel | layout |
 | `az az-maximize` | Maximize or enter full screen | fullscreen, expand, enlarge, arrow up right and arrow down left from center |
 | `az az-menu` | Open the menu | hamburger, navigation, bars |
 | `az az-minimize` | Minimize or exit full screen | exit fullscreen, collapse, shrink, arrow down left and arrow up right to center |

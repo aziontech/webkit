@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import type {
     PromptInputFile,
     PromptInputMenuOption,
@@ -11,10 +10,9 @@
   import PromptInputDictateButton from '@aziontech/ui/prompt-input-dictate-button'
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { ref } from 'vue'
 
-  import { sampleAccessModes, sampleProviders, sampleSpeeds } from '../sample'
+  import { sampleAccessModes, sampleProviders, sampleToggles } from '../sample'
 
   defineProps<{
     state: PromptInputStatus
@@ -46,8 +44,7 @@
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
 
   const accessKey = ref('full')
-  const speedKey = ref('standard')
-  const ultracode = ref(false)
+  const toggleKeys = ref<string[]>([])
   const favoriteKeys = ref<string[]>(['gemini-4-neon', 'claude-opus-4-5'])
 
   const inputEl = ref<InstanceType<typeof PromptInput> | null>(null)
@@ -91,6 +88,19 @@
       />
     </template>
     <template #end>
+      <PromptInputDictateButton />
+    </template>
+    <template #footer>
+      <PromptInputContextPicker
+        v-if="contexts.length"
+        v-model="contextKey"
+        :options="contexts"
+        placeholder="Choose project"
+      />
+      <PromptInputAccessPicker
+        v-model="accessKey"
+        :options="sampleAccessModes"
+      />
       <PromptInputModelPicker
         v-if="models.length"
         v-model="modelKey"
@@ -99,40 +109,10 @@
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
-      >
-        <template #footer>
-          <ToggleGroup
-            v-model="speedKey"
-            :options="sampleSpeeds"
-            size="small"
-            aria-label="Response speed"
-          />
-          <Button
-            label="Ultracode"
-            icon="az az-sparkles"
-            :variant="ultracode ? 'secondary' : 'ghost'"
-            size="small"
-            :aria-pressed="ultracode"
-            @click="ultracode = !ultracode"
-          />
-          <PromptInputAccessPicker
-            v-model="accessKey"
-            :options="sampleAccessModes"
-          />
-        </template>
-      </PromptInputModelPicker>
-      <PromptInputDictateButton />
-    </template>
-    <template
-      v-if="contexts.length"
-      #footer
-    >
-      <PromptInputContextPicker
-        v-if="contexts.length"
-        v-model="contextKey"
-        :options="contexts"
-        placeholder="Choose project"
+        v-model:toggle-keys="toggleKeys"
+        :toggles="sampleToggles"
+        mode-label="Effort"
+        mode-description="More effort gives more complete answers, but takes longer and uses your limits faster."
       />
     </template>
     <template

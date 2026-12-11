@@ -44,23 +44,23 @@
   "A first-run or onboarding flow guides the reader through a real create and deploy, not a mock."
  ],
  "avoidWhen": [
-  "Static help beside the page, with no guided run → use `help-panel`.",
-  "The step rail of a multi-step task in the app → use `stepper`, or `wizard` for a create flow with its footer.",
-  "A multi-step create flow whose steps are forms in one surface → use `wizard`.",
-  "Ordered steps the reader navigates inside a page → use `stepper`.",
-  "A single tip pinned to one control → use `popover` or `hint`.",
-  "An empty page that needs one call to action → use `empty-state`."
+  "Static help beside the page, with no guided run: use `help-panel`.",
+  "The step rail of a multi-step task in the app: use `stepper`, or `wizard` for a create flow with its footer.",
+  "A multi-step create flow whose steps are forms in one surface: use `wizard`.",
+  "Ordered steps the reader navigates inside a page: use `stepper`.",
+  "A single tip pinned to one control: use `popover` or `hint`.",
+  "An empty page that needs one call to action: use `empty-state`."
  ],
  "related": [
-  "`help-panel` — the parts the panel draws with; use it alone for help without a guided run.",
-  "`popover` — what a `TutorialPanelHotspot` opens; the step's title, content and Previous / Next live in it.",
-  "`drawer` — the host of the tools region on narrow screens; the panel goes inside it."
+  "`help-panel`: the parts the panel draws with; use it alone for help without a guided run.",
+  "`popover`: what a `TutorialPanelHotspot` opens; the step's title, content and Previous / Next live in it.",
+  "`drawer`: the host of the tools region on narrow screens; the panel goes inside it."
  ],
  "bestPractices": [
   "Wrap the whole page in `TutorialPanel.Provider`, so the panel and every hotspot share one state.",
   "Start a tutorial on a reader's action (the panel's Start, or a call to action that sets `activeKey`), never by presetting `activeKey` on the page's first render: a step popover over the page before the reader asked for it hides what they came to read.",
   "One step is open on a page at a time. When a provider starts or moves a tutorial it takes the open step, and the step another provider had open closes (its marker stays and reopens it).",
-  "Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right — the step content is shown away from where it is declared.",
+  "Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.",
   "One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.",
   "Place every `TutorialPanelHotspot` a tutorial names on the page that runs it. A step whose hotspot is missing still shows in the panel, and focus moves to it there.",
   "Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.",

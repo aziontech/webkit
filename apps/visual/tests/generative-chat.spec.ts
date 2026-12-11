@@ -284,7 +284,7 @@ for (const mode of DRAWER_MODES) {
     await prepare(page, mode)
     await watchPlaceholders(page)
     await page.goto(`${DEMOS}/app/workloads/storefront${query(mode)}`)
-    const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
+    const agent = page.getByTestId('page-tabs').getByRole('button', { name: 'Agent' })
     await agent.focus()
     await page.keyboard.press('Enter')
     const drawer = page.getByRole('dialog', { name: /^AI assistant/ })

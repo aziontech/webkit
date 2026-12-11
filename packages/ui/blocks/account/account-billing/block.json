@@ -3,7 +3,7 @@
   "name": "AccountBilling",
   "title": "Blocks/Account/AccountBilling",
   "surface": "app",
-  "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan emitting `change-plan`, or Choose a plan when there is no subscription, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update (`update-payment-information`), and a `DataTable` of cards under Add payment method (`add-payment-method`) (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). With the sample, outcomes go through `toast`; with your data the block only emits and the page toasts once the request resolves. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods). Plan follows a sectioned billing summary: a `Subheader` Plan over the plan `Card` (an icon plate, the plan name with a Current plan `Tag`, the next charge as `CurrencyAmount` and one line on what it bills, beside a stacked `KeyValueList` of plan start, next charge date and the default card with its `PaymentBrand`; a footer with what an invoice includes and Change plan, or Choose a plan when there is no subscription), a usage strip `Card` of three counters (`usage`) with a footer on when they reset and View usage (emits `view-usage`), then a `Subheader` Upgrade to Enterprise over a `Card` whose six perks sit in one framed, striped box, with a pricing `Link` and Contact sales in its footer. Invoices is one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, which opens the Update payment information `Drawer` (billing email, auto-renewal, address, tax ID) and emits `update-payment-information` with the values on save, and a `DataTable` of cards under Add payment method, which opens a `large` card `Drawer` (name, number, expiry, security code, default) and emits `add-payment-method` with the card on save; both drawers lock while `saving`, keep their entries and show `saveError`, and ask before dropping typed work (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). With the sample, outcomes go through `toast`; with your data the block only emits and the page toasts once the request resolves. A page body for ConsoleLayout, rendered in its default slot.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -24,7 +24,10 @@
     "histórico de faturas",
     "plano de assinatura",
     "métodos de pagamento",
-    "cobrança"
+    "cobrança",
+    "update payment information",
+    "add payment method",
+    "add card"
   ],
   "skills": [
     "azion-ui-lists",
@@ -38,17 +41,22 @@
     "file": "account-billing.vue"
   },
   "files": [
-    "sample.ts",
+    "billing-card.ts",
     "billing-format.ts",
+    "sample.ts",
+    "parts/billing-card-drawer.vue",
+    "parts/billing-drawer.vue",
+    "parts/billing-information-drawer.vue",
     "parts/billing-invoices.vue",
     "parts/billing-payment-details.vue",
     "parts/billing-payment-methods.vue",
-    "parts/billing-plan-cards.vue"
+    "parts/billing-plan-cards.vue",
+    "parts/billing-plan-upgrade.vue"
   ],
   "variants": [
     {
       "name": "Loading",
-      "summary": "The first load: the plan name and every value as skeletons, Change plan and Contact sales disabled, and the invoices table's loading rows.",
+      "summary": "The first load on the Plan tab: the plan name and every value as skeletons, Change plan and Contact sales disabled.",
       "file": "variants/loading.vue"
     },
     {
@@ -58,17 +66,17 @@
     },
     {
       "name": "NoInvoices",
-      "summary": "A new account before its first billing cycle closes: the plan cards, then a flush EmptyState that says when the first invoice appears.",
+      "summary": "A new account before its first billing cycle closes, on the Invoices tab: a flush EmptyState that says when the first invoice appears.",
       "file": "variants/no-invoices.vue"
     },
     {
       "name": "NoSubscription",
-      "summary": "An account with no plan yet: the Subscription plan card says so and offers a primary Choose a plan that emits change-plan, over an empty invoice history.",
+      "summary": "An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.",
       "file": "variants/no-subscription.vue"
     },
     {
       "name": "NoMatch",
-      "summary": "A Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
+      "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
       "file": "variants/no-match.vue"
     },
     {

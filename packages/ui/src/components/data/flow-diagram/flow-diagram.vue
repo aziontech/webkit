@@ -93,6 +93,7 @@
   const positions = defineModel<Record<string, FlowDiagramNodePosition>>('positions', {
     default: () => ({})
   })
+  const zoom = defineModel<number | null>('zoom', { default: null })
 
   const slots = defineSlots<{
     /** Hand-composed steps: nodes and groups, in flow order. */
@@ -161,7 +162,10 @@
     slots['group-actions']?.({ group })
 
   const rootClass = computed(() =>
-    cn('@container/flow-diagram w-full min-w-0 text-(--text-default)', attrs.class as string)
+    cn(
+      '@container/flow-diagram flex w-full min-w-0 flex-col text-(--text-default)',
+      attrs.class as string
+    )
   )
 
   const VIEWPORT_CLASS =
@@ -248,6 +252,7 @@
       v-model:open-keys="openKeys"
       v-model:orientation="orientation"
       v-model:positions="positions"
+      v-model:zoom="zoom"
       :nodes="nodes"
       :groups="groups"
       :edges="edges"

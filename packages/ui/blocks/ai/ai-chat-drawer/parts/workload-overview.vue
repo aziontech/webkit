@@ -15,7 +15,7 @@
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
         title="storefront"
-        description="Workload · Production"
+        description="Workload, Production"
       >
         <template #actions>
           <Button

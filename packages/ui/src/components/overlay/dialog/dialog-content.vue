@@ -36,7 +36,7 @@
 
   const PANEL_SHELL_CLASS =
     'pointer-events-auto mx-auto w-full max-md:w-full ' +
-    'data-[size=small]:md:max-w-(--container-sm) data-[size=medium]:md:max-w-(--container-xl) data-[size=large]:md:max-w-(--container-2xl) ' +
+    'data-[size=small]:md:max-w-(--container-sm) data-[size=medium]:md:max-w-(--container-xl) data-[size=large]:md:max-w-(--container-2xl) data-[size=xlarge]:md:max-w-(--container-4xl) ' +
     'transition-[translate] motion-reduce:transition-none max-md:translate-x-0 max-md:duration-slow-02 max-md:ease-expressive-entrance ' +
     'max-md:data-[state=closed]:translate-y-full max-md:data-[state=closed]:duration-slow-01 max-md:data-[state=closed]:ease-expressive-exit max-md:data-[state=open]:translate-y-0 ' +
     'md:translate-y-0'

@@ -1,6 +1,6 @@
 <script setup>
   import CardList from '@aziontech/ui/card-list'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   const applications = [
     {
@@ -29,10 +29,9 @@
       <dl class="grid grid-cols-[auto_1fr] gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
         <dt class="text-(--text-muted)">Status</dt>
         <dd>
-          <Tag
+          <StatusIndicator
             :label="item.status"
             :severity="item.status === 'Active' ? 'success' : 'neutral'"
-            size="small"
           />
         </dd>
         <dt class="text-(--text-muted)">Domain</dt>

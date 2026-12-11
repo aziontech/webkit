@@ -1,12 +1,12 @@
 # AccountUserProfile (`account/account-user-profile`)
 
-> An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, role `Tag`) sits over `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 1192px it is a column beside the tabs, with a `KeyValueList` summary on Overview. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a docked `SaveBar`; loading draws `Skeleton`s, a failure a danger `Alert`.
+> An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, accent role `Tag`) opens it, then flush, sticky `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 876px the tab content sits beside a sticky rail: an Account details `KeyValueList` (User ID and email with `CopyButton`, time zone, website, join year, last sign-in, profile updated) and below it a Sign-in and security card. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a `SaveBar` fixed at the bottom of the page; loading draws `Skeleton`s, a failure a danger `Alert`.
 
 - Surface: app
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemeSwitcher](../../components/theme-switcher.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemePicker](../../components/theme-picker.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-enter-from`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -31,19 +31,20 @@ One page for an Azion user's profile and every personal setting: their platform 
 
 ### A. Header — `Avatar`, `Tag`, `Skeleton` (required)
 
-A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag`, then the handle, location and join year. When the block is at least `--container-5xl` wide (`@5xl`, 1192px: a desktop next to the rail) the header becomes a `--container-3xs` (256px) column beside the tab content, under the tabs, with the handle and the bio below the name; narrower, it is a strip above the tabs and the facts wrap. No buttons: every setting is edited in place on its tab, so an Edit profile button or a copy link would only repeat the tabs. No cover picture and no large avatar: the graph and the settings stay above the fold.
-
-### Summary — `KeyValueList`, `StatusIndicator`, `Link`, `Button` (required)
-
-On Overview, in the column under the header: location, time zone, email, website and join year, then how the user signs in and whether multi-factor is on, and a Review security button that opens the Security and access tab. The settings tabs show only the header in the column, so nothing repeats a field being edited.
-
-### Width — one page, two measures
-
-Overview is data and fills the content column. The four settings tabs and their `SaveBar` are a form: they stop at the form measure (`--layout-measure-form`, the width of the settings page), so a field stays next to the name it belongs to. The header column and the tabs keep their place on every tab, so switching tabs never moves them.
+A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag` in `variant="accent"`, then the handle, location and join year on one line that wraps. The header opens the page, above the tabs, and scrolls away; the tabs stay. No buttons: every setting is edited in place on its tab, so an Edit profile button or a copy link would only repeat the tabs. No cover picture: the graph and the settings stay above the fold.
 
 ### B. Tabs — `PageTabs`, `Tabs` (required)
 
-Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences.
+Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences. The `PageTabs` sits under the header: flush, full width, sticky while the page scrolls, with `column="data"` so the first tab lines up with the content column below. It never sits inside the column: the strip already brings the page inset, and a second inset pushes the tabs off the content edge.
+
+### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
+
+From `@3xl` (876px) the tab content and a `--container-2xs` (300px) rail sit side by side, the content first; the rail sticks under the tabs while the page scrolls. Narrower, the rail follows the content. On every tab the rail holds two cards:
+
+- **Account details:** a `KeyValueList` of the facts that identify the account: the User ID and the email, each with a `CopyButton`, the time zone, the website (a `TableCellLink` with the absolute address: text with the external-link glyph, opening in a new tab), the join year, the last sign-in and the last profile change (`Timestamp`, relative).
+- **Sign-in and security:** how the user signs in, whether multi-factor is on (`StatusIndicator`) and how many personal tokens are active, with a Review security button that opens the Security and access tab. The button hides on that tab.
+
+The rail only shows saved values, so it never repeats a field being edited. The content column fills the rest of the width on every tab, so the rail keeps one place as the tabs change. Everything under the tabs (the content and the rail) is one region that slides in together when the tab changes (`content-enter-from-end` for a later tab, `content-enter-from-start` for an earlier one, picked with `useEnterFrom`); a load resolving inside one tab only settles in place (`content-enter`).
 
 ### C. Year filter and metrics — `ToggleGroup`, `StatTileGroup`, `StatTile` (required)
 
@@ -57,18 +58,18 @@ A year of daily contributions. A category `ToggleGroup` (All, Deploys, Functions
 
 The year's contributions grouped by month in a `Timeline`, newest first. With a day picked, a `Tag` names the day and Show all days clears it. No match shows an `EmptyState` with Reset filters; a user with no contributions sees one that says what will appear.
 
-### F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `Link`, `ThemeSwitcher` (required)
+### F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `ThemePicker` (required)
 
 Each tab is `SettingsGroup`s over flush `Card`s of `SettingsRow`s in an `Item.List`.
 
 - **Profile and bio:** picture, names, handle, bio, time zone, local time, language, email, phone, website, and two visibility switches.
 - **Security and access:** current, new and confirm password with live `PasswordRequirements` and its own Change password button, multi-factor and personal tokens. These act on their own and never ride the `SaveBar`: Change password checks the three fields and puts each error on its field (`FieldError`) before it sends `change-password`; turning multi-factor off asks first in a `ConfirmDialog`. When `securityPolicy.ssoManaged` is on, an info `Alert` names the identity provider in place of the password fields; when `mfaEnforced` is on, a warning `Tag` says the organization requires it and the switch is disabled.
 - **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and Agent sessions.
-- **Preferences:** `ThemeSwitcher` and Keyboard shortcuts.
+- **Preferences:** Theme (a `ThemePicker` of Light, Dark and System previews, in the control column) applied the moment it changes through `v-model:theme`, outside Save, and Keyboard shortcuts, saved with the profile.
 
 ### G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
-Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
+Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save, the default `floating` bar: it is the last child of the block, outside the content column, so it stays fixed at the bottom of the scroll region at every width and the block reserves its height, so it never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
 
 ## Data
 
@@ -80,18 +81,19 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                       |
 | `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                 |
 | `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                                                                                                                                                                |
-| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                                                                                                                                                                          |
+| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts.                                                                                                                                                                                                    |
 | `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                    |
 | `error`                 | `ResourceErrorInput`              | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                                                                                                                                                                          |
 | `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.                                                                                                                                                   |
+| `v-model:theme`         | `ThemePickerValue`                | The console theme, applied on change and never part of Save.                                                                                                                                                           |
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 
 ## Do
 
-- Keep the avatar small and the facts short: one line in the strip, one per line in the column.
-- Cap the settings tabs at the form measure; only Overview uses the full width.
+- Keep the avatar small and the facts short: one line under the name.
+- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID with a `CopyButton`, and the sign-in summary in the card below it.
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
@@ -103,6 +105,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 - Don't fake a save with a timer; persist on `@save`.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
+- Don't put an editable field in the rail; it shows saved values only.
 - Don't place a filter beside or below content it changes, such as a year picker next to the graph that also changes the metrics above it.
 
 ## Copy
@@ -129,9 +132,9 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 
 ## Related
 
-- `account/account-mfa-settings` — multi-factor policy for every member.
-- `account/account-personal-tokens` — creating and revoking tokens.
-- `account/account-activity-history` — the account's audit log.
+- `account/account-mfa-settings`: multi-factor policy for every member.
+- `account/account-personal-tokens`: creating and revoking tokens.
+- `account/account-activity-history`: the account's audit log.
 
 ## Variants
 
@@ -161,6 +164,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
+  import type { ThemePickerValue } from '@aziontech/ui/theme-picker'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import {
@@ -195,7 +200,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     UserProfileTab,
     UserProfileYearActivity
   } from './user-profile-model'
-  import { profileFieldErrors } from './user-profile-model'
+  import { profileFieldErrors, USER_PROFILE_TABS } from './user-profile-model'
 
   export interface UserProfileProps {
     /** Identity, contact and visibility data. Left out, the sample profile renders. */
@@ -252,8 +257,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
 
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
+  /** The console theme of this browser; applied on change, outside Save. */
+  const theme = defineModel<ThemePickerValue>('theme', { default: 'system' })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const { enterFrom } = useEnterFrom(USER_PROFILE_TABS, activeTab)
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -381,58 +389,50 @@ Each variant is the same screen in another state: `get_block("account/account-us
 <template>
   <div
     ref="rootEl"
-    class="layout-column layout-boundary @container/profile flex min-w-0 flex-col"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
     @focusin="onFocusin"
   >
-    <Alert
-      v-if="error && !loading && errorKind === 'generic'"
-      severity="danger"
-      title="Your profile didn't load"
-      :label="errorMessage"
-      action-label="Retry"
-      @action="emit('retry', $event)"
-    />
-    <Card
-      key="blocked"
-      v-else-if="error && !loading"
-      :padded="false"
-      data-testid="account-user-profile__blocked"
-      :data-type="errorKind"
-    >
-      <EmptyState
-        size="medium"
-        :icon="errorState.icon"
-        :title="errorState.title"
-        :description="errorState.description"
-      />
-    </Card>
     <div
-      v-else
-      class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"
+      v-if="error && !loading"
+      class="layout-column layout-boundary flex min-w-0 flex-col"
     >
-      <aside
-        aria-label="Profile summary"
-        class="flex min-w-0 flex-col gap-(--spacing-lg) @5xl/profile:sticky @5xl/profile:top-(--spacing-lg) @5xl/profile:col-start-1 @5xl/profile:row-start-2 @5xl/profile:self-start"
+      <Alert
+        v-if="errorKind === 'generic'"
+        severity="danger"
+        title="Your profile didn't load"
+        :label="errorMessage"
+        action-label="Retry"
+        @action="emit('retry', $event)"
+      />
+      <Card
+        key="blocked"
+        v-else
+        :padded="false"
+        data-testid="account-user-profile__blocked"
+        :data-type="errorKind"
+      >
+        <EmptyState
+          size="medium"
+          :icon="errorState.icon"
+          :title="errorState.title"
+          :description="errorState.description"
+        />
+      </Card>
+    </div>
+    <template v-else>
+      <div
+        class="layout-column layout-boundary min-w-0 pt-(--layout-section-gap) pb-(--spacing-md)"
       >
         <ProfileHeader
           :profile="profile"
           :loading="loading"
         />
-        <div
-          v-if="activeTab === 'overview'"
-          class="hidden @5xl/profile:block"
+      </div>
+      <div class="sticky top-0 z-10 bg-(--bg-canvas)">
+        <PageTabs
+          v-model="activeTab"
+          column="data"
         >
-          <ProfileAbout
-            :profile="profile"
-            :policy="securityPolicy"
-            :loading="loading"
-            @open-tab="(_event, tab) => (activeTab = tab)"
-          />
-        </div>
-      </aside>
-
-      <div class="min-w-0 @5xl/profile:col-span-2 @5xl/profile:row-start-1">
-        <PageTabs v-model="activeTab">
           <Tabs.Trigger
             value="overview"
             label="Overview"
@@ -455,103 +455,137 @@ Each variant is the same screen in another state: `get_block("account/account-us
           />
         </PageTabs>
       </div>
-
-      <div
-        :data-measure="activeTab === 'overview' ? null : 'form'"
-        class="flex min-w-0 flex-col gap-(--layout-group-gap) data-[measure=form]:max-w-(--layout-measure-form) @5xl/profile:col-start-2 @5xl/profile:row-start-2"
+      <Transition
+        mode="out-in"
+        enter-active-class="
+          data-[enter-from=end]:animate-content-enter-from-end
+          data-[enter-from=start]:animate-content-enter-from-start
+          not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+        "
+        @enter="onPanelEnter"
       >
         <div
-          role="tabpanel"
-          :aria-labelledby="panelLabel"
-          class="flex min-w-0 flex-col"
+          :key="activeTab"
+          :data-enter-from="enterFrom ?? undefined"
+          class="layout-column layout-boundary @container/profile min-w-0 flex-1 py-(--layout-section-gap)"
         >
-          <Transition
-            mode="out-in"
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
-            @enter="onPanelEnter"
+          <div
+            class="grid min-w-0 grid-cols-1 gap-(--layout-section-gap) @3xl/profile:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
           >
-            <Skeleton
-              v-if="loading && activeTab !== 'overview'"
-              width="100%"
-              height="20rem"
-            />
-            <ProfileOverview
-              v-else-if="activeTab === 'overview'"
-              v-model:selected-year="selectedYear"
-              :years="years"
-              :loading="loading"
-            />
-            <ProfileBioTab
-              v-else-if="activeTab === 'profile'"
-              v-model:form="profileForm"
-              :errors="fieldErrors"
-              @upload-avatar="emit('upload-avatar', $event)"
-              @remove-avatar="emit('remove-avatar', $event)"
-            />
-            <ProfileSecurityTab
-              v-else-if="activeTab === 'security'"
-              v-model:form="securityForm"
-              :policy="securityPolicy"
-              @manage-tokens="emit('manage-tokens', $event)"
-              @change-password="(event, change) => emit('change-password', event, change)"
-              @mfa-change="emit('mfa-change', $event)"
-            />
-            <ProfileNotificationsTab
-              v-else-if="activeTab === 'notifications'"
-              v-model:form="notificationForm"
-              :emails="profile.alternateEmails"
-              @view-watched="emit('view-watched', $event)"
-            />
-            <ProfilePreferencesTab
-              v-else
-              v-model:form="preferencesForm"
-            />
-          </Transition>
-        </div>
-
-        <SaveBar
-          v-if="dirty"
-          variant="docked"
-          :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
-          @save="save"
-        >
-          You have unsaved changes.
-          <template #actions>
-            <Button
-              type="button"
-              label="Discard"
-              variant="outline"
-              size="medium"
-              @click="discard"
-            />
-            <Button
-              type="button"
-              variant="primary"
-              size="medium"
-              :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts && shortcutsEnabled
-                  ? 'Meta+S Control+S'
-                  : undefined
-              "
-              @click="save"
+            <div
+              role="tabpanel"
+              :aria-labelledby="panelLabel"
+              class="flex min-w-0 flex-col"
             >
-              Save changes
-              <span
-                v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
-                class="inline-flex pointer-coarse:hidden"
+              <Transition
+                mode="out-in"
+                enter-active-class="
+                  data-[enter-from=end]:animate-content-enter-from-end
+                  data-[enter-from=start]:animate-content-enter-from-start
+                  not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+                "
+                @enter="onPanelEnter"
               >
-                <Kbd
-                  meta
-                  size="small"
-                  aria-hidden="true"
-                  >S</Kbd
-                >
-              </span>
-            </Button>
-          </template>
-        </SaveBar>
-      </div>
-    </div>
+                <Skeleton
+                  v-if="loading && activeTab !== 'overview'"
+                  width="100%"
+                  height="20rem"
+                />
+                <ProfileOverview
+                  v-else-if="activeTab === 'overview'"
+                  v-model:selected-year="selectedYear"
+                  :years="years"
+                  :loading="loading"
+                />
+                <ProfileBioTab
+                  v-else-if="activeTab === 'profile'"
+                  v-model:form="profileForm"
+                  :errors="fieldErrors"
+                  @upload-avatar="emit('upload-avatar', $event)"
+                  @remove-avatar="emit('remove-avatar', $event)"
+                />
+                <ProfileSecurityTab
+                  v-else-if="activeTab === 'security'"
+                  v-model:form="securityForm"
+                  :policy="securityPolicy"
+                  @manage-tokens="emit('manage-tokens', $event)"
+                  @change-password="(event, change) => emit('change-password', event, change)"
+                  @mfa-change="emit('mfa-change', $event)"
+                />
+                <ProfileNotificationsTab
+                  v-else-if="activeTab === 'notifications'"
+                  v-model:form="notificationForm"
+                  :emails="profile.alternateEmails"
+                  @view-watched="emit('view-watched', $event)"
+                />
+                <ProfilePreferencesTab
+                  v-else
+                  v-model:form="preferencesForm"
+                  v-model:theme="theme"
+                />
+              </Transition>
+            </div>
+            <aside
+              aria-label="Profile summary"
+              class="min-w-0 @3xl/profile:sticky @3xl/profile:top-[calc(3.5rem+var(--spacing-md))] @3xl/profile:self-start"
+            >
+              <ProfileAbout
+                :profile="profile"
+                :policy="securityPolicy"
+                :active-tab="activeTab"
+                :loading="loading"
+                @open-tab="(_event, tab) => (activeTab = tab)"
+              />
+            </aside>
+          </div>
+        </div>
+      </Transition>
+    </template>
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
+    >
+      <SaveBar
+        v-if="dirty"
+        :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
+        @save="save"
+      >
+        You have unsaved changes.
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            @click="discard"
+          />
+          <Button
+            type="button"
+            variant="primary"
+            size="medium"
+            :aria-keyshortcuts="
+              preferencesForm.keyboardShortcuts && shortcutsEnabled ? 'Meta+S Control+S' : undefined
+            "
+            @click="save"
+          >
+            Save
+            <span
+              v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
+              class="inline-flex pointer-coarse:hidden"
+            >
+              <Kbd
+                meta
+                size="small"
+                aria-hidden="true"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
     <ConfirmDialog v-bind="leaveDialog">
       <template #actions>
         <Button
@@ -576,6 +610,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
 ## `sample.ts`
 
 ```ts
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+
 import type {
   UserProfileData,
   UserProfileNotificationSettings,
@@ -610,11 +646,13 @@ function buildYearItems(year: number, seed: number) {
 }
 
 export const sampleProfile: UserProfileData = {
+  id: 'usr_8R4mT2QxKX92',
   firstName: 'Jane',
   lastName: 'Doe',
   handle: 'jane.doe',
   role: 'Account owner',
   email: 'jane.doe@example.com',
+  avatar: janeDoeAvatar,
   alternateEmails: ['jane.doe@example.com', 'ops@example.com'],
   phoneCountry: 'US',
   phoneDigits: '4155550142',
@@ -623,6 +661,8 @@ export const sampleProfile: UserProfileData = {
   language: 'en',
   location: 'San Francisco, United States',
   memberSince: '2023',
+  lastSignInAt: '2026-11-28T09:12:00Z',
+  updatedAt: '2026-11-21T16:40:00Z',
   bio: 'Building the Acme storefront on Azion Applications and Functions.',
   websiteUrl: 'https://example.com/jane',
   privateProfile: false,
@@ -657,7 +697,6 @@ export const sampleNotifications: UserProfileNotificationSettings = {
 }
 
 export const samplePreferences: UserProfilePreferences = {
-  theme: 'system',
   keyboardShortcuts: true
 }
 
@@ -854,6 +893,14 @@ export const sampleYears: UserProfileYearActivity[] = sampleYearsSource.map(matc
 /** Active tab of the user profile page. */
 export type UserProfileTab = 'overview' | 'profile' | 'security' | 'notifications' | 'preferences'
 
+export const USER_PROFILE_TABS: UserProfileTab[] = [
+  'overview',
+  'profile',
+  'security',
+  'notifications',
+  'preferences'
+]
+
 /** Category of a platform contribution. */
 export type UserProfileContributionCategory = 'deploy' | 'function' | 'security'
 
@@ -922,6 +969,8 @@ export interface UserProfileYearActivity {
 
 /** Personal profile, contact and visibility data. */
 export interface UserProfileData {
+  /** Stable user identifier, shown with a copy button. */
+  id: string
   /** First name. */
   firstName: string
   /** Last name. */
@@ -932,6 +981,8 @@ export interface UserProfileData {
   role: string
   /** Primary email address. */
   email: string
+  /** The person's photo URL; empty shows the initials. */
+  avatar?: string
   /** Verified addresses notifications can be sent to. */
   alternateEmails: string[]
   /** ISO 3166-1 alpha-2 country of the phone number. */
@@ -948,6 +999,10 @@ export interface UserProfileData {
   location: string
   /** Year the user joined the Azion platform. */
   memberSince: string
+  /** ISO timestamp of the last sign-in. */
+  lastSignInAt: string
+  /** ISO timestamp of the last profile change. */
+  updatedAt: string
   /** Short bio. */
   bio: string
   /** Website or GitHub profile URL. */
@@ -1020,10 +1075,8 @@ export interface UserProfileNotificationSettings {
   releaseNotes: boolean
 }
 
-/** Console theme and keyboard shortcut preferences. */
+/** Keyboard shortcut preferences, saved with the profile. */
 export interface UserProfilePreferences {
-  /** Console theme. */
-  theme: 'system' | 'dark' | 'light'
   /** Keyboard shortcuts on, and their hints shown on buttons and menus. */
   keyboardShortcuts: boolean
 }
@@ -1227,17 +1280,15 @@ export function filterHistory(
 </script>
 
 <template>
-  <header
-    class="flex min-w-0 items-center gap-(--spacing-sm) @5xl/profile:flex-col @5xl/profile:items-start"
-  >
+  <header class="flex min-w-0 items-center gap-(--spacing-md)">
     <Skeleton
       v-if="loading"
       width="3rem"
       height="3rem"
-      variant="circle"
     />
     <Avatar
       v-else
+      :src="profile.avatar"
       :label="initials"
       :alt="fullName"
       size="large"
@@ -1253,10 +1304,13 @@ export function filterHistory(
         v-else
         class="flex flex-wrap items-center gap-(--spacing-xs)"
       >
-        <h1 class="text-heading-sm text-(--text-default) @5xl/profile:text-heading-md">
+        <h1 class="text-heading-md text-(--text-default)">
           {{ fullName }}
         </h1>
-        <Tag :label="profile.role" />
+        <Tag
+          :label="profile.role"
+          variant="accent"
+        />
       </div>
       <Skeleton
         key="skeleton-3"
@@ -1266,23 +1320,15 @@ export function filterHistory(
       />
       <ul
         v-else
-        class="flex min-w-0 flex-wrap text-body-sm text-(--text-muted) @5xl/profile:flex-col @5xl/profile:gap-(--spacing-2xs)"
+        class="flex min-w-0 flex-wrap gap-x-(--spacing-md) gap-y-(--spacing-2xs) text-body-sm text-(--text-muted)"
       >
         <li
-          v-for="(detail, index) in details"
+          v-for="detail in details"
           :key="detail.text"
-          :data-listed="index > 0 || null"
-          class="not-last:after:px-(--spacing-2xs) not-last:after:content-['·'_/_''] @5xl/profile:not-last:after:hidden @5xl/profile:data-[listed]:hidden"
         >
           <bdi :dir="detail.dir">{{ detail.text }}</bdi>
         </li>
       </ul>
-      <p
-        v-if="!loading && profile.bio"
-        class="hidden text-body-sm text-(--text-default) @5xl/profile:block"
-      >
-        {{ profile.bio }}
-      </p>
     </div>
   </header>
 </template>
@@ -1293,9 +1339,12 @@ export function filterHistory(
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import Timestamp from '@aziontech/ui/timestamp'
   import { computed } from 'vue'
 
   import {
@@ -1310,6 +1359,8 @@ export function filterHistory(
     profile: UserProfileData
     /** The security state and the organization's policy. */
     policy: UserProfileSecurityPolicy
+    /** The tab the page shows. */
+    activeTab: UserProfileTab
     /** The profile is loading. */
     loading: boolean
   }
@@ -1324,63 +1375,106 @@ export function filterHistory(
       props.profile.timezone
   )
   const website = computed(() => props.profile.websiteUrl.replace(/^https?:\/\//, ''))
+  const tokens = computed(() =>
+    props.policy.activeTokensCount === 1
+      ? '1 active token'
+      : `${props.policy.activeTokensCount} active tokens`
+  )
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <KeyValueList
-      aria-label="About"
-      :loading="loading"
-    >
-      <KeyValueList.Item
-        v-if="profile.location"
-        label="Location"
-        >{{ profile.location }}</KeyValueList.Item
+  <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <Card title="Account details">
+      <KeyValueList
+        variant="split"
+        aria-label="Account details"
+        :loading="loading"
       >
-      <KeyValueList.Item label="Time zone">{{ timezone }}</KeyValueList.Item>
-      <KeyValueList.Item label="Email">{{ profile.email }}</KeyValueList.Item>
-      <KeyValueList.Item
-        key="key-value-list.item-2"
-        v-if="profile.websiteUrl"
-        label="Website"
+        <KeyValueList.Item label="User ID">
+          <span
+            dir="ltr"
+            class="min-w-0 truncate font-mono"
+            >{{ profile.id }}</span
+          >
+          <CopyButton
+            :value="profile.id"
+            aria-label="Copy user ID"
+            size="small"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item label="Email">
+          <bdi
+            dir="ltr"
+            class="min-w-0 truncate"
+            >{{ profile.email }}</bdi
+          >
+          <CopyButton
+            :value="profile.email"
+            aria-label="Copy email"
+            size="small"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item label="Time zone">{{ timezone }}</KeyValueList.Item>
+        <KeyValueList.Item
+          key="key-value-list.item-website"
+          v-if="profile.websiteUrl"
+          label="Website"
+        >
+          <TableCellLink
+            :label="website"
+            :href="profile.websiteUrl"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item
+          key="key-value-list.item-since"
+          v-if="profile.memberSince"
+          label="On Azion since"
+          >{{ profile.memberSince }}</KeyValueList.Item
+        >
+        <KeyValueList.Item label="Last sign-in">
+          <Timestamp
+            :value="profile.lastSignInAt"
+            format="relative"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item label="Profile updated">
+          <Timestamp
+            :value="profile.updatedAt"
+            format="relative"
+          />
+        </KeyValueList.Item>
+      </KeyValueList>
+    </Card>
+    <Card title="Sign-in and security">
+      <KeyValueList
+        variant="split"
+        aria-label="Sign-in and security"
+        :loading="loading"
       >
-        <Link
-          :href="profile.websiteUrl"
-          :label="website"
-          target="_blank"
-          inline
+        <KeyValueList.Item label="Sign-in">
+          {{ policy.ssoManaged ? `Single sign-on with ${policy.ssoProvider}` : 'Password' }}
+        </KeyValueList.Item>
+        <KeyValueList.Item label="Multi-factor authentication">
+          <StatusIndicator
+            :severity="policy.mfaEnabled ? 'success' : 'warning'"
+            :label="policy.mfaEnabled ? 'On' : 'Off'"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item label="Personal tokens">{{ tokens }}</KeyValueList.Item>
+      </KeyValueList>
+      <template
+        v-if="activeTab !== 'security'"
+        #footer
+      >
+        <Button
+          type="button"
+          label="Review security"
+          variant="outline"
+          size="medium"
+          @click="emit('open-tab', $event, 'security')"
         />
-      </KeyValueList.Item>
-      <KeyValueList.Item
-        key="key-value-list.item-3"
-        v-if="profile.memberSince"
-        label="On Azion since"
-        >{{ profile.memberSince }}</KeyValueList.Item
-      >
-    </KeyValueList>
-    <KeyValueList
-      aria-label="Sign-in security"
-      :loading="loading"
-    >
-      <KeyValueList.Item label="Sign-in">
-        {{ policy.ssoManaged ? `Single sign-on with ${policy.ssoProvider}` : 'Password' }}
-      </KeyValueList.Item>
-      <KeyValueList.Item label="Multi-factor authentication">
-        <StatusIndicator
-          :severity="policy.mfaEnabled ? 'success' : 'warning'"
-          :label="policy.mfaEnabled ? 'On' : 'Off'"
-        />
-      </KeyValueList.Item>
-    </KeyValueList>
-    <div>
-      <Button
-        type="button"
-        label="Review security"
-        variant="outline"
-        size="medium"
-        @click="emit('open-tab', $event, 'security')"
-      />
-    </div>
+      </template>
+    </Card>
   </div>
 </template>
 ```
@@ -1479,78 +1573,46 @@ export function filterHistory(
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--layout-group-gap)">
-    <div
-      v-if="years.length > 1"
-      class="flex"
-    >
-      <ToggleGroup
-        v-if="years.length <= 5"
-        v-model="yearValue"
-        :options="yearOptions"
-        size="small"
-        aria-label="Contribution year"
-      />
-      <Select
-        :options="yearOptions"
-        v-else
-        v-model="yearValue"
-        variant="ghost"
-        size="medium"
+  <div class="flex flex-col gap-(--layout-section-gap)">
+    <div class="flex flex-col gap-(--layout-group-gap)">
+      <div
+        v-if="years.length > 1"
+        class="flex"
       >
-        <Select.Trigger aria-label="Contribution year" />
-        <Select.Content />
-      </Select>
-    </div>
-    <div
-      v-else-if="loading"
-      class="flex"
-      data-slot="year-loading"
-    >
-      <Skeleton
-        width="12rem"
-        height="1.75rem"
-      />
-    </div>
-    <div
-      class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
-      role="group"
-      aria-label="Platform contribution metrics"
-      data-slot="metrics-compact"
-    >
-      <StatTile
-        label="Contributions"
-        :value="activeYear?.totalContributions ?? 0"
-        :delta="activeYear?.contributionsDelta || null"
-        delta-label="vs. last year"
-        :loading="loading"
-      />
-      <StatTile
-        label="Deployments"
-        :value="activeYear?.deployments ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        label="Agent tasks"
-        :value="activeYear?.copilotTasks ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        label="Longest streak"
-        :value="activeYear?.longestStreakDays ?? 0"
-        unit="days"
-        :loading="loading"
-      />
-      <StatTile
-        class="col-span-2"
-        label="Current streak"
-        :value="activeYear?.currentStreakDays ?? 0"
-        unit="days"
-        :loading="loading"
-      />
-    </div>
-    <div class="max-md:hidden">
-      <StatTileGroup aria-label="Platform contribution metrics">
+        <ToggleGroup
+          v-if="years.length <= 5"
+          v-model="yearValue"
+          :options="yearOptions"
+          size="medium"
+          aria-label="Contribution year"
+        />
+        <Select
+          :options="yearOptions"
+          v-else
+          v-model="yearValue"
+          variant="ghost"
+          size="medium"
+        >
+          <Select.Trigger aria-label="Contribution year" />
+          <Select.Content />
+        </Select>
+      </div>
+      <div
+        v-else-if="loading"
+        class="flex"
+        data-slot="year-loading"
+      >
+        <Skeleton
+          width="12rem"
+          height="1.75rem"
+        />
+      </div>
+      <div
+        class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
+        role="group"
+        aria-label="Platform contribution metrics"
+        data-slot="metrics-compact"
+      >
         <StatTile
           label="Contributions"
           :value="activeYear?.totalContributions ?? 0"
@@ -1574,15 +1636,49 @@ export function filterHistory(
           unit="days"
           :loading="loading"
         />
-        <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+        <StatTile
+          class="col-span-2"
+          label="Current streak"
+          :value="activeYear?.currentStreakDays ?? 0"
+          unit="days"
+          :loading="loading"
+        />
+      </div>
+      <div class="max-md:hidden">
+        <StatTileGroup aria-label="Platform contribution metrics">
           <StatTile
-            label="Current streak"
-            :value="activeYear?.currentStreakDays ?? 0"
+            label="Contributions"
+            :value="activeYear?.totalContributions ?? 0"
+            :delta="activeYear?.contributionsDelta || null"
+            delta-label="vs. last year"
+            :loading="loading"
+          />
+          <StatTile
+            label="Deployments"
+            :value="activeYear?.deployments ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            label="Agent tasks"
+            :value="activeYear?.copilotTasks ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            label="Longest streak"
+            :value="activeYear?.longestStreakDays ?? 0"
             unit="days"
             :loading="loading"
           />
-        </div>
-      </StatTileGroup>
+          <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+            <StatTile
+              label="Current streak"
+              :value="activeYear?.currentStreakDays ?? 0"
+              unit="days"
+              :loading="loading"
+            />
+          </div>
+        </StatTileGroup>
+      </div>
     </div>
 
     <Card>
@@ -1599,7 +1695,7 @@ export function filterHistory(
           <ToggleGroup
             v-model="category"
             :options="CATEGORY_OPTIONS"
-            size="small"
+            size="medium"
             aria-label="Contribution category"
           />
         </div>
@@ -1680,7 +1776,6 @@ export function filterHistory(
               :key="entry.id"
               :title="entry.title"
               :description="entry.description"
-              :severity="entry.severity"
               :icon="entry.icon"
               :time="entry.time"
             />
@@ -1759,6 +1854,7 @@ export function filterHistory(
           >
             <div class="flex items-center gap-(--spacing-xs)">
               <Avatar
+                :src="form.avatar"
                 :label="initials"
                 :alt="`${form.firstName} ${form.lastName}`"
               />
@@ -2233,9 +2329,9 @@ export function filterHistory(
 
 ```ts
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
@@ -2337,12 +2433,12 @@ export function filterHistory(
           <SettingsRow title="Watched resources">
             <template #description>
               Applications, Functions and firewalls you watch.
-              <Link
-                href="#watched-resources"
+              <Button
+                variant="link"
                 inline
-                @click.prevent="emit('view-watched', $event)"
-                >See the {{ form.watchedResourcesCount }} you watch</Link
-              >
+                :label="`See the ${form.watchedResourcesCount} you watch`"
+                @click="(event: MouseEvent) => emit('view-watched', event)"
+              />
             </template>
             <ProfileSelect
               :model-value="form.watchedResourcesChannel"
@@ -2428,17 +2524,18 @@ export function filterHistory(
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import ThemePicker, { type ThemePickerValue } from '@aziontech/ui/theme-picker'
 
   import type { UserProfilePreferences } from '../user-profile-model'
 
   const form = defineModel<UserProfilePreferences>('form', { required: true })
+  const theme = defineModel<ThemePickerValue>('theme', { required: true })
 </script>
 
 <template>
   <SettingsGroup
     label="Appearance and keyboard"
-    hint="How the Azion console looks and responds for you."
+    hint="The theme applies the moment you pick it; the keyboard shortcuts switch saves with the profile."
     anchor="appearance"
   >
     <Card :padded="false">
@@ -2446,10 +2543,12 @@ export function filterHistory(
         <SettingsRow
           title="Theme"
           description="Follow your system, or keep the console light or dark."
-          variant="compact"
+          stackable
         >
-          <ThemeSwitcher
-            v-model="form.theme"
+          <ThemePicker
+            v-model="theme"
+            class="w-full"
+            name="theme"
             aria-label="Theme"
           />
         </SettingsRow>

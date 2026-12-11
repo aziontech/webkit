@@ -1,6 +1,6 @@
 # Theme Switcher
 
-> A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode — `system`, `dark`, or `light` — via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
+> A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode (`system`, `dark`, or `light`) via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
 
 - Import: `import ThemeSwitcher from '@aziontech/ui/theme-switcher'`
 - Category: input · Surface: app · Structure: monolithic
@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- A general on/off preference → use `switch`.
-- Picking one of other mutually exclusive options → use `toggle-group`.
-- Moving between views or panels → use `tabs`.
+- A general on/off preference: use `switch`.
+- Picking one of other mutually exclusive options: use `toggle-group`.
+- Moving between views or panels: use `tabs`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [toggle-group](toggle-group.md) — the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
-- [switch](switch.md) — boolean toggle for a single setting.
+- [toggle-group](toggle-group.md): the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
+- [switch](switch.md): boolean toggle for a single setting.
 
 ## Props
 

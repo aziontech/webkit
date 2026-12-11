@@ -7,11 +7,13 @@
   export interface ModifiedByProps {
     /** Who made the last change; the avatar names them in a tooltip. */
     author: string
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When the last change was made, as an ISO 8601 string; shown as a relative time. */
     modifiedAt: string
   }
 
-  const props = defineProps<ModifiedByProps>()
+  const props = withDefaults(defineProps<ModifiedByProps>(), { authorAvatar: '' })
 
   const { formatRelativeTime } = useLocale()
   const modifiedAgo = computed(() =>
@@ -23,6 +25,7 @@
   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
     <Tooltip :content="author">
       <Avatar
+        :src="authorAvatar"
         :alt="author"
         :label="author"
         size="small"

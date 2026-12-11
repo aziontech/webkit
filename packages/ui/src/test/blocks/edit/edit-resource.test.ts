@@ -52,18 +52,16 @@ describe('edit-resource locked modules', () => {
     ['primary', EditResource],
     ['StaleRecord', StaleRecord],
     ['DangerZone', DangerZone]
-  ])('%s links Contact sales beside the locked switch in a new tab', (_name, block) => {
+  ])('%s tags the locked module title with Upgrade to Pro', (_name, block) => {
     const view = render(block)
-    const links = Array.from(
-      view.container.querySelectorAll<HTMLAnchorElement>(
-        'a[href="https://example.com/contact-sales"]'
+    const tags = Array.from(
+      view.container.querySelectorAll<HTMLElement>(
+        '[data-testid="settings-row__title"] [data-slot="tag"]:not([data-testid$="__required"])'
       )
     )
-    expect(links.length).toBeGreaterThan(0)
-    for (const link of links) {
-      expect(link.target).toBe('_blank')
-      expect(link.rel).toContain('noopener')
-    }
+    expect(tags.length).toBeGreaterThan(0)
+    for (const tag of tags) expect(tag.textContent?.trim()).toBe('Upgrade to Pro')
+    expect(view.container.textContent).not.toContain('Contact sales')
   })
 })
 
@@ -465,7 +463,7 @@ describe('edit-resource subscription modules (A7-R6-10)', () => {
     await fireEvent.focusIn(proxy)
     await waitFor(() =>
       expect(screen.getByRole('tooltip').textContent).toContain(
-        'Contact sales to activate this module.'
+        'Upgrade to Pro to activate this module.'
       )
     )
   })

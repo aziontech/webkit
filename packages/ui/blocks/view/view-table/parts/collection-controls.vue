@@ -1,14 +1,18 @@
 <script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import IconButton from '@aziontech/ui/icon-button'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
   import type {
+    CollectionColumnPreference,
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
 
-  withDefaults(
+  import type { ColumnGroup } from '../lib/column-groups'
+  import ColumnsMenu from './columns-menu.vue'
+  import ViewSettings from './view-settings.vue'
+
+  const props = withDefaults(
     defineProps<{
       propertyFilterProps: CollectionPropertyFilterProps
       preferencesProps: CollectionPreferencesProps
@@ -16,14 +20,26 @@
       loading?: boolean
       disabled?: boolean
       downloadDisabled?: boolean
+      columnGroups?: ColumnGroup[]
     }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
+    {
+      loading: false,
+      disabled: false,
+      downloadDisabled: false,
+      columnGroups: undefined
+    }
   )
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const setColumns = (columns: CollectionColumnPreference[]) =>
+    props.preferencesProps['onUpdate:preferences']({ columns })
+
+  const resetColumns = () =>
+    props.preferencesProps['onUpdate:preferences']({ columns: undefined, columnWidths: undefined })
 </script>
 
 <template>
@@ -64,10 +80,18 @@
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
+      <ColumnsMenu
+        :columns="preferencesProps.columns"
+        :groups="columnGroups"
+        :model-value="preferencesProps.preferences.columns"
         :disabled="disabled"
+        @update:model-value="setColumns"
+      />
+      <ViewSettings
+        :preferences="preferencesProps.preferences"
+        :disabled="disabled"
+        @update:preferences="preferencesProps['onUpdate:preferences']"
+        @reset="resetColumns"
       />
     </div>
   </header>

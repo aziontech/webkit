@@ -7,7 +7,7 @@ spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: 4e1b8886ea0ed53b27ea2b17fa8012163f03532dfd0f4696d19c5d83d6afd063
+checksum: ffc58213c9b885ec87eb10031eb807f711f4ed10f9d3da661181197083108d98
 created: 2026-08-10
 last_updated: 2026-12-04
 ---
@@ -22,9 +22,9 @@ Page footer for marketing, docs and console surfaces: the bottom-of-page counter
 
 **Three placements, chosen with `variant`.**
 
-- `content` is the default: the bands run full bleed across whatever zone holds the footer and the footer draws no rule above itself. Every band carries `--spacing-lg` inside it — the value `--layout-boundary-inline` resolves to — so the first column title opens on the page boundary by construction.
+- `content` is the default: the bands run full bleed across whatever zone holds the footer and the footer draws no rule above itself. Every band carries `--spacing-lg` inside it (the value `--layout-boundary-inline` resolves to) so the first column title opens on the page boundary by construction.
 - `site` closes a marketing page and mirrors the site header: it spans the full width of the page with no side rules, opens on a plain full-width top rule with no corner marks, the same clean line as the header's, and insets its content to the header's own measure (`--layout-measure-site-header`), so the first column title and the brand line up under the header's brand at every width. The inset is one custom property (`--footer-inset`, `max(0%, (100% - measure) / 2)`) set on the root and added to each band's own padding, so the band rules stay full width.
-- `console` is the slim bar under a console page: one row with a top rule, the brand (and any social buttons) at the start, the links of each `Footer.Column` inline after it — the column title becomes the visually hidden name of its `nav` — and the status and language at the end. It wraps onto a second row when the zone is narrow.
+- `console` is the slim bar under a console page: one row with a top rule, the brand (and any social buttons) at the start, the links of each `Footer.Column` inline after it (the column title becomes the visually hidden name of its `nav`) and the status and language at the end. It wraps onto a second row when the zone is narrow.
 
 **Responsive.** The column grid folds from four columns to the 2×2 mobile grid below `md` (768px). The bottom bar stacks below `md`: the brand and the social icons on the first line, the status and the language at the two ends of the second. From `md` it is one row, its two clusters at the two ends, and it wraps instead of clipping when the zone is narrower than both together. All of it is CSS, so the server HTML and the hydrated page are the same tree.
 
@@ -33,32 +33,32 @@ Content (links, labels, languages, status, brand) always comes from the consumer
 ## When to use
 
 - Use Footer to compose a footer in product, docs or the console.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`site-footer-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`footer`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`site-footer-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`footer`).
 - The page-level footer of a site or application, paired with `AppHeader`.
 - Grouped navigation links at the bottom of the page plus a brand/social/status bar.
 
 ## When NOT to use
 
-- The bottom area of a panel, table, sidebar, or overlay → use that component's own footer part (`panel-footer`, `table-footer`, `sidebar-footer`, `popover-footer`).
-- A single standalone link inside body content → use `link` instead of `Footer.Link`.
+- The bottom area of a panel, table, sidebar, or overlay: use that component's own footer part (`panel-footer`, `table-footer`, `sidebar-footer`, `popover-footer`).
+- A single standalone link inside body content: use `link` instead of `Footer.Link`.
 
 ## Related
 
-- `app-header` — the top-of-page chrome counterpart; the `site` placement spans the page the way the site header does, and the brand takes the header brand's height.
-- `brand`, `icon-button`, `status-indicator`, `select` — the components consumers compose inside the bands; the footer reimplements none of them.
-- `site-footer-section` — the marketing site's data-driven footer section, the one `SiteLayout` renders. Use `site-footer-section` for a site page fed from section JSON and `Footer` when composing the bands by hand.
-- `registration-frame` — draws the plain top rule in the `site` and `console` placements (no corner marks).
+- `app-header`: the top-of-page chrome counterpart; the `site` placement spans the page the way the site header does, and the brand takes the header brand's height.
+- `brand`, `icon-button`, `status-indicator`, `select`: the components consumers compose inside the bands; the footer reimplements none of them.
+- `site-footer-section`: the marketing site's data-driven footer section, the one `SiteLayout` renders. Use `site-footer-section` for a site page fed from section JSON and `Footer` when composing the bands by hand.
+- `registration-frame`: draws the plain top rule in the `site` and `console` placements (no corner marks).
 
 ## Best practices
 
 - Compose every band from existing DS components (`Brand`, `IconButton variant="ghost" size="small"`, `StatusIndicator`, `Select`); never rebuild them inside the slots.
 - Put `Brand size="small"` in the `brand` slot and make it the home link with `homeHref` (`home-href="/"`) instead of wrapping it in a hand-made anchor: the footer owns the link's focus ring and hover. The footer sizes the mark to the header's 18px.
-- Keep column titles short (one or two words) — they are group labels, not headings for prose.
+- Keep column titles short (one or two words): they are group labels, not headings for prose.
 - Give every social `IconButton` an `aria-label`; the footer cannot name them for you.
 - Keep the social `IconButton`s at `size="small"`: a 28px box keeps the brand and seven icons beside the status pair on one row from `md`.
 - Provide four columns for the canonical desktop presentation; the grid folds to two columns below `md` on its own.
 - In `console`, give each column only a few short links (Docs, Status, Legal); the column title is still required, because it names the `nav` for assistive tech.
-- Pick the placement from the page: `site` under a marketing page whose header is `SiteHeaderSection`, `console` under a console page, `content` — the default — anywhere else.
+- Pick the placement from the page: `site` under a marketing page whose header is `SiteHeaderSection`, `console` under a console page, `content` (the default) anywhere else.
 
 ## Usage
 
@@ -120,7 +120,7 @@ Content (links, labels, languages, status, brand) always comes from the consumer
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and each sub-component from its own entry (no `Object.assign` compound pulled in):
+Tree-shaking alternative: the standalone root and each sub-component from its own entry (no `Object.assign` compound pulled in):
 
 ```vue
 <script setup>
@@ -132,8 +132,8 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 ## Sub-components
 
-- `footer-column/footer-column.vue` — one navigation column: a muted title labelling a stacked group of `Footer.Link` items. Renders a `nav` labelled by its title so each group is a navigable landmark. In the `console` placement the title is visually hidden (still the `nav`'s name) and the links run in a row. Props: `title: string` (required) — column group label, rendered above the links and used as the accessible name of the column landmark. Slot: `default` — its `Footer.Link` items.
-- `footer-link/footer-link.vue` — one text link inside a column; the root is the anchor itself, so consumer attributes (`target`, `rel`) land on the `a`. Props: `href: string` (required) — destination URL of the link. Slot: `default` — the link label.
+- `footer-column/footer-column.vue`: one navigation column: a muted title labelling a stacked group of `Footer.Link` items. Renders a `nav` labelled by its title so each group is a navigable landmark. In the `console` placement the title is visually hidden (still the `nav`'s name) and the links run in a row. Props: `title: string` (required), column group label, rendered above the links and used as the accessible name of the column landmark. Slot: `default`, its `Footer.Link` items.
+- `footer-link/footer-link.vue`: one text link inside a column; the root is the anchor itself, so consumer attributes (`target`, `rel`) land on the `a`. Props: `href: string` (required), destination URL of the link. Slot: `default`, the link label.
 
 `./footer` also exports `useFooterContext` and the `FooterContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the footer's context; the composable throws outside `<Footer>`.
 
@@ -168,7 +168,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 - Visual states: `default` on the shell and columns; `default`, `hover`, `focus-visible`, `active`, `visited` on `footer-link`.
 - Placement: `data-variant="content" | "site" | "console"` on the root (from `variant`); the bands and `footer-column` read it through the named group (`group-data-[variant=…]/footer:`).
-- No `data-state`; the shell has no interactive states — slotted children own their own.
+- No `data-state`; the shell has no interactive states: slotted children own their own.
 - Home link (`homeHref` set to a safe URL): the brand cell holds an anchor (`${testId}__home`) with an opacity hover and the `--ring-color` focus ring offset against `--bg-canvas`; empty or unsafe renders the brand alone.
 
 ## Motion & Animations
@@ -189,7 +189,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 | columns row gap (mobile 2-row wrap)  | `var(--spacing-lg)`                                                                      |
 | column padding                       | `var(--spacing-lg)` (none in `console`)                                                  |
 | column divider (border-right, `md`+) | `var(--border-width-default)` / `var(--border-default)` (none in `console`)              |
-| column internal gap (title → links)  | `var(--spacing-md)`                                                                      |
+| column internal gap (title > links)  | `var(--spacing-md)`                                                                      |
 | link stack gap                       | `var(--spacing-xs)`; `var(--spacing-md)` between inline links in `console`               |
 | bar border (top)                     | `var(--border-width-default)` / `var(--border-default)`                                  |
 | bar height floor (`md`+)             | `min-h-14` (56px)                                                                        |
@@ -231,7 +231,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Root renders as `<footer>` — the implicit `contentinfo` landmark — with `aria-label` from `ariaLabel`.
+- Root renders as `<footer>`: the implicit `contentinfo` landmark, with `aria-label` from `ariaLabel`.
 - Each `footer-column` renders a `<nav>` labelled via `aria-labelledby` pointing at its title (`useId`), so link groups are unique, navigable landmarks; in `console` the title is visually hidden and still names the `nav`.
 - Keyboard map: none on the shell; `Tab` moves through links and controls in DOM order (columns, brand, social, status, language); `Enter` activates.
 - Visible focus on links: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
@@ -242,9 +242,9 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 ## Examples
 
-- Default — the `content` placement: four link columns, then the bottom bar with the brand, the social icons, the status and the language.
-- SitePlacement — the `site` placement: the same bands spanning the page like the site header, opening on a plain full-width rule like the header's.
-- Console — the `console` placement: one slim bar with the brand, inline links, the status and the language.
+- Default: the `content` placement: four link columns, then the bottom bar with the brand, the social icons, the status and the language.
+- SitePlacement: the `site` placement: the same bands spanning the page like the site header, opening on a plain full-width rule like the header's.
+- Console: the `console` placement: one slim bar with the brand, inline links, the status and the language.
 
 ## Constraints — DO NOT
 

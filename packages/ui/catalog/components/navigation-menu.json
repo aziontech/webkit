@@ -68,16 +68,16 @@
   "Panel entries need a title plus a muted description line, a leading icon, or a featured \"see all\" link."
  ],
  "avoidWhen": [
-  "It is the persistent vertical navigation of an app → use `sidebar` with `sidebar-menu`.",
-  "It is a list of actions or options opened from a button → use `dropdown-menu`.",
-  "It shows where the current page sits in a hierarchy → use `breadcrumb`.",
-  "It is the marketing site's whole navigation bar → use `site-header-section`, which already composes this menu."
+  "It is the persistent vertical navigation of an app: use `sidebar` with `sidebar-menu`.",
+  "It is a list of actions or options opened from a button: use `dropdown-menu`.",
+  "It shows where the current page sits in a hierarchy: use `breadcrumb`.",
+  "It is the marketing site's whole navigation bar: use `site-header-section`, which already composes this menu."
  ],
  "related": [
-  "`site-header-section` — the marketing navigation band built on `app-header`, `brand` and `navigation-menu`.",
-  "`app-header` — the bar layout this menu usually sits in.",
-  "`dropdown-menu` — a single-trigger option menu, not a site-wide navigation bar.",
-  "`sidebar-menu` — vertical, hierarchical navigation rows for a sidebar."
+  "`site-header-section`: the marketing navigation band built on `app-header`, `brand` and `navigation-menu`.",
+  "`app-header`: the bar layout this menu usually sits in.",
+  "`dropdown-menu`: a single-trigger option menu, not a site-wide navigation bar.",
+  "`sidebar-menu`: vertical, hierarchical navigation rows for a sidebar."
  ],
  "bestPractices": [
   "Give every panel item a stable `value` on `NavigationMenu.Item`; `v-model` and `default-value` refer to it, and an omitted value is auto-generated and cannot be controlled.",

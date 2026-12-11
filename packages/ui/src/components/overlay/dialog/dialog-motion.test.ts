@@ -124,7 +124,14 @@ describe('Dialog', () => {
       await settle()
       await closeWithEscape()
       expect(names(byTestId('drawer-content'))).toEqual(['slideOutEnd'])
-      expect(names(byTestId('drawer-content__backdrop'))).toEqual(['fadeOut'])
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const backdrop = byTestId('drawer-content__backdrop')
+      expect(backdrop?.getAttribute('data-state')).toBe('closed')
+      expect(
+        (backdrop?.getAnimations() ?? []).map(
+          (animation) => (animation as CSSTransition).transitionProperty
+        )
+      ).toEqual(['opacity'])
     })
   })
 })

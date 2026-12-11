@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Sidebar](../../components/sidebar.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SelectionBar](../../components/selection-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Sidebar](../../components/sidebar.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -68,9 +68,9 @@ A Results band with its own search `Input`, a `ToggleGroup` switching Table and 
 
 Templates opens a large right `Drawer` titled SQL quick templates with a one-line description, a Search templates `Input` and one outlined clickable `Item` per snippet (a small `EmptyState` with Clear search when none matches). Choosing a card loads its SQL into the editor and closes the drawer.
 
-### J. Bulk row delete — `Button`, `ConfirmDialog` (optional)
+### J. Bulk row delete — `SelectionBar`, `Button`, `ConfirmDialog` (optional)
 
-On a narrow table (below `--container-sm`) the row Delete column is `narrow: false`: no frozen column covers half of a data column while the grid scrolls sideways, and a phone deletes rows through the selection bar. With rows selected, a selection bar opens under the Data toolbar: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. Sort never moves, so a second tap meant for Sort cannot land on Delete. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming removes the rows from the table and emits `delete-rows`; the page sends the request and raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
+On a narrow table (below `--container-sm`) the row Delete column is `narrow: false`: no frozen column covers half of a data column while the grid scrolls sideways, and a phone deletes rows through the selection bar. With rows selected, a `SelectionBar` docks at the bottom of the Data pane on the inverted surface: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. The toolbar never moves, so a second tap meant for Sort cannot land on Delete; Clear selection returns focus to the grid's header checkbox. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming removes the rows from the table and emits `delete-rows`; the page sends the request and raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
 
 ### K. Create database page — `Input`, `Button` (optional)
 
@@ -217,13 +217,13 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the database list this workspace is opened from.
-- `edit/edit-delete-dialog` — the dialog behind Delete table.
-- `edit/edit-function` — editing code that is not a query.
-- `edit/edit-schema` — the Create table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
-- `state/state-form-validation` (SectionRejected) — the rule the Create database name conflict follows.
-- `detail/detail-dns-zone` — records of a resource without SQL.
-- `DataTable` — the definition and results tables; see `skills/azion-ui-tables` and `skills/azion-ui-layout`.
+- `view/view-table`: the database list this workspace is opened from.
+- `edit/edit-delete-dialog`: the dialog behind Delete table.
+- `edit/edit-function`: editing code that is not a query.
+- `edit/edit-schema`: the Create table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
+- `state/state-form-validation` (SectionRejected): the rule the Create database name conflict follows.
+- `detail/detail-dns-zone`: records of a resource without SQL.
+- `DataTable`: the definition and results tables; see `skills/azion-ui-tables` and `skills/azion-ui-layout`.
 
 ## Variants
 
@@ -252,6 +252,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
@@ -346,6 +347,10 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     { value: 'tables', label: 'Tables' },
     { value: 'editor', label: 'Editor' }
   ]
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const tableSource = computed<QueryEditorTable[]>(
     () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
@@ -507,10 +512,15 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
 
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <section
         v-if="activeTab === 'tables'"
+        :data-enter-from="enterFrom ?? undefined"
         key="tables"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -602,6 +612,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
 
       <section
         v-else
+        :data-enter-from="enterFrom ?? undefined"
         key="history"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -654,7 +665,6 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
       :title="rowsDeleteCount === 1 ? 'Delete row' : `Delete ${rowsDeleteCount} rows`"
       :description="`${rowsDeleteCount === 1 ? 'The row is' : `${rowsDeleteCount} rows are`} deleted from ${selectedTable?.name ?? 'the table'}. This can't be undone.`"
       :confirm-label="`Delete ${rowsDeleteNoun}`"
-      size="small"
       @confirm="confirmRowsDelete"
     />
 
@@ -664,7 +674,6 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
       :description="`${tablePendingDelete?.name ?? 'The table'} and its ${tablePendingDelete?.rows.length ?? 0} rows are deleted. This can't be undone.`"
       confirm-label="Delete table"
       :confirmation-phrase="tablePendingDelete?.name ?? ''"
-      size="medium"
       @confirm="confirmTableDelete"
     />
   </div>
@@ -1181,7 +1190,7 @@ export const SIDEBAR_FRAME_CLASS =
                 <Tooltip :content="`Actions for ${oneLine(item.sql)}`">
                   <IconButton
                     icon="az az-ellipsis"
-                    variant="ghost"
+                    variant="outline"
                     size="small"
                     :aria-label="`Actions for ${oneLine(item.sql)}`"
                   />
@@ -1424,9 +1433,10 @@ export const SIDEBAR_FRAME_CLASS =
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import SelectionBar from '@aziontech/ui/selection-bar'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import type { QueryEditorRow, QueryEditorTable } from '../types'
 
@@ -1459,6 +1469,14 @@ export const SIDEBAR_FRAME_CLASS =
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
+  const gridEl = ref<HTMLElement | null>(null)
+
+  const clearSelection = async () => {
+    selectedKeys.value = []
+    await nextTick()
+    gridEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
+  }
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref(props.defaultFilter)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
@@ -1486,6 +1504,7 @@ export const SIDEBAR_FRAME_CLASS =
         )
     )
   })
+  const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
   const dataColumns = computed<TableColumn[]>(() => [
     ...(props.table?.columns ?? []).map((column) => ({
       accessorKey: column.name,
@@ -1550,27 +1569,6 @@ export const SIDEBAR_FRAME_CLASS =
     </div>
 
     <div
-      v-if="selectedKeys.length && !error"
-      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-    >
-      <span class="text-label-sm text-(--text-default)">{{ selectedKeys.length }} selected</span>
-      <Button
-        label="Clear selection"
-        variant="ghost"
-        size="small"
-        @click="selectedKeys = []"
-      />
-      <div class="ms-auto flex items-center gap-(--spacing-xs)">
-        <Button
-          :label="`Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? 'row' : 'rows'}`"
-          variant="outline"
-          size="small"
-          icon="az az-trash"
-          @click="emit('delete-selected')"
-        />
-      </div>
-    </div>
-    <div
       v-if="error"
       class="p-(--spacing-md)"
     >
@@ -1583,7 +1581,9 @@ export const SIDEBAR_FRAME_CLASS =
     </div>
     <div
       v-else
-      class="min-h-0 flex-1 overflow-auto"
+      ref="gridEl"
+      :data-empty="noRows || undefined"
+      class="min-h-0 flex-1 overflow-auto data-[empty]:flex data-[empty]:flex-col"
     >
       <DataTable
         v-model:selected-keys="selectedKeys"
@@ -1691,6 +1691,22 @@ export const SIDEBAR_FRAME_CLASS =
         </template>
       </DataTable>
     </div>
+    <SelectionBar
+      v-if="selectedKeys.length && !error"
+      :count="selectedKeys.length"
+      aria-label="Row actions"
+      @clear="clearSelection"
+    >
+      <template #actions>
+        <Button
+          :label="`Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? 'row' : 'rows'}`"
+          variant="outline"
+          size="small"
+          icon="az az-trash"
+          @click="emit('delete-selected')"
+        />
+      </template>
+    </SelectionBar>
   </div>
 </template>
 ```
@@ -1951,7 +1967,7 @@ export const SIDEBAR_FRAME_CLASS =
                 <Tooltip :content="`Actions for ${table.name}`">
                   <IconButton
                     icon="az az-ellipsis"
-                    variant="ghost"
+                    variant="outline"
                     size="small"
                     :aria-label="`Actions for ${table.name}`"
                   />

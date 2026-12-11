@@ -171,7 +171,7 @@
                 <Tooltip :content="`Actions for ${table.name}`">
                   <IconButton
                     icon="az az-ellipsis"
-                    variant="ghost"
+                    variant="outline"
                     size="small"
                     :aria-label="`Actions for ${table.name}`"
                   />

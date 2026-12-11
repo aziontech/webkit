@@ -138,12 +138,16 @@
   }
 
   const TOGGLE_CLASS =
-    'inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-xs text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:text-(--text-default) focus-ring pointer-coarse:min-h-10'
 
   const STEP_TITLE_CLASS =
-    'text-start text-body-md text-(--text-default) wrap-anywhere ' +
-    'data-[status=canceled]:text-(--text-muted) data-[status=pending]:text-(--text-muted) data-[status=skipped]:text-(--text-muted)'
+    'text-start text-body-sm text-(--text-default) wrap-anywhere ' +
+    'data-[status=canceled]:text-(--text-muted) data-[status=pending]:text-(--text-muted) data-[status=skipped]:text-(--text-muted) data-[status=success]:text-(--text-muted) ' +
+    'data-[status=running]:motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
+    'data-[status=running]:motion-safe:bg-[length:200%_100%] data-[status=running]:motion-safe:bg-clip-text data-[status=running]:motion-safe:text-transparent ' +
+    'data-[status=running]:motion-safe:animate-shimmer ' +
+    'motion-reduce:animate-none'
 </script>
 
 <template>
@@ -177,10 +181,18 @@
       </span>
       <span>{{ t('agentActivity.steps', { count: steps.length }) }}</span>
     </button>
-    <ol
+    <TransitionGroup
+      tag="ol"
       :id="listId"
       :data-testid="`${testId}__steps`"
-      class="m-0 flex list-none flex-col gap-(--spacing-xs) p-0"
+      data-slot="agent-activity-list"
+      class="m-0 flex list-none flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+      enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="grid-rows-[0fr] opacity-0"
+      enter-to-class="grid-rows-[1fr] opacity-100"
+      leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-from-class="grid-rows-[1fr] opacity-100"
+      leave-to-class="grid-rows-[0fr] opacity-0"
     >
       <li
         v-for="{ step, index } in visibleSteps"
@@ -188,54 +200,64 @@
         :aria-current="index === currentIndex ? 'step' : undefined"
         :data-status="step.status"
         :data-testid="`${testId}__step`"
-        class="flex min-w-0 items-start gap-(--spacing-xs)"
+        data-slot="agent-activity-item"
+        class="grid min-w-0"
       >
-        <span
-          class="flex h-5.5 w-4 shrink-0 items-center justify-center"
-          aria-hidden="true"
-        >
-          <Spinner
-            v-if="step.status === 'running'"
-            class="size-3.5 text-(--text-muted)"
-          />
-          <i
-            v-else-if="step.status === 'success'"
-            class="az az-circle-check text-(--success-mark)"
-          />
-          <i
-            v-else-if="step.status === 'error'"
-            class="az az-circle-x text-(--danger-mark)"
-          />
-          <i
-            v-else-if="step.status === 'canceled'"
-            class="az az-circle-stop text-(--text-muted)"
-          />
-          <i
-            v-else-if="step.status === 'skipped'"
-            class="az az-circle-minus text-(--text-muted)"
-          />
-          <span
-            v-else
-            class="size-3.5 rounded-full border border-dashed border-(--text-muted)"
-          />
-        </span>
-        <span class="flex min-w-0 flex-col">
-          <span
-            dir="auto"
-            :data-status="step.status"
-            :class="STEP_TITLE_CLASS"
-          >
-            {{ step.title }}<span class="sr-only">, {{ t(`agentActivity.${step.status}`) }}</span>
-          </span>
-          <span
-            v-if="step.description"
-            dir="auto"
-            class="text-start text-body-sm text-(--text-muted) wrap-anywhere"
-          >
-            {{ step.description }}
-          </span>
-        </span>
+        <div class="min-h-0 overflow-hidden">
+          <div class="flex min-w-0 items-start gap-(--spacing-sm) py-(--spacing-2xs)">
+            <span
+              data-slot="agent-activity-media"
+              class="flex h-lh w-4 shrink-0 items-center justify-center text-body-sm"
+              aria-hidden="true"
+            >
+              <Spinner
+                v-if="step.status === 'running'"
+                class="size-3 text-(--text-muted)"
+              />
+              <i
+                v-else-if="step.status === 'success'"
+                class="az az-circle-check text-(--success-mark)"
+              />
+              <i
+                v-else-if="step.status === 'error'"
+                class="az az-circle-x text-(--danger-mark)"
+              />
+              <i
+                v-else-if="step.status === 'canceled'"
+                class="az az-circle-stop text-(--text-muted)"
+              />
+              <i
+                v-else-if="step.status === 'skipped'"
+                class="az az-circle-minus text-(--text-muted)"
+              />
+              <span
+                v-else
+                class="size-3 rounded-full border border-dashed border-(--text-muted)"
+              />
+            </span>
+            <span
+              data-slot="agent-activity-content"
+              class="flex min-w-0 flex-1 flex-col"
+            >
+              <span
+                dir="auto"
+                :data-status="step.status"
+                :class="STEP_TITLE_CLASS"
+              >
+                {{ step.title
+                }}<span class="sr-only">, {{ t(`agentActivity.${step.status}`) }}</span>
+              </span>
+              <span
+                v-if="step.description"
+                dir="auto"
+                class="text-start text-body-xs text-(--text-muted) wrap-anywhere"
+              >
+                {{ step.description }}
+              </span>
+            </span>
+          </div>
+        </div>
       </li>
-    </ol>
+    </TransitionGroup>
   </div>
 </template>

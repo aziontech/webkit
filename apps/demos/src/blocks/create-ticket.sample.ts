@@ -1,3 +1,10 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type {
   CreateTicketAgent,
   CreateTicketContact,
@@ -6,8 +13,18 @@ import type {
 } from './create-ticket.vue'
 
 export const sampleContacts: CreateTicketContact[] = [
-  { id: 'contact-alex-morgan', name: 'Alex Morgan', email: 'alex.morgan@example.com' },
-  { id: 'contact-chris-taylor', name: 'Chris Taylor', email: 'chris.taylor@example.com' },
+  {
+    id: 'contact-alex-morgan',
+    name: 'Alex Morgan',
+    email: 'alex.morgan@example.com',
+    avatar: alexMorganAvatar
+  },
+  {
+    id: 'contact-chris-taylor',
+    name: 'Chris Taylor',
+    email: 'chris.taylor@example.com',
+    avatar: chrisTaylorAvatar
+  },
   { id: 'contact-morgan-lee', name: 'Morgan Lee', email: 'morgan.lee@example.com' },
   { id: 'contact-taylor-kim', name: 'Taylor Kim', email: 'taylor.kim@example.com' },
   { id: 'contact-jordan-rivera', name: 'Jordan Rivera', email: 'jordan.rivera@example.org' },
@@ -25,11 +42,30 @@ export const sampleAgents: CreateTicketAgent[] = [
     id: 'agent-jane-doe',
     name: 'Jane Doe',
     presence: 'online',
-    groupIds: ['technical', 'accounts']
+    groupIds: ['technical', 'accounts'],
+    avatar: janeDoeAvatar
   },
-  { id: 'agent-john-smith', name: 'John Smith', presence: 'away', groupIds: ['technical'] },
-  { id: 'agent-priya-patel', name: 'Priya Patel', presence: 'busy', groupIds: ['billing'] },
-  { id: 'agent-sam-lee', name: 'Sam Lee', presence: 'offline', groupIds: ['billing', 'accounts'] }
+  {
+    id: 'agent-john-smith',
+    name: 'John Smith',
+    presence: 'away',
+    groupIds: ['technical'],
+    avatar: johnSmithAvatar
+  },
+  {
+    id: 'agent-priya-patel',
+    name: 'Priya Patel',
+    presence: 'busy',
+    groupIds: ['billing'],
+    avatar: priyaPatelAvatar
+  },
+  {
+    id: 'agent-sam-lee',
+    name: 'Sam Lee',
+    presence: 'offline',
+    groupIds: ['billing', 'accounts'],
+    avatar: samLeeAvatar
+  }
 ]
 
 export const sampleTagOptions: string[] = [

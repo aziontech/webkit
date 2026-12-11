@@ -40,9 +40,9 @@
   const formatSize = (bytes: number): string => formatFileSize(bytes)
 
   const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0)
-  const folderSummary = `${folderName} · ${countFormat(files.length)} ${
+  const folderSummary = `${folderName}: ${countFormat(files.length)} ${
     files.length === 1 ? 'file' : 'files'
-  } · ${formatSize(totalBytes)}`
+  }, ${formatSize(totalBytes)}`
   const shownFiles = files.slice(0, FILE_LIMIT)
   const hiddenFileCount = files.length - shownFiles.length
 

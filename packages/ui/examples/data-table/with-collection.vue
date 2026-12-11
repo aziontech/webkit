@@ -21,7 +21,7 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Domain', sortable: true },
-    { accessorKey: 'status', header: 'Status' }
+    { accessorKey: 'status', header: 'Status', minWidth: 112 }
   ]
 
   const { paginationProps, filterProps, tableProps } = useCollection({

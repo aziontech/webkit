@@ -1,0 +1,32 @@
+{
+  "id": "shell/shell-ai-chat",
+  "name": "ShellAiChat",
+  "title": "Blocks/Shell/ShellAiChat",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, New chat, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen. When the rail is collapsed, and below 768 px of its own width where the rail becomes a drawer, a quiet row at the top holds Open chats and New chat. The open chat is `v-model:activeKey`; New chat clears it and emits `new-chat`. Composed once around the chat page (`ai/ai-chat` in the default slot); the primary state shows a stand-in welcome with the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu and the Ultracode switch).",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ai chat shell",
+    "chat app shell",
+    "chat app layout",
+    "assistant app layout",
+    "chatgpt layout",
+    "claude layout",
+    "chat with sidebar",
+    "chat history sidebar",
+    "layout de chat",
+    "shell do chat de IA",
+    "app de chat com menu lateral"
+  ],
+  "skills": ["azion-ui-navigation", "azion-ui-layout"],
+  "primary": {
+    "name": "Welcome",
+    "file": "shell-ai-chat.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

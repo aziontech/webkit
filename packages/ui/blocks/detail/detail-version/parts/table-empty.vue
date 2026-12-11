@@ -3,9 +3,9 @@
   import EmptyState from '@aziontech/ui/empty-state'
 
   export interface TableEmptyProps {
-    /** The search term; when set, the state says nothing matches it and offers to clear it. */
-    search: string
-    /** The title when the search matches nothing. */
+    /** A filter is on; the state then says nothing matches it and offers to clear it. */
+    filtered: boolean
+    /** The title when the filter matches nothing. */
     noMatch: string
     /** The title when the version holds no record yet. */
     emptyTitle: string
@@ -25,16 +25,16 @@
 
 <template>
   <EmptyState
-    v-if="search.trim()"
+    v-if="filtered"
     key="no-match"
     size="medium"
-    icon="az az-search"
+    icon="az az-filter-off"
     :title="noMatch"
-    :description="`Nothing matches ${search.trim()}.`"
+    description="Nothing matches these filters."
   >
     <template #actions>
       <Button
-        label="Clear search"
+        label="Clear filters"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('clear', event)"

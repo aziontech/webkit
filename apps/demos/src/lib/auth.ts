@@ -10,7 +10,7 @@ export const AUTH_PATHS = {
   invite: '/app/auth/invite'
 }
 
-export const SIGNED_IN_PATH = '/resources'
+export const SIGNED_IN_PATH = '/app/home'
 
 export const DEMO_ACCOUNT = 'jane.doe@example.com'
 

@@ -1,6 +1,6 @@
 # Doc Code Group
 
-> One or more code samples of the same thing in different languages or package managers, rendered on `CodeBlock` so the docs inherit its header, copy control and syntax surface. One sample renders a block titled by a label header (the sample label, else the language's readable name: Shell, JavaScript, JSON); several render the joined tab strip. A sample's `output` — what its command prints — renders as a separate muted "Output" block under it, with no copy control, so the command block holds only what the reader runs.
+> One or more code samples of the same thing in different languages or package managers, rendered on `CodeBlock` so the docs inherit its header, copy control and syntax surface. One sample renders a block titled by a label header (the sample label, else the language's readable name: Shell, JavaScript, JSON); several render the joined tab strip. A sample's `output` (what its command prints) renders as a separate muted "Output" block under it, with no copy control, so the command block holds only what the reader runs.
 
 - Import: `import DocCodeGroup from '@aziontech/ui/doc-code-group'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -19,19 +19,19 @@
 - Do: keep `code` to what the reader runs or pastes; the copy control copies exactly that. A leading `$ ` prompt is drawn but never copied.
 - Do: put what the command prints in the sample's `output` (`{ language: 'bash', code: 'curl -I https://<your-azion-domain>', output: 'HTTP/2 200' }`), or say it in prose.
 - Do: show a standalone printout (a deploy log) with `type="output"`.
-- Don't: write output into `code` — never `curl -I https://example.com\n# HTTP/2 200`, never `$ azion version\nAzion CLI 4.23.0`. The lint `azion-ui/no-output-in-command` warns on it.
+- Don't: write output into `code`, never `curl -I https://example.com\n# HTTP/2 200`, never `$ azion version\nAzion CLI 4.23.0`. The lint `azion-ui/no-output-in-command` warns on it.
 - Don't: turn the label header off on a docs page.
 
 ## Don’t
 
-- For unrelated snippets — use one `CodeBlock` each.
-- For prose that differs per platform — use `Tabs`.
+- For unrelated snippets: use one `CodeBlock` each.
+- For prose that differs per platform: use `Tabs`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `CodeBlock` — the surface it renders on.
-- `Tabs` — alternatives that are prose, not code.
+- `CodeBlock`: the surface it renders on.
+- `Tabs`: alternatives that are prose, not code.
 
 ## Props
 

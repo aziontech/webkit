@@ -5,9 +5,11 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import type { TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   /** One version row of the Versions tab. */
   export interface ApplicationVersionRow {
@@ -30,7 +32,9 @@
     latest: string
   }
 
-  defineProps<ApplicationVersionsTabProps>()
+  const props = defineProps<ApplicationVersionsTabProps>()
+
+  const empty = computed<boolean>(() => props.versions.length === 0)
 
   const versionColumns: TableColumn[] = [
     { accessorKey: 'name', header: 'Version', principal: true, hideable: false },
@@ -47,7 +51,8 @@
 
 <template>
   <section
-    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
     <Subheader
       title="Versions"
@@ -62,7 +67,10 @@
         />
       </template>
     </Subheader>
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           :data="versions"
@@ -85,10 +93,9 @@
             </span>
           </template>
           <template #cell-state="{ value }">
-            <Tag
+            <StatusIndicator
               :label="value"
               :severity="versionSeverity[value]"
-              size="small"
             />
           </template>
           <template #empty>

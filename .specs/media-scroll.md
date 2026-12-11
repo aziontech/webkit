@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 25ed44349206a11059d2bbbb5eb534f218b3d10af3d4af7b4dafbc5e7bbba450
+checksum: 083707a730b4a774bacc9b4358f309e79f5d02f6cd4fdc63ec35698f8bb25279
 created: 2026-09-25
 last_updated: 2026-12-04
 ---
@@ -13,30 +13,30 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position — not a pointer — deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.
+A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position (not a pointer) deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.
 
 ## When to use
 
 - Use MediaScroll (primitive) for claims that open one by one as the reader scrolls past pinned media.
-- For a sequence of claims a reader should take in one at a time, each with a medium worth looking at — five ways a platform is used, each with the file you would actually write.
+- For a sequence of claims a reader should take in one at a time, each with a medium worth looking at: five ways a platform is used, each with the file you would actually write.
 - When the media is the payload and the copy is the caption: a code sample, a console shot, an official scene.
 - As the one band on a page that rewards scrolling slowly, placed where a reader has already committed to the page.
 
 ## When NOT to use
 
-- For peer claims a reader should be able to jump between at will → use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
-- For one claim beside one picture → use `media-split`.
-- For questions and answers, or any run longer than about six items → use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
+- For peer claims a reader should be able to jump between at will: use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
+- For one claim beside one picture: use `media-split`.
+- For questions and answers, or any run longer than about six items: use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
 - On a page that is already a single short screen: there is no scroll to spend.
-- For the product-page walkthrough placed from page JSON → use `feature-scroll-section`.
+- For the product-page walkthrough placed from page JSON: use `feature-scroll-section`.
 
 ## Related
 
-- `media-tabs` — the pointer-driven sibling. Same two-column anatomy; the selection moves on hover, click and a timer, and the band does not pin.
-- `media-split` — one claim, one medium, no selection and no pin.
-- `code-block` — the medium this band most often holds, one sample per claim.
-- `illustration` — the official scene a claim's `media` slot otherwise holds.
-- `module-header` — the heading above the band; this component carries no title of its own.
+- `media-tabs`: the pointer-driven sibling. Same two-column anatomy; the selection moves on hover, click and a timer, and the band does not pin.
+- `media-split`: one claim, one medium, no selection and no pin.
+- `code-block`: the medium this band most often holds, one sample per claim.
+- `illustration`: the official scene a claim's `media` slot otherwise holds.
+- `module-header`: the heading above the band; this component carries no title of its own.
 
 ## Best practices
 
@@ -166,7 +166,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on every claim's title control
-- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own — the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
+- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own: the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
 - ARIA: the claim list is an `<ol>` (the run is ordered); the open claim's control carries `aria-current="true"`; the progress hairline is `aria-hidden="true"`
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at
@@ -176,7 +176,7 @@ _none_
 ## Examples
 
 - Default
-- Sizes — composite story rendering every `size` value.
+- Sizes: composite story rendering every `size` value.
 
 The band is read by scrolling, and an example preview is short, so the docs page shows the band's resting state (first claim open) rather than its full run; the example file is what a consumer pastes. No extra example demonstrates the scroll; the frame route (`/frame/example/media-scroll/<file>`) shows it full height.
 

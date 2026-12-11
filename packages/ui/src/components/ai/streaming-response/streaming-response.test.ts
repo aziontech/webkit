@@ -157,17 +157,18 @@ describe('StreamingResponse', () => {
     ).toBeTruthy()
   })
 
-  it('renders markdown as elements, headings starting at h3', () => {
-    const { container, getByRole, getAllByRole } = render(StreamingResponse, {
+  it('renders markdown as elements inside DocProse, headings starting at h3', async () => {
+    const { container, getByRole, findAllByRole, getByTestId } = render(StreamingResponse, {
       props: { content: rich }
     })
+    expect(getByTestId('streaming-response__prose')).toHaveAttribute('data-slot', 'doc-prose')
     expect(getByRole('heading', { level: 4, name: 'Purge' })).toBeTruthy()
     expect(container.querySelector('strong')).toHaveTextContent('Real-Time Purge')
     expect(container.querySelector('em')).toHaveTextContent('URL')
     expect(container.querySelector('p code')).toHaveTextContent('ttl')
     expect(container.querySelector('ul')?.children).toHaveLength(2)
     expect(container.querySelector('ol')).toHaveAttribute('start', '3')
-    expect(getAllByRole('columnheader').map((th) => th.textContent?.trim())).toEqual([
+    expect((await findAllByRole('columnheader')).map((th) => th.textContent?.trim())).toEqual([
       'Type',
       'When'
     ])
@@ -199,16 +200,22 @@ describe('StreamingResponse', () => {
     expect(nested).toHaveTextContent('PurgeRules')
   })
 
-  it('renders every heading bold with a step above it and a tight one below, # the largest', () => {
+  it('leaves the headings to DocProse: plain elements, # the largest', () => {
     const { getByRole } = render(StreamingResponse, {
       props: { content: 'Intro\n\n# Title\n\n### Step' }
     })
     const title = getByRole('heading', { level: 3, name: 'Title' })
     expect(title).toHaveAttribute('data-level', '3')
-    expect(title.classList.contains('data-[level]:font-semibold')).toBe(true)
-    expect(title.classList.contains('mt-(--spacing-xs)')).toBe(true)
-    expect(title.classList.contains('not-last:-mb-(--spacing-xs)')).toBe(true)
+    expect(title.getAttribute('class') ?? '').toBe('')
+    expect(title.closest('[data-slot="doc-prose"]')).toBeTruthy()
     expect(getByRole('heading', { level: 5, name: 'Step' })).toHaveAttribute('data-level', '5')
+  })
+
+  it('draws a Markdown table as a DataTable, kept out of the prose table styles', async () => {
+    const { findByTestId } = render(StreamingResponse, { props: { content: rich } })
+    const table = await findByTestId('streaming-response__table')
+    expect(table).toHaveAttribute('data-slot', 'data-table')
+    expect(table).toHaveAttribute('data-doc-chrome')
   })
 
   it('draws a closed fence as a filled card with the language and copy in its header', async () => {

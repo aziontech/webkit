@@ -161,10 +161,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in.
-- `edit/edit-resource` — the settings form and save bar pattern the Settings tab follows.
-- `view/view-query-editor` — an editor page that runs queries and shows results.
-- `view/view-events-explorer` — the events explorer, where the logs of every run land.
-- `Trace` — the span waterfall of the test run.
-- `detail/detail-version` — reading a deployed version of the code.
-- `ResizableRoot` — the split between the code and the Test run pane; see `skills/azion-ui-layout`.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in.
+- `edit/edit-resource`: the settings form and save bar pattern the Settings tab follows.
+- `view/view-query-editor`: an editor page that runs queries and shows results.
+- `view/view-events-explorer`: the events explorer, where the logs of every run land.
+- `Trace`: the span waterfall of the test run.
+- `detail/detail-version`: reading a deployed version of the code.
+- `ResizableRoot`: the split between the code and the Test run pane; see `skills/azion-ui-layout`.

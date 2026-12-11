@@ -8,9 +8,14 @@
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Timestamp from '@aziontech/ui/timestamp'
   import Tooltip from '@aziontech/ui/tooltip'
 
-  import { serviceDomains as domains } from '../sample'
+  import {
+    ethanBrooks as creator,
+    serviceCreatedAt as createdAt,
+    serviceDomains as domains
+  } from '../sample'
   import ServiceDeploymentSettings from './service-deployment-settings.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -192,14 +197,30 @@
         </SummaryFact>
 
         <SummaryFact label="Created">
-          <span class="truncate text-body-sm text-(--text-default)"> Sep 22 by Ethan Brooks </span>
-          <Avatar
-            alt="Ethan Brooks"
-            label="Ethan Brooks"
-            size="small"
-            variant="square"
-            class="shrink-0"
-          />
+          <span
+            data-testid="resource-detail__created"
+            class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm"
+          >
+            <Avatar
+              :src="creator.avatar"
+              :alt="creator.name"
+              :label="creator.name"
+              size="small"
+              variant="square"
+              class="shrink-0"
+            />
+            <span
+              dir="auto"
+              class="truncate text-(--text-default)"
+              >{{ creator.name }}</span
+            >
+            <span class="shrink-0 text-(--text-muted)">
+              <Timestamp
+                :value="createdAt"
+                format="relative"
+              />
+            </span>
+          </span>
         </SummaryFact>
       </SummaryFacts>
 

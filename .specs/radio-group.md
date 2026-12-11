@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 509dc7cc393adec8707088bcdf2f14a8fbd64ef572213f59f74c6d06476c8e58
+checksum: dfb2d17b2c835e827614bc81930397618d45aa60e76077355d346847cc00169b
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -25,17 +25,17 @@ RadioGroup is the one "pick one of a few" component: it picks exactly one value 
 
 ## When NOT to use
 
-- More than about seven options, or options loaded on demand → use `Select`.
-- A single on/off setting → use `Switch` or `Checkbox`.
-- Several options that may all be on at once → use `Checkbox` items in a `Field.Set`.
-- A compact segmented control that switches a view → use `ToggleGroup`.
+- More than about seven options, or options loaded on demand: use `Select`.
+- A single on/off setting: use `Switch` or `Checkbox`.
+- Several options that may all be on at once: use `Checkbox` items in a `Field.Set`.
+- A compact segmented control that switches a view: use `ToggleGroup`.
 
 ## Related
 
-- `toggle-group` — a segmented button group for switching views or filters.
-- `theme-switcher` — the system / light / dark choice in app chrome.
-- `select` — one value from a longer list.
-- `field` — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`.
+- `toggle-group`: a segmented button group for switching views or filters.
+- `theme-switcher`: the system / light / dark choice in app chrome.
+- `select`: one value from a longer list.
+- `field`: wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`.
 
 ## Best practices
 
@@ -101,7 +101,7 @@ Card options from data:
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and the item from their own entries:
+Tree-shaking alternative: the standalone root and the item from their own entries:
 
 ```vue
 <script setup lang="ts">
@@ -112,7 +112,7 @@ Tree-shaking alternative — the standalone root and the item from their own ent
 
 ## Sub-components
 
-- `radio-group-item/radio-group-item.vue` — one option: a `label` that wraps a native radio and the option text from its default slot. With the default `variant` the radio is drawn as a circle at the inline start; with `variant="card"` the whole label is a bordered card and the native radio covers it, invisible. It reads the group's value, `name`, `variant`, `disabled`, `required` and `invalid` from the injected context, so it takes no `v-model` and no `name` of its own; selecting it writes its `value` to the group. Props: `value: string` (required, no default) — the value written to the group when this option is selected; `disabled?: boolean` (default `false`) — disables this option only; `description?: string` (default `''`) — one-line explanation under the label, also the radio's `aria-describedby`; `icon?: string` (default `''`) — Azion icon class of a glyph before the label; `ariaLabel?: string` (default `''`) — accessible name of the radio when the label alone is ambiguous or is not text. An `aria-labelledby` attribute on the item is forwarded to its radio (it does not land on the `label`), so a radio with no label text can be named by a heading elsewhere, such as a card header; `ariaLabel` wins over it. Slots: `default` — the option label; clicking it selects the option; `tag` — trailing content under the label and description. Test id: `<root testid>__item`, its radio `<root testid>__item__control`, label `__item__label`, description `__item__description`, icon `__item__icon`. It throws when rendered outside a `RadioGroup`. Use RadioGroup.Item only inside RadioGroup; do not compose radios by hand.
+- `radio-group-item/radio-group-item.vue`: one option: a `label` that wraps a native radio and the option text from its default slot. With the default `variant` the radio is drawn as a circle at the inline start; with `variant="card"` the whole label is a bordered card and the native radio covers it, invisible. It reads the group's value, `name`, `variant`, `disabled`, `required` and `invalid` from the injected context, so it takes no `v-model` and no `name` of its own; selecting it writes its `value` to the group. Props: `value: string` (required, no default), the value written to the group when this option is selected; `disabled?: boolean` (default `false`): disables this option only; `description?: string` (default `''`): one-line explanation under the label, also the radio's `aria-describedby`; `icon?: string` (default `''`): Azion icon class of a glyph before the label; `ariaLabel?: string` (default `''`): accessible name of the radio when the label alone is ambiguous or is not text. An `aria-labelledby` attribute on the item is forwarded to its radio (it does not land on the `label`), so a radio with no label text can be named by a heading elsewhere, such as a card header; `ariaLabel` wins over it. Slots: `default`, the option label; clicking it selects the option; `tag`: trailing content under the label and description. Test id: `<root testid>__item`, its radio `<root testid>__item__control`, label `__item__label`, description `__item__description`, icon `__item__icon`. It throws when rendered outside a `RadioGroup`. Use RadioGroup.Item only inside RadioGroup; do not compose radios by hand.
 
 Layout:
 
@@ -125,7 +125,7 @@ packages/ui/src/components/input/radio-group/
     └── radio-group-item.vue
 ```
 
-`index.ts` attaches the item to the root as `RadioGroup.Item`. Exports: `./radio-group` → `index.ts`, `./radio-group-root` → `radio-group.vue`, `./radio-group-item` → `radio-group-item/radio-group-item.vue`.
+`index.ts` attaches the item to the root as `RadioGroup.Item`. Exports: `./radio-group` > `index.ts`, `./radio-group-root` > `radio-group.vue`, `./radio-group-item` > `radio-group-item/radio-group-item.vue`.
 
 **Context export.** `./radio-group` also exports `useRadioGroupContext` and the `RadioGroupContext` type (`composables/use-radio-group-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<RadioGroup>`.
 
@@ -221,7 +221,7 @@ No built-in strings: every visible text comes from the item slots, the `options`
 
 - Layout: logical utilities only (`gap-*`, flex rows that follow `dir`); the circle sits at the inline start of each label.
 - Icons: none.
-- Keyboard: native radios — the browser moves the selection with the arrow keys and follows `dir="rtl"` for `ArrowLeft` / `ArrowRight`.
+- Keyboard: native radios: the browser moves the selection with the arrow keys and follows `dir="rtl"` for `ArrowLeft` / `ArrowRight`.
 - User data: labels are slot content; wrap domains or ids in `bdi` at the call site when needed.
 
 ## Responsive
@@ -239,11 +239,11 @@ No built-in strings: every visible text comes from the item slots, the `options`
 
 ## Examples
 
-- Default — a stacked group bound with `v-model`, one option disabled.
-- Horizontal — `orientation="horizontal"` with three short options. Justified: the axis changes the layout of the whole group.
-- Disabled — the whole group disabled.
-- Card — `variant="card"` with `options` (description, icon) and the `tag` slot. Justified: the card look is the second `variant` and replaces RadioCards.
-- InField — the group inside `Field.Set` with a `Field.Legend`, a description and `required`. Justified: shows the Field wiring (group name, description, required) that is the reason the component exists.
+- Default: a stacked group bound with `v-model`, one option disabled.
+- Horizontal: `orientation="horizontal"` with three short options. Justified: the axis changes the layout of the whole group.
+- Disabled: the whole group disabled.
+- Card: `variant="card"` with `options` (description, icon) and the `tag` slot. Justified: the card look is the second `variant` and replaces RadioCards.
+- InField: the group inside `Field.Set` with a `Field.Legend`, a description and `required`. Justified: shows the Field wiring (group name, description, required) that is the reason the component exists.
 
 ## Constraints — DO NOT
 

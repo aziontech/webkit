@@ -67,9 +67,12 @@
     if (record.value) setProperty(record.value.id, change.field, change.value)
   }
 
-  const onOpenCustomer = () => {
+  const onOpenCustomer = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     const customer = record.value && customerOf(record.value)
-    if (customer) router.push(`/app/support/customers/${customer.id}`)
+    if (!customer) return
+    event.preventDefault()
+    router.push(`/app/support/customers/${customer.id}`)
   }
 
   const onAction = async (_event: Event, action: DetailTicketAction) => {

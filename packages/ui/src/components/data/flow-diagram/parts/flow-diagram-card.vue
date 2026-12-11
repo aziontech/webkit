@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, useId } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -60,30 +60,55 @@
     map
   )
 
-  onBeforeUnmount(() => map.preview(null))
+  const SELECT_BLOCKERS =
+    'a, button, input, select, textarea, [role="menuitem"], [data-slot="flow-diagram-title-actions"], [data-slot="flow-diagram-move"]'
+  const CLICK_SLOP = 4
+  let pressedAt: { x: number; y: number } | null = null
+
+  const onCardPointerdown = (event: PointerEvent): void => {
+    pressedAt = event.button === 0 ? { x: event.clientX, y: event.clientY } : null
+    onPointerdown(event)
+  }
+
+  const onCardPointerup = (event: PointerEvent): void => {
+    const from = pressedAt
+    pressedAt = null
+    onPointerup(event)
+    if (!from || selected.value || props.node.disabled) return
+    if (Math.hypot(event.clientX - from.x, event.clientY - from.y) >= CLICK_SLOP) return
+    const target = event.target
+    if (!(target instanceof Element) || target.closest(SELECT_BLOCKERS)) return
+    map.select(props.node)
+  }
+
+  const onCardPointercancel = (event: PointerEvent): void => {
+    pressedAt = null
+    onPointerup(event)
+  }
 
   const NodeActions = (): unknown => map.renderActions()?.(props.node)
 
   const WRAPPER_CLASS =
     'relative z-1 flex w-full flex-col rounded-(--shape-card) border border-solid border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs) ' +
-    'transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) ' +
+    'transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) not-data-[movable]:not-data-[disabled]:cursor-pointer ' +
     'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) data-[dashed]:border-dashed ' +
     'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
     'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:opacity-50 ' +
     'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full ' +
-    'hover:z-3 focus-within:z-3 data-[selected]:z-2 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
+    'focus-within:z-3 data-[selected]:z-3 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
     'data-[moving]:select-none data-[moving]:shadow-(--shadow-md)'
 
   const ACTIONS_CLASS =
-    'absolute end-(--spacing-sm) top-0 z-1 flex -translate-y-3/4 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-solid ' +
-    'border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-2xs) shadow-(--shadow-sm) empty:hidden ' +
+    'absolute end-(--spacing-sm) top-0 z-1 flex -translate-y-3/4 items-stretch overflow-hidden rounded-(--shape-control) border border-solid ' +
+    'border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-sm) empty:hidden [&>:first-child]:-ms-px ' +
     'pointer-events-none opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'group-hover/node:pointer-events-auto group-hover/node:opacity-100 group-focus-within/node:pointer-events-auto group-focus-within/node:opacity-100 ' +
-    'group-data-[selected]/node:pointer-events-auto group-data-[selected]/node:opacity-100 has-[[data-pending]]:pointer-events-auto has-[[data-pending]]:opacity-100 ' +
-    'pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:justify-end pointer-coarse:rounded-none ' +
-    'pointer-coarse:border-0 pointer-coarse:border-t ' +
-    'pointer-coarse:border-(--border-muted) pointer-coarse:bg-transparent pointer-coarse:px-(--spacing-md) pointer-coarse:py-(--spacing-xs) ' +
-    'pointer-coarse:opacity-100 pointer-coarse:shadow-none'
+    'group-data-[selected]/node:pointer-events-auto group-data-[selected]/node:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 ' +
+    'has-[[data-pending]]:pointer-events-auto has-[[data-pending]]:opacity-100 ' +
+    '[&_[data-slot=flow-diagram-bind]]:gap-0 ' +
+    '[&_[data-slot=icon-button]]:rounded-none! [&_[data-slot=icon-button]]:border-0! [&_[data-slot=icon-button]]:border-s! ' +
+    '[&_[data-slot=icon-button]]:border-solid! [&_[data-slot=icon-button]]:border-(--border-default)! ' +
+    '[&_[data-slot=icon-button][data-variant=outline]]:bg-transparent! [&_[data-slot=icon-button][data-variant=ghost]]:bg-transparent! ' +
+    '[&_[data-slot=icon-button]]:focus-visible:ring-inset [&_[data-slot=icon-button]]:focus-visible:ring-offset-0'
 
   const MOVE_CLASS =
     'absolute start-1/2 top-0 z-1 flex h-(--size-4) w-(--size-8) -translate-1/2 cursor-grab touch-none items-center justify-center rounded-full border ' +
@@ -91,6 +116,10 @@
     'opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/node:opacity-100 ' +
     'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
     'pointer-coarse:opacity-100 hover:text-(--text-default) rtl:translate-x-1/2'
+
+  const ICON_TILE_CLASS =
+    'flex size-(--size-6) shrink-0 items-center justify-center rounded-(--shape-control) border border-solid border-(--border-default) ' +
+    'bg-(--bg-surface) group-data-[faded]/node:border-(--border-muted)'
 
   const TITLE_CLASS =
     'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
@@ -137,12 +166,10 @@
     :data-testid="`${testId}__node`"
     :style="offsetStyle"
     :class="WRAPPER_CLASS"
-    @pointerenter="map.preview(node.id)"
-    @pointerleave="map.preview(null)"
-    @pointerdown="onPointerdown"
+    @pointerdown="onCardPointerdown"
     @pointermove="onPointermove"
-    @pointerup="onPointerup"
-    @pointercancel="onPointerup"
+    @pointerup="onCardPointerup"
+    @pointercancel="onCardPointercancel"
   >
     <button
       v-if="movable"
@@ -181,13 +208,18 @@
             aria-hidden="true"
           />
         </span>
-        <i
+        <span
           v-else-if="icon"
-          :class="icon"
-          :data-azion="icon === TYPE_ICONS.azion || null"
-          class="shrink-0 text-label-md leading-none text-(--text-muted) data-[azion]:text-(--primary)"
-          aria-hidden="true"
-        />
+          data-slot="flow-diagram-icon-tile"
+          :class="ICON_TILE_CLASS"
+        >
+          <i
+            :class="icon"
+            :data-azion="icon === TYPE_ICONS.azion || null"
+            class="text-label-sm leading-none text-(--text-muted) data-[azion]:text-(--primary)"
+            aria-hidden="true"
+          />
+        </span>
         <span
           v-if="node.eyebrow"
           class="min-w-0 truncate text-label-sm text-(--text-muted)"

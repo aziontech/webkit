@@ -34,6 +34,8 @@
     iconPosition?: ButtonIconPosition
     /** Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in. */
     animated?: boolean
+    /** With variant link, sets the action inside a sentence: it takes the sentence's size and stays underlined, like an inline Link. */
+    inline?: boolean
     /** When set to a safe URL, renders as an anchor link; a javascript, data or other unsafe URL is ignored and the control stays a button. With a download attribute, blob and data URLs are kept. */
     href?: string
     /** Link target when `href` is set. */
@@ -54,6 +56,7 @@
     icon: '',
     iconPosition: 'leading',
     animated: false,
+    inline: false,
     href: '',
     target: '_self',
     type: 'button',
@@ -124,6 +127,10 @@
     'not-data-[variant=link]:data-[size=small]:min-w-14 not-data-[variant=link]:data-[size=small]:h-7 ' +
     'not-data-[variant=link]:data-[size=small]:px-(--spacing-xs) not-data-[variant=link]:data-[size=small]:text-button-md data-[variant=link]:text-body-sm'
 
+  const INLINE_CLASS =
+    'text-link cursor-pointer motion-reduce:transition-none forced-colors:text-[LinkText] ' +
+    'data-[inert]:cursor-not-allowed data-[inert]:text-(--text-disabled)!'
+
   const ICON_CLASS =
     'shrink-0 text-[length:inherit] leading-none ' +
     'transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none ' +
@@ -133,6 +140,19 @@
 
 <template>
   <Root
+    key="root-1"
+    v-if="inline && variant === 'link'"
+    data-slot="button"
+    v-bind="rootAttrs"
+    :data-variant="variant"
+    data-inline
+    :class="INLINE_CLASS"
+    @click="onClick"
+    ><slot>{{ label }}</slot></Root
+  >
+  <Root
+    key="root-2"
+    v-else
     data-slot="button"
     v-bind="rootAttrs"
     :data-variant="variant"

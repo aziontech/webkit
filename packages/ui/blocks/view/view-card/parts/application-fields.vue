@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
 
   import type { CardViewField } from '../use-view-card'
@@ -31,11 +32,10 @@
     >
       <dt class="truncate text-label-sm text-(--text-muted)">{{ field.header }}</dt>
       <dd class="min-w-0 truncate">
-        <Tag
+        <StatusIndicator
           v-if="field.id === 'status'"
           :label="item.status"
           :severity="severityOf(item.status)"
-          size="small"
         />
         <bdi v-else-if="field.id === 'domain'">{{ item.domain }}</bdi>
         <span

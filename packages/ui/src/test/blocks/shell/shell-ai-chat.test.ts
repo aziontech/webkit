@@ -1,0 +1,75 @@
+import userEvent from '@testing-library/user-event'
+import { cleanup, render, screen, within } from '@testing-library/vue'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { defineComponent, h, ref } from 'vue'
+
+import ShellAiChat from '../../../../blocks/shell/shell-ai-chat/shell-ai-chat.vue'
+import { expectNoA11yViolations } from '../../axe'
+
+beforeEach(async () => {
+  await page.viewport(1280, 900)
+})
+
+afterEach(async () => {
+  await page.viewport(414, 896)
+  cleanup()
+  localStorage.removeItem('shell-ai-chat')
+})
+
+describe('shell/shell-ai-chat', () => {
+  it('renders the rail with the chats, one main with the welcome composer and no header bar', async () => {
+    const view = render(ShellAiChat)
+    const rail = view.getByRole('navigation', { name: 'Azion AI' })
+    expect(within(rail).getByText('Purge the cache after a deploy')).toBeTruthy()
+    expect(view.getAllByRole('main')).toHaveLength(1)
+    expect(within(view.getByRole('main')).getByRole('heading', { level: 1 })).toHaveTextContent(
+      'What can I help with, Jane?'
+    )
+    expect(view.getByRole('textbox', { name: 'Message the assistant' })).toBeTruthy()
+    expect(view.queryByTestId('shell-ai-chat__bar')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('opens a chat through v-model:activeKey and clears it with New chat', async () => {
+    const activeKey = ref<string | null>(null)
+    const created: string[] = []
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(ShellAiChat, {
+            activeKey: activeKey.value,
+            'onUpdate:activeKey': (value: string | null) => (activeKey.value = value),
+            onNewChat: () => created.push('new')
+          })
+      })
+    )
+    await userEvent.click(screen.getByText('Purge the cache after a deploy'))
+    expect(activeKey.value).toBe('c2')
+    await userEvent.click(screen.getByTestId('shell-ai-chat__new-chat'))
+    expect(activeKey.value).toBeNull()
+    expect(created).toEqual(['new'])
+  })
+
+  it('renders the page body in the default slot instead of the welcome', () => {
+    const view = render(ShellAiChat, { slots: { default: () => h('p', 'Chat page') } })
+    expect(within(view.getByRole('main')).getByText('Chat page')).toBeTruthy()
+    expect(view.queryByTestId('shell-ai-chat-welcome')).toBeNull()
+  })
+
+  it('shows Open chats and New chat in a top row on a phone, where the rail is a drawer', async () => {
+    await page.viewport(414, 896)
+    const view = render(ShellAiChat)
+    const bar = await view.findByTestId('shell-ai-chat__bar')
+    await userEvent.click(within(bar).getByRole('button', { name: 'Open chats' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Chats' })
+    expect(within(drawer).getByText('Purge the cache after a deploy')).toBeTruthy()
+  })
+
+  it('emits the account item the reader picks', async () => {
+    const view = render(ShellAiChat)
+    await userEvent.click(view.getByRole('button', { name: 'Account menu' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
+    expect(view.emitted<unknown[]>('account-select')?.[0]?.[1]).toBe('settings')
+  })
+})

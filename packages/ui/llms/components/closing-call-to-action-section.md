@@ -1,6 +1,6 @@
 # Closing Call To Action Section
 
-> The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one. It is a page section — the site places it from a `{ _id: 'closing-call-to-action-section', props }` entry and binds `props` straight onto it — and it composes `module`, `call-to-action`, `button`, `registration-frame` and `texture`. `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
+> The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one. It is a page section (the site places it from a `{ _id: 'closing-call-to-action-section', props }` entry and binds `props` straight onto it) and it composes `module`, `call-to-action`, `button`, `registration-frame` and `texture`. `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
 
 - Import: `import ClosingCallToActionSection from '@aziontech/ui/closing-call-to-action-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -9,7 +9,7 @@
 ## When to use
 
 - Use ClosingCallToActionSection for the last band before the site footer that asks for one action, with links or a command.
-- Rendering page JSON, or you need a whole band with no custom content → this section. Building an SFC by hand, needing slots, or nesting inside another band → the `call-to-action` primitive.
+- Rendering page JSON, or you need a whole band with no custom content: this section. Building an SFC by hand, needing slots, or nesting inside another band: the `call-to-action` primitive.
 - In `primary` with `audiences`, to close a page whose reader may be a person or an agent, each with its own way in.
 - To close a solution or product page on its one or two asks, or a page such as Careers on one action (`panel`), or a page that ends on its one loud ask (`primary`).
 
@@ -26,16 +26,16 @@
 
 ## Don’t
 
-- For a newsletter sign-up close → use `newsletter-section`.
-- For a close that lists deployable templates → use `template-gallery-section` with `closing`.
-- For an ask in the middle of a page → compose `call-to-action` directly.
+- For a newsletter sign-up close: use `newsletter-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For an ask in the middle of a page: compose `call-to-action` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [call-to-action](call-to-action.md) — the framed band this section renders.
-- [newsletter-section](newsletter-section.md) — the closing band whose ask is a subscribe form.
-- [template-gallery-section](template-gallery-section.md) — with `closing`, the closing band that lists deployable templates.
+- [call-to-action](call-to-action.md): the framed band this section renders.
+- [newsletter-section](newsletter-section.md): the closing band whose ask is a subscribe form.
+- [template-gallery-section](template-gallery-section.md): with `closing`, the closing band that lists deployable templates.
 
 ## Props
 
@@ -79,8 +79,8 @@
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the typed line loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start under a reduced-motion preference. The `primary` texture's waves are owned by `texture`.
 - ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
-- Touch target ≥40×40 px — the actions are large buttons.
+- `motion-reduce:transition-none motion-reduce:transform-none`: see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
+- Touch target ≥40×40 px: the actions are large buttons.
 
 ## Right-to-left
 

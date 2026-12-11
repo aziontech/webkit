@@ -3,7 +3,7 @@
   "name": "ViewEventsExplorer",
   "title": "Blocks/View/ViewEventsExplorer",
   "surface": "app",
-  "summary": "The events explorer (the app marks its Events navigation entry active): the controls row (`FilterMenu`, event search, the time zone, Refresh and Download CSV) over the applied `FilterMenu.ChipGroup`, and the explorer. The explorer pairs a resizable, collapsible fields `Sidebar` (each field a column checkbox and a popover of its top values, grouped in an `Accordion` by category) with the log: the Events, Errors and Avg request time summary, the stacked volume chart whose buckets filter the period on click or drag, and the event `DataTable`. Each row's detail `IconButton` (or a row click) opens the event document (its fields, the request's `Trace` with the critical path when the event carries spans, and the JSON) beside the log in the end pane of a `Resizable` when the explorer is wide enough, and in a `Drawer` when it is not. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill, so the main stops scrolling and the fields panel, the log and the document scroll on their own.",
+  "summary": "The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select`, the time zone, Refresh and Download CSV), and the explorer. The explorer is one horizontal `Resizable`: a collapsible fields pane (each field a column checkbox and a popover of its top values, grouped in an `Accordion` by category) beside the log: the Events, Errors and Avg request time summary, the stacked volume chart whose buckets filter the period on click or drag, and the event `DataTable`. Each row's detail `IconButton` (or a row click) opens the event document (its fields, the request's `Trace` with the critical path when the event carries spans, and the JSON) beside the log in the end pane of a `Resizable` when the explorer is wide enough, and in a `Drawer` when it is not. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill, so the main stops scrolling and the fields panel, the log and the document scroll on their own.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -51,6 +51,7 @@
     "composables/use-event-query.ts",
     "composables/use-events-explorer-columns.ts",
     "composables/use-events-explorer-document.ts",
+    "composables/use-events-explorer-filter.ts",
     "composables/use-events-explorer-format.ts",
     "composables/use-events-explorer-layout.ts",
     "composables/use-events-explorer-log.ts",
@@ -68,7 +69,6 @@
     "parts/events-toolbar.vue",
     "parts/field-row.vue",
     "parts/fields-panel.vue",
-    "parts/filter-chips.vue",
     "parts/investigation-tabs.vue",
     "parts/query-toolbar.vue",
     "parts/log-summary.vue",
@@ -79,7 +79,7 @@
   "variants": [
     {
       "name": "Filtered",
-      "summary": "Errors from the Security and Access Control sources: the Filter button counts three applied fields and each shows as a chip that reopens the menu on that field or removes it.",
+      "summary": "Errors from the Security and Access Control sources: each applied value shows as a `Field = value` token of the filter, removable on its own.",
       "file": "variants/filtered.vue"
     },
     {
@@ -89,7 +89,7 @@
     },
     {
       "name": "NoMatch",
-      "summary": "A search that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match this search.",
+      "summary": "A free-text filter that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match these filters with Clear filters.",
       "file": "variants/no-match.vue"
     },
     {
@@ -114,7 +114,7 @@
     },
     {
       "name": "EventDocument",
-      "summary": "An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as an is not chip), and Copy that copies the fields shown as JSON; the full JSON document follows.",
+      "summary": "An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as a `Field != value` token of the filter), and Copy that copies the fields shown as JSON; the full JSON document follows.",
       "file": "variants/event-document.vue"
     }
   ]

@@ -1,0 +1,51 @@
+{
+  "id": "settings/settings-general",
+  "name": "SettingsGeneral",
+  "title": "Blocks/Settings/SettingsGeneral",
+  "surface": "app",
+  "summary": "The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows. Organization holds the required Organization name, the read-only Organization ID as a `CopyText`, an optional Website in an `InputGroup` with an `https://` addon, and the Accent color as a `ColorSwatchPicker` whose title carries an Upgrade to Pro `Tag`. Appearance holds the Theme as a `ThemePicker` (Light, Dark and System cards that preview the console in each theme) and Keyboard shortcuts as a `Switch`; both apply on change through `v-model:theme` and `v-model:keyboard-shortcuts` and are not part of Save. Language and region holds Language (`LanguageSelect`), Time zone, Date format and Week starts on (`Select`). The floating `SaveBar` with Discard and Save rises once a saved field changes (`useUnsavedChanges`); Save checks the name and the website, a successful save confirms with a `Settings saved.` toast, and a rejected one says the settings weren't saved in the bar beside Save, which retries. The page fetches nothing: `loading` and `error` drive the first load (Retry emits `retry`), `saving` and `saveError` the save (Save emits `submit`). A page body for ConsoleLayout. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `InputGroup`, `FieldError`, `CopyText`, `Tag`, `ColorSwatchPicker`, `ThemePicker`, `Switch`, `LanguageSelect`, `Select`, `SaveBar`, `Kbd`, `Alert`, `Skeleton` and `Button`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "organization general settings",
+    "general settings page",
+    "workspace settings",
+    "organization name and id",
+    "accent color setting",
+    "appearance settings",
+    "theme setting with previews",
+    "language and region settings",
+    "time zone and date format",
+    "configurações gerais",
+    "configurações da organização",
+    "aparência e tema",
+    "idioma e região",
+    "configuración general",
+    "configuración de la organización"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-states"],
+  "primary": {
+    "name": "Saved",
+    "file": "settings-general.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "The first load: three cards of Skeleton rows in place of the groups, the heading kept.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The settings did not load: a danger Alert with Retry replaces the groups; Retry emits `retry`.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "The server rejects the save: the save bar says the settings weren't saved with the reason beside Save, which retries; the edited time zone stays in place.",
+      "file": "variants/save-error.vue"
+    }
+  ]
+}

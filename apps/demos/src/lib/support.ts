@@ -483,13 +483,15 @@ export function detailTicketOf(ticket: SupportTicket): DetailTicketTicket {
 }
 
 export function requesterOf(ticket: SupportTicket): DetailTicketRequester {
+  const customer = customerOf(ticket)
   return {
     name: ticket.requester,
     email: ticket.requesterEmail,
-    organization: customerOf(ticket)?.organization ?? '',
+    organization: customer?.organization ?? '',
     otherTickets: tickets.value.filter(
       (other) => other.requesterEmail === ticket.requesterEmail && other.id !== ticket.id
-    ).length
+    ).length,
+    profileHref: customer ? `/app/support/customers/${customer.id}` : ''
   }
 }
 

@@ -9,15 +9,15 @@
 
 ## When to use
 
-- A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.
+- A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions: settings entries, team members, next steps, notifications.
 - A list of such rows: `Item.Group` for gapped rows off a card, `Item.List` for divided rows inside a `card`.
-- A whole row that is one link or button — set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
-- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px — `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md` — and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
+- A whole row that is one link or button: set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
+- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px (`--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md`) and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
 
 ## Do
 
 - Use `Item.Group` off-card and `Item.List` inside a `card` with `:padded="false"`; both force their child items' `variant` (`inline` in a group, `default` in a list), so do not set `variant` on rows inside them.
-- `Item.List` draws its own dividers — do not add `Item.Separator` inside it.
+- `Item.List` draws its own dividers: do not add `Item.Separator` inside it.
 - With `href` or `clickable` the whole row is one focusable control with the row's hover, active and focus ring, so do not also put buttons or links inside that row.
 - Set `Item.Media` `type="icon"` for a glyph and `type="image"` for a picture; the frame sizes and clips the content.
 - Use `size="small"` for dense lists; `medium` is the default.
@@ -25,18 +25,18 @@
 
 ## Don’t
 
-- Records that share columns and need sorting, selection or paging → use `table`.
-- Hierarchical navigation rows in a sidebar → use `sidebar-menu`.
-- A grid of selectable option cards → use `radio-group` with `variant="card"`.
-- A single surface that frames arbitrary content → use `card`.
+- Records that share columns and need sorting, selection or paging: use `table`.
+- Hierarchical navigation rows in a sidebar: use `sidebar-menu`.
+- A grid of selectable option cards: use `radio-group` with `variant="card"`.
+- A single surface that frames arbitrary content: use `card`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [card](card.md) — the surface an `Item.List` sits in (with `:padded="false"`).
-- [table](table.md) — columnar data; below `sm`, `listing-table-section` swaps its table rows for `item` rows.
-- [sidebar-menu](sidebar-menu.md) — navigation rows with nesting and drill levels.
-- [avatar](avatar.md) — the usual leading media for people rows inside `Item.Media`.
+- [card](card.md): the surface an `Item.List` sits in (with `:padded="false"`).
+- [table](table.md): columnar data; below `sm`, `listing-table-section` swaps its table rows for `item` rows.
+- [sidebar-menu](sidebar-menu.md): navigation rows with nesting and drill levels.
+- [avatar](avatar.md): the usual leading media for people rows inside `Item.Media`.
 
 ## Props
 
@@ -68,17 +68,17 @@
 
 ## Sub-components
 
-- `item.vue` — Root row container (`variant`, `size`).
-- `item-group.vue` — Vertical list (`ul`) with a gap between rows; for off-card lists. Forces its descendant Items to render inline (no per-item surface or padding) to avoid a box-in-box effect.
-- `item-list.vue` — Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`). Forces its descendant Items to the `default` variant (padded rows, transparent surface, no per-item border) to avoid a box-in-box effect.
-- `item-separator.vue` — Horizontal divider between rows in a group.
-- `item-media.vue` — Leading media slot (`type` for icon/image frames).
-- `item-content.vue` — Main text column (title + description).
-- `item-title.vue` — Primary label line.
-- `item-description.vue` — Secondary muted text. It wraps in full and never clamps to an ellipsis: the description is often the one fact that tells two rows apart, so on a phone it takes the lines it needs (a consumer that wants a clamp adds `line-clamp-2` through `class`).
-- `item-actions.vue` — Trailing actions cluster.
-- `item-header.vue` — Optional top band (e.g. cover image).
-- `item-footer.vue` — Optional bottom band.
+- `item.vue`: Root row container (`variant`, `size`).
+- `item-group.vue`: Vertical list (`ul`) with a gap between rows; for off-card lists. Forces its descendant Items to render inline (no per-item surface or padding) to avoid a box-in-box effect.
+- `item-list.vue`: Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`). Forces its descendant Items to the `default` variant (padded rows, transparent surface, no per-item border) to avoid a box-in-box effect.
+- `item-separator.vue`: Horizontal divider between rows in a group.
+- `item-media.vue`: Leading media slot (`type` for icon/image frames).
+- `item-content.vue`: Main text column (title + description).
+- `item-title.vue`: Primary label line.
+- `item-description.vue`: Secondary muted text. It wraps in full and never clamps to an ellipsis: the description is often the one fact that tells two rows apart, so on a phone it takes the lines it needs (a consumer that wants a clamp adds `line-clamp-2` through `class`).
+- `item-actions.vue`: Trailing actions cluster.
+- `item-header.vue`: Optional top band (e.g. cover image).
+- `item-footer.vue`: Optional bottom band.
 
 ## States
 

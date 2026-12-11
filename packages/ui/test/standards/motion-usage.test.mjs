@@ -81,14 +81,19 @@ test('an overlay or panel that animates in also animates out', () => {
 const LOOPING = Object.keys(animate).filter((name) => /\binfinite\b/.test(animate[name]))
 const LOOP_OWNERS = {
   spin: ['packages/ui/src/components/feedback/spinner/'],
-  shimmer: ['packages/ui/src/components/feedback/skeleton/'],
+  shimmer: [
+    'packages/ui/src/components/feedback/skeleton/',
+    'packages/ui/src/components/ai/reasoning/',
+    'packages/ui/src/components/ai/agent-activity/',
+    'packages/ui/src/components/ai/response-loading/',
+    'packages/ui/src/components/code/log-viewer/'
+  ],
   blink: [
     'packages/ui/src/components/ai/streaming-response/',
     'packages/ui/src/components/section/closing-call-to-action-section/'
   ],
   'status-pulse': [
     'packages/ui/src/components/ai/response-loading/',
-    'packages/ui/src/components/ai/reasoning/',
     'packages/ui/src/components/ai/artifact-canvas/',
     'packages/ui/src/components/feedback/status-indicator/',
     'packages/ui/src/components/data/table/table-live-button/'
@@ -180,5 +185,43 @@ test('content-enter never plays on first paint', () => {
     wrong,
     [],
     'Wrap the swap in a Transition without appear (enter-active-class), or trigger it with a data-[…]: variant'
+  )
+})
+
+const transitions = (source) => {
+  const found = []
+  const open = /<Transition\b([^>]*)>/g
+  for (const match of source.matchAll(open)) {
+    const close = source.indexOf('</Transition>', match.index)
+    if (close === -1) continue
+    found.push({ attributes: match[1], body: source.slice(match.index + match[0].length, close) })
+  }
+  return found
+}
+const SWAPS_BY_TAB =
+  /(\b(activeTab|tab|shownTab)\.?(value)?\s*[!=]==)|:key="(activeTab|tab)"|v-show="(activeTab|tab)\b/
+
+test('a tab switch slides its content by the tab order', () => {
+  const wrong = []
+  for (const file of [
+    ...sources('packages/ui/blocks'),
+    ...sources('packages/ui/examples'),
+    ...APPS
+  ]) {
+    if (!file.endsWith('.vue')) continue
+    const source = readFileSync(file, 'utf8')
+    for (const { attributes, body } of transitions(source)) {
+      if (!/animate-content-enter(?![\w-])/.test(attributes) || !SWAPS_BY_TAB.test(body)) continue
+      const directional =
+        /data-\[enter-from=end\]:animate-content-enter-from-end/.test(attributes) &&
+        /data-\[enter-from=start\]:animate-content-enter-from-start/.test(attributes) &&
+        /:data-enter-from=/.test(body)
+      if (!directional) wrong.push(rel(file))
+    }
+  }
+  assert.deepEqual(
+    [...new Set(wrong)],
+    [],
+    'A tab switch enters from the end or the start (useEnterFrom + data-enter-from on the entering element), rules/azion-ui-motion.md § The swap recipe'
   )
 })

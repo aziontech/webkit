@@ -7,7 +7,7 @@ spec_version: 3
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: e083e4ecc474dc203539fa1094383808b5aa3135d47df366c05cf7360949edaf
+checksum: 3e714e5e47965ae147180cf2e1db326f67cfda31b81889d3780ad8217cf96338
 created: 2026-08-05
 last_updated: 2026-11-23
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-11-23
 
 ## Purpose
 
-Renders an **official product illustration** — one of the scenes that ships with this
+Renders an **official product illustration**: one of the scenes that ships with this
 package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the
 names keep rendering so live pages do not break, but no new page takes one and no new
 scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a
@@ -26,7 +26,7 @@ drift between the screens that use it.
 
 The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG
 and every colour it carries is repainted from the `illustration` theme foundation of
-`@aziontech/theme` — `--illustration-*` roles that alias the global tokens — so the one
+`@aziontech/theme` (`--illustration-*` roles that alias the global tokens) so the one
 export follows light and dark like the rest of the page.
 
 ## When to use
@@ -38,18 +38,18 @@ export follows light and dark like the rest of the page.
 
 ## When NOT to use
 
-- A single glyph is enough → use an icon from `@aziontech/icons` (`<i class="az az-…">`).
-- The artwork is a brand mark (a client logo, a framework mark) → those are brand assets, not illustrations.
-- The whole component is "no data here, with a title and an action" → use `empty-state`, which already owns that layout and may embed an `Illustration`.
-- The graphic is a live data visualization → that is a chart, not an illustration.
-- The scene you need is not in the registry → no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
+- A single glyph is enough: use an icon from `@aziontech/icons` (`<i class="az az-…">`).
+- The artwork is a brand mark (a client logo, a framework mark): those are brand assets, not illustrations.
+- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout and may embed an `Illustration`.
+- The graphic is a live data visualization: that is a chart, not an illustration.
+- The scene you need is not in the registry: no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 
 ## Related
 
-- `empty-state` — the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
-- `flow-diagram` — a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
-- `skeleton` — the loading placeholder; an illustration is never a loading state.
-- `brand` — the Azion mark; an illustration never draws it.
+- `empty-state`: the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
+- `flow-diagram`: a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
+- `skeleton`: the loading placeholder; an illustration is never a loading state.
+- `brand`: the Azion mark; an illustration never draws it.
 
 ## Best practices
 
@@ -119,14 +119,14 @@ import) when an image, not an inline themed scene, is wanted.
 
 ## States
 
-- Visual states: `default` — an illustration is decorative and has no `hover`, `focus-visible`, `disabled`, `loading`, or `active` state, and is never interactive.
+- Visual states: `default`: an illustration is decorative and has no `hover`, `focus-visible`, `disabled`, `loading`, or `active` state, and is never interactive.
 - Most scenes are drawn on the one 592×300 canvas, so they line up with each other in a grid; a few tiles and crops (listed with their canvas in `src/assets/illustrations/frames.ts`, which the component test checks against every SVG) keep the canvas they were drawn on. The root is in the page from the first render, before the scene's SVG loads, and declares the canvas that scene was drawn on as its intrinsic `width`/`height` from the start (592×300 for the placeholder and every scene on the shared canvas), so the box has its final size and nothing below it moves when the scene arrives. It renders at its container's width at that aspect ratio. Until a scene is painted the empty root stays decorative (`aria-hidden`), and takes its `ariaLabel` once the scene is drawn. A call site that wants it smaller caps it with a class.
-- A `name` that resolves to no scene — empty, or not in the registry — renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
-- While a registered scene's SVG is still resolving, the frame already on screen stays — the placeholder never flashes in front of a scene that is about to arrive.
+- A `name` that resolves to no scene (empty, or not in the registry) renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
+- While a registered scene's SVG is still resolving, the frame already on screen stays: the placeholder never flashes in front of a scene that is about to arrive.
 - Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio. Artwork that runs off an edge on purpose keeps the full frame.
-- Every instance scopes the SVG's internal ids, so two scenes — or two copies of one — on the same page never resolve each other's gradients, masks or filters.
+- Every instance scopes the SVG's internal ids, so two scenes (or two copies of one) on the same page never resolve each other's gradients, masks or filters.
 
 ## Motion & Animations
 
@@ -146,45 +146,45 @@ reaches the root as the intrinsic `width`/`height` the frame already carries.
 The scene's own paint resolves through the `illustration` theme foundation, keyed by the
 export palette in `src/assets/illustrations/palette.ts`. Each role aliases a global token:
 
-- `--illustration-ground` → `--bg-canvas` — window bodies and fades painted in the page colour.
-- `--illustration-surface` → `--bg-surface` — boxes, nodes, cards.
-- `--illustration-surface-raised` → `--bg-surface-raised` — stacked panels.
-- `--illustration-block` → `--bg-selected` — content blocks and guides.
-- `--illustration-line` → `--border-default` — outlines and connectors.
-- `--illustration-line-muted` → `--border-muted` — subtle columns and rules.
-- `--illustration-line-strong` → `--text-disabled` — strong strokes.
-- `--illustration-highlight` → `--border-strong` — rim light, glass, grid lines.
-- `--illustration-ink` → `--text-default` — glyphs and outlined labels.
-- `--illustration-ink-muted` → `--text-muted` — secondary labels.
-- `--illustration-primary` → `--primary` — brand marks, active rims, connectors.
-- `--illustration-accent` → `--accent` — accent marks.
-- `--illustration-code-punctuation` → `--code-syntax-punctuation`, `--illustration-code-keyword` → `--code-syntax-keyword` — code samples.
-- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` → `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` → `--success` / `--warning` / `--danger` / `--info` — status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
+- `--illustration-ground` > `--bg-canvas`: window bodies and fades painted in the page colour.
+- `--illustration-surface` > `--bg-surface`: boxes, nodes, cards.
+- `--illustration-surface-raised` > `--bg-surface-raised`: stacked panels.
+- `--illustration-block` > `--bg-selected`: content blocks and guides.
+- `--illustration-line` > `--border-default`: outlines and connectors.
+- `--illustration-line-muted` > `--border-muted`: subtle columns and rules.
+- `--illustration-line-strong` > `--text-disabled`: strong strokes.
+- `--illustration-highlight` > `--border-strong`: rim light, glass, grid lines.
+- `--illustration-ink` > `--text-default`: glyphs and outlined labels.
+- `--illustration-ink-muted` > `--text-muted`: secondary labels.
+- `--illustration-primary` > `--primary`: brand marks, active rims, connectors.
+- `--illustration-accent` > `--accent`: accent marks.
+- `--illustration-code-punctuation` > `--code-syntax-punctuation`, `--illustration-code-keyword` > `--code-syntax-keyword`: code samples.
+- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` > `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` > `--success` / `--warning` / `--danger` / `--info`: status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
 
 ## Theme gaps
 
 | Figma variable                                       | Temporary primitive                              | Follow-up                                                                                                                                                |
 | ---------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--bg-surface-overlay` / `--surface-700` (`#4D4D4D`) | `--illustration-line-strong` → `--text-disabled` | The export binds thin strokes to the overlay fill, whose light value (`#FAFAFA`) would erase them; the role follows the stroke's reading weight instead. |
+| `--bg-surface-overlay` / `--surface-700` (`#4D4D4D`) | `--illustration-line-strong` > `--text-disabled` | The export binds thin strokes to the overlay fill, whose light value (`#FAFAFA`) would erase them; the role follows the stroke's reading weight instead. |
 | `Global/textColor` (`#EDEDED`)                       | `--illustration-ink`                             | An off-token ink from an older library; folded into the ink role, which moves that path to `#FAFAFA` in dark.                                            |
 | `--surface-600` (`#666666`)                          | stays as drawn                                   | The dot map is bound to a fixed ramp step; it reads in both themes, so it has no role until design asks for one.                                         |
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: _not applicable_ — an illustration is never focusable or interactive, so it declares no focus ring.
-- Keyboard map: _none_ — no interactive elements, nothing in the tab order.
+- Visible focus: _not applicable_: an illustration is never focusable or interactive, so it declares no focus ring.
+- Keyboard map: _none_: no interactive elements, nothing in the tab order.
 - ARIA: the root is an inline `<svg>`. With no `ariaLabel` it carries `aria-hidden="true"` and no role, so assistive tech skips a purely decorative graphic; with an `ariaLabel` it carries `role="img"` and the label as its `aria-label`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information — no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
-- Touch target ≥40×40 px: _not applicable_ — nothing here is a target.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information: no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
+- Touch target ≥40×40 px: _not applicable_, nothing here is a target.
 
 ## Examples
 
-- Default — the `name`-driven form with Controls.
-- Assets — composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts. A Controls dropdown alone would not show them together.
-- Labeled — the accessible-name form (an args delta of `ariaLabel`).
-- Placeholder — the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach from the `name` dropdown — every option in that list resolves to a scene.
-- Files — the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Controls nor `Assets` shows, and the import path is the one thing a consumer has to know to use one.
-- Markdown — an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Default: the `name`-driven form with Controls.
+- Assets: composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts. A Controls dropdown alone would not show them together.
+- Labeled: the accessible-name form (an args delta of `ariaLabel`).
+- Placeholder: the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach from the `name` dropdown: every option in that list resolves to a scene.
+- Files: the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Controls nor `Assets` shows, and the import path is the one thing a consumer has to know to use one.
+- Markdown: an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size`. There are no `Loading` / `Disabled` stories: the component declares neither prop (see § States).
 

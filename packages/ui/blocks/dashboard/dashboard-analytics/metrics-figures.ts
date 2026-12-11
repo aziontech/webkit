@@ -58,7 +58,6 @@ export interface UseMetricsFiguresOptions {
   product: Ref<string>
   view: Ref<string>
   period: Ref<string>
-  classes: Ref<Record<string, string>>
   formatters: Record<MetricFormat, (value: number) => string>
 }
 
@@ -125,10 +124,9 @@ export function useMetricsFigures(options: UseMetricsFiguresOptions) {
   )
 
   const breakdownRows = (breakdown: Breakdown): BreakdownRow[] => {
-    const statusClass = options.classes.value[breakdown.id] ?? 'all'
     const rows = breakdownSource(options.data(), breakdown, currentPeriod.value)
-    if (!breakdown.classes || statusClass === 'all') return rows
-    return rows.filter((row) => String(row.status).startsWith(statusClass))
+    if (!breakdown.classes) return rows
+    return rows.map((row) => ({ ...row, statusClass: String(row.status).charAt(0) }))
   }
 
   return {

@@ -3,7 +3,7 @@
 The design system owns each component's appearance. Putting `class`, `:class`, `style`, or
 `:style` on an Azion UI component tag overrides its tokens, breaks light/dark theming, and
 makes upgrades unpredictable. The `azion-ui/no-style-override` ESLint rule blocks it as an
-**error** — this rule is why, and what to do instead.
+**error**: this rule is why, and what to do instead.
 
 ## The one exception: layout utilities
 
@@ -53,7 +53,7 @@ is in `azion-ui-tokens.md` § "Chart palettes".
 
 ## Do
 
-- Compose your own markup **inside the component's slots** — your elements, your classes:
+- Compose your own markup **inside the component's slots**: your elements, your classes:
   the component's own surface stays untouched.
 - Use a component that is **built to be personalized** (`styleSeam` in the catalog, e.g.
   `RegistrationFrame`, `Container`) when a container must accept your classes.
@@ -61,15 +61,15 @@ is in `azion-ui-tokens.md` § "Chart palettes".
   (`<Button class="w-full" />`, `<Card class="w-full max-w-(--container-sm)" />`,
   `<Field class="mt-(--spacing-md) col-span-2" />`).
 - Change behavior/appearance through the component's **props** (`variant`, `size`, `severity`).
-- If no prop or slot covers a legitimate need, request the variant in the design system —
+- If no prop or slot covers a legitimate need, request the variant in the design system:
   do not patch it locally.
 
 ## Don't
 
-- Never `<Button class="p-8" />` or `<Button :class="cls" />` — blocked by lint.
+- Never `<Button class="p-8" />` or `<Button :class="cls" />`: blocked by lint.
 - Never mix a layout utility with anything else (`<Button class="w-full p-4" />`): padding,
   gap, colour and type change the component itself; put them on a wrapper element.
-- Never `<Dialog style="width: 800px" />` — same.
+- Never `<Dialog style="width: 800px" />`: same.
 - Never set a `--chart-*` variable outside the palette list on an Azion UI tag (`--chart-status-danger`,
   `--chart-axis`): status and chrome colours are fixed.
 - Never wrap an Azion UI component in a styled element just to force different spacing/colors
@@ -81,7 +81,7 @@ is in `azion-ui-tokens.md` § "Chart palettes".
 
 ### Do
 
-```html
+```html sign-up-page.vue
 <!-- compose around it: your markup, your classes; the text goes through its props -->
 <div class="flex items-center gap-(--spacing-xs)">
   <Button variant="primary" label="Create account" @click="submit" />
@@ -98,7 +98,7 @@ is in `azion-ui-tokens.md` § "Chart palettes".
 
 ### Don't
 
-```html
+```html sign-up-page.vue
 <Button class="p-8 bg-[#0a0a0a]" @click="submit">Create account</Button>
 <Dialog :style="{ width: '800px' }" />
 ```

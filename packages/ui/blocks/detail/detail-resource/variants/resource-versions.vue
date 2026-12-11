@@ -16,9 +16,9 @@
 <template>
   <ConfigProvider
     :now="sampleNow"
-    class="min-h-0 flex-1"
+    class="flex min-h-0 flex-1 flex-col"
   >
-    <div class="flex h-full min-h-0 flex-col">
+    <div class="flex min-h-0 flex-1 flex-col">
       <ResourceTabBar
         v-model="activeTab"
         :tabs="tabs"
@@ -28,9 +28,9 @@
         v-if="activeTab === 'versions'"
         class="relative flex min-h-0 flex-1 flex-col"
       >
-        <section class="min-h-0 flex-1">
-          <div class="flex min-h-full flex-col">
-            <div class="layout-column layout-boundary flex min-w-0 flex-col">
+        <section class="flex min-h-0 flex-1 flex-col">
+          <div class="flex min-h-full flex-1 flex-col">
+            <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
               <PageHeader
                 title="Versions"
                 description="Each version is an isolated snapshot of this resource's configuration. Open one to view it, or deploy a Ready version."

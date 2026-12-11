@@ -15,15 +15,15 @@
   "A presence bar showing who else has the page open."
  ],
  "avoidWhen": [
-  "One person → use `avatar` beside their name.",
-  "The people are the content of the page (a members list you edit) → use a `table` or an `item` list.",
-  "A count with no people behind it → use `badge`.",
-  "A long list of things that are not people → use `overflow-count`."
+  "One person: use `avatar` beside their name.",
+  "The people are the content of the page (a members list you edit): use a `table` or an `item` list.",
+  "A count with no people behind it: use `badge`.",
+  "A long list of things that are not people: use `overflow-count`."
  ],
  "related": [
-  "`avatar` — one person; the group draws each entry with the same shape, sizes and tokens.",
-  "`overflow-count` — a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.",
-  "`tooltip` — a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code."
+  "`avatar`: one person; the group draws each entry with the same shape, sizes and tokens.",
+  "`overflow-count`: a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.",
+  "`tooltip`: a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code."
  ],
  "bestPractices": [
   "Pass the full name in `name` (\"Jane Doe\"): it is the accessible name, the pointer hint and the source of the initials (\"JD\"). Pass `label` only to override the initials, and `src` for a photo.",

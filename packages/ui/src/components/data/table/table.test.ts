@@ -1,4 +1,4 @@
-import { fireEvent, render, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, ref } from 'vue'
 
@@ -221,6 +221,105 @@ describe('Table', () => {
       })
     })
 
+    describe('TableHeadCell — movable grip', () => {
+      const mountHead = (movable: boolean, type: 'default' | 'action' = 'default') => {
+        const sorts: string[] = []
+        const starts: PointerEvent[] = []
+        const keys: string[] = []
+        const Tree = defineComponent({
+          components: { Table, TableHeader, TableRow, TableHeadCell },
+          setup: () => ({
+            movable,
+            type,
+            onSort: (direction: string) => sorts.push(direction),
+            onStart: (event: PointerEvent) => starts.push(event),
+            onKey: (event: KeyboardEvent) => keys.push(event.key)
+          }),
+          template: `
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHeadCell sortable :movable="movable" :type="type" @sort="onSort" @move-start="onStart" @move-keydown="onKey">
+                  Name
+                </TableHeadCell>
+              </TableRow>
+            </TableHeader>
+          </Table>
+        `
+        })
+        const view = render(Tree)
+        return { view, sorts, starts, keys }
+      }
+      const press = (pointerType: string, button = 0): PointerEvent =>
+        new PointerEvent('pointerdown', { bubbles: true, button, pointerType })
+
+      it('draws the grip before the label only when movable, and never on an action cell', () => {
+        const plain = mountHead(false)
+        expect(plain.view.queryByTestId('table-head-cell__grip')).toBeNull()
+        expect(plain.view.getByRole('columnheader').hasAttribute('data-movable')).toBe(false)
+        cleanup()
+        const action = mountHead(true, 'action')
+        expect(action.view.queryByTestId('table-head-cell__grip')).toBeNull()
+        cleanup()
+        const { view } = mountHead(true)
+        const head = view.getByRole('columnheader')
+        const grip = view.getByTestId('table-head-cell__grip')
+        expect(head.getAttribute('data-movable')).toBe('true')
+        expect(head.firstElementChild).toBe(grip)
+        expect(grip).toHaveAccessibleName('Move Name')
+        expect(grip).toHaveAccessibleDescription(
+          'Drag, or press Arrow Left or Arrow Right to move.'
+        )
+      })
+
+      it('reports a mouse press and the move keys, and a click on it never sorts', async () => {
+        const { view, sorts, starts, keys } = mountHead(true)
+        const grip = view.getByTestId('table-head-cell__grip')
+        await fireEvent.click(grip)
+        expect(sorts).toEqual([])
+        grip.dispatchEvent(press('touch'))
+        grip.dispatchEvent(press('mouse', 2))
+        expect(starts).toEqual([])
+        grip.dispatchEvent(press('mouse'))
+        expect(starts.length).toBe(1)
+        for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'ArrowDown', 'a'])
+          await fireEvent.keyDown(grip, { key })
+        expect(keys).toEqual(['ArrowLeft', 'ArrowRight', 'Home', 'End'])
+      })
+
+      it('always renders the sort button of a sortable column', () => {
+        const { view } = mountHead(false)
+        expect(view.getByRole('button', { name: 'Sort by Name' })).toBeTruthy()
+      })
+    })
+
+    describe('TableHeadCell and TableCell — divided', () => {
+      it('marks a divided head cell and body cell, and no other', () => {
+        const { getAllByRole } = render(
+          defineComponent({
+            components: { Table, TableHeader, TableBody, TableRow, TableHeadCell, TableCell },
+            template: `
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHeadCell divided>Name</TableHeadCell>
+                  <TableHeadCell>Status</TableHeadCell>
+                </TableRow></TableHeader>
+                <TableBody><TableRow>
+                  <TableCell divided>storefront</TableCell>
+                  <TableCell>Live</TableCell>
+                </TableRow></TableBody>
+              </Table>`
+          })
+        )
+        const [name, status] = getAllByRole('columnheader')
+        expect(name?.getAttribute('data-divided')).toBe('true')
+        expect(status?.hasAttribute('data-divided')).toBe(false)
+        const [first, second] = getAllByRole('cell')
+        expect(first?.getAttribute('data-divided')).toBe('true')
+        expect(second?.hasAttribute('data-divided')).toBe(false)
+      })
+    })
+
     describe('TableHeadCell — one tab stop per sortable column (APG sortable table)', () => {
       it('keeps the header cell out of the tab order and names the sort button with the column', () => {
         const { getAllByRole } = render(
@@ -405,6 +504,44 @@ describe('Table', () => {
       const row = view.container.querySelector<HTMLElement>('[data-slot="table-body-state"]')!
       expect(row.hidden).toBe(true)
       expect(view.queryByText('No domains yet')).toBeNull()
+    })
+  })
+
+  describe('cut-off text', () => {
+    const CutOff = defineComponent({
+      components: { Table, TableHeader, TableBody, TableRow, TableHeadCell, TableCell },
+      template: `
+        <Table aria-label="Records">
+          <TableBody>
+            <TableRow>
+              <TableCell>
+                <span class="truncate" data-testid="long" style="display:block;width:40px;overflow:hidden;white-space:nowrap">Points www at the origin server</span>
+              </TableCell>
+              <TableCell>
+                <span class="truncate" data-testid="short" style="display:block;width:200px;overflow:hidden;white-space:nowrap">A</span>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>`
+    })
+
+    const hover = (el: HTMLElement) =>
+      el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+
+    it('shows the full text of a cut-off cell in a tooltip', async () => {
+      const view = render(CutOff)
+      hover(view.getByTestId('long'))
+      await expect
+        .poll(() => document.body.querySelector('[role="tooltip"]')?.textContent?.trim())
+        .toBe('Points www at the origin server')
+      expect(document.body.querySelector('[data-testid="table__truncated__panel"]')).not.toBeNull()
+    })
+
+    it('shows nothing for text that fits', async () => {
+      const view = render(CutOff)
+      hover(view.getByTestId('short'))
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(document.body.querySelector('[role="tooltip"]')).toBeNull()
     })
   })
 })

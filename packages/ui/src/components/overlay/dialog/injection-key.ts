@@ -1,6 +1,6 @@
 import type { InjectionKey, Ref } from 'vue'
 
-export type DialogSize = 'small' | 'medium' | 'large'
+export type DialogSize = 'small' | 'medium' | 'large' | 'xlarge'
 
 export interface DialogContext {
   testId: string

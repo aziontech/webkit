@@ -7,7 +7,7 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6301
   node_id: 3374:6301
-checksum: dd4ca5d55396b0a3710c2b024be5c1d02f3414b557e54e635e5835ca0ebed527
+checksum: 55cb3b95ea857b997534491bddaf59343e2c3b370ea7e0df870708a8d6fc63c1
 created: 2026-05-25
 last_updated: 2026-11-25
 ---
@@ -22,25 +22,25 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 
 - Use Breadcrumb (with `items`, or Breadcrumb.Item parts) for the page trail.
 - A page sits two or more levels deep and the reader needs a way back to its parents (resource detail under a list, a settings sub-page).
-- The trail is known as data — pass `items` and let the component render the segments, separators and the fold when the segments do not fit its own box.
-- The trail needs a custom layout the `items` array cannot express — compose `Breadcrumb.List`, `Breadcrumb.Item` and `Breadcrumb.Separator` in the default slot.
+- The trail is known as data: pass `items` and let the component render the segments, separators and the fold when the segments do not fit its own box.
+- The trail needs a custom layout the `items` array cannot express: compose `Breadcrumb.List`, `Breadcrumb.Item` and `Breadcrumb.Separator` in the default slot.
 
 ## When NOT to use
 
-- It is the app's primary navigation → use `navigation-menu` or `sidebar` with `sidebar-menu`.
-- It moves between sibling views of the same page → use `tabs`.
-- It is the previous / next pair at the end of a docs page → use `doc-previous-next`.
+- It is the app's primary navigation: use `navigation-menu` or `sidebar` with `sidebar-menu`.
+- It moves between sibling views of the same page: use `tabs`.
+- It is the previous / next pair at the end of a docs page: use `doc-previous-next`.
 
 ## Related
 
-- `breadcrumb-item` — the single segment this component renders; use it alone only inside a hand-composed trail.
-- `navigation-menu` — top-level navigation with dropdown panels, not a location trail.
-- `link` — a standalone link; a breadcrumb segment is a link with the trail's muted / current styling.
+- `breadcrumb-item`: the single segment this component renders; use it alone only inside a hand-composed trail.
+- `navigation-menu`: top-level navigation with dropdown panels, not a location trail.
+- `link`: a standalone link; a breadcrumb segment is a link with the trail's muted / current styling.
 
 ## Best practices
 
 - Prefer `items`; only `items` mode folds segments into an overflow menu when they do not fit its own box. The default slot renders only when `items` is empty, and a hand-composed trail never collapses.
-- Let the last entry be the current page — it is treated as current unless its `active` is set to `false`; give every ancestor an `href`.
+- Let the last entry be the current page: it is treated as current unless its `active` is set to `false`; give every ancestor an `href`.
 - Handle routing in `@navigate`, which receives `(event, href)` for ancestor segments; call `event.preventDefault()` when a client-side router takes over.
 - **Vue Router:** a segment has no `to`; put the route's path in `href` (for a named route, `router.resolve(to).href`) and write `@navigate="(event, href) => { event.preventDefault(); router.push(href) }"`. The segment stays a real link, so open-in-new-tab keeps working; leave a modified click (Ctrl, ⌘, Shift, middle button) to the browser.
 - In slot mode, wrap each `Breadcrumb.Item` in an `li`: `Breadcrumb.List` is an `ol` and the item renders an `a` / `span`, while `Breadcrumb.Separator` is already an `li`.
@@ -84,10 +84,10 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 
 ## Sub-components
 
-- `breadcrumb.vue` — Root `<nav>` with `aria-label` from `ariaLabel`, or the locale catalog (`Breadcrumb`) when empty; a consumer `aria-label` lands on the prop and wins.
-- `breadcrumb-list.vue` — Ordered list wrapper (`<ol>`) for segments.
-- `breadcrumb-item/breadcrumb-item.vue` — `Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
-- `breadcrumb-separator.vue` — Decorative chevron between segments (`aria-hidden`).
+- `breadcrumb.vue`: Root `<nav>` with `aria-label` from `ariaLabel`, or the locale catalog (`Breadcrumb`) when empty; a consumer `aria-label` lands on the prop and wins.
+- `breadcrumb-list.vue`: Ordered list wrapper (`<ol>`) for segments.
+- `breadcrumb-item/breadcrumb-item.vue`: `Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
+- `breadcrumb-separator.vue`: Decorative chevron between segments (`aria-hidden`).
 
 ## Props
 
@@ -162,8 +162,8 @@ _none_
 ## Examples
 
 - Default
-- Depths — single, two-level and full five-level trails.
-- LongLabel — a segment wider than its container ellipsizes.
+- Depths: single, two-level and full five-level trails.
+- LongLabel: a segment wider than its container ellipsizes.
 
 ## Constraints — DO NOT
 

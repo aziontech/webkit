@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Field from '@aziontech/ui/field'
+  import Card from '@aziontech/ui/card'
+  import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -127,127 +128,165 @@
         <Alert
           v-if="Object.keys(errors).length"
           severity="danger"
+          class="mb-(--layout-group-gap)"
           label="Some settings need a fix before they can be saved."
         />
 
         <SettingsGroup
           label="Queue"
           hint="When the queue starts and what visitors see while they wait."
+          anchor="queue"
         >
-          <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
-            <Item.List>
-              <SettingsRow
-                title="Queue visitors"
-                description="Off lets every visitor in and keeps the settings below."
-                variant="compact"
-              >
-                <Switch
-                  v-model="form.enabled"
-                  aria-label="Queue visitors"
-                  :disabled="saving"
-                />
-              </SettingsRow>
-            </Item.List>
-            <Field
-              required
-              :invalid="Boolean(errors.capacity)"
-              :disabled="saving || !form.enabled"
-            >
-              <Field.Label>Capacity</Field.Label>
-              <Input
-                v-model="form.capacity"
-                size="large"
-                inputmode="numeric"
-                autocomplete="off"
-              />
-              <Field.Error v-if="errors.capacity">{{ errors.capacity }}</Field.Error>
-              <Field.Description v-else
-                >Requests per second let through. Above it, new visitors wait in
-                line.</Field.Description
-              >
-            </Field>
-            <Field
-              required
-              :invalid="Boolean(errors.title)"
-              :disabled="saving || !form.enabled"
-            >
-              <Field.Label>Queue page title</Field.Label>
-              <Input
-                v-model="form.title"
-                size="large"
-                autocomplete="off"
-              />
-              <Field.Error v-if="errors.title">{{ errors.title }}</Field.Error>
-            </Field>
-          </div>
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Queue visitors"
+                  description="Off lets every visitor in and keeps the settings below."
+                  variant="compact"
+                >
+                  <Switch
+                    v-model="form.enabled"
+                    aria-label="Queue visitors"
+                    :disabled="saving"
+                  />
+                </SettingsRow>
+                <SettingsRow
+                  title="Capacity"
+                  required
+                  description="Requests per second let through. Above it, new visitors wait in line."
+                >
+                  <div class="flex w-full flex-col gap-(--spacing-xs)">
+                    <Input
+                      id="waiting-room-capacity"
+                      v-model="form.capacity"
+                      size="large"
+                      class="w-full"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label="Capacity"
+                      required
+                      :invalid="Boolean(errors.capacity)"
+                      :aria-describedby="
+                        errors.capacity ? 'waiting-room-capacity-error' : undefined
+                      "
+                      :disabled="saving || !form.enabled"
+                    />
+                    <FieldError
+                      v-if="errors.capacity"
+                      id="waiting-room-capacity-error"
+                      >{{ errors.capacity }}</FieldError
+                    >
+                  </div>
+                </SettingsRow>
+                <SettingsRow
+                  title="Queue page title"
+                  required
+                  description="The heading visitors read while they wait."
+                >
+                  <div class="flex w-full flex-col gap-(--spacing-xs)">
+                    <Input
+                      id="waiting-room-title"
+                      v-model="form.title"
+                      size="large"
+                      class="w-full"
+                      autocomplete="off"
+                      aria-label="Queue page title"
+                      required
+                      :invalid="Boolean(errors.title)"
+                      :aria-describedby="errors.title ? 'waiting-room-title-error' : undefined"
+                      :disabled="saving || !form.enabled"
+                    />
+                    <FieldError
+                      v-if="errors.title"
+                      id="waiting-room-title-error"
+                      >{{ errors.title }}</FieldError
+                    >
+                  </div>
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
         </SettingsGroup>
 
         <SettingsGroup
           label="Sessions"
           hint="How long a visitor who got in keeps their place."
+          anchor="sessions"
         >
-          <Field :disabled="saving || !form.enabled">
-            <Field.Label>Session length</Field.Label>
-            <Select
-              v-model="form.session"
-              size="large"
-            >
-              <Select.Trigger class="w-full" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in SESSION_OPTIONS"
-                  :key="option.value"
-                  :value="option.value"
-                  >{{ option.label }}</Select.Item
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Session length"
+                  description="Shorter sessions free places sooner when visitors leave."
                 >
-              </Select.Content>
-            </Select>
-            <Field.Description
-              >Shorter sessions free places sooner when visitors leave.</Field.Description
-            >
-          </Field>
+                  <Select
+                    v-model="form.session"
+                    size="large"
+                    class="w-full"
+                    :disabled="saving || !form.enabled"
+                  >
+                    <Select.Trigger
+                      class="w-full"
+                      aria-label="Session length"
+                    />
+                    <Select.Content>
+                      <Select.Item
+                        v-for="option in SESSION_OPTIONS"
+                        :key="option.value"
+                        :value="option.value"
+                        >{{ option.label }}</Select.Item
+                      >
+                    </Select.Content>
+                  </Select>
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
         </SettingsGroup>
       </form>
 
-      <SaveBar
-        v-if="dirty"
-        shortcut="meta+s"
-        @save="onSaveShortcut"
+      <Transition
+        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="translate-y-2 opacity-0"
+        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-to-class="translate-y-2 opacity-0"
       >
-        Waiting Room settings changed, not saved yet.
-        <template #actions>
-          <Button
-            type="button"
-            label="Discard"
-            variant="outline"
-            size="medium"
-            :disabled="saving"
-            @click="discard"
-          />
-          <Button
-            type="button"
-            variant="primary"
-            size="medium"
-            :loading="saving"
-            @click="save"
-            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-          >
-            Save
-            <span
-              v-if="shortcutsEnabled"
-              class="pointer-coarse:hidden"
-              aria-hidden="true"
-              data-testid="shortcut-hint"
+        <SaveBar
+          v-if="dirty || saving"
+          shortcut="meta+s"
+          @save="onSaveShortcut"
+        >
+          Waiting Room settings changed, not saved yet.
+          <template #actions>
+            <Button
+              type="button"
+              label="Discard"
+              variant="outline"
+              size="medium"
+              :disabled="saving"
+              @click="discard"
+            />
+            <Button
+              type="button"
+              variant="primary"
+              size="medium"
+              :loading="saving"
+              @click="save"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
+              Save
               <Kbd
                 meta
                 size="small"
+                aria-hidden="true"
                 >S</Kbd
               >
-            </span>
-          </Button>
-        </template>
-      </SaveBar>
+            </Button>
+          </template>
+        </SaveBar>
+      </Transition>
     </div>
   </div>
 </template>

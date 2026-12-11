@@ -1,11 +1,11 @@
 # DashboardSecurity (`dashboard/dashboard-security`)
 
-> The security dashboard pattern: blocked and allowed requests over time, breakdowns by attack category and origin, the top sources and an attention list, under a PageHeader whose Period Select sets the comparison of every delta and the period in each exported CSV name. A row of three StatTiles (Requests blocked, Requests inspected, Block rate, each with its delta against the previous period and a sparkline) sits over a 12-column grid of ChartCards. Matched requests over time plots blocked and logged requests; Needs attention lists the settings and traffic that ask for a decision, each with a severity Tag and one action Link; attack categories and countries read as ranked BarLists, and the top source IPs as a searchable, paginated DataTable. With no rule set in place the tiles stay as dashes and one setup EmptyState that offers Add rule set replaces the grid. Built from `PageHeader`, `StatTile`, `ChartCard`, `Chart`, `BarList`, `Item`, `Tag`, `Link`, `DataTable`, `Hint`, `ToggleGroup`, `DropdownMenu`, `Skeleton`, `EmptyState` and `Button`. The ByActor variant pivots the same blocked and allowed data per actor: a FilterMenu of actor, outcome and category with a destination Input, seven outcome StatTiles, outcomes over time as stacked bars in status colors, breakdowns by actor, category and destination, and a request log DataTable naming the rule that decided each request. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The security dashboard pattern: blocked and allowed requests over time, breakdowns by attack category and origin, the top sources and an attention list, under a PageHeader whose Period Select sets the comparison of every delta and the period in each exported CSV name. A row of three StatTiles (Requests blocked, Requests inspected, Block rate, each with its delta against the previous period and a sparkline) sits over a 12-column grid of ChartCards. Matched requests over time plots blocked and logged requests; Needs attention lists the settings and traffic that ask for a decision, each with a severity Tag and one action Link; attack categories and countries read as ranked BarLists, and the top source IPs as a searchable, paginated DataTable. With no rule set in place the tiles stay as dashes and one setup EmptyState that offers Add rule set replaces the grid. Built from `PageHeader`, `StatTile`, `ChartCard`, `Chart`, `BarList`, `Item`, `Tag`, `Link`, `DataTable`, `Hint`, `ToggleGroup`, `DropdownMenu`, `InputGroup`, `PropertyFilter`, `Skeleton`, `EmptyState` and `Button`. The ByActor variant pivots the same blocked and allowed data per actor: a PropertyFilter of actor, outcome, category and destination, seven outcome StatTiles, outcomes over time as stacked bars in status colors, breakdowns by actor, category and destination, and a request log DataTable naming the rule that decided each request. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellStatus`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [InputGroup](../../components/input-group.md), [Item](../../components/item.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -36,7 +36,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading and period — `PageHeader`, `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 Title `Security` and one sentence on what the page shows, over the rest of the page in the standard
 `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label`
@@ -119,23 +119,23 @@ Each chart keeps its box (`No matched requests in this period` / `Nothing was re
 says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant
 replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
 
-### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `Input`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
+### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
 
-Variant ByActor only; it adds `FilterMenu`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
+Variant ByActor only; it adds `PropertyFilter`, `Tooltip`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
 decided each request. Title `Request activity`. The heading's actions hold the time range `Select`
-(named `Time range`) and a Refresh `IconButton` (`aria-label="Refresh"`, the block emits `refresh`).
-Under it, one `FilterMenu` with three multi-choice fields (Actor, Outcome, Category) in a container
-labelled `Filters`, its `FilterMenu.ChipGroup` on the row below, and a destination `Input` named
-`Destination host`. The filters are global: every tile, chart, breakdown and the log read them; when
+(named `Time range`) and a Refresh `IconButton` in a `Tooltip` (`aria-label="Refresh"`, the block
+emits `refresh`). Under it, one full-width `PropertyFilter` named `Filter requests` in a container
+labelled `Filters`, as on every list: free text, and the properties Actor, Outcome, Category and
+Destination, each token naming its property. The filters are global: every tile, chart, breakdown and the log read them; when
 they match nothing, the chart and the log show `No requests match these filters` with an outlined
 `Clear filters` `Button`, and the tiles show a dash.
 
 Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
 denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise
 is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color
-(allowed success, blocked danger, held warning) — here the color means a state. Three `BarList`s rank
+(allowed success, blocked danger, held warning): here the color means a state. Three `BarList`s rank
 by actor, by category and by destination, largest first. The request log `DataTable` lists time,
-actor, outcome (a `TableCellStatus` in the same hue as its series), category, a `SeverityTag`,
+actor, outcome (a medium `Tag` in the same hue as its series), category, a `SeverityTag`,
 destination, method and the rule that decided it; outcome and severity are two different facts.
 
 ### R. Load failure — `Alert` (required)
@@ -248,10 +248,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-alerts` — the alert queue raised by these rules.
-- `dashboard/dashboard-scan-results` — verdicts from an asynchronous analysis.
-- `view/view-table` — the request log on its own, as a filterable list page.
-- `edit/edit-rule-builder` — where a rule set is edited.
+- `dashboard/dashboard-alerts`: the alert queue raised by these rules.
+- `dashboard/dashboard-scan-results`: verdicts from an asynchronous analysis.
+- `view/view-table`: the request log on its own, as a filterable list page.
+- `edit/edit-rule-builder`: where a rule set is edited.
 
 ## Variants
 
@@ -260,7 +260,7 @@ Then delete `sample.ts` and its import.
 - `Empty` — No security rules set up yet: the tiles read as dashes, and one bordered EmptyState names the reason and offers Add rule set instead of a grid of empty charts.
 - `SourceIpNoMatch` — A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over No matching rows.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `ByActor` — Request activity per actor: a Time range Select and a Refresh IconButton in the header over a FilterMenu (actor, outcome, category) with its chips and a destination Input; seven outcome StatTiles (requests, allowed, blocked, held, approved, denied, over budget), outcomes over time as stacked bars in status colors, three BarList breakdowns (actor, category, destination) and a request log DataTable with an outcome Tag, a SeverityTag and the rule that decided each request. A filter that matches nothing shows Clear filters.
+- `ByActor` — Request activity per actor: a Time range Select and a Refresh IconButton in the header over a full-width PropertyFilter (free text, actor, outcome, category, destination); seven outcome StatTiles (requests, allowed, blocked, held, approved, denied, over budget), outcomes over time as stacked bars in status colors, three BarList breakdowns (actor, category, destination) and a request log DataTable with an outcome Tag, a SeverityTag and the rule that decided each request. A filter that matches nothing shows Clear filters.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-security", { variant })`, or the file under `blocks/dashboard/dashboard-security/variants/`.
 
@@ -540,8 +540,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Security"
         description="Requests your rules blocked and inspected, and the settings that need a decision."
@@ -549,7 +549,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <template #actions>
           <Select
             :options="periods"
-            variant="ghost"
             v-model="period"
             size="medium"
             :display-value="periodLabel"
@@ -623,6 +622,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       </ul>
       <EmptyState
         v-if="empty"
+        class="flex-1"
         title="No security rules protect your services"
         description="Security metrics and the Needs attention list appear once a rule set protects a service."
         icon="az az-shield"
@@ -716,7 +716,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 ```ts
 import type { BarListItem } from '@aziontech/ui/bar-list'
 import type { ChartSeries } from '@aziontech/ui/chart'
-import type { FilterMenuField } from '@aziontech/ui/filter-menu'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { SelectOptionItem } from '@aziontech/ui/select'
 import type { SeverityTagSeverity } from '@aziontech/ui/severity-tag'
 
@@ -974,10 +974,11 @@ export const sampleActorTimeRanges: SelectOptionItem[] = [
   }
 ]
 
-export const sampleActorFilterFields: FilterMenuField[] = [
+export const sampleActorFilterProperties: FilteringProperty[] = [
   {
-    id: 'actor',
+    key: 'actor',
     label: 'Actor',
+    operators: ['=', '!='],
     options: [
       'report-builder',
       'ticket-triage',
@@ -986,11 +987,12 @@ export const sampleActorFilterFields: FilterMenuField[] = [
       'release-helper',
       'data-export',
       'calendar-sync'
-    ].map((name) => ({ value: name, label: name }))
+    ].map((name) => ({ value: name }))
   },
   {
-    id: 'outcome',
+    key: 'outcome',
     label: 'Outcome',
+    operators: ['=', '!='],
     options: [
       { value: 'allowed', label: 'Allowed' },
       { value: 'blocked', label: 'Blocked' },
@@ -1000,13 +1002,14 @@ export const sampleActorFilterFields: FilterMenuField[] = [
     ]
   },
   {
-    id: 'category',
+    key: 'category',
     label: 'Category',
+    operators: ['=', '!='],
     options: ['Read', 'Write', 'Search', 'Export', 'Delete', 'Admin'].map((name) => ({
-      value: name,
-      label: name
+      value: name
     }))
-  }
+  },
+  { key: 'destination', label: 'Destination', operators: [':', '!:', '='] }
 ]
 
 export const sampleActorFigures: ActorFigure[] = [
@@ -1507,6 +1510,7 @@ export const sampleActorRows: ActorActivityRow[] = [
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -1587,39 +1591,43 @@ export const sampleActorRows: ActorActivityRow[] = [
             :aria-label="`Chart form for ${title}`"
           />
         </span>
-        <Tooltip content="Expand">
-          <IconButton
-            icon="az az-app-window"
-            variant="ghost"
-            size="small"
-            :aria-label="`Expand ${title}`"
-            :disabled="blocked"
-            @click="(event: MouseEvent) => emit('expand', event)"
-          />
-        </Tooltip>
-        <DropdownMenu
-          side="bottom"
-          align="end"
-          @select="(event, value) => emit('select', event, value)"
-        >
-          <DropdownMenu.Trigger>
-            <IconButton
-              icon="az az-ellipsis"
-              variant="ghost"
-              size="small"
-              :aria-label="`More options for ${title}`"
-              :disabled="blocked"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              v-for="option in menuOptions"
-              :key="option.value"
-              :value="option.value"
-              :label="option.label"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
+        <div class="shrink-0">
+          <InputGroup size="small">
+            <Tooltip content="Expand">
+              <IconButton
+                icon="az az-app-window"
+                variant="ghost"
+                size="small"
+                :aria-label="`Expand ${title}`"
+                :disabled="blocked"
+                @click="(event: MouseEvent) => emit('expand', event)"
+              />
+            </Tooltip>
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => emit('select', event, value)"
+            >
+              <DropdownMenu.Trigger>
+                <IconButton
+                  icon="az az-ellipsis"
+                  variant="ghost"
+                  size="small"
+                  :aria-label="`More options for ${title}`"
+                  :disabled="blocked"
+                />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  v-for="option in menuOptions"
+                  :key="option.value"
+                  :value="option.value"
+                  :label="option.label"
+                />
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </InputGroup>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>

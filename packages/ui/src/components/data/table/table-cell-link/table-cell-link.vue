@@ -31,7 +31,7 @@
     destination?: string
     /** Glyph class drawn before the name, muted (the provider or resource type: `az az-git-branch`, `az az-workloads`). */
     icon?: string
-    /** Adds a copy button pinned to the cell's end edge. */
+    /** Adds a copy button right after the name and its count. */
     copyable?: boolean
     /** Text the copy button copies; defaults to `label`. */
     copyValue?: string
@@ -43,6 +43,10 @@
     description?: string
     /** Lets the name wrap onto two lines, breaking a long address anywhere, instead of truncating to one. */
     wrapLines?: boolean
+    /** With no `href` or `to`, renders the name as a button that emits `click`, for a name that opens a drawer, an editor or a picker instead of an address; it reads the same as a link. */
+    clickable?: boolean
+    /** The name is the item you are on (the current account, the open folder): sets `aria-current` on it. */
+    active?: boolean
   }
 
   const props = withDefaults(defineProps<TableCellLinkProps>(), {
@@ -56,8 +60,14 @@
     more: () => [],
     noun: undefined,
     description: '',
-    wrapLines: false
+    wrapLines: false,
+    clickable: false,
+    active: false
   })
+
+  const emit = defineEmits<{
+    click: [event: MouseEvent]
+  }>()
 
   const attrs = useAttrs()
   const { t } = useTranslate({ tableCellLink: en.tableCellLink, common: en.common })
@@ -76,17 +86,21 @@
   const blocked = computed<boolean>(
     () => Boolean(props.href && !href.value) || Boolean(props.to && !safeTo.value)
   )
-  const isLink = computed<boolean>(() => !blocked.value && Boolean(href.value || safeTo.value))
+  const isLink = computed<boolean>(
+    () => !blocked.value && Boolean(href.value || safeTo.value || props.clickable)
+  )
   const external = computed<boolean>(() => isLink.value && /^[a-z][a-z\d+.-]*:/i.test(href.value))
   const tag = computed<string | Component>(() => {
     if (!isLink.value) return 'span'
     if (href.value) return 'a'
+    if (!safeTo.value) return 'button'
     return routerLink() ?? 'a'
   })
   const linkAttrs = computed<Record<string, unknown>>(() => {
     if (!isLink.value) return {}
     if (external.value) return { href: href.value, target: '_blank', rel: 'noopener noreferrer' }
     if (href.value) return { href: href.value }
+    if (!safeTo.value) return { type: 'button' }
     if (typeof tag.value !== 'string') return { to: safeTo.value }
     return { href: typeof safeTo.value === 'string' ? safeTo.value : undefined }
   })
@@ -98,8 +112,13 @@
       : t('tableCellLink.open', { label: props.label })
   })
 
+  const onClick = (event: MouseEvent) => {
+    event.stopPropagation()
+    emit('click', event)
+  }
+
   const LINK_CLASS =
-    'group/link relative inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-button) text-body-sm text-(--text-default) no-underline outline-none ' +
+    'group/link relative inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-button) text-start text-body-sm text-(--text-default) no-underline outline-none ' +
     'data-[link]:cursor-pointer ' +
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas)'
 </script>
@@ -109,7 +128,7 @@
     data-slot="table-cell-link"
     v-bind="$attrs"
     :data-testid="testId"
-    class="flex w-full min-w-0 items-center gap-(--spacing-xs)"
+    class="flex max-w-full min-w-0 items-center gap-(--spacing-xs)"
   >
     <i
       v-if="icon"
@@ -125,15 +144,16 @@
       <LazyTooltip
         :content="tooltip"
         :disabled="!isLink"
-        class="min-w-0 shrink!"
+        class="max-w-full min-w-0 shrink!"
       >
         <component
           :is="tag"
           v-bind="linkAttrs"
           :data-link="isLink || null"
+          :aria-current="active ? 'true' : undefined"
           :data-testid="`${testId}__link`"
           :class="LINK_CLASS"
-          @click.stop
+          @click="onClick"
         >
           <span
             dir="auto"

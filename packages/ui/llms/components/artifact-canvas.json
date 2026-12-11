@@ -16,17 +16,17 @@
   "The reader reads the artifact and keeps chatting at the same time."
  ],
  "avoidWhen": [
-  "A short snippet that fits the message → `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.",
-  "A setting or a form the reader must fill → `Drawer` with the form.",
-  "Help text about the page → `HelpPanel`.",
+  "A short snippet that fits the message: `CodeBlock` or `ArtifactPreview` inside `ChatMessage`.",
+  "A setting or a form the reader must fill: `Drawer` with the form.",
+  "Help text about the page: `HelpPanel`.",
   "A narrow screen: show the same canvas in a full-height `Drawer` instead of a side pane (see Responsive)."
  ],
  "related": [
-  "`artifact-preview` — the card in the message; its Open opens this canvas.",
-  "`response-branches` — the version pager the toolbar reuses.",
-  "`resizable` — the split the owner puts the canvas in (pane, handle, collapse).",
-  "`chat-message`, `conversation` — the thread beside the canvas.",
-  "`copy-button` — the Copy control."
+  "`artifact-preview`: the card in the message; its Open opens this canvas.",
+  "`response-branches`: the version pager the toolbar reuses.",
+  "`resizable`: the split the owner puts the canvas in (pane, handle, collapse).",
+  "`chat-message`, `conversation`: the thread beside the canvas.",
+  "`copy-button`: the Copy control."
  ],
  "bestPractices": [
   "Open the canvas from `ArtifactPreview`'s Open, then call `focus()` so the reader lands on its title; on Close return focus to the Open that opened it.",
@@ -48,7 +48,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Facts that help recognize it, after the title: language, size, rows (`SQL · 12 lines`)."
+   "doc": "Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`)."
   },
   {
    "name": "type",

@@ -26,7 +26,7 @@
   export interface DeploySuccessProps {
     /** The outcome heading. */
     title?: string
-    /** The lead sentence; the scope tag follows it when the deployment has a Git source. */
+    /** The lead sentence under the heading. */
     description?: string
     /** The live service; null leaves the card out when nothing serves the resource. Left out, the sample renders. */
     deployment?: DeploySuccessDeployment | null
@@ -59,8 +59,6 @@
   const currentDeployment = computed(() =>
     props.deployment === undefined ? sampleDeployment : props.deployment
   )
-  const source = computed(() => currentDeployment.value?.source)
-  const lead = computed(() => (source.value ? `${props.description} Source:` : props.description))
   const currentResources = computed(() => props.resources ?? sampleResources)
   const currentNextSteps = computed(() => props.nextSteps ?? sampleNextSteps)
   const manageLabel = computed(() =>
@@ -79,17 +77,7 @@
             class="animate-content-enter motion-reduce:animate-none flex w-full flex-col gap-(--spacing-2xs)"
           >
             <h1 class="text-balance text-title-md text-(--text-default)">{{ title }}</h1>
-            <p
-              class="flex flex-wrap items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
-            >
-              {{ lead }}
-              <Tag
-                v-if="source"
-                :label="source.scope"
-                severity="neutral"
-                :icon="source.icon"
-              />
-            </p>
+            <p class="text-body-sm text-(--text-muted)">{{ description }}</p>
           </header>
 
           <div
@@ -124,7 +112,7 @@
                       <Item.Content>
                         <Item.Title>{{ resource.name }}</Item.Title>
                         <Item.Description>
-                          {{ resource.kind }} · {{ resource.reference }}
+                          {{ resource.kind }}: {{ resource.reference }}
                         </Item.Description>
                       </Item.Content>
                       <Item.Actions>

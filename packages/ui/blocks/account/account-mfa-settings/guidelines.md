@@ -125,6 +125,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `auth/auth-sign-in` — `MfaSetup` and `MfaCode`, the person's own side.
-- `account/account-users` — the people in the account.
-- `account/account-activity-history` — where MFA changes are audited.
+- `auth/auth-sign-in`: `MfaSetup` and `MfaCode`, the person's own side.
+- `account/account-users`: the people in the account.
+- `account/account-activity-history`: where MFA changes are audited.

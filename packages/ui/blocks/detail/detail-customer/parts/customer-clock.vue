@@ -18,7 +18,7 @@
   <ConfigProvider
     :now="now"
     :time-zone="now === undefined ? undefined : 'UTC'"
-    class="min-w-0 flex-1"
+    class="flex min-w-0 flex-1 flex-col"
   >
     <slot />
   </ConfigProvider>

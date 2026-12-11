@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-function")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageTabs](../../components/page-tabs.md), [RadioGroup](../../components/radio-group.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Trace](../../components/trace.md), `use-leave-guard`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageTabs](../../components/page-tabs.md), [RadioGroup](../../components/radio-group.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Trace](../../components/trace.md), `use-enter-from`, `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
 ## Asked as
@@ -173,13 +173,13 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in.
-- `edit/edit-resource` — the settings form and save bar pattern the Settings tab follows.
-- `view/view-query-editor` — an editor page that runs queries and shows results.
-- `view/view-events-explorer` — the events explorer, where the logs of every run land.
-- `Trace` — the span waterfall of the test run.
-- `detail/detail-version` — reading a deployed version of the code.
-- `ResizableRoot` — the split between the code and the Test run pane; see `skills/azion-ui-layout`.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in.
+- `edit/edit-resource`: the settings form and save bar pattern the Settings tab follows.
+- `view/view-query-editor`: an editor page that runs queries and shows results.
+- `view/view-events-explorer`: the events explorer, where the logs of every run land.
+- `Trace`: the span waterfall of the test run.
+- `detail/detail-version`: reading a deployed version of the code.
+- `ResizableRoot`: the split between the code and the Test run pane; see `skills/azion-ui-layout`.
 
 ## Variants
 
@@ -204,6 +204,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
@@ -297,6 +298,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     /** Replaces the save bar, e.g. with a version lifecycle bar; the default is the unsaved-changes bar. */
     'save-bar'(props: FunctionEditorSaveBarSlot): unknown
   }>()
+  const { enterFrom } = useEnterFrom(
+    tabs.map((tab) => tab.value),
+    activeTab
+  )
 
   const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
   const draftOf = ({ defaultArgs, ...rest }: FunctionEditorService) => ({
@@ -402,11 +407,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
           <legend class="sr-only">{{ form.name }} settings</legend>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <div
               v-show="activeTab === 'code'"
+              :data-enter-from="enterFrom ?? undefined"
               class="flex min-h-0 flex-1 flex-col"
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -488,11 +498,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
             </div>
           </Transition>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <FunctionSettingsTab
               v-show="activeTab === 'settings'"
+              :data-enter-from="enterFrom ?? undefined"
               :form="form"
               v-model:name-error="nameError"
               :saving="saving"

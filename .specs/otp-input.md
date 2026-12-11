@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 65bef7d700e26b59b57077fcf8f5cb1c6ad3d40a5dfacc70e4163918546b5011
+checksum: e8e98170bcb8b5fadd486c8d95302d83e4e6898ac66501535b65a0a9fa1e519e
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # OtpInput — Component Spec
@@ -24,15 +24,15 @@ The field for a one-time code: the six digits an authenticator app shows, or a c
 
 ## When NOT to use
 
-- A password or a secret of free length → use `PasswordInput`.
-- A long token or API key → use `Input` with a copy affordance.
-- A number with a range → use `NumberInput`.
+- A password or a secret of free length: use `PasswordInput`.
+- A long token or API key: use `Input` with a copy affordance.
+- A number with a range: use `NumberInput`.
 
 ## Related
 
-- `field` — wrap it in a `Field` for the label, the description and the error; the label names the input.
-- `password-input` — the other credential input of the auth screens.
-- `input` — the plain text field it shares tokens with.
+- `field`: wrap it in a `Field` for the label, the description and the error; the label names the input.
+- `password-input`: the other credential input of the auth screens.
+- `input`: the plain text field it shares tokens with.
 
 ## Best practices
 
@@ -109,8 +109,8 @@ _none_
 | Region             | Token                                         |
 | ------------------ | --------------------------------------------- |
 | box                | `var(--bg-surface)`                           |
-| box border         | `var(--border-default)`                       |
-| active box ring    | `var(--ring-color)`                           |
+| box border         | `var(--border-input)`                         |
+| active box         | `var(--border-strong)` · `var(--ring-color)`  |
 | invalid box border | `var(--danger-border)`                        |
 | disabled box       | `var(--bg-disabled)` · `var(--text-disabled)` |
 | character          | `.text-label-lg` · `var(--text-default)`      |
@@ -128,7 +128,7 @@ _none_
 - One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed. The input has no `maxlength`: a code that arrives as an `input` event rather than a paste (drag and drop, an Android keyboard's clipboard suggestion, a password manager) would be cut before its separators are removed, so the component keeps the first `length` valid characters itself.
 - Keyboard: type to fill, Backspace to clear the last character, Tab leaves the field in one stop; the caret stays at the end, so Arrow and Home keys do not move it into the middle of the code.
 - Focus: the active box takes the focus ring; the whole field takes one focus stop.
-- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-default` (3:1 non-text) in both themes.
+- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-input` (3:1 non-text) in both themes.
 
 ## Internationalization
 
@@ -140,7 +140,7 @@ _none_
 
 ## Right-to-left
 
-- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
+- Layout: the row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
 - Icons: none.
 - Keyboard: unchanged.
 - User data: the value is ASCII letters and digits.
@@ -148,7 +148,7 @@ _none_
 ## Responsive
 
 - Container queries: none.
-- Narrow: boxes are 40 px with an 8 px gap and shrink to 24 px when the row is narrower than that, so eight boxes plus a separator fit in 320 px (checked in `apps/visual`, `geometry otp input grouped`).
+- Fluid: the field fills its container's width, like `Input`; the boxes are 40 px tall with an 8 px gap and share the width equally, never narrower than 24 px, so eight boxes plus a separator fit in 320 px (checked in `apps/visual`, `geometry otp input grouped`).
 - Touch: the whole row is the input's hit area.
 - Reflow: no horizontal scroll at 320 px for `length` up to 8 with a separator.
 - Touch: on coarse pointers (`pointer-coarse:`) the hidden native input carries 16 px text (`text-body-md`), so iOS Safari does not zoom the page when the row takes focus; the boxes look the same.
@@ -161,9 +161,9 @@ _none_
 
 ## Examples
 
-- Default — the 6-digit code in a `Field`.
-- Groups — `group="3"` with a separator; the alphanumeric mode with an 8-character recovery code.
-- States — invalid after a rejected code, disabled while checking.
+- Default: the 6-digit code in a `Field`.
+- Groups: `group="3"` with a separator; the alphanumeric mode with an 8-character recovery code.
+- States: invalid after a rejected code, disabled while checking.
 
 ## Constraints — DO NOT
 

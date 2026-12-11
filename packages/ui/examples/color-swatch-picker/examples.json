@@ -1,0 +1,21 @@
+{
+  "component": "color-swatch-picker",
+  "title": "Components/Input/ColorSwatchPicker",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Eight swatches ordered by hue, with Blue chosen and the group named by `aria-label`. The chosen swatch draws a ring; one tab stop, and the arrow keys move the choice.",
+      "file": "default.vue"
+    },
+    {
+      "name": "WithSettingsRow",
+      "summary": "The picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.",
+      "file": "with-settings-row.vue"
+    },
+    {
+      "name": "Disabled",
+      "summary": "`disabled` dims every swatch and keeps the chosen ring visible; no swatch can be chosen.",
+      "file": "disabled.vue"
+    }
+  ]
+}

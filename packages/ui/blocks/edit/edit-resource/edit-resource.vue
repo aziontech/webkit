@@ -6,13 +6,13 @@
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
+  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
@@ -185,7 +185,7 @@
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="pageTabs"
-      class="sticky top-0 z-1 bg-(--bg-canvas)"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -206,9 +206,7 @@
             novalidate
             @submit.prevent="save"
           >
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 title="Settings"
                 description="Core configuration for this project."
@@ -227,7 +225,7 @@
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">Changed elsewhere.</strong>
+                  <strong class="text-title-sm">Changed elsewhere.</strong>
                   This project was saved by someone else after you opened it. Reload to see their
                   values, or keep editing and confirm the overwrite when you save.
                   <template #actions>
@@ -249,7 +247,7 @@
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">Edits discarded.</strong>
+                  <strong class="text-title-sm">Edits discarded.</strong>
                   The form now shows the values saved elsewhere. Undo brings your edits back.
                   <template #actions>
                     <Button
@@ -345,7 +343,7 @@
 
                 <SettingsGroup
                   label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  hint="Paid add-ons that come with the Pro plan, not from this page."
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -355,40 +353,24 @@
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
+                          :description="mod.description"
                           variant="compact"
                         >
-                          <template #description>
-                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                              <span>{{ mod.description }}</span>
-                              <span class="sm:hidden">
-                                <Link
-                                  label="Contact sales"
-                                  href="https://example.com/contact-sales"
-                                  target="_blank"
-                                  size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
-                                />
-                              </span>
-                            </span>
+                          <template #title>
+                            {{ mod.title }}
+                            <Tag
+                              label="Upgrade to Pro"
+                              variant="accent"
+                              size="small"
+                            />
                           </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <span class="max-sm:hidden">
-                              <Link
-                                label="Contact sales"
-                                href="https://example.com/contact-sales"
-                                target="_blank"
-                                size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
-                              />
-                            </span>
-                            <Tooltip content="Contact sales to activate this module.">
-                              <Switch
-                                v-model="form.modules[mod.key]"
-                                readonly
-                                :aria-label="mod.title"
-                              />
-                            </Tooltip>
-                          </div>
+                          <Tooltip content="Upgrade to Pro to activate this module.">
+                            <Switch
+                              v-model="form.modules[mod.key]"
+                              readonly
+                              :aria-label="mod.title"
+                            />
+                          </Tooltip>
                         </SettingsRow>
                       </Item.List>
                     </template>

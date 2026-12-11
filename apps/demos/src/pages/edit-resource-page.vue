@@ -1,37 +1,28 @@
 <script setup lang="ts">
-  import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, ref } from 'vue'
+  import { onUnmounted, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { sampleProject } from '../blocks/edit-resource.sample'
   import EditResource, { type EditResourceProject } from '../blocks/edit-resource.vue'
-  import ResourceNotFound from '../components/resource-not-found.vue'
+  import { useResourcePage } from '../lib/resource-page'
   import { findResource, updateResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
+  const { dirty } = useResourcePage()
   const record = findResource(route.params.id)
   const saving = ref(false)
+
+  onUnmounted(() => {
+    dirty.value = false
+  })
 
   const project = ref<EditResourceProject>({
     ...sampleProject,
     name: record?.name ?? '',
     active: record?.status === 'Live'
   })
-
-  const tab = computed({
-    get: () => 'main-settings',
-    set: (value: string) => {
-      if (value === 'main-settings' || !record) return
-      router.push({ path: `/app/resources/${record.id}`, state: { tab: value } })
-    }
-  })
-
-  const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/app/resources' },
-    record ? { label: record.name, href: `/app/resources/${record.id}` } : { label: 'Not found' }
-  ])
 
   const onSubmit = (_event: Event, values: EditResourceProject) => {
     if (!record) return
@@ -50,16 +41,11 @@
 </script>
 
 <template>
-  <ConsoleLayout.Breadcrumb :items="breadcrumb" />
   <EditResource
     v-if="record"
-    v-model:tab="tab"
+    v-model:dirty="dirty"
     :resource="project"
     :loading="saving"
     @submit="onSubmit"
-  />
-  <ResourceNotFound
-    v-else
-    :id="String(route.params.id)"
   />
 </template>

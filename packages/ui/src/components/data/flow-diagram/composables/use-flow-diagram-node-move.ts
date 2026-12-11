@@ -4,8 +4,8 @@ import type { FlowDiagramMapContext } from '../injection-key'
 import type { FlowDiagramNodePosition } from '../types'
 
 const THRESHOLD = 4
-const STEP = 8
-const BIG_STEP = 40
+const STEP = 16
+const BIG_STEP = 64
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],

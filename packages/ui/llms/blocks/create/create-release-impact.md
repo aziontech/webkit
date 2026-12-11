@@ -1,11 +1,11 @@
 # CreateReleaseImpact (`create/create-release-impact`)
 
-> The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast from the package run store (`@aziontech/ui/use-async-run`) follows the run; while the page is on screen it shows the outcome `Alert` with Edit and Redeploy instead of an outcome toast, so no toast covers the bar, and once the user has left the store raises the outcome toast. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
+> The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast from the package run store (`@aziontech/ui/use-async-run`) follows the run; while the page is on screen it shows the outcome `Alert` with Edit and Redeploy instead of an outcome toast, so no toast covers the bar, and once the user has left the store raises the outcome toast. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `StatusIndicator`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
 
 - Surface: app
 - Source: `blocks/create/create-release-impact/create-release-impact.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-release-impact")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [OverflowCount](../../components/overflow-count.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-locale`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [OverflowCount](../../components/overflow-count.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
@@ -53,11 +53,11 @@ A box under the resource fields headed Dependencies with a count `Badge`. A `typ
 
 The right column, sticky from `xl`. The `Card` header has the title Impact and, once ready, a small `ToggleGroup` named Impact view with Tree and Flow.
 
-- **Tree** — a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
-- **Flow** — the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
-- **Loading** — Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and a status line announces it.
-- **Unavailable** — a warning `Alert` saying the impact is unknown, how many settings are selected, and Retry. Deploying stays possible.
-- **Partial** — the list was truncated: a warning `Alert` above the tree.
+- **Tree**: a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
+- **Flow**: the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
+- **Loading**: Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and a status line announces it.
+- **Unavailable**: a warning `Alert` saying the impact is unknown, how many settings are selected, and Retry. Deploying stays possible.
+- **Partial**: the list was truncated: a warning `Alert` above the tree.
 
 The `Card` footer sums the reach in one sentence: projects, environments and Deployment Settings.
 
@@ -67,7 +67,7 @@ The `Card` footer sums the reach in one sentence: projects, environments and Dep
 
 ### Before the review: choosing the Deployment Settings
 
-When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
+When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `StatusIndicator`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
@@ -181,10 +181,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-deploy-drawer` — deploying one service or project.
-- `create/create-deploy-progress-dialog` — several Deployment Settings activating after the deploy.
-- `state/state-async-submit` — the toast rule every deploy follows.
-- `detail/detail-version` — one version, its history and revert.
+- `create/create-deploy-drawer`: deploying one service or project.
+- `create/create-deploy-progress-dialog`: several Deployment Settings activating after the deploy.
+- `state/state-async-submit`: the toast rule every deploy follows.
+- `detail/detail-version`: one version, its history and revert.
 
 ## Variants
 
@@ -785,7 +785,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'storefront-shared',
         name: 'storefront-shared',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Production', 'Staging', 'Preview', 'QA', 'Load test'],
         workloads: 4,
         shared: true
@@ -793,21 +793,21 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'web-app-production',
         name: 'web-app-production',
-        policy: 'Strict binding · Deploys on release',
+        policy: 'Strict binding, deploys on release',
         environments: ['Production'],
         workloads: 1
       },
       {
         id: 'api-staging',
         name: 'api-staging',
-        policy: 'Flexible binding · Manual approval',
+        policy: 'Flexible binding, manual approval',
         environments: ['Staging'],
         workloads: 0
       },
       {
         id: 'docs-preview',
         name: 'docs-preview',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Preview'],
         workloads: null
       }
@@ -821,7 +821,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'default-settings',
         name: 'default-settings',
-        policy: 'Flexible binding · Deploys on release',
+        policy: 'Flexible binding, deploys on release',
         environments: ['Production', 'Preview'],
         workloads: 12,
         managed: true
@@ -839,7 +839,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       {
         id: 'legacy-checkout',
         name: 'legacy-checkout',
-        policy: 'Strict binding · Manual approval',
+        policy: 'Strict binding, manual approval',
         environments: ['Production'],
         workloads: 2
       }

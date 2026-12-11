@@ -19,11 +19,13 @@ export type CacheSetting = {
   deviceBehavior: string
   deviceGroups: string[]
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   modifiedAt: string
 }
 
 /** The fields the drawer edits. */
-export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'modifiedAt'>
+export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'authorAvatar' | 'modifiedAt'>
 
 export const browserBehaviors = [
   { value: 'honor', label: 'Honor origin cache headers' },

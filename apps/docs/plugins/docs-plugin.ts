@@ -21,8 +21,6 @@ import {
   buildComponent,
   buildIndex,
   buildTokens,
-  highlight,
-  highlighter,
   navIndex,
   renderGuidelinesFile,
   renderMarkdownFile
@@ -217,11 +215,6 @@ function blockModule(dir: string): string {
   ].join('\n')
 }
 
-function languageOf(file: string): string {
-  const ext = extname(file).slice(1)
-  return ext === 'mjs' ? 'js' : ext
-}
-
 export function docsPlugin(): Plugin {
   let config: ResolvedConfig
   return {
@@ -324,8 +317,7 @@ export function docsPlugin(): Plugin {
         const file = id.slice(HIGHLIGHT.length, -3)
         this.addWatchFile(file)
         const code = readFileSync(file, 'utf8').trimEnd()
-        const html = highlight(await highlighter(), code, languageOf(file))
-        return `export default ${JSON.stringify({ code, html })}`
+        return `export default ${JSON.stringify({ code })}`
       }
       if (id.startsWith(GUIDELINES)) {
         const file = id.slice(GUIDELINES.length, -3)

@@ -31,7 +31,7 @@
 
           <div :class="DEPLOYMENT_SETTINGS_SUMMARY_CLASS">
             <Tag
-              label="Shared · 3 services"
+              label="Shared by 3 services"
               severity="warning"
               size="medium"
               class="shrink-0"

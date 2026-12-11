@@ -41,9 +41,9 @@ Title `Cost breakdown` with one sentence on what it shows. Its actions hold the 
 
 ### B. Period — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
-`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Export CSV with no gap.
+`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. It sits next to Export CSV in the header actions.
 
 ### C. Export — `Button` (optional)
 
@@ -200,10 +200,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-executive-summary` — targets and trends instead of parts.
-- `dashboard/dashboard-analytics` — non-exclusive series as lines.
-- `account/account-change-plan-drawer` — where a reader acts on the spend.
-- `DonutChart` / `Chart` — share now, mix over time.
+- `dashboard/dashboard-executive-summary`: targets and trends instead of parts.
+- `dashboard/dashboard-analytics`: non-exclusive series as lines.
+- `account/account-change-plan-drawer`: where a reader acts on the spend.
+- `DonutChart` / `Chart`: share now, mix over time.
 
 ## Variants
 
@@ -469,8 +469,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
-    <div class="layout-column flex flex-col gap-(--spacing-lg)">
+  <div class="layout-boundary flex flex-1 flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--spacing-lg)">
       <PageHeader
         title="Cost breakdown"
         description="How the organization’s spend splits across categories and the resources that drive it."
@@ -479,7 +479,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           <div class="shrink-0">
             <Select
               :options="periods"
-              variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
@@ -548,6 +547,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         :heading-level="3"
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-bar"
         title="No spend in this period"
         description="Nothing was billed to the organization yet. Spend by category, the split and the top contributors fill in once a resource runs."
@@ -1086,7 +1086,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
           <DropdownMenu.Trigger>
             <IconButton
               icon="az az-ellipsis"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="`More options for ${title}`"
             />

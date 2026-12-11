@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 7ec8585c4fa53b0726935482e1b443044a260a5e43d53cbe4e00289dc8539fa5
+checksum: 9ac99ac4a04693630f51f096b7f416ee7c47b33006f808c52e0d7351f3a42be3
 created: 2026-09-24
 last_updated: 2026-12-04
 ---
@@ -16,27 +16,27 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-A band split in two: a stack of claims on one side, one piece of media on the other, and only the selected claim's media on screen. The selection moves on hover, on click, and on a timer, so the band reads on its own and still answers a reader who takes it over. Its height is its own — each row carries a height the component sets from `size`, and the media column is exactly as tall as the stack — so the band never inherits a height from the section it lands in. `tabsSide` decides where the tabs sit: `start` or `end` stack them beside the media, `top` or `bottom` lay them in one row, each with its own title, description and progress, with the one piece of media running the full width on the other side.
+A band split in two: a stack of claims on one side, one piece of media on the other, and only the selected claim's media on screen. The selection moves on hover, on click, and on a timer, so the band reads on its own and still answers a reader who takes it over. Its height is its own (each row carries a height the component sets from `size`, and the media column is exactly as tall as the stack) so the band never inherits a height from the section it lands in. `tabsSide` decides where the tabs sit: `start` or `end` stack them beside the media, `top` or `bottom` lay them in one row, each with its own title, description and progress, with the one piece of media running the full width on the other side.
 
 ## When to use
 
 - Use MediaTabs (primitive) for claims on one side and the selected claim's media on the other.
-- For a run of peer claims that share one picture frame — three ways a platform is fast, four things a product does.
+- For a run of peer claims that share one picture frame: three ways a platform is fast, four things a product does.
 - When each claim needs a sentence of its own, not a bullet: the copy is the content and the media illustrates it.
 - As a product-page band that rewards watching but does not require it.
 
 ## When NOT to use
 
-- For one claim beside one picture → use `media-split`.
-- For questions and answers → use `faq`.
-- For switching a page's content between peer views the reader navigates → use `tabs`, which is a real ARIA tab set.
+- For one claim beside one picture: use `media-split`.
+- For questions and answers: use `faq`.
+- For switching a page's content between peer views the reader navigates: use `tabs`, which is a real ARIA tab set.
 
 ## Related
 
-- `media-split` — one claim, one picture, no selection.
-- `illustration` — the official scene a tab's `media` slot usually holds.
-- `registration-frame` — the registration frame the band is built from: every tab is its own frame and the media column is one more, each with all four corner marks. Every tab flushes its top rule and the media column its top and left rules, so the band draws no top rule of its own: the rule above it (a section title's, or the page frame's) is the only one, and a shared edge is one hairline.
-- `module-header` — the heading above the band; this component carries no title of its own.
+- `media-split`: one claim, one picture, no selection.
+- `illustration`: the official scene a tab's `media` slot usually holds.
+- `registration-frame`: the registration frame the band is built from: every tab is its own frame and the media column is one more, each with all four corner marks. Every tab flushes its top rule and the media column its top and left rules, so the band draws no top rule of its own: the rule above it (a section title's, or the page frame's) is the only one, and a shared edge is one hairline.
+- `module-header`: the heading above the band; this component carries no title of its own.
 
 ## Best practices
 
@@ -168,7 +168,7 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 ## Theme gaps
 
 <!-- No new token group. The row height is a multiple of `--spacing-xl`, the band's own
-     padding step, at the ratio 3 : 4.5 : 6 — so the height scales with the viewport exactly
+     padding step, at the ratio 3 : 4.5 : 6, so the height scales with the viewport exactly
      as the padding inside it does, and the component declares no scale of its own. -->
 
 | Figma variable | Temporary primitive | Follow-up |
@@ -183,7 +183,7 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 - **A tab set beside the media, disclosures when stacked.** Each row switches the medium a sighted reader sees beside it, so a screen-reader user must learn that a medium changed and where it is: the tab pattern ties each title to its medium (`aria-controls`, `aria-labelledby`) and honours its keyboard contract. The row's description stays a paragraph next to its tab, read as the tab's neighbour. Below `lg` the medium opens inside the row, which is a disclosure, not a tab set (decision A5-F08-1).
 - **WCAG 2.2.2 (pause, stop, hide):** autoplay is moving content, so it must be stoppable. While the timer can run, a visible outlined `IconButton` at the band's top end pauses it ("Pause rotation") and resumes it ("Resume rotation"), for touch and screen-reader users alike; the rotation also pauses while the band has hover or keyboard focus, resumes when they leave, and does not start at all under `prefers-reduced-motion` or below `lg` (the pause control renders only while the timer can run). A click selects a tab and restarts the count from that tab; it does not end the rotation.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the description is `var(--text-muted)`, a known theme-level shortfall on the light canvas (see `stats`); every other text region is `var(--text-default)`.
-- Touch target ≥40×40 px — each row's button spans the whole row, well past the minimum.
+- Touch target ≥40×40 px: each row's button spans the whole row, well past the minimum.
 - WAI-ARIA patterns: `tabs` (from the large breakpoint, with automatic activation). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render. The component test also hydrates a real server render (rendered with no `matchMedia`, as on a server) at 1280px and checks that the rows become `role="tab"` and that the arrow keys keep focus on them.
 
 ## Internationalization
@@ -198,10 +198,10 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 ## Examples
 
 - Default
-- Sizes — composite story rendering every `size` value, so the row-height ladder that the media column measures from is visible in one frame
-- TabCounts — composite story rendering three tabs beside the media (`start`) and five tabs in a row (`top`), the two counts the band is built for
-- Positions — composite story rendering `start`, `end`, `top` and `bottom`, so the four placements and their seams are visible in one frame
-- Static — `autoplay` off and `selectOn` on click, so the band rests on its first tab and a reader can inspect it without it moving
+- Sizes: composite story rendering every `size` value, so the row-height ladder that the media column measures from is visible in one frame
+- TabCounts: composite story rendering three tabs beside the media (`start`) and five tabs in a row (`top`), the two counts the band is built for
+- Positions: composite story rendering `start`, `end`, `top` and `bottom`, so the four placements and their seams are visible in one frame
+- Static: `autoplay` off and `selectOn` on click, so the band rests on its first tab and a reader can inspect it without it moving
 
 ## Constraints — DO NOT
 

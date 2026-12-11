@@ -93,7 +93,7 @@
     },
     {
       "name": "LongThread",
-      "summary": "Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources pill, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.",
+      "summary": "Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources list, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.",
       "file": "variants/long-thread.vue"
     },
     {

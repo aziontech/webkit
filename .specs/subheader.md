@@ -3,7 +3,7 @@ name: subheader
 category: layout
 structure: monolithic
 status: implemented
-checksum: c9c8ec60417d82627eb28088a9b8b72c28c6a2d4157e66b91681889272aed069
+checksum: 84c9877bb47b6a8ad09121b82a8ddd6a4b6b42fd57b03172916248a740a25457
 spec_version: 8
 template: 2
 created: 2026-11-10
@@ -24,15 +24,15 @@ The heading of one band inside a page: an h2 with a one-line description, a copy
 
 ## When NOT to use
 
-- The page title → use `page-header`.
-- A settings band whose guidance sits in a Hint and whose body is a card of setting rows → use `settings-group`.
+- The page title: use `page-header`.
+- A settings band whose guidance sits in a Hint and whose body is a card of setting rows: use `settings-group`.
 
 ## Related
 
-- `page-header` — the page's h1.
-- `settings-group` — the settings band with a Hint, a gutter copy-link and an optional disclosure; use it, not this, for a band of `SettingsRow`s.
-- `module-header` — the marketing section heading (centred, left or horizontal); use it on site pages, this one in the console.
-- `copy-button` — the copy-link affordance it renders, with the `az az-link` glyph that `settings-group` uses for the same action.
+- `page-header`: the page's h1.
+- `settings-group`: the settings band with a Hint, a gutter copy-link and an optional disclosure; use it, not this, for a band of `SettingsRow`s.
+- `module-header`: the marketing section heading (centred, left or horizontal); use it on site pages, this one in the console.
+- `copy-button`: the copy-link affordance it renders, with the `az az-link` glyph that `settings-group` uses for the same action.
 
 ## Best practices
 
@@ -156,10 +156,10 @@ _none_
 
 ## Examples
 
-- Default — an anchored heading with one action.
-- WithActions — the Billing payment-methods heading.
-- Sizes — every `size` value stacked.
-- WithInfo — a help button in the `info` slot opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place, after the title and outside the h2, is the contract.
+- Default: an anchored heading with one action.
+- WithActions: the Billing payment-methods heading.
+- Sizes: every `size` value stacked.
+- WithInfo: a help button in the `info` slot opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place, after the title and outside the h2, is the contract.
 
 ## Constraints — DO NOT
 

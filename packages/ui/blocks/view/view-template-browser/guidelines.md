@@ -148,8 +148,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `create/create-deploy-template` — where Deploy leads; it owns the form, the run and the state-async-submit toast.
-- `state/state-async-submit` — the toast and inline outcome every deploy follows.
-- `view/view-marketplace` — installable integrations into an existing resource; it lists no templates.
-- `create/create-hub` — the creation hub that links here for "Start from a template".
-- `IntegrationCard` and `useCollection` — see `skills/azion-ui-lists`.
+- `create/create-deploy-template`: where Deploy leads; it owns the form, the run and the state-async-submit toast.
+- `state/state-async-submit`: the toast and inline outcome every deploy follows.
+- `view/view-marketplace`: installable integrations into an existing resource; it lists no templates.
+- `create/create-hub`: the creation hub that links here for "Start from a template".
+- `IntegrationCard` and `useCollection`: see `skills/azion-ui-lists`.

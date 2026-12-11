@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: b2653afd3674c6f33f80b7729bd4407263682926064d082c4d58c93f37aaec15
+checksum: 9ecc075a7328402b067517af0908288303eba6198f0966df227a04b11d9384dc
 created: 2026-05-25
-last_updated: 2026-11-15
+last_updated: 2026-12-03
 ---
 
 # Breadcrumb Item — Component Spec
@@ -26,19 +26,19 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 ## When NOT to use
 
-- The whole trail is known as data → use `breadcrumb` with `items`, which renders the segments for you.
-- It is a standalone text link in content or a page footer → use `link`.
-- It is a navigation row in an app menu → use `sidebar-menu`.
+- The whole trail is known as data: use `breadcrumb` with `items`, which renders the segments for you.
+- It is a standalone text link in content or a page footer: use `link`.
+- It is a navigation row in an app menu: use `sidebar-menu`.
 
 ## Related
 
-- `breadcrumb` — the trail root; renders `breadcrumb-item` for each entry of `items` and re-exports it as `Breadcrumb.Item`.
-- `link` — a general-purpose link without the segment's ghost hover and current-page treatment.
+- `breadcrumb`: the trail root; renders `breadcrumb-item` for each entry of `items` and re-exports it as `Breadcrumb.Item`.
+- `link`: a general-purpose link without the segment's ghost hover and current-page treatment.
 
 ## Best practices
 
 - Set `active` on the last segment only; it renders a `span` with `aria-current="page"`, drops out of the tab order and ignores `href`.
-- Always pass a real `href` on ancestors — an empty `href` (the default) renders `#`, and the segment renders an `a`.
+- Always pass a real `href` on ancestors: an empty `href` (the default) renders `#`, and the segment renders an `a`.
 - Use `show-icon` together with `icon` (an Azion icon class; empty shows `az az-box`); `icon` alone renders nothing.
 - `disabled` suppresses the `click` emit and removes the segment from the tab order; prefer omitting an unreachable ancestor over disabling it.
 

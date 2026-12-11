@@ -58,10 +58,12 @@ export const DEMO_ROUTES: { name: string; path: string; target: KeyboardTarget }
   { name: 'resource-delete', path: '/app/resources/1020655/delete', target: { entry: 'field' } },
   { name: 'resource-deploy', path: '/app/resources/1020655/deploy', target: { entry: 'field' } },
   { name: 'settings', path: '/app/settings', target: { entry: 'page' } },
+  { name: 'settings-general', path: '/app/settings/general', target: { entry: 'page' } },
   { name: 'onboarding', path: '/app/onboarding', target: { entry: 'field' } },
   { name: 'onboarding-plan', path: '/app/onboarding/plan', target: { entry: 'field' } },
   { name: 'onboarding-profile', path: '/app/onboarding/profile', target: { entry: 'field' } },
   { name: 'assistant', path: '/app/assistant', target: { entry: 'prompt' } },
+  { name: 'workloads', path: '/app/workloads', target: { entry: 'page' } },
   { name: 'workload', path: '/app/workloads/storefront', target: { entry: 'page' } },
   { name: 'api-keys', path: '/app/settings/api-keys', target: { entry: 'page' } },
   { name: 'profile', path: '/app/profile', target: { entry: 'page' } }

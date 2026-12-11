@@ -87,7 +87,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="action"
-    size="medium"
     :confirm-label="action"
     cancel-label="Cancel"
     :loading="deleting"

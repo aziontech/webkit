@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 449c1aa36f08a4ba778acc15d2f182f10a118a2ebbaa4da941a4eb4b351b3a6e
+checksum: 1b24b76ccf705115f6a0e60114f606a2d38c47f58a4d3d26cab13a25263fdd40
 created: 2026-08-22
-last_updated: 2026-11-18
+last_updated: 2026-12-03
 ---
 
 # DocPreviousNext — Component Spec
@@ -18,18 +18,18 @@ The previous / next pair that closes a documentation page. Each side is a link c
 ## When to use
 
 - Use DocPreviousNext only at the foot of a documentation page to link the previous and next documents.
-- At the foot of a page that sits in a reading order — a guide, a tutorial, a numbered series.
+- At the foot of a page that sits in a reading order: a guide, a tutorial, a numbered series.
 - Whenever "what do I read next" has a single obvious answer in each direction.
 
 ## When NOT to use
 
-- To page through a data set — that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
+- To page through a data set: that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
 - On a page with no reading order (a reference index, a landing page): a next link that points somewhere arbitrary is worse than none.
 
 ## Related
 
-- `Pagination` — the data counterpart; numbered pages over a collection, not two named documents.
-- `DocTableOfContents` — navigation _within_ the page, where this is navigation _between_ pages.
+- `Pagination`: the data counterpart; numbered pages over a collection, not two named documents.
+- `DocTableOfContents`: navigation _within_ the page, where this is navigation _between_ pages.
 
 ## Best practices
 
@@ -62,7 +62,7 @@ The previous / next pair that closes a documentation page. Each side is a link c
 | `previousLabel` | `string`                      | `''`    | false    | Eyebrow over the previous link. Empty uses the locale catalog (`Previous`). |
 | `nextLabel`     | `string`                      | `''`    | false    | Eyebrow over the next link. Empty uses the locale catalog (`Next`).         |
 
-`DocPreviousNextLink`: `{ label: string; href: string }` — `label` is the destination page title shown on the link.
+`DocPreviousNextLink`: `{ label: string; href: string }`, `label` is the destination page title shown on the link.
 
 ## Events
 
@@ -107,8 +107,8 @@ The previous / next pair that closes a documentation page. Each side is a link c
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)` on each link.
-- Keyboard map: `Tab` reaches each present side; `Enter` follows it. Nothing else — the component owns no keyboard model of its own.
-- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label` — two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
+- Keyboard map: `Tab` reaches each present side; `Enter` follows it. Nothing else: the component owns no keyboard model of its own.
+- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label`: two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - Touch target: each side is a padded block, comfortably over 40×40 px.
 
@@ -121,8 +121,8 @@ The previous / next pair that closes a documentation page. Each side is a link c
 
 ## Examples
 
-- Default — both neighbours present.
-- Ends of the series — composite story with previous-only and next-only side by side, which is the only way to see that the remaining link stays anchored to its own edge instead of centring. Justified in writing here because that edge-anchoring is the component's one layout decision.
+- Default: both neighbours present.
+- Ends of the series: composite story with previous-only and next-only side by side, which is the only way to see that the remaining link stays anchored to its own edge instead of centring. Justified in writing here because that edge-anchoring is the component's one layout decision.
 
 ## Constraints — DO NOT
 

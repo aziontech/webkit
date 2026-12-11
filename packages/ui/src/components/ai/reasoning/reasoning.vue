@@ -12,7 +12,7 @@
   })
 
   export interface ReasoningProps {
-    /** The model is still reasoning: the label reads `Thinking` and pulses; when it turns false the label shows how long it took. */
+    /** The model is still reasoning: the label reads `Thinking` and shimmers; when it turns false the label shows how long it took. */
     streaming?: boolean
     /** Seconds the reasoning took, when the server reports it. Without it the component measures from `streaming` turning on to turning off. */
     duration?: number
@@ -86,9 +86,14 @@
   })
 
   const TRIGGER_CLASS =
-    'relative inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
+    'relative inline-flex min-h-8 w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance pointer-coarse:min-h-11 ' +
     'motion-reduce:transition-none hover:text-(--text-default) focus-ring'
+
+  const LABEL_CLASS =
+    'data-[streaming]:motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
+    'data-[streaming]:motion-safe:bg-[length:200%_100%] data-[streaming]:motion-safe:bg-clip-text data-[streaming]:motion-safe:text-transparent ' +
+    'data-[streaming]:motion-safe:animate-shimmer motion-reduce:animate-none'
 </script>
 
 <template>
@@ -98,7 +103,7 @@
     data-slot="reasoning"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-streaming="streaming || null"
-    class="flex w-full flex-col gap-(--spacing-xs)"
+    class="flex w-full flex-col"
   >
     <div class="flex flex-wrap items-center gap-(--spacing-sm)">
       <button
@@ -109,17 +114,21 @@
         :class="TRIGGER_CLASS"
         @click="toggle"
       >
-        <i
+        <span
+          class="flex size-4 shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <i
+            :data-state="isOpen ? 'open' : 'closed'"
+            class="az az-chevron-right text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90"
+          />
+        </span>
+        <span
+          :data-testid="`${testId}__label`"
           :data-streaming="streaming || null"
-          class="az az-sparkles data-[streaming]:animate-status-pulse motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-        <span :data-testid="`${testId}__label`">{{ label }}</span>
-        <i
-          :data-state="isOpen ? 'open' : 'closed'"
-          class="az az-chevron-down text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
-          aria-hidden="true"
-        />
+          :class="LABEL_CLASS"
+          >{{ label }}</span
+        >
         <span
           aria-hidden="true"
           data-slot="touch-target"
@@ -136,16 +145,26 @@
       />
     </div>
     <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
+      enter-active-class="transition-[grid-template-rows] duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02 *:ease-productive-entrance *:motion-reduce:transition-none"
+      enter-from-class="grid-rows-[0fr] *:opacity-0"
+      enter-to-class="grid-rows-[1fr] *:opacity-100"
+      leave-active-class="transition-[grid-template-rows] duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02 *:ease-productive-exit *:motion-reduce:transition-none"
+      leave-from-class="grid-rows-[1fr] *:opacity-100"
+      leave-to-class="grid-rows-[0fr] *:opacity-0"
     >
       <div
         v-show="isOpen"
         :id="panelId"
         :data-testid="`${testId}__content`"
-        class="flex flex-col gap-(--spacing-xs) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) text-body-md text-(--text-muted)"
+        class="grid"
       >
-        <slot />
+        <div class="min-h-0 overflow-hidden">
+          <div
+            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-xs) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) text-body-sm text-(--text-muted)"
+          >
+            <slot />
+          </div>
+        </div>
       </div>
     </Transition>
   </div>

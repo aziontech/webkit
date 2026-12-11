@@ -1,0 +1,59 @@
+<script setup lang="ts">
+  import Hint from '@aziontech/ui/hint'
+  import StatTile from '@aziontech/ui/stat-tile'
+  import StatTileGroup from '@aziontech/ui/stat-tile-group'
+
+  import type { HomeMetricDefinition } from './dashboard-home.home-metrics'
+
+  /** One usage tile, its definition and its measured figure. */
+  export interface HomeUsageTile extends HomeMetricDefinition {
+    /** The figure; null reads as a dash. */
+    value: number | null
+    /** Change against the previous window; null hides the delta. */
+    delta: number | null
+  }
+
+  export interface HomeUsageBandProps {
+    /** The usage tiles, in the order they render. */
+    tiles: HomeUsageTile[]
+    /** What every delta compares against. */
+    comparison: string
+    /** The figures are loading. */
+    loading: boolean
+    /** Why the figures could not load; empty shows the tiles. */
+    error: string
+  }
+
+  defineProps<HomeUsageBandProps>()
+</script>
+
+<template>
+  <aside
+    class="w-full min-w-0 shrink-0"
+    aria-label="Usage"
+  >
+    <div
+      v-if="error"
+      data-slot="unavailable-band"
+      aria-hidden="true"
+      class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+    />
+    <StatTileGroup v-else>
+      <StatTile
+        v-for="metric in tiles"
+        :key="metric.label"
+        :label="metric.label"
+        :value="metric.value"
+        :unit="metric.unit"
+        :delta="metric.delta"
+        :delta-label="comparison"
+        :loading="loading"
+        :error="error"
+      >
+        <template #aside>
+          <Hint :content="metric.hint" />
+        </template>
+      </StatTile>
+    </StatTileGroup>
+  </aside>
+</template>

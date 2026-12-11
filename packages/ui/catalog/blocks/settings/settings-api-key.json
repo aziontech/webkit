@@ -2,32 +2,22 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "No key saved: only Save key shows.",
+   "summary": "No key saved: every provider offers Add key.",
    "file": "blocks/settings/settings-api-key/variants/empty.vue"
   },
   {
    "name": "Saving",
-   "summary": "The save is in flight: the controls lock and Replace key spins, keeping focus.",
+   "summary": "A replacement key is saving: the dialog locks and Replace key spins.",
    "file": "blocks/settings/settings-api-key/variants/saving.vue"
   },
   {
    "name": "Testing",
-   "summary": "Test connection runs: the status reads Testing, Remove key and the Provider lock.",
+   "summary": "A key test runs: its row reads Testing and Test key locks.",
    "file": "blocks/settings/settings-api-key/variants/testing.vue"
   },
   {
-   "name": "Success",
-   "summary": "The test passed: the status reads Connected.",
-   "file": "blocks/settings/settings-api-key/variants/success.vue"
-  },
-  {
-   "name": "Error",
-   "summary": "The test failed: the status reads Connection failed and an Alert gives the reason with Enter a new key.",
-   "file": "blocks/settings/settings-api-key/variants/error.vue"
-  },
-  {
    "name": "SaveError",
-   "summary": "The save failed: an Alert gives the reason with no action; Replace key retries.",
+   "summary": "The save failed: the dialog keeps the typed key and an Alert gives the reason; Replace key retries.",
    "file": "blocks/settings/settings-api-key/variants/save-error.vue"
   }
  ],
@@ -35,7 +25,7 @@
  "guidelinesFile": "blocks/settings/settings-api-key/guidelines.md",
  "fileSources": [
   "sample.ts",
-  "parts/api-key-actions.vue",
-  "parts/api-key-status-row.vue"
+  "parts/provider-row.vue",
+  "parts/key-dialog.vue"
  ]
 }

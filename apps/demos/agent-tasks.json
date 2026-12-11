@@ -115,6 +115,33 @@
       ]
     },
     {
+      "id": "workload-delete",
+      "flow": "workloads → row menu → delete with the typed name",
+      "path": "/app/workloads",
+      "steps": [
+        "click button /Actions for docs-site/",
+        "click menuitem \"Delete\"",
+        "type textbox /docs-site/ \"docs-site\"",
+        "click button \"Delete workload\"",
+        "expect no link \"docs-site\""
+      ]
+    },
+    {
+      "id": "workload-deploy",
+      "flow": "workloads → workload → bind a custom page → deploy drawer lists the change",
+      "path": "/app/workloads",
+      "steps": [
+        "click link \"checkout-api\"",
+        "click button \"Custom Page Details\"",
+        "click button \"Bind Custom Page\"",
+        "click menuitem \"Branded 404\"",
+        "click button /^Apply/",
+        "click button \"Deploy\"",
+        "expect heading \"Deploy checkout-api\"",
+        "expect text \"Not bound to Branded 404\""
+      ]
+    },
+    {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
       "path": "/app/support/tickets/new",

@@ -193,7 +193,9 @@
             </div>
             <div class="flex flex-1 flex-col items-start gap-(--spacing-lg) p-(--spacing-xl)">
               <p class="m-0 text-pretty text-body-md text-(--text-muted)">
-                <strong class="font-medium text-(--text-default)">{{ item.title }}</strong>
+                <strong class="[font-weight:inherit] text-(--text-default)">{{
+                  item.title
+                }}</strong>
                 {{ item.description }}
               </p>
               <p

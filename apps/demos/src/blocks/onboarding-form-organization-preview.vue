@@ -147,7 +147,7 @@
                   {{ ownerName ? 'Hello, ' + ownerName : 'Hello' }}
                 </p>
                 <p class="truncate text-body-sm text-(--text-muted)">
-                  My Workspace · no projects yet
+                  My Workspace, no projects yet
                 </p>
               </div>
 

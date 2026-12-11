@@ -69,7 +69,7 @@
     },
     {
       "name": "Selected",
-      "summary": "Three tickets selected: the bulk bar in the controls band counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).",
+      "summary": "Three tickets selected: the selection bar docked at the bottom counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).",
       "file": "variants/selected.vue"
     }
   ]

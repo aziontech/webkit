@@ -1,19 +1,20 @@
 <script setup>
+  import ArtifactPreview from '@aziontech/ui/artifact-preview'
   import Button from '@aziontech/ui/button'
+  import CodeBlock from '@aziontech/ui/code-block'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { onBeforeUnmount, onMounted, ref } from 'vue'
 
   const full = [
     'Your cache hit ratio dropped because **query strings** reach the cache key.',
     '',
-    'Ignore the parameters that do not change the response:',
-    '',
-    '```json',
-    '{ "cache_by_query_string": "ignore", "query_string_fields": ["utm_source"] }',
-    '```',
-    '',
-    'Then purge the affected paths so the new key takes effect.'
+    'Ignore the parameters that do not change the response, then purge the affected paths so the new key takes effect.'
   ].join('\n')
+  const rules = JSON.stringify(
+    { cache_by_query_string: 'ignore', query_string_fields: ['utm_source'] },
+    null,
+    2
+  )
 
   const content = ref('')
   const streaming = ref(false)
@@ -44,6 +45,23 @@
       :content="content"
       :streaming="streaming"
     />
+    <ArtifactPreview
+      v-if="!streaming && content"
+      class="w-full"
+      title="cache-rules.json"
+      description="Cache settings for storefront"
+      meta="JSON"
+      icon="az az-code"
+      :copy-value="rules"
+    >
+      <CodeBlock
+        :code="rules"
+        language="json"
+        :show-line-numbers="false"
+        :copyable="false"
+        :bordered="false"
+      />
+    </ArtifactPreview>
     <Button
       label="Replay"
       variant="outline"

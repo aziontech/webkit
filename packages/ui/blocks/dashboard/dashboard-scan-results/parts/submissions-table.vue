@@ -3,9 +3,9 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import Tag from '@aziontech/ui/tag'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -14,13 +14,11 @@
     formatScanScore,
     formatScanSize,
     scanColumns,
+    scanFilterProperties,
+    scanSearchFields,
     scanSourceLabels,
-    scanSourceOptions,
-    scanStatusOptions,
-    scanVerdictOptions,
     scanVerdicts
   } from '../scan-results-config'
-  import FilterSelect from './filter-select.vue'
 
   export interface SubmissionsTableProps {
     /** Every submission of the period, filtered here. */
@@ -35,33 +33,23 @@
 
   const { formatNumber } = useLocale()
 
-  const search = ref(props.defaultSearch)
-  const status = ref('all')
-  const verdict = ref('all')
-  const source = ref('all')
+  const seedQuery = (search: string): PropertyFilterQuery => ({
+    tokens: search ? [{ operator: ':', value: search }] : [],
+    operation: 'and'
+  })
+  const query = ref<PropertyFilterQuery>(seedQuery(props.defaultSearch))
 
   const clearFilters = () => {
-    search.value = ''
-    status.value = 'all'
-    verdict.value = 'all'
-    source.value = 'all'
+    query.value = seedQuery('')
   }
 
-  const rows = computed(() =>
-    props.submissions.filter(
-      (row) =>
-        (status.value === 'all' ||
-          (status.value === 'analyzing') === (row.verdict === 'pending')) &&
-        (verdict.value === 'all' || row.verdict === verdict.value) &&
-        (source.value === 'all' || row.source === source.value)
-    )
-  )
   const matchingRows = computed(() =>
-    rows.value.filter((row) =>
-      matchesText(
-        row,
-        search.value,
-        scanColumns.flatMap((column) => column.accessorKey ?? [])
+    props.submissions.filter((row) =>
+      matchesQuery(
+        { ...row, status: row.verdict === 'pending' ? 'analyzing' : 'completed' },
+        query.value,
+        scanFilterProperties,
+        scanSearchFields
       )
     )
   )
@@ -69,37 +57,17 @@
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <div class="min-w-36 grow basis-(--container-3xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          placeholder="Search by name or submitter"
-          aria-label="Search by name or submitter"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="scanFilterProperties"
+          :total-count="matchingRows.length"
+          :show-clear="loading || matchingRows.length > 0"
+          placeholder="Filter submissions"
+          aria-label="Filter submissions"
+        />
       </div>
-      <FilterSelect
-        v-model="status"
-        label="Status"
-        :options="scanStatusOptions"
-      />
-      <FilterSelect
-        v-model="verdict"
-        label="Verdict"
-        :options="scanVerdictOptions"
-      />
-      <FilterSelect
-        v-model="source"
-        label="Source"
-        :options="scanSourceOptions"
-      />
     </div>
     <DataTable
       :data="matchingRows"
@@ -117,7 +85,7 @@
           size="small"
           icon="az az-search"
           title="No matching items"
-          description="Change the search or the filters."
+          description="Change or clear the filters."
         >
           <template #actions>
             <Button
@@ -139,9 +107,10 @@
         </div>
       </template>
       <template #cell-verdict="{ row }">
-        <TableCellStatus
+        <Tag
           :label="scanVerdicts[row.verdict].label"
           :severity="scanVerdicts[row.verdict].severity"
+          size="medium"
         />
       </template>
       <template #cell-score="{ row }">

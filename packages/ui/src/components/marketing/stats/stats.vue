@@ -115,7 +115,7 @@
           >
             <span
               v-if="item.prefix"
-              class="text-(--text-default)"
+              class="text-(--primary)"
               >{{ item.prefix }}</span
             >
             <span class="text-(--text-default)">{{ item.value }}</span>

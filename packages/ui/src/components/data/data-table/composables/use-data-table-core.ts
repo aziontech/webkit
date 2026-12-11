@@ -56,6 +56,10 @@ export interface DataTableEmits {
     payload: { from: number; to: number; row: DataTableRecord }
   ) => void
   columnResize: (event: MouseEvent | TouchEvent, column: { id: string; width: number }) => void
+  columnMove: (
+    event: KeyboardEvent | PointerEvent,
+    column: { id: string; from: number; to: number; order: string[] }
+  ) => void
 }
 
 export interface DataTableHost {

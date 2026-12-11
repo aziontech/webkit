@@ -21,15 +21,15 @@
 
 ## Don’t
 
-- The value may include characters the masks reject (extensions, free-form notes) → use `input`.
-- The input needs addons other than the dial code → use `input-group` and compose it yourself.
+- The value may include characters the masks reject (extensions, free-form notes): use `input`.
+- The input needs addons other than the dial code: use `input-group` and compose it yourself.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [field](field.md) — wraps the control with its label, description and error.
-- [input-group](input-group.md) — the container this control renders around the dial-code select and the input.
-- [select](select.md) — the dial-code picker inside the group.
+- [field](field.md): wraps the control with its label, description and error.
+- [input-group](input-group.md): the container this control renders around the dial-code select and the input.
+- [select](select.md): the dial-code picker inside the group.
 
 ## Props
 

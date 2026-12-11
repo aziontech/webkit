@@ -66,7 +66,8 @@
   })
 
   const FRAME_CLASS =
-    'min-h-screen w-full bg-(--bg-canvas) not-data-[layout=fullscreen]:p-(--spacing-lg) ' +
+    'min-h-screen w-full bg-(--bg-canvas) not-data-[layout=fullscreen]:p-(--spacing-md) ' +
+    'data-[surface=app]:flex data-[surface=app]:flex-col ' +
     'has-[>[data-layout-fill]]:flex has-[>[data-layout-fill]]:h-dvh has-[>[data-layout-fill]]:min-h-0 has-[>[data-layout-fill]]:flex-col ' +
     'has-[>[data-layout-fill]]:overflow-hidden [&>[data-layout-fill]]:min-h-0 [&>[data-layout-fill]]:flex-1'
 </script>
@@ -75,6 +76,7 @@
   <div
     :data-source="block && state ? `blocks/${block.dir}/${state.file}` : undefined"
     :data-layout="block?.layout"
+    :data-surface="block?.surface"
     :class="FRAME_CLASS"
   >
     <component

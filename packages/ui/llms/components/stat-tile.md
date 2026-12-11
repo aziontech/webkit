@@ -26,19 +26,19 @@
 
 ## Don’t
 
-- The history itself is the point → use `chart`.
-- A share of a whole → use `donut-chart`.
-- Marketing figures on a site band → use `stats`.
+- The history itself is the point: use `chart`.
+- A share of a whole: use `donut-chart`.
+- Marketing figures on a site band: use `stats`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chart](chart.md) — the full history behind a tile.
-- [chart-card](chart-card.md) — the box for a chart; a tile is its own small surface and does not sit in one.
-- [stats](stats.md) — the marketing figure band, with no delta and no live data.
-- [spark-chart](spark-chart.md) — the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.
-- [tag](tag.md) — the delta renders as a `Tag`; the empty band's "No data" is a `Tag` too.
-- [stat-tile-group](stat-tile-group.md) — one card split into cells, one per tile: the KPI strip of an overview.
+- [chart](chart.md): the full history behind a tile.
+- [chart-card](chart-card.md): the box for a chart; a tile is its own small surface and does not sit in one.
+- [stats](stats.md): the marketing figure band, with no delta and no live data.
+- [spark-chart](spark-chart.md): the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.
+- [tag](tag.md): the delta renders as a `Tag`; the empty band's "No data" is a `Tag` too.
+- [stat-tile-group](stat-tile-group.md): one card split into cells, one per tile: the KPI strip of an overview.
 
 ## Props
 
@@ -75,7 +75,7 @@
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
 - The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
 - `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
-- `data-trend` on the delta: `good` | `bad` | `flat` — `flat` when the change rounds to zero
+- `data-trend` on the delta: `good` | `bad` | `flat`, `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
 - Server render and hydration: the first render shows the final figure on the server and in the browser, so the two match and the HTML carries the value. The count-up from 0 starts on mount (skipped under `prefers-reduced-motion`); later changes count up from the previous value. The figure box keeps the final figure's width (an invisible copy of it sizes the box), so the count-up never rewraps the row or moves the sparkline.
 

@@ -165,18 +165,18 @@
   "A hierarchy the user expands piece by piece, where showing every level at once would bury the node they are after."
  ],
  "avoidWhen": [
-  "Navigation between views of the app → use `sidebar-menu` inside `sidebar`.",
-  "Flat records with several attributes each → use `table`.",
-  "A few sections of free content that open and close → use `accordion`.",
-  "A two- or three-level directory of destinations on a marketing page → use `link-directory`."
+  "Navigation between views of the app: use `sidebar-menu` inside `sidebar`.",
+  "Flat records with several attributes each: use `table`.",
+  "A few sections of free content that open and close: use `accordion`.",
+  "A two- or three-level directory of destinations on a marketing page: use `link-directory`."
  ],
  "related": [
-  "`table` — the flat, multi-column view of the same records; switch to it when columns matter more than nesting.",
-  "`sidebar-menu` — the hierarchical list for app navigation, with routes and active state instead of selection.",
-  "`accordion` — disclosure of free content panels rather than rows of one kind.",
-  "`list-state` — renders the tree's loading, failed, empty, no-match and load-more states (`size=\"medium\"`), after the tree element.",
-  "`empty-state` — what `list-state` renders when `items` is empty.",
-  "`skeleton` — the rows the tree renders while `loading` (in the `list-state` `loading` slot)."
+  "`table`: the flat, multi-column view of the same records; switch to it when columns matter more than nesting.",
+  "`sidebar-menu`: the hierarchical list for app navigation, with routes and active state instead of selection.",
+  "`accordion`: disclosure of free content panels rather than rows of one kind.",
+  "`list-state`: renders the tree's loading, failed, empty, no-match and load-more states (`size=\"medium\"`), after the tree element.",
+  "`empty-state`: what `list-state` renders when `items` is empty.",
+  "`skeleton`: the rows the tree renders while `loading` (in the `list-state` `loading` slot)."
  ],
  "bestPractices": [
   "Give every node an `id` that is unique across the whole tree, not only among its siblings; `v-model:open-keys`, `v-model:selected-key` and focus are keyed by it.",

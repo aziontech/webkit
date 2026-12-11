@@ -10,12 +10,17 @@
   /** Size of the running text. */
   export type DocProseSize = 'small' | 'medium'
 
+  /** Look of the running text. */
+  export type DocProseVariant = 'page' | 'answer'
+
   export interface DocProseProps {
     /** Running text size: `medium` for a documentation page, `small` for prose inside a drawer, a card or a panel. */
     size?: DocProseSize
+    /** Look of the running text: `page` sets paragraphs and list items in muted text under default headings, as on a documentation page; `answer` sets them in default text, for an assistant's answer read as the main content. */
+    variant?: DocProseVariant
   }
 
-  withDefaults(defineProps<DocProseProps>(), { size: 'medium' })
+  withDefaults(defineProps<DocProseProps>(), { size: 'medium', variant: 'page' })
 
   defineSlots<{
     /** The document body: markdown-rendered HTML or hand-written markup. */
@@ -43,7 +48,7 @@
     'w-full text-(--text-default) [&>*:first-child]:mt-0! ' +
     '[&>*:first-child:not([data-doc-chrome])]:pt-0! ' +
     '[&>*:first-child>*:first-child]:mt-0! ' +
-    '[&>*:first-child>*:first-child:not([data-doc-chrome])]:pt-0! [&_h1:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-14 ' +
+    '[&>*:first-child>*:first-child:not([data-doc-chrome],code)]:pt-0! [&_h1:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-14 ' +
     '[&_h1:not([data-doc-chrome],[data-doc-chrome]_*)]:text-heading-2xl [&_h1:not([data-doc-chrome],[data-doc-chrome]_*)]:sm:text-heading-xl ' +
     '[&_h1:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) [&_h2:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-14 ' +
     '[&_h2:not([data-doc-chrome],[data-doc-chrome]_*)]:text-heading-xl [&_h2:not([data-doc-chrome],[data-doc-chrome]_*)]:sm:text-heading-md ' +
@@ -53,7 +58,7 @@
     '[&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:sm:pt-(--spacing-lg) [&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:text-heading-xs ' +
     '[&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) [&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-md) ' +
     '[&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-prose-md [&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) ' +
-    '[&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:font-normal [&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
+    '[&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:[font-weight:inherit] [&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
     '[&_em:not([data-doc-chrome],[data-doc-chrome]_*)]:italic ' +
     '[&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:rounded-(--shape-flat) [&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-link) ' +
     '[&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:underline [&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:decoration-(--text-link)/40 ' +
@@ -78,10 +83,11 @@
     '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:rounded-(--shape-control) [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:inset-ring ' +
     '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:inset-ring-(--border-default) ' +
     '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:forced-colors:border ' +
-    '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:bg-(--bg-hover) [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:px-(--spacing-2xs) ' +
-    '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-sm [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
+    '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:bg-(--bg-hover) [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:px-(--spacing-2xs) [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:py-0.5 ' +
+    '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-md [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
     '[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:wrap-anywhere [&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:box-decoration-clone ' +
-    '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:wrap-normal ' +
+    '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:wrap-normal [&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-sm ' +
+    'data-[size=small]:[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-sm ' +
     '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:whitespace-nowrap ' +
     '[&_:not(a,pre)>code:not([data-testid])]:cursor-pointer [&_:not(a,pre)>code:not([data-testid])]:hover:ring-1 [&_:not(a,pre)>code:not([data-testid])]:hover:ring-(--border-default) ' +
     '[&_code[data-command]]:outline-none [&_code[data-command]:focus-visible]:ring-2 [&_code[data-command]:focus-visible]:ring-(--ring-color) ' +
@@ -90,6 +96,7 @@
     '[&_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) [&_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-prose-md [&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) ' +
     'data-[size=small]:[&_:is(p,li):not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-sm ' +
+    'data-[variant=answer]:[&_:is(p,li):not(blockquote_*,[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:marker:text-(--text-muted) [&_li+li:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-xs) ' +
     '[&_li>p:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) [&_li_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) ' +
     '[&_li_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) [&_blockquote:not([data-doc-chrome],[data-doc-chrome]_*)]:mt-(--spacing-lg) ' +
@@ -114,6 +121,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"
+    :data-variant="variant"
     data-code-copy
     :class="ROOT_CLASS"
   >

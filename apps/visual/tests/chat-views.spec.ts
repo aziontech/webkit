@@ -175,7 +175,7 @@ for (const mode of DRAWER_MODES) {
 
     async function openDrawer(page: Page) {
       await page.goto(`${DEMOS}/app/workloads/storefront${query(mode)}`)
-      const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
+      const agent = page.getByTestId('page-tabs').getByRole('button', { name: 'Agent' })
       await expect(agent).toHaveAttribute('aria-expanded', 'false')
       await agent.focus()
       await page.keyboard.press('Enter')

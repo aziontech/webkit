@@ -1,0 +1,105 @@
+{
+ "name": "color-swatch-picker",
+ "binding": "ColorSwatchPicker",
+ "import": "@aziontech/ui/color-swatch-picker",
+ "treeShakeableImport": "@aziontech/ui/color-swatch-picker",
+ "category": "input",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "ColorSwatchPicker picks one colour from a short, fixed set of swatches: the accent of an organization or a project in onboarding and in general settings, the colour of a label or a workspace avatar. Each swatch is a round fill of the colour the consumer passes in `options` (`{ value, label, color }`), so the component holds no palette of its own. It renders a horizontal `RadioGroup` root in its `card` variant (whose 8 px gap keeps six swatches in one 256 px settings column; the variant styles only `RadioGroup.Item`, which the swatches do not use), which owns the group role, the shared form `name`, the Field wiring and the `disabled`, `readonly`, `required` and `invalid` states, and draws each swatch as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering it. `RadioGroup.Item` draws a circle beside a label or a card, never a colour fill, so the swatch is its own part. Each swatch is named by its label (a colour is never announced by its fill alone), and the chosen swatch draws a ring around it, a change of shape, so the choice reads without colour vision. React Aria's ColorSwatchPicker and the accent pickers of Linear, GitHub and Notion work the same way; a free colour picker (hue, saturation, a hex field) is a different component.",
+ "setup": null,
+ "useWhen": [
+  "Use ColorSwatchPicker to choose one colour from up to about twelve set swatches (an accent, a label colour, an avatar colour); for a choice that is not a colour use RadioGroup, and for the theme use ThemePicker.",
+  "An accent colour step in onboarding, or an accent row in organization settings."
+ ],
+ "avoidWhen": [
+  "Any colour the person must type or fine-tune (a hex value, a gradient): a free colour picker is not part of Azion UI.",
+  "A choice that is not a colour: use `radio-group`.",
+  "The light, dark or system theme: use `theme-picker` or `theme-switcher`."
+ ],
+ "related": [
+  "`radio-group`: ColorSwatchPicker renders its root and builds its swatches on `useRadioGroupContext`, so the keyboard, form and Field behaviour are RadioGroup's.",
+  "`theme-picker`: the theme choice of the same settings section, built the same way.",
+  "`settings-row`: the row a ColorSwatchPicker sits in on a settings page."
+ ],
+ "bestPractices": [
+  "Give every option a plain `label` (\"Blue\", \"Orange\"); it names the radio and stays the same in every theme.",
+  "Pass colours that read on both themes, at 3:1 against the canvas: the `--chart-series-*` tokens work for a sample, but an app that sets its own chart palette re-colours them, so a stored accent should map to a colour the app owns.",
+  "Keep the set short and ordered by hue; six to eight swatches read best. The names are not shown on screen, so when the name matters, say it in the row description.",
+  "Preselect the current colour; leave the group empty only when the person must choose, and then set `required`.",
+  "Inside a `SettingsRow`, pass `aria-label` equal to the row title; inside a `Field`, the `Field.Label` names the group."
+ ],
+ "props": [
+  {
+   "name": "options",
+   "type": "ColorSwatchPickerOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The swatches, in order: `{ value, label, color, disabled? }` (`ColorSwatchPickerOption`, exported); `color` is any CSS colour, `label` names it."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Form field name shared by every swatch; the chosen value submits under it. Empty uses a generated name."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables every swatch and applies the disabled look."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the chosen swatch but blocks changing it; the swatches stay focusable."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Requires a choice: `aria-required` on the group and `required` on the radios, so a native form blocks an empty submit."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the group invalid: `aria-invalid` on the group and the radios, and the danger ring on every swatch."
+  },
+  {
+   "name": "modelValue",
+   "type": "string | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/color-swatch-picker/default.vue"
+  },
+  {
+   "name": "WithSettingsRow",
+   "file": "examples/color-swatch-picker/with-settings-row.vue"
+  },
+  {
+   "name": "Disabled",
+   "file": "examples/color-swatch-picker/disabled.vue"
+  }
+ ],
+ "docs": "components/color-swatch-picker.md"
+}

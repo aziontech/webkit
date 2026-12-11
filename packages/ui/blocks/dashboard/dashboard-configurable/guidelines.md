@@ -26,10 +26,14 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Page heading — `PageHeader` (required)
+### A. Page heading — `PageHeader`, `Subheader` (required)
 
 Title `Traffic overview` and one sentence on what the page shows, over the rest of the page in the standard
-`layout-column`.
+`layout-column`. As a page (`headingLevel` 1, the default) the title is the `PageHeader` h1 and the block carries
+its own `layout-boundary`. As a section of another page (`headingLevel` 2, as under the panels of
+`dashboard/dashboard-home`) the title is a `Subheader` h2 and the block takes the host page's column, with no
+boundary of its own, so the host keeps the page's one h1. A section shows the default layout and has no
+layout controls: the reader arranges the cards on the dashboard's own page.
 
 ### B. Edit layout, Done and Reset layout — `Button` (required)
 
@@ -101,6 +105,7 @@ The block takes its series through props and emits every change; it fetches noth
 | `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
 | `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
 | `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
+| `headingLevel`    | `1 \| 2`                      | `1` (default) is a page: `PageHeader` and its own boundary. `2` is a section of the page that holds it: a `Subheader`, no boundary.     |
 | `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
 | `v-model:editing` | `boolean`                     | Edit mode (handles, resize corners, span tags and the help line); default `false`.                                                      |
 
@@ -181,7 +186,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-analytics` — the static version of the same cards.
-- `dashboard/dashboard-analytics` — a fixed dashboard when the order tells the story.
-- `DashboardGrid` — the grid component: layout model, bounds, reorder, resize and announcements.
-- `ChartCard` — the card inside each item, with the drag handle and resize corner.
+- `dashboard/dashboard-analytics`: the static version of the same cards.
+- `dashboard/dashboard-home`: Home, which takes this dashboard as a section in its default slot (`headingLevel` 2).
+- `dashboard/dashboard-analytics`: a fixed dashboard when the order tells the story.
+- `DashboardGrid`: the grid component: layout model, bounds, reorder, resize and announcements.
+- `ChartCard`: the card inside each item, with the drag handle and resize corner.

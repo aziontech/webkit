@@ -1,0 +1,119 @@
+import { render, waitFor } from '@testing-library/vue'
+import { describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import SettingsGeneral from '../../../../blocks/settings/settings-general/settings-general.vue'
+import ErrorVariant from '../../../../blocks/settings/settings-general/variants/error.vue'
+import Loading from '../../../../blocks/settings/settings-general/variants/loading.vue'
+import SaveError from '../../../../blocks/settings/settings-general/variants/save-error.vue'
+import { expectNoA11yViolations } from '../../axe'
+
+const saveBar = () => document.querySelector('[data-testid="save-bar"]')
+
+describe('settings/settings-general', () => {
+  it('renders the three groups with the sample and no save bar', async () => {
+    const view = render(SettingsGeneral)
+    expect(view.getByRole('heading', { level: 1, name: 'General' })).toBeTruthy()
+    for (const group of ['Organization', 'Appearance', 'Language and region']) {
+      expect(view.getByRole('heading', { name: group })).toBeTruthy()
+    }
+    expect(view.getByRole('textbox', { name: 'Organization name' })).toHaveProperty(
+      'value',
+      'Acme Inc.'
+    )
+    expect(view.getByTestId('settings-general__organization-id').textContent).toContain('58126')
+    expect(view.getByRole('textbox', { name: 'Website' })).toHaveProperty('value', '')
+    expect(view.getByRole('radio', { name: 'Blue' })).toHaveProperty('checked', true)
+    expect(view.getByRole('radiogroup', { name: 'Theme' })).toBeTruthy()
+    expect(view.getByRole('radio', { name: 'System' })).toHaveProperty('checked', true)
+    expect(
+      view.getByRole('switch', { name: 'Keyboard shortcuts' }).getAttribute('aria-checked')
+    ).toBe('true')
+    expect(saveBar()).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('applies the theme and shortcuts on change, outside Save', async () => {
+    const view = render(SettingsGeneral)
+    await userEvent.click(view.getByRole('radio', { name: 'Dark' }))
+    expect(view.emitted('update:theme')?.at(-1)).toEqual(['dark'])
+    await userEvent.click(view.getByRole('switch', { name: 'Keyboard shortcuts' }))
+    expect(view.emitted('update:keyboardShortcuts')?.at(-1)).toEqual([false])
+    expect(saveBar()).toBeNull()
+  })
+
+  it('raises the save bar on an edit and submits the whole draft', async () => {
+    const view = render(SettingsGeneral)
+    await userEvent.click(view.getByRole('radio', { name: 'Teal' }))
+    await waitFor(() => expect(saveBar()).toBeTruthy())
+    await userEvent.click(view.getByRole('button', { name: /^Save/ }))
+    const [, values] = view.emitted('submit')!.at(-1) as [Event, Record<string, unknown>]
+    expect(values).toMatchObject({ organizationName: 'Acme Inc.', accentColor: 'teal' })
+  })
+
+  it('checks the name and the website on Save and focuses the first error', async () => {
+    const view = render(SettingsGeneral)
+    const name = view.getByRole('textbox', { name: 'Organization name' })
+    await userEvent.clear(name)
+    await userEvent.type(view.getByRole('textbox', { name: 'Website' }), 'not a domain')
+    await userEvent.click(view.getByRole('button', { name: /^Save/ }))
+    expect(view.emitted('submit')).toBeUndefined()
+    expect(view.getByText('This field is required.')).toBeTruthy()
+    expect(view.getByText('Enter a domain, such as example.com.')).toBeTruthy()
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+    await waitFor(() => expect(document.activeElement).toBe(name))
+  })
+
+  it('discards the draft back to the saved settings', async () => {
+    const view = render(SettingsGeneral)
+    await userEvent.click(view.getByRole('radio', { name: 'Violet' }))
+    await waitFor(() => expect(saveBar()).toBeTruthy())
+    await userEvent.click(view.getByRole('button', { name: 'Discard' }))
+    expect(view.emitted('discard')).toHaveLength(1)
+    expect(view.getByRole('radio', { name: 'Blue' })).toHaveProperty('checked', true)
+  })
+
+  it('locks the fieldset while saving', () => {
+    const view = render(SettingsGeneral, {
+      props: { saving: true, defaultDraft: { weekStart: 'monday' } }
+    })
+    expect(view.container.querySelector('fieldset')?.disabled).toBe(true)
+    expect(view.getByRole('button', { name: 'Discard' })).toHaveProperty('disabled', true)
+  })
+
+  it('says the save failed beside Save, which retries with the draft', async () => {
+    const view = render(SettingsGeneral, {
+      props: {
+        defaultDraft: { timezone: 'America/New_York' },
+        saveError: "The request didn't reach the server. Your changes are kept."
+      }
+    })
+    expect(view.getByRole('alert').textContent).toContain("The settings weren't saved.")
+    await userEvent.click(view.getByRole('button', { name: /^Save/ }))
+    const [, values] = view.emitted('submit')!.at(-1) as [Event, Record<string, unknown>]
+    expect(values.timezone).toBe('America/New_York')
+    view.unmount()
+
+    const variant = render(SaveError)
+    expect(variant.getByRole('alert')).toBeTruthy()
+    await expectNoA11yViolations(variant.container)
+  })
+
+  it('shows Skeleton cards while loading and an Alert with Retry on a load failure', async () => {
+    const loading = render(Loading)
+    expect(loading.getByRole('status', { name: 'Loading the general settings' })).toBeTruthy()
+    expect(loading.queryByRole('textbox', { name: 'Organization name' })).toBeNull()
+    loading.unmount()
+
+    const failed = render(SettingsGeneral, {
+      props: { error: 'The settings could not be loaded.' }
+    })
+    await userEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+    failed.unmount()
+
+    const variant = render(ErrorVariant)
+    expect(variant.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    await expectNoA11yViolations(variant.container)
+  })
+})
