@@ -138,7 +138,7 @@
       :spellcheck="spellcheck"
       :readonly="readonly"
       :data-testid="testId"
-      dir="auto"
+      :dir="model ? 'auto' : undefined"
       :class="INPUT_CLASS"
       v-bind="{ ...controlState, ...autofillHints, ...identifierHints, ...passthroughAttrs }"
       :id="controlId"

@@ -298,7 +298,7 @@
           srcdoc=""
           :title="frameTitle"
           :data-testid="`${testId}__viewport`"
-          class="block w-full max-w-none origin-top-left border-0 bg-(--bg-canvas) group-data-[resizing]:pointer-events-none"
+          class="block w-full max-w-none origin-top-left border-0 rtl:origin-top-right bg-(--bg-canvas) group-data-[resizing]:pointer-events-none"
           :style="viewportStyle"
         />
       </div>

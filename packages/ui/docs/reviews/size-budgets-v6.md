@@ -6237,3 +6237,291 @@ Budget-raise: popover-root 5.4 KB → 5.45 KB (measured 5.40 KB): the Popover ro
 Budget-raise: css-console 25.8 KB → 25.85 KB (measured 25.84 KB gzip): the fixture's components emit the round-8 utilities: the Tabs close control's coarse-pointer size and the dirty dot's mark token (A8-C08-4, A8-C08-1), the surface-aware tab overflow fades (A8-C08-13), and the token spacing and icon sizes that replaced EmptyState's primitive steps (A8-C08-3, A8-C08-7).
 
 Package unpacked size 35,650,000 → 36,750,000 bytes and packed 9,060,000 → 9,335,000 bytes (measured 36,028,029 and 9,149,115): round 8's block fixes (new parts, props and events in place of simulated requests, copy kept in the block catalogs) in 61 blocks and the regenerated per-component catalog pages that list the new `data-slot`, context exports, `disabledReason` and locale keys (about 3,300 more lines under `catalog/components/`); the budget is the measurement plus about 2%, as F12-PS-2 sets it.
+
+## Audit round 8, lane gates and shared fixes (2026-12-11)
+
+Budget-raise: input 2.5 KB → 2.55 KB (measured 2.50 KB): the field binds `dir` to its value, so an empty field follows the page direction (A8-V-Input-2-3), and the frame draws the fieldset-disabled fill, text and cursor (A8-B01).
+
+Budget-raise: data-table 68.2 KB → 68.3 KB (measured 68.25 KB): the frozen end column's fade width and seam (table lane).
+
+Budget-raise: card-list 12 KB → 12.25 KB (measured 12.22 KB): the `loadingFields` prop sizes the placeholder cards, and the selection bar draws its loading placeholder (lane C04).
+
+Budget-raise: link-directory-root 0.53 KB → 0.6 KB (measured 0.57 KB): an odd last column spans the row at two columns, on phone and tablet (marketing lane).
+
+Budget-raise: chart 27.34 KB → 27.6 KB (measured 27.58 KB): the axis picks nice ticks and formats their labels (`niceTicks`, `labelValue`), and the legend changes of the chart lane (A8-C05).
+
+Budget-raise: chart-axis 2.05 KB → 2.7 KB (measured 2.65 KB): the axis picks nice ticks and formats their labels with `niceTicks` and `labelValue` from the scale module instead of thinning the raw ticks (A8-C05).
+
+Budget-raise: chart-card 5.9 KB → 5.95 KB (measured 5.93 KB): the card title and card changes of the chart lane (A8-C05).
+
+Budget-raise: chart-card-root 2.1 KB → 2.15 KB (measured 2.11 KB): the card changes of the chart lane (A8-C05).
+
+Budget-raise: select 32.25 KB → 32.5 KB (measured 32.45 KB): the trigger draws the fieldset-disabled state (A8-B01), the root aligns to the top of its line (A8-B04), and the panel falls back below or above on a phone and pins its min-width to the cap (A8-C01).
+
+Budget-raise: multi-select 38.8 KB → 39.25 KB (measured 39.21 KB): the panel falls back below or above on a phone and pins its min-width to the cap (A8-C01), and the search field binds `dir` to the query (A8-V-Input-2-3).
+
+Budget-raise: code-block 31.4 KB → 31.5 KB (measured 31.48 KB): the truncated code values use the body code role that keeps descenders (A8-V-blocks-7-1) and the tab changes.
+
+Budget-raise: button-group 23.3 KB → 23.45 KB (measured 23.41 KB): the button root drops `disabled` from anchors and keeps a reasoned disabled button focusable (A8-B02), and the menu's placement fallback (A8-C01).
+
+Budget-raise: table-cell-link 20.75 KB → 21.05 KB (measured 21.01 KB): it imports the table cell, which draws the frozen fade width and seam (table lane).
+
+Budget-raise: table-cell-id 6.25 KB → 6.3 KB (measured 6.26 KB): it imports the table cell, which draws the frozen fade width and seam (table lane).
+
+Budget-raise: table-cell-time 20.6 KB → 20.7 KB (measured 20.66 KB): it imports the table cell, which draws the frozen fade width and seam (table lane).
+
+Budget-raise: table-cell-tags 17.2 KB → 17.5 KB (measured 17.45 KB): it imports the table cell, which draws the frozen fade width and seam (table lane).
+
+Budget-raise: table-cell-actions 19.85 KB → 20 KB (measured 19.98 KB): it imports the table cell, which draws the frozen fade width and seam, and the dropdown menu's placement fallback (A8-C01).
+
+Budget-raise: table 10.95 KB → 11.05 KB (measured 11.02 KB): the frozen end column's fade width follows the measured overflow (`--table-fade-end-width`) and the frozen seam is drawn as a shadow (table lane).
+
+Budget-raise: table-head-cell 5.75 KB → 5.85 KB (measured 5.82 KB): the frozen end column's fade width variable and the frozen seam shadow (table lane).
+
+Budget-raise: table-cell 1.21 KB → 1.25 KB (measured 1.22 KB): the frozen end column's fade width variable and the frozen seam shadow (table lane).
+
+Budget-raise: table-search 5.35 KB → 5.4 KB (measured 5.38 KB): it imports the table cell and head cell, which draw the frozen fade width and seam (table lane).
+
+Budget-raise: flow-diagram-group 0.6 KB → 0.65 KB (measured 0.60 KB): the text follows its line's direction (`text-align: match-parent`) under `dir="auto"`.
+
+Budget-raise: flow-diagram-description 0.44 KB → 0.5 KB (measured 0.45 KB): the text follows its line's direction (`text-align: match-parent`) under `dir="auto"`.
+
+Budget-raise: flow-diagram-item 0.54 KB → 0.55 KB (measured 0.54 KB): the value follows its line's direction (`text-align: match-parent`) under `dir="auto"`.
+
+Budget-raise: flow-diagram-bind 23 KB → 23.2 KB (measured 23.15 KB): the card's end block sits at the card's bottom (A8-B05), and the anchor and title alignment changes.
+
+Budget-raise: hint 11.1 KB → 11.35 KB (measured 11.30 KB): the panel falls back below or above when neither horizontal side fits and pins its min-width to the cap (A8-C01).
+
+Budget-raise: radio-group-root 3.7 KB → 3.75 KB (measured 3.70 KB): the item, card, indicator and dot draw the fieldset-disabled state (A8-B01).
+
+Budget-raise: radio-group 3.75 KB → 3.8 KB (measured 3.78 KB): the item, card, indicator and dot draw the fieldset-disabled state (A8-B01).
+
+Budget-raise: textarea 2.05 KB → 2.1 KB (measured 2.06 KB): the field binds `dir` to its value (A8-V-Input-2-3) and draws the fieldset-disabled fill, text, placeholder and cursor (A8-B01).
+
+Budget-raise: dropdown-menu 18.95 KB → 19.2 KB (measured 19.17 KB): the panel and its submenus fall back below or above on a phone and pin their min-width to the cap (A8-C01).
+
+Budget-raise: dropdown-menu-root 15.3 KB → 15.4 KB (measured 15.37 KB): the panel falls back below or above on a phone and pins its min-width to the cap (A8-C01).
+
+Budget-raise: dropdown-menu-sub-content 5.95 KB → 6.25 KB (measured 6.21 KB): a submenu that fits neither side opens below or above its item on a phone (A8-C01).
+
+Budget-raise: multi-select-trigger 6.7 KB → 6.95 KB (measured 6.94 KB): the trigger's search field binds `dir` to the query, so its placeholder follows the page direction (A8-V-Input-2-3).
+
+Budget-raise: multi-select-content 32 KB → 32.2 KB (measured 32.17 KB): the panel falls back below or above on a phone and pins its min-width to the cap (A8-C01), and the search field binds `dir` to the query (A8-V-Input-2-3).
+
+Budget-raise: select-content 29.15 KB → 29.35 KB (measured 29.31 KB): the panel falls back below or above when neither side fits and pins its min-width to the cap (A8-C01), and its search field binds `dir` to the query (A8-V-Input-2-3).
+
+Budget-raise: link-directory 1.9 KB → 1.95 KB (measured 1.92 KB): an odd last column spans the row at two columns, on phone and tablet (marketing lane).
+
+Budget-raise: navigation-menu-list 12.7 KB → 12.8 KB (measured 12.76 KB): the list's highlight composable changes and the shared `attrsWithoutClass` helper it now imports (lane C08).
+
+Budget-raise: tooltip 6.65 KB → 6.75 KB (measured 6.70 KB): the content falls back below or above when neither horizontal side fits (A8-C01).
+
+Budget-raise: hover-card 6.6 KB → 6.7 KB (measured 6.66 KB): the card falls back below or above when neither horizontal side fits and pins its min-width to the cap (A8-C01).
+
+Budget-raise: hover-card-root 4.9 KB → 5 KB (measured 4.99 KB): the card falls back below or above when neither horizontal side fits (A8-C01).
+
+Budget-raise: popover 11.85 KB → 12.1 KB (measured 12.06 KB): start and end fall back below, then above, when neither horizontal side fits, and the panel pins its min-width to the cap (A8-C01).
+
+Budget-raise: popover-root 5.45 KB → 5.65 KB (measured 5.62 KB): start and end fall back below, then above, when neither horizontal side fits (A8-C01).
+
+Budget-raise: katex-renderer 89.5 KB → 89.5 KB entryOnly (measured 85.18 KB): the limit stays; `src/styles/katex.js` is now listed in `sideEffects` (A8-C10), so the renderer's chunk keeps the KaTeX stylesheet import, and the whole-output count added the KaTeX fonts, which the browser fetches per font face only when a formula uses it. `entryOnly` counts the entry and its stylesheet.
+
+## Audit round 8, visual review fixes and integration (2026-12-11)
+
+Budget-raise: console-layout-root 97.8 KB → 98.35 KB (measured 98.32 KB): the visual review (ROADMAP 1.5) fixes in console-layout, input, dropdown-menu, scroll-area, tooltip, sidebar-menu and more; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); an entry that links to the app root no longer stays active on every page under it (use-app-navigation).
+
+Budget-raise: site-layout 96.55 KB → 96.95 KB (measured 96.91 KB): the visual review (ROADMAP 1.5) fixes in sidebar-menu, navigation-menu, scroll-area, search-trigger, tooltip, footer and more; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); an entry that links to the app root no longer stays active on every page under it (use-app-navigation).
+
+Budget-raise: doc-layout 85.8 KB → 86.2 KB (measured 86.17 KB): the visual review (ROADMAP 1.5) fixes in doc-layout, doc-table-of-contents, sidebar-menu, navigation-menu, scroll-area, tooltip and more; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); an entry that links to the app root no longer stays active on every page under it (use-app-navigation).
+
+Budget-raise: doc-markdown 39.15 KB → 39.3 KB (measured 39.27 KB): the visual review (ROADMAP 1.5) fixes in hover-card, doc-changelog-entry, doc-card, doc-callout, alert; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an entry that links to the app root no longer stays active on every page under it (use-app-navigation).
+
+Budget-raise: copy-prompt-button 10.85 KB → 11.05 KB (measured 11.01 KB): the visual review (ROADMAP 1.5) fixes in copy-prompt-button, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: doc-agent-card 16.8 KB → 16.9 KB (measured 16.86 KB): the visual review (ROADMAP 1.5) fixes in copy-prompt-button, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: date-range-picker 62.9 KB → 62.95 KB (measured 62.93 KB): the visual review (ROADMAP 1.5) fixes in select, scroll-area, number-input, input, toggle-group; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: data-grid 14.6 KB → 14.65 KB (measured 14.6 KB): the visual review (ROADMAP 1.5) fixes in data-grid.
+
+Budget-raise: property-filter 36.75 KB → 37 KB (measured 36.97 KB): the visual review (ROADMAP 1.5) fixes in property-filter, toggle-group, input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: utils-format-bytes 0.52 KB → 0.65 KB (measured 0.61 KB): a whole-byte size uses the locale narrow byte symbol (format-bytes).
+
+Budget-raise: doc-item 13.85 KB → 13.9 KB (measured 13.86 KB): the visual review (ROADMAP 1.5) fixes in doc-item, item.
+
+Budget-raise: doc-code-group 31.85 KB → 31.95 KB (measured 31.94 KB): the visual review (ROADMAP 1.5) fixes in code-block, scroll-area; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: doc-table-of-contents 4.5 KB → 4.55 KB (measured 4.5 KB): the visual review (ROADMAP 1.5) fixes in doc-table-of-contents.
+
+Budget-raise: media-split 5.75 KB → 5.8 KB (measured 5.76 KB): the visual review (ROADMAP 1.5) fixes in media-split.
+
+Budget-raise: backdrop 12.35 KB → 12.4 KB (measured 12.37 KB): the visual review (ROADMAP 1.5) fixes in network-map.
+
+Budget-raise: media-tabs 10.95 KB → 11 KB (measured 10.96 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: illustration 1.5 KB → 1.55 KB (measured 1.51 KB): the visual review (ROADMAP 1.5) fixes in illustration.
+
+Budget-raise: network-map 10.4 KB → 10.45 KB (measured 10.43 KB): the visual review (ROADMAP 1.5) fixes in network-map.
+
+Budget-raise: console-application-scene 127.95 KB → 128.55 KB (measured 128.52 KB): the visual review (ROADMAP 1.5) fixes in textarea, select, radio-group, input, code-block, scroll-area and more; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: console-trace-scene 78.95 KB → 79.1 KB (measured 79.09 KB): the visual review (ROADMAP 1.5) fixes in flow-diagram, input, toggle-group, log-viewer, scroll-area; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: customer-use-cases-section 9.45 KB → 9.5 KB (measured 9.46 KB): the visual review (ROADMAP 1.5) fixes in customer-use-cases-section, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: article-body-section 56.7 KB → 56.85 KB (measured 56.83 KB): the visual review (ROADMAP 1.5) fixes in dropdown-menu, doc-table-of-contents, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: article-highlight-section 13.45 KB → 13.6 KB (measured 13.59 KB): the visual review (ROADMAP 1.5) fixes in article-highlight-section, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: article-index-section 43.55 KB → 43.9 KB (measured 43.86 KB): the visual review (ROADMAP 1.5) fixes in article-index-section, select, scroll-area, input, module-header, toggle-group; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: story-index-section 42 KB → 42.35 KB (measured 42.31 KB): the visual review (ROADMAP 1.5) fixes in input, select, scroll-area, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: copy-command-section 6.45 KB → 6.5 KB (measured 6.45 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: hero-form-section 59.75 KB → 60.15 KB (measured 60.1 KB): the visual review (ROADMAP 1.5) fixes in select, scroll-area, input, textarea, alert; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: media-split-section 17.05 KB → 17.1 KB (measured 17.09 KB): the visual review (ROADMAP 1.5) fixes in illustration, module-header, media-split; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: site-header-section 64.6 KB → 64.9 KB (measured 64.86 KB): the visual review (ROADMAP 1.5) fixes in sidebar-menu, navigation-menu, scroll-area, search-trigger, tooltip; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: competitor-comparison-section 21.7 KB → 21.75 KB (measured 21.73 KB): the visual review (ROADMAP 1.5) fixes in competitor-comparison-section, module-header, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: plan-comparison-section 43.65 KB → 43.9 KB (measured 43.88 KB): the visual review (ROADMAP 1.5) fixes in plan-comparison-section, module-header, tooltip, select, scroll-area, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: feature-scroll-section 23.6 KB → 23.65 KB (measured 23.62 KB): the visual review (ROADMAP 1.5) fixes in module-header, illustration; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: feature-widgets-section 16.4 KB → 16.45 KB (measured 16.44 KB): the visual review (ROADMAP 1.5) fixes in feature-widgets-section, module-header, illustration; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: network-section 31.85 KB → 32.35 KB (measured 32.3 KB): the visual review (ROADMAP 1.5) fixes in network-section, module-header, network-map.
+
+Budget-raise: client-mosaic-section 9.1 KB → 9.35 KB (measured 9.33 KB): the visual review (ROADMAP 1.5) fixes in client-mosaic-section, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons).
+
+Budget-raise: client-story-columns-section 9.6 KB → 9.8 KB (measured 9.75 KB): the visual review (ROADMAP 1.5) fixes in client-story-columns-section, module-header.
+
+Budget-raise: client-quotes-section 29.15 KB → 29.2 KB (measured 29.15 KB): the visual review (ROADMAP 1.5) fixes in module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: listing-index-section 50.75 KB → 51.1 KB (measured 51.09 KB): the visual review (ROADMAP 1.5) fixes in input, select, scroll-area, module-header, table, item; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: platform-directory-section 5.05 KB → 5.1 KB (measured 5.08 KB): the visual review (ROADMAP 1.5) fixes in module-header, link-directory.
+
+Budget-raise: subject-grid-section 10.2 KB → 10.25 KB (measured 10.21 KB): the visual review (ROADMAP 1.5) fixes in module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: template-gallery-section 31.9 KB → 32 KB (measured 31.95 KB): the visual review (ROADMAP 1.5) fixes in module-header, media-split, scroll-area; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: architecture-tabs-section 19.6 KB → 19.65 KB (measured 19.63 KB): the visual review (ROADMAP 1.5) fixes in module-header, diagram; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: cli-terminal-section 44.2 KB → 44.3 KB (measured 44.25 KB): the visual review (ROADMAP 1.5) fixes in module-header, code-block, scroll-area; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: contact-hub-section 10.15 KB → 10.2 KB (measured 10.17 KB): the visual review (ROADMAP 1.5) fixes in contact-hub-section, module-header; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: listing-table-section 29 KB → 29.15 KB (measured 29.1 KB): the visual review (ROADMAP 1.5) fixes in listing-table-section, module-header, table, item; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: site-footer-section 50.55 KB → 50.85 KB (measured 50.83 KB): the visual review (ROADMAP 1.5) fixes in footer, select, scroll-area, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: newsletter-section 15 KB → 15.1 KB (measured 15.05 KB): the visual review (ROADMAP 1.5) fixes in module-header, input, alert; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: gauge-chart 10.55 KB → 10.65 KB (measured 10.61 KB): the visual review (ROADMAP 1.5) fixes in gauge-chart; a whole-byte size uses the locale narrow byte symbol (format-bytes); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: map-chart 18.3 KB → 18.45 KB (measured 18.42 KB): the visual review (ROADMAP 1.5) fixes in map-chart; a whole-byte size uses the locale narrow byte symbol (format-bytes); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: donut-chart 13.4 KB → 13.45 KB (measured 13.42 KB): the visual review (ROADMAP 1.5) fixes in donut-chart; a whole-byte size uses the locale narrow byte symbol (format-bytes); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: stat-tile-group 0.73 KB → 0.8 KB (measured 0.75 KB): the visual review (ROADMAP 1.5) fixes in stat-tile-group.
+
+Budget-raise: timeline 20.55 KB → 21 KB (measured 20.95 KB): the visual review (ROADMAP 1.5) fixes in popover, timeline; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: timeline-root 2.9 KB → 3.1 KB (measured 3.06 KB): the visual review (ROADMAP 1.5) fixes in timeline.
+
+Budget-raise: timeline-item 18.35 KB → 18.65 KB (measured 18.6 KB): the visual review (ROADMAP 1.5) fixes in popover; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: timestamp 17.4 KB → 17.7 KB (measured 17.67 KB): the visual review (ROADMAP 1.5) fixes in popover; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: tutorial-panel-root 9.85 KB → 9.9 KB (measured 9.86 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: tutorial-panel-hotspot 14.6 KB → 14.85 KB (measured 14.81 KB): the visual review (ROADMAP 1.5) fixes in popover; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: message-thread 33.7 KB → 33.95 KB (measured 33.9 KB): the visual review (ROADMAP 1.5) fixes in message-thread, popover; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: message-thread-item 31.45 KB → 31.8 KB (measured 31.76 KB): the visual review (ROADMAP 1.5) fixes in message-thread, popover; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: wizard 8.4 KB → 8.45 KB (measured 8.41 KB): the visual review (ROADMAP 1.5) fixes in stepper; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: wizard-root 7.8 KB → 7.85 KB (measured 7.81 KB): the visual review (ROADMAP 1.5) fixes in stepper; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: save-bar 5.45 KB → 5.55 KB (measured 5.54 KB): the visual review (ROADMAP 1.5) fixes in save-bar.
+
+Budget-raise: phone-input 43.8 KB → 44.05 KB (measured 44 KB): the visual review (ROADMAP 1.5) fixes in select, scroll-area, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: language-select 37.3 KB → 37.6 KB (measured 37.58 KB): the visual review (ROADMAP 1.5) fixes in select, scroll-area, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: log-viewer-content 25.05 KB → 25.15 KB (measured 25.1 KB): the visual review (ROADMAP 1.5) fixes in log-viewer, scroll-area; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: trace 36.6 KB → 36.7 KB (measured 36.65 KB): the visual review (ROADMAP 1.5) fixes in input, toggle-group; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: tool-approval 12.7 KB → 12.8 KB (measured 12.77 KB): the visual review (ROADMAP 1.5) fixes in textarea, input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: agent-question 13.5 KB → 13.65 KB (measured 13.63 KB): the visual review (ROADMAP 1.5) fixes in radio-group, input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: citation 10.45 KB → 10.6 KB (measured 10.55 KB): the visual review (ROADMAP 1.5) fixes in hover-card; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: prompt-input-model-picker 20.7 KB → 21 KB (measured 20.96 KB): the visual review (ROADMAP 1.5) fixes in prompt-input, popover, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: prompt-input-context-picker 21.35 KB → 21.45 KB (measured 21.44 KB): the visual review (ROADMAP 1.5) fixes in dropdown-menu; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: prompt-input-access-picker 26.3 KB → 26.6 KB (measured 26.58 KB): the visual review (ROADMAP 1.5) fixes in popover, toggle-group; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: prompt-input-tools 24.3 KB → 24.45 KB (measured 24.44 KB): the visual review (ROADMAP 1.5) fixes in dropdown-menu; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: conversation-history 21.65 KB → 22.05 KB (measured 22.03 KB): the visual review (ROADMAP 1.5) fixes in conversation-history, input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: agent-setup-card 47.5 KB → 47.9 KB (measured 47.86 KB): the visual review (ROADMAP 1.5) fixes in agent-setup-card, tooltip, radio-group, code-block, scroll-area, copy-prompt-button; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: attribute-editor 22.45 KB → 22.55 KB (measured 22.52 KB): the visual review (ROADMAP 1.5) fixes in attribute-editor, input, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: combobox 18.65 KB → 18.85 KB (measured 18.84 KB): the visual review (ROADMAP 1.5) fixes in input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: schema-form 75.1 KB → 75.75 KB (measured 75.72 KB): the visual review (ROADMAP 1.5) fixes in textarea, select, scroll-area, password-input, input, multi-select and more; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: audio-player 11.05 KB → 11.1 KB (measured 11.06 KB): the visual review (ROADMAP 1.5) fixes in slider; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: overflow-count 16.05 KB → 16.4 KB (measured 16.35 KB): the visual review (ROADMAP 1.5) fixes in popover, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: table-cell-link 21.05 KB → 21.1 KB (measured 21.05 KB): the visual review (ROADMAP 1.5) fixes in popover, input; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: upload-progress 10.4 KB → 10.45 KB (measured 10.42 KB): the visual review (ROADMAP 1.5) fixes in upload-progress; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: copy-button 5.9 KB → 5.95 KB (measured 5.91 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: copy-text 6.45 KB → 6.5 KB (measured 6.46 KB): the visual review (ROADMAP 1.5) fixes in copy-text; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: split-button 22.3 KB → 22.45 KB (measured 22.43 KB): the visual review (ROADMAP 1.5) fixes in dropdown-menu; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: log-viewer-header 10.45 KB → 10.55 KB (measured 10.52 KB): the visual review (ROADMAP 1.5) fixes in log-viewer, input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: list-state 6.75 KB → 6.8 KB (measured 6.75 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: rating 6.15 KB → 6.2 KB (measured 6.16 KB): the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: theme-switcher 19.15 KB → 19.2 KB (measured 19.18 KB): the visual review (ROADMAP 1.5) fixes in tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: context-menu 16.75 KB → 17 KB (measured 16.99 KB): the visual review (ROADMAP 1.5) fixes in dropdown-menu; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: context-menu-root 10.5 KB → 10.6 KB (measured 10.58 KB): an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement).
+
+Budget-raise: footer-link 0.9 KB → 0.95 KB (measured 0.94 KB): the visual review (ROADMAP 1.5) fixes in footer.
+
+Budget-raise: console-layout 98.4 KB → 98.95 KB (measured 98.9 KB): the visual review (ROADMAP 1.5) fixes in console-layout, input, dropdown-menu, scroll-area, tooltip, sidebar-menu and more; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root); an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); an entry that links to the app root no longer stays active on every page under it (use-app-navigation).
+
+Budget-raise: sidebar 28.6 KB → 28.75 KB (measured 28.72 KB): the visual review (ROADMAP 1.5) fixes in scroll-area, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: sidebar-root 28.35 KB → 28.5 KB (measured 28.46 KB): the visual review (ROADMAP 1.5) fixes in scroll-area, tooltip; an overlay on a start or end side falls back below, then above, when neither side fits, and a width-capped panel keeps that width (use-placement); the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: sidebar-menu 22.55 KB → 22.6 KB (measured 22.58 KB): the visual review (ROADMAP 1.5) fixes in sidebar-menu; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: command-input 7.85 KB → 7.9 KB (measured 7.87 KB): the visual review (ROADMAP 1.5) fixes in input; the up-arrow, delete-left, forward and send glyphs now mirror in right-to-left (directional-icons); a linked Button with a disabled reason no longer sets the native disabled attribute (use-button-root).
+
+Budget-raise: css-console 25.85 KB → 26.3 KB (measured 26.27 KB): the visual review (ROADMAP 1.5) fixes in the console components (table touch rows, select, tabs and dialog classes), the theme's new `rtl` / `ltr` custom variants, and the mirrored up-arrow, delete-left, forward and send glyph rules
+
+Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.11 KB): the new `captions` glyph and the up-arrow, delete-left, forward and send glyphs that now mirror in right-to-left

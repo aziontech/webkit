@@ -151,6 +151,34 @@ describe('Timeline', () => {
     expect(queryByText('SLA breached')).toBeNull()
   })
 
+  it('draws each placeholder like an item, so the loaded list keeps its shape', () => {
+    const described = () =>
+      [1, 2].map((index) =>
+        h(TimelineItem, {
+          title: `Status changed ${index}`,
+          description: 'Duplicate charge.',
+          actor: 'Sam Lee',
+          time: '2026-11-21T14:05:00Z'
+        })
+      )
+    const loaded = mount({ style: 'width: 960px' }, described)
+    const [firstItem] = loaded
+      .getAllByText(/Status changed/)
+      .map((title) => title.closest('[data-slot="timeline-item"]') as HTMLElement)
+    const itemHeight = firstItem!.getBoundingClientRect().height
+    cleanup()
+    const loading = mount({ loading: true, loadingCount: 2, style: 'width: 960px' })
+    const [first, last] = loading.getAllByTestId('timeline__loading') as [HTMLElement, HTMLElement]
+    expect(Math.abs(first.getBoundingClientRect().height - itemHeight)).toBeLessThan(1)
+    const [connector, lastConnector] = loading.getAllByTestId('timeline__loading-connector') as [
+      HTMLElement,
+      HTMLElement
+    ]
+    expect(connector.getBoundingClientRect().height).toBeGreaterThan(0)
+    expect(getComputedStyle(lastConnector).display).toBe('none')
+    expect(first.contains(connector) && last.contains(lastConnector)).toBe(true)
+  })
+
   it('draws loadingCount placeholders, never fewer than one', () => {
     expect(
       mount({ loading: true, loadingCount: 5 }).getAllByTestId('timeline__loading')

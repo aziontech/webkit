@@ -311,7 +311,12 @@
       v-if="state === 'ready' || state === 'partial'"
       #footer
     >
-      <p class="text-body-sm text-(--text-muted)">{{ summary }}</p>
+      <p
+        class="w-full text-start text-body-sm text-(--text-muted)"
+        data-testid="release-impact-panel__summary"
+      >
+        {{ summary }}
+      </p>
     </template>
   </Card>
 </template>

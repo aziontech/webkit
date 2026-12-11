@@ -26,7 +26,7 @@
   const ROW_CLASS =
     'flex flex-col items-center gap-(--spacing-2xl) self-stretch ' +
     'data-[stack=tree]:items-start ' +
-    '@5xl:flex-row @5xl:gap-(--spacing-xl) @5xl:self-auto @5xl:data-[align=center]:items-center @5xl:data-[align=start]:items-start @5xl:data-[gap=wide]:gap-(--spacing-2xl)'
+    '@[69rem]:flex-row @[69rem]:gap-(--spacing-xl) @[69rem]:self-auto @[69rem]:data-[align=center]:items-center @[69rem]:data-[align=start]:items-start @[69rem]:data-[gap=wide]:gap-(--spacing-2xl)'
 
   const GROUP_BOX_CLASS =
     'flex flex-col gap-(--spacing-md) rounded-(--shape-flat) border-(length:--border-width-default) border-(--border-default) p-(--spacing-lg) ' +
@@ -63,7 +63,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     data-stack="tree"
-    class="ms-(--spacing-12) flex flex-col items-start gap-(--spacing-xl) self-stretch @5xl:ms-0 @5xl:self-auto"
+    class="ms-(--spacing-12) flex flex-col items-start gap-(--spacing-xl) self-stretch @[69rem]:ms-0 @[69rem]:self-auto"
   >
     <DiagramLayout
       v-for="(child, index) in item.branches"
@@ -95,7 +95,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     :data-diagram-node="item.group"
-    class="flex flex-col self-stretch @5xl:self-auto"
+    class="flex flex-col self-stretch @[69rem]:self-auto"
   >
     <RegistrationFrame
       borders="none"

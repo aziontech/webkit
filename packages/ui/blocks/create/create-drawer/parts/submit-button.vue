@@ -27,10 +27,13 @@
     :disabled="!!disabledReason"
     :disabled-reason="disabledReason"
     type="submit"
-    :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+    :aria-keyshortcuts="
+      shortcutsEnabled && !disabledReason ? toAriaKeyshortcuts('meta+enter') : undefined
+    "
   >
     <slot />
     <Kbd
+      v-if="!disabledReason"
       meta
       key-name="enter"
       size="small"

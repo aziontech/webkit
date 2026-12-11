@@ -22,8 +22,7 @@
     <Table.Header>
       <Table.Row>
         <Table.HeadCell principal>Bucket</Table.HeadCell>
-        <Table.HeadCell>Storage of 10 GB</Table.HeadCell>
-        <Table.HeadCell align="end">Used</Table.HeadCell>
+        <Table.HeadCell>Used of 10 GB</Table.HeadCell>
       </Table.Row>
     </Table.Header>
     <Table.Body>
@@ -33,19 +32,23 @@
       >
         <Table.Cell principal>{{ bucket.name }}</Table.Cell>
         <Table.Cell>
-          <Meter
-            :aria-label="`Storage used by ${bucket.name}`"
-            :value="bucket.used"
-            :max="10"
-            :thresholds="bands.map((band) => ({ ...band, value: band.value / 10 }))"
-            :format-value="gb"
-            size="small"
-            class="w-full"
-          />
+          <div class="flex w-full min-w-0 items-center gap-(--spacing-sm)">
+            <Meter
+              :aria-label="`Storage used by ${bucket.name}`"
+              :value="bucket.used"
+              :max="10"
+              :thresholds="bands.map((band) => ({ ...band, value: band.value / 10 }))"
+              :format-value="gb"
+              size="small"
+              class="min-w-0 flex-1"
+            />
+            <span
+              aria-hidden="true"
+              class="shrink-0 tabular-nums"
+              ><bdi>{{ gb(bucket.used) }}</bdi></span
+            >
+          </div>
         </Table.Cell>
-        <Table.Cell align="end"
-          ><span class="tabular-nums">{{ bucket.used }} GB</span></Table.Cell
-        >
       </Table.Row>
     </Table.Body>
   </Table>

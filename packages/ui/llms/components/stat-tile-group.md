@@ -76,7 +76,7 @@
 
 ## Responsive
 
-- Container queries: the root is the `@container/stat-tile-group`; one cell per row below its `@md`, two per row from `@md`, every cell in one row (`grid-flow-col auto-cols-fr`) from `@3xl`.
+- Container queries: the root is the `@container/stat-tile-group`; one cell per row below its `@md`, two per row from `@md` (an odd last cell spans both columns, so no empty framed cell sits beside it), every cell in one row (`grid-flow-col auto-cols-fr`) from `@3xl`.
 - Height: the root is a flex column and the cell grid is `flex-1`, so when a grid or flex row stretches the group to a taller neighbour, the cell rows share the extra height instead of leaving an empty band under them.
 - Touch: no targets of its own.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the cells stack.

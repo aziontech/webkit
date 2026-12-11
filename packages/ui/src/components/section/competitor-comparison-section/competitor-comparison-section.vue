@@ -115,6 +115,17 @@
 
   const hasGroups = computed(() => props.groups.length > 0)
 
+  const capabilityParts = computed(() => {
+    const parts = new Map<string, [string, string]>()
+    for (const group of props.groups) {
+      for (const row of group.rows) {
+        const cut = row.capability.lastIndexOf(' ') + 1
+        parts.set(row.capability, [row.capability.slice(0, cut), row.capability.slice(cut)])
+      }
+    }
+    return parts
+  })
+
   const mounted = ref(false)
 
   const registryEntry = shallowRef<CompetitorComparisonSectionCompetitor | null>(null)
@@ -305,17 +316,27 @@
             scope="row"
             :class="ROW_HEADER_CELL_CLASS"
           >
-            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-              <span class="min-w-0 text-pretty wrap-break-word">{{ item.capability }}</span>
-              <Hint
-                v-if="item.definition"
-                :content="item.definition"
-                side="auto"
-                :aria-label="
-                  t('competitorComparisonSection.about', { capability: item.capability })
-                "
-              />
-            </span>
+            <span
+              v-if="item.definition"
+              class="block min-w-0 text-pretty wrap-break-word"
+              >{{ capabilityParts.get(item.capability)?.[0]
+              }}<span
+                data-slot="capability-end"
+                class="whitespace-nowrap"
+                >{{ capabilityParts.get(item.capability)?.[1]
+                }}<Hint
+                  :content="item.definition"
+                  side="auto"
+                  :aria-label="
+                    t('competitorComparisonSection.about', { capability: item.capability })
+                  "
+                  class="ms-(--spacing-2xs) align-middle" /></span
+            ></span>
+            <span
+              v-else
+              class="block min-w-0 text-pretty wrap-break-word"
+              >{{ item.capability }}</span
+            >
           </th>
           <td
             v-for="platform in platforms"

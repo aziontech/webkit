@@ -323,7 +323,7 @@
       <div
         class="layout-column layout-boundary grid flex-1 grid-cols-1 items-center gap-(--spacing-2xl) lg:min-h-0 lg:grid-cols-2 lg:items-start lg:overflow-y-auto"
       >
-        <div class="flex w-full max-w-(--container-xl) flex-col justify-self-center lg:my-auto">
+        <div class="flex w-full max-w-(--container-xl) flex-col justify-self-center">
           <Card
             :padded="false"
             class="w-full"

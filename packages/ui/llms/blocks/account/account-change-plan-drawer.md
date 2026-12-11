@@ -29,7 +29,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 
 ### A. Trigger and actions — `Button` (required)
 
-`Change plan` (outlined) opens the drawer. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current plan` tag already says so (OD-1129-8). In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
+`Change plan` (outlined) opens the drawer. A page that already has its own Change plan control (the Billing page's Subscription Plan card) passes `:show-trigger="false"` and opens the drawer through `v-model:open`, so the page shows one Change plan button, never two. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current plan` tag already says so (OD-1129-8). In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
 
 ### B. Drawer — `Drawer` (required)
 

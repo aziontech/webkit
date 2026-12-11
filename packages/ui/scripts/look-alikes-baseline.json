@@ -1,6 +1,7 @@
 {
   "known": [],
   "accepted": {
-    "input::input-group-input": "Run R2 (A7-R1-31, R2-LEAD-6): InputGroup.Input is the bare inner field of a group (no frame, size, slots or adornments; the group draws them) and Input is the framed standalone field. They share only native input attributes and dir=\"auto\"; building one on the other would put Input's frame inside the group's."
+    "input::input-group-input": "Run R2 (A7-R1-31, R2-LEAD-6): InputGroup.Input is the bare inner field of a group (no frame, size, slots or adornments; the group draws them) and Input is the framed standalone field. They share only native input attributes and dir=\"auto\"; building one on the other would put Input's frame inside the group's.",
+    "article-cards-section::investor-marks-section": "Audit 8 integration: two page sections that share only the section frame (Module, ModuleHeader, an eyebrow, a title and a list of linked items). ArticleCardsSection is a row of article cards (cover, headline, deck, meta); InvestorMarksSection is a bento grid of investor marks that reveal a visit line on hover. Their cells, media and hover have nothing in common, so neither can be built on the other."
   }
 }

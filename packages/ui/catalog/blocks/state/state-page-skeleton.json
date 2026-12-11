@@ -22,7 +22,7 @@
   },
   {
    "name": "SessionHome",
-   "summary": "The same wire over Home: the Overview wire centred in the data column.",
+   "summary": "The same wire over Home: the Overview wire centred in the data column when it fits, starting right under the header when it is taller.",
    "file": "blocks/state/state-page-skeleton/variants/session-home.vue"
   },
   {

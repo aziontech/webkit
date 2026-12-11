@@ -3,7 +3,7 @@ name: copy-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 checksum: f50f2c1780b49c76a25be23dbd84ee260df1f8930b48d74205caebfa38a66cf1
 created: 2026-06-02

@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/timestamp/default.vue'
 import LogDetails from '../../../../examples/timestamp/log-details.vue'
+import TimeZone from '../../../../examples/timestamp/time-zone.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Timestamp from './timestamp.vue'
@@ -219,5 +220,22 @@ describe('Timestamp', () => {
     await expectNoA11yViolations(log.container)
     await user.click(log.getAllByRole('button')[0] as HTMLElement)
     await expectNoA11yViolations(panel() as HTMLElement)
+  })
+  it('labels the time zone picker with a visible label in the time zone example', async () => {
+    const view = render(TimeZone)
+    expect(view.getByText('Time zone')).toBeVisible()
+    expect(view.getByRole('combobox', { name: 'Time zone' })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('keeps the path in the log details on its own direction on an rtl page', () => {
+    const host = document.createElement('div')
+    host.setAttribute('dir', 'rtl')
+    document.body.appendChild(host)
+    const view = render(LogDetails, { container: host })
+    const path = view.getByText('/api/orders')
+    expect(path.closest('bdi')?.matches(':dir(ltr)')).toBe(true)
+    view.unmount()
+    host.remove()
   })
 })

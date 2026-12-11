@@ -3,8 +3,8 @@
   import Countdown from '@aziontech/ui/countdown'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Link from '@aziontech/ui/link'
   import PriorityTag from '@aziontech/ui/priority-tag'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
@@ -54,6 +54,11 @@
     closed: { label: copy.value.statusClosed, severity: 'neutral' }
   }))
 
+  const onSubjectClick = (event: MouseEvent, ticket: DetailCustomerTicket) => {
+    if (event.target instanceof Element && event.target.closest('a'))
+      emit('open-ticket', event, ticket)
+  }
+
   const running = (ticket: DetailCustomerTicket) =>
     ticket.dueAt !== '' && (ticket.status === 'open' || ticket.status === 'pending')
 </script>
@@ -66,19 +71,17 @@
     bordered
     stackable
     :loading="loading"
+    :aria-label="copy.ticketsOf(name)"
   >
-    <template #caption>
-      <span class="sr-only">{{ copy.ticketsOf(name) }}</span>
-    </template>
     <template #cell-subject="{ row }">
-      <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+      <span class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
         <span class="shrink-0 text-body-sm text-(--text-muted)">#{{ row.id }}</span>
-        <Link
-          class="min-w-0"
+        <TableCellLink
+          class="min-w-0 flex-1"
           :label="row.subject"
           :href="`/tickets/${row.id}`"
-          size="small"
-          @click="(event: MouseEvent) => emit('open-ticket', event, row)"
+          :destination="copy.ticketDestination"
+          @click.capture="(event: MouseEvent) => onSubjectClick(event, row)"
         />
       </span>
     </template>

@@ -486,6 +486,19 @@ describe('ScrollArea', () => {
       expect(fadeVar(viewport, 'bottom')).toBe('0px')
     })
 
+    it('horizontal fade follows the text direction: right-to-left fades the left edge at the start', async () => {
+      const view = render(host({ fade: true, orientation: 'horizontal', dir: 'rtl' }))
+      const viewport = area(view)
+      await vi.waitFor(() => expect(viewport.hasAttribute('data-fade')).toBe(true))
+      expect(viewport.scrollLeft).toBe(0)
+      expect(Number.parseFloat(fadeVar(viewport, 'left'))).toBeGreaterThan(0)
+      expect(fadeVar(viewport, 'right')).toBe('0px')
+
+      viewport.scrollLeft = -(viewport.scrollWidth - viewport.clientWidth)
+      await vi.waitFor(() => expect(fadeVar(viewport, 'left')).toBe('0px'))
+      expect(Number.parseFloat(fadeVar(viewport, 'right'))).toBeGreaterThan(0)
+    })
+
     it('fade stays off when the content fits the viewport', async () => {
       const view = render(
         defineComponent({

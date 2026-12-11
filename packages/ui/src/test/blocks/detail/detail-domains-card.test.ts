@@ -64,8 +64,9 @@ describe('detail/detail-domains-card', () => {
     expect(view.container.textContent).toContain("Couldn't load the domains.")
     expect(view.container.textContent).not.toContain('shop.example.com')
     expect(view.container.textContent).not.toContain('0 domains')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
-    expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
+    expect(view.container.querySelector('[data-slot="alert"]')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('rewords its columns, count and action through labels', () => {

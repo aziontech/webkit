@@ -53,6 +53,26 @@ const sameDayIn = (date: Date, months: number) => {
   return target
 }
 
+const focusTabStop = (gridEl: Ref<globalThis.HTMLElement | null>) => {
+  nextTick(() => {
+    const buttons =
+      gridEl.value?.querySelectorAll<globalThis.HTMLButtonElement>('button[tabindex="0"]')
+    const target =
+      [...(buttons ?? [])].find((button) => !button.closest('.absolute')) ?? buttons?.[0]
+    target?.focus()
+  })
+}
+
+const pageTarget = (
+  ctx: DatePickerContext | null,
+  day: DatePickerDay,
+  page: number,
+  byYear: boolean
+): Date | null => {
+  const target = sameDayIn(day.date, byYear ? page * 12 : page)
+  return outOfBounds(ctx, target) ? null : target
+}
+
 export function useDatePickerGridFocus(
   ctx: DatePickerContext | null,
   inMonthDays: ComputedRef<DatePickerDay[]>,
@@ -65,15 +85,7 @@ export function useDatePickerGridFocus(
 
   const activeTime = computed<number | null>(() => pickActive(inMonthDays.value, focusedTime.value))
 
-  const focusActiveCell = () => {
-    nextTick(() => {
-      const buttons =
-        gridEl.value?.querySelectorAll<globalThis.HTMLButtonElement>('button[tabindex="0"]')
-      const target =
-        [...(buttons ?? [])].find((button) => !button.closest('.absolute')) ?? buttons?.[0]
-      target?.focus()
-    })
-  }
+  const focusActiveCell = () => focusTabStop(gridEl)
 
   const selectDay = (day: DatePickerDay) => {
     if (day.disabled) {
@@ -103,8 +115,8 @@ export function useDatePickerGridFocus(
       moveFocus(day.time, step(day))
     } else if (page !== undefined) {
       event.preventDefault()
-      const target = sameDayIn(day.date, event.shiftKey ? page * 12 : page)
-      if (outOfBounds(ctx, target)) return
+      const target = pageTarget(ctx, day, page, event.shiftKey)
+      if (!target) return
       focusedTime.value = target.getTime()
       turnPage(page, event.shiftKey)
       focusActiveCell()

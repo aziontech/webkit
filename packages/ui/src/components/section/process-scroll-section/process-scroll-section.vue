@@ -124,7 +124,7 @@
     'has-[[data-slot=process-scroll-section-viewport]:focus-visible]:after:block'
 
   const TRACK_CLASS =
-    'm-0 grid h-full min-h-56 w-max list-none auto-cols-[min(22rem,80vw)] grid-flow-col grid-rows-[1fr_auto_auto] p-0 ' +
+    'm-0 grid h-full min-h-56 w-max list-none auto-cols-[min(22rem,80vw)] grid-flow-col grid-rows-[1fr_auto_auto] p-0 md:auto-cols-[min(22rem,38vw)] ' +
     'lg:min-h-96 lg:w-full lg:auto-cols-fr lg:motion-safe:group-data-[pinned]/process:w-max lg:motion-safe:group-data-[pinned]/process:auto-cols-[26rem]'
 
   const STEP_SHADE_CLASS =

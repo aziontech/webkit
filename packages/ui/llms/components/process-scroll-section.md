@@ -69,7 +69,7 @@
 
 ## Responsive
 
-- Below large: cards are `min(22rem, 80vw)` wide and snap; the row scrolls inside itself, never the page.
+- Below large: cards are `min(22rem, 80vw)` wide (`min(22rem, 38vw)` from medium, so a tablet row always shows part of the next card) and snap; the row scrolls inside itself, never the page.
 - From large: cards share the width; with `pinned`, cards keep a 26rem width and the pinned band slides them sideways.
 
 ## Examples

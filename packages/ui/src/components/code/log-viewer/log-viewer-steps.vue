@@ -150,8 +150,14 @@
         :data-testid="`${testId}__step`"
         :data-status="step.status"
       >
-        <Accordion.Trigger>
-          <span class="flex min-h-10 min-w-0 flex-1 items-center gap-(--spacing-sm)">
+        <Accordion.Trigger
+          :data-status="step.status"
+          class="data-[status=error]:items-start data-[status=error]:py-2"
+        >
+          <span
+            :data-status="step.status"
+            class="flex min-h-10 min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start data-[status=error]:pt-0.5"
+          >
             <span
               class="flex size-5 shrink-0 items-center justify-center"
               aria-hidden="true"
@@ -171,7 +177,7 @@
               <Spinner v-else-if="step.status === 'running'" />
               <span
                 v-else
-                class="size-3.5 rounded-full border border-dashed border-(--border-default)"
+                class="size-3.5 rounded-full border border-dashed border-(--text-muted) forced-colors:border-[CanvasText]"
               />
             </span>
             <span class="sr-only">{{ statusLabels[step.status] }}</span>
@@ -205,7 +211,7 @@
             </span>
             <span
               v-if="step.duration"
-              class="ms-auto shrink-0 text-label-code-md text-(--text-muted)"
+              class="ms-auto flex h-5 shrink-0 items-center text-label-code-md text-(--text-muted)"
             >
               {{ step.duration }}
             </span>

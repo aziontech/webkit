@@ -117,7 +117,7 @@
             >
             <div
               data-slot="narrow-summary"
-              class="flex flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
+              class="flex flex-col items-start gap-(--spacing-2xs) @sm/table:hidden"
             >
               <Tag
                 v-if="row.folder"

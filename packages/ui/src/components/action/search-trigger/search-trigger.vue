@@ -106,6 +106,7 @@
             content: resolvedLabel,
             side: 'bottom',
             disabled: disabled || !folded,
+            class: 'min-w-0 @2xl:shrink',
             'data-testid': `${testId}__tooltip`
           }
         : {}
@@ -127,7 +128,7 @@
       @click="onClick"
     >
       <span
-        class="inline-flex shrink-0 items-center justify-center text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled)"
+        class="inline-flex shrink-0 items-center justify-center text-button-md text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled)"
         aria-hidden="true"
         :data-testid="`${testId}__icon`"
       >

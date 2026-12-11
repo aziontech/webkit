@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 3ef8c419846c8824f130bb720f8e63ceb1c8e5be0284b19725ca782839e7e266
+checksum: 46b05dd700c4a9288760ddb245e178a41142ccd9783058db20d9b6ce96e6606b
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -195,7 +195,7 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 
 - Bundle budget: `map-chart` 18 KB gzip for the initial chunk (the land grid is ~5 KB of it); the country shapes are a separate async chunk of ~4.7 KB gzip, loaded only when `regions` is set.
 - Runtime budget: every country plus 1,000 bubbles mount and walk within the `map-chart-1k-points` scenario of `perf-budgets.json`; no per-frame work, and the colour domain is a loop, never an argument spread.
-- Heavy parts: country shapes, lazy (`import('./map-chart-countries')`). They are derived from Natural Earth country polygons (public domain) through the Console Kit map data, sampled onto the `NetworkMap` dot grid.
+- Heavy parts: country shapes, lazy (`import('./map-chart-countries')`, loaded by `composables/use-map-chart-geometry.ts` once the map has regions). They are derived from Natural Earth country polygons (public domain) through the Console Kit map data, sampled onto the `NetworkMap` dot grid.
 
 ## Examples
 

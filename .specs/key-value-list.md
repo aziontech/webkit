@@ -3,7 +3,7 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 0c4d05aaa1a0aef5934d02f3dd8102380eeaaab6f1880c7a6b4d990c988c6148
+checksum: 73b0f6912689657e057c40afbddba8cf2bc1341a756b9efbe86ccdb2917e7d8a
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-11
@@ -249,6 +249,11 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 - Contrast: `var(--text-muted)` keys and `var(--text-default)` values at ≥4.5:1 on `var(--bg-surface)` and `var(--bg-canvas)` in both themes.
 - No motion of its own; the composed `Skeleton` carries `motion-reduce:animate-none`.
 - Touch targets belong to the composed interactive values; the component adds none.
+
+## Right-to-left
+
+- Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is `display: contents`. A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page, while composed values stay flex items of the `<dd>`, laid out in the page direction, and each value hugs its text at the page's start (or end, in `split`) edge.
 
 ## Examples
 

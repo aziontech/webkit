@@ -52,10 +52,11 @@ describe('create-hub', () => {
 
   it('renders the no-match ListState with Clear search for the repository search', async () => {
     render(CreateHubConnected)
-    await fireEvent.update(
-      screen.getByRole('textbox', { name: 'Search repositories or paste a repository URL' }),
-      'nothing-like-this'
-    )
+    const search = screen.getByRole('textbox', {
+      name: 'Search repositories or paste a repository URL'
+    })
+    expect(search.getAttribute('placeholder')).toBe('Search or paste a URL')
+    await fireEvent.update(search, 'nothing-like-this')
     const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
     expect(state).toHaveAttribute('data-type', 'no-match')
     expect(state.textContent).toContain('No repositories match')
@@ -135,6 +136,7 @@ describe('create-hub links', () => {
                 title: 'Next.js Boilerplate',
                 description: 'Deploy a full-stack Next.js application in a few steps.',
                 icon: 'az-color az-nextjs',
+                markClass: '',
                 href: '/app/templates/next'
               }
             ]

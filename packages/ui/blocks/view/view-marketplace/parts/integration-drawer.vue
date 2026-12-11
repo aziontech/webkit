@@ -200,7 +200,7 @@
                   class="flex items-center gap-(--spacing-sm) text-body-sm text-(--text-muted)"
                 >
                   <i
-                    class="az az-check shrink-0 text-(--success-foreground)"
+                    class="az az-check shrink-0 text-(--success-mark)"
                     aria-hidden="true"
                   />
                   {{ permission }}

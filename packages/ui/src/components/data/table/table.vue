@@ -188,6 +188,7 @@
       :data-testid="`${testId}__scroll`"
       :data-overflow-start="overflowStart > 0 ? '' : undefined"
       :data-overflow-end="overflowEnd > 0 ? '' : undefined"
+      :style="{ '--table-fade-end-width': `${overflowEnd}px` }"
       class="group/scroll relative flex min-h-0 min-w-0 flex-col"
     >
       <div
@@ -220,6 +221,7 @@
         :class="FADE_START_CLASS"
       />
       <span
+        v-if="overflowEndInset === 0"
         aria-hidden="true"
         :data-testid="`${testId}__fade-end`"
         :style="{ insetInlineEnd: `${overflowEndInset}px`, width: `${overflowEnd}px` }"

@@ -6,6 +6,7 @@ import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawe
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
 import DeploymentSettingsDrawer from '../../../../blocks/create/create-drawer/parts/deployment-settings-drawer.vue'
 import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
+import OriginsPage from '../../../../blocks/create/create-drawer/parts/origins-page.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
@@ -405,6 +406,8 @@ describe('create-drawer#FunctionInstance load states', () => {
     const save = panel.getByRole('button', { name: /^Save/ })
     expect(save.getAttribute('aria-disabled')).toBe('true')
     expect(save.getAttribute('title')).toBe('The instance is still loading.')
+    expect(save.getAttribute('aria-keyshortcuts')).toBeNull()
+    expect(save.querySelector('kbd')).toBeNull()
     await expectNoA11yViolations(drawer)
   })
 
@@ -548,5 +551,39 @@ describe('create-drawer variant parts are props in, events out (A7-R6-3)', () =>
     const [event, values] = view.emitted<[Event, { name: string }]>('submit')[0]!
     expect(event).toBeInstanceOf(Event)
     expect(values).toMatchObject({ name: 'production-settings' })
+  })
+})
+
+describe('create-drawer hostnames and sections', () => {
+  it('keeps the record name and its zone suffix in LTR order in every direction', async () => {
+    render(AddRecordDrawer, { props: { open: true } })
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    const name = within(drawer).getByRole('textbox', { name: /^Name/ })
+    expect(name.closest('[dir="ltr"]')?.textContent).toContain('.example.com')
+  })
+
+  it('keeps the domain and its platform suffix in LTR order', async () => {
+    render(CreateInDrawer, { props: { open: true } })
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    const domain = within(drawer).getByRole('textbox', { name: /^Domain/ })
+    expect(domain.closest('[dir="ltr"]')).not.toBeNull()
+  })
+
+  it('titles the Add origin sections with SettingsGroup headings, like Add domain', async () => {
+    render(OriginsPage)
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Add origin' })[0]!)
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    for (const name of ['General', 'Connection', 'Options'])
+      expect(within(drawer).getByRole('heading', { name })).toBeTruthy()
+    expect(drawer.querySelectorAll('[data-slot="settings-group"]')).toHaveLength(3)
   })
 })

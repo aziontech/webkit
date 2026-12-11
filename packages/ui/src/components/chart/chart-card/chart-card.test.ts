@@ -60,6 +60,42 @@ describe('ChartCard', () => {
     expect(render(card({ 'data-testid': 'threats-card' })).getByTestId('threats-card')).toBeTruthy()
   })
 
+  it('treats the height as a minimum on a phone, so taller content grows the card', () => {
+    const view = render({
+      render: () =>
+        h('div', { style: 'width: 360px' }, [
+          card({ height: 240 }, () => h('div', { style: 'height: 400px' }))
+        ])
+    })
+    expect(view.getByTestId('chart-card').getBoundingClientRect().height).toBeGreaterThan(400)
+  })
+
+  it('wraps a long title instead of truncating it, and lets the controls take their own line', () => {
+    const view = render({
+      render: () =>
+        h('div', { style: 'width: 300px' }, [
+          h(ChartCard, null, {
+            default: () => [
+              h(ChartCardHeader, null, {
+                default: () => [
+                  h(ChartCardTitle, null, {
+                    default: () => 'Blocked requests by attack category'
+                  }),
+                  h(ChartCardControls, null, {
+                    default: () => h('button', { type: 'button', style: 'width: 96px' }, 'More')
+                  })
+                ]
+              })
+            ]
+          })
+        ])
+    })
+    const title = view.getByTestId('chart-card-title')
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth)
+    const controls = view.getByTestId('chart-card-controls').getBoundingClientRect()
+    expect(controls.top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 1)
+  })
+
   it('marks its root with data-slot and exports its context for custom parts', () => {
     expect(render(card()).getByTestId('chart-card').getAttribute('data-slot')).toBe('chart-card')
     expect(typeof useChartCardContext).toBe('function')

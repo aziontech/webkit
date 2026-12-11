@@ -1640,7 +1640,6 @@ export const ptBR: Messages = {
     mute: 'Silenciar',
     volume: 'Volume',
     captions: 'Legendas (CC)',
-    captionsShort: 'CC',
     enterFullscreen: 'Tela cheia',
     exitFullscreen: 'Sair da tela cheia',
     pending: 'Aguardando para gerar',

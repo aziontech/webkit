@@ -1,4 +1,5 @@
 <script setup>
+  import Button from '@aziontech/ui/button'
   import CardGridCell from '@aziontech/ui/card-grid-cell'
   import CardGridRoot from '@aziontech/ui/card-grid-root'
 </script>
@@ -14,11 +15,13 @@
       variant="none"
       :padded="false"
     >
-      <div
-        class="flex h-full items-center justify-center bg-(--primary) p-(--spacing-md) text-(--primary-foreground)"
-      >
-        Start building for free
-      </div>
+      <Button
+        href="https://example.com/signup"
+        label="Start building for free"
+        icon="az az-arrow-right"
+        icon-position="trailing"
+        class="h-full w-full"
+      />
     </CardGridCell>
   </CardGridRoot>
 </template>

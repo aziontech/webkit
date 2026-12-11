@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -292,4 +294,27 @@ describe('AvatarGroup', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it.each(['ltr', 'rtl'] as const)(
+    'keeps every initial clear of the next avatar and its ring at each size (%s)',
+    async (dir) => {
+      const { getAllByRole } = render({
+        components: { Sizes },
+        template: `<div dir="${dir}"><Sizes /></div>`
+      })
+
+      for (const group of getAllByRole('group')) {
+        const avatars = within(group).getAllByTestId('avatar-group__avatar')
+        const stack = [...avatars, within(group).getByTestId('avatar-group__overflow')]
+        for (let index = 0; index < avatars.length; index++) {
+          const ink = avatars[index].querySelector('span')?.getBoundingClientRect()
+          const next = stack[index + 1].getBoundingClientRect()
+          expect(ink).toBeDefined()
+          const gap =
+            dir === 'ltr' ? next.left - 2 - (ink?.right ?? 0) : (ink?.left ?? 0) - (next.right + 2)
+          expect(gap, group.getAttribute('aria-label') ?? '').toBeGreaterThanOrEqual(0)
+        }
+      }
+    }
+  )
 })

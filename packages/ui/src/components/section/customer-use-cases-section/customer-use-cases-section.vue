@@ -84,7 +84,7 @@
     >
       <CardGridCell
         variant="canvas"
-        class="lg:row-span-2"
+        class="sm:max-lg:col-span-2 lg:row-span-2"
       >
         <div class="flex h-full flex-col items-start gap-(--spacing-md)">
           <Eyebrow
@@ -126,6 +126,7 @@
         v-for="item in items"
         :key="item.title"
         variant="canvas"
+        class="sm:max-lg:last:even:col-span-2"
       >
         <FeatureItem
           :heading-level="3"

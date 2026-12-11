@@ -24,7 +24,7 @@
     },
     {
       "name": "Custom features and actions",
-      "summary": "Default slot filled with a feature list and the actions slot replacing the default button.",
+      "summary": "Default slot filled with a `PlanFeatureList` of the plan's features (the same check marks and type as every plan list) and the actions slot replacing the default button.",
       "file": "slots.vue"
     },
     {

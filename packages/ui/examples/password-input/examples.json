@@ -38,6 +38,11 @@
       "file": "monospace.vue"
     },
     {
+      "name": "Sizes",
+      "summary": "`size=\"medium\"` (32px) beside a medium `Input` in one row, and the default `large` (40px) in a form `Field`.",
+      "file": "sizes.vue"
+    },
+    {
       "name": "Disabled",
       "summary": "Disabled state — the toggle button inherits the disabled state.",
       "file": "disabled.vue"

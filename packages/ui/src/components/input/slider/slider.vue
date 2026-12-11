@@ -207,7 +207,7 @@
     'group flex w-full min-w-0 flex-col gap-(--spacing-2xs) [--slider-accent:var(--accent)] [--slider-track:var(--bg-surface)] [--slider-track-border:var(--border-default)] ' +
     '[--slider-tick:var(--border-strong)] [--slider-label:var(--text-muted)] ' +
     'data-[readonly]:not-data-[disabled]:[--slider-accent:var(--text-muted)] ' +
-    'data-[invalid]:not-data-[disabled]:[--slider-accent:var(--danger)] data-[invalid]:not-data-[disabled]:[--slider-track-border:var(--danger-border)] ' +
+    'data-[invalid]:not-data-[disabled]:[--slider-accent:var(--danger-mark)] data-[invalid]:not-data-[disabled]:[--slider-track-border:var(--danger-border)] ' +
     'data-[disabled]:[--slider-accent:var(--text-disabled)] data-[disabled]:[--slider-track:var(--bg-disabled)] data-[disabled]:[--slider-tick:var(--text-disabled)] ' +
     'data-[disabled]:[--slider-label:var(--text-disabled)]'
 

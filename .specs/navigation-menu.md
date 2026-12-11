@@ -7,7 +7,7 @@ spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 7eaf933421ce053b89707054bb999a9b9935baf570413cee581c08e544a0c807
+checksum: e61505cfb8b11314366fc2f871b60b14f436c5e4ea9bf1ddf07df91858bd3bb2
 created: 2026-05-22
 last_updated: 2026-12-11
 ---
@@ -113,7 +113,7 @@ The top bar of a site: a row of links and triggers whose items open large panels
 
 Every part is attached to the compound (`NavigationMenu.List`, …) and importable on its own as `@aziontech/ui/navigation-menu-<part>`; `@aziontech/ui/navigation-menu-root` is the root file (`navigation-menu.vue`) alone.
 
-- `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list.
+- `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list; the highlight measures its item again when the list resizes or the text direction of its subtree changes, so it stays on its item after a switch to right-to-left.
 - `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`. Its `value` is the item's key: the panel it opens, and the current page when it equals the root's `activeKey`; then its `Link` (a root item) or its own anchor (`layout="entry"`) gets `aria-current="page"` and `data-active`, as with `active`. Each item compares its own `value`, so moving `activeKey` re-renders only the item that loses the current page and the one that gets it (F12-NV-1). A `Content` hides the key of its item from the links inside it, so the links of a panel never take the current page from the panel's item.
 - `navigation-menu-trigger.vue` — Public sub-component `navigation-menu-trigger`. A panel trigger (no `href`) renders a trailing `az az-chevron-down` in an `aria-hidden` span (`__icon`) whose `data-state="open|closed"` follows its panel and turns 180° when open; a link trigger (`href`) has no chevron.
 - `navigation-menu-content.vue` — Public sub-component `navigation-menu-content`.

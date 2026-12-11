@@ -7,9 +7,9 @@ spec_version: 6
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-881
   node_id: 479:881
-checksum: 32a79fd32cc8d77c4e1a7f752392cf4a92eb3dcc76bcd61fdb423182ca875516
+checksum: f5d51771063f1a7e9f0603aaab02c65fd42190227d6fe624d0f38c819406c762
 created: 2026-06-23
-last_updated: 2026-11-22
+last_updated: 2026-12-11
 ---
 
 # Skeleton — Component Spec
@@ -103,7 +103,7 @@ A loading placeholder that reserves the space of content while it loads, gently 
 | shimmer sweep              | `var(--bg-placeholder-highlight)` |
 | shape radius (`rectangle`) | `var(--shape-control)`            |
 
-`--bg-placeholder` and `--bg-placeholder-highlight` are **translucent** (alpha) by design: the fill composites over whatever surface the placeholder sits on (`--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`), so a single value per mode keeps the contrast correct everywhere. The sweep is a white alpha in both modes — it lightens the fill rather than replacing it, so the animated and static states share the same base tone.
+`--bg-placeholder` and `--bg-placeholder-highlight` are **translucent** (alpha) by design: the fill composites over whatever surface the placeholder sits on (`--bg-canvas`, `--bg-surface`, `--bg-surface-raised`), so a single value per mode keeps the contrast correct everywhere. The sweep is a white alpha in both modes — it lightens the fill rather than replacing it, so the animated and static states share the same base tone.
 
 ## Theme gaps
 

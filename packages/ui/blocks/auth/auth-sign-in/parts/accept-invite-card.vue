@@ -161,6 +161,7 @@
               readonly
               class="w-full"
             />
+            <Field.Description>{{ copy.emailDescription }}</Field.Description>
           </Field>
 
           <Field

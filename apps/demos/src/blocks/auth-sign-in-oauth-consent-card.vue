@@ -166,7 +166,8 @@
           v-if="authorizedAppsHref"
           inline
           :href="authorizedAppsHref"
-          >{{ copy.authorizedApps }}</Link>
+          >{{ copy.authorizedApps }}</Link
+        >
         <template v-else>{{ copy.authorizedApps }}</template>.
       </p>
 

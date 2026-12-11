@@ -144,11 +144,13 @@
     <header class="flex min-w-0 flex-col gap-(--spacing-2xs) pe-(--spacing-xl)">
       <h2
         :id="titleId"
-        class="m-0 text-heading-sm text-(--text-default)"
+        class="m-0 text-heading-xs text-(--text-default) md:text-heading-sm"
       >
         {{ title || t('agentSetupCard.title') }}
       </h2>
-      <p class="m-0 max-w-(--container-2xl) text-pretty text-body-md text-(--text-muted)">
+      <p
+        class="m-0 max-w-(--container-2xl) text-pretty text-body-sm text-(--text-muted) md:text-body-md"
+      >
         {{ description || t('agentSetupCard.description') }}
       </p>
     </header>

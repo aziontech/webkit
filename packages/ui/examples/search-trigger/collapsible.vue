@@ -8,7 +8,9 @@
 <template>
   <div class="flex flex-col gap-(--spacing-md)">
     <div class="flex flex-col gap-(--spacing-xs)">
-      <p class="text-label-sm text-(--text-muted)">Narrow container: collapsed to the icon</p>
+      <p class="text-label-sm text-(--text-muted)">
+        Container narrower than 47rem: folded to the magnifier
+      </p>
       <div
         class="@container w-(--container-3xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-sm)"
       >
@@ -20,16 +22,20 @@
       </div>
     </div>
     <div class="flex flex-col gap-(--spacing-xs)">
-      <p class="text-label-sm text-(--text-muted)">Wide container: the full search field</p>
+      <p class="text-label-sm text-(--text-muted)">
+        Container 47rem or wider: the full search field
+      </p>
       <div
-        class="@container w-full max-w-(--container-3xl) rounded-(--shape-control) border border-(--border-default) p-(--spacing-sm)"
+        class="overflow-hidden rounded-(--shape-control) border border-(--border-default) p-(--spacing-sm)"
       >
-        <SearchTrigger
-          collapsible
-          label="Search docs"
-          shortcut=""
-          @open="opened = 'Wide trigger'"
-        />
+        <div class="@container w-full min-w-(--container-2xl)">
+          <SearchTrigger
+            collapsible
+            label="Search docs"
+            shortcut=""
+            @open="opened = 'Wide trigger'"
+          />
+        </div>
       </div>
     </div>
     <p

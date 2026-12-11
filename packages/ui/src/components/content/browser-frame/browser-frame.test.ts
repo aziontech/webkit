@@ -268,6 +268,13 @@ describe('BrowserFrame', () => {
     host.remove()
   })
 
+  it('scales the viewport from its inline-start corner, so a scaled preview stays in its clip in rtl', () => {
+    const { getByTestId } = render(BrowserFrame)
+    const viewport = getByTestId('browser-frame__viewport')
+    expect(viewport.classList.contains('origin-top-left')).toBe(true)
+    expect(viewport.classList.contains('rtl:origin-top-right')).toBe(true)
+  })
+
   it('has no axe violations on the default render', async () => {
     const { container } = render(BrowserFrame, {
       props: { address: 'https://www.azion.com/en/pricing' }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { useDirection } from '../../../composables/use-direction'
   import NetworkMap from '../../content/network-map/network-map.vue'
   import type { ThirdPartyLogoTreatment } from '../../content/third-party-logo/third-party-logo.vue'
   import type { CardGridColumns } from '../../layout/card-grid/card-grid.vue'
@@ -125,6 +126,9 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'network-section')
 
+  const direction = useDirection()
+  const rtl = computed(() => direction.value === 'rtl')
+
   const CLAIM_CHIP_CLASS =
     'inline-flex h-6 items-center rounded-(--shape-control) border border-(--primary) bg-[color-mix(in_srgb,var(--primary)_10%,var(--bg-canvas))] px-(--spacing-xs) text-label-sm ' +
     'text-(--text-default) max-md:data-[mobile=hidden]:hidden sm:h-7 sm:px-(--spacing-sm) sm:text-label-md'
@@ -149,13 +153,13 @@
     >
       <NetworkMap
         region="world"
-        position="top-right"
+        :position="rtl ? 'top-left' : 'top-right'"
         animated
-        fade="left"
+        :fade="rtl ? 'right' : 'left'"
         :opacity="0.3"
         density="medium"
         :scale="1.3"
-        :offset-x="0.5"
+        :offset-x="rtl ? -0.5 : 0.5"
         :offset-y="-0.22"
         class="max-md:hidden md:max-lg:[--network-map-fade-start:70%] md:max-lg:[--network-map-fade-end:100%]"
       />

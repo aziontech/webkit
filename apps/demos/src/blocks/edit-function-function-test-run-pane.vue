@@ -58,7 +58,7 @@
           :label="running ? copy.running : copy.completed"
           :loading="running"
         />
-        <span class="truncate text-label-code-sm text-(--text-muted)">{{ sampleRunId }}</span>
+        <span class="truncate text-body-code-sm text-(--text-muted)">{{ sampleRunId }}</span>
         <CopyButton
           :value="sampleRunId"
           :aria-label="copy.copyRunId"
@@ -72,9 +72,7 @@
           class="az az-arrow-right shrink-0 text-(--text-muted) rtl:-scale-x-100"
           aria-hidden="true"
         />
-        <span class="truncate text-label-code-sm text-(--text-default)">{{
-          sampleRunRequest
-        }}</span>
+        <span class="truncate text-body-code-sm text-(--text-default)">{{ sampleRunRequest }}</span>
         <span class="text-body-sm text-(--text-muted)">
           {{ running ? copy.waiting : copy.runResult }}
         </span>

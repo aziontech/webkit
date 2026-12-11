@@ -7,7 +7,7 @@
   },
   {
    "name": "WithBody",
-   "summary": "A step can carry anything under its heading — prose, a code block, another component — and the rail stretches to cover it.",
+   "summary": "A step can carry anything under its heading — prose, a code block, another component — and the rail stretches to cover it. Inside `DocProse`, as on a docs page, the body takes the muted prose colour and inline code its chip.",
    "file": "examples/doc-steps/with-body.vue"
   }
  ]

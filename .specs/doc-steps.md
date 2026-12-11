@@ -3,7 +3,7 @@ name: doc-steps
 category: docs
 structure: composition
 status: implemented
-spec_version: 5
+spec_version: 6
 checksum: 831936e00ffa8dc009cdfd541bef3c54cd14a5780a6f9bae4904d976bd913bd1
 created: 2026-08-22
 last_updated: 2026-12-11

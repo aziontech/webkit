@@ -38,6 +38,12 @@
     { accessorKey: 'certificate', header: copy.value.columnCertificate, grow: 2, narrow: false },
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 160 }
   ])
+  const loadingDomains: EnvironmentDomain[] = Array.from({ length: 3 }, (_, index) => ({
+    id: `loading-${index}`,
+    name: '',
+    certificate: '',
+    status: 'pending'
+  }))
 </script>
 
 <template>
@@ -46,7 +52,10 @@
       :title="copy.domains"
       :description="copy.domainsDescription(environmentName)"
     >
-      <template #actions>
+      <template
+        v-if="loading || domains.length"
+        #actions
+      >
         <Button
           :label="copy.addDomain"
           icon="az az-plus"
@@ -75,7 +84,7 @@
             <Button
               :label="copy.addDomain"
               icon="az az-plus"
-              variant="primary"
+              variant="outline"
               size="medium"
               @click="(event: MouseEvent) => emit('add-domain', event)"
             />
@@ -90,7 +99,7 @@
     >
       <template #default>
         <DataTable
-          :data="domains"
+          :data="loading ? loadingDomains : domains"
           :columns="columns"
           row-key="id"
           :loading="loading"

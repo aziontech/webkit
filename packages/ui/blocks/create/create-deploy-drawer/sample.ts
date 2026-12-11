@@ -540,6 +540,34 @@ export const sampleEnvironmentReach: Record<string, DeployDrawerReach> = {
   }
 }
 
+export const sampleReachOf = (name: string): DeployDrawerReach =>
+  sampleEnvironmentReach[name] ?? { settings: '', replaced: '', groups: [] }
+
+export const sampleDeployEnvironments = (name: string): string[] =>
+  sampleReachOf(name).groups.map((group) => group.environment)
+
+export const sampleProjectCount = (name: string): number =>
+  sampleReachOf(name).groups.reduce((total, group) => total + group.projects.length, 0)
+
+export const sampleEnvironmentChoices = (alsoDeploys: string[]): DeployDrawerEnvironment[] =>
+  sampleEnvironmentEntries.map((entry): DeployDrawerEnvironment => {
+    if (entry.lock)
+      return {
+        name: entry.name,
+        description: entry.lock,
+        tag: 'Strict',
+        tagSeverity: 'neutral',
+        disabled: true
+      }
+    if (alsoDeploys.includes(entry.name))
+      return { ...entry, tag: 'Also deploys', tagSeverity: 'warning' }
+    return {
+      ...entry,
+      tag: entry.name === sampleLastUsedEnvironment ? 'Last used' : '',
+      tagSeverity: 'info'
+    }
+  })
+
 const version = (
   id: string,
   author: string,

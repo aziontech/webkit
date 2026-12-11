@@ -6,7 +6,7 @@
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { ADD_ENVIRONMENT, ADD_VERSION, versionTabs } from './detail-version-states'
+  import { ADD_ENVIRONMENT, ADD_VERSION, isLiveUnknown, versionTabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
   import ExternalTab from './parts/external-tab.vue'
@@ -381,6 +381,7 @@
                     :version-name="viewed.name"
                     :state="viewed.state"
                     :readonly-reason="readonlyReason"
+                    :live-unknown="isLiveUnknown(viewed, version, liveUnknownReason)"
                     :labels="labels"
                   />
                   <CreatingWire

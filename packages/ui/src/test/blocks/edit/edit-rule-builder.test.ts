@@ -132,9 +132,9 @@ describe('edit-rule-builder data contract', () => {
     render(EditRuleBuilder, { props: { rule: given, defaultOpen: true } })
     await waitFor(() => expect(dialog()).not.toBeNull())
     const panel = dialog() as HTMLElement
-    expect(panel.querySelector('[data-testid="edit-rule-builder__phase"]')?.textContent).toContain(
-      'Request phase'
-    )
+    const phase = panel.querySelector('[data-testid="edit-rule-builder__phase"]')
+    expect(phase?.textContent).toContain('Request phase')
+    expect(phase?.getAttribute('data-variant')).toBe('inline')
     expect(panel.querySelector('[role="radiogroup"][aria-label="Phase"]')).toBeNull()
   })
 

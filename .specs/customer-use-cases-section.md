@@ -7,7 +7,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 8a5c7a5c986ae1474b7cc17772742169896c95386f9dc669e7687502ae53320e
+checksum: a9aec0c6e9a7d920e9338a8061f3f58556f74ce12af87f092015b587e0829190
 ---
 
 # CustomerUseCasesSection — Component Spec
@@ -139,7 +139,7 @@ _none_
 
 ## Responsive
 
-- Below large the intro cell and the use cases stack in one column; from large the intro cell spans two rows beside the use cases.
+- Below small the intro cell and the use cases stack in one column; from small to large the intro cell spans the row over the use cases, which run two across with an odd last case spanning the row; from large the intro cell spans two rows beside the use cases.
 - No horizontal scroll at 320 px.
 
 ## Performance

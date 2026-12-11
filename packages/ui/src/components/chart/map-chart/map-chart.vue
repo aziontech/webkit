@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useElementSize, useMounted } from '@vueuse/core'
-  import { computed, onMounted, ref, shallowRef, useAttrs, useId, watch } from 'vue'
+  import { computed, ref, useAttrs, useId } from 'vue'
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
@@ -21,6 +21,7 @@
     STEP_FORWARD,
     stepIndex
   } from '../lib'
+  import { useMapChartGeometry } from './composables/use-map-chart-geometry'
   import {
     binColor,
     BINS,
@@ -113,7 +114,7 @@
   const uid = useId()
   const stageEl = ref<globalThis.HTMLElement | null>(null)
   const { width: stageWidth, height: stageHeight } = useElementSize(stageEl)
-  const geometry = shallowRef<Readonly<Record<string, string>> | null>(null)
+  const geometry = useMapChartGeometry(() => props.regions.length)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'map-chart')
   const summaryId = `${uid}-summary`
@@ -195,21 +196,6 @@
   const { accessibleName, labelledBy, describedBy } = useChartLabelling(
     () => props.ariaLabel,
     summaryId
-  )
-
-  async function loadGeometry() {
-    if (geometry.value || !props.regions.length) return
-    const module = await import('./map-chart-countries')
-    geometry.value = module.MAP_CHART_COUNTRIES
-  }
-
-  onMounted(() => void loadGeometry())
-
-  watch(
-    () => props.regions.length,
-    () => {
-      if (mounted.value) void loadGeometry()
-    }
   )
 
   const { entered } = useChartEntrance({ show: showMap, ready: mounted })

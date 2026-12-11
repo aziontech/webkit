@@ -228,12 +228,11 @@
                       v-if="row.bytes !== null"
                       :bytes="row.bytes"
                     />
-                    <template v-else>-</template>
+                    <template v-else>—</template>
                   </span>
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <TableCellTime
-                    v-if="row.modifiedAt"
                     :value="row.modifiedAt"
                     :author="row.author"
                   />

@@ -1,5 +1,5 @@
 <script setup>
-  import CopyCommandSection from '@aziontech/ui/copy-command-section'
+  import ConsoleApplicationScene from '@aziontech/ui/assets/console-application-scene'
   import HeroSection from '@aziontech/ui/hero-section'
 </script>
 
@@ -43,7 +43,7 @@
       :primary-action="{ label: 'Start for free', href: '/signup' }"
     >
       <template #bottom>
-        <CopyCommandSection value="npm create azion@latest" />
+        <ConsoleApplicationScene :width="760" />
       </template>
     </HeroSection>
   </div>

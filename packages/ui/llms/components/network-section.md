@@ -60,7 +60,7 @@
 - The `stats` floor is a `stats` row under a rule; `stats` picks its own column count so no cell is left empty
 - Claims: a chip is `h-6` with `text-label-sm` below the small breakpoint and `h-7` with `text-label-md` from it; a claim with `mobile: false` carries `data-mobile="hidden"` and is hidden below the medium breakpoint
 - Anchor: the root carries `id` = `anchor` when set, with a scroll margin so a `#hash` jump clears a sticky header
-- The map renders twice: a faded top-right world from the medium breakpoint up, a centered masked world below it, framed close on the network (`scale` 3.3); both are `network-map`'s own animation
+- The map renders twice: a faded world parked at the top inline end (top right, fading to the left; top left, fading to the right under `dir="rtl"`, so the unmirrored geography always faces away from the copy) from the medium breakpoint up, a centered masked world below it, framed close on the network (`scale` 3.3); both are `network-map`'s own animation
 
 ## Accessibility
 
@@ -73,7 +73,7 @@
 
 ## Right-to-left
 
-- Layout: logical utilities and the composed components' own mirroring, so the network map, title, chips and floor fill from the inline start.
+- Layout: logical utilities and the composed components' own mirroring, so the title, chips and floor fill from the inline start; the map's geography does not mirror (a picture edge), so the band reads the text direction (`useDirection`) and parks the wide map at the inline end, its fade toward the copy.
 - Icons: action chevrons mirror (owned by `button`).
 - Keyboard: unchanged.
 

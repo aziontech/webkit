@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: e997004c7912963917e771b13219abd4d73b757d2aa42254105cce85a8ff0250
+checksum: cd197bd3744bd6d8f5b6d90cf5f3f2fcc859481286c48d2fe509dc7a22505ef8
 ---
 
 # FeatureWidgetsSection — Component Spec
@@ -106,6 +106,7 @@ The "three ways to start" band of a product page: a centered section title with 
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing
 - A scene and an illustration share one inset: `var(--spacing-xl)` from the cell's top and side edges, so no art runs into the cell frame.
+- Media height: a scene takes a fixed height and an illustration a fixed 2:1 box it is contained in, so the sentences of sibling cells start on one line whatever each drawing's ratio.
 
 ## Motion & Animations
 

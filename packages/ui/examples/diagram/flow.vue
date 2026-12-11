@@ -58,7 +58,7 @@
 </script>
 
 <template>
-  <div class="max-w-[640px]">
+  <div class="mx-auto w-full max-w-(--container-xl)">
     <Diagram :spec="spec" />
   </div>
 </template>

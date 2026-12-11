@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { DropdownMenuItemValue, TableColumn } from '@aziontech/ui/data-table'
@@ -37,7 +36,7 @@
     domains?: DomainsCardDomain[]
     /** The domains request is in flight: the table shows its loading state. */
     loading?: boolean
-    /** Why the domains failed to load, shown in a danger alert with Retry in place of the table. */
+    /** Why the domains failed to load, shown with Retry in the table's failed state. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DomainsCardLabels
@@ -83,21 +82,15 @@
   >
     <template #default>
       <div class="flex min-w-0 flex-col">
-        <Alert
-          v-if="error"
-          severity="danger"
-          :label="error"
-          :action-label="copy.retry"
-          @action="(event: MouseEvent) => emit('retry', event)"
-        />
         <DataTable
-          v-else
           :data="domains"
           :columns="columns"
           row-key="id"
           :bordered="false"
           stackable
           :loading="loading"
+          :error="error"
+          @retry="(event: MouseEvent) => emit('retry', event)"
         >
           <template #cell-environment="{ value }">
             <TableCellCategory
@@ -174,6 +167,7 @@
           >
           <Button
             type="button"
+            class="ms-auto"
             :label="copy.addDomain"
             variant="outline"
             size="medium"

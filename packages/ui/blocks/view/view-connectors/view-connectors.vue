@@ -25,7 +25,11 @@
   import { resourceCode } from '@aziontech/ui/utils/resource-definition'
   import { computed, ref, watch } from 'vue'
 
-  import { connectorLabel, connectorResourceOf } from './lib/connector-resource'
+  import {
+    connectorColumnSizes,
+    connectorLabel,
+    connectorResourceOf
+  } from './lib/connector-resource'
   import { CONNECTORS_COPY, type ConnectorsCopy } from './lib/connectors-copy'
   import ConnectorRowActions from './parts/connector-row-actions.vue'
   import { sampleConnectors } from './sample'
@@ -127,7 +131,8 @@
       sortable: column.sortable ?? false,
       principal: index === 0,
       hideable: index !== 0,
-      narrow: column.narrow ? undefined : false
+      narrow: column.narrow ? undefined : false,
+      ...connectorColumnSizes[column.key]
     })),
     { id: 'actions', type: 'action', hideable: false }
   ])

@@ -9,7 +9,6 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -21,6 +20,7 @@
     sampleProfileAccount
   } from './settings-form.sample'
   import { useCardSave } from './settings-form.use-card-save'
+  import ProfileLoading from './settings-form-parts-profile-loading.vue'
   import ProfileAddressGroup from './settings-form-profile-address-group.vue'
   import ProfileAppearanceGroup from './settings-form-profile-appearance-group.vue'
   import ProfileCompanyGroup from './settings-form-profile-company-group.vue'
@@ -159,28 +159,11 @@
               mode="out-in"
               enter-active-class="animate-content-enter motion-reduce:animate-none"
             >
-              <div
+              <ProfileLoading
                 v-if="loading"
-                class="mt-(--layout-section-gap) flex min-w-0 flex-col gap-(--layout-section-gap)"
-                role="status"
-                aria-busy="true"
-                :aria-label="copy.accountLoading"
-              >
-                <Card
-                  v-for="section in 3"
-                  :key="section"
-                >
-                  <template #default>
-                    <div class="flex flex-col gap-(--spacing-md)">
-                      <Skeleton
-                        v-for="row in 3"
-                        :key="row"
-                        height="2.5rem"
-                      />
-                    </div>
-                  </template>
-                </Card>
-              </div>
+                class="mt-(--layout-section-gap)"
+                :labels="labels"
+              />
               <div
                 v-else-if="error"
                 class="mt-(--layout-section-gap)"

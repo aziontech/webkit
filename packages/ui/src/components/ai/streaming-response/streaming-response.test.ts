@@ -451,6 +451,10 @@ describe('StreamingResponse', () => {
       expect(inline?.querySelector('.katex-html')).toHaveAttribute('aria-hidden', 'true')
       expect(display).toHaveAttribute('data-display')
       expect(display?.querySelector('.katex-display')).toBeTruthy()
+      const mathml = inline?.querySelector<HTMLElement>('.katex-mathml')
+      await expect.poll(() => mathml && getComputedStyle(mathml).position).toBe('absolute')
+      expect(getComputedStyle(mathml!).clipPath).toBe('inset(50%)')
+      expect(getComputedStyle(mathml!).width).toBe('1px')
       await expectNoA11yViolations(container)
     })
 

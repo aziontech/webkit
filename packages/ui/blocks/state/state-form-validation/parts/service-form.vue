@@ -79,7 +79,7 @@
     await nextTick()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     document
-      .getElementById('ev-origin-heading')
+      .querySelector('#ev-origin-heading h2')
       ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     document.getElementById('ev-origin')?.focus({ preventScroll: true })
   }

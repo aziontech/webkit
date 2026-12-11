@@ -14,6 +14,7 @@
       <CopyButton
         value="https://storage.example.com/site-assets.zip"
         aria-label="Copy link"
+        size="small"
       />
     </template>
   </FilePreview>

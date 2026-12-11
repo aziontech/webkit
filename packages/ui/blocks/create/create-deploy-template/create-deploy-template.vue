@@ -140,7 +140,7 @@
       class="animate-page-enter motion-reduce:animate-none relative min-w-0 flex-1 overflow-auto"
     >
       <div
-        class="layout-column-focused relative flex min-h-full flex-col items-center gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl)"
+        class="layout-column-focused layout-boundary-inline relative flex min-h-full flex-col items-center gap-(--spacing-xl) py-(--spacing-2xl)"
       >
         <Card class="w-full">
           <template #default>

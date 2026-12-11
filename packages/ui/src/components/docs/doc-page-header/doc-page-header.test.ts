@@ -306,6 +306,7 @@ describe('DocPageHeader', () => {
     const { getByRole } = render(Actions)
     const source = getByRole('link', { name: /Edit this page/ })
     expect(source.querySelector('i.az-arrow-up-right')).toHaveAttribute('aria-hidden', 'true')
+    expect(source.querySelector('i.az-arrow-up-right')).toHaveClass('rtl:-scale-x-100')
     const internal = getByRole('link', { name: 'Agent setup' })
     expect(internal.querySelector('i.az-arrow-up-right')).toBeNull()
   })

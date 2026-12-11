@@ -24,6 +24,7 @@
 
 <template>
   <CreateTeamPage
+    class="max-h-(--demo-viewport-height)"
     :saving="saving"
     @submit="onSubmit"
   />

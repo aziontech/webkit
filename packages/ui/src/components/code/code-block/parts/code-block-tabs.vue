@@ -124,6 +124,10 @@
     'focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[state=active]:text-(--text-default) ' +
     'motion-reduce:transition-none'
+
+  const INDICATOR_CLASS =
+    'pointer-events-none absolute inset-y-0 z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +
+    'transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>
@@ -140,7 +144,7 @@
     >
       <span
         v-show="visible"
-        class="pointer-events-none absolute inset-y-0 z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        :class="INDICATOR_CLASS"
         :style="{ left: '0', width: `${width}px`, transform: `translate3d(${offset}px, 0, 0)` }"
         :data-testid="`${testId}__indicator`"
         aria-hidden="true"

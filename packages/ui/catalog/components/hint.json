@@ -13,7 +13,7 @@
    "type": "'top' | 'bottom' | 'start' | 'end' | 'auto'",
    "default": "'bottom'",
    "required": "false",
-   "doc": "Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room."
+   "doc": "Side of the glyph the note opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below."
   },
   {
    "name": "href",

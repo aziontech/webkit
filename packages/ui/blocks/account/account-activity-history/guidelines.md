@@ -33,7 +33,7 @@ Refresh and Download CSV as outlined icon buttons in tooltips, then `CollectionP
 
 ### E. Event table — `Card`, `DataTable`, `DataTablePagination`, `TableCellTime`, `Tag`, `CopyButton`, `useCollection` (required)
 
-One `useCollection` over the events in the period, sorted by Date descending, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Event (sentence in past tense naming the object), Category as a `TableCellCategory` with one icon per category (Sign-in, Security, Deploy, Users, Billing): a category is not a status, so it never borrows the info, warning, success or brand colours, User, IP address (left to right, with a `CopyButton` named `Copy IP address`), and Date through `TableCellTime` (relative, exact time on the tooltip).
+One `useCollection` over the events in the period, sorted by Date descending, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Event (sentence in past tense naming the object; the one flexible column, so it fills the card at the same width whether the rows are loading, filtered out or shown, and wraps to two lines on a phone), Date through `TableCellTime` (relative, exact time on the tooltip; second, so the sorted column and the time each event happened stay in view on a tablet without scrolling sideways), Category as a `TableCellCategory` with one icon per category (Sign-in, Security, Deploy, Users, Billing): a category is not a status, so it never borrows the info, warning, success or brand colours, User, and IP address (left to right, with a `CopyButton` named `Copy IP address`). The pager shows only while rows match: a no-match table shows its empty state alone.
 
 ### F. No match and empty period — `EmptyState` (required)
 

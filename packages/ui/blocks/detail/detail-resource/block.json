@@ -62,6 +62,8 @@
     "azion-application.ts",
     "parts/application-deployments-tab.vue",
     "parts/application-versions-tab.vue",
+    "parts/application-tab-panels.vue",
+    "parts/application-overview.vue",
     "parts/resource-get-started.vue",
     "parts/resource-load-state.vue",
     "parts/resource-not-found.vue",

@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-15
 last_updated: 2026-12-11
-checksum: 04f31a340d98fadb45e376f19e354f70660ff218e2b165cc35ea374451f9ee16
+checksum: 8859310b1f99b9b1e81959299564c595195768d8121ee91a0d1cfbe9db50d1d1
 ---
 
 # ArticleIndexSection — Component Spec
@@ -148,6 +148,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon) renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clears every filter
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
+- Row height: the cover fills its cell (`object-cover`) and never sizes the row, so every row of the index takes the height of its copy whatever the image ratio.
 - Broken cover: an `image` that fails to load is dropped, so the cover shows its `mark` when it has one and otherwise the plain `--bg-surface` panel, never the browser's broken-image glyph.
 - A row whose `target` is `_blank` opens in a new tab (with `rel="noopener noreferrer"`)
 - `categoryParam` (`category-search`): on mount (client only) a query value that matches one of `categories` selects it and scrolls the band into view

@@ -25,7 +25,7 @@
 </script>
 
 <template>
-  <div class="min-w-0 max-w-full lg:sticky lg:top-(--spacing-xl) lg:my-auto">
+  <div class="min-w-0 max-w-full lg:sticky lg:top-0">
     <div
       class="relative hidden h-[calc(100dvh-12rem)] max-h-(--container-xl) min-h-(--container-sm) overflow-hidden ltr:mask-r-from-72% rtl:mask-l-from-72% mask-b-from-80% lg:block"
     >

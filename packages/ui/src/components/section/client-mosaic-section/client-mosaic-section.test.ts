@@ -278,6 +278,19 @@ describe('ClientMosaicSection', () => {
     )
   })
 
+  it('widens the mark before each hole a wrapped wide story leaves on a tablet', () => {
+    const { container } = render(OrderedCells)
+
+    const widened = Array.from(container.querySelectorAll('[data-tablet-span]')).map((cell) => [
+      cell.querySelector('a')?.getAttribute('aria-label'),
+      cell.getAttribute('data-tablet-span')
+    ])
+    expect(widened).toEqual([
+      ['Renner', '2'],
+      ['NZN', '2']
+    ])
+  })
+
   it('widens no mark when the tablet rows are full', () => {
     const { container } = render(ClientMosaicSection, {
       props: {

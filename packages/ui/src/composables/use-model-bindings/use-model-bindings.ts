@@ -1,6 +1,6 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 
-export type ModelBindings<T extends Record<string, Ref>> = {
+export type UseModelBindingsValue<T extends Record<string, Ref>> = {
   [K in keyof T & string]: T[K]['value']
 } & {
   [K in keyof T & string as `onUpdate:${K}`]: (value: T[K]['value']) => void
@@ -8,7 +8,7 @@ export type ModelBindings<T extends Record<string, Ref>> = {
 
 export function useModelBindings<T extends Record<string, Ref>>(
   models: T
-): ComputedRef<ModelBindings<T>> {
+): ComputedRef<UseModelBindingsValue<T>> {
   return computed(() => {
     const bindings: Record<string, unknown> = {}
     for (const [key, model] of Object.entries(models)) {
@@ -17,6 +17,6 @@ export function useModelBindings<T extends Record<string, Ref>>(
         model.value = value
       }
     }
-    return bindings as ModelBindings<T>
+    return bindings as UseModelBindingsValue<T>
   })
 }

@@ -143,6 +143,22 @@ describe('useAppNavigation', () => {
     ).toBe('')
   })
 
+  it('matches the app root only exactly, so an unmapped page under a base path marks nothing', () => {
+    const { hrefOf } = setup()
+    const groups = [
+      {
+        items: [
+          { id: 'home', label: 'Overview', href: '/app' },
+          { id: 'deployments', label: 'Deployments', href: '/app/deployments' },
+          { id: 'domains', label: 'Domains', href: '/app/domains' }
+        ]
+      }
+    ]
+    expect(matchActiveId(groups, '/app', hrefOf)).toBe('home')
+    expect(matchActiveId(groups, '/app/services/1020655', hrefOf)).toBe('')
+    expect(matchActiveId(groups, '/app/deployments/1048207', hrefOf)).toBe('deployments')
+  })
+
   it('lists only enabled rows with a destination in the palette', () => {
     const blocks = navPaletteGroups([
       {

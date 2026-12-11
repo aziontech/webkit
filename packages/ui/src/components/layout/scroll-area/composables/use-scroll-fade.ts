@@ -68,11 +68,14 @@ const fadeEdges = (
   )
   const size = Math.max(0, Math.min(MAX_FADE, Math.round(span * MAX_FADE_RATIO)))
   const clamp = (distance: number) => Math.max(0, Math.min(size, Math.round(distance)))
+  const rtl = horizontal && globalThis.getComputedStyle(el).direction === 'rtl'
+  const fromStart = Math.abs(el.scrollLeft)
+  const toEnd = el.scrollWidth - el.clientWidth - fromStart
   return {
     top: vertical ? clamp(el.scrollTop) : 0,
     bottom: vertical ? clamp(el.scrollHeight - el.clientHeight - el.scrollTop) : 0,
-    left: horizontal ? clamp(el.scrollLeft) : 0,
-    right: horizontal ? clamp(el.scrollWidth - el.clientWidth - el.scrollLeft) : 0,
+    left: horizontal ? clamp(rtl ? toEnd : fromStart) : 0,
+    right: horizontal ? clamp(rtl ? fromStart : toEnd) : 0,
     cover,
     size
   }

@@ -14,9 +14,9 @@
     ctx: SelectRootContext
     /** Test id of the trigger; its inner parts derive theirs from it. */
     testId: string
-    /** Isolates the shown value from the trigger's own direction and marks it as the value part. */
+    /** Marks the shown value as the value part, so a composing component can style it. */
     isolated?: boolean
-    /** Base direction of the isolated value. */
+    /** Base direction of the shown value. */
     valueDir?: 'ltr' | 'rtl' | 'auto'
   }
   const props = defineProps<SelectTriggerButtonProps>()
@@ -40,11 +40,12 @@
     'data-[invalid]:border-(--danger-border) data-[invalid]:focus-visible:ring-(--danger) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:hover:border-(--border-input) ' +
     'data-[disabled]:focus-visible:ring-0 data-[disabled]:focus-visible:ring-offset-0 ' +
+    'disabled:cursor-not-allowed disabled:bg-(--bg-disabled) disabled:text-(--text-disabled) disabled:hover:border-(--border-input) ' +
     'data-[readonly]:cursor-default'
 
   const CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-(--text-muted) ' +
-    'group-data-[disabled]:text-(--text-disabled) ' +
+    'group-data-[disabled]:text-(--text-disabled) group-disabled:text-(--text-disabled) ' +
     'transition-[rotate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
 </script>
@@ -68,19 +69,22 @@
     />
     <slot name="leading" />
     <span
-      class="flex-1 truncate text-start data-[filled=false]:text-(--text-muted) group-data-[disabled]:text-(--text-disabled)"
+      class="flex min-w-0 flex-1 overflow-hidden text-start data-[filled=false]:text-(--text-muted) group-data-[disabled]:text-(--text-disabled) group-disabled:text-(--text-disabled)"
       :data-filled="ctx.filled.value"
       :data-slot="isolated ? 'value' : undefined"
       :data-testid="`${testId}__value`"
     >
       <bdi
-        v-if="isolated && ctx.filled.value"
+        v-if="ctx.filled.value"
         :dir="valueDir"
+        class="min-w-0 truncate"
         >{{ ctx.displayValue.value }}</bdi
       >
-      <template v-else>{{
-        ctx.filled.value ? ctx.displayValue.value : ctx.placeholder.value
-      }}</template>
+      <span
+        v-else
+        class="min-w-0 truncate"
+        >{{ ctx.placeholder.value }}</span
+      >
     </span>
     <slot name="trailing" />
     <i

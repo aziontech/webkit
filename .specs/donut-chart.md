@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 83808d7192e3691becaec80b9884f2218b63100a1b731df025c481472f223756
+checksum: be87f0bb25cd891ff210f4f3a1fbb715b561fea05875137094308a58475353eb
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-11
@@ -13,7 +13,7 @@ last_updated: 2026-12-11
 
 ## Purpose
 
-A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system. Each slice is the sum of its series values, so a time series passes straight in as its share of the range.
+A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. The legend is at least 14 rem and at most `--container-3xs` (256 px) wide, so each value stays next to its name on a wide card, and when the ring and a 14 rem legend do not fit side by side (a phone, every size) the legend wraps under the ring instead of truncating its names. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system. Each slice is the sum of its series values, so a time series passes straight in as its share of the range.
 
 ## When to use
 

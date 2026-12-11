@@ -4,7 +4,7 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 8
-checksum: 60104de61f91abced31b62bc0ccc18f92fe9130f6b780789ab803e17fb5dde28
+checksum: 98f0c12853aff319834f38b57fe4329fa63566ac17a06c6d5c1ad7b47349d94a
 created: 2026-05-22
 last_updated: 2026-12-11
 ---
@@ -52,7 +52,7 @@ The shell inside an overlay: a sized surface with a header for the title and the
 <template>
   <Panel size="medium">
     <Panel.Header>
-      <h2 class="text-heading-sm text-(--text-default)">Cache settings</h2>
+      <h2 class="text-title-lg text-(--text-default)">Cache settings</h2>
     </Panel.Header>
     <Panel.Body>
       <p class="text-body-sm text-(--text-muted)">
@@ -60,14 +60,16 @@ The shell inside an overlay: a sized surface with a header for the title and the
       </p>
     </Panel.Body>
     <Panel.Footer>
-      <Button
-        label="Cancel"
-        variant="outline"
-      />
-      <Button
-        label="Save"
-        variant="primary"
-      />
+      <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
+        <Button
+          label="Cancel"
+          variant="outline"
+        />
+        <Button
+          label="Save"
+          variant="primary"
+        />
+      </div>
     </Panel.Footer>
   </Panel>
 </template>

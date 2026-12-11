@@ -31,7 +31,7 @@
           <dt class="text-(--text-muted)">Region</dt>
           <dd class="text-(--text-default)">United States</dd>
           <dt class="text-(--text-muted)">Last deploy</dt>
-          <dd class="text-(--text-default)">2026-11-12 14:30 UTC</dd>
+          <dd class="text-(--text-default)"><bdi>2026-11-12 14:30 UTC</bdi></dd>
           <dt class="text-(--text-muted)">Domain</dt>
           <dd class="text-(--text-default)"><bdi>app.example.com</bdi></dd>
         </dl>

@@ -22,7 +22,7 @@
   export interface HintProps {
     /** The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description. */
     content: string
-    /** Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room. */
+    /** Side of the glyph the note opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. */
     side?: HintSide | 'auto'
     /** Docs URL linked under the note; empty renders no link. */
     href?: string

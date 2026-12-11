@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Link from '@aziontech/ui/link'
@@ -10,8 +9,10 @@
 
   import { mfaAccount } from './auth-sign-in.sample'
   import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { codeNotice } from './auth-sign-in.sign-in-rules'
   import { type AuthCodeFailure, useCodeCheck } from './auth-sign-in.use-code-check'
   import AuthCard from './auth-sign-in-auth-card.vue'
+  import SignInNotice from './auth-sign-in-sign-in-notice.vue'
 
   /** The code the person entered and which kind it is. */
   export interface MfaCodeValue {
@@ -103,6 +104,9 @@
     if (props.loading || !props.error || props.error === 'rejected') return ''
     return props.error === 'unreachable' ? copy.value.codeUnreachable : props.error
   })
+  const cardNotice = computed(() =>
+    codeNotice(props.verified ? copy.value.signedIn : '', notice.value, props.error)
+  )
 
   const switchMethod = () => {
     recovery.value = !recovery.value
@@ -120,29 +124,13 @@
         :description="recovery ? copy.verifyRecoveryDescription : copy.verifyAppDescription"
       />
 
-      <Alert
-        key="alert-1"
-        v-if="verified"
-        severity="success"
-        size="small"
-        :label="copy.signedIn"
+      <SignInNotice
+        v-if="cardNotice"
+        :notice="cardNotice"
+        :retry-label="copy.retry"
+        :loading="loading"
+        @retry="verify"
       />
-      <Alert
-        key="alert-2"
-        v-else-if="notice"
-        :severity="error === 'unreachable' ? 'warning' : 'danger'"
-        size="small"
-      >
-        {{ notice }}
-        <template #actions>
-          <Button
-            :label="copy.retry"
-            variant="secondary"
-            size="small"
-            @click="verify"
-          />
-        </template>
-      </Alert>
 
       <form
         class="flex flex-col gap-(--spacing-lg)"

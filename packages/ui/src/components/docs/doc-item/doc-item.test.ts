@@ -101,7 +101,9 @@ describe('DocItem', () => {
       const { container } = render(DocItem, {
         props: { title: 'T', href: 'https://github.com/aziontech', target: '_blank' }
       })
-      expect(container.querySelector('.az-arrow-up-right')).not.toBeNull()
+      const arrow = container.querySelector('.az-arrow-up-right')
+      expect(arrow).not.toBeNull()
+      expect(arrow?.classList.contains('rtl:-scale-x-100')).toBe(true)
       expect(container.querySelector('.az-chevron-right')).toBeNull()
       const anchor = container.querySelector('a')
       expect(anchor?.getAttribute('target')).toBe('_blank')

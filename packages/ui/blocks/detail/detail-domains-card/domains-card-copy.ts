@@ -10,8 +10,7 @@ export const DOMAINS_CARD_COPY = {
   delete: 'Delete',
 
   emptyTitle: 'No domains yet',
-  emptyDescription: 'Add a domain so this resource answers on your own hostname.',
-  retry: 'Retry'
+  emptyDescription: 'Add a domain so this resource answers on your own hostname.'
 }
 
 export type DomainsCardCopy = typeof DOMAINS_CARD_COPY

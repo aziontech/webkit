@@ -14,18 +14,23 @@
         "ariaLabel": "Pro plan features",
         "items": [
           {
-            "label": "Unlimited applications"
+            "label": "Unlimited applications",
+            "description": "Deploy as many applications as your projects need."
           },
           {
-            "label": "Unlimited workloads"
+            "label": "Unlimited workloads",
+            "description": "Serve each application from as many workloads as you run."
           },
           {
-            "label": "Custom domains"
+            "label": "Custom domains",
+            "description": "Serve every application from your own domain, with managed certificates."
           },
           {
-            "label": "Priority support"
+            "label": "Priority support",
+            "description": "Reach the support team by chat and get an answer within one business day."
           }
-        ]
+        ],
+        "columns": 2
       }
     }
   }

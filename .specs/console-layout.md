@@ -3,9 +3,9 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 19
+spec_version: 20
 template: 2
-checksum: 26123d6ac93f09c7b1566df684b502bb6a17701976319e2a165adf333daedf6f
+checksum: 9a7187a697d6ae147525dab381a0dd904a871af4ff773d1a87f246fb9bdb1aba
 created: 2026-11-12
 last_updated: 2026-12-11
 ---
@@ -226,7 +226,7 @@ packages/ui/src/components/layout/console-layout/
 - Page trail: registered on mount, so the server render shows the layout's trail and the page trail replaces it after hydration (no mismatch); use `breadcrumbs` when the first server paint must show it.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigate` still fires, so the handler decides.
 - Active navigation row: `SidebarMenu`'s `activeKey`; a row inside a drill level opens that level, a row inside an inline row expands it. On mount, when the rail (or the compact drawer) is rendered and whenever the active row changes, the rail's own scroller brings the row clear of the `ScrollArea` fade: a row already clear of the fade band (a sixth of the rail, at most 64 px, or the scroller's `scroll-padding` when larger) stays where it is; any other row is centred in the rail, with an instant jump (no smooth scroll), the same in left-to-right and right-to-left; the page never scrolls.
-- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding; it collapses with CSS (`:empty`) when the slot renders only a false `v-if`, so the server render and the client agree.
+- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding on its top and sides, and the navigation follows it at `--layout-group-gap` (not the page boundary the menu keeps under the wordmark rule when there is no switcher); the switcher is never overlapped by the navigation, so its whole box takes a click. When the slot renders only a false `v-if`, the region turns with CSS (`:empty`) into a spacer that restores the page boundary under the wordmark rule, so the server render and the client agree.
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the page body owns its states).
 
 ## Motion & Animations

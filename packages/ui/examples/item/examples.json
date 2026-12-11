@@ -64,7 +64,7 @@
     },
     {
       "name": "Option",
-      "summary": "`variant=\"option\"` rows under a search field: the 38 px chooser row of a create flow (a workload, a host). Each row is a `clickable` Item, so the row is a native button; the pressed one fills with the selected surface and shows a check. The variant sets its own density, so `size` does not change it.",
+      "summary": "`variant=\"option\"` rows under a search field: the 40 px chooser row of a create flow, as tall as the `large` search field above it (a workload, a host). Each row is a `clickable` Item, so the row is a native button; the pressed one fills with the selected surface and shows a check. The variant sets its own density, so `size` does not change it.",
       "file": "option.vue"
     }
   ]

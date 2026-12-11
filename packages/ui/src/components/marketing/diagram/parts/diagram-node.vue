@@ -33,18 +33,18 @@
 
   const APP_CLASS =
     'flex w-full max-w-(--size-72) flex-col gap-(--spacing-sm) rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) p-(--spacing-sm) ' +
-    '[mask-image:linear-gradient(to_bottom,black_60%,transparent)] @5xl:w-(--size-44)'
+    '[mask-image:linear-gradient(to_bottom,black_60%,transparent)] @[69rem]:w-(--size-44)'
 
   const ITEM_CLASS =
     'relative flex w-full max-w-(--size-72) items-center gap-(--spacing-sm) rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) ' +
-    'px-(--spacing-md) py-(--spacing-sm) shadow-(--shadow-xs) @5xl:w-(--size-72) ' +
+    'px-(--spacing-md) py-(--spacing-sm) shadow-(--shadow-xs) @[69rem]:w-(--size-72) ' +
     'data-[lit]:border-(--primary) data-[lit]:before:pointer-events-none data-[lit]:before:absolute data-[lit]:before:inset-0 data-[lit]:before:rounded-[inherit] ' +
     "data-[lit]:before:content-[''] " +
     'data-[lit]:before:shadow-[calc(var(--spacing-5)*-1)_0_var(--spacing-11)_calc(var(--spacing-4)*-1)_var(--accent),var(--spacing-5)_0_var(--spacing-11)_calc(var(--spacing-4)*-1)_var(--primary),0_0_var(--spacing-5)_calc(var(--spacing-2)*-1)_var(--primary)]'
 
   const CARD_CLASS =
     'relative flex w-full max-w-(--size-72) flex-col rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) shadow-(--shadow-xs) ' +
-    '@5xl:w-(--size-60) ' +
+    '@[69rem]:w-(--size-60) ' +
     'data-[lit]:border-(--primary) data-[lit]:before:pointer-events-none data-[lit]:before:absolute data-[lit]:before:inset-0 data-[lit]:before:rounded-[inherit] ' +
     "data-[lit]:before:content-[''] " +
     'data-[lit]:before:shadow-[calc(var(--spacing-5)*-1)_0_var(--spacing-11)_calc(var(--spacing-4)*-1)_var(--accent),var(--spacing-5)_0_var(--spacing-11)_calc(var(--spacing-4)*-1)_var(--primary),0_0_var(--spacing-5)_calc(var(--spacing-2)*-1)_var(--primary)]'
@@ -53,7 +53,7 @@
 <template>
   <div
     v-if="node.type === 'pill'"
-    class="flex items-center @5xl:h-(--size-20)"
+    class="flex items-center @[69rem]:h-(--size-20)"
   >
     <span
       v-bind="$attrs"
@@ -151,7 +151,7 @@
       <span class="truncate text-label-sm text-(--text-default)">{{ node.title }}</span>
       <span
         v-if="node.eyebrow"
-        class="truncate pb-(--spacing-1) text-label-code-sm text-(--text-muted)"
+        class="truncate pb-(--spacing-1) text-body-code-sm text-(--text-muted)"
         >{{ node.eyebrow }}</span
       >
     </span>

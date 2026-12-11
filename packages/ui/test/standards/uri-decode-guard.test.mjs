@@ -40,13 +40,27 @@ export function unguardedDecodes(text) {
 
 test('fires on a decode outside a try block', () => {
   assert.deepEqual(unguardedDecodes('const a = 1\nconst id = decodeURIComponent(hash)\n'), [2])
-  assert.deepEqual(unguardedDecodes('function f(s) {\n  if (s) {\n    return decodeURI(s)\n  }\n}\n'), [3])
-  assert.deepEqual(unguardedDecodes('try {\n  x()\n} catch {}\nconst id = decodeURIComponent(h)\n'), [4])
+  assert.deepEqual(
+    unguardedDecodes('function f(s) {\n  if (s) {\n    return decodeURI(s)\n  }\n}\n'),
+    [3]
+  )
+  assert.deepEqual(
+    unguardedDecodes('try {\n  x()\n} catch {}\nconst id = decodeURIComponent(h)\n'),
+    [4]
+  )
 })
 
 test('stays silent on a decode inside a try block', () => {
-  assert.deepEqual(unguardedDecodes('try {\n  return decodeURIComponent(segment)\n} catch {\n  return segment\n}\n'), [])
-  assert.deepEqual(unguardedDecodes('try {\n  if (a) { b() }\n  id = decodeURI(id)\n} catch {}\n'), [])
+  assert.deepEqual(
+    unguardedDecodes(
+      'try {\n  return decodeURIComponent(segment)\n} catch {\n  return segment\n}\n'
+    ),
+    []
+  )
+  assert.deepEqual(
+    unguardedDecodes('try {\n  if (a) { b() }\n  id = decodeURI(id)\n} catch {}\n'),
+    []
+  )
   assert.deepEqual(unguardedDecodes("const label = 'decodeURIComponent'\n"), [])
 })
 

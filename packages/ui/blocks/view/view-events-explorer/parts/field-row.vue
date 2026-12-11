@@ -142,7 +142,7 @@
             @click="emit('toggle-value', entry.value)"
           >
             <span class="flex min-w-0 flex-1 items-center gap-(--spacing-xs)">
-              <span class="min-w-0 flex-1 truncate text-label-code-sm text-(--text-default)">
+              <span class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)">
                 {{ formatFieldValue(field, entry.value, formatNumber) }}
               </span>
               <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)">

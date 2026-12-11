@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 37bf696e3a78f71145dd042da936ae894897f69e2f0dc35233a543045dab950f
+checksum: b400c8b1becb746f1ff52aca88c687b2b51b79ccab1cae0bc9bc01ae4f1ae5b6
 created: 2026-11-16
 last_updated: 2026-12-11
 ---
@@ -70,18 +70,18 @@ The preview of one stored file in a storage or object browser, or of a document 
 
 ## Props
 
-| Prop        | Type      | Default   | Required | JSDoc                                                                                                                                                                                                                |
-| ----------- | --------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fileName`  | `string`  | —         | true     | Name of the file, shown in the header and used as the image's alternative text.                                                                                                                                      |
-| `mimeType`  | `string`  | `''`      | false    | Media type of the file (`image/png`, `application/json`). Empty reads the type from the file extension.                                                                                                              |
-| `bytes`     | `number`  | undefined | false    | Size of the whole file in bytes, shown beside the type. Unset hides the size.                                                                                                                                        |
-| `src`       | `string`  | `''`      | false    | URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. A blob or data PDF draws only when its bytes are typed application/pdf. Set, it wins over `base64`. |
-| `base64`    | `string`  | `''`      | false    | Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them.                       |
-| `content`   | `string`  | `''`      | false    | Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`.                                                                                       |
-| `maxLength` | `number`  | `20000`   | false    | Characters of text shown before the rest is cut, with a note that says how much is shown.                                                                                                                            |
-| `deferRemote` | `boolean` | `false` | false | Holds an http or https `src` from another origin behind a Load button, so the browser fetches nothing until the reader asks. Set it when the file comes from model or tool output, or any source the page does not control. |
-| `loading`   | `boolean` | `false`   | false    | Shows a placeholder in the body while the app fetches the file; the header stays.                                                                                                                                    |
-| `error`     | `string`  | `''`      | false    | Why the preview could not load. Set, the body shows the error state with this text.                                                                                                                                  |
+| Prop          | Type      | Default   | Required | JSDoc                                                                                                                                                                                                                       |
+| ------------- | --------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fileName`    | `string`  | —         | true     | Name of the file, shown in the header and used as the image's alternative text.                                                                                                                                             |
+| `mimeType`    | `string`  | `''`      | false    | Media type of the file (`image/png`, `application/json`). Empty reads the type from the file extension.                                                                                                                     |
+| `bytes`       | `number`  | undefined | false    | Size of the whole file in bytes, shown beside the type. Unset hides the size.                                                                                                                                               |
+| `src`         | `string`  | `''`      | false    | URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. A blob or data PDF draws only when its bytes are typed application/pdf. Set, it wins over `base64`.        |
+| `base64`      | `string`  | `''`      | false    | Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them.                              |
+| `content`     | `string`  | `''`      | false    | Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`.                                                                                              |
+| `maxLength`   | `number`  | `20000`   | false    | Characters of text shown before the rest is cut, with a note that says how much is shown.                                                                                                                                   |
+| `deferRemote` | `boolean` | `false`   | false    | Holds an http or https `src` from another origin behind a Load button, so the browser fetches nothing until the reader asks. Set it when the file comes from model or tool output, or any source the page does not control. |
+| `loading`     | `boolean` | `false`   | false    | Shows a placeholder in the body while the app fetches the file; the header stays.                                                                                                                                           |
+| `error`       | `string`  | `''`      | false    | Why the preview could not load. Set, the body shows the error state with this text.                                                                                                                                         |
 
 ## Events
 
@@ -91,9 +91,9 @@ The preview of one stored file in a storage or object browser, or of a document 
 
 ## Slots
 
-| Slot      | Scope | Notes                                                            |
-| --------- | ----- | ---------------------------------------------------------------- |
-| `actions` | —     | More actions in the header, before Download (copy link, delete). |
+| Slot      | Scope | Notes                                                                                                                      |
+| --------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| `actions` | —     | More actions in the header, before Download (copy link, delete); pass them `size="small"` so they match Download's height. |
 
 ## States
 

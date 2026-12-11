@@ -127,6 +127,12 @@ describe('DocSteps', () => {
       const { container } = render(WithBody)
       await expectNoA11yViolations(container)
     })
+
+    it('shows step bodies inside DocProse, the contract a docs page renders them in', () => {
+      const { container } = render(WithBody)
+      const steps = container.querySelector('[data-testid="doc-steps"]')
+      expect(steps?.closest('[data-slot="doc-prose"]')).not.toBeNull()
+    })
   })
 
   describe('step titles are headings (OD-1129-4)', () => {

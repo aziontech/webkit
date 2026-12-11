@@ -29,7 +29,6 @@
       autocomplete: 'organization',
       type: 'text',
       label: 'Company',
-      half: true,
       required: true
     },
     {

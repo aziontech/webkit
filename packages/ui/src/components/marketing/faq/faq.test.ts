@@ -176,6 +176,15 @@ describe('Faq', () => {
     expect(getByTestId('registration-frame')).toBeInTheDocument()
   })
 
+  it('hands its top edge to the band above and ticks only the corners of the rule it draws', () => {
+    const { getByTestId } = render(Faq, { props: { title: TITLE, items, framed: true } })
+    const frame = getByTestId('registration-frame')
+
+    expect(frame).toHaveAttribute('data-borders', 'bottom')
+    expect(frame).toHaveAttribute('data-flush', 'top')
+    expect(frame).toHaveAttribute('data-marks', 'bottom-left bottom-right')
+  })
+
   it('keeps the heading and the questions in one band when framed', () => {
     const { getByRole } = render(Faq, { props: { title: TITLE, items, framed: true } })
 

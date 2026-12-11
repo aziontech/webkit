@@ -1,14 +1,15 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { h } from 'vue'
 
 import Changelog from '../../../../examples/doc-changelog-entry/changelog.vue'
 import Default from '../../../../examples/doc-changelog-entry/default.vue'
 import Releases from '../../../../examples/doc-changelog-entry/releases.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocChangelogEntry from './doc-changelog-entry.vue'
-
-// Browser mode loads no Tailwind — sticky column/rule/fade belong to the visual gate;
-// asserted here: structure, id derivation, aria-labelledby wiring, chips, testids.
 
 describe('DocChangelogEntry', () => {
   describe('rendering & testid', () => {
@@ -198,5 +199,34 @@ describe('DocChangelogEntry', () => {
       const { container } = render(Releases)
       await expectNoA11yViolations(container)
     })
+  })
+
+  describe('layout (styled)', () => {
+    afterEach(async () => {
+      await page.viewport(414, 896)
+    })
+
+    it.each([1280, 390])(
+      'starts a body that opens on a heading level with its date at %ipx',
+      async (width) => {
+        await page.viewport(width, 900)
+        const { container } = render({
+          render: () => h('div', { style: 'padding-top: 96px' }, [h(Changelog)])
+        })
+        const entries = [...container.querySelectorAll('[data-testid="doc-changelog-entry"]')]
+        const textTop = (el: Element) =>
+          el.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(el).paddingTop)
+        const gap = (entry: Element) => {
+          const date = entry.querySelector('h2')!
+          const first = entry.querySelector('[data-doc-chrome] ~ * > div:last-child > *')!
+          return width >= 768
+            ? textTop(first) - textTop(date)
+            : textTop(first) - date.getBoundingClientRect().bottom
+        }
+
+        expect(entries[0]!.querySelector('h3')).not.toBeNull()
+        expect(Math.abs(gap(entries[0]!) - gap(entries[1]!))).toBeLessThanOrEqual(4)
+      }
+    )
   })
 })

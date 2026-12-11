@@ -1884,6 +1884,16 @@ describe('DataTable', () => {
       expect(view.getByTestId('data-table-pagination')).toBeTruthy()
     })
 
+    it('renders one page from the first render with the default page, sortable or not', () => {
+      for (const sortable of [true, false]) {
+        const { view } = paged({}, { data: numbered(13), sortable })
+        expect(view.getAllByRole('row')).toHaveLength(11)
+        expect(view.getByText('Row 9')).toBeTruthy()
+        expect(view.queryByText('Row 10')).toBeNull()
+        view.unmount()
+      }
+    })
+
     it('renders every row without a pagination part', () => {
       const view = render(DataTable, { props: { columns, data: numbered(30) } })
       expect(view.getAllByRole('row')).toHaveLength(31)
@@ -2003,6 +2013,13 @@ describe('DataTable', () => {
       expect(view.getAllByRole('row').slice(1)).toHaveLength(10)
     })
 
+    it('draws one skeleton row per row it holds while loading, so a short preview list keeps its height', () => {
+      const view = render(DataTable, {
+        props: { columns, data: rows.slice(0, 3), loading: true }
+      })
+      expect(view.getAllByRole('row').slice(1)).toHaveLength(3)
+    })
+
     it('states no row count while the first page loads, and hides only the count on a known total', async () => {
       const { view, tableProps } = paged({}, { data: [], loading: true })
       const footer = view.getByTestId('data-table-pagination')
@@ -2016,6 +2033,31 @@ describe('DataTable', () => {
       await nextTick()
       expect(view.getByRole('navigation')).toBeTruthy()
       expect(view.getByTestId('data-table-pagination').textContent).not.toMatch(/Showing/)
+    })
+
+    it('draws no pagination bar once the rows are empty or no row matches', async () => {
+      const empty = paged({}, { data: [] })
+      expect(empty.view.queryByTestId('data-table-pagination')).toBeNull()
+      empty.view.unmount()
+      const search = ref('zzzz')
+      const view = render(
+        defineComponent({
+          components: { DataTable, DataTablePagination, TableSearch },
+          setup: () => ({ rows, columns, search }),
+          template: `
+            <DataTable :data="rows" :columns="columns">
+              <template #toolbar><TableSearch v-model="search" /></template>
+              <template #pagination><DataTablePagination /></template>
+            </DataTable>
+          `
+        })
+      )
+      expect(view.queryByTestId('data-table-pagination')).toBeNull()
+      expect(view.queryByText(/Showing 0 to 0/)).toBeNull()
+      search.value = ''
+      await nextTick()
+      await nextTick()
+      expect(view.getByTestId('data-table-pagination').textContent).toMatch(/Showing 1 to 3/)
     })
 
     it('shows the error in an alert in place of the rows, and the error slot replaces it', () => {
@@ -2313,7 +2355,9 @@ describe('DataTable', () => {
       )
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       await nextTick()
-      expect(within(view.container).getByText('No workloads match your search')).toBeTruthy()
+      expect(
+        within(view.container as HTMLElement).getByText('No workloads match your search')
+      ).toBeTruthy()
       expect(announced()).toBe('No workloads match your search')
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, '')
       await nextTick()

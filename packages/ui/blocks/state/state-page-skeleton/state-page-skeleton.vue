@@ -41,7 +41,7 @@
   <div
     data-block="state/state-page-skeleton"
     aria-busy="true"
-    class="layout-column layout-boundary relative flex min-h-full flex-col justify-center xl:h-full xl:min-h-0 xl:justify-start"
+    class="layout-column layout-boundary relative flex min-h-full flex-col justify-center-safe xl:h-full xl:min-h-0 xl:justify-start"
   >
     <span class="sr-only">{{ status }}</span>
     <div

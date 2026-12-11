@@ -1,12 +1,11 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import MultiSelect from '@aziontech/ui/multi-select'
-  import PageHeader from '@aziontech/ui/page-header'
   import RadioGroup from '@aziontech/ui/radio-group'
+  import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { computed, onMounted, reactive, ref } from 'vue'
@@ -19,10 +18,8 @@
     protocolUsageOptions
   } from '../lib/service-options'
   import { useCreateForm } from '../use-create-form'
-  import CreationHeader from './creation-header.vue'
-  import DiscardDialog from './discard-dialog.vue'
+  import CreationFrame from './creation-frame.vue'
   import ServiceCacheSection from './service-cache-section.vue'
-  import ServiceSaveBar from './service-save-bar.vue'
 
   /** The service Create service sends. */
   export interface CreateServiceValues {
@@ -154,274 +151,236 @@
 </script>
 
 <template>
-  <div
+  <CreationFrame
+    :home-href="homeHref"
     data-block="create/create-page"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
+    :back-label="copy.backToServices"
+    :breadcrumb="breadcrumb"
+    :title="copy.createService"
+    :description="copy.serviceDescription"
+    title-id="create-service-title"
+    :submit-label="copy.save"
+    :submitting="submitting"
+    :failure="failure"
+    :failure-title="copy.serviceError"
+    lock-cancel
+    :labels="labels"
+    :submit-button="submitButton"
+    :guard="guard"
+    :bind-form="(element) => (formEl = element)"
+    @leave="leave"
+    @submit="submit"
   >
-    <CreationHeader
-      :back-label="copy.backToServices"
-      :home-href="homeHref"
-      :breadcrumb="breadcrumb"
+    <SettingsGroup :label="copy.general">
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <SettingsRow
+              required
+              stackable
+              :title="copy.nameTitle"
+              :description="copy.serviceNameDescription"
+            >
+              <Field :invalid="!!errors.name">
+                <Input
+                  ref="nameEl"
+                  v-model="form.name"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.nameTitle"
+                  :placeholder="copy.serviceNamePlaceholder"
+                  required
+                  @update:model-value="errors.name = ''"
+                />
+                <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+              </Field>
+            </SettingsRow>
+          </Item.List>
+        </template>
+      </Card>
+    </SettingsGroup>
+
+    <SettingsGroup :label="copy.deliverySettings">
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <SettingsRow
+              variant="stacked"
+              :title="copy.protocolUsage"
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <RadioGroup
+                  v-model="form.protocolUsage"
+                  variant="card"
+                  class="w-full"
+                  name="protocolUsage"
+                  :aria-label="copy.protocolUsage"
+                >
+                  <RadioGroup.Item
+                    v-for="option in protocolUsageChoices"
+                    :key="option.value"
+                    :value="option.value"
+                    :description="option.description"
+                    >{{ option.label }}</RadioGroup.Item
+                  >
+                </RadioGroup>
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              required
+              stackable
+              :title="copy.httpPorts"
+            >
+              <Field :invalid="!!errors.httpPorts">
+                <MultiSelect
+                  :options="httpPorts"
+                  v-model="form.httpPorts"
+                  size="large"
+                  class="w-full"
+                  :placeholder="copy.selectPorts"
+                  required
+                  :display-value="portsLabel(httpPorts)"
+                  @update:model-value="errors.httpPorts = ''"
+                >
+                  <MultiSelect.Trigger :aria-label="copy.httpPorts" />
+                  <MultiSelect.Content />
+                </MultiSelect>
+                <Field.Error v-if="errors.httpPorts">{{ errors.httpPorts }}</Field.Error>
+              </Field>
+            </SettingsRow>
+            <SettingsRow
+              stackable
+              :title="copy.httpsPorts"
+              :description="copy.httpsPortsDescription"
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <MultiSelect
+                  :options="httpsPorts"
+                  v-model="form.httpsPorts"
+                  size="large"
+                  class="w-full"
+                  placeholder="443"
+                  :disabled="!httpsEnabled"
+                  :display-value="portsLabel(httpsPorts)"
+                >
+                  <MultiSelect.Trigger :aria-label="copy.httpsPorts" />
+                  <MultiSelect.Content />
+                </MultiSelect>
+              </div>
+            </SettingsRow>
+          </Item.List>
+        </template>
+      </Card>
+    </SettingsGroup>
+
+    <SettingsGroup :label="copy.origins">
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <SettingsRow
+              stackable
+              :title="copy.originType"
+              :description="copy.originTypeDescription"
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <Input
+                  :model-value="copy.singleOrigin"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.originType"
+                  readonly
+                />
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              variant="stacked"
+              :title="copy.protocolPolicy"
+              :description="copy.protocolPolicyDescription"
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <RadioGroup
+                  v-model="form.protocolPolicy"
+                  variant="card"
+                  class="w-full"
+                  name="protocolPolicy"
+                  :aria-label="copy.protocolPolicy"
+                >
+                  <RadioGroup.Item
+                    v-for="option in protocolPolicies"
+                    :key="option.value"
+                    :value="option.value"
+                    >{{ option.label }}</RadioGroup.Item
+                  >
+                </RadioGroup>
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              required
+              stackable
+              :title="copy.address"
+              :description="copy.addressDescription"
+            >
+              <Field :invalid="!!errors.address">
+                <Input
+                  v-model="form.address"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.address"
+                  :placeholder="copy.domainPlaceholder"
+                  required
+                  @update:model-value="errors.address = ''"
+                />
+                <Field.Error v-if="errors.address">{{ errors.address }}</Field.Error>
+              </Field>
+            </SettingsRow>
+            <SettingsRow
+              required
+              stackable
+              :title="copy.hostHeader"
+              :description="copy.hostHeaderDescription"
+            >
+              <Field :invalid="!!errors.hostHeader">
+                <Input
+                  v-model="form.hostHeader"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.hostHeader"
+                  required
+                  @update:model-value="errors.hostHeader = ''"
+                />
+                <Field.Error v-if="errors.hostHeader">{{ errors.hostHeader }}</Field.Error>
+              </Field>
+            </SettingsRow>
+          </Item.List>
+        </template>
+      </Card>
+    </SettingsGroup>
+
+    <ServiceCacheSection
+      v-model:browser-cache="form.browserCache"
+      v-model:browser-max-ttl="form.browserMaxTtl"
+      v-model:cache="form.cache"
+      v-model:cache-max-ttl="form.cacheMaxTtl"
       :labels="labels"
-      @back="leave"
     />
-    <main class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1 overflow-auto">
-      <form
-        ref="formEl"
-        class="flex min-h-full flex-col"
-        :aria-label="copy.createService"
-        novalidate
-        @submit.prevent="submit"
-      >
-        <div class="layout-column-form-single layout-boundary flex flex-1 flex-col">
-          <PageHeader
-            :title="copy.createService"
-            size="small"
-            :description="copy.serviceDescription"
-          />
 
-          <Alert
-            v-if="failure"
-            class="mt-(--layout-section-gap)"
-            severity="danger"
-            :title="copy.serviceError"
-            :label="failure"
-            :action-label="copy.retry"
-            @action="submit"
-          />
-          <fieldset
-            class="mx-0 flex min-w-0 flex-col border-0 p-0"
-            :disabled="submitting"
-          >
-            <legend class="sr-only">{{ copy.createService }}</legend>
-
-            <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <h2 class="text-title-sm text-(--text-default)">{{ copy.general }}</h2>
-              <Card :padded="false">
-                <template #default>
-                  <Item.List>
-                    <SettingsRow
-                      required
-                      stackable
-                      :title="copy.nameTitle"
-                      :description="copy.serviceNameDescription"
-                    >
-                      <Field :invalid="!!errors.name">
-                        <Input
-                          ref="nameEl"
-                          v-model="form.name"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.nameTitle"
-                          :placeholder="copy.serviceNamePlaceholder"
-                          required
-                          @update:model-value="errors.name = ''"
-                        />
-                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
-                      </Field>
-                    </SettingsRow>
-                  </Item.List>
-                </template>
-              </Card>
-            </section>
-
-            <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <h2 class="text-title-sm text-(--text-default)">{{ copy.deliverySettings }}</h2>
-              <Card :padded="false">
-                <template #default>
-                  <Item.List>
-                    <SettingsRow
-                      variant="stacked"
-                      :title="copy.protocolUsage"
-                    >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <RadioGroup
-                          v-model="form.protocolUsage"
-                          variant="card"
-                          class="w-full"
-                          name="protocolUsage"
-                          :aria-label="copy.protocolUsage"
-                        >
-                          <RadioGroup.Item
-                            v-for="option in protocolUsageChoices"
-                            :key="option.value"
-                            :value="option.value"
-                            :description="option.description"
-                            >{{ option.label }}</RadioGroup.Item
-                          >
-                        </RadioGroup>
-                      </div>
-                    </SettingsRow>
-                    <SettingsRow
-                      required
-                      stackable
-                      :title="copy.httpPorts"
-                    >
-                      <Field :invalid="!!errors.httpPorts">
-                        <MultiSelect
-                          :options="httpPorts"
-                          v-model="form.httpPorts"
-                          size="large"
-                          class="w-full"
-                          :placeholder="copy.selectPorts"
-                          required
-                          :display-value="portsLabel(httpPorts)"
-                          @update:model-value="errors.httpPorts = ''"
-                        >
-                          <MultiSelect.Trigger :aria-label="copy.httpPorts" />
-                          <MultiSelect.Content />
-                        </MultiSelect>
-                        <Field.Error v-if="errors.httpPorts">{{ errors.httpPorts }}</Field.Error>
-                      </Field>
-                    </SettingsRow>
-                    <SettingsRow
-                      stackable
-                      :title="copy.httpsPorts"
-                      :description="copy.httpsPortsDescription"
-                    >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <MultiSelect
-                          :options="httpsPorts"
-                          v-model="form.httpsPorts"
-                          size="large"
-                          class="w-full"
-                          placeholder="443"
-                          :disabled="!httpsEnabled"
-                          :display-value="portsLabel(httpsPorts)"
-                        >
-                          <MultiSelect.Trigger :aria-label="copy.httpsPorts" />
-                          <MultiSelect.Content />
-                        </MultiSelect>
-                      </div>
-                    </SettingsRow>
-                  </Item.List>
-                </template>
-              </Card>
-            </section>
-
-            <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <h2 class="text-title-sm text-(--text-default)">{{ copy.origins }}</h2>
-              <Card :padded="false">
-                <template #default>
-                  <Item.List>
-                    <SettingsRow
-                      stackable
-                      :title="copy.originType"
-                      :description="copy.originTypeDescription"
-                    >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <Input
-                          :model-value="copy.singleOrigin"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.originType"
-                          readonly
-                        />
-                      </div>
-                    </SettingsRow>
-                    <SettingsRow
-                      variant="stacked"
-                      :title="copy.protocolPolicy"
-                      :description="copy.protocolPolicyDescription"
-                    >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <RadioGroup
-                          v-model="form.protocolPolicy"
-                          variant="card"
-                          class="w-full"
-                          name="protocolPolicy"
-                          :aria-label="copy.protocolPolicy"
-                        >
-                          <RadioGroup.Item
-                            v-for="option in protocolPolicies"
-                            :key="option.value"
-                            :value="option.value"
-                            >{{ option.label }}</RadioGroup.Item
-                          >
-                        </RadioGroup>
-                      </div>
-                    </SettingsRow>
-                    <SettingsRow
-                      required
-                      stackable
-                      :title="copy.address"
-                      :description="copy.addressDescription"
-                    >
-                      <Field :invalid="!!errors.address">
-                        <Input
-                          v-model="form.address"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.address"
-                          :placeholder="copy.domainPlaceholder"
-                          required
-                          @update:model-value="errors.address = ''"
-                        />
-                        <Field.Error v-if="errors.address">{{ errors.address }}</Field.Error>
-                      </Field>
-                    </SettingsRow>
-                    <SettingsRow
-                      required
-                      stackable
-                      :title="copy.hostHeader"
-                      :description="copy.hostHeaderDescription"
-                    >
-                      <Field :invalid="!!errors.hostHeader">
-                        <Input
-                          v-model="form.hostHeader"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.hostHeader"
-                          required
-                          @update:model-value="errors.hostHeader = ''"
-                        />
-                        <Field.Error v-if="errors.hostHeader">{{ errors.hostHeader }}</Field.Error>
-                      </Field>
-                    </SettingsRow>
-                  </Item.List>
-                </template>
-              </Card>
-            </section>
-
-            <ServiceCacheSection
-              v-model:browser-cache="form.browserCache"
-              v-model:browser-max-ttl="form.browserMaxTtl"
-              v-model:cache="form.cache"
-              v-model:cache-max-ttl="form.cacheMaxTtl"
-              :labels="labels"
-            />
-
-            <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <h2 class="text-title-sm text-(--text-default)">{{ copy.debugRules }}</h2>
-              <Card :padded="false">
-                <template #default>
-                  <Item.List>
-                    <SettingsRow
-                      :title="copy.active"
-                      :description="copy.debugRulesDescription"
-                      variant="compact"
-                    >
-                      <Switch
-                        v-model="form.debugRules"
-                        :aria-label="copy.active"
-                      />
-                    </SettingsRow>
-                  </Item.List>
-                </template>
-              </Card>
-            </section>
-          </fieldset>
-        </div>
-
-        <ServiceSaveBar
-          :submitting="submitting"
-          :submit-button="submitButton"
-          :labels="labels"
-          @leave="leave"
-          @submit="submit"
-        />
-      </form>
-    </main>
-    <DiscardDialog :guard="guard" />
-  </div>
+    <SettingsGroup :label="copy.debugRules">
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <SettingsRow
+              :title="copy.active"
+              :description="copy.debugRulesDescription"
+              variant="compact"
+            >
+              <Switch
+                v-model="form.debugRules"
+                :aria-label="copy.active"
+              />
+            </SettingsRow>
+          </Item.List>
+        </template>
+      </Card>
+    </SettingsGroup>
+  </CreationFrame>
 </template>

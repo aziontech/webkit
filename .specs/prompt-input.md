@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 14
 template: 2
-checksum: 2f530418e084e475a41a93eadc10f3eda53696e19cd25e3dc3f9102656e7aa6d
+checksum: c3ba0c0efbfdbde2d157dd23db521954ee3608d2c1e6f8d40502fe5f9791c33b
 created: 2026-11-11
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # PromptInput — Component Spec
@@ -478,6 +478,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Height: the text area measures its height again whenever its own width changes (a resize observer, released when the component unmounts), so a composer mounted in a pane that starts near zero width (a split view opening on a phone) settles to one row once the pane has its width.
 - Touch: `enterkeyhint="send"` on a fine pointer and `enterkeyhint="enter"` on a coarse pointer, where Enter adds a line so a multi-line prompt can be typed on a soft keyboard; targets 44 px on coarse pointers, shortcut menu rows included.
 - Phones (below `md`): the model picker is icon-only and opens a bottom sheet; the switch is CSS, so server and client HTML match.
+- Model list rows: the model name keeps its width and the muted description takes only the space left beside it (`flex-[100_100_0%]`, at most `max-w-36`), so the description truncates or disappears before the name does.
 - Reflow: no horizontal scroll at 320 px.
 
 ## Performance

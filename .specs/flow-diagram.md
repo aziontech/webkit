@@ -3,9 +3,9 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 1d14d92034c1a5776cc5fcc6c7b43aff46405adb77ad8eef39945fdf5e9ce7a4
+checksum: 1813776ec18874ae0771e9ba1ff1a3d6bd2ef7bc57653dfa20b76c37c04abccf
 created: 2026-06-25
 last_updated: 2026-12-11
 ---
@@ -184,15 +184,15 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Tokens
 
-| Region          | Token                                                                               |
-| --------------- | ----------------------------------------------------------------------------------- |
-| box node        | `var(--bg-surface-raised)`, `var(--shape-button)`, `var(--shadow-xs)`               |
-| card node       | `var(--bg-surface)`, `var(--shape-card)`, `var(--border-default)`                   |
-| dividers        | `var(--border-muted)`                                                               |
-| connector, port | `var(--accent)`; severity `var(--<severity>-mark)`                                  |
+| Region          | Token                                                                                                                                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| box node        | `var(--bg-surface-raised)`, `var(--shape-button)`, `var(--shadow-xs)`                                                                                                                                                                                                        |
+| card node       | `var(--bg-surface)`, `var(--shape-card)`, `var(--border-default)`                                                                                                                                                                                                            |
+| dividers        | `var(--border-muted)`                                                                                                                                                                                                                                                        |
+| connector, port | `var(--accent)`; severity `var(--<severity>-mark)`                                                                                                                                                                                                                           |
 | edge label      | `var(--bg-canvas)`, `var(--border-default)`, `.text-body-xs`; danger: `var(--danger-border)` + `var(--text-danger)`, warning: `var(--warning-border)` + `var(--text-default)`; faded: `var(--border-muted)` + `var(--text-muted)`, its step badge `var(--bg-surface-raised)` |
-| text            | `.text-label-md` title, `.text-label-sm` eyebrow, `.text-body-xs` muted             |
-| gaps            | `var(--spacing-xl)` steps, `var(--spacing-2xl)` labelled, `var(--spacing-md)` group |
+| text            | `.text-label-md` title, `.text-label-sm` eyebrow, `.text-body-xs` muted                                                                                                                                                                                                      |
+| gaps            | `var(--spacing-xl)` steps, `var(--spacing-2xl)` labelled, `var(--spacing-md)` group                                                                                                                                                                                          |
 
 ## Theme gaps
 
@@ -228,7 +228,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Right-to-left
 
-- Logical utilities only; the engine reads `direction`, mirrors elbows and ports, and puts the rail and its labels on the inline start. The overflow fade reads the scroll offset as a magnitude and flips its gradient under `rtl:`.
+- Logical utilities only; the engine reads `direction`, mirrors elbows and ports, and puts the rail and its labels on the inline start. The overflow fade reads the scroll offset as a magnitude and flips its gradient under `rtl:`. Titles, descriptions, field values and item values keep `dir="auto"` for their own text and align with `text-align: match-parent` (with the `-webkit-` form), so an English subtitle on a right-to-left page sits on the same edge as its title and icon.
 
 ## Responsive
 

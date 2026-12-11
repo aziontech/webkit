@@ -74,7 +74,7 @@
                   class="az az-history shrink-0 text-(--text-muted)"
                   aria-hidden="true"
                 />
-                <span class="min-w-0 flex-1 truncate text-label-code-sm text-(--text-default)">
+                <span class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)">
                   {{ entry.text }}
                 </span>
               </span>

@@ -634,7 +634,7 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
         open: true,
         labels: {
           phaseRequest: 'Requisição',
-          phaseTitle: (phase: string) => `Fase de ${phase}`,
+          phaseTitle: (phase: string) => `Etapa de ${phase}`,
           operatorIsEqual: 'é igual a'
         },
         catalog: {
@@ -644,7 +644,7 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
       }
     })
     const drawer = await waitFor(() => dialog()!)
-    expect(drawer.textContent).toContain('Fase de Requisição')
+    expect(drawer.textContent).toContain('Etapa de Requisição')
     expect(drawer.textContent).toContain('é igual a')
     expect(drawer.textContent).toContain('Entregar')
     expect(drawer.textContent).not.toContain('Request phase')

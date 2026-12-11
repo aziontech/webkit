@@ -2,27 +2,32 @@
 
 @layer components {
   :is(
-    .az-chevron-left,
-    .az-chevron-right,
-    .az-circle-chevron-left,
-    .az-circle-chevron-right,
-    .az-chevrons-left,
-    .az-chevrons-right,
-    .az-arrow-left,
-    .az-arrow-right,
-    .az-arrow-left-to-line,
-    .az-arrow-right-to-line,
-    .az-circle-arrow-left,
-    .az-circle-arrow-right,
-    .az-arrow-down-left,
-    .az-arrow-down-right,
-    .az-caret-left,
-    .az-caret-right,
-    .az-log-in,
-    .az-log-out,
-    .az-reply,
-    .az-undo
-  ):where([dir='rtl'], [dir='rtl'] *) {
+      .az-chevron-left,
+      .az-chevron-right,
+      .az-circle-chevron-left,
+      .az-circle-chevron-right,
+      .az-chevrons-left,
+      .az-chevrons-right,
+      .az-arrow-left,
+      .az-arrow-right,
+      .az-arrow-left-to-line,
+      .az-arrow-right-to-line,
+      .az-circle-arrow-left,
+      .az-circle-arrow-right,
+      .az-arrow-down-left,
+      .az-arrow-down-right,
+      .az-arrow-up-left,
+      .az-arrow-up-right,
+      .az-caret-left,
+      .az-caret-right,
+      .az-delete-left,
+      .az-forward,
+      .az-log-in,
+      .az-log-out,
+      .az-reply,
+      .az-send,
+      .az-undo
+    ):where([dir='rtl'], [dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)) {
     scale: -1 1;
   }
 }

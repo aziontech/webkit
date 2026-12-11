@@ -380,6 +380,10 @@ describe('edit/edit-resource DataStream', () => {
       ['password', 'Bearer example-token']
     ])
     expect(within(editor).getAllByRole('button', { name: /Show/ })).toHaveLength(1)
+    const sizes = Array.from(editor.querySelectorAll('input:not([type="hidden"])')).map((input) =>
+      input.closest('[data-size]')?.getAttribute('data-size')
+    )
+    expect(new Set(sizes)).toEqual(new Set(['medium']))
     await expectNoA11yViolations(editor)
   })
 

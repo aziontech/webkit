@@ -64,13 +64,13 @@
         <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <span
             dir="auto"
-            class="break-words text-label-sm text-(--text-default)"
+            class="max-w-full self-start break-words text-label-sm text-(--text-default)"
             >{{ item.label }}</span
           >
           <span
             v-if="item.description"
             dir="auto"
-            class="break-words text-body-xs text-(--text-muted)"
+            class="max-w-full self-start break-words text-body-xs text-(--text-muted)"
             >{{ item.description }}</span
           >
         </span>

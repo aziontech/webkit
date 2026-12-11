@@ -4,7 +4,7 @@
 
   const AREA_CLASS =
     'flex h-40 w-full max-w-(--container-sm) items-center justify-center rounded-(--shape-card) ' +
-    'border border-dashed border-(--border-default) text-body-sm text-(--text-muted) outline-none ' +
+    'border border-dashed border-(--border-default) px-(--spacing-md) text-center text-body-sm text-(--text-muted) outline-none ' +
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
 
   const view = reactive({ hidden: false, grid: true })

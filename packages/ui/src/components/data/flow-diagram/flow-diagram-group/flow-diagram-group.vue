@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { attrsWithoutClass } from '../../../overlay/parts/attrs-without-class'
+
   defineOptions({
     name: 'FlowDiagramGroup',
     inheritAttrs: false
@@ -21,12 +23,7 @@
   }>()
 
   const attrs = useAttrs()
-  const passthroughAttrs = computed(() => {
-    const rest = { ...attrs }
-    delete rest.class
-    delete rest['data-testid']
-    return rest
-  })
+  const passthroughAttrs = computed(() => attrsWithoutClass(attrs))
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'flow-diagram-group'

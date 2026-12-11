@@ -50,10 +50,14 @@
   )
 
   const enterFrom = computed(() =>
-    props.field ? 'translate-x-[12%] opacity-0' : '-translate-x-[12%] opacity-0'
+    props.field
+      ? 'translate-x-[12%] rtl:-translate-x-[12%] opacity-0'
+      : '-translate-x-[12%] rtl:translate-x-[12%] opacity-0'
   )
   const leaveTo = computed(() =>
-    props.field ? '-translate-x-[12%] opacity-0' : 'translate-x-[12%] opacity-0'
+    props.field
+      ? '-translate-x-[12%] rtl:translate-x-[12%] opacity-0'
+      : 'translate-x-[12%] rtl:-translate-x-[12%] opacity-0'
   )
 
   const mark = () => {

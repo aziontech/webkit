@@ -330,3 +330,18 @@ test('demoting a part that was never in a published release is allowed', () => {
   const released = evaluate(changes, ctx({ releasedExports: new Set(['badge']) }))
   assert.match(released[0], /GA → preview is not allowed/)
 })
+
+test('a part the base catalog never documented reports no prop, event or slot change', () => {
+  const base = surfaceFromCatalog({ imports: { 'badge-item': { kind: 'component' } } })
+  const head = surfaceFromCatalog({
+    imports: {
+      'badge-item': {
+        kind: 'component',
+        props: [prop('value', 'string', '—', 'true')],
+        events: [{ name: 'select', payload: '(event: MouseEvent)', notes: '' }],
+        slots: [{ name: 'default', scope: '—', notes: '' }]
+      }
+    }
+  })
+  assert.deepEqual(diffSurface(base, head), [])
+})

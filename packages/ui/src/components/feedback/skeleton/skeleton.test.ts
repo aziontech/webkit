@@ -112,14 +112,11 @@ describe('Skeleton', () => {
     expect(getByTestId('skeleton').hasAttribute('data-animated')).toBe(false)
   })
 
-  // The fill is a translucent role, so one value per theme reads correctly on every
-  // layer. Whether it *reads* is the visual layer's job (this story is snapshotted in
-  // both themes); here we only prove the fixture renders on all four surfaces and
-  // stays a11y-clean, so a broken story fails a test rather than a screenshot diff.
-  it('renders the composed OnSurfaces story on every surface layer', async () => {
+  it('renders the composed OnSurfaces story on the canvas, surface and raised surface', async () => {
     const { getAllByTestId, container } = render(OnSurfaces)
 
-    expect(getAllByTestId('skeleton')).toHaveLength(8)
+    expect(getAllByTestId('skeleton')).toHaveLength(6)
+    expect(container.innerHTML).not.toContain('--bg-surface-overlay')
     await expectNoA11yViolations(container)
   })
 })

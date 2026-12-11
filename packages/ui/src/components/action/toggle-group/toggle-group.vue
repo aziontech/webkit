@@ -246,7 +246,7 @@
     { immediate: true }
   )
 
-  watch(selectedValue, scheduleIndicatorSync)
+  watch([selectedValue, dir], scheduleIndicatorSync)
 </script>
 
 <script lang="ts">

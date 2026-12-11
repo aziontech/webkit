@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableExposed
@@ -166,6 +167,9 @@
   const clock = useRevocationClock(
     () => props.now,
     () => Boolean(props.revocationLists || props.fetch)
+  )
+  const relativeNow = computed(
+    () => props.now ?? (props.revocationLists || props.fetch ? undefined : clock.value)
   )
   const statusOf = (list: RevocationList) => revocationStatus(list.nextUpdate, clock.value)
   const withStatus = (list: RevocationList): RevocationListRow => ({
@@ -344,82 +348,84 @@
           :padded="false"
         >
           <template #default>
-            <DataTable
-              ref="tableEl"
-              v-bind="tableProps"
-              :loading="loading || fetching"
-              sortable
-              :bordered="false"
-              @row-click="onRowOpen"
-              @row-remove="(event, row) => onRowAction(event, 'delete', row)"
-            >
-              <template #cell-name="{ row }">
-                <TableCellLink
-                  :label="row.name"
-                  :to="`/certificate-revocation-lists/${row.id}`"
-                  :destination="copy.listDestination"
-                />
-              </template>
-              <template #cell-status="{ row }">
-                <TableCellStatus
-                  :label="statusLabel(copy, statusOf(row))"
-                  :severity="STATUS_SEVERITY[statusOf(row)]"
-                />
-              </template>
-              <template #cell-revokedCount="{ value }">
-                <span class="tabular-nums">{{ formatNumber(value) }}</span>
-              </template>
-              <template #cell-usedBy="{ row }">
-                <span v-if="row.usedBy.length">{{
-                  countLabel(row.usedBy.length, copy.workloadNoun, formatNumber)
-                }}</span>
-                <span
-                  v-else
-                  class="text-(--text-muted)"
-                  >{{ copy.notInUse }}</span
-                >
-              </template>
-              <template #cell-nextUpdate="{ value }">
-                <TableCellTime :value="value ?? ''" />
-              </template>
-              <template #cell-id="{ value }">
-                <TableCellId
-                  :value="value"
-                  :resource="copy.resourceNoun"
-                />
-              </template>
-              <template #cell-actions="{ row }">
-                <RevocationListRowActions
-                  :name="row.name"
-                  :data-row-key="row.id"
-                  :labels="labels"
-                  @select="(event, value) => onRowAction(event, value, row)"
-                />
-              </template>
-              <template #empty>
-                <EmptyState
-                  size="medium"
-                  icon="az az-filter-off"
-                  :title="copy.noMatchTitle"
-                  :description="copy.noMatchDescription"
-                >
-                  <template #actions>
-                    <Button
-                      :label="copy.clearFilters"
-                      variant="outline"
-                      size="small"
-                      @click="clearFilters"
-                    />
-                  </template>
-                </EmptyState>
-              </template>
-              <template #pagination>
-                <DataTablePagination
-                  v-bind="paginationProps"
-                  manual
-                />
-              </template>
-            </DataTable>
+            <ConfigProvider :now="relativeNow">
+              <DataTable
+                ref="tableEl"
+                v-bind="tableProps"
+                :loading="loading || fetching"
+                sortable
+                :bordered="false"
+                @row-click="onRowOpen"
+                @row-remove="(event, row) => onRowAction(event, 'delete', row)"
+              >
+                <template #cell-name="{ row }">
+                  <TableCellLink
+                    :label="row.name"
+                    :to="`/certificate-revocation-lists/${row.id}`"
+                    :destination="copy.listDestination"
+                  />
+                </template>
+                <template #cell-status="{ row }">
+                  <TableCellStatus
+                    :label="statusLabel(copy, statusOf(row))"
+                    :severity="STATUS_SEVERITY[statusOf(row)]"
+                  />
+                </template>
+                <template #cell-revokedCount="{ value }">
+                  <span class="tabular-nums">{{ formatNumber(value) }}</span>
+                </template>
+                <template #cell-usedBy="{ row }">
+                  <span v-if="row.usedBy.length">{{
+                    countLabel(row.usedBy.length, copy.workloadNoun, formatNumber)
+                  }}</span>
+                  <span
+                    v-else
+                    class="text-(--text-muted)"
+                    >{{ copy.notInUse }}</span
+                  >
+                </template>
+                <template #cell-nextUpdate="{ value }">
+                  <TableCellTime :value="value ?? ''" />
+                </template>
+                <template #cell-id="{ value }">
+                  <TableCellId
+                    :value="value"
+                    :resource="copy.resourceNoun"
+                  />
+                </template>
+                <template #cell-actions="{ row }">
+                  <RevocationListRowActions
+                    :name="row.name"
+                    :data-row-key="row.id"
+                    :labels="labels"
+                    @select="(event, value) => onRowAction(event, value, row)"
+                  />
+                </template>
+                <template #empty>
+                  <EmptyState
+                    size="medium"
+                    icon="az az-filter-off"
+                    :title="copy.noMatchTitle"
+                    :description="copy.noMatchDescription"
+                  >
+                    <template #actions>
+                      <Button
+                        :label="copy.clearFilters"
+                        variant="outline"
+                        size="small"
+                        @click="clearFilters"
+                      />
+                    </template>
+                  </EmptyState>
+                </template>
+                <template #pagination>
+                  <DataTablePagination
+                    v-bind="paginationProps"
+                    manual
+                  />
+                </template>
+              </DataTable>
+            </ConfigProvider>
           </template>
         </Card>
       </section>

@@ -9,7 +9,8 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
   import type { QueryEditorResult, QueryEditorResultRow } from './view-query-editor.types'
@@ -36,6 +37,13 @@
   }>()
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const { announce } = useAnnouncer()
+  onMounted(() => announce(props.resultStatus))
+  watch(
+    () => props.resultStatus,
+    (now) => announce(now)
+  )
 
   const resultColumns = computed<TableColumn[]>(() => {
     if (props.results?.type !== 'rows') return []
@@ -137,12 +145,6 @@
     </div>
 
     <div class="min-h-(--container-3xs)">
-      <p
-        role="status"
-        class="sr-only"
-      >
-        {{ resultStatus }}
-      </p>
       <div
         v-if="running"
         class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)"

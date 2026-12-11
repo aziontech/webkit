@@ -28,8 +28,6 @@
     busy?: boolean
     /** Drawer size: large over a page, medium over another drawer. */
     size?: 'medium' | 'large'
-    /** Spaces the sections of the fieldset by the section gap. */
-    spaced?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DrawerCopy>
     /** Why the form has nothing to submit yet, such as its record still loading; set, submit is off. */
@@ -41,7 +39,6 @@
     submitLabel: '',
     busy: false,
     size: 'large',
-    spaced: false,
     labels: () => ({}),
     submitDisabledReason: ''
   })
@@ -63,7 +60,6 @@
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
 
   const FIELDS_CLASS = 'flex min-w-0 flex-col'
-  const SPACED_FIELDS_CLASS = 'flex min-w-0 flex-col gap-(--layout-section-gap)'
 
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -112,7 +108,7 @@
             :disabled="busy"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <div :class="spaced ? SPACED_FIELDS_CLASS : FIELDS_CLASS">
+            <div :class="FIELDS_CLASS">
               <slot />
             </div>
           </fieldset>

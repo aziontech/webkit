@@ -24,3 +24,10 @@ export function faceInk(brand: ClientBrand): 'dark' | 'light' {
   if (base === null) return 'light'
   return 1.05 / (base + 0.05) < AA_TEXT ? 'dark' : 'light'
 }
+
+const WHITE_MARK_FLOOR = 1.5
+
+export function hidesWhiteMark(brand: ClientBrand): boolean {
+  const base = luminance(brand.base)
+  return base !== null && 1.05 / (base + 0.05) < WHITE_MARK_FLOOR
+}

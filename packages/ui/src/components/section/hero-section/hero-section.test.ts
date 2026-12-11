@@ -342,15 +342,27 @@ describe('HeroSection', () => {
       const box = view
         .getByTestId(HERO_TESTID)
         .querySelector<HTMLElement>('[style*="--hero-section-art-width"]')
-      const vars = ['width', 'bleed', 'trim-top', 'trim-bottom'].map((name) =>
+      const vars = ['width', 'bleed', 'bleed-rtl', 'trim-top', 'trim-bottom'].map((name) =>
         box?.style.getPropertyValue(`--hero-section-art-${name}`)
       )
       view.unmount()
       return vars
     }
 
-    expect(art('azion-to-vercel')).toEqual(['169.95%', '29.95%', '13.78%', '13.78%'])
-    expect(art('global-network')).toEqual(['161.45%', '35.73%', '0.00%', '0.00%'])
+    expect(art('azion-to-vercel')).toEqual(['169.95%', '29.95%', '40.00%', '13.78%', '13.78%'])
+    expect(art('global-network')).toEqual(['100.15%', '0.00%', '10.15%', '0.00%', '0.00%'])
+    expect(art('infrastructure-as-code')).toEqual(['161.45%', '35.73%', '35.73%', '0.00%', '0.00%'])
+  })
+
+  it('bleeds the unmirrored art from its left edge under right-to-left, so its empty side faces the copy', () => {
+    const view = band({ variant: 'copy-beside-art', illustration: 'global-network' })
+    const box = view
+      .getByTestId(HERO_TESTID)
+      .querySelector<HTMLElement>('[style*="--hero-section-art-width"]')
+    expect(box?.className).toContain(
+      'rtl:[--hero-section-art-edge:var(--hero-section-art-bleed-rtl)]'
+    )
+    expect(box?.className).toContain('md:-me-(--hero-section-art-edge)')
   })
 
   it('sets an image beside the copy when no illustration is given, marking a portrait one', () => {

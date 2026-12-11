@@ -274,7 +274,7 @@
               <div
                 v-if="$slots['sidebar-header']"
                 :data-testid="`${testId}__sidebar-header`"
-                class="p-(--spacing-md) empty:hidden"
+                class="p-(--spacing-md) pb-0 empty:h-[calc(var(--layout-boundary-start)-var(--layout-group-gap))] empty:p-0"
               >
                 <slot
                   name="sidebar-header"
@@ -286,7 +286,8 @@
 
           <div
             ref="navEl"
-            class="-mt-(--spacing-2xs) pt-(--layout-boundary-start)"
+            :data-sidebar-header="$slots['sidebar-header'] ? '' : undefined"
+            class="-mt-(--spacing-2xs) pt-(--layout-boundary-start) data-[sidebar-header]:pt-(--layout-group-gap)"
           >
             <SidebarMenu
               v-model:path="menuPath"

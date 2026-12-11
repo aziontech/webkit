@@ -10,12 +10,18 @@
   export interface DeployFooterProps {
     /** The settings are loading: Deploy is disabled. */
     loading?: boolean
+    /** Deploy cannot run yet: the button is disabled and shows no shortcut. */
+    disabled?: boolean
+    /** The button text; empty reads Deploy. */
+    label?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployTemplateLabels
   }
 
   const props = withDefaults(defineProps<DeployFooterProps>(), {
     loading: false,
+    disabled: false,
+    label: '',
     labels: () => ({})
   })
 
@@ -25,6 +31,7 @@
   }>()
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
+  const text = computed(() => props.label || copy.value.deploy)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
@@ -32,10 +39,10 @@
   <div class="flex w-full justify-end">
     <div class="max-sm:w-full">
       <Button
-        v-if="loading"
+        v-if="loading || disabled"
         key="loading"
         class="w-full"
-        :label="copy.deploy"
+        :label="text"
         variant="primary"
         size="large"
         disabled
@@ -49,7 +56,7 @@
         :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
         @click="(event: MouseEvent) => emit('deploy', event)"
       >
-        {{ copy.deploy }}
+        {{ text }}
         <Kbd
           meta
           key-name="enter"

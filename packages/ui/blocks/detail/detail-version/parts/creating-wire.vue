@@ -68,7 +68,7 @@
             />
             <Card :padded="false">
               <template #default>
-                <div class="flex flex-col divide-y divide-(--border-default)">
+                <div class="flex flex-col">
                   <div
                     v-for="(width, index) in section.rows"
                     :key="index"

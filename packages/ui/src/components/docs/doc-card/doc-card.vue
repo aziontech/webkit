@@ -121,7 +121,7 @@
       <i
         :class="
           isExternal
-            ? 'az-arrow-up-right group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
+            ? 'az-arrow-up-right rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
             : 'az-chevron-right group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
         "
         class="az text-body-xs transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
@@ -134,7 +134,7 @@
       :class="[
         LINK_GLYPH_CLASS,
         isExternal
-          ? 'az-arrow-up-right group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
+          ? 'az-arrow-up-right rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
           : 'az-chevron-right group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
       ]"
       aria-hidden="true"

@@ -398,6 +398,50 @@ describe('LogViewer', () => {
         expect(getByTestId('log-viewer-content').hasAttribute('data-copyable')).toBe(false)
       })
 
+      it.each([
+        [640, 'ltr'],
+        [1232, 'ltr'],
+        [744, 'rtl']
+      ])('keeps the header copy control inside the header at %ipx (%s)', async (width, dir) => {
+        await page.viewport(Math.max(width + 48, 414), 800)
+        try {
+          const { Host } = makeHost({})
+          const view = render({
+            render: () => h('div', { dir, style: `width: ${width}px` }, [h(Host)])
+          })
+          const header = view.getByTestId('log-viewer-header').getBoundingClientRect()
+          const copy = view.getByTestId('log-viewer__copy').getBoundingClientRect()
+          expect(copy.left).toBeGreaterThanOrEqual(header.left)
+          expect(copy.right).toBeLessThanOrEqual(header.right)
+        } finally {
+          await page.viewport(414, 896)
+        }
+      })
+
+      it.each(['ltr', 'rtl'])(
+        'pins the copy control on the side of the reserved column, never over the lines (%s)',
+        (dir) => {
+          const view = render({
+            render: () =>
+              h('div', { dir, style: 'width: 600px' }, [
+                h(LogViewer, { lines: LINES }, { default: () => [h(LogViewerContent)] })
+              ])
+          })
+          const copy = view.getByTestId('log-viewer__copy').getBoundingClientRect()
+          for (const time of view.getAllByTestId('log-viewer__line-time')) {
+            const box = time.getBoundingClientRect()
+            const overlaps =
+              box.left < copy.right &&
+              box.right > copy.left &&
+              box.top < copy.bottom &&
+              box.bottom > copy.top
+            expect(overlaps).toBe(false)
+          }
+          const body = view.getByTestId('log-viewer-content__body').getBoundingClientRect()
+          expect(copy.left).toBeGreaterThanOrEqual(body.right - 1)
+        }
+      )
+
       it('reserves a column beside the body for the copy control when no header is composed', () => {
         const view = render(LogViewer, {
           props: { lines: LINES },
@@ -716,6 +760,16 @@ describe('LogViewer', () => {
         expect(view.queryByTestId('log-viewer__copy')).toBeNull()
       })
 
+      it('disables the search and drops the line count and level filter on a failed load', () => {
+        const view = render(LogViewer, {
+          props: { lines: LINES, error: 'The log could not be loaded.' },
+          slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
+        })
+        expect(view.queryByTestId('log-viewer-header__line-count')).toBeNull()
+        expect(view.queryByTestId('log-viewer-header__levels')).toBeNull()
+        expect(view.getByRole('textbox', { name: 'Search logs' })).toHaveProperty('disabled', true)
+      })
+
       it('announces a failed load as a danger alert, never as the empty state', () => {
         const view = render(LogViewer, {
           props: { lines: [], error: 'The log service timed out.' },
@@ -895,6 +949,44 @@ describe('LogViewer', () => {
         expect(within(items[2]!).getByText('Not started')).toBeTruthy()
         expect(getByText('Configuring rules')).toBeTruthy()
         expect(getByTestId('log-viewer-steps').getAttribute('data-view')).toBe('phased')
+      })
+
+      it('draws the pending glyph in the muted icon colour, not a border token', () => {
+        const { Host } = stepsHost()
+        const view = render(Host)
+        const pending = view
+          .getAllByTestId('log-viewer-steps__step')
+          .find((step) => step.getAttribute('data-status') === 'pending')!
+        const glyph = pending.querySelector('.border-dashed') as HTMLElement
+        const probe = document.createElement('span')
+        probe.style.color = 'var(--text-muted)'
+        document.body.appendChild(probe)
+        expect(getComputedStyle(glyph).borderTopColor).toBe(getComputedStyle(probe).color)
+        probe.remove()
+      })
+
+      it('keeps a failed step glyph on its title line when the description wraps on a phone', () => {
+        const failed: LogViewerStep[] = [
+          STEPS[0]!,
+          {
+            id: 'rules',
+            title: 'Routing Rules',
+            description: 'The rules rejected this deployment (409 Conflict).',
+            status: 'error',
+            duration: '4s',
+            lines: [{ id: '1', time: '13:48:08', type: 'text', message: 'Configuring rules' }]
+          }
+        ]
+        const view = render({
+          render: () => h('div', { style: 'width: 340px' }, [h(LogViewerSteps, { steps: failed })])
+        })
+        const step = view
+          .getAllByTestId('log-viewer-steps__step')
+          .find((node) => node.getAttribute('data-status') === 'error')!
+        const glyph = step.querySelector('.az-circle-x')!.getBoundingClientRect()
+        const title = within(step).getByText('Routing Rules').getBoundingClientRect()
+        const middle = (box: DOMRect) => box.top + box.height / 2
+        expect(Math.abs(middle(glyph) - middle(title))).toBeLessThan(4)
       })
 
       it('marks a running step with a spinner and keeps its description still', () => {

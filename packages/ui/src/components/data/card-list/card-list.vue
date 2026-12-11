@@ -28,6 +28,8 @@
       selectionMode?: CardListSelectionMode
       /** Shows placeholder cards and sets aria-busy while true. */
       loading?: boolean
+      /** Label and value rows each placeholder card draws while loading; match the fields the cards show. */
+      loadingFields?: number
       /** Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. */
       error?: string
       /** Accessible name of the list. Empty uses the locale catalog. */
@@ -38,6 +40,7 @@
       itemKey: 'id',
       selectionMode: 'none',
       loading: false,
+      loadingFields: 3,
       error: '',
       ariaLabel: ''
     }
@@ -143,7 +146,22 @@
     class="@container/card-list flex w-full min-w-0 flex-col gap-(--spacing-sm)"
   >
     <div
-      v-if="selectionMode === 'multiple' && !loading && !error && items.length > 0"
+      v-if="selectionMode === 'multiple' && loading"
+      aria-hidden="true"
+      :data-testid="`${testId}__select-all-loading`"
+      class="flex min-h-10 items-center gap-(--spacing-xs)"
+    >
+      <Skeleton
+        width="1rem"
+        height="1rem"
+      />
+      <Skeleton
+        width="9rem"
+        height="0.875rem"
+      />
+    </div>
+    <div
+      v-else-if="selectionMode === 'multiple' && !error && items.length > 0"
       :data-testid="`${testId}__select-all`"
       class="flex min-h-10 items-center gap-(--spacing-xs)"
     >
@@ -172,15 +190,39 @@
         :data-testid="`${testId}__loading`"
         :class="SKELETON_CARD_CLASS"
       >
-        <Skeleton
-          height="1rem"
-          width="60%"
-        />
-        <Skeleton height="0.875rem" />
-        <Skeleton
-          height="0.875rem"
-          width="80%"
-        />
+        <div class="flex min-h-5 items-center gap-(--spacing-sm)">
+          <Skeleton
+            height="1rem"
+            width="60%"
+          />
+          <Skeleton
+            v-if="selectionMode !== 'none'"
+            class="ms-auto shrink-0"
+            width="1rem"
+            height="1rem"
+          />
+        </div>
+        <div
+          class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-(--spacing-sm) gap-y-(--spacing-xs)"
+        >
+          <template
+            v-for="field in loadingFields"
+            :key="field"
+          >
+            <div class="flex min-h-5 items-center">
+              <Skeleton
+                height="0.75rem"
+                width="70%"
+              />
+            </div>
+            <div class="flex min-h-5 items-center">
+              <Skeleton
+                height="0.875rem"
+                width="85%"
+              />
+            </div>
+          </template>
+        </div>
       </li>
     </ul>
 

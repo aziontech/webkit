@@ -82,6 +82,7 @@
   const ROOT_CLASS =
     'group/radio-item relative inline-flex w-fit max-w-full cursor-pointer items-start gap-(--spacing-xs) text-label-sm text-(--text-default) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[readonly]:cursor-default ' +
+    'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:text-(--text-disabled) ' +
     'data-[variant=card]:flex data-[variant=card]:w-full data-[variant=card]:min-w-0 data-[variant=card]:rounded-(--shape-button) data-[variant=card]:border ' +
     'data-[variant=card]:border-(--border-muted) data-[variant=card]:bg-(--bg-surface) data-[variant=card]:p-(--spacing-sm) data-[variant=card]:transition-colors ' +
     'data-[variant=card]:duration-fast-02 data-[variant=card]:ease-productive-entrance ' +
@@ -91,7 +92,7 @@
     'data-[variant=card]:has-[:focus-visible]:ring-offset-(--bg-canvas) data-[variant=card]:data-[invalid]:not-data-[checked]:border-(--danger-border) ' +
     'data-[variant=card]:data-[checked]:border-(--border-selected) data-[variant=card]:data-[checked]:bg-(--primary-selected) data-[variant=card]:data-[disabled]:opacity-50 ' +
     'data-[variant=card]:data-[disabled]:hover:bg-(--bg-surface) data-[variant=card]:data-[readonly]:hover:bg-(--bg-surface) ' +
-    'group-data-[orientation=horizontal]/radio-group:data-[variant=card]:flex-1 group-data-[orientation=horizontal]/radio-group:data-[variant=card]:basis-48'
+    'data-[variant=card]:has-[input:disabled]:opacity-50 data-[variant=card]:has-[input:disabled]:hover:bg-(--bg-surface)'
 
   const INDICATOR_CLASS =
     'group relative inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-(--border-input) bg-(--bg-surface) ' +
@@ -105,6 +106,8 @@
     'data-[checked]:border-(--primary) data-[checked]:bg-(--primary) data-[checked]:after:hidden ' +
     'data-[disabled]:pointer-events-none data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) data-[disabled]:opacity-50 data-[disabled]:before:hidden ' +
     'data-[disabled]:after:hidden data-[readonly]:before:hidden data-[readonly]:after:hidden ' +
+    'has-[input:disabled]:pointer-events-none has-[input:disabled]:border-(--border-input) has-[input:disabled]:bg-(--bg-disabled) has-[input:disabled]:opacity-50 ' +
+    'has-[input:disabled]:before:hidden has-[input:disabled]:after:hidden ' +
     'data-[readonly]:[&:not([data-checked])]:hover:border-(--border-input)'
 
   const CONTROL_CLASS =
@@ -169,7 +172,12 @@
       />
       <span
         v-if="checked"
-        class="pointer-events-none absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--primary-foreground) group-data-[disabled]:bg-(--text-disabled)"
+        :class="[
+          'pointer-events-none absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2',
+          '-translate-y-1/2 rounded-full bg-(--primary-foreground)',
+          'group-data-[disabled]:bg-(--text-disabled)',
+          'group-has-[input:disabled]:bg-(--text-disabled)'
+        ]"
         aria-hidden="true"
         :data-testid="`${testId}__indicator`"
       />

@@ -243,14 +243,15 @@
       </PanelHeader>
 
       <PanelBody>
-        <div class="flex flex-col gap-(--spacing-sm)">
+        <div class="flex flex-col gap-(--spacing-lg)">
           <Item
             v-for="step in steps"
             :key="`${step.id}:${step.done ? 'done' : 'todo'}`"
+            variant="inline"
             size="medium"
             :data-done="step.done || null"
           >
-            <Item.Media>
+            <Item.Media class="self-start">
               <span
                 :class="STEP_MEDIA_CLASS"
                 aria-hidden="true"
@@ -269,12 +270,9 @@
               <p class="text-pretty text-body-sm text-(--text-muted)">
                 {{ step.description }}
               </p>
-            </Item.Content>
-
-            <Item.Footer>
               <div
                 v-if="step.done"
-                class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
+                class="mt-(--spacing-sm) flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
               >
                 <Tag
                   icon="az az-check"
@@ -290,12 +288,13 @@
               </div>
               <Button
                 v-else
+                class="mt-(--spacing-sm) self-start"
                 :label="step.actionLabel || step.title"
                 variant="outline"
                 size="small"
                 @click="onStepAction($event, step)"
               />
-            </Item.Footer>
+            </Item.Content>
           </Item>
         </div>
       </PanelBody>

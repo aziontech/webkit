@@ -3,11 +3,11 @@ name: subheader
 category: layout
 structure: monolithic
 status: implemented
-checksum: c9c8ec60417d82627eb28088a9b8b72c28c6a2d4157e66b91681889272aed069
+checksum: 93ada97660e293f17e7b8d8c3d657be404f253660e5e4cd1986b1ce937db736b
 spec_version: 8
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Subheader — Component Spec
@@ -158,7 +158,7 @@ _none_
 
 - Default — an anchored heading with one action.
 - WithActions — the Billing payment-methods heading.
-- Sizes — every `size` value stacked.
+- Sizes — every `size` value stacked, showing that both render the same title (CT-1), so a reader does not take `size` for a visual axis.
 - WithInfo — a help button in the `info` slot opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place, after the title and outside the h2, is the contract.
 
 ## Constraints — DO NOT

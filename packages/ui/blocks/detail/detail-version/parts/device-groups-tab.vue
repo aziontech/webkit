@@ -169,7 +169,7 @@
                   </Button>
                 </template>
                 <template #cell-userAgent="{ value }">
-                  <span class="truncate text-label-code-sm text-(--text-muted)">{{ value }}</span>
+                  <span class="truncate text-body-code-sm text-(--text-muted)">{{ value }}</span>
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy

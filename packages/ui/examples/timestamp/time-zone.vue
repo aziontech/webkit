@@ -1,5 +1,6 @@
 <script setup>
   import ConfigProvider from '@aziontech/ui/config-provider'
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import Timestamp from '@aziontech/ui/timestamp'
   import { ref } from 'vue'
@@ -26,21 +27,17 @@
     :time-zone="zone"
   >
     <div class="flex max-w-(--container-sm) flex-col gap-(--spacing-md)">
-      <Select
-        v-model="zone"
-        aria-label="Time zone"
-        size="medium"
-      >
-        <Select.Trigger />
-        <Select.Content>
-          <Select.Item
-            v-for="option in zones"
-            :key="option.value"
-            :value="option.value"
-            >{{ option.label }}</Select.Item
-          >
-        </Select.Content>
-      </Select>
+      <Field>
+        <Field.Label>Time zone</Field.Label>
+        <Select
+          v-model="zone"
+          :options="zones"
+          size="medium"
+        >
+          <Select.Trigger />
+          <Select.Content />
+        </Select>
+      </Field>
       <ul class="flex flex-col gap-(--spacing-xs) text-body-sm text-(--text-default)">
         <li
           v-for="event in events"

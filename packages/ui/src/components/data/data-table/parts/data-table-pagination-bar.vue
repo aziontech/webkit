@@ -18,6 +18,7 @@
 
 <template>
   <TableFooter
+    v-if="loading || paging.total.value > 0"
     data-slot="data-table-pagination"
     :data-testid="testId"
   >

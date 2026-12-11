@@ -182,6 +182,17 @@ describe('settings/settings-canned-responses block', () => {
       expect(within(locked).getByLabelText(/^Title/) as HTMLInputElement).toBeDisabled()
     )
     expect(within(locked).queryByRole('button', { name: /Close/ })).toBeNull()
+    const lockedControls = Array.from(
+      locked.querySelectorAll<HTMLElement>(
+        'fieldset [data-slot="markdown-editor"], fieldset [data-slot="radio-group"], fieldset [data-slot="select-trigger"]'
+      )
+    )
+    expect(lockedControls.length).toBeGreaterThan(0)
+    lockedControls.forEach((control) =>
+      expect(
+        control.hasAttribute('data-disabled') || !!control.querySelector('[data-disabled]')
+      ).toBe(true)
+    )
     await userEvent.keyboard('{Escape}')
     expect(locked.isConnected).toBe(true)
     expect(dialog()).toBe(locked)

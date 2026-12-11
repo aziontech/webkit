@@ -105,9 +105,9 @@ describe('DocCard', () => {
       linked.unmount()
 
       const external = render(DocCard, { props: { title: 'T', href: 'https://example.com' } })
-      expect(
-        external.getByTestId('doc-card__link-glyph').classList.contains('az-arrow-up-right')
-      ).toBe(true)
+      const arrow = external.getByTestId('doc-card__link-glyph')
+      expect(arrow.classList.contains('az-arrow-up-right')).toBe(true)
+      expect(arrow.classList.contains('rtl:-scale-x-100')).toBe(true)
       external.unmount()
 
       const plain = render(DocCard, { props: { title: 'T' } })

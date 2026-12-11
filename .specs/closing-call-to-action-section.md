@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 0b01f8060ec97675d9758f8c7a25462af1e6e10a10b832c400cdb1b89ff96650
+checksum: 810f880407e49a48b664a186d2f85e093b6c76bdd39b40b5739bc490ce8d66d5
 template: 2
 ---
 
@@ -152,7 +152,7 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 ## Responsive
 
 - Container queries: none of its own; `call-to-action` lays out the panel.
-- Narrow (below `lg`): the command line takes the full width above the actions.
+- Narrow (below `sm`): the command line and the audience actions stack at full width; from `sm` they share one centred row that wraps, the command line first, so the actions never stack at two widths.
 - Touch: the actions are large buttons and the copy button is large; the read-only command field can take focus, so on coarse pointers (`pointer-coarse:`) its text steps up to 16 px (`text-label-code-lg`) and iOS Safari does not zoom the page; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; a long command scrolls inside its field.
 

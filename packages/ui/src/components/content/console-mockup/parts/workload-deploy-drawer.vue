@@ -20,9 +20,9 @@
   const environmentHeadingId = useId()
 
   const DEPLOY_DRAWER_CLASS =
-    'absolute inset-y-0 end-0 flex w-[47%] translate-x-full flex-col border-s border-(--border-default) bg-(--bg-surface) transition-[translate] duration-slow-01 ' +
+    'absolute inset-y-0 end-0 flex w-[47%] translate-x-full flex-col rtl:-translate-x-full border-s border-(--border-default) bg-(--bg-surface) transition-[translate] duration-slow-01 ' +
     'ease-productive-entrance ' +
-    'data-[state=open]:translate-x-0 ' +
+    'data-[state=open]:translate-x-0 rtl:data-[state=open]:translate-x-0 ' +
     'motion-reduce:transition-none'
 </script>
 

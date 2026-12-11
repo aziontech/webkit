@@ -14,7 +14,7 @@
     },
     {
       "name": "Bands",
-      "summary": "The design sample's other openings: `center-band` (large, site-wide, centered), `compact-band` (short, copy at the start) with `title-length=\"long\"` widening the headline, and a `plain` centered screen with a scene in the `bottom` slot.",
+      "summary": "The design sample's other openings: `center-band` (large, site-wide, centered), `compact-band` (short, copy at the start) with `title-length=\"long\"` widening the headline, and a `center-band` with a console scene in the `bottom` window, the slot for a picture, never a control.",
       "file": "bands.vue"
     },
     {

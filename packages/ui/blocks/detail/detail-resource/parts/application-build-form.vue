@@ -45,7 +45,7 @@
   const build = defineModel<ApplicationBuildSettings>('form', { required: true })
 
   const emit = defineEmits<{
-    save: []
+    save: [event: Event, settings: ApplicationBuildSettings]
     discard: []
     'save-shortcut': []
     disconnect: [event: MouseEvent]
@@ -69,7 +69,7 @@
       class="mt-(--layout-section-gap) flex min-w-0 flex-col"
       :aria-label="copy.buildSettings"
       novalidate
-      @submit.prevent="emit('save')"
+      @submit.prevent="(event: Event) => emit('save', event, { ...build })"
     >
       <fieldset
         class="m-0 flex min-w-0 flex-col border-0 p-0"
@@ -248,7 +248,7 @@
             variant="primary"
             size="medium"
             :loading="saving"
-            @click="emit('save')"
+            @click="(event: MouseEvent) => emit('save', event, { ...build })"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
             {{ copy.save }}

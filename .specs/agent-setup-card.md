@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 681a54643971367b4d780fcea60b7f481ce4129c75a718e74fe2397791a46b4b
+checksum: 34d5955cedb00fdb63893f1edcbe77c35d2cce7416eda37a9b7c83bcd511bc4c
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-11
 ---
 
 # AgentSetupCard — Component Spec
@@ -110,8 +110,8 @@ _No slots._ A closed card; the strings come from the catalog.
 | Region  | Token (TOKENS.md)                                                         |
 | ------- | ------------------------------------------------------------------------- |
 | card    | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`         |
-| title   | `.text-heading-sm`, `var(--text-default)`                                 |
-| text    | `.text-body-md` / `.text-body-sm`, `var(--text-muted)`                    |
+| title   | `.text-heading-xs`, `.text-heading-sm` from `md`, `var(--text-default)`   |
+| text    | `.text-body-sm`, `.text-body-md` from `md`, `var(--text-muted)`           |
 | steps   | `.text-title-sm`, `var(--text-default)`                                   |
 | status  | `var(--bg-surface-raised)`, `var(--border-muted)`, `var(--shape-control)` |
 | spacing | `var(--spacing-lg)` padding and gap, `var(--spacing-sm)` inside a step    |

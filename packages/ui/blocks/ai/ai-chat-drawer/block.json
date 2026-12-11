@@ -55,9 +55,7 @@
     "parts/workload-overview.vue",
     "chat-drawer-copy.ts",
     "chat-drawer-workload.ts",
-    "composables/use-drawer-composer-focus.ts",
-    "composables/use-model-bindings.ts",
-    "composables/use-turn-status.ts"
+    "composables/use-drawer-composer-focus.ts"
   ],
   "variants": [
     {

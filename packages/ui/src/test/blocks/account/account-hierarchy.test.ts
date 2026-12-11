@@ -219,4 +219,12 @@ describe('account/account-hierarchy', () => {
     expect(summary?.textContent?.trim()).toBe('org-1001')
     expect(view.getByText(/\d+ resources?$/).getAttribute('dir')).toBe('auto')
   })
+
+  it('sets a resource name at the table body size, not smaller than its ID', () => {
+    render(ManageResources)
+    const name = Array.from(row('org-1001').querySelectorAll<HTMLElement>('span')).find(
+      (span) => span.textContent === 'Acme Inc.'
+    )
+    expect(name?.classList.contains('text-label-md')).toBe(true)
+  })
 })

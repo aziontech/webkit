@@ -104,6 +104,10 @@ so it is a `TableCellStatus` (a severity dot and the word), separate from severi
 
 When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
+### O. Opened clock — `ConfigProvider` (required)
+
+A `ConfigProvider` inside the page boundary sets the moment the Opened times count from: the `now` prop when the app passes one, the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
+
 ## Data
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
@@ -117,6 +121,7 @@ The block takes its figures and records through props and emits every action; it
 | `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
 | `entities`       | `AlertsDashboardEntity[]`     | The Highest risk rows. `[]` shows No entities at risk yet.                                                                                     |
 | `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
+| `now`            | `Date`                        | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts.                    |
 | `loading`        | `boolean`                     | The period is loading; every region shows its skeleton.                                                                                        |
 | `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                |
 | `labels`         | `AlertsDashboardLabels`       | Copy that replaces the English defaults, key by key.                                                                                           |

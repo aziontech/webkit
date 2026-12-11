@@ -4,10 +4,10 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import ResizableHandle from '@aziontech/ui/resizable-handle'
   import ResizablePane from '@aziontech/ui/resizable-pane'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
-  import { useWideScreen } from './ai-chat.use-wide-screen'
   import AiChatArtifact from './ai-chat-parts-ai-chat-artifact.vue'
 
   export interface AiChatArtifactPaneProps {
@@ -32,7 +32,7 @@
   const paneCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
   const drawerCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
 
-  const narrow = useWideScreen('(max-width: 767px)')
+  const narrow = useMediaQuery('(max-width: 1023px)')
   watch(narrow, (isNarrow) => {
     if (!isNarrow) drawerOpen.value = false
   })

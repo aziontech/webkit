@@ -105,25 +105,47 @@
         :key="placeholder"
         :data-testid="`${testId}__loading`"
         aria-hidden="true"
-        class="flex gap-x-(--spacing-sm) pb-(--spacing-md) last:pb-0 data-[size=small]:gap-x-(--spacing-xs)"
+        class="group/item flex min-w-0 gap-x-(--spacing-sm) [--timeline-item-gap:var(--spacing-md)] data-[size=small]:gap-x-(--spacing-xs) data-[size=small]:[--timeline-item-gap:var(--spacing-sm)]"
         :data-size="size"
       >
-        <span class="flex size-6 shrink-0 items-center justify-center">
-          <Skeleton
-            variant="circle"
-            width="0.625rem"
-            height="0.625rem"
+        <span class="flex shrink-0 flex-col items-center">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center group-data-[size=small]/item:size-5"
+          >
+            <Skeleton
+              variant="circle"
+              width="0.625rem"
+              height="0.625rem"
+            />
+          </span>
+          <span
+            :data-testid="`${testId}__loading-connector`"
+            class="mt-(--spacing-2xs) w-px flex-1 bg-(--border-default) group-last/item:hidden"
           />
         </span>
-        <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-(--spacing-2xs)">
-          <Skeleton
-            width="60%"
-            height="0.875rem"
-          />
-          <Skeleton
-            width="35%"
-            height="0.75rem"
-          />
+        <span
+          class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) group-not-last/item:pb-(--timeline-item-gap)"
+        >
+          <span
+            class="flex min-h-6 min-w-0 items-center gap-x-(--spacing-xs) group-data-[size=small]/item:min-h-5"
+          >
+            <Skeleton
+              :width="placeholder % 2 ? '35%' : '28%'"
+              height="0.875rem"
+            />
+            <Skeleton
+              width="18%"
+              height="0.75rem"
+            />
+          </span>
+          <span
+            class="flex h-lh items-center text-body-sm group-data-[size=small]/item:text-body-xs"
+          >
+            <Skeleton
+              :width="placeholder % 2 ? '55%' : '45%'"
+              height="0.75rem"
+            />
+          </span>
         </span>
       </li>
     </template>

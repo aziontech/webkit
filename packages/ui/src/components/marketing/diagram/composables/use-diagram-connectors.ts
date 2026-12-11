@@ -71,12 +71,12 @@ const curve = (s: Box, t: Box): Route => {
   }
 }
 
-const elbow = (s: Box, t: Box, inset: number, radius: number): Route => {
+const elbow = (s: Box, t: Box, inset: number, radius: number, gap: number): Route => {
   const x = s.left + inset
   const r = Math.min(radius, t.middle - s.bottom, t.left - x)
   return {
     d: `M${x} ${s.bottom} V${t.middle - r} Q${x} ${t.middle} ${x + r} ${t.middle} H${t.left}`,
-    label: { x, y: t.middle - r - inset },
+    label: { x, y: Math.max(s.bottom, t.top - gap) + Math.min(gap, t.top - s.bottom) / 2 },
     ends: [
       { x, y: s.bottom, side: 'bottom' },
       { x: t.left, y: t.middle, side: 'left' }
@@ -145,12 +145,12 @@ const mirrorRoute = (routed: Route, width: number): Route => ({
   })) as [End, End]
 })
 
-const route = (s: Box, t: Box, inset: number, radius: number): Route => {
+const route = (s: Box, t: Box, inset: number, radius: number, gap: number): Route => {
   if (t.left >= s.right - 0.5) return curve(s, t)
   const below = t.top >= s.bottom - 0.5
   if (below && !(s.tree && t.tree)) return stack(s, t, radius)
   if (below && t.left - (s.left + inset) >= 2 * radius) {
-    return elbow(s, t, inset, radius)
+    return elbow(s, t, inset, radius, gap)
   }
   return drop(s, t, inset)
 }
@@ -187,6 +187,7 @@ function layoutConnectors(element: globalThis.HTMLElement, edges: DiagramEdge[])
     ) || 16
   const inset = toPx(style.getPropertyValue('--spacing-md'), rootSize)
   const radius = toPx(style.getPropertyValue('--shape-card'), rootSize)
+  const gap = toPx(style.getPropertyValue('--spacing-xl'), rootSize)
   const rtl = style.direction === 'rtl'
   const paths: DiagramPath[] = []
   const labels: DiagramMarker[] = []
@@ -198,7 +199,7 @@ function layoutConnectors(element: globalThis.HTMLElement, edges: DiagramEdge[])
     if (!source || !target) continue
     const key = `${edge.from}-${edge.to}`
     const active = Boolean(edge.active)
-    const logical = route(source, target, inset, radius)
+    const logical = route(source, target, inset, radius, gap)
     const routed = rtl ? mirrorRoute(logical, frameBox.width) : logical
     paths.push({ key, d: routed.d, active })
     if (edge.label) labels.push({ key, ...routed.label, active, label: edge.label })

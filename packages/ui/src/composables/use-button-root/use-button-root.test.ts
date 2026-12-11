@@ -12,7 +12,8 @@ const host = (onActivate: (event: MouseEvent) => void) =>
       loading: Boolean,
       href: { type: String, default: '' },
       target: { type: String, default: '_self' },
-      type: { type: String, default: undefined }
+      type: { type: String, default: undefined },
+      disabledReason: { type: String, default: '' }
     },
     setup(props) {
       const { Root, rootAttrs, onClick } = useButtonRoot(
@@ -88,6 +89,33 @@ describe('useButtonRoot', () => {
     await rerender({ href: 'https://example.com', disabled: false })
     expect(root.getAttribute('href')).toBe('https://example.com')
     expect(root.hasAttribute('role')).toBe(false)
+  })
+
+  it('never puts a disabled attribute on an anchor, so [disabled] selectors skip only real buttons', async () => {
+    const { getByTestId, rerender } = render(host(vi.fn()), {
+      props: { href: 'https://example.com' }
+    })
+    const root = getByTestId('host-button')
+    expect(root.tagName).toBe('A')
+    expect(root.hasAttribute('disabled')).toBe(false)
+    expect(root.matches('[data-autofocus]:not([disabled]), a:not([disabled])')).toBe(true)
+    await rerender({
+      href: 'https://example.com',
+      disabled: true,
+      disabledReason: 'Build it first'
+    })
+    expect(root.hasAttribute('disabled')).toBe(false)
+    expect(root.getAttribute('title')).toBe('Build it first')
+  })
+
+  it('keeps a disabled button with a reason focusable, without the disabled attribute', async () => {
+    const { getByTestId } = render(host(vi.fn()), {
+      props: { disabled: true, disabledReason: 'Build it first' }
+    })
+    const root = getByTestId('host-button')
+    expect(root.tagName).toBe('BUTTON')
+    expect(root.hasAttribute('disabled')).toBe(false)
+    expect(root.getAttribute('aria-disabled')).toBe('true')
   })
 
   it('keeps the consumer rel and tabindex where the root does not set them', () => {

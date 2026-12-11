@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 2d860f3a7632050b87346d5d5ea44872993fff41e3c2a9820e10761582e7a173
+checksum: 590dbfbdbfb9a8e1fb5be3435021456e4c982b9519a1c0373a62e520658bc6b5
 created: 2026-11-11
-last_updated: 2026-11-18
+last_updated: 2026-12-11
 ---
 
 # ProcessScrollSection — Component Spec
@@ -121,7 +121,7 @@ None of its own; `Texture` animates its pixel field and stops under reduced moti
 
 ## Responsive
 
-- Below large: cards are `min(22rem, 80vw)` wide and snap; the row scrolls inside itself, never the page.
+- Below large: cards are `min(22rem, 80vw)` wide (`min(22rem, 38vw)` from medium, so a tablet row always shows part of the next card) and snap; the row scrolls inside itself, never the page.
 - From large: cards share the width; with `pinned`, cards keep a 26rem width and the pinned band slides them sideways.
 
 ## Performance

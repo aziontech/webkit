@@ -233,6 +233,7 @@
                   dir="auto"
                   size="large"
                   autocomplete="off"
+                  :disabled="saving"
                   @update:model-value="errors.title = ''"
                 />
                 <Field.Error v-if="errors.title">{{ errors.title }}</Field.Error>
@@ -248,6 +249,7 @@
                   icon="az az-folder"
                   size="large"
                   clearable
+                  :disabled="saving"
                 />
                 <Field.Description>{{ copy.folderDescription }}</Field.Description>
               </Field>
@@ -258,6 +260,7 @@
                   v-model="form.visibility"
                   :name="ids.visibility"
                   :options="visibilityOptions"
+                  :disabled="saving"
                 />
               </Field.Set>
 
@@ -272,6 +275,7 @@
                   ref="editorEl"
                   v-model="form.body"
                   :min-rows="8"
+                  :disabled="saving"
                   @update:model-value="errors.body = ''"
                 >
                   <template #footer>
@@ -286,6 +290,7 @@
                           variant="outline"
                           size="small"
                           type="button"
+                          :disabled="saving"
                         />
                       </DropdownMenu.Trigger>
                       <DropdownMenu.Group
@@ -323,6 +328,7 @@
                   size="large"
                   class="w-full"
                   :display-value="statusLabel"
+                  :disabled="saving"
                 >
                   <Select.Trigger :id="ids.status" />
                   <Select.Content />

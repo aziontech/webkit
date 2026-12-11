@@ -21,7 +21,7 @@ let nextId = 7120400
 
 const pems = new Map<string, string>()
 
-export function revocationListPem(id: string): string {
+function revocationListPem(id: string): string {
   return pems.get(id) ?? sampleRevocationListPem
 }
 

@@ -29,7 +29,7 @@ A flush `Card` around a borderless `DataTable` bound to `useCollection` (`url: t
 
 ### D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
 
-Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's label, never the API code (`live_ingest` reads Live Ingest). Status is a `TableCellStatus` whose label and severity come from the definition. Target is a `TableCellLink` with the type's glyph: a bucket links to Object Storage; HTTP addresses show the first, copy it, and list the rest behind `+N`. Last modified is `TableCellTime` with the last editor.
+Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's label, never the API code (`live_ingest` reads Live Ingest). Status is a `TableCellStatus` whose label and severity come from the definition. Target is a `TableCellLink` with the type's glyph: a bucket links to Object Storage; HTTP addresses show the first, copy it, and list the rest behind `+N`. Last modified is `TableCellTime` with the last editor. Type, Status and Last modified take a measured `minWidth` and Target grows (`connectorColumnSizes` in `lib/connector-resource.ts`), so at tablet width the host a person scans for keeps room beside its `+N` and copy button.
 
 ### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
 
@@ -45,7 +45,7 @@ Loading keeps the heading and shows skeleton rows with the controls disabled. A 
 
 ### H. General band — `Input`, `RadioGroup`, `Switch` (required)
 
-Name, the type as three card radios (HTTP, Object Storage, Live Ingest; locked on the settings page, with a sentence that says why) and Active.
+Name, the type as three card radios (HTTP, Object Storage, Live Ingest) and Active. On the settings page the type cannot change, so it is plain text at full contrast (its label and what it does) under a sentence that says why, never a set of disabled cards.
 
 ### I. Origin band — `AttributeEditor`, `NumberInput`, `Select`, `Input`, `Switch` (required)
 
@@ -128,7 +128,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 - Read every label, column, filter, menu item and the delete sentence from the definition; change the definition, not the template, when the resource changes.
 - Print the label of an API code (HTTP, Object Storage, Live Ingest; Active, Inactive), never the code.
-- Lock the type on the settings page and say why in the row.
+- Lock the type on the settings page: show it as plain text and say why in the row.
 - Keep the Connection band closed until a save finds an error in it.
 - Pass `saving` and `saveError`; let the block keep the values on a failure.
 

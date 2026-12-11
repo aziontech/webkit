@@ -41,6 +41,10 @@
     'flex shrink-0 flex-col gap-(--spacing-sm) border-b border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-sm) ' +
     'sm:h-[48px] sm:flex-row sm:items-center sm:justify-between sm:py-0'
 
+  const START_CLASS =
+    '-my-1.5 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-1.5 ps-1 -ms-1 pe-1 -me-1 ' +
+    '[scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden'
+
   const LEVEL_CLASS =
     'relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-(--spacing-2xs) whitespace-nowrap rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) ' +
     'px-(--spacing-xs) text-label-sm text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
@@ -64,7 +68,7 @@
   >
     <div
       :data-testid="`${testId}__start`"
-      class="-my-1.5 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-1.5 ps-1 -ms-1 pe-1 -me-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden"
+      :class="START_CLASS"
     >
       <slot name="start">
         <span
@@ -78,6 +82,11 @@
           />
         </span>
         <span
+          v-else-if="ctx.error.value"
+          aria-hidden="true"
+          class="block h-lh text-label-sm"
+        />
+        <span
           v-else
           :data-testid="`${testId}__line-count`"
           class="shrink-0 whitespace-nowrap text-label-sm tabular-nums text-(--text-muted)"
@@ -86,7 +95,7 @@
         </span>
 
         <div
-          v-if="offeredLevels.length && !ctx.loading.value"
+          v-if="offeredLevels.length && !ctx.loading.value && !ctx.error.value"
           role="group"
           :aria-label="t('logViewer.levels')"
           :data-testid="`${testId}__levels`"
@@ -126,7 +135,7 @@
 
     <div
       :data-testid="`${testId}__end`"
-      class="flex w-full min-w-0 items-center gap-(--spacing-sm) sm:w-auto"
+      class="flex w-full min-w-0 items-center gap-(--spacing-sm) sm:w-auto sm:shrink-0"
     >
       <slot name="end">
         <slot name="search">
@@ -134,8 +143,8 @@
             size="small"
             :model-value="ctx.search.value"
             :placeholder="ctx.searchPlaceholder.value"
-            :disabled="ctx.disabled.value || ctx.loading.value"
-            class="min-w-0 flex-1 sm:flex-none"
+            :disabled="ctx.disabled.value || ctx.loading.value || Boolean(ctx.error.value)"
+            class="min-w-0 flex-1 sm:w-64 sm:flex-none"
             :aria-label="t('logViewer.search')"
             :data-testid="`${testId}__search`"
             @update:model-value="ctx.setSearch"

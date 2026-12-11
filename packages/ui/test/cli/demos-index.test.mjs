@@ -34,6 +34,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/detail-page.vue'),
         meta: { title: (route) => String(route.params.id), example: '/app/widgets/7' }
       },
+      {
+        path: 'widgets/:id/edit',
+        name: 'widget-edit',
+        component: () => import('../pages/detail-page.vue'),
+        meta: {
+          title: (route) => String(route.params.id),
+          indexTitle: \`Edit widget - \${TITLE}\`,
+          example: '/app/widgets/7/edit'
+        }
+      },
       { path: ':path(.*)*', component: () => import('../pages/not-found-page.vue') }
     ]
   }
@@ -80,6 +90,13 @@ test('readAreaRoutes reads paths, names, titles and pages from a route file', (t
         title: null,
         example: '/app/widgets/7',
         home: false
+      },
+      {
+        path: '/app/widgets/:id/edit',
+        name: 'widget-edit',
+        title: 'Edit widget - Widgets',
+        example: '/app/widgets/7/edit',
+        home: false
       }
     ]
   )
@@ -110,7 +127,13 @@ test('catalog/demos.json is the index of the demo routes', () => {
   assert.ok(list.blocks.every((block) => block.docs === `/blocks/${block.id}`))
   assert.ok(['app', 'site', 'docs'].every((area) => committed.starters[area]))
   assert.ok(list.tests.some((entry) => entry.kind === 'agent-task'))
+  const titles = new Set()
   for (const route of routes) {
+    assert.notEqual(route.title, route.name, `${route.path} has a static title or indexTitle`)
+    assert.notEqual(route.title, route.path, `${route.path} has a static title or indexTitle`)
+    const key = `${route.area} ${route.title}`
+    assert.ok(!titles.has(key), `${route.path} repeats the title ${route.title}`)
+    titles.add(key)
     assert.ok(['app', 'site', 'docs'].includes(route.area), route.path)
     assert.ok(route.files.length > 0, `${route.path} names its page file`)
     if (route.url) assert.ok(!route.url.includes(':'), `${route.path} opens at a real address`)

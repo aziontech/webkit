@@ -5,7 +5,13 @@ import { type Direction, resolveDirection } from '../use-direction'
 import { useAnchoring } from './composables/use-anchoring'
 import { getClippingBoundary } from './lib/clipping-boundary'
 import { computePlacement, DEFAULT_AUTO_SIDES } from './lib/compute-placement'
-import { measurePanel, offScreenStyle, type PanelStyle, placedStyle } from './lib/panel-style'
+import {
+  measurePanel,
+  offScreenStyle,
+  type PanelStyle,
+  placedStyle,
+  releaseMinWidth
+} from './lib/panel-style'
 import { triggerMoved } from './lib/trigger-moved'
 import type { Align, CollisionPadding, ComputePlacementResult, Rect, Side } from './lib/types'
 
@@ -65,6 +71,7 @@ function placePanel(
 ): [style: PanelStyle, result: ComputePlacementResult, triggerRect: Rect] {
   panel.style.maxHeight = ''
   panel.style.maxWidth = ''
+  releaseMinWidth(panel)
   const frame = getFixedFrame(panel)
   const panelSize = measurePanel(panel, frame)
   const triggerRect = trigger.getBoundingClientRect()

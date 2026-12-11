@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: b7a770f43644bfa3c8014d0be7c236168bd00ef2e8b12f4821899979b3e3fbe8
+checksum: 33286d910c516c96c9f532396cea458027fcdefed9444b5c8a63524d3b092d44
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # StatTileGroup — Component Spec
@@ -163,7 +163,7 @@ _No events — the group is layout; each tile is content._
 
 ## Responsive
 
-- Container queries: the root is the `@container/stat-tile-group`; one cell per row below its `@md`, two per row from `@md`, every cell in one row (`grid-flow-col auto-cols-fr`) from `@3xl`.
+- Container queries: the root is the `@container/stat-tile-group`; one cell per row below its `@md`, two per row from `@md` (an odd last cell spans both columns, so no empty framed cell sits beside it), every cell in one row (`grid-flow-col auto-cols-fr`) from `@3xl`.
 - Height: the root is a flex column and the cell grid is `flex-1`, so when a grid or flex row stretches the group to a taller neighbour, the cell rows share the extra height instead of leaving an empty band under them.
 - Touch: no targets of its own.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the cells stack.

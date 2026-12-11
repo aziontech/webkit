@@ -14,7 +14,10 @@
 </script>
 
 <template>
-  <div class="grid grid-cols-2 items-center gap-(--spacing-lg)">
+  <div
+    data-theme="dark"
+    class="grid grid-cols-2 items-center gap-(--spacing-lg) rounded-(--shape-card) bg-(--bg-canvas) p-(--spacing-lg)"
+  >
     <img
       :src="aiGateway"
       alt=""

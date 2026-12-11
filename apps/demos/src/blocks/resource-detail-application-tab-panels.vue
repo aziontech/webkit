@@ -8,7 +8,9 @@
     applicationVersions
   } from './resource-detail.sample'
   import ApplicationDeploymentsTab from './resource-detail-application-deployments-tab.vue'
-  import ApplicationOverview, { type ApplicationOverviewApplication } from './resource-detail-application-overview.vue'
+  import ApplicationOverview, {
+    type ApplicationOverviewApplication
+  } from './resource-detail-application-overview.vue'
   import ApplicationVersionsTab from './resource-detail-application-versions-tab.vue'
   import TopologyPanel from './resource-detail-topology-panel.vue'
 

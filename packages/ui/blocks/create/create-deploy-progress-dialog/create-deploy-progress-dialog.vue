@@ -396,6 +396,15 @@
 
         <PanelFooter>
           <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
+            <div class="w-full md:w-fit">
+              <Button
+                class="w-full"
+                :label="running ? copy.hide : copy.close"
+                :variant="partial ? 'outline' : 'primary'"
+                size="medium"
+                @click="open = false"
+              />
+            </div>
             <div
               v-if="counts.failed && !running"
               class="w-full md:w-fit"
@@ -407,15 +416,6 @@
                 size="medium"
                 icon="az az-refresh"
                 @click="retryFailed"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                :label="running ? copy.hide : copy.close"
-                :variant="partial ? 'outline' : 'primary'"
-                size="medium"
-                @click="open = false"
               />
             </div>
           </div>

@@ -4,7 +4,7 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 4
-checksum: bc15b409434fa66799839a5d9a0f5bfdb80359a72cad88dcd9c22fc6111e91ad
+checksum: 3ab648fd48b7a7bf3b390ae47b0a873e2d2a9923cc3a7157ff287c8d94fb6430
 created: 2026-09-24
 last_updated: 2026-12-11
 ---
@@ -122,6 +122,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-columns` and `data-mobile-columns` on the block mirror the track counts it lays out at each breakpoint
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answers the pointer
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
+- While the grid holds two tracks (a three- or four-column block between the small and large breakpoints, or `mobileColumns` `2`), a last column left alone on its row spans both tracks, so no empty cell shows the divider fill
 - Empty: a block with no columns draws no rules, so an unfilled block leaves no hairline on the page
 
 ## Motion & Animations

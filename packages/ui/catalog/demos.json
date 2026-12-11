@@ -112,7 +112,7 @@
    "surface": "app",
    "path": "/app/settings/teams/:id",
    "name": "settings-team",
-   "title": "settings-team",
+   "title": "Team details - Account settings",
    "url": "/app/settings/teams/team-2",
    "files": ["src/pages/settings-team-page.vue"],
    "blocks": [
@@ -184,40 +184,6 @@
   {
    "area": "app",
    "surface": "app",
-   "path": "/app/connectors/new",
-   "name": "connector-create",
-   "title": "Create connector - Connectors",
-   "url": "/app/connectors/new",
-   "files": ["src/pages/connector-form-page.vue"],
-   "blocks": [
-    {
-     "id": "view/view-connectors",
-     "docs": "/blocks/view/view-connectors"
-    }
-   ],
-   "tests": [],
-   "flow": "connectors"
-  },
-  {
-   "area": "app",
-   "surface": "app",
-   "path": "/app/custom-pages/new",
-   "name": "custom-page-create",
-   "title": "Create custom page - Custom Pages",
-   "url": "/app/custom-pages/new",
-   "files": ["src/pages/custom-page-form-page.vue"],
-   "blocks": [
-    {
-     "id": "view/view-custom-pages",
-     "docs": "/blocks/view/view-custom-pages"
-    }
-   ],
-   "tests": [],
-   "flow": "custom-pages"
-  },
-  {
-   "area": "app",
-   "surface": "app",
    "path": "/app/domains/create",
    "name": "domain-create",
    "title": "Create domain - Domains",
@@ -254,7 +220,7 @@
    "surface": "app",
    "path": "/app/create/templates/:slug",
    "name": "create-template",
-   "title": "create-template",
+   "title": "Start from a template - Creation Center",
    "url": "/app/create/templates/nuxt-ecommerce",
    "files": ["src/pages/create-template-page.vue"],
    "blocks": [
@@ -277,7 +243,7 @@
    "surface": "app",
    "path": "/app/create/import/:repository",
    "name": "create-import",
-   "title": "create-import",
+   "title": "Import a repository - Creation Center",
    "url": "/app/create/import/docs-site",
    "files": ["src/pages/create-template-page.vue"],
    "blocks": [
@@ -383,7 +349,7 @@
    "surface": "app",
    "path": "/app/resources/:id/delete",
    "name": "resource-delete",
-   "title": "resource-delete",
+   "title": "Delete resource - Resources",
    "url": "/app/resources/1020655/delete",
    "files": ["src/pages/console-shell-page.vue","src/pages/delete-with-confirmation-page.vue","src/pages/table-view-page.vue"],
    "blocks": [
@@ -417,7 +383,7 @@
    "surface": "app",
    "path": "/app/resources/:id",
    "name": "resource",
-   "title": "resource",
+   "title": "Resource details - Resources",
    "url": "/app/resources/1020655",
    "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue"],
    "blocks": [
@@ -447,7 +413,7 @@
    "surface": "app",
    "path": "/app/resources/:id/edit",
    "name": "resource-edit",
-   "title": "resource-edit",
+   "title": "Edit resource - Resources",
    "url": "/app/resources/1020655/edit",
    "files": ["src/pages/console-shell-page.vue","src/pages/edit-resource-page.vue"],
    "blocks": [
@@ -486,7 +452,7 @@
    "surface": "app",
    "path": "/app/resources/:id/deploy",
    "name": "resource-deploy",
-   "title": "resource-deploy",
+   "title": "Deploy resource - Resources",
    "url": "/app/resources/1020655/deploy",
    "files": ["src/pages/console-shell-page.vue","src/pages/async-submit-page.vue"],
    "blocks": [
@@ -647,7 +613,7 @@
    "surface": "app",
    "path": "/app/assistant/c/:chatId",
    "name": "assistant-chat",
-   "title": "Agent",
+   "title": "Agent conversation",
    "url": "/app/assistant/c/h1",
    "files": ["src/pages/console-shell-page.vue","src/pages/ai-chat-page.vue"],
    "blocks": [
@@ -668,7 +634,7 @@
    "surface": "app",
    "path": "/app/assistant/mcp-app",
    "name": "assistant-mcp-app",
-   "title": "Agent",
+   "title": "Agent with an MCP app",
    "url": "/app/assistant/mcp-app",
    "files": ["src/pages/console-shell-page.vue","src/pages/ai-chat-mcp-app-page.vue"],
    "blocks": [
@@ -983,7 +949,7 @@
    "surface": "app",
    "path": "/app/support/tickets/:id",
    "name": "support-ticket",
-   "title": "support-ticket",
+   "title": "Ticket details - Support",
    "url": "/app/support/tickets/4812",
    "files": ["src/pages/console-shell-page.vue","src/pages/support-ticket-page.vue"],
    "blocks": [
@@ -1018,7 +984,7 @@
    "surface": "app",
    "path": "/app/support/customers/:id",
    "name": "support-customer",
-   "title": "support-customer",
+   "title": "Customer details - Support",
    "url": "/app/support/customers/cus_1042",
    "files": ["src/pages/console-shell-page.vue","src/pages/support-customer-page.vue"],
    "blocks": [
@@ -1163,7 +1129,7 @@
    "surface": "app",
    "path": "/app/certificate-revocation-lists/:id",
    "name": "certificate-revocation-list",
-   "title": "certificate-revocation-list",
+   "title": "Revocation list details - Certificate Manager",
    "url": "/app/certificate-revocation-lists/7120351",
    "files": ["src/pages/console-shell-page.vue","src/pages/certificate-revocation-list-page.vue"],
    "blocks": [
@@ -1209,7 +1175,7 @@
    "surface": "app",
    "path": "/app/object-storage/:bucket",
    "name": "object-storage-bucket",
-   "title": "object-storage-bucket",
+   "title": "Bucket details - Object Storage",
    "url": "/app/object-storage/web-app-assets",
    "files": ["src/pages/console-shell-page.vue","src/pages/object-storage-bucket-page.vue"],
    "blocks": [
@@ -1339,7 +1305,7 @@
    "surface": "app",
    "path": "/app/projects/:id",
    "name": "project",
-   "title": "project",
+   "title": "Project details - Projects",
    "url": "/app/projects/4410203040",
    "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue"],
    "blocks": [
@@ -1381,7 +1347,7 @@
    "surface": "app",
    "path": "/app/workloads/:id",
    "name": "workload-detail",
-   "title": "workload-detail",
+   "title": "Workload details - Workloads",
    "url": "/app/workloads/1020655",
    "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue"],
    "blocks": [
@@ -1458,7 +1424,7 @@
    "surface": "app",
    "path": "/app/deployments/:id",
    "name": "deployment",
-   "title": "deployment",
+   "title": "Deployment details - Deployments",
    "url": "/app/deployments/1048207",
    "files": ["src/pages/console-shell-page.vue","src/pages/deployment-page.vue"],
    "blocks": [
@@ -1506,7 +1472,7 @@
    "surface": "app",
    "path": "/app/applications/:id",
    "name": "application",
-   "title": "application",
+   "title": "Application details - Applications",
    "url": "/app/applications/app-01",
    "files": ["src/pages/console-shell-page.vue","src/pages/application-page.vue"],
    "blocks": [
@@ -1588,9 +1554,30 @@
   {
    "area": "app",
    "surface": "app",
+   "path": "/app/connectors/new",
+   "name": "connector-create",
+   "title": "Create connector - Connectors",
+   "url": "/app/connectors/new",
+   "files": ["src/pages/console-shell-page.vue","src/pages/connector-form-page.vue"],
+   "blocks": [
+    {
+     "id": "shell/shell-console",
+     "docs": "/blocks/shell/shell-console"
+    },
+    {
+     "id": "view/view-connectors",
+     "docs": "/blocks/view/view-connectors"
+    }
+   ],
+   "tests": [],
+   "flow": "connectors"
+  },
+  {
+   "area": "app",
+   "surface": "app",
    "path": "/app/connectors/:id",
    "name": "connector",
-   "title": "connector",
+   "title": "Connector details - Connectors",
    "url": "/app/connectors/1742108",
    "files": ["src/pages/console-shell-page.vue","src/pages/connector-form-page.vue"],
    "blocks": [
@@ -1630,9 +1617,30 @@
   {
    "area": "app",
    "surface": "app",
+   "path": "/app/custom-pages/new",
+   "name": "custom-page-create",
+   "title": "Create custom page - Custom Pages",
+   "url": "/app/custom-pages/new",
+   "files": ["src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue"],
+   "blocks": [
+    {
+     "id": "shell/shell-console",
+     "docs": "/blocks/shell/shell-console"
+    },
+    {
+     "id": "view/view-custom-pages",
+     "docs": "/blocks/view/view-custom-pages"
+    }
+   ],
+   "tests": [],
+   "flow": "custom-pages"
+  },
+  {
+   "area": "app",
+   "surface": "app",
    "path": "/app/custom-pages/:id",
    "name": "custom-page",
-   "title": "custom-page",
+   "title": "Custom page details - Custom Pages",
    "url": "/app/custom-pages/30418",
    "files": ["src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue"],
    "blocks": [
@@ -1674,7 +1682,7 @@
    "surface": "app",
    "path": "/app/marketplace/:id",
    "name": "marketplace-solution",
-   "title": "marketplace-solution",
+   "title": "Solution details - Marketplace",
    "url": "/app/marketplace/waiting-room",
    "files": ["src/pages/console-shell-page.vue","src/pages/marketplace-solution-page.vue"],
    "blocks": [
@@ -1701,7 +1709,7 @@
    "surface": "app",
    "path": "/app/marketplace/:id/configure",
    "name": "marketplace-configure",
-   "title": "marketplace-configure",
+   "title": "Configure a solution - Marketplace",
    "url": "/app/marketplace/waiting-room/configure",
    "files": ["src/pages/console-shell-page.vue","src/pages/marketplace-configure-page.vue"],
    "blocks": [
@@ -1722,7 +1730,7 @@
    "surface": "app",
    "path": "/app/network-lists/:id",
    "name": "network-list",
-   "title": "network-list",
+   "title": "Network list details - Network Lists",
    "url": "/app/network-lists/7412",
    "files": ["src/pages/console-shell-page.vue","src/pages/network-list-detail-page.vue"],
    "blocks": [
@@ -1747,7 +1755,7 @@
    "surface": "app",
    "path": "/app/services/:id",
    "name": "service",
-   "title": "service",
+   "title": "Service details - Services",
    "url": "/app/services/1020655",
    "files": ["src/pages/console-shell-page.vue","src/pages/service-detail-page.vue"],
    "blocks": [
@@ -1985,7 +1993,7 @@
    "surface": "docs",
    "path": "/docs/:page+",
    "name": "docs-topic",
-   "title": "docs-topic",
+   "title": "Topic - Azion Docs",
    "url": null,
    "files": ["src/pages/docs/docs-layout-page.vue","src/pages/docs/docs-topic-page.vue"],
    "blocks": [

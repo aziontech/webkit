@@ -1422,6 +1422,13 @@ describe('Select', () => {
       cleanup()
     })
 
+    it('aligns its inline-block root to the top, so an empty trigger does not drop to the text baseline', async () => {
+      const { getByTestId } = render(StateHost)
+      await nextTick()
+      expect(getByTestId('select').classList.contains('align-top')).toBe(true)
+      cleanup()
+    })
+
     it('shows loading in place of the options, outside the listbox, with aria-busy', async () => {
       render(StateHost, { props: { loading: true } })
       await nextTick()

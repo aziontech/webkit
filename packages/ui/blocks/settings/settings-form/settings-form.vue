@@ -307,7 +307,7 @@
           role="alert"
           class="min-w-0 text-body-sm text-(--text-default)"
         >
-          <span class="text-label-sm">{{ copy.profileNotSaved }}</span>
+          <span class="text-label-md">{{ copy.profileNotSaved }}</span>
           {{ error }}
         </p>
       </template>

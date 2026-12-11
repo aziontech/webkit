@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -497,6 +499,27 @@ describe('CodeBlock', () => {
       })
 
       expect(getByTestId('code-block__filename-label').textContent?.trim()).toBe('handler.js')
+    })
+
+    it('keeps a dotted path in reading order under rtl and shows its descenders whole', () => {
+      const fileName = '.github/workflows/deploy.yml'
+      const { getByTestId } = render({
+        render: () =>
+          h('div', { dir: 'rtl', style: 'width: 480px' }, [
+            h(CodeBlock, { tabs: [{ ...fileNameTab[0], fileName }], defaultValue: 'file' })
+          ])
+      })
+      const label = getByTestId('code-block__filename-label')
+      expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight)
+      const text = label.querySelector('bdi')!.firstChild as globalThis.Text
+      const at = (index: number) => {
+        const range = document.createRange()
+        range.setStart(text, index)
+        range.setEnd(text, index + 1)
+        return range.getBoundingClientRect().left
+      }
+      const start = text.textContent!.indexOf('.')
+      expect(at(start)).toBeLessThan(at(start + 1))
     })
 
     it('truncates a long file name on one line and keeps it whole in the title', () => {

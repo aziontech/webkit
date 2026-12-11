@@ -75,6 +75,7 @@ export const DEPLOY_TEMPLATE_COPY = {
     `These land on ${service}. The rule opens in its rules for you to save.`,
   records: 'Records',
   originRecord: 'Origin',
+  originPointsTo: 'points to',
   originNotSet: 'not set yet',
   ruleName: 'Proxy every path',
   ruleDescription: (origin: string) => `Fetches every request through the ${origin} origin.`,

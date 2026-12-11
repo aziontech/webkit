@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 4daf5aa9dbcf4c51d803d76b7e14a2eeeb469f68942bf8a09764e8ec9523ad17
+checksum: 44a0dc96ca877a83f95d71b3b7db9cdcd2a76e59e17194231882935637c04a81
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -140,7 +140,7 @@ _none_
 
 ## Right-to-left
 
-- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
+- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`. The row is only as wide as its boxes (`w-fit`), so it still sits at the inline start of its field, under the label, on a right-to-left page.
 - Icons: none.
 - Keyboard: unchanged.
 - User data: the value is ASCII letters and digits.

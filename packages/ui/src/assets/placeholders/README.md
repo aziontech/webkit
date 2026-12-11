@@ -12,12 +12,15 @@ runs as pasted, it passes a neutral stand-in from this folder:
 
 ```
 placeholder-image.svg   any photo, cover, banner or screenshot
+avatar-portrait.svg     any profile picture (a fictional head-and-shoulders silhouette)
 placeholder-clip.webm   any screen recording (2 s, loops)
 placeholder-audio.webm  any voice note, podcast or audio answer (2 s)
 ```
 
 - `placeholder-image.svg` is 3:2 by default and fills any box: `object-cover` crops it, a
   `h-auto` frame takes its ratio. Its translucent grey reads on both themes.
+- `avatar-portrait.svg` is square and reads as a picture from 24px to 48px on both themes. It is
+  a silhouette, never a real person, so `Avatar` examples show an image without a sample face.
 - `placeholder-clip.webm` is a dark frame with a play mark and a progress bar, 10 KB. It is a video
   with no sound track, so never pass it to an audio element: Firefox refuses it there.
 - `placeholder-audio.webm` is a soft three-note chime, Opus in WebM, 9 KB. It plays in every

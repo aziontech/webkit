@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
+import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
@@ -310,12 +311,32 @@ describe('detail-resource ApplicationBuildPage requests', () => {
     await editBranch(view)
     await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
     expect(saves).toHaveLength(1)
+    expect(saves[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(saves[0]?.[1]).toMatchObject({ productionBranch: 'release' })
     await nextTick()
     await nextTick()
     expect(view.getByRole('button', { name: 'Save' })).toBeTruthy()
     saving.value = false
     await waitFor(() => expect(view.queryByRole('button', { name: 'Save' })).toBeNull())
+  })
+
+  it('has the build form emit save with the DOM event first and the settings second', async () => {
+    const form = {
+      productionBranch: 'main',
+      previewBranch: 'develop',
+      buildCommand: 'platform build',
+      deployCommand: 'platform deploy --local'
+    }
+    const view = render(ApplicationBuildForm, {
+      props: { form, repository: 'acme/storefront', dirty: true, saving: false }
+    })
+    await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
+    await fireEvent.submit(view.getByRole('form', { name: 'Build settings' }))
+    const saves = view.emitted<[Event, typeof form]>('save') ?? []
+    expect(saves).toHaveLength(2)
+    expect(saves[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(saves[1]?.[0]).toBeInstanceOf(Event)
+    for (const save of saves) expect(save[1]).toEqual(form)
   })
 
   it('keeps the settings unsaved when the save fails', async () => {

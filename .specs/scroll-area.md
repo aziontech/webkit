@@ -6,9 +6,9 @@ status: implemented
 spec_version: 4
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: db623327956b7d3d0b8f3dc0556efc387411956bc20973ac810837f841f56c8d
+checksum: a68ac70a3470b898a827c72ad58713470e5c747220406791a3cefb7fcd4973fb
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Scroll Area — Component Spec
@@ -85,7 +85,7 @@ Structural layout primitive for scrolling regions: native overflow with themed t
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-fade` is present while `fade` is on and at least one edge has content beyond it; the per-edge fade lengths are exposed as `--scroll-area-fade-top|bottom|left|right` on the root.
+- `data-fade` is present while `fade` is on and at least one edge has content beyond it; the per-edge fade lengths are exposed as `--scroll-area-fade-top|bottom|left|right` on the root. The left and right lengths are physical edges, read from the viewport's computed direction: in right-to-left the start is the right edge, so at the start the left edge fades and the right edge does not.
 
 ## Motion & Animations
 

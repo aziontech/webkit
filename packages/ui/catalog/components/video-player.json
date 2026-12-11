@@ -47,7 +47,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Message of the error state."
+   "doc": "Message of the error state, shown under its title."
   },
   {
    "name": "retryable",

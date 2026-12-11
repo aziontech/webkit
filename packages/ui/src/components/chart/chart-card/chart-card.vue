@@ -183,6 +183,7 @@
   const ROOT_CLASS =
     '@container/chart-card relative flex min-w-0 flex-col overflow-clip rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
     '[grid-column:span_min(var(--chart-card-span),var(--chart-grid-columns,12))] [height:var(--chart-card-height,auto)] transition-opacity duration-fast-02 ease-productive-entrance ' +
+    'max-md:[height:auto] max-md:[min-height:var(--chart-card-height,auto)] pointer-coarse:[height:auto] pointer-coarse:[min-height:var(--chart-card-height,auto)] ' +
     'motion-reduce:transition-none ' +
     'data-[dragging]:opacity-50'
 </script>

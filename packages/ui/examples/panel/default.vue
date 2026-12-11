@@ -9,7 +9,7 @@
 <template>
   <Panel size="medium">
     <PanelHeader>
-      <h2 class="text-heading-sm text-(--text-default)">Cache settings</h2>
+      <h2 class="text-title-lg text-(--text-default)">Cache settings</h2>
     </PanelHeader>
     <PanelBody>
       <p class="text-body-sm text-(--text-muted)">
@@ -17,14 +17,16 @@
       </p>
     </PanelBody>
     <PanelFooter>
-      <Button
-        label="Cancel"
-        variant="outline"
-      />
-      <Button
-        label="Save"
-        variant="primary"
-      />
+      <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
+        <Button
+          label="Cancel"
+          variant="outline"
+        />
+        <Button
+          label="Save"
+          variant="primary"
+        />
+      </div>
     </PanelFooter>
   </Panel>
 </template>

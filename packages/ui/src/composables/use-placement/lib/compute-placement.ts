@@ -84,7 +84,16 @@ function resolveSide(
     side: OPPOSITE[preferred.side],
     align: preferred.align
   }
-  return fits(opposite) || clearance(opposite) > clearance(preferred) ? opposite : preferred
+  if (fits(opposite)) return opposite
+  const horizontal = clearance(opposite) > clearance(preferred) ? opposite : preferred
+  if (isVertical(preferred.side)) return horizontal
+  const vertical = (['bottom', 'top'] as const).map((side) => toPhysical(side, align, rtl))
+  return (
+    vertical.find(fits) ??
+    [horizontal, ...vertical].reduce((best, candidate) =>
+      clearance(candidate) > clearance(best) ? candidate : best
+    )
+  )
 }
 
 function alignShift(input: ComputePlacementInput, align: Align, vertical: boolean): number {

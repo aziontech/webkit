@@ -3,7 +3,7 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 1daa02b8535f96721e562d47f9198774c088dd0463d9abcb221d226c8cb1de35
+checksum: 5a23cf75815cbbc8ee8585790ce6d076413f295e351096661d975d04cd8f81b7
 spec_version: 3
 created: 2026-11-10
 last_updated: 2026-12-11
@@ -140,7 +140,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 | tick mark                                     | `var(--border-strong)`  |
 | reference label — typography                  | `.text-label-sm`        |
 | reference label — colour                      | `var(--text-muted)`     |
-| fill + thumb border (invalid)                 | `var(--danger)`         |
+| fill + thumb border (invalid)                 | `var(--danger-mark)`    |
 | track border (invalid)                        | `var(--danger-border)`  |
 | fill + thumb border (readonly)                | `var(--text-muted)`     |
 | track (disabled)                              | `var(--bg-disabled)`    |

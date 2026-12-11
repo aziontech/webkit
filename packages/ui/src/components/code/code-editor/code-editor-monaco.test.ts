@@ -242,15 +242,17 @@ describe('CodeEditor', () => {
         () => expect(view.getByTestId('code-editor')).toHaveAttribute('data-mode', 'monaco'),
         { timeout: 30_000, interval: 100 }
       )
-      const error = await waitFor(
+      const warning = await waitFor(
         () => {
-          const node = view.getByTestId('field-error')
+          const node = view.getByTestId('field-description')
           expect(node.textContent).toMatch(/^\s*Line 3: /)
           return node
         },
         { timeout: 20_000, interval: 100 }
       )
-      expect(error.textContent).toMatch(/5/)
+      expect(warning.textContent).toMatch(/5/)
+      expect(view.queryByTestId('field-error')).toBeNull()
+      expect(view.getByTestId('field')).not.toHaveAttribute('data-invalid')
       await waitFor(() => expect(view.container.querySelector('.squiggly-warning')).toBeTruthy(), {
         timeout: 10_000
       })

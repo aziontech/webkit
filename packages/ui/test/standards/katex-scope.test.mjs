@@ -25,6 +25,14 @@ test('only the lazy renderer imports KaTeX and its stylesheet', () => {
   assert.match(read(RENDERER), /import '\.\.\/\.\.\/\.\.\/styles\/katex\.js'/)
 })
 
+test('the stylesheet import survives tree-shaking: the package marks src/styles/katex.js as a side effect', () => {
+  const { sideEffects } = JSON.parse(read('package.json'))
+  assert.ok(
+    Array.isArray(sideEffects) && sideEffects.includes(STYLES),
+    `package.json sideEffects lists ${STYLES}`
+  )
+})
+
 test('the renderer is reached through a dynamic import only, from MathFormula', () => {
   const statics = sources.filter((file) =>
     /^\s*import\s[^(]*['"][./]*katex-renderer['"]/m.test(read(file))

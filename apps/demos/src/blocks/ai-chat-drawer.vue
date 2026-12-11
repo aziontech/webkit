@@ -11,8 +11,11 @@
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
+  import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
+  import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatConnection,
     type AiChatInterrupt,
@@ -46,9 +49,6 @@
     sampleWorkload
   } from './ai-chat-drawer.sample'
   import { useDrawerComposerFocus } from './ai-chat-drawer.use-drawer-composer-focus'
-  import { useDrawerWide } from './ai-chat-drawer.use-drawer-wide'
-  import { useModelBindings } from './ai-chat-drawer.use-model-bindings'
-  import { useTurnStatus } from './ai-chat-drawer.use-turn-status'
   import AiChatConnectionStatus from './ai-chat-drawer-ai-chat-connection-status.vue'
   import AiChatTurn from './ai-chat-drawer-ai-chat-turn.vue'
   import DrawerChatComposer from './ai-chat-drawer-drawer-chat-composer.vue'
@@ -215,7 +215,7 @@
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
 
-  const wide = useDrawerWide()
+  const wide = useMediaQuery('(min-width: 64rem)', true)
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -249,7 +249,7 @@
     const context = contextOptions.value.find((option) => option.value === contextKey.value)
     return context ? copy.value.askAbout(context.label) : copy.value.askAnything
   })
-  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({
     turns,
     loading: () => props.loading,
     error: () => props.error,

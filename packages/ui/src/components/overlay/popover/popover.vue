@@ -5,6 +5,7 @@
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { usePlacement } from '../../../composables/use-placement'
   import { tabbableIn } from '../../../utils/tabbable'
+  import { usePopoverSides } from './composables/use-popover-sides'
   import type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
   import { PopoverInjectionKey } from './injection-key'
 
@@ -21,7 +22,11 @@
   }>()
 
   export interface PopoverProps {
-    /** Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. */
+    /**
+     * Side of the trigger the panel opens on, flipped when it does not fit; `'start'` and `'end'`
+     * fall back below, then above, the trigger when neither horizontal side fits (a phone);
+     * `'auto'` opens below, or above when there is no room below.
+     */
     side?: PopoverSide | 'auto'
     /** Alignment along the trigger edge. */
     align?: PopoverAlign
@@ -60,7 +65,9 @@
   const triggerEl = ref<globalThis.HTMLElement | null>(null)
   const panelEl = ref<globalThis.HTMLElement | null>(null)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'popover')
+  const testId = computed(() =>
+    typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'popover'
+  )
 
   const triggerId = `${uid}-trigger`
   const contentId = `${uid}-content`
@@ -72,19 +79,19 @@
     defaultOpen: props.defaultOpen,
     disabled: disabledRef
   })
-  const sizeRef = computed(() => props.size)
 
   const hasTitle = ref(false)
   const hasDescription = ref(false)
 
+  const sides = usePopoverSides(() => props.side)
   const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
     triggerRef: triggerEl,
     panelRef: panelEl,
     isOpen: isOpenRef,
-    side: () => props.side,
+    side: sides.side,
     align: () => props.align,
     sideOffset: () => props.sideOffset,
-    autoSides: ['bottom', 'top']
+    autoSides: sides.autoSides
   })
 
   const { isTop, isFocusTop, isChainTop, isInsideHigherLayer, lowerLayerElement } = useOverlayLayer(
@@ -101,11 +108,8 @@
     target.focus({ preventScroll: true })
   }
 
-  function getFocusable(): globalThis.HTMLElement[] {
-    const panel = panelEl.value
-    if (!panel) return []
-    return tabbableIn(panel)
-  }
+  const getFocusable = (): globalThis.HTMLElement[] =>
+    panelEl.value ? tabbableIn(panelEl.value) : []
 
   function onDocumentMousedown(event: globalThis.MouseEvent) {
     if (!isOpenRef.value) return
@@ -217,7 +221,7 @@
     disabled: disabledRef,
     side: resolvedSide,
     align: resolvedAlign,
-    size: sizeRef,
+    size: computed(() => props.size),
     panelStyle,
     triggerId,
     contentId,

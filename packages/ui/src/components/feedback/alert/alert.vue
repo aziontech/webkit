@@ -277,7 +277,7 @@
       <div
         v-if="$slots['actions'] || actionLabel"
         data-slot="alert-actions"
-        class="contents @max-sm/alert:order-last @max-sm/alert:flex @max-sm/alert:basis-full"
+        class="contents @max-sm/alert:order-last @max-sm/alert:flex @max-sm/alert:basis-full @max-sm/alert:ps-[calc(var(--spacing)*3.5+var(--spacing-sm))]"
       >
         <slot name="actions">
           <Button

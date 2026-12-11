@@ -307,6 +307,7 @@
                     <div class="flex flex-col gap-(--spacing-xs)">
                       <Item
                         v-if="editing"
+                        variant="inline"
                         data-testid="edit-rule-builder__phase"
                       >
                         <Item.Content>

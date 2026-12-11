@@ -365,3 +365,13 @@ describe('create-wizard links', () => {
     expect(view.container.querySelector('a[href="/home"]')).toBeNull()
   })
 })
+
+describe('create-wizard header', () => {
+  it('names the account from the copy and hides the breadcrumb on a phone', () => {
+    const view = render(Review)
+    const account = screen.getByRole('button', { name: /Account settings$/ })
+    expect(account.getAttribute('aria-label')).toBe('JD, Jane Doe, Account settings')
+    const trail = view.container.querySelector('nav[aria-label]')?.parentElement
+    expect(trail?.classList.contains('max-sm:hidden')).toBe(true)
+  })
+})

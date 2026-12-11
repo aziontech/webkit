@@ -13,7 +13,7 @@
    "type": "'top' | 'bottom' | 'start' | 'end' | 'auto'",
    "default": "'top'",
    "required": "false",
-   "doc": "Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time."
+   "doc": "Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` takes the first side that fits, in the order top, bottom, end, start, inside the clipping boundary."
   },
   {
    "name": "align",

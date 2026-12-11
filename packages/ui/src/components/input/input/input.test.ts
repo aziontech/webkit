@@ -501,9 +501,19 @@ describe('Input', () => {
   })
 
   describe('direction of the typed value', () => {
-    it('uses dir="auto" so a value in another script keeps its own direction', () => {
-      const { getByTestId } = render(Input)
+    it('uses dir="auto" once there is a value, so a value in another script keeps its own direction', () => {
+      const { getByTestId } = render(Input, { props: { modelValue: 'example' } })
       expect(getByTestId('input').getAttribute('dir')).toBe('auto')
+    })
+
+    it('leaves an empty field in the page direction, so its placeholder sits at the inline start', () => {
+      const Host = defineComponent({
+        render: () => h('div', { dir: 'rtl' }, [h(Input, { placeholder: 'Search' })])
+      })
+      const { getByTestId } = render(Host)
+      const control = getByTestId('input')
+      expect(control.hasAttribute('dir')).toBe(false)
+      expect(getComputedStyle(control).direction).toBe('rtl')
     })
 
     it('lets a dir attribute override the default', () => {

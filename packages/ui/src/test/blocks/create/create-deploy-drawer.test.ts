@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { effectScope, ref } from 'vue'
 
+import { useDeployRun } from '../../../../blocks/create/create-deploy-drawer/composables/use-deploy-run'
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
 import Dependencies from '../../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import Environment from '../../../../blocks/create/create-deploy-drawer/variants/environment.vue'
@@ -197,6 +199,14 @@ describe('create-deploy-drawer#Dependencies', () => {
     expect(panel.getByText('web-app-config references no other resources.')).toBeTruthy()
   })
 
+  it('opens with focus on Build version of the dependency that blocks Deploy', async () => {
+    render(Dependencies)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const dialog = await screen.findByRole('dialog')
+    const build = within(dialog).getByRole('link', { name: 'Build a version of geo-redirect' })
+    await waitFor(() => expect(document.activeElement).toBe(build))
+  })
+
   it('renames its sections and footer through labels', async () => {
     render(CreateDeployDrawer, {
       props: { open: true, labels: { cancel: 'Cancelar', project: 'Projeto' } }
@@ -205,5 +215,34 @@ describe('create-deploy-drawer#Dependencies', () => {
     expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
     expect(dialog.textContent).toContain('Projeto')
     expect(dialog.textContent).toContain('Resources')
+  })
+})
+
+describe('create-deploy-drawer useDeployRun', () => {
+  it('ends a request that throws with the failure title, not the loading one', async () => {
+    const scope = effectScope()
+    const run = scope.run(() =>
+      useDeployRun({
+        toastId: 'deploy-run-failure',
+        open: ref(false),
+        defaults: ref({}),
+        initialValues: {},
+        start: () => ({ title: 'Deploying web-app…', description: '' }),
+        request: () => Promise.reject(new Error('The API timed out.'))
+      })
+    )
+    run?.onSubmit(new Event('submit'), {
+      versions: {},
+      projectMode: 'existing',
+      projectId: '',
+      environment: 'Production'
+    })
+    await waitFor(() => {
+      const toast = document.querySelector('[data-toast-id="deploy-run-failure"]')
+      expect(toast?.textContent).toContain("The deployment didn't finish. Nothing changed.")
+      expect(toast?.textContent).toContain('The API timed out.')
+      expect(toast?.textContent).not.toContain('Deploying web-app')
+    })
+    scope.stop()
   })
 })

@@ -63,8 +63,6 @@
     "lib/ai-chat-history.ts",
     "lib/ai-chat-bindings.ts",
     "composables/use-composer-focus.ts",
-    "composables/use-model-bindings.ts",
-    "composables/use-turn-status.ts",
     "parts/ai-chat-artifact.vue",
     "parts/ai-chat-artifact-pane.vue",
     "parts/ai-chat-composer.vue",
@@ -104,7 +102,7 @@
     },
     {
       "name": "Artifact",
-      "summary": "An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the md breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.",
+      "summary": "An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the lg breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.",
       "file": "variants/artifact.vue"
     },
     {

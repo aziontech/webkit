@@ -50,7 +50,7 @@
 - Visual states: `default`, `hover` (a morphing highlight follows the pointer), and the active entry
 - The active entry carries `aria-current="location"`; the marker is a dash cut from the rail path, positioned by measured length rather than by an index
 - The complementary groups are deliberately drawn as peers: no rail, no indent, no active marker
-- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph, hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
+- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph (mirrored in right-to-left), hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
 
 ## Accessibility
 

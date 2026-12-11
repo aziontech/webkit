@@ -87,7 +87,7 @@ Then delete `sample.ts` and its import.
 - Don't enable Delete on a partial or case-insensitive match.
 - Don't put the warning in the input's label or placeholder.
 - Don't make Delete the only button, or use primary for it; it is `variant="danger"` beside Cancel.
-- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert` and let Delete run again.
+- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert`, and let Delete run again unless `usedBy` says what still holds the resource.
 - Don't clear the input as the dialog closes; the field would flash empty during the exit.
 
 ## Copy

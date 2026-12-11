@@ -1,5 +1,5 @@
 <script setup>
-  import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'
+  import avatarPortrait from '@aziontech/ui/assets/avatar-portrait.svg'
   import Avatar from '@aziontech/ui/avatar'
 
   const people = [
@@ -31,7 +31,7 @@
       <Avatar
         v-for="size in sizes"
         :key="'image-' + size"
-        :src="placeholderImage"
+        :src="avatarPortrait"
         alt="Jane Doe"
         :size="size"
         presence="online"

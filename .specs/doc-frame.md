@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 48638047441f0ca154a3c3a67f614927d40ce1eef499fa596dc7fc7d79268f70
+checksum: 6b1b25c5e253d841a91e0c20a30b0ad7b3cfa7708a91dd736d35aadaacfe1a14
 created: 2026-08-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # DocFrame — Component Spec
@@ -91,7 +91,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view.
 - `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves the box at the file's aspect ratio before it loads (no layout shift). Unset (0), the box grows when the media arrives.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"` — the attribute that arms the FLIP transition only after the starting transform has committed.
-- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing (R2-E3-4). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
+- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing (R2-E3-4). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits inside the media's bottom end corner, `var(--spacing-xs)` in from both of its edges (the frame padding plus that inset), so it never straddles the media edge.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text — `alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot — the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 

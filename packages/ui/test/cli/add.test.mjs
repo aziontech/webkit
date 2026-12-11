@@ -468,10 +468,13 @@ test('add reaches a part through the sibling variant a variant imports', () => {
     const sibling = readFileSync(join(dir, 'src/views/create-page-create-service.vue'), 'utf8')
     assert.match(sibling, /from '\.\/create-page-create-service-form\.vue'/)
     const part = readFileSync(join(dir, 'src/views/create-page-create-service-form.vue'), 'utf8')
-    assert.match(part, /from '\.\/create-page-creation-header\.vue'/)
-    assert.match(part, /from '\.\/create-page-discard-dialog\.vue'/)
+    assert.match(part, /from '\.\/create-page-creation-frame\.vue'/)
     assert.match(part, /from '\.\/create-page\.use-create-form'/)
+    const frame = readFileSync(join(dir, 'src/views/create-page-creation-frame.vue'), 'utf8')
+    assert.match(frame, /from '\.\/create-page-creation-header\.vue'/)
+    assert.match(frame, /from '\.\/create-page-discard-dialog\.vue'/)
     for (const file of [
+      'create-page-creation-frame.vue',
       'create-page-creation-header.vue',
       'create-page-discard-dialog.vue',
       'create-page.use-create-form.ts'

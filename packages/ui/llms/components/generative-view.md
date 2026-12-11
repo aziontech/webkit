@@ -126,6 +126,7 @@
 
 - Container queries: none of its own; components that adapt (a `StatTileGroup`, a `KeyValueList`) carry theirs.
 - Narrow (390 px phone, a chat drawer): top-level nodes stack in one column at full width (`min-w-0`), so nothing forces the message wider than the column; a wide component (a chart, a table) scrolls inside itself.
+- Inline controls (`Button`, `Link`, `CopyButton`, `Badge`, `Tag`, `SeverityTag`, `PriorityTag`, `StatusCode`, `Kbd`) keep their own width at the start of the column (`justify-self-start`); every other node stretches to the column.
 - Touch: each component's own targets (44 px on a coarse pointer).
 - Reflow: no horizontal page scroll at 320 px and 200 % zoom; the root is `min-w-0 max-w-full`.
 

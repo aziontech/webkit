@@ -57,7 +57,8 @@ const routes: RouteRecordRaw[] = [
             : { name: 'docs-not-found', params: { path: to.params.page }, hash: to.hash },
         meta: {
           title: (route) =>
-            [findDocsTopic(route.params.page ?? '')?.title, DOCS].filter(Boolean).join(' - ')
+            [findDocsTopic(route.params.page ?? '')?.title, DOCS].filter(Boolean).join(' - '),
+          indexTitle: `Topic - ${DOCS}`
         }
       },
       {

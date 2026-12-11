@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: c60845084e0ab797c96be34f613386b0a14497df9277c21b277c73d0fe71f474
+checksum: 573b24ed36c82da21b4cb9b9050d8ab845edc1aa1560f4cabc7f51d6bd8fecdc
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -51,7 +51,7 @@ An editable code surface with line numbers, diagnostics and a read-only and a di
 - Set `padLineNumbers` on a full-page code editor (`fill`, a function's Code or Arguments document), as the console does (01, 02…); leave it off on a small editor inside a form.
 - Function calls are coloured for you (JavaScript and TypeScript, with `--code-syntax-function`); do not register your own Monarch grammar for that.
 - Send server diagnostics as `markers` with 1-based lines; keep each message one sentence.
-- Pass a JSON Schema as `schema` for a JSON document with a known shape, and listen to `markers-change` to show the first problem in a `Field.Error`; keep `markers` for what only the server knows.
+- Pass a JSON Schema as `schema` for a JSON document with a known shape, and listen to `markers-change` to show the first problem: an error-severity marker in a `Field.Error` with the `Field` invalid, a warning (schema problems are warnings) in the `Field.Description` beside a `--warning-mark` icon, so the field never draws one problem at two severities; keep `markers` for what only the server knows.
 - Set `:bordered="false"` when the editor fills a pane that already frames it (a resizable pane, a full-page function editor, a drawer body); keep the default frame inside a form.
 - Give the editor a fixed `height`, or `fill` inside a flex column that has its own height; never let it grow with the content.
 - Use `readonly` for code the user may read and select but not change; use `disabled` only when the whole form is locked.
@@ -198,7 +198,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line; `⌘ Enter` (`Ctrl Enter` off Apple) is the submit shortcut in both editors (see `submit`), and the editing text box (the plain textarea, and Monaco's input once it loads) carries `aria-keyshortcuts="Meta+Enter Control+Enter"` only while shortcuts are on and the editor is not disabled (rule `azion-ui-keyboard`: `Enter` is a new line, `⌘ Enter` submits). Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
 - ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does.
 - Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor gets the caret, the scroll position and the focus back. `loader` is read once, at mount: an inline arrow in a parent template is a new function on every render and would otherwise remount Monaco on each one.
-- Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in a `Field.Error`.
+- Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in the `Field` (a warning in its description, an error in `Field.Error`).
 - Contrast ≥4.5:1: code and line numbers use the code syntax tokens tuned for both themes.
 - Forced colors: the frame keeps a system border and the gutter marker becomes a system glyph colour.
 
@@ -248,7 +248,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - WithToolbar — the console's function editor: the Code / Arguments switch in `toolbar`, `padLineNumbers`, and Run on `⌘ Enter` through `submit`.
 - Diff — `diff` with `original`; justified as a distinct mode.
 - Readonly — the `readonly` state.
-- Schema — a JSON document checked against `schema` with Monaco loaded; `markers-change` puts the first problem in a `Field.Error`. Justified: schema checking and the `markers-change` event only run in Monaco.
+- Schema — a JSON document checked against `schema` with Monaco loaded; `markers-change` shows the first schema warning in the `Field.Description` (errors go to `Field.Error`). Justified: schema checking and the `markers-change` event only run in Monaco.
 - Borderless — `:bordered="false"` filling a framed pane under its own toolbar, as the console's full-page function editor sits. Justified as a distinct look of the `bordered` prop.
 
 ## Decisions and open questions
@@ -264,6 +264,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - **`markers-change` payload.** It emits Azion UI's `CodeEditorMarker` shape (1-based `line`, `column`, `endLine`, `endColumn`, `severity`, `message`), not Monaco's `IMarker`, so the payload is typed without Monaco's types and matches `markers`. Monaco's `Hint` maps to `info`. Markers Azion UI set from the `markers` prop (owner `ui`) are left out, so the app never receives its own diagnostics back. It is a value event, not an activation, so it carries no DOM event.
 - **`bordered` (sample `flush`).** The vocabulary name for an outline is `bordered` (default `true`, like `log-viewer` and `code-block`). Off, the root drops its border, radius and ring offset and the ring is drawn inset (`ring-inset`), so the focus stays visible when a pane's `overflow: hidden` would clip an outer ring. The toolbar and problems bands keep their dividers.
 - **Diff names.** Both sides of the diff are named after the editor (`<name>, Original` and `<name>, Modified`), since Monaco leaves them empty.
+- **Current line only while focused.** Monaco draws its current-line band only while the editor has focus (`renderLineHighlightOnlyWhenFocus`), as the plain editor does, so an editor at rest never reads as having a selected line.
 - **Plain editor is the default.** Not a skeleton: it is fully usable, so the SSR markup is an editor and slow networks never block typing.
 - **Theme.** Colours are read from the host element's computed tokens (hex values) at mount and when `class`/`data-theme` changes on `<html>` or `<body>` or the colour scheme changes; Monaco's theme is global, so the last editor to apply it wins, which is fine because all read the same tokens.
 - **Submit from inside Monaco (F12-PV-1).** Monaco binds `Ctrl Enter` / `⌘ Enter` to "insert line below" and stops the key event, so an app shortcut on `window` never saw it from the editor (console review V2.1). CodeEditor listens on its root in the capture phase: on the submit combination it emits `submit` and, when the press comes from Monaco, prevents Monaco's binding and re-dispatches a copy from the root that bubbles to the page. The plain editor lets the original press bubble. A press with the switch off, while composing, repeated, or on a disabled editor is left alone, so Monaco keeps its own binding when shortcuts are off.

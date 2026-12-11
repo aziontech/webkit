@@ -63,8 +63,15 @@ const READONLY_NOTICES = {
   unknown: 'readonlyUnknown'
 } as const satisfies Record<VersionDetailState, keyof VersionCopy>
 
+export const isLiveUnknown = (
+  viewed: VersionDetailVersion,
+  version: VersionDetailVersion,
+  reason: string
+): boolean => viewed.state === 'ready' && (reason !== '' || version.id === viewed.id)
+
 export const readonlyNotice = (
   state: VersionDetailState,
   reason: string,
-  copy: VersionCopy
-): string => reason || copy[READONLY_NOTICES[state]]
+  copy: VersionCopy,
+  liveUnknown = false
+): string => reason || (liveUnknown ? copy.readonlyBuilt : copy[READONLY_NOTICES[state]])

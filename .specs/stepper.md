@@ -4,9 +4,9 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 7
-checksum: 387eb48defb316bba3ef2c1f7559458d98e3235fb9a05ed72d48d84310e29674
+checksum: a1558d74ffc2f6136e6d220d4a9c0348d91cf8bdccc9070a1bc37881c056c01c
 created: 2026-09-22
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Stepper — Component Spec
@@ -168,7 +168,9 @@ what they already did.
 Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
 with no description reads as centred against its dot rather than hanging above it; and the connector
 keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible
-even when the row carries nothing but its title.
+even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both
+dots: it starts that far under its own dot and runs to the bottom of its step, which is that far
+above the next dot.
 
 ## Motion & Animations
 

@@ -1,6 +1,9 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/subagent-card/default.vue'
@@ -11,6 +14,46 @@ import SubagentCard from './subagent-card.vue'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 describe('SubagentCard', () => {
+  it('keeps the chevron with the time, status and Stop on every card, inside the hit area of the trigger', async () => {
+    try {
+      for (const [width, height] of [
+        [390, 844],
+        [1280, 800]
+      ] as const) {
+        await page.viewport(width, height)
+        const view = render(WithMessages)
+        const cards = Array.from(
+          view.container.querySelectorAll<HTMLElement>('[data-slot=subagent-card][data-state]')
+        )
+        expect(cards.length).toBeGreaterThan(1)
+        for (const card of cards) {
+          const chevron = card.querySelector<HTMLElement>('[data-testid$=__chevron]')!
+          const status = card.querySelector<HTMLElement>('[data-testid$=__status]')!
+          const a = chevron.getBoundingClientRect()
+          const b = status.getBoundingClientRect()
+          expect(
+            Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)),
+            `${width}px`
+          ).toBeLessThan(4)
+          const trigger = card.querySelector<HTMLElement>('[data-testid$=__trigger]')!
+          expect(document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)).toBe(
+            trigger
+          )
+          const stop = card.querySelector<HTMLElement>('[data-testid$=__stop]')
+          if (stop) {
+            const s = stop.getBoundingClientRect()
+            expect(
+              stop.contains(document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2))
+            ).toBe(true)
+          }
+        }
+        view.unmount()
+      }
+    } finally {
+      await page.viewport(414, 896)
+    }
+  })
+
   it('renders the fallback data-testid and lets a consumer override it', () => {
     expect(
       render(SubagentCard, { props: { name: 'researcher' } }).getByTestId('subagent-card')

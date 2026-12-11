@@ -2,6 +2,7 @@ export const WIZARD_COPY = {
   console: 'Console',
   home: 'Azion home',
   accountSettings: 'Account settings',
+  account: 'Jane Doe',
   shortcutGroup: 'Page',
   nextStep: 'Next step',
   required: 'This field is required.',

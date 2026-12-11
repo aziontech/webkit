@@ -41,7 +41,7 @@
     data-slot="table-body"
     v-bind="$attrs"
     :data-testid="testId"
-    class="flex w-full flex-col [&>tr:last-child]:border-b-0 [&>tr:last-child]:before:hidden"
+    class="flex w-full flex-col [&>tr:last-child]:border-b-0 [&>tr:last-child]:before:hidden [&>tr:last-child>[data-frozen]]:shadow-none"
   >
     <slot />
   </tbody>

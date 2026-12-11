@@ -101,13 +101,13 @@ afterEach(async () => {
 
 describe('Table', () => {
   describe('Table head cell on a fine pointer (styled)', () => {
-    it('keeps the compact header 36px tall and its padding unchanged', async () => {
+    it('keeps the compact header 36px tall with the body cell inline padding', async () => {
       const view = render(SortableHeader('compact'))
       await settle()
       const cells = view.getAllByTestId('table-head-cell')
       for (const cell of cells) {
         expect(Math.round(cell.getBoundingClientRect().height)).toBe(36)
-        expect(getComputedStyle(cell).paddingInlineEnd).toBe('8px')
+        expect(getComputedStyle(cell).paddingInlineEnd).toBe('12px')
       }
     })
   })

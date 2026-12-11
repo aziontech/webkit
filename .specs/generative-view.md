@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: fefde051ca4ecf6d8bbd169152291b83264d2b49de83839efbde5f9aa911a7ed
+checksum: 248dfb8b639ee7a0e29effeab4acaf5e233bbc50f60989650d4db1b0a42e7a2b
 created: 2026-12-03
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # GenerativeView — Component Spec
@@ -218,6 +218,7 @@ _None._
 
 - Container queries: none of its own; components that adapt (a `StatTileGroup`, a `KeyValueList`) carry theirs.
 - Narrow (390 px phone, a chat drawer): top-level nodes stack in one column at full width (`min-w-0`), so nothing forces the message wider than the column; a wide component (a chart, a table) scrolls inside itself.
+- Inline controls (`Button`, `Link`, `CopyButton`, `Badge`, `Tag`, `SeverityTag`, `PriorityTag`, `StatusCode`, `Kbd`) keep their own width at the start of the column (`justify-self-start`); every other node stretches to the column.
 - Touch: each component's own targets (44 px on a coarse pointer).
 - Reflow: no horizontal page scroll at 320 px and 200 % zoom; the root is `min-w-0 max-w-full`.
 

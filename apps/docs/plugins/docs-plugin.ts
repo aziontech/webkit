@@ -12,9 +12,10 @@ import { dirname, extname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
-import { MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
+import { ASSET_LIBRARY, ASSETS_HASH_TARGETS, MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { LOCALE_PREFIXES, localePath } from '../src/lib/locale-path.ts'
+import { MOVED_FROM_FOUNDATIONS } from '../src/lib/patterns.ts'
 import type { DocsLogoFile } from '../src/lib/types.ts'
 import {
   buildAssets,
@@ -122,9 +123,12 @@ const frontMatter = (text: string, key: string) =>
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
-/** The static page an old address serves: it forwards to `to`, keeping the query and the hash. */
-export function redirectPage(to: string): string {
+/** The static page an old address serves: it forwards to `to`, or to the address its hash names in `byHash`, keeping the query and the hash. */
+export function redirectPage(to: string, byHash: Record<string, string> = {}): string {
   const href = escapeHtml(to)
+  const target = Object.keys(byHash).length
+    ? `(${JSON.stringify(byHash)}[location.hash] || ${JSON.stringify(to)})`
+    : JSON.stringify(to)
   return [
     '<!doctype html>',
     '<html lang="en">',
@@ -134,7 +138,7 @@ export function redirectPage(to: string): string {
     `<title>Moved to ${href}</title>`,
     `<link rel="canonical" href="${href}">`,
     `<meta http-equiv="refresh" content="0; url=${href}">`,
-    `<script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>`,
+    `<script>location.replace(${target} + location.search + location.hash)</script>`,
     '</head>',
     `<body><p>This page moved to <a href="${href}">${href}</a>.</p></body>`,
     '</html>',
@@ -142,13 +146,35 @@ export function redirectPage(to: string): string {
   ].join('\n')
 }
 
+/** An old address, the address it forwards to, and the addresses a hash on it forwards to. */
+export type RedirectPage = [from: string, to: string, byHash?: Record<string, string>]
+
+const localeHashes = (byHash: Record<string, string>, locale: string) =>
+  Object.fromEntries(Object.entries(byHash).map(([hash, to]) => [hash, localePath(to, locale)]))
+
 /** Every old address with the address it forwards to, in English and under each language prefix. */
-export function redirectPages(moved: Record<string, string> = MOVED): [string, string][] {
-  return Object.entries(moved).flatMap(([from, to]) => [
-    [from, to] as [string, string],
-    ...LOCALE_PREFIXES.map(
-      (locale) => [localePath(from, locale), localePath(to, locale)] as [string, string]
+export function redirectPages(
+  moved: Record<string, string> = {
+    ...MOVED,
+    ...Object.fromEntries(
+      MOVED_FROM_FOUNDATIONS.map((slug) => [`/foundations/${slug}`, `/patterns/${slug}`])
     )
+  },
+  hashed: Record<string, [string, Record<string, string>]> = {
+    '/assets': [ASSET_LIBRARY, ASSETS_HASH_TARGETS]
+  }
+): RedirectPage[] {
+  const entries: RedirectPage[] = [
+    ...Object.entries(moved).map(([from, to]): RedirectPage => [from, to]),
+    ...Object.entries(hashed).map(([from, [to, byHash]]): RedirectPage => [from, to, byHash])
+  ]
+  return entries.flatMap(([from, to, byHash]) => [
+    [from, to, byHash] as RedirectPage,
+    ...LOCALE_PREFIXES.map((locale): RedirectPage => [
+      localePath(from, locale),
+      localePath(to, locale),
+      byHash && localeHashes(byHash, locale)
+    ])
   ])
 }
 
@@ -392,9 +418,9 @@ export function docsPlugin(): Plugin {
           cpSync(join(dir, name), join(out, 'llms', group, name))
       }
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
-      for (const [from, to] of redirectPages()) {
+      for (const [from, to, byHash] of redirectPages()) {
         mkdirSync(join(out, from), { recursive: true })
-        writeFileSync(join(out, from, 'index.html'), redirectPage(to))
+        writeFileSync(join(out, from, 'index.html'), redirectPage(to, byHash))
       }
       if (process.env.DOCS_PROPOSALS !== '1') return
       for (const { route, file } of PROPOSALS) {

@@ -99,6 +99,7 @@ describe('variables#PasteEnv', () => {
     await waitFor(() => expect(panel.textContent).toContain('3 variables found.'))
     await fireEvent.click(buttonIn(panel, 'Add 3 variables'))
     await waitFor(() => expect(panel.querySelectorAll('input[id*="-key-"]').length).toBe(3))
+    expect(panel.textContent).toContain('https://api.example.com. Paste JSON')
     for (const key of ['API_BASE_URL', 'FEATURE_FLAGS']) {
       const input = Array.from(panel.querySelectorAll<HTMLInputElement>('input[id*="-key-"]')).find(
         (el) => el.value === key

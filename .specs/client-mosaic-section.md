@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: bafeff5bafb00805e97c25eb089b4a630eda522b41f307c279feba2b9a11f71f
+checksum: 904ce44021434a1ecef99c12a93e46f34c84681c592a6a2d358d7a6e44a8c6e0
 ---
 
 # ClientMosaicSection — Component Spec
@@ -155,7 +155,7 @@ No built-in strings: the story lines, the client names and `linkLabel` are conte
 - Narrow: a two-column span fills the phone row; cells keep a minimum height of `clamp(180px, 18vw, 240px)`.
 - On a phone a mark cell left alone in its row (an odd run of marks before a story, or the last mark) carries `data-lone` and fills the row, so the two-column frame never shows a blank half cell.
 - Below `lg` a story cell spans two columns (the full row on a phone, half the four-column grid on a tablet), so its claim and its link never squeeze into one narrow column.
-- On a tablet (`md` to `lg`) the band works out where the four-column grid places each cell; when the last row is short, its mark cells widen (carrying `data-tablet-span`) until the row ends flush, so the frame never runs on over empty slots.
+- On a tablet (`md` to `lg`) the band works out where the four-column grid places each cell; when the last row is short, its mark cells widen (carrying `data-tablet-span`) until the row ends flush, and a mark that sits before a slot a wrapped two-column story left empty widens into it, so the frame never runs on over empty slots.
 - Touch: every mark cell is a full-cell link; story links are `link` targets.
 - Reflow: no horizontal scroll at 320 px.
 

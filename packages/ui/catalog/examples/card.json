@@ -7,7 +7,7 @@
   },
   {
    "name": "Header",
-   "summary": "An action rendered through the `header` slot stays visible, aligned to the end of the header.",
+   "summary": "An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).",
    "file": "examples/card/header.vue"
   },
   {

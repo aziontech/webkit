@@ -11,6 +11,16 @@ import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 describe('create-release-impact', () => {
+  it('shows Computing impact as progress, not as a blocker, while Deploy stays available', () => {
+    const view = render(CreateReleaseImpact, { props: { loading: true } })
+    const computing = view.getByTestId('create-release-impact__computing')
+    expect(computing.textContent).toContain('Computing impact…')
+    expect(computing.querySelector('[data-slot="spinner"]')).toBeTruthy()
+    expect(computing.querySelector('.az-triangle-alert')).toBeNull()
+    const deploy = screen.getByRole('button', { name: /Deploy release/ }) as HTMLButtonElement
+    expect(deploy.disabled).toBe(false)
+  })
+
   it('names each resource card and shows the fixed resource names as text, not fields', async () => {
     const view = render(CreateReleaseImpact)
     expect(screen.getByRole('heading', { level: 1, name: 'Review and deploy' })).toBeTruthy()
@@ -165,7 +175,7 @@ describe('create-release-impact links and cancel', () => {
     const cancel = view.getByRole('button', { name: 'Cancel' })
     expect(cancel.getAttribute('href')).toBeNull()
     await fireEvent.click(cancel)
-    expect(view.emitted('cancel')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('cancel')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     view.unmount()
     const settings = render(ChooseSettingsPage)
     await fireEvent.click(settings.getByRole('button', { name: 'Cancel' }))

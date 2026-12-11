@@ -20,7 +20,14 @@
         class="h-full"
         aria-label="Workspace"
       >
-        <Resizable.Pane aria-label="Editor">Editor</Resizable.Pane>
+        <Resizable.Pane aria-label="Editor">
+          <div class="h-full p-(--spacing-md)">
+            <p class="m-0 text-label-md text-(--text-default)">Editor</p>
+            <p class="mt-(--spacing-xs) mb-0 text-body-sm text-(--text-muted)">
+              The function that answers every request to acme-store.
+            </p>
+          </div>
+        </Resizable.Pane>
         <Resizable.Handle aria-label="Resize the preview" />
         <Resizable.Pane
           v-model:open="open"
@@ -28,8 +35,14 @@
           :min="160"
           collapsible
           aria-label="Preview"
-          >Preview</Resizable.Pane
         >
+          <div class="h-full p-(--spacing-md)">
+            <p class="m-0 text-label-md text-(--text-default)">Preview</p>
+            <p class="mt-(--spacing-xs) mb-0 text-body-sm text-(--text-muted)">
+              GET /products returned 200 in 12 ms.
+            </p>
+          </div>
+        </Resizable.Pane>
       </Resizable>
     </div>
   </div>

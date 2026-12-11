@@ -37,7 +37,7 @@
     <dt class="text-body-xs text-(--text-muted)">{{ label }}</dt>
     <dd
       dir="auto"
-      class="m-0 text-label-sm text-(--text-default) tabular-nums"
+      class="m-0 text-label-sm text-(--text-default) tabular-nums [text-align:-webkit-match-parent] [text-align:match-parent]"
     >
       <slot />
     </dd>

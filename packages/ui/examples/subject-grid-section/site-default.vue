@@ -106,7 +106,7 @@
       slug: 'cdn',
       title: 'CDN',
       description:
-        'The primary goal of a CDN is to reduce latency and improve the speed at which static content is delivered by caching it on servers closer to the end-users',
+        'The primary goal of a CDN is to reduce latency and improve the speed at which static content is delivered by caching it on servers closer to the end users.',
       articles: [
         {
           label: 'What is a CDN?',

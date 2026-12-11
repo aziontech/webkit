@@ -61,7 +61,7 @@ Copies the command, with an `aria-label` (`Copy the Via CLI command`) and a `cop
 
 ### J. Placeholder — `Skeleton` (Loading)
 
-While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band, one row per method and the two promo cards.
+While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band (icon, title, description and the Documentation link, on the same spacing as `EmptyState`), one row per method (with the CLI row's command field) and the two promo cards, each band on the line height of the text it stands for, so nothing moves when the methods load.
 
 ## Data
 

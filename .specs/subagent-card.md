@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: ba90279223f5922ebd3e4779e7d14f3321ce7f061d162a9768fccbd835ac4ed3
+checksum: 588986e22749e96f4e2cf43d97d920bdc902257cbece9ec8f64e8cdab7c34204
 created: 2026-11-19
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # SubagentCard — Component Spec
@@ -173,7 +173,7 @@ _None._
 
 ## Right-to-left
 
-- Layout: logical utilities (`ms-auto` on the chevron, `text-start`).
+- Layout: logical utilities (`ms-auto` on the meta group, `text-start`).
 - Icons: git-fork, chevron-down and stop are not mirrored.
 - Keyboard: none.
 - User data: the helper name is `dir="ltr"` code.
@@ -181,7 +181,7 @@ _None._
 ## Responsive
 
 - Container queries: none.
-- Narrow: the elapsed time, status and `Stop` keep their size and wrap to a second line, aligned to the end, when the row cannot give the name 12rem; the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
+- Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header row, with `Stop` above it, so a click on the chevron still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
 - Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
 - Reflow: slot content reflows inside the panel; code in it scrolls inside its block.
 

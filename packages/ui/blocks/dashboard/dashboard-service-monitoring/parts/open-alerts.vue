@@ -56,12 +56,16 @@
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+
+  const ROOT_CLASS =
+    'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
+    'xl:w-(--container-sm) xl:shrink-0 xl:overflow-visible xl:rounded-none xl:border-0 xl:border-s xl:border-(--border-muted)'
 </script>
 
 <template>
   <aside
     :aria-labelledby="titleId"
-    class="flex min-h-0 min-w-0 flex-col border-t border-(--border-muted) bg-(--bg-surface) xl:w-(--container-sm) xl:shrink-0 xl:border-t-0 xl:border-s"
+    :class="ROOT_CLASS"
   >
     <div
       class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"

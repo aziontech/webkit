@@ -159,8 +159,7 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
           {
             label: 'Billing',
             items: [
-              { id: 'settings-billing', label: 'Billing and plan', href: '/settings/billing' },
-              { id: 'settings-invoices', label: 'Invoices', href: '/settings/invoices' }
+              { id: 'settings-billing', label: 'Billing and plan', href: '/settings/billing' }
             ]
           }
         ]

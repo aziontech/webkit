@@ -107,7 +107,7 @@
               aria-hidden="true"
             />
             <span class="flex min-w-0 flex-col">
-              <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
+              <span class="truncate text-label-md text-(--text-default)">{{ row.name }}</span>
               <span
                 aria-hidden="true"
                 data-slot="narrow-summary"

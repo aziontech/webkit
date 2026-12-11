@@ -1,6 +1,6 @@
 # Donut Chart
 
-> A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system. Each slice is the sum of its series values, so a time series passes straight in as its share of the range.
+> A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. The legend is at least 14 rem and at most `--container-3xs` (256 px) wide, so each value stays next to its name on a wide card, and when the ring and a 14 rem legend do not fit side by side (a phone, every size) the legend wraps under the ring instead of truncating its names. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system. Each slice is the sum of its series values, so a time series passes straight in as its share of the range.
 
 - Import: `import DonutChart from '@aziontech/ui/donut-chart'`
 - Category: chart · Surface: app · Structure: monolithic

@@ -20,22 +20,38 @@ const frames = (count: number) =>
     step(count)
   })
 
+function hiddenBand(scenePage: HTMLElement): [number, number] {
+  const box = scenePage.getBoundingClientRect()
+  const scale = scenePage.offsetHeight ? box.height / scenePage.offsetHeight : 1
+  const clip = scenePage.style.clipPath
+  const notch =
+    /polygon\(0(?:px)? 0(?:px)?, 100% 0(?:px)?, 100% ([\d.]+)px, 0(?:px)? [\d.]+px, 0(?:px)? ([\d.]+)px/.exec(
+      clip
+    )
+  if (notch)
+    return [
+      box.top + Number.parseFloat(notch[1]!) * scale,
+      box.top + Number.parseFloat(notch[2]!) * scale
+    ]
+  const sides = /inset\(([^)]*)\)/.exec(clip)?.[1].split(' ') ?? []
+  const bottom = Number.parseFloat(sides[2] ?? sides[0] ?? '0') || 0
+  return [box.bottom - bottom * scale, Number.POSITIVE_INFINITY]
+}
+
 function cutRows(root: HTMLElement): string[] {
   const cut: string[] = []
   for (const scenePage of root.querySelectorAll<HTMLElement>('[data-testid$="-scene__page"]')) {
     const box = scenePage.getBoundingClientRect()
     if (!box.height) continue
-    const sides = /inset\(([^)]*)\)/.exec(scenePage.style.clipPath)?.[1].split(' ') ?? []
-    const bottom = Number.parseFloat(sides[2] ?? sides[0] ?? '0') || 0
-    const scale = scenePage.offsetHeight ? box.height / scenePage.offsetHeight : 1
-    const shown = box.bottom - bottom * scale
+    const [hiddenTop] = hiddenBand(scenePage)
     for (const row of scenePage.querySelectorAll<HTMLElement>(ROWS)) {
       const rect = row.getBoundingClientRect()
-      let limit = shown
+      if (!rect.height || rect.top >= hiddenTop - 0.5) continue
+      let limit = Math.min(box.bottom, hiddenTop)
       for (let node = row.parentElement; node && node !== scenePage; node = node.parentElement)
         if (getComputedStyle(node).overflowY !== 'visible')
           limit = Math.min(limit, node.getBoundingClientRect().bottom)
-      if (rect.height && rect.top < limit - 0.5 && rect.bottom > limit + 0.5)
+      if (rect.top < limit - 0.5 && rect.bottom > limit + 0.5)
         cut.push(row.textContent?.trim().slice(0, 40) ?? '')
     }
   }
@@ -70,4 +86,18 @@ describe('console scenes end on a row (styled)', () => {
       expect(cutRows(container as HTMLElement)).toEqual([])
     }
   )
+  it('keeps the save bar painted while it hides a cut row at tablet width', async () => {
+    await page.viewport(768, 1024)
+    const { container } = render(ConsoleApplicationBand)
+    const barOf = () => container.querySelector<HTMLElement>('[data-testid$="-scene__save-bar"]')
+    await expect.poll(barOf, { timeout: 8000 }).not.toBeNull()
+    await frames(60)
+    expect(cutRows(container as HTMLElement)).toEqual([])
+    const bar = barOf() as HTMLElement
+    const scenePage = bar.closest<HTMLElement>('[data-testid$="-scene__page"]') as HTMLElement
+    const [hiddenTop, hiddenBottom] = hiddenBand(scenePage)
+    const rect = bar.getBoundingClientRect()
+    expect(rect.height).toBeGreaterThan(0)
+    expect(rect.top >= hiddenBottom - 0.5 || rect.bottom <= hiddenTop + 0.5).toBe(true)
+  })
 })

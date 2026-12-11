@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -73,7 +74,19 @@
           icon="az az-search"
           :title="copy.noMatchingRows"
           :description="copy.changeSearch"
-        />
+        >
+          <template
+            v-if="search"
+            #actions
+          >
+            <Button
+              :label="copy.clearSearch"
+              variant="outline"
+              size="small"
+              @click="search = ''"
+            />
+          </template>
+        </EmptyState>
       </template>
       <template #cell-requests="{ row }">
         <span class="tabular-nums">{{ formatCount(row.requests) }}</span>

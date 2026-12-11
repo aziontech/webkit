@@ -191,7 +191,8 @@
     'group-data-[align=center]/split:justify-center'
 
   const ACTIONS_CLASS =
-    'flex flex-wrap items-center gap-(--spacing-sm) ' +
+    'flex flex-col items-stretch gap-(--spacing-sm) [&>*]:w-full ' +
+    '@min-[40rem]/media-split:flex-row @min-[40rem]/media-split:flex-wrap @min-[40rem]/media-split:items-center @min-[40rem]/media-split:[&>*]:w-auto ' +
     'group-data-[media-href]/split:group-hover/split:[&>a]:before:opacity-100 group-data-[media-href]/split:group-active/split:[&>a]:after:opacity-100 ' +
     'group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:translate-x-0.5 ' +
     'rtl:group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:-translate-x-0.5'

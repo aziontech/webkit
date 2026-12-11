@@ -2473,13 +2473,13 @@ Descriptions: foundations/backdrops.md.
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-764 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+765 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: Alert, ArtifactPreview, Avatar, Button, Combobox, CopyButton, DocCard, DocItem, DocPrompt, EmptyState, FeatureItem, FileDropzone, HighlightButton, IconButton, Link, SettingsGroup, SplitButton, Tag.
 
 ## Names
 
-`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-markdown` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az az-laptop` · `az az-factory` · `az az-hexagon` · `az az-shield-check` · `az az-shield-exclamation-point` · `az az-bug` · `az az-waypoints` · `az az-router` · `az az-globe-lock` · `az az-radio-tower` · `az az-container` · `az az-boxes` · `az az-server-settings` · `az az-cloud-settings` · `az az-database-zap` · `az az-waves` · `az az-hard-drive` · `az az-archive` · `az az-brain` · `az az-fingerprint-pattern` · `az az-scroll-text` · `az az-workflow` · `az az-contact` · `az az-tv` · `az az-gamepad` · `az az-music` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-devin` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-bigquery` · `az-color az-kafka` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-amazon-ec2` · `az-color az-aws-lambda` · `az-color az-amazon-ecs` · `az-color az-amazon-eks` · `az-color az-aws-fargate` · `az-color az-amazon-ecr` · `az-color az-aws-elastic-beanstalk` · `az-color az-amazon-lightsail` · `az-color az-amazon-rds` · `az-color az-amazon-aurora` · `az-color az-amazon-dynamodb` · `az-color az-amazon-elasticache` · `az-color az-amazon-redshift` · `az-color az-amazon-opensearch-service` · `az-color az-amazon-athena` · `az-color az-aws-glue` · `az-color az-amazon-msk` · `az-color az-amazon-s3-glacier` · `az-color az-amazon-efs` · `az-color az-amazon-sqs` · `az-color az-amazon-sns` · `az-color az-amazon-eventbridge` · `az-color az-aws-step-functions` · `az-color az-amazon-api-gateway` · `az-color az-amazon-vpc` · `az-color az-elastic-load-balancing` · `az-color az-amazon-route-53` · `az-color az-aws-direct-connect` · `az-color az-aws-transit-gateway` · `az-color az-amazon-cloudwatch` · `az-color az-aws-cloudtrail` · `az-color az-aws-iam` · `az-color az-amazon-cognito` · `az-color az-aws-secrets-manager` · `az-color az-aws-kms` · `az-color az-amazon-bedrock` · `az-color az-amazon-sagemaker` · `az-color az-azure-virtual-machines` · `az-color az-azure-functions` · `az-color az-azure-app-service` · `az-color az-azure-static-web-apps` · `az-color az-azure-kubernetes-service` · `az-color az-azure-container-instances` · `az-color az-azure-container-apps` · `az-color az-azure-container-registry` · `az-color az-azure-sql-database` · `az-color az-azure-cosmos-db` · `az-color az-azure-database-for-postgresql` · `az-color az-azure-database-for-mysql` · `az-color az-azure-cache-for-redis` · `az-color az-azure-storage` · `az-color az-azure-synapse-analytics` · `az-color az-azure-data-factory` · `az-color az-azure-service-bus` · `az-color az-azure-event-hubs` · `az-color az-azure-event-grid` · `az-color az-azure-logic-apps` · `az-color az-azure-api-management` · `az-color az-azure-virtual-network` · `az-color az-azure-load-balancer` · `az-color az-azure-application-gateway` · `az-color az-azure-dns` · `az-color az-azure-expressroute` · `az-color az-azure-vpn-gateway` · `az-color az-azure-monitor` · `az-color az-azure-application-insights` · `az-color az-azure-key-vault` · `az-color az-azure-openai` · `az-color az-google-compute-engine` · `az-color az-google-cloud-run` · `az-color az-google-kubernetes-engine` · `az-color az-google-cloud-sql` · `az-color az-google-cloud-spanner` · `az-color az-google-alloydb` · `az-color az-google-cloud-storage` · `az-color az-google-looker` · `az-color az-google-vertex-ai` · `az-color az-google-apigee` · `az-color az-google-anthos` · `az-color az-google-distributed-cloud` · `az-color az-google-hyperdisk` · `az-color az-google-cloud-category-compute` · `az-color az-google-cloud-category-serverless` · `az-color az-google-cloud-category-containers` · `az-color az-google-cloud-category-databases` · `az-color az-google-cloud-category-storage` · `az-color az-google-cloud-category-networking` · `az-color az-google-cloud-category-data-analytics` · `az-color az-google-cloud-category-ai-machine-learning` · `az-color az-google-cloud-category-integration-services` · `az-color az-google-cloud-category-observability` · `az-color az-google-cloud-category-security-identity` · `az-color az-google-cloud-category-developer-tools` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-buttercms` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-jwt` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-datadome` · `az-color az-radware` · `az-color az-ipqualityscore` · `az-color az-axur` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless` · `az-color az-amazon-web-services` · `az-color az-google-cloud` · `az-color az-aws` · `az-color az-azure` · `az-color az-oracle` · `az-color az-digitalocean` · `az-color az-kubernetes` · `az-color az-openshift` · `az-color az-docker` · `az-color az-redis` · `az-color az-mariadb` · `az-color az-clickhouse` · `az-color az-snowflake` · `az-color az-databricks` · `az-color az-rabbitmq` · `az-color az-nginx` · `az-color az-apache-http-server` · `az-color az-istio` · `az-color az-kong` · `az-color az-haproxy` · `az-color az-helm` · `az-color az-podman` · `az-color az-jenkins` · `az-color az-hashicorp-vault` · `az-color az-saffe` · `az-color az-consul` · `az-color az-cassandra` · `az-color az-couchbase` · `az-color az-elastic` · `az-color az-minio` · `az-color az-nats` · `az-color az-dbt` · `az-color az-tableau` · `az-color az-looker` · `az-color az-kibana` · `az-color az-prometheus` · `az-color az-opentelemetry` · `az-color az-sentry` · `az-color az-fluentd` · `az-color az-pagerduty` · `az-color az-jira` · `az-color az-confluence` · `az-color az-java` · `az-color az-go` · `az-color az-dotnet` · `az-color az-laravel` · `az-color az-rails` · `az-color az-drupal` · `az-color az-strapi` · `az-color az-shopify` · `az-color az-vtex` · `az-color az-salesforce` · `az-color az-zendesk` · `az-color az-sap` · `az-color az-airflow` · `az-color az-linux` · `az-color az-php` · `az-color az-contentful` · `az-color az-magento` · `az-color az-argo` · `az-color az-envoy` · `az-color az-new-relic` · `az-color az-opensearch` · `az-color az-sendgrid` · `az-color az-spring` · `az-color az-twilio` · `az-color az-hubspot` · `az-color az-neo4j` · `az-color az-django` · `az-color az-mqtt` · `az-color az-rancher` · `az-color az-apache-spark` · `az-color az-apache-pulsar` · `az-color az-linkerd` · `az-color az-apache-flink`
+`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-markdown` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-captions` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az az-laptop` · `az az-factory` · `az az-hexagon` · `az az-shield-check` · `az az-shield-exclamation-point` · `az az-bug` · `az az-waypoints` · `az az-router` · `az az-globe-lock` · `az az-radio-tower` · `az az-container` · `az az-boxes` · `az az-server-settings` · `az az-cloud-settings` · `az az-database-zap` · `az az-waves` · `az az-hard-drive` · `az az-archive` · `az az-brain` · `az az-fingerprint-pattern` · `az az-scroll-text` · `az az-workflow` · `az az-contact` · `az az-tv` · `az az-gamepad` · `az az-music` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-devin` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-bigquery` · `az-color az-kafka` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-amazon-ec2` · `az-color az-aws-lambda` · `az-color az-amazon-ecs` · `az-color az-amazon-eks` · `az-color az-aws-fargate` · `az-color az-amazon-ecr` · `az-color az-aws-elastic-beanstalk` · `az-color az-amazon-lightsail` · `az-color az-amazon-rds` · `az-color az-amazon-aurora` · `az-color az-amazon-dynamodb` · `az-color az-amazon-elasticache` · `az-color az-amazon-redshift` · `az-color az-amazon-opensearch-service` · `az-color az-amazon-athena` · `az-color az-aws-glue` · `az-color az-amazon-msk` · `az-color az-amazon-s3-glacier` · `az-color az-amazon-efs` · `az-color az-amazon-sqs` · `az-color az-amazon-sns` · `az-color az-amazon-eventbridge` · `az-color az-aws-step-functions` · `az-color az-amazon-api-gateway` · `az-color az-amazon-vpc` · `az-color az-elastic-load-balancing` · `az-color az-amazon-route-53` · `az-color az-aws-direct-connect` · `az-color az-aws-transit-gateway` · `az-color az-amazon-cloudwatch` · `az-color az-aws-cloudtrail` · `az-color az-aws-iam` · `az-color az-amazon-cognito` · `az-color az-aws-secrets-manager` · `az-color az-aws-kms` · `az-color az-amazon-bedrock` · `az-color az-amazon-sagemaker` · `az-color az-azure-virtual-machines` · `az-color az-azure-functions` · `az-color az-azure-app-service` · `az-color az-azure-static-web-apps` · `az-color az-azure-kubernetes-service` · `az-color az-azure-container-instances` · `az-color az-azure-container-apps` · `az-color az-azure-container-registry` · `az-color az-azure-sql-database` · `az-color az-azure-cosmos-db` · `az-color az-azure-database-for-postgresql` · `az-color az-azure-database-for-mysql` · `az-color az-azure-cache-for-redis` · `az-color az-azure-storage` · `az-color az-azure-synapse-analytics` · `az-color az-azure-data-factory` · `az-color az-azure-service-bus` · `az-color az-azure-event-hubs` · `az-color az-azure-event-grid` · `az-color az-azure-logic-apps` · `az-color az-azure-api-management` · `az-color az-azure-virtual-network` · `az-color az-azure-load-balancer` · `az-color az-azure-application-gateway` · `az-color az-azure-dns` · `az-color az-azure-expressroute` · `az-color az-azure-vpn-gateway` · `az-color az-azure-monitor` · `az-color az-azure-application-insights` · `az-color az-azure-key-vault` · `az-color az-azure-openai` · `az-color az-google-compute-engine` · `az-color az-google-cloud-run` · `az-color az-google-kubernetes-engine` · `az-color az-google-cloud-sql` · `az-color az-google-cloud-spanner` · `az-color az-google-alloydb` · `az-color az-google-cloud-storage` · `az-color az-google-looker` · `az-color az-google-vertex-ai` · `az-color az-google-apigee` · `az-color az-google-anthos` · `az-color az-google-distributed-cloud` · `az-color az-google-hyperdisk` · `az-color az-google-cloud-category-compute` · `az-color az-google-cloud-category-serverless` · `az-color az-google-cloud-category-containers` · `az-color az-google-cloud-category-databases` · `az-color az-google-cloud-category-storage` · `az-color az-google-cloud-category-networking` · `az-color az-google-cloud-category-data-analytics` · `az-color az-google-cloud-category-ai-machine-learning` · `az-color az-google-cloud-category-integration-services` · `az-color az-google-cloud-category-observability` · `az-color az-google-cloud-category-security-identity` · `az-color az-google-cloud-category-developer-tools` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-buttercms` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-jwt` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-datadome` · `az-color az-radware` · `az-color az-ipqualityscore` · `az-color az-axur` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless` · `az-color az-amazon-web-services` · `az-color az-google-cloud` · `az-color az-aws` · `az-color az-azure` · `az-color az-oracle` · `az-color az-digitalocean` · `az-color az-kubernetes` · `az-color az-openshift` · `az-color az-docker` · `az-color az-redis` · `az-color az-mariadb` · `az-color az-clickhouse` · `az-color az-snowflake` · `az-color az-databricks` · `az-color az-rabbitmq` · `az-color az-nginx` · `az-color az-apache-http-server` · `az-color az-istio` · `az-color az-kong` · `az-color az-haproxy` · `az-color az-helm` · `az-color az-podman` · `az-color az-jenkins` · `az-color az-hashicorp-vault` · `az-color az-saffe` · `az-color az-consul` · `az-color az-cassandra` · `az-color az-couchbase` · `az-color az-elastic` · `az-color az-minio` · `az-color az-nats` · `az-color az-dbt` · `az-color az-tableau` · `az-color az-looker` · `az-color az-kibana` · `az-color az-prometheus` · `az-color az-opentelemetry` · `az-color az-sentry` · `az-color az-fluentd` · `az-color az-pagerduty` · `az-color az-jira` · `az-color az-confluence` · `az-color az-java` · `az-color az-go` · `az-color az-dotnet` · `az-color az-laravel` · `az-color az-rails` · `az-color az-drupal` · `az-color az-strapi` · `az-color az-shopify` · `az-color az-vtex` · `az-color az-salesforce` · `az-color az-zendesk` · `az-color az-sap` · `az-color az-airflow` · `az-color az-linux` · `az-color az-php` · `az-color az-contentful` · `az-color az-magento` · `az-color az-argo` · `az-color az-envoy` · `az-color az-new-relic` · `az-color az-opensearch` · `az-color az-sendgrid` · `az-color az-spring` · `az-color az-twilio` · `az-color az-hubspot` · `az-color az-neo4j` · `az-color az-django` · `az-color az-mqtt` · `az-color az-rancher` · `az-color az-apache-spark` · `az-color az-apache-pulsar` · `az-color az-linkerd` · `az-color az-apache-flink`
 
 Descriptions, groups and keywords: foundations/icons.md.
 
@@ -2896,7 +2896,7 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-announcer`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2965,7 +2965,7 @@ On the block page: [blocks/account/account-hierarchy.md](blocks/account/account-
 - One row is in the tab order.
 - The chevron is pointer-only and hidden from assistive technology; the row's `aria-expanded` is the state.
 - The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar); disabled bulk buttons stay visible so the actions are discoverable.
-- The details heading is a polite live region, so a change of selection is announced.
+- A change of selection announces the details heading through the page announcer (`useAnnouncer`); the heading itself is not a live region.
 - Dialogs trap focus and return it to the button that opened them.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels dialogs, the same as Move and Save labels; Save labels takes it only once a label is chosen.
 
@@ -3699,7 +3699,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 - Source: `blocks/ai/ai-action-approval/ai-action-approval.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-action-approval")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentQuestion, Alert, Button, ChatMessage, CodeBlock, Conversation, ImageGallery, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, StreamingResponse, ToolApproval, ToolCall, `use-locale`, `utils/ai-chat`
+- Components: AgentQuestion, Alert, Button, ChatMessage, CodeBlock, Conversation, ImageGallery, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, StreamingResponse, ToolApproval, ToolCall, `use-locale`, `use-model-bindings`, `utils/ai-chat`
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
@@ -3809,7 +3809,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3958,7 +3958,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4280,7 +4280,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - EmailAlreadyRegistered: 409 on Sign up; the same Check your inbox notice as a new address, so the screen reveals nothing.
 - MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI built from `account` and `setupKey` (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot scan, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; the app answers with `loading`, then `error`: `rejected` clears the code, marks the field invalid with the reason and keeps focus, `unreachable` is a warning notice with Retry, a message is a danger notice with Retry. When the app accepts the code it sets `verified` and passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so the recovery path MfaCode offers always has codes behind it. The card decides nothing on its own.
 - MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account. A full code emits `verify` `(event, { code, type })` (`type` is `app` or `recovery`); the app answers with `loading`, then `error` (`rejected` on the field, cleared and focused; `unreachable` a warning notice with Retry; a message a danger notice with Retry) or `verified`, which shows Signed in and locks the card. `account` names the address in the code help and `otherAccountHref` is where Sign in with another account leads.
-- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke (`authorizedAppsHref`), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
+- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke (`authorizedAppsHref` links the Authorized apps page; left empty, the sentence names the page as plain text, so pass the route only when the app has one), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
 - DeviceAuthorization: device or CLI sign-in, fed by `request`, `account` and `scopes`. The code the terminal printed (`WDJB-MJHT`) in large mono text, the request details in a split `KeyValueList`, the account and the two scopes, Cancel / Confirm, which emit `cancel` and `confirm` `(event, code)`. `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4 that emits `verify` `(event, code)`: `error="rejected"` is the field's reason, cleared and focused; `unreachable` is a warning notice with Retry; when the check ends without an error the card returns to the confirm step and shows the `request` the app passes back. The app records the answer in `result`: `connected` reports `success`, `canceled` `info`.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
@@ -4318,7 +4318,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - Surface: app
 - Source: `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-drawer")`
-- Components: Accordion, Alert, Avatar, Button, Card, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Input, Item, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, RadioGroup, Separator, SettingsGroup, Skeleton, Spinner, Tag, Toast, ToggleGroup, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, Avatar, Button, Card, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Input, Item, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, RadioGroup, Separator, SettingsGroup, Skeleton, Spinner, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -4378,7 +4378,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Keep an environment that Strict Deployment Settings lock visible but disabled, with a Strict tag and one sentence naming the settings and the service they keep bound.
 - Tag an environment Also deploys (warning) when the chosen environment's shared settings reach it, and say once, in a warning `Alert`, how many environments go live at once.
 - Say in an info `Alert` when the deploy replaces another service on the chosen project, naming both.
-- When a choice changes what the deploy reaches, reload that section in place: `Skeleton` rows, `aria-busy` on the region and one `role="status"` line; never clear the whole drawer.
+- When a choice changes what the deploy reaches, reload that section in place: `Skeleton` rows, `aria-busy` on the region and one announcement through the page announcer; never clear the whole drawer.
 - Tag a dependency other services reference as Shared, name them in a `Tooltip`, and say once that a shared dependency deploys at one version.
 - Resolve the drawer in place: while the resources and environments load, keep the section titles and render `Skeleton` blocks shaped like the Resources card and the environment cards, with `aria-busy` and one status line, and Deploy disabled.
 - When the targets fail to load, replace the sections with one danger `Alert` saying what failed and an outlined Retry; Deploy stays disabled.
@@ -4410,7 +4410,7 @@ On the block page: [blocks/create/create-deploy-drawer.md](blocks/create/create-
 - The version menu is a `role="menu"` moved with the arrow keys, each version a `menuitem` named by its version, author and age; the current one carries `aria-current`; search inputs have an `aria-label` that matches th…
 - Each impacted environment group has an `aria-label` with its count, e.g.
 - Faded sections during a build are `inert`, so keyboard users cannot reach controls that do nothing yet.
-- A section that reloads carries `aria-busy="true"` with its `Skeleton` rows `aria-hidden`, and a `role="status"` line reads Loading the projects this deployment reaches, or Loading dependencies.
+- A section that reloads carries `aria-busy="true"` with its `Skeleton` rows `aria-hidden`, and the page announcer (`useAnnouncer`) reads Loading the projects this deployment reaches, or Loading dependencies.
 - A locked environment's radio is `disabled`; its reason is the card's description, so it is read with the choice.
 - The Shared tag sits in a focusable wrapper so its `Tooltip` opens from the keyboard, and its name already says who else references it.
 - A disabled Deploy is described by the footer line that explains why (`aria-describedby`).
@@ -4448,7 +4448,7 @@ On the block page: [blocks/create/create-deploy-drawer.md](blocks/create/create-
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-progress-dialog")`
-- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, FileSize, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-locale`
+- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, FileSize, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-announcer`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4516,7 +4516,7 @@ On the block page: [blocks/create/create-deploy-progress-dialog.md](blocks/creat
 ## Accessibility
 
 - The dialog traps focus and is named by its title and described by the tally.
-- The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
+- The `Progress` bar is named; the outcome is announced once through the page announcer (`useAnnouncer`) when the run settles.
 - `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
 - Keyboard: `Esc` hides the dialog like Hide, and the run keeps going.
@@ -4643,7 +4643,7 @@ On the block page: [blocks/create/create-deploy-success.md](blocks/create/create
 - Surface: app
 - Source: `blocks/create/create-deploy-template/create-deploy-template.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-template")`
-- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
+- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-announcer`, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -4715,7 +4715,7 @@ On the block page: [blocks/create/create-deploy-template.md](blocks/create/creat
 
 - **Escape on the page = Cancel.** Escape runs the same path as Back to Creation Center: `useEscapeToCancel` in the block emits `back` on every state, and a form state handles `back` with `guard.confirmLeave()`, so an e…
 - **Every form state opens with the cursor in its first field** (Scope on the Form).
-- **⌘ Enter deploys (`Ctrl Enter` off Apple)** through the same function as the Deploy button, from any field, on Form, BuildSettings and ImportFromGit, and runs Add to service-01 on InstallIntegration; the button carri…
+- **⌘ Enter deploys (`Ctrl Enter` off Apple)** through the same function as the Deploy button, from any field, on Form, BuildSettings, ImportFromGit and Upload (once a name and a root or preset are set), and runs Add to…
 - One `main` landmark under the header; the step title is an `h2` and the settings group an `h3`.
 - The back `IconButton`, the brand link and the account button each have an `aria-label`.
 - The repository name has a visible `Field.Label` tied to its input by its `Field`; the privacy switch sits in its own row with a visible Public repository label and a description of what it means, and announces its on…
@@ -4761,7 +4761,7 @@ On the block page: [blocks/create/create-deploy-template.md](blocks/create/creat
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -4859,7 +4859,7 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 - AddEnvironment: the same form opened from the environment menu (the `trigger` slot), titled and saved as Add environment (`title`).
 - EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `submitLabel`), with the Certificate select showing the covering wildcard.
 - AddRecord: the DNS zone record form; Name and Value carry the Required marker from the start and turn invalid only after an empty Add record.
-- ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `Item` rows in flush cards, saved together by one Add origin.
+- ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `SettingsGroup` headings over `Item` rows in flush cards, saved together by one Add origin.
 - NestedDrawer: Add rule on the storefront resource's Rules Engine, with an Origin select whose Create origin option opens a second, medium drawer and selects the new origin back.
 - DeploymentSettings: the drawer that creates a Deployment Setting, with General and Routing and policy sections.
 - Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private…
@@ -4888,7 +4888,7 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 - Surface: app
 - Source: `blocks/create/create-hub/create-hub.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-hub")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfigProvider, EmptyState, IconButton, Input, IntegrationCard, Item, Link, ListState, PageHeader, ScrollArea, Select, Skeleton, `use-file-picker`, `use-locale`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfigProvider, EmptyState, IconButton, Input, IntegrationCard, Item, Link, ListState, PageHeader, ScrollArea, Select, Skeleton, `use-announcer`, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-create-surface`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4962,7 +4962,7 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 - The `PageHeader` title is the page's only `h1`; column titles are `h2`, the template section labels `h3`, and template titles sit below them (the `IntegrationCard` title, and `h4` on a Recommended card).
 - The back `IconButton`, the brand link, the account button, the scope `Select` and the search each have an `aria-label`.
 - Each template tile is reached through its title link, which covers the tile; Enter follows it.
-- The loading region sets `aria-busy="true"` with one `role="status"` line; skeleton rows are hidden from assistive technology.
+- The loading region sets `aria-busy="true"` and announces the wait once through the page announcer (`useAnnouncer`); skeleton rows are hidden from assistive technology.
 - Upload works from the keyboard: the file and folder buttons in the description open the system picker.
 - The `ScrollArea` is named so screen reader users know which region scrolls.
 
@@ -5088,7 +5088,7 @@ On the block page: [blocks/create/create-page.md](blocks/create/create-page.md).
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and t…
 - CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semant…
 - CreatePurge: a Target band of radio choice cards for the Purge type (the layer is always the cache, so it has no control), an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
-- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each under an `h2`, under the same centred `SaveBar` with Cancel and Save.
+- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each a `SettingsGroup`, in the same `CreationFrame` as the other forms (page offse…
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 
 ## Related
@@ -5110,7 +5110,7 @@ On the block page: [blocks/create/create-page.md](blocks/create/create-page.md).
 - Surface: app
 - Source: `blocks/create/create-release-impact/create-release-impact.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-release-impact")`
-- Components: Accordion, Alert, Badge, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, Input, Kbd, KeyValueList, OverflowCount, PageHeader, SaveBar, Select, Skeleton, Spinner, Switch, Tag, Toast, ToggleGroup, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, Badge, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, Input, Kbd, KeyValueList, OverflowCount, PageHeader, SaveBar, Select, Skeleton, Spinner, Switch, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
@@ -5181,8 +5181,8 @@ On the block page: [blocks/create/create-release-impact.md](blocks/create/create
 - Every `Select` is labelled through its `Field` (visible for the resource, `sr-only` for dependencies).
 - The include `Switch` has an `aria-label`; its `Tooltip` repeats it for pointer users.
 - The Shared `Tag` sits in a focusable wrapper so its `Tooltip` opens from the keyboard.
-- The Impact region is `aria-busy` while loading and announces it in a `role="status"` line.
-- In ChooseSettings each group is a `role="group"` named by its heading, each choice card is a `label` around its `Checkbox`, the selected count is a polite live region, and a loading workloads count is read as text rat…
+- The Impact region is `aria-busy` while loading and announces it once through the page announcer (`useAnnouncer`).
+- In ChooseSettings each group is a `role="group"` named by its heading, each choice card is a `label` around its `Checkbox`, a change of the selected count is announced through the page announcer, and a loading workloa…
 - The `ConfirmDialog` traps focus and returns it to Deploy release.
 - `⌘ Enter` (`Ctrl Enter` off Apple) opens the deploy confirmation, the same as Deploy release, and does nothing while the release can't be deployed; the release is only deployed from the confirmation.
 
@@ -5256,6 +5256,8 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 Prop / model: `projects`, `loading`, `error`, `v-model`, `v-model:mode`, `v-model:name`.
 
 Event: `load-more`.
+
+The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.
 
 What each prop and event does, and the go-live code: [blocks/create/create-resource-picker.md](blocks/create/create-resource-picker.md).
 
@@ -5554,7 +5556,7 @@ On the block page: [blocks/create/create-wizard.md](blocks/create/create-wizard.
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: Alert, BarList, Button, Card, Chart, ChartCard, DataTable, `DataTablePagination`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTablePagination`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -5601,6 +5603,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - L. Highest risk and Open alerts — `DataTable` (required)
 - M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 - N. Load failure — `Alert` (required)
+- O. Opened clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashboard-alerts.md).
 
@@ -5608,7 +5611,7 @@ What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/da
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `loading`, `error`, `labels`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `now`, `loading`, `error`, `labels`, `v-model:period`.
 
 Event: `retry`, `update:period`.
 
@@ -6820,7 +6823,7 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, ConfigProvider, CopyButton, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, Link, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Button, Card, ConfigProvider, CopyButton, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, Link, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -7157,7 +7160,7 @@ On the block page: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-z
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, `TableCellCategory`
+- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, `TableCellCategory`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7187,7 +7190,7 @@ A short list of the things one resource is attached to, shown in place inside it
 - C. Environment chip — `TableCellCategory` (optional)
 - D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - E. Footer — `Button` (required)
-- F. Load failure — `Alert` (optional)
+- F. Load failure — `DataTable` failed state (optional)
 - G. No domains — `EmptyState` (optional)
 
 What each part takes: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md).
@@ -7237,7 +7240,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 - Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add domain; `loading` shows the table's loading state…
 - Loading: `loading`; the table shows its loading rows and the footer keeps Add domain.
 - Empty: `domains` is `[]`; the table's `#empty` slot holds a medium `EmptyState` ("No domains yet", "Add a domain so this resource answers on your own hostname.") and the footer counts 0 domains beside Add domain, the…
-- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add domain with no count.
+- Error: `error` set; the table's failed state shows the message with Retry inside the card, and the footer keeps Add domain at its end with no count.
 
 ## Related
 
@@ -7727,6 +7730,8 @@ The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and Resour
 
 Event: `disconnect`.
 
+`parts/application-build-page.vue` also takes `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
+
 What each prop and event does, and the go-live code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
 
 ## Live on API v6
@@ -8116,7 +8121,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-delete-di
 - Don't enable Delete on a partial or case-insensitive match.
 - Don't put the warning in the input's label or placeholder.
 - Don't make Delete the only button, or use primary for it; it is `variant="danger"` beside Cancel.
-- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert` and let Delete run again.
+- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert`, and let Delete run again unless `usedBy` says what still holds the resource.
 - Don't clear the input as the dialog closes; the field would flash empty during the exit.
 
 ## Copy
@@ -8155,7 +8160,7 @@ On the block page: [blocks/edit/edit-delete-dialog.md](blocks/edit/edit-delete-d
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-function")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyButton, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, KeyValueList, Link, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Tabs, Tag, Textarea, Toast, ToggleGroup, Tooltip, Trace, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyButton, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, KeyValueList, Link, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Tabs, Tag, Textarea, Toast, ToggleGroup, Tooltip, Trace, `use-announcer`, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
 ## Asked as
@@ -8198,7 +8203,7 @@ What each part takes: [blocks/edit/edit-function.md](blocks/edit/edit-function.m
 
 ## Data
 
-The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
+The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
 
 Prop: `service`, `fields`, `defaultDraft`, `v-model:tab`, `v-model:document`, `defaultOpenKeys`, `loading`, `error`, `saving`, `saveError`.
 
@@ -8239,7 +8244,7 @@ On the block page: [blocks/edit/edit-function.md](blocks/edit/edit-function.md).
 
 - Both editors have an `aria-label` that names the document, e.g.
 - The split is labeled "Argument form", its panes "Schema" and "Fields", and the handle "Resize the schema".
-- Each field has native Move up and Move down buttons named with the field ("Move quality up"); moves are announced in a polite live region.
+- Each field has native Move up and Move down buttons named with the field ("Move quality up"); moves are announced through the page announcer (`useAnnouncer`).
 - The expand button sets `aria-expanded` and `aria-controls` and names the field it opens.
 - Every icon-only control has an `aria-label` that matches its `Tooltip`; decorative icons carry `aria-hidden="true"`.
 - The save bar's motion respects reduced motion.
@@ -8278,7 +8283,7 @@ On the block page: [blocks/edit/edit-function.md](blocks/edit/edit-function.md).
 - Surface: app
 - Source: `blocks/edit/edit-resource/edit-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-resource")`
-- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellCategory`, Tabs, Tag, Textarea, Toast, Tooltip, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellCategory`, Tabs, Tag, Textarea, Toast, Tooltip, `use-announcer`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -8382,7 +8387,7 @@ On the block page: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 - The `CodeEditor` and the read-only `CodeBlock` are named after their row (`Data set`, `Copy the data set as JSON`).
 - The dirty tab mark is `aria-hidden`; a visually hidden "Unsaved changes" joins the tab's accessible name, and under forced colors the dot paints in `CanvasText`.
 - The leave dialog is a `ConfirmDialog`: focus moves into it, Escape and the close button count as Keep editing, and focus returns to the control that asked to leave.
-- The changed-elsewhere notice sits in a polite live region and takes focus after Reload so the change of values is announced; both its actions are real buttons.
+- The changed-elsewhere notice is announced through the page announcer (`useAnnouncer`) when it appears and takes focus after Reload so the change of values is announced; both its actions are real buttons.
 - The delete confirmation `Input` is labelled by the "Type … to confirm." sentence (`aria-labelledby`) and takes focus when the dialog opens.
 - `⌘ S` (`Ctrl S` off Apple) saves while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing.
 - ⌘ Enter (`Ctrl Enter` off Apple) submits the Upload certificate drawer from any field, the PEM textarea included, the same as Upload; Upload carries `aria-keyshortcuts` and a `Kbd` keycap.
@@ -8643,7 +8648,7 @@ On the block page: [blocks/edit/edit-schema.md](blocks/edit/edit-schema.md).
 - Surface: app
 - Source: `blocks/edit/edit-variables/edit-variables.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-variables")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionControls, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SettingsGroup, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionControls, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SettingsGroup, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`
 
 ## Asked as
@@ -9823,7 +9828,7 @@ Event: `deploy`, `redeploy`, `edit`, `open-service`.
 
 ### The run outside the page — `createAsyncSubmitRun`
 
-Option: `outcome`, `durationMs`, `onEdit`, `onLive`, `errorSummary`, `labels`, `toastId`.
+Option: `outcome`, `onEdit`, `onLive`, `errorSummary`, `labels`, `toastId`.
 
 It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
 
@@ -10434,7 +10439,7 @@ On the block page: [blocks/state/state-form-validation.md](blocks/state/state-fo
 - Surface: app
 - Source: `blocks/state/state-page-skeleton/state-page-skeleton.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-page-skeleton")`
-- Components: Card, Item, Skeleton
+- Components: Card, Item, Skeleton, `use-announcer`
 - Skills: `azion-ui-states`
 
 ## Asked as
@@ -10480,7 +10485,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-page-sk
 
 - Draw the exact grid of the page that is coming: same columns, gaps and breakpoints.
 - Use the real layout utilities (`layout-column`, `layout-boundary`, `--layout-section-gap`), not fixed sizes.
-- Hide the bands from assistive technology and announce the wait once: `role="status"`, `aria-live="polite"`, `aria-busy="true"`, with a short screen-reader text on every wire.
+- Hide the bands from assistive technology and announce the wait once through the page announcer (`useAnnouncer`), with `aria-busy="true"` and a short screen-reader text on every wire.
 - Size the session wire to the measured header and rail in the app, so the frame does not move when it appears.
 - Fade the session wire in with `motion-reduce:animate-none`.
 
@@ -10499,7 +10504,7 @@ On the block page: [blocks/state/state-page-skeleton.md](blocks/state/state-page
 ## Accessibility
 
 - The bands are decorative (`aria-hidden="true"` on the wire's body).
-- The region that stands in for the page is `role="status"` with `aria-live="polite"` and `aria-busy="true"`; clear `aria-busy` when the content lands.
+- The region that stands in for the page is `aria-busy="true"` and announces what is loading once through the page announcer, never a live region of its own; clear `aria-busy` when the content lands.
 - The wire takes no focus and traps none; the real page receives focus as it would on a normal load.
 - Respect `prefers-reduced-motion` on the entrance and on the shimmer.
 
@@ -10510,8 +10515,8 @@ On the block page: [blocks/state/state-page-skeleton.md](blocks/state/state-page
 - Session: the whole shell as a wire over a list page: header bar, navigation rail with grouped items, the list controls row and a table card with header, eight rows and pagination.
 - SessionDetail: the same over a detail page: tab bands under the header, a heading and two cards of field rows in the data column.
 - SessionForm: the same over a create page: a heading and two cards of field rows in the create column, with the save bar held at the foot.
-- SessionHome: the same over Home: the Overview wire centred in the data column.
-- VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `role="status"` region with `aria-busy`, no tabs.
+- SessionHome: the same over Home: the Overview wire centred in the data column when it fits, and starting right under the header when it is taller (a phone or a tablet), so its title band is never cut off.
+- VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `aria-busy` region whose wait is announced through the page announcer, no tabs.
 
 ## Related
 
@@ -10532,7 +10537,7 @@ On the block page: [blocks/state/state-page-skeleton.md](blocks/state/state-page
 - Surface: app
 - Source: `blocks/state/state-project-intake/state-project-intake.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-project-intake")`
-- Components: Alert, Button, FileDropzone, UploadProgress, `use-file-picker`, `use-focus-trap`, `use-locale`
+- Components: Alert, Button, FileDropzone, UploadProgress, `use-announcer`, `use-file-picker`, `use-focus-trap`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-motion-polish`
 
 ## Asked as
@@ -10892,7 +10897,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 ## States
 
 - Default: applications exist; the cards show them with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching appl…
-- Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`).
+- Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`) in the shape of the c…
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Retry takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create application replaces the cards.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no application; the heading and controls stay and the cards give way to No matching applications with Clear filters.
@@ -10975,7 +10980,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 
 - Read every label, column, filter, menu item and the delete sentence from the definition; change the definition, not the template, when the resource changes.
 - Print the label of an API code (HTTP, Object Storage, Live Ingest; Active, Inactive), never the code.
-- Lock the type on the settings page and say why in the row.
+- Lock the type on the settings page: show it as plain text and say why in the row.
 - Keep the Connection band closed until a save finds an error in it.
 - Pass `saving` and `saveError`; let the block keep the values on a failure.
 
@@ -11146,7 +11151,7 @@ On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pa
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: Accordion, Alert, Button, Chart, Checkbox, Chip, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, FilterMenu, FilterMenu, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, Select, Sidebar, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, Button, Chart, Checkbox, Chip, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, FilterMenu, FilterMenu, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, Select, Sidebar, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11238,7 +11243,7 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 - The document drawer traps focus while open and closes on Escape; motion is turned off under `prefers-reduced-motion`.
 - Query: `/` focuses the query bar from anywhere on the page, except while typing in a field; the bar is a `combobox` whose invalid state sets `aria-invalid` and points `aria-describedby` at the reason; the mixed AND /…
 - Sessions: the tabs follow the `Tabs` keyboard map (arrows, Home, End); F2 renames and Delete closes the focused tab, and the same actions sit in a named menu for pointer and screen-reader users; focus returns to the t…
-- EventDocument: Filter by and Exclude are toggle buttons (`aria-pressed`) named with the field and value; the match count of the document search is announced in a `role="status"`.
+- EventDocument: Filter by and Exclude are toggle buttons (`aria-pressed`) named with the field and value; the match count of the document search is announced through the page announcer (`useAnnouncer`).
 
 ## States
 
@@ -11315,7 +11320,7 @@ What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-b
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
 
 Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
 
@@ -11403,7 +11408,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-marketplace")`
-- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, Input, IntegrationCard, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, Input, IntegrationCard, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, Skeleton, Switch, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -11623,7 +11628,7 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-file-picker`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11713,7 +11718,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - On Create database, the Name error is the input's `aria-describedby` and focus returns to the input after a failed submit.
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
-- In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces th…
+- In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and changing a mapping announces the new ready count through the page announcer.
 - `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, plain or Monaco (CodeEditor stops Monaco's own binding and hands the press to the page, so the one `useShortcuts` b…
 - Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
@@ -11754,7 +11759,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-revocation-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, CollectionPreferences, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11785,7 +11790,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - C. Failed load — `Alert` (required)
 - D. Empty listing — `Card`, `EmptyState` (required)
 - E. Lists table — `DataTable`, `DataTablePagination` (required)
-- F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId` (required)
+- F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId`, `ConfigProvider` (required)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 - I. Delete confirmation — `ConfirmDialog` (required)
@@ -11797,7 +11802,7 @@ What each part takes: [blocks/view/view-revocation-lists.md](blocks/view/view-re
 
 ## Data
 
-The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`.
+The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
 Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `labels`.
 
@@ -11877,7 +11882,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -11921,7 +11926,7 @@ Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`,
 
 Event: `edit`, `create`, `retry`, `save`.
 
-The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast.
+The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
 
 Once every prop above comes from the app, `sample.ts` only feeds the defaults of the props left out.
 
@@ -11957,7 +11962,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Each phase is a disclosure: the trigger is a button inside an `h2` with `aria-expanded`, and the panel is a region named by it.
 - Every Order control has a name that includes the rule and the phase; disabled controls include the reason.
 - Keyboard: Tab reaches the grip, the position field, Move up, Move down, the rule link and its switch, in that order; the grip moves the rule with Up, Down, Home and End and Escape cancels a drag.
-- Moves and discards are announced once in a polite `role="status"` region that exists from the first render.
+- Moves and discards are announced once through the page announcer (`useAnnouncer`), the one polite region of the page.
 - The `Switch` is named "Run <rule>"; its visible Active or Inactive text is hidden from the accessibility tree so the state is read once, from `aria-checked`.
 - The review dialog traps focus, returns it to Review changes on close, and is not dismissible while saving; the failure `Alert` is read when it appears.
 - Drop targets show a 2 px accent line and the dragged row fades; transitions respect reduced motion.
@@ -13882,7 +13887,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 <template>
   <div
-    class="w-full rounded-(--shape-card) border border-(--border-default)"
+    class="w-full overflow-hidden rounded-(--shape-card) border border-(--border-default)"
     :class="narrow ? 'h-(--container-md)' : 'h-(--container-xs)'"
   >
     <Resizable
@@ -17367,7 +17372,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — handle, title and controls in reading order.
-- `chart-card-title/chart-card-title.vue` — the title (`.text-title-sm`), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the chart inside.
+- `chart-card-title/chart-card-title.vue` — the title (`.text-title-sm`, wrapping, never truncated), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the…
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — plain-text title.
@@ -17401,7 +17406,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model:span` | `number` | `6` | `update:span` | Grid columns the card spans, applied as `--chart-card-span` and capped by the grid's `--chart-grid-columns`. |
-| `v-model:height` | `number \| undefined` | `undefined` | `update:height` | Height in pixels, applied as `--chart-card-height`; absent means the content decides. |
+| `v-model:height` | `number \| undefined` | `undefined` | `update:height` | Height in pixels, applied as `--chart-card-height`; absent means the content decides. Below `md` and on a coarse pointer it is a minimum height, so a taller legend never clips. |
 
 ## States
 
@@ -17606,7 +17611,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 # Donut Chart
 
-> A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system.
+> A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. The legend is at least 14 rem and at most `--container-3xs` (256 px) wide, so each value stays next to its name on a wide card, and when the ring and a 14 rem legend do not fit side by side (a phone, every size) the legend wraps under the ring instead of truncating its names.
 
 - Import: `import DonutChart from '@aziontech/ui/donut-chart'`
 - Category: chart · Surface: app · Structure: monolithic
@@ -17824,7 +17829,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. The dial's 15:8 box is a minimum for these states: when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (reduced opacity)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
@@ -18720,7 +18725,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 - Set `padLineNumbers` on a full-page code editor (`fill`, a function's Code or Arguments document), as the console does (01, 02…); leave it off on a small editor inside a form.
 - Function calls are coloured for you (JavaScript and TypeScript, with `--code-syntax-function`); do not register your own Monarch grammar for that.
 - Send server diagnostics as `markers` with 1-based lines; keep each message one sentence.
-- Pass a JSON Schema as `schema` for a JSON document with a known shape, and listen to `markers-change` to show the first problem in a `Field.Error`; keep `markers` for what only the server knows.
+- Pass a JSON Schema as `schema` for a JSON document with a known shape, and listen to `markers-change` to show the first problem: an error-severity marker in a `Field.Error` with the `Field` invalid, a warning (schema problems are warnings) in the `Field.Description` beside a `--warning-mark` icon, so the field never draws one problem at two severities; keep `markers` for what only the server knows.
 - Set `:bordered="false"` when the editor fills a pane that already frames it (a resizable pane, a full-page function editor, a drawer body); keep the default frame inside a form.
 - Give the editor a fixed `height`, or `fill` inside a flex column that has its own height; never let it grow with the content.
 - Use `readonly` for code the user may read and select but not change; use `disabled` only when the whole form is locked.
@@ -18802,7 +18807,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 - Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the proble…
 - ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `…
 - Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor ge…
-- Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in a `Field.Error`.
+- Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in the `Field` (a warning in its description, an error in `Field.Error`).
 - Forced colors: the frame keeps a system border and the gutter marker becomes a system glyph colour.
 
 ## Examples
@@ -19615,7 +19620,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 - Visual states: `default`; each avatar `hover` (raised above its neighbours, `z-1`); the `+N` button `hover`, `focus-visible`, and `data-state="open|closed"` while its list is shown.
 - `data-orientation` on the root mirrors `orientation`: horizontal overlaps each avatar onto the previous one's end edge, vertical onto its bottom edge.
-- `data-size` on the root mirrors `size` and sets the overlap: `var(--spacing-2xs)` for `small` and `medium`, `var(--spacing-xs)` for `large`, so the initials of each avatar stay readable under the next.
+- `data-size` on the root mirrors `size` and sets the overlap: `var(--spacing-2xs)` for `medium`, `var(--spacing-xs)` for `large`; at `small` the circles sit edge to edge and only the next avatar's 2 px ring overlaps, b…
 - Each avatar (`__avatar`) and the `+N` button carry a 2 px ring in `--avatar-group-ring` (default `var(--bg-canvas)`) so the overlap reads as separate circles; a group on a card or a panel sets that variable to the sur…
 - Overflow: when `max` is above 0 and `items` holds more than `max` people, the first `max` render and a `+N` button (`__overflow`) closes the stack.
 - Empty: with no `items` the group renders nothing but its empty `group` root.
@@ -20665,7 +20670,7 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `actions` | — | More actions in the header, before Download (copy link, delete). |
+| `actions` | — | More actions in the header, before Download (copy link, delete); pass them `size="small"` so they match Download's height. |
 
 ## States
 
@@ -21035,6 +21040,7 @@ name.
 - Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio.
+- Direction: the root carries the SVG presentation attribute `direction="ltr"`.
 - Every instance scopes the SVG's internal ids, so two scenes — or two copies of one — on the same page never resolve each other's gradients, masks or filters.
 
 ## Accessibility
@@ -21299,7 +21305,7 @@ name.
 - A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.
 - A list of such rows: `Item.Group` for gapped rows off a card, `Item.List` for divided rows inside a `card`.
 - A whole row that is one link or button — set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
-- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px — `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md` — and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
+- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 40 px, the height of a `large` field: `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md`, inside a 1 px transparent edge that keeps the fills of two stacked rows 2 px apart (so the painted fill is 38 px). It paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
 
 ## Do
 
@@ -21325,7 +21331,7 @@ name.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `variant` | `'default' \| 'outline' \| 'muted' \| 'inline' \| 'option'` | `'default'` | false | Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (38 px, title at body-md) that fills when its element is pressed or selected. |
+| `variant` | `'default' \| 'outline' \| 'muted' \| 'inline' \| 'option'` | `'default'` | false | Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (40 px with its transparent edge, title at body-md) that fills when its element is pressed or selected. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Item root density (padding and gap). |
 | `href` | `string` | `''` | false | When set, the whole row renders as an anchor link to this URL. |
 | `clickable` | `boolean` | `false` | false | Renders the whole row as a button; bind the click handler on the Item. Ignored when href is set. |
@@ -23498,7 +23504,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `captions` | `VideoPlayerCaption[]` | `[]` | false | WebVTT caption tracks. |
 | `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | false | Generation status; success plays. |
 | `progress` | `number` | `undefined` | false | Percent done while generating; unset is indeterminate. |
-| `error` | `string` | `''` | false | Message of the error state. |
+| `error` | `string` | `''` | false | Message of the error state, shown under its title. |
 | `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 | `ariaLabel` | `string` | `''` | false | Accessible name; empty reads Video. |
 
@@ -23512,7 +23518,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
 - `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
-- `error`: `EmptyState` with `error` or the default message; no playback controls.
+- `error`: a danger `EmptyState` (`severity="danger"`, so it is announced as an alert) titled with the localized `videoPlayer.error`, with the `error` message as its description; no playback controls.
 - `success`: the video and its controls; `data-paused`, `data-muted`.
 
 ## Accessibility
@@ -23597,6 +23603,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `itemKey` | `string` | `'id'` | false | Field that identifies an item; selection keys read it. |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false | No selection, one card, or several cards with a select-all above them. |
 | `loading` | `boolean` | `false` | false | Shows placeholder cards and sets aria-busy while true. |
+| `loadingFields` | `number` | `3` | false | Label and value rows each placeholder card draws while loading; match the fields the cards show. |
 | `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog. |
 | `selectedKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:selectedKeys`). |
@@ -23622,7 +23629,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -24135,7 +24142,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under the sticky header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); set `bordered` / `:bordered="…"` to draw the `var(--border-default)` outline. The internal row dividers are unaffected. |
-| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, hideable?, narrow?, orderable? }`; `width` (px) sets a fixed pixel column (also needed when a frozen column precedes another frozen column on the same edge, so sticky offsets can be summed); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and pins the column to the larger of the two, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). It is for a column whose content is a chip or a short token: a fixed `width` there is a bet in both directions — too generous and it reserves space the rest of the row needs, too tight and the chip inside it truncates. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `2` for the **principal** column and `1` for the rest, so the columns fill the available space proportionally. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. On the first drag of any divider every flexible column freezes at its current rendered width; from then on dragging changes **only that column** and the table grows (horizontal scroll) — the others are untouched. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
+| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, hideable?, narrow?, orderable? }`; `width` (px) sets a fixed pixel column (also needed when a frozen column precedes another frozen column on the same edge, so sticky offsets can be summed); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and pins the column to the larger of the two, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). It is for a column whose content is a chip or a short token: a fixed `width` there is a bet in both directions — too generous and it reserves space the rest of the row needs, too tight and the chip inside it truncates. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement the column holds its floor; while loading placeholders draw it holds the larger of its floor and its header (label and sort affordance, the placeholders are not measured), so a loading header never truncates to `T…` and a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `2` for the **principal** column and `1` for the rest, so the columns fill the available space proportionally. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. On the first drag of any divider every flexible column freezes at its current rendered width; from then on dragging changes **only that column** and the table grows (horizontal scroll) — the others are untouched. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
 | `rowKey` | `string` | `'id'` | false | Field used as the stable row id (for selection). |
 | `sortable` | `boolean` | `false` | false | Sorts every column on header click; a column's own `sortable` overrides. |
 | `selectable` | `boolean` | `false` | false | Adds a leading selection-checkbox column. |
@@ -24214,7 +24221,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the page size capped at 10, so a first load is no taller than a typical page; `DataTablePagination` states no…
 - Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). A `DataTableEmpty` in the `empty` slot hands its `emptyTitle` and `noMatch` to that announcement, so a screen reader hears the words on screen; the catalog sentences are spoken only when it sets none. Not enough data: one row is still data, so there is no separate not-enough-data state.
-- Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have re…
+- Column widths across data states: a flexible column (no `width` or `minWidth`) and a `minWidth` column are never narrower than their header, sort affordance included, so no header label truncates in the empty or loadi…
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
@@ -24228,7 +24235,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Stacked rows (opt-in `stackable`): by default the grid scrolls sideways at every width, as the console does on a phone.
 - Stacked select-all (`selectable`): in the stacked layout the header checkbox is hidden (`display: none`, so it leaves the accessibility tree); a visible, labelled **Select all rows** checkbox sits above the stacked ro…
 - Per-row selectability (`rowSelectable`): a row the function rejects renders an empty selection cell, ignores `selectOnRowClick` and is skipped by Select all; the header checkbox reads `all` when every selectable row i…
-- Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`) and the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.t…
+- Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`, height only) and the body cells (`min-h-9`, `--spacing-2xs` block padding); head and body cells keep t…
 - Virtual rows (`virtual`): only the rows in view plus 8 above and below render; the slice starts on an even row so stripes stay put; rows of different heights (`wrapLines` with long text) are measured as they render an…
 - Long lists (more than 200 rows, not `virtual`): the first 50 rows render, a spacer (`__lazy-rows`, `aria-hidden`) stands in for the rest and more rows mount as it nears the viewport, until every row is in the DOM; whi…
 - Infinite loading: `DataTableLoadMore` in the `load-more` slot (see Sub-components).
@@ -28251,7 +28258,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `content` | `string` | `''` | true | The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description. |
-| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room. |
+| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
 | `href` | `string` | `''` | false | Docs URL linked under the note; empty renders no link. |
 | `linkLabel` | `string` | `''` | false | Text of the docs link; empty uses the locale catalog (`Learn more`). |
 | `target` | `'_blank' \| '_self'` | `'_blank'` | false | Where the docs link opens. |
@@ -28518,7 +28525,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 ## Accessibility
 
 - Keyboard map: `Tab` moves through the children in DOM order.
-- Direction: `<InputGroup.Input>` sets `dir="auto"`, as `Input`, `PasswordInput` and `Textarea` do, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins).
+- Direction: `<InputGroup.Input>` sets `dir="auto"` once it holds a value, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins). An empty input sets no `dir`: it takes the page direction, so its placeholder sits at the inline start.
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
@@ -28896,7 +28903,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ## Sub-components
 
-- `multi-select-trigger/multi-select-trigger.vue` — With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size, wrapping) that holds the chips (`…
+- `multi-select-trigger/multi-select-trigger.vue` — With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size) whose start column wraps and hold…
 - `multi-select-content/multi-select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scro…
 
   | Prop               | Type      | Default | JSDoc                                                                                    |
@@ -28933,6 +28940,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - `data-disabled`, `data-invalid`, `data-required`, `data-readonly`, `data-filled` mirror the matching props (or the selection state for `data-filled`)
 - `data-selected` on `<MultiSelectItem>` when the option's value is part of the current selection
 - `data-variant` on the root and trigger mirrors `variant`; `data-searchable` on the trigger mirrors `searchable`
+- `data-wrapped` on the field trigger marks chips that wrap onto more than one line (measured with a resize observer); it pads the block edges to `--spacing-2xs`
 - List states (on `MultiSelect.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero vis…
 - `data-slot` on every part's root, named after its file: `multi-select`, `multi-select-trigger`, `multi-select-content`, `multi-select-group`, `multi-select-item`
 - `data-variant="create"` on the `Add "…"` row
@@ -29240,7 +29248,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 - Set `autocomplete="new-password"` on sign-up and password-change forms; keep the default `current-password` on login.
 - Leave `toggleable` on; turn it off only when you need the `trailing` slot, which is ignored while the toggle is shown.
-- The field is a fixed 40px tall with no `size` prop; align it with `size="large"` siblings in the same row.
+- Match `size` to the controls beside it: the default `large` (40px) sits with `size="large"` fields in a form; `medium` (32px) sits with `size="medium"` inputs in a dense row, such as a value cell of an `AttributeEditor`.
 - Give it an accessible name: a `label` whose `for` matches an `id` passed to the input, or `aria-label`.
 - Set `monospace` on a secret that is code-like: an API token, a client secret, a signing key. Pair it with `autocomplete="off"` and `:spellcheck="false"`, so a revealed token reads character by character (`0`/`O`, `l`/`1`).
 - Do not set `monospace` on a person's own password: they typed it and never read it back character by character.
@@ -29267,6 +29275,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 | `toggleable` | `boolean` | `true` | false | When true, renders the visibility toggle button on the trailing edge of the field. When false, the field behaves as a plain password input with no toggle and the `trailing` slot becomes available. |
 | `autocomplete` | `'current-password' \| 'new-password' \| 'off'` | `'current-password'` | false | Native `autocomplete` hint for password managers. Use `new-password` for sign-up and password-change flows. |
 | `monospace` | `boolean` | `false` | false | Sets the value and placeholder in the monospace code face (`.text-label-code-sm`) for API tokens, client secrets and keys (`data-monospace`). Same prop as on `Input`. |
+| `size` | `'medium' \| 'large'` | `'large'` | false | Size token; affects height only (`data-size`): `medium` 32px, `large` 40px. Same heights as `Input`; there is no `small`, because the 28px visibility toggle needs the 32px row. |
 | `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
 
 ## Slots
@@ -29285,7 +29294,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `filled`, `disabled`, `readonly`, `invalid`
-- Single fixed height: 40px (large only)
+- Height follows `size` (`data-size`): 40px `large` (default), 32px `medium`
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors the `invalid` prop
 - `data-readonly` mirrors the `readonly` prop (no hover border, default cursor, as on `Input`)
@@ -29556,7 +29565,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Use `orientation="horizontal"` only for two or three short options; longer lists read better stacked.
 - Set `name` whenever the form posts natively; without it the radios share a generated name that is still submitted.
 - Do not compose radios by hand (a `Field.Label` choice card around a bare radio): every radio is a `RadioGroup.Item` inside a `RadioGroup`.
-- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they wrap at 12rem.
+- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
 - Pass `options` when the list is data (a plan catalog, roles from an API); the `option` slot replaces an option's label, for a custom body such as an avatar.
 
 ## Don’t
@@ -31431,7 +31440,7 @@ packages/ui/src/components/layout/console-layout/
 - Page trail: registered on mount, so the server render shows the layout's trail and the page trail replaces it after hydration (no mismatch); use `breadcrumbs` when the first server paint must show it.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigat…
 - Active navigation row: `SidebarMenu`'s `activeKey`; a row inside a drill level opens that level, a row inside an inline row expands it.
-- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding; it collapses with CSS (`:empty`) when the slot renders only a false `v-if`, so the server render and the client agree.
+- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding on its top and sides, and the navigation follows it at `--layout-group-gap` (not the page boundary the menu keeps under the…
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the page body owns its states).
 
 ## Accessibility
@@ -32387,7 +32396,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the root
 - `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar (decision R1-G1-2: a single-column create form, OD-1129-7, passes `form-single` so the actions end at its col…
-- Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
+- Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. The check runs again whenever the content around the bar resizes (rows that load after the bar mounts, a table that grows), so content that only grows under the bar later still gets its room. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
 - Responsive: the root is the `@container/save-bar`.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
 
@@ -33890,7 +33899,7 @@ The compound `./context-menu` also exports `useContextMenuContext` and the `Cont
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `side` | ``DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`)` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | ``DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`)` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
 | `align` | ``DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)` | `'start'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `4` | false | Pixel gap between the trigger and the panel. |
 | `disabled` | `boolean` | `false` | false | Prevents the trigger from opening the panel and applies disabled tokens. |
@@ -34248,7 +34257,7 @@ The compound `./context-menu` also exports `useContextMenuContext` and the `Cont
 
 Every part is attached to the compound (`NavigationMenu.List`, …) and importable on its own as `@aziontech/ui/navigation-menu-<part>`; `@aziontech/ui/navigation-menu-root` is the root file (`navigation-menu.vue`) alone.
 
-- `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list.
+- `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list; the highlight measures its item again when the list…
 - `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`.
 - `navigation-menu-trigger.vue` — Public sub-component `navigation-menu-trigger`.
 - `navigation-menu-content.vue` — Public sub-component `navigation-menu-content`.
@@ -34816,7 +34825,7 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 </script>
 
 <template>
-  <div class="w-[264px] overflow-hidden">
+  <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
     <SidebarMenuRoot aria-label="Console navigation">
       <SidebarMenuGroup label="User agents">
         <SidebarMenuItem
@@ -35087,7 +35096,9 @@ what they already did.
 Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
 with no description reads as centred against its dot rather than hanging above it; and the connector
 keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible
-even when the row carries nothing but its title.
+even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both
+dots: it starts that far under its own dot and runs to the bottom of its step, which is that far
+above the next dot.
 
 ## Accessibility
 
@@ -36438,7 +36449,7 @@ packages/ui/src/components/overlay/command/
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `side` | ``HoverCardSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`)` | `'bottom'` | false | Side of the trigger the card opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | ``HoverCardSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`)` | `'bottom'` | false | Side of the trigger the card opens on, flipped when it does not fit, and `'start'` or `'end'` fall back below, then above, when neither horizontal side fits; `'auto'` tries below, above, end and start in that order and takes the first that fits. |
 | `align` | ``HoverCardAlign` (`'start' \| 'center' \| 'end'`)` | `'center'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `8` | false | Pixel gap between the trigger and the card. |
 | `openDelay` | `number` | `500` | false | Milliseconds the pointer or focus must stay on the trigger before the card opens. |
@@ -36513,7 +36524,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
         <Link
           href="https://example.com/people/jane-doe"
           label="Jane Doe"
-          size="small"
+          inline
         />
       </HoverCard.Trigger>
       <HoverCard.Content>
@@ -36631,7 +36642,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 <template>
   <Panel size="medium">
     <PanelHeader>
-      <h2 class="text-heading-sm text-(--text-default)">Cache settings</h2>
+      <h2 class="text-title-lg text-(--text-default)">Cache settings</h2>
     </PanelHeader>
     <PanelBody>
       <p class="text-body-sm text-(--text-muted)">
@@ -36639,14 +36650,16 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
       </p>
     </PanelBody>
     <PanelFooter>
-      <Button
-        label="Cancel"
-        variant="outline"
-      />
-      <Button
-        label="Save"
-        variant="primary"
-      />
+      <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
+        <Button
+          label="Cancel"
+          variant="outline"
+        />
+        <Button
+          label="Save"
+          variant="primary"
+        />
+      </div>
     </PanelFooter>
   </Panel>
 </template>
@@ -36697,7 +36710,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'start'` and `'end'` fall back below, then above, the trigger when neither horizontal side fits (a phone); `'auto'` opens below, or above when there is no room below inside the clipping boundary (the window, or the scrolling ancestor that holds the trigger). |
 | `align` | `PopoverAlign` | `'start'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `4` | false | Pixel gap between the trigger and the panel. |
 | `disabled` | `boolean` | `false` | false | Prevents the trigger from opening the panel and applies disabled tokens. |
@@ -37016,7 +37029,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `content` | `string` | `—` | true | Plain text shown inside the tooltip. |
-| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'` | false | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'` | false | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` takes the first side that fits, in the order top, bottom, end, start, inside the clipping boundary. |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `8` | false | Pixel gap between the trigger and the tooltip. |
 | `delay` | `number` | `200` | false | Hover-open delay in milliseconds. |
@@ -37135,6 +37148,47 @@ What `useAiChatTools` returns.
 | `approve` | `(event: MouseEvent, call: AiChatToolCallPart, text: string) => void` | yes | Approves a call and resolves its interrupt. |
 | `deny` | `(event: MouseEvent, call: AiChatToolCallPart) => void` | yes | Denies a call and resolves its interrupt. |
 | `reset` | `() => void` | yes | Forgets every answer and edit, for a new chat. |
+
+---
+
+<!-- composables/use-ai-chat-turn-status.md -->
+
+# useAiChatTurnStatus
+
+Composable `@aziontech/ui/use-ai-chat-turn-status`. The signatures and option tables below are read from its typed source, [`src/composables/use-ai-chat-turn-status/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-ai-chat-turn-status/index.ts).
+
+```ts
+import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
+import type { UseAiChatTurnStatusOptions, UseAiChatTurnStatusReturn } from '@aziontech/ui/use-ai-chat-turn-status'
+```
+
+## `useAiChatTurnStatus`
+
+```ts
+function useAiChatTurnStatus(options: UseAiChatTurnStatusOptions): UseAiChatTurnStatusReturn
+```
+
+## `UseAiChatTurnStatusOptions`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `turns` | `MaybeRefOrGetter<AiChatMessage[]>` | yes | The user and assistant turns, oldest first. |
+| `loading` | `MaybeRefOrGetter<boolean>` | yes | The assistant is responding. |
+| `error` | `MaybeRefOrGetter<unknown>` | yes | Why the last response failed. |
+| `interruptedText` | `MaybeRefOrGetter<string>` | yes | The sentence a failure without a message of its own shows. |
+| `stoppedIds` | `MaybeRefOrGetter<ReadonlySet<string>>` | yes | Ids of the turns the reader stopped. |
+
+## `UseAiChatTurnStatusReturn`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `last` | `ComputedRef<AiChatMessage \| undefined>` | yes | The newest turn. |
+| `failure` | `ComputedRef<string>` | yes | Why the last response failed, or empty. |
+| `waiting` | `ComputedRef<boolean>` | yes | The last turn is the reader's and no answer has started. |
+| `state` | `ComputedRef<PromptInputStatus>` | yes | The composer state. |
+| `lastAnswer` | `ComputedRef<AiChatMessage \| null>` | yes | The newest answer when it finished, or null. |
+| `statusOf` | `(turn: AiChatMessage) => ChatMessageStatus` | yes | The status a turn renders with. |
+| `stopped` | `(turn: AiChatMessage) => boolean` | yes | Whether the reader stopped a turn. |
 
 ---
 
@@ -37570,6 +37624,29 @@ import { useMediaQuery } from '@aziontech/ui/use-media-query'
 ```ts
 function useMediaQuery(query: MaybeRefOrGetter<string>, serverValue = false): Readonly<Ref<boolean>>
 ```
+
+---
+
+<!-- composables/use-model-bindings.md -->
+
+# useModelBindings
+
+Composable `@aziontech/ui/use-model-bindings`. The signatures and option tables below are read from its typed source, [`src/composables/use-model-bindings/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-model-bindings/index.ts).
+
+```ts
+import { useModelBindings } from '@aziontech/ui/use-model-bindings'
+import type { UseModelBindingsValue } from '@aziontech/ui/use-model-bindings'
+```
+
+## `useModelBindings`
+
+```ts
+function useModelBindings<T extends Record<string, Ref>>(models: T): ComputedRef<UseModelBindingsValue<T>>
+```
+
+## Other exports
+
+`UseModelBindingsValue`. Signatures and fields: [composables/use-model-bindings.md](composables/use-model-bindings.md).
 
 ---
 

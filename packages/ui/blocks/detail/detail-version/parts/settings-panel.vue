@@ -27,18 +27,23 @@
     state: VersionDetailState
     /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
     readonlyReason?: string
+    /** The page can't tell which version serves, so a built version reads as one to deploy, never to revert to. */
+    liveUnknown?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
   const props = withDefaults(defineProps<SettingsPanelProps>(), {
     readonlyReason: '',
+    liveUnknown: false,
     labels: () => ({})
   })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
   const isDraft = computed(() => props.state === 'draft')
-  const notice = computed(() => readonlyNotice(props.state, props.readonlyReason, copy.value))
+  const notice = computed(() =>
+    readonlyNotice(props.state, props.readonlyReason, copy.value, props.liveUnknown)
+  )
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 
@@ -141,10 +146,11 @@
                       <SettingsRow
                         :title="copy.nameTitle"
                         :description="copy.nameDescription"
+                        :variant="isDraft ? 'field' : 'compact'"
                       >
                         <span
                           v-if="!isDraft"
-                          class="min-w-0 break-words text-body-md text-(--text-default)"
+                          class="min-w-0 break-words text-body-sm text-(--text-default)"
                           >{{ form.name }}</span
                         >
                         <Input

@@ -50,7 +50,7 @@ The dot-notation **must** use a PascalCase root binding (`Table`). `table` (lowe
 
 ## Wiring rules (exports)
 
-- **No per-component `package.json`.** Components and sub-components do **not** ship a local `package.json`. The root `packages/ui/package.json#exports` map points every public path directly at a source file, so a per-folder `package.json` (`main`/`module`/`types`/`browser`) would never be consulted for resolution. `sideEffects` is declared once at the root (`["**/*.vue", "**/*.css"]`).
+- **No per-component `package.json`.** Components and sub-components do **not** ship a local `package.json`. The root `packages/ui/package.json#exports` map points every public path directly at a source file, so a per-folder `package.json` (`main`/`module`/`types`/`browser`) would never be consulted for resolution. `sideEffects` is declared once at the root (`["**/*.css", "src/styles/katex.js"]`: a stylesheet, and the module that imports the KaTeX stylesheet for the lazy formula renderer).
 - **Root export** in `packages/ui/package.json#exports` points the component's public path at `index.ts` (not the root `.vue`):
   ```json
   "./table": "./src/components/data/table/index.ts"

@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
@@ -223,6 +225,32 @@ describe('DocFrame', () => {
         'Pause animation: Opening the Rules engine tab'
       ])
     })
+
+    it.each(['ltr', 'rtl'])(
+      'sets the pause control inside the corner of the clip (%s)',
+      async (dir) => {
+        document.documentElement.dir = dir
+        try {
+          const { container } = render(Autoplay)
+          await flush()
+          const controls = pauseControls()
+          const videos = clips(container)
+          expect(controls).toHaveLength(videos.length)
+          videos.forEach((video, index) => {
+            const media = video.getBoundingClientRect()
+            const control = controls[index]!.getBoundingClientRect()
+            expect(media.height).toBeGreaterThan(control.height)
+            expect(control.bottom).toBeLessThan(media.bottom)
+            expect(control.left).toBeGreaterThan(media.left)
+            expect(control.right).toBeLessThan(media.right)
+            if (dir === 'rtl') expect(control.left - media.left).toBeLessThan(media.width / 2)
+            else expect(media.right - control.right).toBeLessThan(media.width / 2)
+          })
+        } finally {
+          document.documentElement.dir = 'ltr'
+        }
+      }
+    )
 
     it('falls back to the bare label when the clip has no text', async () => {
       render(DocFrame, { props: { src: placeholderClip, autoplay: true } })

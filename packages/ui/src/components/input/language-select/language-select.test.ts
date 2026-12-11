@@ -151,7 +151,8 @@ describe('LanguageSelect', () => {
       document.body.querySelector<HTMLElement>(
         '[data-testid="language-select__content__list-state"]'
       )
-    await waitFor(() => expect(state()?.textContent).toContain('Nothing here'))
+    await waitFor(() => Boolean(state()?.textContent?.includes('Nothing here')))
+    expect(state()?.textContent).toContain('Nothing here')
     expect(state()?.querySelector('[role="status"]')).toBeNull()
     expect(document.body.querySelector('[data-testid="language-select__search-empty"]')).toBeNull()
   })
@@ -160,12 +161,10 @@ describe('LanguageSelect', () => {
     const user = userEvent.setup()
     const { getByRole } = render(LanguageSelect, { props: { options: [] } })
     await user.click(getByRole('combobox'))
-    await waitFor(() =>
-      expect(
-        document.body.querySelector('[data-testid="language-select__content__list-state"]')
-          ?.textContent
-      ).toContain('No language found.')
-    )
+    const state = () =>
+      document.body.querySelector('[data-testid="language-select__content__list-state"]')
+    await waitFor(() => Boolean(state()?.textContent?.includes('No language found.')))
+    expect(state()?.textContent).toContain('No language found.')
   })
 
   it('closes on Escape and returns focus to the trigger', async () => {

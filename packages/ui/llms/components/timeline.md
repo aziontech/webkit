@@ -146,7 +146,7 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 - Visual states: `default`, `loading`, `empty`, `error`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
 - `data-size` on the root mirrors `size`; items read it from the context and carry their own `data-size`.
-- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` with a circle `Skeleton` as the marker and two line `Skeleton`s as the content, plus one visually hidden `<li>` with the loading label.
+- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` drawn like an item, plus one visually hidden `<li>` with the loading label: a circle `Skeleton` in the marker box with the connector line under it (hidden on the last placeholder), a header row of the item's height with a short title bar and a meta bar, and a description bar, with the item's `--timeline-item-gap` between placeholders, so the loaded list replaces them without a change of shape.
 - `data-severity` on each Item mirrors `severity`; the marker colour switches on it.
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.

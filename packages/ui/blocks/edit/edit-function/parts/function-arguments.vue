@@ -71,7 +71,7 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
     <div
-      class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+      class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
     >
       <span class="text-label-sm text-(--text-muted)">
         {{ copy.fieldsCount(draftFields.length) }}

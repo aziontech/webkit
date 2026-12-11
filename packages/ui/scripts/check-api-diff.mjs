@@ -49,6 +49,7 @@ export function surfaceFromCatalog(catalog) {
       events: Object.fromEntries((entry.events || []).map((e) => [e.name, norm(e.payload)])),
       slots: Object.fromEntries((entry.slots || []).map((s) => [s.name, norm(s.scope)])),
       models: hasModels ? [...(entry.models || [])].sort() : null,
+      documented: ['props', 'events', 'slots'].some((key) => Array.isArray(entry[key])),
       subcomponents: [...(entry.subcomponents || [])].sort(),
       stability: entry.stability === 'preview' ? 'preview' : 'ga',
       specs: [subpath, entry.rootOf, entry.parent].filter(Boolean)
@@ -162,7 +163,8 @@ export function diffSurface(base, head) {
   for (const [subpath, before] of Object.entries(base.components)) {
     const after = head.components[subpath]
     if (!after) continue
-    const props = diffKeyed(subpath, 'prop', before.props, after.props, (name, b, a) =>
+    const known = before.documented === false ? after : before
+    const props = diffKeyed(subpath, 'prop', known.props, after.props, (name, b, a) =>
       diffProp(subpath, name, b, a)
     )
     for (const c of props) {
@@ -175,14 +177,14 @@ export function diffSurface(base, head) {
       ...diffKeyed(
         subpath,
         'event',
-        before.events,
+        known.events,
         after.events,
         valueChange(subpath, 'event', 'payload changed')
       ),
       ...diffKeyed(
         subpath,
         'slot',
-        before.slots,
+        known.slots,
         after.slots,
         valueChange(subpath, 'slot', 'scope changed')
       ),

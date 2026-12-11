@@ -99,7 +99,7 @@ function pageRecord(props, path, imports, strings) {
   return {
     path,
     name: stringValue(props.name, strings),
-    title: stringValue(meta.title, strings),
+    title: stringValue(meta.indexTitle, strings) ?? stringValue(meta.title, strings),
     example: stringValue(meta.example, strings),
     home: meta.home === 'true',
     imports

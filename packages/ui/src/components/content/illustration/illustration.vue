@@ -104,6 +104,7 @@
     :width="frame.width"
     :height="frame.height"
     fill="none"
+    direction="ltr"
     class="block h-auto w-full"
     v-bind="passthroughAttrs"
   />

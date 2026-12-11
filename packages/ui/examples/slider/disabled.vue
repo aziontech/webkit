@@ -14,7 +14,7 @@
     <div class="flex items-center justify-between gap-(--spacing-xs)">
       <Field.Label>Alert threshold</Field.Label>
       <span
-        class="text-body-sm text-(--text-default) tabular-nums"
+        class="text-body-sm text-(--text-disabled) tabular-nums"
         aria-hidden="true"
         >{{ value }}%</span
       >

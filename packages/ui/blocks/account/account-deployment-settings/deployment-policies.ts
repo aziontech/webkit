@@ -153,17 +153,3 @@ export const withEnvironmentBound = (
           )
         }
   )
-
-export const withSettingUnbound = (
-  services: DeploymentSettingsService[],
-  removedId: string,
-  fallbackId: string
-): DeploymentSettingsService[] =>
-  services.map((service) => ({
-    ...service,
-    environments: service.environments.map((environment) =>
-      environment.settingId === removedId
-        ? { ...environment, settingId: fallbackId, auto: true }
-        : environment
-    )
-  }))

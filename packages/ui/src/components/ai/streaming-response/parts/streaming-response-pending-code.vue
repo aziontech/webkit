@@ -46,7 +46,7 @@
           aria-hidden="true"
         />
       </span>
-      <span class="text-label-code-sm min-w-0 flex-1 truncate">{{
+      <span class="text-body-code-sm min-w-0 flex-1 truncate">{{
         languageName(language, t('codeBlock.plainText'))
       }}</span>
     </div>

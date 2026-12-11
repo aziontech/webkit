@@ -309,7 +309,7 @@
         :aria-label="pauseLabel"
         variant="outline"
         size="small"
-        class="absolute end-(--spacing-xs) bottom-(--spacing-xs)"
+        class="absolute end-[calc(var(--spacing-sm)+var(--spacing-xs))] bottom-[calc(var(--spacing-sm)+var(--spacing-xs))]"
         @click="onPauseToggle"
       />
     </div>

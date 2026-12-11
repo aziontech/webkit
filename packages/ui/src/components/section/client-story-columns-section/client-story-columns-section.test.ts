@@ -93,6 +93,20 @@ describe('ClientStoryColumnsSection', () => {
     expect(getByAltText('MadeiraMadeira').getAttribute('data-treatment')).toBe('color')
   })
 
+  it('knocks a mark out on a light face when logoTreatment is left out', () => {
+    const { getByAltText } = render(ClientStoryColumnsSection, {
+      props: {
+        cells: [
+          { name: 'Dafiti', logo: '/logos/dafiti.svg', href: '/d', story: 'Dafiti story.' },
+          { name: 'Magalu', logo: '/logos/magalu.svg', href: '/m', story: 'Magalu story.' }
+        ]
+      }
+    })
+
+    expect(getByAltText('Dafiti').getAttribute('data-treatment')).toBe('knockout')
+    expect(getByAltText('Magalu').getAttribute('data-treatment')).toBe('color')
+  })
+
   it('renders the story text of every cell', () => {
     const { getByText } = columns()
 
@@ -237,6 +251,23 @@ describe('ClientStoryColumnsSection', () => {
       expect(getByRole('list', { name: ARIA_LABEL })).toBeInTheDocument()
       expect(getByRole('link').getAttribute('aria-label')).toMatch(/^Magalu: .*, Read it$/)
       for (const img of container.querySelectorAll('img')) expect(img).toHaveAttribute('alt', '')
+    })
+
+    it('inks each logo with its treatment, knocking out a mark on a light face', () => {
+      const { container } = render(ClientStoryColumnsSection, {
+        props: {
+          reveal: 'hover',
+          cells: [
+            { name: 'Dafiti', logo: '/logos/dafiti.svg', href: '/d', story: 'Dafiti story.' },
+            { name: 'Agibank', logo: '/logos/agibank.svg', href: '/a', story: 'Agibank story.' },
+            { ...cells[2], logoTreatment: 'monochrome' as const }
+          ]
+        }
+      })
+      const treatments = Array.from(container.querySelectorAll('img')).map((img) =>
+        img.getAttribute('data-treatment')
+      )
+      expect(treatments).toEqual(['knockout', 'color', 'monochrome'])
     })
 
     it('shows a hidden link cue on every card at rest, so a closed card says it holds a story', () => {

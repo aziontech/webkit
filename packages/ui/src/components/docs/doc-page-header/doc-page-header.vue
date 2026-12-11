@@ -185,7 +185,7 @@
               {{ action.label
               }}<i
                 v-if="action.target === '_blank'"
-                class="az az-arrow-up-right ms-(--spacing-2xs) text-label-sm leading-none"
+                class="az az-arrow-up-right ms-(--spacing-2xs) text-label-sm leading-none rtl:-scale-x-100"
                 aria-hidden="true"
               />
             </Button>

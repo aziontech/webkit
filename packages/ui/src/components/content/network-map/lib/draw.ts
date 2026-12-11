@@ -16,17 +16,31 @@ export interface Paint extends Projection {
 
 const dotSize = (paint: Paint) => Math.min(Math.max(paint.spacing * 0.42, 1), 2.6)
 
+export function haloRadius(
+  context: CanvasRenderingContext2D,
+  radius: number,
+  cx: number,
+  cy: number
+): number {
+  const transform = context.getTransform()
+  const width = context.canvas.width / (transform.a || 1)
+  const height = context.canvas.height / (transform.d || 1)
+  const room = Math.min(cx, cy, width - cx, height - cy)
+  return Math.max(radius, Math.min(radius * 1.12, room))
+}
+
 export function drawSphere(paint: Paint) {
   if (paint.flat) return
   const { context, radius, cx, cy } = paint
-  const glow = context.createRadialGradient(cx, cy, radius * 0.7, cx, cy, radius * 1.12)
+  const halo = haloRadius(context, radius, cx, cy)
+  const glow = context.createRadialGradient(cx, cy, radius * 0.7, cx, cy, halo)
   glow.addColorStop(0, 'transparent')
   glow.addColorStop(0.62, paint.accent)
   glow.addColorStop(1, 'transparent')
   context.globalAlpha = 0.07
   context.fillStyle = glow
   context.beginPath()
-  context.arc(cx, cy, radius * 1.12, 0, Math.PI * 2)
+  context.arc(cx, cy, halo, 0, Math.PI * 2)
   context.fill()
   context.globalAlpha = 0.14
   context.strokeStyle = paint.ink

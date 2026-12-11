@@ -6,6 +6,7 @@
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
+  import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
@@ -139,12 +140,10 @@
       :shortcut-label="copy.addOrigin"
       :labels="labels"
       :busy="submitting"
-      spaced
       @update:open="onDrawerOpenChange"
       @submit="submit"
     >
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
+      <SettingsGroup :label="copy.general">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -195,10 +194,9 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
 
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.connection }}</p>
+      <SettingsGroup :label="copy.connection">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -260,10 +258,9 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
 
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.options }}</p>
+      <SettingsGroup :label="copy.options">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -292,7 +289,7 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
     </FormDrawer>
 
     <UnsavedChangesDialog

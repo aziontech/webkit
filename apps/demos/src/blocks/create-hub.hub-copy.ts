@@ -22,6 +22,7 @@ export const HUB_COPY = {
   scopeLabel: 'Git account scope',
   addAccount: 'Add GitHub account',
   searchRepositories: 'Search repositories or paste a repository URL',
+  searchRepositoriesPlaceholder: 'Search or paste a URL',
 
   retry: 'Retry',
   loadingRepositories: 'Loading repositories',

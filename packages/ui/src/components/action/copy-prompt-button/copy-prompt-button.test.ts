@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -21,12 +23,31 @@ afterEach(() => {
 })
 
 describe('CopyPromptButton', () => {
+  it('paints the focus ring offset on the page canvas, like HighlightButton (A8-V-Action-1-2)', async () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        h('div', { class: 'p-(--spacing-md)' }, [
+          h('span', { 'data-testid': 'canvas', class: 'block size-1 bg-(--bg-canvas)' }),
+          h(CopyPromptButton, { value: PROMPT })
+        ])
+    })
+    const { getByRole, getByTestId } = render(Host)
+    await userEvent.setup().tab()
+    const button = getByRole('button', { name: 'Copy prompt' })
+    expect(document.activeElement).toBe(button)
+    const canvas = getComputedStyle(getByTestId('canvas')).backgroundColor
+    await waitFor(() =>
+      expect(getComputedStyle(button).boxShadow).toContain(`${canvas} 0px 0px 0px 2px`)
+    )
+  })
+
   it('renders a dark-themed button named by the catalog label, with the fallback testids', () => {
     const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
     const button = getByRole('button', { name: 'Copy prompt' })
     expect(button).toBe(getByTestId('copy-prompt-button'))
     expect(button).toHaveAttribute('type', 'button')
-    expect(button).toHaveAttribute('data-theme', 'dark')
+    expect(button).not.toHaveAttribute('data-theme')
+    expect(button.querySelectorAll('[data-theme="dark"]')).toHaveLength(4)
     expect(button).toHaveAttribute('data-state', 'idle')
     expect(getByTestId('copy-prompt-button__label')).toMatchTextContent('Copy prompt')
   })
@@ -166,6 +187,7 @@ describe('CopyPromptButton', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('data-disabled')
     expect(button).not.toHaveAttribute('data-theme')
+    expect(button.querySelector('[data-theme]')).toBeNull()
     await fireEvent.click(button)
     expect(spy).not.toHaveBeenCalled()
     expect(emitted('copy')).toBeUndefined()

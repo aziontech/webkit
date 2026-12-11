@@ -60,15 +60,17 @@
     'data-[type=checkbox]:w-10 data-[type=checkbox]:flex-none data-[type=checkbox]:justify-center data-[type=checkbox]:px-0 data-[type=action]:ms-auto data-[type=action]:w-10 ' +
     'data-[type=action]:flex-none data-[type=action]:justify-center data-[type=action]:px-0 ' +
     'data-[frozen=start]:sticky data-[frozen=start]:start-0 data-[frozen=end]:sticky data-[frozen=end]:end-0 data-[frozen]:z-10 data-[frozen]:bg-[var(--table-row-bg,var(--bg-surface))] ' +
+    'data-[frozen]:shadow-[0_var(--border-width-default)_0_0_var(--border-default)] ' +
     'data-[frozen=start]:after:pointer-events-none data-[frozen=start]:after:absolute data-[frozen=start]:after:inset-y-0 data-[frozen=start]:after:-end-6 data-[frozen=start]:after:w-6 ' +
     "data-[frozen=start]:after:content-[''] " +
     'group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-l ' +
     'rtl:group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-r ' +
     'data-[frozen=start]:after:from-transparent data-[frozen=start]:after:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:pointer-events-none ' +
-    "data-[frozen=end]:before:absolute data-[frozen=end]:before:inset-y-0 data-[frozen=end]:before:-start-6 data-[frozen=end]:before:w-6 data-[frozen=end]:before:content-[''] " +
+    'data-[frozen=end]:before:absolute data-[frozen=end]:before:inset-y-0 ' +
+    "data-[frozen=end]:before:-start-(--table-fade-end-width) data-[frozen=end]:before:w-(--table-fade-end-width) data-[frozen=end]:before:content-[''] " +
     'group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-r ' +
     'rtl:group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-l ' +
-    'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))] ' +
+    'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:to-[min(1.5rem,100%)] ' +
     'data-[clickable]:cursor-pointer data-[clickable]:underline'
 </script>
 

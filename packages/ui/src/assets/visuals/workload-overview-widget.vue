@@ -127,11 +127,11 @@
                       aria-hidden="true"
                     />
                     <span
-                      class="inline-flex items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
+                      class="inline-flex min-w-0 items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
                     >
-                      {{ WORKLOAD_OVERVIEW_FACTS.domain }}
+                      <bdi class="min-w-0 truncate">{{ WORKLOAD_OVERVIEW_FACTS.domain }}</bdi>
                       <i
-                        class="az az-external-link text-body-xs leading-none"
+                        class="az az-external-link shrink-0 text-body-xs leading-none"
                         aria-hidden="true"
                       />
                     </span>

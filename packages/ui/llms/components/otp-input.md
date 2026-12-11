@@ -72,7 +72,7 @@
 
 ## Right-to-left
 
-- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
+- Layout: the box row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`. The row is only as wide as its boxes (`w-fit`), so it still sits at the inline start of its field, under the label, on a right-to-left page.
 - Icons: none.
 - Keyboard: unchanged.
 - User data: the value is ASCII letters and digits.

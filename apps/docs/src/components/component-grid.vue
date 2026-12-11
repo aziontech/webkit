@@ -118,9 +118,11 @@
             :padded="false"
             class="w-full min-w-0 transition-colors duration-fast-02 ease-productive-entrance focus-within:border-(--border-strong) hover:border-(--border-strong) motion-reduce:transition-none"
           >
-            <p class="line-clamp-2 p-(--spacing-md) text-body-sm text-(--text-muted) md:hidden">
-              {{ item.entry?.purpose }}
-            </p>
+            <div class="p-(--spacing-md) md:hidden">
+              <p class="line-clamp-2 text-body-sm text-(--text-muted)">
+                {{ item.entry?.purpose }}
+              </p>
+            </div>
             <div
               class="hidden h-48 overflow-auto bg-(--bg-canvas) p-(--spacing-md) [contain:layout_paint] md:block"
             >

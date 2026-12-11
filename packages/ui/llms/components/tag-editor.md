@@ -58,7 +58,7 @@
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, Undo), `disabled`
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled`
 - Saved tags (`existing`) render the key read-only.
 
 ## Accessibility

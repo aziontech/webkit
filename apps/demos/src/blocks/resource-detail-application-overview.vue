@@ -104,7 +104,7 @@
           <div
             v-for="fact in facts"
             :key="fact.label"
-            class="flex min-w-0 flex-col gap-(--spacing-2xs)"
+            class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2"
           >
             <dt class="text-label-sm text-(--text-muted)">{{ fact.label }}</dt>
             <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">

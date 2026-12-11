@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId } from 'vue'
 
-  import { useAnnouncer } from '../../../composables/use-announcer'
   import {
     type FilteringProperty,
     type PropertyFilterOperator,
@@ -9,13 +8,14 @@
     type PropertyFilterQuery,
     type PropertyFilterToken
   } from '../../../composables/use-collection/lib/property-filter'
-  import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import FieldError from '../../input/field/field-error/field-error.vue'
   import Input from '../../input/input/input.vue'
   import { usePropertyFilterDraft } from './composables/use-property-filter-draft'
+  import { usePropertyFilterFocusShortcut } from './composables/use-property-filter-focus-shortcut'
   import { usePropertyFilterKeyboard } from './composables/use-property-filter-keyboard'
+  import { usePropertyFilterMatchCount } from './composables/use-property-filter-match-count'
   import { usePropertyFilterQuery } from './composables/use-property-filter-query'
   import { usePropertyFilterTokens } from './composables/use-property-filter-tokens'
   import { capSuggestions } from './lib/suggestion'
@@ -105,11 +105,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ propertyFilter: en.propertyFilter })
-  const { announce } = useAnnouncer()
-  watch(
-    () => (props.showClear ? props.totalCount : undefined),
-    (count) => count !== undefined && announce(t('propertyFilter.matches', { count }))
-  )
+  usePropertyFilterMatchCount({ count: () => (props.showClear ? props.totalCount : undefined), t })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'property-filter')
   const rootAttrs = computed(() =>
@@ -184,13 +180,7 @@
   })
   const { showError, syncCaret, error: queryError } = queryState
 
-  useShortcuts({
-    keys: '/',
-    label: () => t('propertyFilter.focusShortcut'),
-    element: () => fieldEl.value,
-    when: () => !props.disabled,
-    handler: () => inputEl()?.focus()
-  })
+  usePropertyFilterFocusShortcut({ field: () => fieldEl.value, disabled: () => props.disabled, t })
 
   const suggestions = computed(() =>
     capSuggestions(isQuery.value ? queryState.suggestions.value : draftState.suggestions.value)

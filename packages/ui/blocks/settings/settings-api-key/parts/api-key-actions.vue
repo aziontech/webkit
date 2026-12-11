@@ -28,11 +28,13 @@
 </script>
 
 <template>
-  <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+  <div
+    class="flex w-full flex-col-reverse items-stretch gap-(--spacing-sm) sm:flex-row sm:flex-wrap sm:items-center sm:justify-end"
+  >
     <template v-if="saved">
       <Button
         type="button"
-        class="me-auto"
+        class="sm:me-auto"
         :label="copy.removeKey"
         variant="outline"
         size="medium"

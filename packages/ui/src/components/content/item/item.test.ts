@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -225,6 +227,42 @@ describe('Item', () => {
         const root = getByRole('button', { name: 'Chosen', pressed: true })
         expect(root.getAttribute('data-variant')).toBe('default')
         expect(root.hasAttribute('data-selected')).toBe(false)
+      })
+
+      it('fills a pressed, selected or checked outline row with the selected surface', () => {
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--bg-selected)'
+        document.body.appendChild(probe)
+        const selected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const fill = (attrs: Record<string, string>) => {
+          const view = render(Item, {
+            props: { clickable: true, variant: 'outline' },
+            attrs,
+            slots: { default: 'Row' }
+          })
+          const color = getComputedStyle(view.getByTestId('item')).backgroundColor
+          view.unmount()
+          return color
+        }
+        expect(fill({ 'aria-pressed': 'false' })).not.toBe(selected)
+        expect(fill({ 'aria-pressed': 'true' })).toBe(selected)
+        expect(fill({ role: 'option', 'aria-selected': 'true' })).toBe(selected)
+        expect(fill({ role: 'radio', 'aria-checked': 'true' })).toBe(selected)
+      })
+
+      it('fills a pressed muted row with the selected surface, not its muted fill', () => {
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--bg-selected)'
+        document.body.appendChild(probe)
+        const selected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const view = render(Item, {
+          props: { clickable: true, variant: 'muted' },
+          attrs: { 'aria-pressed': 'true' },
+          slots: { default: 'Row' }
+        })
+        expect(getComputedStyle(view.getByTestId('item')).backgroundColor).toBe(selected)
       })
 
       it('reads as a checked radio and fills like a pressed row when role is radio', () => {
@@ -481,5 +519,13 @@ describe('Item', () => {
         true
       )
     }
+  })
+
+  it('draws a chooser row 40px tall, the height of the large search field above it, as the spec states', () => {
+    const { container } = render(Option)
+    const field = container.querySelector<HTMLElement>('[data-slot="input"]')!
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-variant="option"]'))
+    for (const row of rows) expect(row.getBoundingClientRect().height).toBe(40)
+    expect(field.getBoundingClientRect().height).toBe(40)
   })
 })

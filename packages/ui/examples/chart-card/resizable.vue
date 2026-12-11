@@ -49,8 +49,8 @@
     >
       <ChartCard.Header>
         <ChartCard.Title>Threats vs requests</ChartCard.Title>
-        <ChartCard.Action>{{ span }} of 12 columns</ChartCard.Action>
       </ChartCard.Header>
+      <ChartCard.Description>{{ span }} of 12 columns</ChartCard.Description>
       <ChartCard.Content>
         <Chart
           :series="series"

@@ -423,6 +423,60 @@ describe('ToggleGroup', () => {
     )
   })
 
+  describe('indicator position (A8-V-docs-site-2)', () => {
+    const renderIn = (dir: 'ltr' | 'rtl', index: number) => {
+      const view = render({
+        components: { ToggleGroup },
+        data: () => ({ dir, options: OPTIONS, value: OPTIONS[index]!.value }),
+        template:
+          '<div :dir="dir"><ToggleGroup v-model="value" :options="options" aria-label="Count" /></div>'
+      })
+      return view
+    }
+
+    const expectUnderOption = async (
+      getByTestId: (id: string) => HTMLElement,
+      option: HTMLElement
+    ) => {
+      const indicator = getByTestId('toggle-group__indicator')
+      indicator.style.transitionDuration = '0s'
+      await waitFor(() => {
+        const a = indicator.getBoundingClientRect()
+        const b = option.getBoundingClientRect()
+        expect(Math.abs(a.left - b.left)).toBeLessThanOrEqual(1)
+        expect(Math.abs(a.right - b.right)).toBeLessThanOrEqual(1)
+      })
+    }
+
+    it.each([
+      ['ltr', 0],
+      ['ltr', 2],
+      ['rtl', 0],
+      ['rtl', 2]
+    ] as const)('sits under the selected option in %s (option %i)', async (dir, index) => {
+      const { getByTestId, getAllByTestId } = renderIn(dir, index)
+      await expectUnderOption(getByTestId, getAllByTestId('toggle-group__option')[index]!)
+    })
+
+    it('follows a direction switch after mount, when no size changes', async () => {
+      const Observer = globalThis.ResizeObserver
+      globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver
+      try {
+        const { getByTestId, getAllByTestId, container } = renderIn('ltr', 0)
+        const option = getAllByTestId('toggle-group__option')[0]!
+        await expectUnderOption(getByTestId, option)
+        container.querySelector('div')!.setAttribute('dir', 'rtl')
+        await expectUnderOption(getByTestId, option)
+      } finally {
+        globalThis.ResizeObserver = Observer
+      }
+    })
+  })
+
   it('leaves the indicator transition to classes so reduced motion can turn it off', () => {
     const { getByTestId } = render(ToggleGroup, {
       props: { options: OPTIONS, ariaLabel: 'Count' }

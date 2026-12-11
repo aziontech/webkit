@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="max-w-64">
+  <div class="w-full max-w-(--container-3xs)">
     <DocTableOfContents
       :items="[
         { id: 'overview', text: 'Overview', depth: 2 },

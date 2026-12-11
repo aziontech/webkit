@@ -14,6 +14,7 @@
   import { AttributeEditorInjectionKey } from './injection-key'
   import { createRowKeys, fitOf, positionIn, rowErrorsAt, rowItemAt } from './lib/rows'
   import AttributeEditorGroupBar from './parts/attribute-editor-group-bar.vue'
+  import AttributeEditorHeader from './parts/attribute-editor-header.vue'
   import AttributeEditorRow from './parts/attribute-editor-row.vue'
   import type {
     AttributeEditorCellSlots,
@@ -238,10 +239,6 @@
     'data-[dragging]:opacity-60 data-[dragging]:outline-dashed data-[dragging]:outline-2 data-[dragging]:outline-offset-2 data-[dragging]:outline-(--accent) ' +
     'data-[drop]:before:pointer-events-none data-[drop]:before:absolute data-[drop]:before:inset-x-0 data-[drop]:before:h-0.5 data-[drop]:before:bg-(--accent) ' +
     "data-[drop]:before:content-[''] data-[drop=before]:before:-top-(--spacing-xs) data-[drop=after]:before:-bottom-(--spacing-xs)"
-
-  const HEADER_CLASS =
-    'hidden min-w-0 grid-cols-[repeat(var(--attribute-editor-columns),minmax(0,1fr))_auto] gap-(--spacing-sm) text-label-sm text-(--text-default) ' +
-    'group-data-[fit=md]:@md/attribute-editor:grid group-data-[fit=xl]:@xl/attribute-editor:grid group-data-[fit=3xl]:@3xl/attribute-editor:grid'
 </script>
 
 <script lang="ts">
@@ -324,32 +321,10 @@
             "
             class="flex min-w-0 flex-col gap-(--spacing-sm)"
           >
-            <div
+            <AttributeEditorHeader
               v-if="!slots.row && definition.length && group.length"
-              aria-hidden="true"
-              :class="HEADER_CLASS"
-              :data-testid="`${testId}__header`"
-            >
-              <span
-                v-for="column in definition"
-                :key="column.key"
-                class="min-w-0 truncate"
-                >{{ column.label
-                }}<span
-                  v-if="column.required"
-                  :data-testid="`${testId}__header-required`"
-                  class="ms-(--spacing-2xs) text-label-sm text-(--text-default)"
-                  >*</span
-                ></span
-              >
-              <span class="flex justify-end gap-(--spacing-2xs)">
-                <span
-                  v-for="slot in actionCount(group)"
-                  :key="slot"
-                  class="group-data-[size=small]/attribute-editor:w-7 group-data-[size=medium]/attribute-editor:w-8 group-data-[size=large]/attribute-editor:w-10"
-                />
-              </span>
-            </div>
+              :action-count="actionCount(group)"
+            />
 
             <ul
               class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-sm) p-0"

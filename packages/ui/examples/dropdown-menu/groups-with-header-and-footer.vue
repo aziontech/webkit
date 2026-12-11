@@ -33,13 +33,14 @@
       />
 
       <template #footer>
-        <Button
-          variant="ghost"
-          role="menuitem"
-          size="small"
-          label="Manage account"
-          class="w-full"
-        />
+        <div class="-ms-(--spacing-xs)">
+          <Button
+            variant="ghost"
+            role="menuitem"
+            size="small"
+            label="Manage account"
+          />
+        </div>
       </template>
     </DropdownMenuGroup>
 
@@ -58,13 +59,14 @@
       />
 
       <template #footer>
-        <Button
-          variant="ghost"
-          role="menuitem"
-          size="small"
-          label="Workspace settings"
-          class="w-full"
-        />
+        <div class="-ms-(--spacing-xs)">
+          <Button
+            variant="ghost"
+            role="menuitem"
+            size="small"
+            label="Workspace settings"
+          />
+        </div>
       </template>
     </DropdownMenuGroup>
   </DropdownMenuRoot>

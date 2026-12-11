@@ -8,6 +8,7 @@
   import Select from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
+  import Subheader from '@aziontech/ui/subheader'
   import { computed } from 'vue'
 
   import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
@@ -50,19 +51,11 @@
 
 <template>
   <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-    <header class="group/heading flex flex-col">
-      <div class="flex flex-wrap items-start justify-between gap-(--spacing-md) px-(--spacing-xs)">
-        <div class="flex min-w-0 grow flex-col gap-(--spacing-2xs)">
-          <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
-            <h2
-              id="ev-origin-heading"
-              class="scroll-mt-(--spacing-xl) text-balance text-title-sm text-(--text-default)"
-            >
-              {{ copy.origin }}
-            </h2>
-          </div>
-        </div>
-      </div>
+    <div class="flex flex-col">
+      <Subheader
+        id="ev-origin-heading"
+        :title="copy.origin"
+      />
       <div
         class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance has-[>div>div>*]:grid-rows-[1fr] motion-reduce:transition-none"
       >
@@ -96,7 +89,7 @@
           </div>
         </div>
       </div>
-    </header>
+    </div>
     <Card :padded="false">
       <template #default>
         <Item.List>

@@ -99,7 +99,7 @@
       <ol class="flex flex-col">
         <li class="relative flex gap-(--spacing-sm) pb-(--spacing-lg)">
           <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
+            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 rtl:translate-x-1/2 bg-(--border-default)"
             aria-hidden="true"
           />
           <span
@@ -214,7 +214,7 @@
           class="relative flex flex-col pb-(--spacing-lg)"
         >
           <span
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
+            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 rtl:translate-x-1/2 bg-(--border-default)"
             aria-hidden="true"
           />
           <p class="flex gap-(--spacing-sm)">
@@ -237,7 +237,7 @@
         >
           <span
             v-if="index < earlier.slice(0, shown).length - 1"
-            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 bg-(--border-default)"
+            class="absolute bottom-0 start-3.5 top-7 w-px -translate-x-1/2 rtl:translate-x-1/2 bg-(--border-default)"
             aria-hidden="true"
           />
           <Item

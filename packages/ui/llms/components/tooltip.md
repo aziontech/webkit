@@ -42,7 +42,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `content` | `string` | `—` | true | Plain text shown inside the tooltip. |
-| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'` | false | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'` | false | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` takes the first side that fits, in the order top, bottom, end, start, inside the clipping boundary. |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `8` | false | Pixel gap between the trigger and the tooltip. |
 | `delay` | `number` | `200` | false | Hover-open delay in milliseconds. |

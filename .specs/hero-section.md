@@ -6,7 +6,7 @@ status: implemented
 spec_version: 17
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: d5746a84008d3264ed92a4773e06bf0cf2204cb67e906cc325047eb02235fdc7
+checksum: e9238acada783309f1d988db4ab1081895397d6902858bcceff72db2363e16d8
 template: 2
 ---
 
@@ -115,7 +115,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - Copy column: `--container-2xl` in `center`, `center-band`, `compact-band` and `copy-on-top-art` (`--container-3xl` with `titleLength: 'long'`, which `copy-on-top-art` ignores), `--container-4xl` in `title-band`, `--container-xl` in `copy-beside-art`. At 1280 and 1440 px the headline (`text-heading-3xl`, 56 px) holds two lines up to 45 characters on `--container-2xl`, 55 on `--container-3xl`, 65 on `--container-4xl` and 28 beside the art; the description (`text-body-lg`) holds two lines up to 160, 190, 220 and 110 characters
 - Empty: when `title` is empty the band renders nothing but its root
 - The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wins when both are given)
-- `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons and the solution illustrations) takes a width, a bleed past the column's end edge and a top and bottom trim computed from where it is drawn on its canvas, set as `--hero-section-art-width`, `--hero-section-art-bleed`, `--hero-section-art-trim-top` and `--hero-section-art-trim-bottom` on the art box from `md` up; any other illustration keeps the default bounds (161.45 % wide, 35.73 % bleed, no trim); an `image` fills the media column. Below `md` the art takes the column width
+- `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons, the solution illustrations and `global-network`) takes a width, a bleed past the column's end edge and a top and bottom trim computed from where it is drawn on its canvas, set as `--hero-section-art-width`, `--hero-section-art-bleed`, `--hero-section-art-bleed-rtl`, `--hero-section-art-trim-top` and `--hero-section-art-trim-bottom` on the art box from `md` up; any other illustration keeps the default bounds (161.45 % wide, 35.73 % bleed, no trim); an `image` fills the media column. Below `md` the art takes the column width
 - `data-orientation="portrait"` on an `image` taller than it is wide
 - Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow, accent at its start and primary at its end, mirrored in right-to-left. Other layouts ignore `levels`, and a slotted scene wins over it
 - Dots behind text only: the `center` dot field stays behind the copy; a diagram, chart or stat in the `top` or `bottom` scene (or a page-JSON content scene, which `SitePage` marks `data-plain-ground`) gets no dots under it, because `hero` stops its backdrop above a marked `bottom` window and drops it for a marked `top` window. A console window, illustration or globe scene keeps the dots under it
@@ -159,7 +159,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Right-to-left
 
-- Layout: logical utilities only; in `copy-beside-art` the art bleeds past the end edge (`-me-`) and moves to the start side under `dir="rtl"`.
+- Layout: logical utilities only; in `copy-beside-art` the art bleeds past the end edge (`-me-`) and moves to the start side under `dir="rtl"`. The drawing does not mirror (a picture edge), so its bounds are physical: under `dir="rtl"` the bleed is `--hero-section-art-bleed-rtl`, worked out from the drawing's left edge, so the drawn area still ends on the column's end edge and its empty side, never its content, faces the copy.
 - Icons: the action chevrons mirror with `button`; illustrations, images and client marks are not mirrored.
 - Keyboard: no arrow-key handling.
 - User data: none.

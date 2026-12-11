@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -21,6 +23,38 @@ const Strip = (props: Record<string, unknown> = {}) =>
   })
 
 describe('StatTileGroup', () => {
+  it.each([
+    [600, 3, true],
+    [600, 4, false],
+    [1000, 3, false]
+  ])(
+    'at %ipx with %i cells, lets an odd last cell span both columns (%s)',
+    async (width, count, spans) => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h('div', { style: `width: ${width}px` }, [
+              h(StatTileGroup, null, {
+                default: () =>
+                  Array.from({ length: count }, (_, index) =>
+                    h(StatTile, {
+                      label: `Metric ${index}`,
+                      value: index,
+                      'data-testid': `t${index}`
+                    })
+                  )
+              })
+            ])
+        })
+      )
+      const group = view.getByTestId('stat-tile-group').getBoundingClientRect()
+      const last = view.getByTestId(`t${count - 1}`).getBoundingClientRect()
+      const first = view.getByTestId('t0').getBoundingClientRect()
+      if (spans) expect(last.width).toBeGreaterThan(group.width - 4)
+      else expect(Math.abs(last.width - first.width)).toBeLessThan(2)
+    }
+  )
+
   it('gives a tile with no trend a placeholder band the row shows when a sibling draws one', () => {
     const view = render(
       defineComponent({

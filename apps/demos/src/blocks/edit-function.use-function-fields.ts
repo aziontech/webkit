@@ -1,19 +1,11 @@
-import {
-  computed,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  nextTick,
-  type Ref,
-  ref,
-  toValue
-} from 'vue'
+import { useAnnouncer } from '@aziontech/ui/use-announcer'
+import { type MaybeRefOrGetter, nextTick, type Ref, ref, toValue } from 'vue'
 
 import type { FunctionCopy } from './edit-function.function-copy'
 import { emptyField, fieldName } from './edit-function.function-editor'
 import type { FunctionEditorField } from './edit-function.vue'
 
 export interface UseFunctionFieldsReturn {
-  moveStatus: ComputedRef<string>
   keyError: (field: FunctionEditorField) => string
   touch: (id: string) => void
   isExpanded: (id: string) => boolean
@@ -80,7 +72,7 @@ export function useFunctionFields(
 ): UseFunctionFieldsReturn {
   const { isExpanded, toggle, open, close } = useFieldExpansion(defaultOpenKeys)
   const { keyError, touch } = useFieldKeys(draftFields, copy)
-  const status = ref('')
+  const { announce } = useAnnouncer()
   let sequence = draftFields.value.length
   const nextId = () => 'field-' + (sequence += 1)
 
@@ -108,12 +100,11 @@ export function useFunctionFields(
     if (!moved) return
     draftFields.value.splice(to, 0, moved)
     const words = toValue(copy)
-    status.value = words.moved(fieldName(words, moved), to + 1, draftFields.value.length)
+    announce(words.moved(fieldName(words, moved), to + 1, draftFields.value.length))
     nextTick(() => focusMoved(formId, moved.id, direction))
   }
 
   return {
-    moveStatus: computed(() => status.value),
     keyError,
     touch,
     isExpanded,

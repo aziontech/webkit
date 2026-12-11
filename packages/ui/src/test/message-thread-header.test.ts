@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Component } from 'vue'
 import { defineComponent, h, nextTick } from 'vue'
 
+import WithQuotedText from '../../examples/message-thread/with-quoted-text.vue'
 import IconButton from '../components/action/icon-button/icon-button.vue'
 import MessageThread from '../components/content/message-thread'
 
@@ -137,4 +138,49 @@ describe('MessageThread item header in a narrow column (styled)', () => {
       ).toBeLessThan(2)
     }
   )
+})
+
+describe('MessageThread item body edges on a right-to-left page (styled)', () => {
+  const textEdges = (el: Element): { left: number; right: number } => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
+    return {
+      left: Math.min(...rects.map((rect) => rect.left)),
+      right: Math.max(...rects.map((rect) => rect.right))
+    }
+  }
+
+  it('starts the recipients, the body and the quoted text at the same edge as the header', async () => {
+    const view = render(
+      defineComponent({
+        setup: () => () => h('div', { dir: 'rtl', style: { width: '1240px' } }, [h(WithQuotedText)])
+      })
+    )
+    await settle()
+    view.getByRole('button', { name: 'Show quoted text' }).click()
+    await settle()
+    const article = view.container.querySelector('article') as HTMLElement
+    const start = (article.querySelector('header') as HTMLElement).getBoundingClientRect().right
+    const lines = [
+      ...view.getByTestId('message-thread-item__recipients').querySelectorAll('span'),
+      view.getByTestId('message-thread-item__content')
+    ]
+    for (const line of lines) {
+      expect(line.matches(':dir(ltr)')).toBe(true)
+      expect(Math.abs(textEdges(line).right - start)).toBeLessThan(2)
+    }
+    const quoted = view.getByTestId('message-thread-item__quoted')
+    const quotedText = view.getByTestId('message-thread-item__quoted-text')
+    const quotedStyle = getComputedStyle(quoted)
+    const quotedStart =
+      quoted.getBoundingClientRect().right -
+      parseFloat(quotedStyle.borderRightWidth) -
+      parseFloat(quotedStyle.paddingRight)
+    expect(quotedText.matches(':dir(ltr)')).toBe(true)
+    expect(Math.abs(quoted.getBoundingClientRect().right - start)).toBeLessThan(2)
+    expect(Math.abs(textEdges(quotedText).right - quotedStart)).toBeLessThan(2)
+    expect(getComputedStyle(quoted).borderRightWidth).toBe('2px')
+    expect(getComputedStyle(quoted).borderLeftWidth).toBe('0px')
+  })
 })

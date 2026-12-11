@@ -7,8 +7,10 @@
   import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
+  import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatConnection,
     type AiChatInterrupt,
@@ -33,8 +35,6 @@
   import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
   import { sampleSuggestions } from './ai-chat.sample'
   import { useComposerFocus } from './ai-chat.use-composer-focus'
-  import { useModelBindings } from './ai-chat.use-model-bindings'
-  import { useTurnStatus } from './ai-chat.use-turn-status'
   import AiChatComposer from './ai-chat-composer.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './ai-chat-header.vue'
   import AiChatHistory from './ai-chat-history.vue'
@@ -261,7 +261,7 @@
   const toggleModels = useModelBindings({ ultracode, favoriteKeys, voiceActive })
   const historyBindings = computed(() => historyPropsOf(props))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
-  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({
     turns,
     loading: () => props.loading,
     error: () => props.error,

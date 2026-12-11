@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 144e47a89e76b21035597ebf7b714c640e1b83a435e8a1d2218f992f13232c33
+checksum: 6a0e4ad514b7ac4e2c51c3ed76aa0dc90ba606a1e46091d3a22344f36a13bc37
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Copy Text — Component Spec
@@ -143,7 +143,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 ## Responsive
 
 - Container queries: none; the box is inline and as wide as its value, capped at `max-w-full`.
-- Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-nowrap`, no break at hyphens) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead.
+- Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-nowrap`, no break at hyphens) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead, and resets `white-space` so it still wraps inside a `nowrap` ancestor such as a table cell.
 - The truncating value keeps 2 px of block padding (`py-0.5`) inside its clip, because the code typography sets a line height of 1: without it the clip cuts descenders (`g` in `--bg-canvas` reads as `q`).
 - Touch: the copy button is always visible (no hover-only affordance); 28 / 32 px with a 44 px hit area on `pointer: coarse`.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom — the value truncates instead.

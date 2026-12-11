@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, onScopeDispose, useAttrs } from 'vue'
 
-  import { maxOf } from '../../lib'
+  import { labelValue, maxOf, niceTicks } from '../../lib/scale'
   import { useChartContext } from '../composables/use-chart-context'
   import type { ChartAxisType } from '../injection-key'
 
@@ -63,12 +63,46 @@
     const order = texts
       .map((text, index) => ({ text, index, at: layout.position(index) }))
       .sort((a, b) => a.at - b.at)
-    let previous = Number.NEGATIVE_INFINITY
-    return order.flatMap((tick) => {
-      if (tick.at - previous < gap) return []
-      previous = tick.at
-      return [{ key: tick.index, at: tick.at, anchor: 'middle' as const, text: tick.text }]
-    })
+    const span = order.length > 1 ? order[order.length - 1]!.at - order[0]!.at : 0
+    const stride =
+      order.length > 1 ? Math.max(1, Math.ceil(gap / Math.max(1, span / (order.length - 1)))) : 1
+    return order.flatMap((tick, position) =>
+      position % stride === 0
+        ? [{ key: tick.index, at: tick.at, anchor: 'middle' as const, text: tick.text }]
+        : []
+    )
+  }
+
+  const numericTicks = () => {
+    const labels = ctx.labels.value
+    if (!labels.length || labels.some((label) => typeof label !== 'number')) return null
+    const values = labels.map(labelValue)
+    const finite = values.filter((value): value is number => value !== null)
+    if (finite.length < 2) return null
+    const low = Math.min(...finite)
+    const high = Math.max(...finite)
+    if (high === low) return null
+    const layout = ctx.category.value
+    const from = layout.position(values.indexOf(low))
+    const to = layout.position(values.indexOf(high))
+    const at = (value: number) => from + ((value - low) / (high - low)) * (to - from)
+    const epsilon = (high - low) * 1e-9
+    for (let count = Math.max(1, props.ticks); count >= 1; count -= 1) {
+      const inside = niceTicks(low, high, count).ticks.filter(
+        (value) => value >= low - epsilon && value <= high + epsilon
+      )
+      const texts = inside.map((value) => truncate(ctx.formatLabel(value)))
+      const spacing = inside.length > 1 ? Math.abs(at(inside[1]!) - at(inside[0]!)) : Infinity
+      if (inside.length && spacing >= widest(texts)) {
+        return inside.map((value, index) => ({
+          key: value,
+          at: at(value),
+          anchor: 'middle' as const,
+          text: texts[index]!
+        }))
+      }
+    }
+    return null
   }
 
   type CategoryTick = { key: number; at: number; anchor: 'start' | 'middle' | 'end'; text: string }
@@ -102,24 +136,31 @@
     const layout = ctx.category.value
     const total = ctx.labels.value.length
     const texts = ctx.labels.value.map((label) => truncate(ctx.formatLabel(label)))
-    if (vertical.value && ctx.labelScale.value === 'linear') return spacedTicks(texts)
-    const every = vertical.value
-      ? Math.max(
-          Math.ceil(total / Math.max(1, props.ticks)),
-          fitEvery(total, plot.value.width, texts)
-        )
-      : 1
-    const ticks = texts.flatMap((text, index): CategoryTick[] => {
-      if (index % every !== 0) return []
-      const at = layout.position(index)
-      let anchor: CategoryTick['anchor'] = 'middle'
-      if (vertical.value && !layout.banded && total > 1) {
-        if (index === 0) anchor = rtl.value ? 'end' : 'start'
-        else if (index === total - 1) anchor = rtl.value ? 'start' : 'end'
-      }
-      return [{ key: index, at, anchor, text }]
-    })
-    return vertical.value ? separate(ticks) : ticks
+    if (vertical.value && ctx.labelScale.value === 'linear') {
+      return numericTicks() ?? spacedTicks(texts)
+    }
+    const build = (every: number) =>
+      texts.flatMap((text, index): CategoryTick[] => {
+        if (index % every !== 0) return []
+        const at = layout.position(index)
+        let anchor: CategoryTick['anchor'] = 'middle'
+        if (vertical.value && !layout.banded && total > 1) {
+          if (index === 0) anchor = rtl.value ? 'end' : 'start'
+          else if (index === total - 1) anchor = rtl.value ? 'start' : 'end'
+        }
+        return [{ key: index, at, anchor, text }]
+      })
+    if (!vertical.value) return build(1)
+    const first = Math.max(
+      Math.ceil(total / Math.max(1, props.ticks)),
+      fitEvery(total, plot.value.width, texts)
+    )
+    for (let every = first; every < total; every += 1) {
+      const ticks = build(every)
+      const kept = separate(ticks)
+      if (kept.length === ticks.length) return kept
+    }
+    return separate(build(Math.max(1, total)))
   })
 
   const valueTicks = computed(() => {

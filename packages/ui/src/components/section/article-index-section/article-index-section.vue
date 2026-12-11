@@ -261,6 +261,10 @@
 
   const ROW_CLASS = `group/row relative grid md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] ${LINKED_SURFACE_CLASS}`
 
+  const COVER_CLASS =
+    'relative flex aspect-40/21 items-center justify-center overflow-hidden border-b border-(--border-default) bg-(--bg-surface) ' +
+    'md:aspect-auto md:min-h-full md:border-e md:border-b-0'
+
   const ROW_TITLE_LINK_CLASS = `text-pretty text-heading-sm text-(--text-default) no-underline ${STRETCHED_LINK_CLASS}`
 
   const ROW_LABEL_CLASS =
@@ -381,16 +385,14 @@
               class="h-(--spacing-lg) border-y border-(--border-default)"
             />
             <article :class="ROW_CLASS">
-              <div
-                class="flex aspect-40/21 items-center justify-center overflow-hidden border-b border-(--border-default) bg-(--bg-surface) md:aspect-auto md:min-h-full md:border-e md:border-b-0"
-              >
+              <div :class="COVER_CLASS">
                 <img
                   v-if="item.image && !failedCovers.has(item.id)"
                   :src="item.image"
                   @error="failedCovers = new Set(failedCovers).add(item.id)"
                   alt=""
                   loading="lazy"
-                  class="size-full object-cover"
+                  class="absolute inset-0 size-full object-cover"
                 />
                 <img
                   v-else-if="item.mark"

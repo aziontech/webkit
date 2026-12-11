@@ -38,5 +38,5 @@
  ],
  "sfcFile": "blocks/view/view-file-browser/view-file-browser.vue",
  "guidelinesFile": "blocks/view/view-file-browser/guidelines.md",
- "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/selection-bar.vue","parts/storage-title.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/files-toolbar.vue","parts/page-drop-zone.vue","use-view-file-browser.ts"]
+ "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/selection-bar.vue","parts/storage-title.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/files-toolbar.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts"]
 }

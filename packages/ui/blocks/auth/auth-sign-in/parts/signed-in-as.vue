@@ -50,7 +50,7 @@
         </Item.Title>
         <Item.Description>
           <span
-            class="block truncate"
+            class="inline-block max-w-full truncate align-top"
             dir="ltr"
             :title="account.email"
             >{{ account.email }}</span

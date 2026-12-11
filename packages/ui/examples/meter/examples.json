@@ -19,7 +19,7 @@
     },
     {
       "name": "In table",
-      "summary": "A small meter with no visible label in each row of a bucket list, named by `aria-label`.",
+      "summary": "A small meter with no visible label in each row of a bucket list, named by `aria-label`, with the used amount beside it in the same column, so the two columns fit a phone.",
       "file": "in-table.vue"
     }
   ]

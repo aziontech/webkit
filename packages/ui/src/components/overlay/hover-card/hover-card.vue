@@ -20,7 +20,11 @@
   }>()
 
   export interface HoverCardProps {
-    /** Side of the trigger the card opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. */
+    /**
+     * Side of the trigger the card opens on, flipped when it does not fit, and `'start'` or `'end'`
+     * fall back below, then above, when neither horizontal side fits; `'auto'` tries below, above,
+     * end and start in that order and takes the first that fits.
+     */
     side?: HoverCardSide | 'auto'
     /** Alignment along the trigger edge. */
     align?: HoverCardAlign

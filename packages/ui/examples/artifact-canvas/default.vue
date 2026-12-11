@@ -42,7 +42,7 @@
 
 <template>
   <div
-    class="w-full rounded-(--shape-card) border border-(--border-default)"
+    class="w-full overflow-hidden rounded-(--shape-card) border border-(--border-default)"
     :class="narrow ? 'h-(--container-md)' : 'h-(--container-xs)'"
   >
     <Resizable

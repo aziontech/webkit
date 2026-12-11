@@ -95,7 +95,7 @@
     'motion-reduce:transition-none'
 
   const CONNECTOR_CLASS =
-    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.75rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.5rem)] bottom-(--spacing-xs) min-h-6 w-px bg-(--border-default) ' +
+    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.75rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.5rem)] bottom-0 min-h-6 w-px bg-(--border-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none'
 
   const CONNECTOR_FILL_CLASS =

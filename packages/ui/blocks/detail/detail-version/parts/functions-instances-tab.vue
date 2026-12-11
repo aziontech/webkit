@@ -251,7 +251,7 @@
                   </div>
                 </template>
                 <template #cell-args="{ value }">
-                  <span class="truncate text-label-code-sm text-(--text-muted)">{{
+                  <span class="truncate text-body-code-sm text-(--text-muted)">{{
                     JSON.stringify(value)
                   }}</span>
                 </template>

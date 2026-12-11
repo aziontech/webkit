@@ -168,6 +168,7 @@
                   <PasswordInput
                     v-if="isCredentialHeader(item.name)"
                     :model-value="value"
+                    size="medium"
                     autocomplete="off"
                     monospace
                     :readonly="saving"

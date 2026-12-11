@@ -94,7 +94,7 @@
       />
     </KeyValueList.Item>
     <KeyValueList.Item
-      v-if="number"
+      v-if="number || loading"
       key="number"
       :label="copy.crlNumber"
       ><span class="text-body-code-sm">{{ number }}</span></KeyValueList.Item

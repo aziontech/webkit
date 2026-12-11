@@ -84,7 +84,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — handle, title and controls in reading order.
-- `chart-card-title/chart-card-title.vue` — the title (`.text-title-sm`), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the chart inside.
+- `chart-card-title/chart-card-title.vue` — the title (`.text-title-sm`, wrapping, never truncated), a `div` (not a heading, as shadcn's CardTitle: the card sits under any heading level) whose id names the card and the chart inside.
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — plain-text title.
@@ -115,10 +115,10 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## v-model
 
-| Model            | Type                  | Default     | Emits           | Notes                                                                                                        |
-| ---------------- | --------------------- | ----------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `v-model:span`   | `number`              | `6`         | `update:span`   | Grid columns the card spans, applied as `--chart-card-span` and capped by the grid's `--chart-grid-columns`. |
-| `v-model:height` | `number \| undefined` | `undefined` | `update:height` | Height in pixels, applied as `--chart-card-height`; absent means the content decides.                        |
+| Model            | Type                  | Default     | Emits           | Notes                                                                                                                                                                            |
+| ---------------- | --------------------- | ----------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model:span`   | `number`              | `6`         | `update:span`   | Grid columns the card spans, applied as `--chart-card-span` and capped by the grid's `--chart-grid-columns`.                                                                     |
+| `v-model:height` | `number \| undefined` | `undefined` | `update:height` | Height in pixels, applied as `--chart-card-height`; absent means the content decides. Below `md` and on a coarse pointer it is a minimum height, so a taller legend never clips. |
 
 ## States
 
@@ -126,7 +126,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 - `data-draggable`, `data-resizable` mirror the props
 - `data-dragging` while a native drag runs; `data-resizing` while a pointer resize runs
 - `data-flush` on the content is set when the padding is off (`padded` false)
-- Responsive: the root is the `@container/chart-card`. The header and footer wrap; the controls stay at the end of the title row, and when they cannot fit beside the title they wrap to a line of their own, still aligned to the end, never stretched to full width under a start-aligned title.
+- Responsive: the root is the `@container/chart-card`. The header and footer wrap; the controls stay at the end of the title row, and when they cannot fit beside the title they wrap to a line of their own, still aligned to the end, never stretched to full width under a start-aligned title. The title is never truncated: it takes its own width and wraps when the card is narrower than it. Below `md` and on a coarse pointer the `height` model is a minimum (`min-height`), so content taller than the chosen height (a legend whose rows are 44 px tall on touch) grows the card instead of being clipped.
 
 ## Accessibility
 

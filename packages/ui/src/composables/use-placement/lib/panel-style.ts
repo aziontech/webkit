@@ -3,6 +3,15 @@ import type { ComputePlacementResult, Size } from './types'
 
 export type PanelStyle = Record<string, string>
 
+const ownMinWidth = new WeakMap<globalThis.HTMLElement, string>()
+
+export function releaseMinWidth(panel: globalThis.HTMLElement): void {
+  const own = ownMinWidth.get(panel)
+  if (own === undefined) return
+  panel.style.minWidth = own
+  ownMinWidth.delete(panel)
+}
+
 export function offScreenStyle(zIndex: number): PanelStyle {
   return {
     position: 'fixed',
@@ -45,6 +54,8 @@ export function placedStyle(
   if (result.maxWidth !== null) {
     style['maxWidth'] = `${result.maxWidth / frame.scaleX}px`
     panel.style.maxWidth = style['maxWidth']
+    if (!ownMinWidth.has(panel)) ownMinWidth.set(panel, panel.style.minWidth)
+    panel.style.minWidth = style['maxWidth']
   }
   if (width !== null) style['width'] = width
   return style

@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 491eba0e8d35baeb80b61b516fefd4f8edce13f876f93c6b8b323f935a41aa7c
+checksum: 7b1ad44501466f298892098b4fa91d32039785c37bab5949eed0507887dd338c
 created: 2026-09-22
 last_updated: 2026-12-11
 ---
@@ -154,6 +154,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - `data-orientation` mirrors the `orientation` prop; `vertical` holds the stacked layout at every width, so the band never reaches two columns and `variant` decides which cell is on top instead of which is on the right
 - With `framed` on, or when the band sits inside a `split-stack`, each cell — the copy and the media — is its own `registration-frame` with no rules and all four registration marks, so the band reads as two frames, left and right, and every corner of each half is ticked, including both sides of the seam. `framed` adds the band's top and bottom rules around them; inside a `split-stack` the stack draws those. Below the split the same two frames stack, and their marks flank the horizontal seam
 - `data-divided` mirrors the `divided` prop and is what draws the seam — the grid's own gap over a rule fill. With it off the grid closes the gap and the two cells meet on their own fills
+- Below a 40rem band width the actions stack full width, one per line, as every band's phone actions do; from 40rem up they sit in one row at their own width and wrap when the row runs out
 - Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so the copy — which carries the actions — stays first in DOM and in tab order either way
 - When neither `src` nor the `media` slot is given, the copy column spans the full width rather than leaving an empty half
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has something to sit on and the seam stays the only hard line. `texture="none"` leaves the cell bare; no media, no layer

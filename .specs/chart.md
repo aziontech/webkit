@@ -3,7 +3,7 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 63b2af62f47b274f8520fc6cc7e55d5ad3c4d168982e83ce7ecf76a178bed4a4
+checksum: 5792125b942d8ecb95a0237c4d1bb9395827dff2ff6c9dc91211f9e78c814a37
 spec_version: 17
 template: 2
 created: 2026-10-20
@@ -350,7 +350,7 @@ The entrance is a composition assembling on first paint with a per-series stagge
 ## Responsive
 
 - Container queries: none; the plot measures its own box and fills its container (`height` is a minimum).
-- Narrow (≤ 640 px or a narrow container): category labels thin to the width they have; the legend wraps.
+- Narrow (≤ 640 px or a narrow container): category labels thin to the width they have, with one stride for the whole axis (every n-th label from the first), so the kept labels stay evenly spaced; the legend wraps. A numeric `linear` axis draws round ticks (1, 2, 2.5 or 5 × 10ⁿ apart) inside the data range instead of the data's own values.
 - Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts; a tap outside the plot clears it, and the tap's click fires `point-click` for that point. With a `Chart.Brush`, a tap does not select: a finger starts a span only once it crosses into another category, so reading one bucket's tooltip never filters to it. Hover-only readings are also reachable from the keyboard and in the table twin.
 - Reflow: no horizontal scroll at 320 px; the hidden twin sits in an `sr-only` box.
 

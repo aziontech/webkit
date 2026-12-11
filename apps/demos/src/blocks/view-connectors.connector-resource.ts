@@ -1,3 +1,4 @@
+import type { TableColumn } from '@aziontech/ui/data-table'
 import {
   defineResource,
   resourceCode,
@@ -106,6 +107,14 @@ export const connectorResourceOf = (copy: ConnectorsCopy) =>
   })
 
 export const connectorResource = connectorResourceOf(CONNECTORS_COPY)
+
+export const connectorColumnSizes: Partial<Record<string, Pick<TableColumn, 'grow' | 'minWidth'>>> =
+  {
+    type: { minWidth: 88 },
+    status: { minWidth: 96 },
+    target: { grow: 2, minWidth: 208 },
+    modifiedAt: { minWidth: 128 }
+  }
 
 export const connectorLabel = (copy: ConnectorsCopy, key: 'type' | 'status', code: string) =>
   resourceCode(connectorResourceOf(copy), key, code).label

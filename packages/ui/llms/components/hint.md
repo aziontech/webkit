@@ -44,7 +44,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `content` | `string` | `''` | true | The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description. |
-| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room. |
+| `side` | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
 | `href` | `string` | `''` | false | Docs URL linked under the note; empty renders no link. |
 | `linkLabel` | `string` | `''` | false | Text of the docs link; empty uses the locale catalog (`Learn more`). |
 | `target` | `'_blank' \| '_self'` | `'_blank'` | false | Where the docs link opens. |

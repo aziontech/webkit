@@ -143,10 +143,11 @@
   const marker = computed(() => {
     const span = spans.value[activeIndex.value]
     if (!span || !total.value)
-      return { strokeDasharray: `0 ${total.value || 1}`, strokeDashoffset: '0' }
+      return { strokeDasharray: `0 ${total.value || 1}`, strokeDashoffset: '0', opacity: '0' }
     return {
       strokeDasharray: `${span.end - span.start} ${total.value}`,
-      strokeDashoffset: `${-span.start}`
+      strokeDashoffset: `${-span.start}`,
+      opacity: '1'
     }
   })
 
@@ -259,7 +260,7 @@
             :stroke-width="RAIL_STROKE"
             stroke-linecap="round"
             :style="marker"
-            class="fill-none stroke-(--primary) transition-[stroke-dasharray,stroke-dashoffset] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+            class="fill-none stroke-(--primary) transition-[stroke-dasharray,stroke-dashoffset,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
           />
         </svg>
 
@@ -336,7 +337,7 @@
             {{ link.label
             }}<i
               v-if="isExternal(link.href)"
-              class="az az-arrow-up-right shrink-0 text-label-sm leading-none"
+              class="az az-arrow-up-right shrink-0 text-label-sm leading-none rtl:-scale-x-100"
               aria-hidden="true"
             /><span
               v-if="isExternal(link.href)"

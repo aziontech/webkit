@@ -10,6 +10,7 @@
   } from './parts/accept-invite-card.vue'
   import SignInFooter from './parts/sign-in-footer.vue'
   import SignInFrame from './parts/sign-in-frame.vue'
+  import { sampleInvitation } from './sample'
 
   /** The invite screen's copy, with the frame and terms strings it shares with sign in; pass any key to translate or reword it over the locale default. */
   export type AcceptInviteLabels = Partial<
@@ -21,8 +22,8 @@
   >
 
   export interface AcceptInviteProps {
-    /** The invitation the link resolved to. */
-    invitation: AuthInvitation
+    /** The invitation the link resolved to; left out, the screen shows the sample invitation. */
+    invitation?: AuthInvitation
     /** Accepting is in flight: the fieldset locks, the form is busy and Accept invitation spins. */
     loading?: boolean
     /** Why accepting failed, shown as a danger notice with Retry; empty shows none. */
@@ -44,6 +45,7 @@
   }
 
   const props = withDefaults(defineProps<AcceptInviteProps>(), {
+    invitation: undefined,
     loading: false,
     error: '',
     homeHref: '/home',
@@ -77,9 +79,10 @@
     }
   })
   const copy = computed<InviteCopy>(() => ({ ...resolveInviteCopy(locale.value), ...props.labels }))
+  const invite = computed<AuthInvitation>(() => props.invitation ?? sampleInvitation)
 
   onMounted(() => {
-    if (!props.autofocus || props.invitation.expired) return
+    if (!props.autofocus || invite.value.expired) return
     nextTick(() => document.getElementById('invite-name')?.focus())
   })
 </script>
@@ -92,7 +95,7 @@
     :labels="signInCopy"
   >
     <AcceptInviteCard
-      :invitation="invitation"
+      :invitation="invite"
       :loading="loading"
       :error="error"
       :sign-in-href="signInHref"
@@ -101,7 +104,7 @@
     />
 
     <SignInFooter
-      v-if="!invitation.expired"
+      v-if="!invite.expired"
       :prompt="copy.haveAccount"
       :link-label="copy.signIn"
       :link-href="signInHref"

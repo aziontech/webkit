@@ -231,7 +231,7 @@
         :repository="APP.repository"
         :dirty="dirty"
         :saving="saving"
-        @save="(event?: Event) => void commitSave(event)"
+        @save="(event: Event) => void commitSave(event)"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
         :labels="labels"

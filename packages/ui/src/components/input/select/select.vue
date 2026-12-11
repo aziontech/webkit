@@ -125,7 +125,7 @@
     :data-variant="variant"
     :data-filled="filled || null"
     :class="attrs.class"
-    class="relative inline-block w-full data-[variant=ghost]:w-auto data-[variant=ghost]:max-w-full"
+    class="relative inline-block w-full align-top data-[variant=ghost]:w-auto data-[variant=ghost]:max-w-full"
   >
     <slot />
     <FormValue

@@ -62,13 +62,14 @@ describe('create-deploy-progress-dialog', () => {
     expect(failed).toEqual(samplePartialItems.filter((item) => item.status === 'failed'))
   })
 
-  it('leads a partial failure with Retry failed and drops the bar once the run is over', async () => {
+  it('ends a partial failure footer with Retry failed after Close and drops the bar once the run is over', async () => {
     render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
     const dialog = await screen.findByRole('dialog')
     const retry = within(dialog).getByRole('button', { name: 'Retry failed' })
     const close = footerButton(dialog, 'Close')
     expect(retry.getAttribute('data-variant')).toBe('secondary')
     expect(close.getAttribute('data-variant')).toBe('outline')
+    expect(close.compareDocumentPosition(retry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(dialog).queryByTestId('create-deploy-progress-dialog__progress')).toBeNull()
   })
 

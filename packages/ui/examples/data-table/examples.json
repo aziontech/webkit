@@ -79,7 +79,7 @@
     },
     {
       "name": "Refresh",
-      "summary": "The refresh pattern: `TableRefreshButton` with `loading` spins while the current rows stay on screen, an `Updated` line beside it uses `TableCellTime` (relative, absolute on the tooltip, re-rendered every minute), and auto-refresh is off by default, runs every 30 seconds when turned on and skips a tick while the tab is hidden.",
+      "summary": "The refresh pattern: `TableRefreshButton` with `loading` spins while the current rows stay on screen, an `Updated` line beside it uses `TableCellTime` (relative, absolute on the tooltip, re-rendered every minute), and auto-refresh (a `Switch` inside a `label`, so the word toggles it too) is off by default, runs every 30 seconds when turned on and skips a tick while the tab is hidden.",
       "file": "refresh.vue"
     },
     {

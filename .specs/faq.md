@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 5aef35ee362cf70fe5226f753f4a55588141bed26f53a8c99de5da03dba181bf
+checksum: 522715d75461b19db8a8391e0ee0bb07be83c536874025022a8296eeade82113
 created: 2026-09-22
-last_updated: 2026-11-24
+last_updated: 2026-12-11
 ---
 
 # Faq — Component Spec
@@ -39,7 +39,7 @@ The band is drawn in the hairline register: the two columns and every row are se
 
 ## Best practices
 
-- `framed` decides who draws the rule. On, the band draws its own registration frame. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
+- `framed` decides who draws the rule. On, the band draws its own registration frame: its bottom rule and the two corner marks on it. Its top edge is `flush`, the bottom rule of the band above it (a `spacer` or a framed section), so the junction keeps one rule and one mark per corner. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
 - Keep the band to the questions a reader actually asks before buying; a FAQ is objection handling, not a manual.
 - Write each `question` as the reader would ask it, in their words rather than the product's.
 - Keep answers to a couple of sentences and link out for the rest — use the `answer` slot when an answer needs a link or richer content.

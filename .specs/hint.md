@@ -4,9 +4,9 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: 65de79dcf80d076efa9bdb7582e010efc0127d3284721bcfc875d31aa80964af
+checksum: d3f41b91d91d1ae4f54651f98967034f062013892a0d8c47708243fcbd0db0bd
 created: 2026-08-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Hint — Component Spec
@@ -64,14 +64,14 @@ Click-open note (a "toggletip") on a small muted `az az-circle-info` glyph. A cl
 
 ## Props
 
-| Prop        | Type                                              | Default    | Required | JSDoc                                                                                                          |
-| ----------- | ------------------------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `content`   | `string`                                          | `''`       | true     | The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description.         |
-| `side`      | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false    | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room. |
-| `href`      | `string`                                          | `''`       | false    | Docs URL linked under the note; empty renders no link.                                                         |
-| `linkLabel` | `string`                                          | `''`       | false    | Text of the docs link; empty uses the locale catalog (`Learn more`).                                           |
-| `target`    | `'_blank' \| '_self'`                             | `'_blank'` | false    | Where the docs link opens.                                                                                     |
-| `ariaLabel` | `string`                                          | `''`       | false    | Accessible name of the glyph button; empty uses the locale catalog (`More information`).                       |
+| Prop        | Type                                              | Default    | Required | JSDoc                                                                                                                          |
+| ----------- | ------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `content`   | `string`                                          | `''`       | true     | The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description.                         |
+| `side`      | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'bottom'` | false    | Side of the glyph the note opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
+| `href`      | `string`                                          | `''`       | false    | Docs URL linked under the note; empty renders no link.                                                                         |
+| `linkLabel` | `string`                                          | `''`       | false    | Text of the docs link; empty uses the locale catalog (`Learn more`).                                                           |
+| `target`    | `'_blank' \| '_self'`                             | `'_blank'` | false    | Where the docs link opens.                                                                                                     |
+| `ariaLabel` | `string`                                          | `''`       | false    | Accessible name of the glyph button; empty uses the locale catalog (`More information`).                                       |
 
 Types (exported from `@aziontech/ui/hint`): `HintSide` is `'top' | 'bottom' | 'start' | 'end'`; `HintTarget` is `'_blank' | '_self'`. `start` and `end` follow the text direction. The panel always aligns to the glyph's start edge.
 

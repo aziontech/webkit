@@ -7,7 +7,7 @@ spec_version: 5
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 599bf181b73d99ac2966375d7827f336cb3c441604064a5e2f0153c49ec1867b
+checksum: 36b2d3d5fedb09acedce06896a2908cda6342e362931d6e2740e7cc49d558493
 ---
 
 # ArticleHighlightSection — Component Spec
@@ -99,6 +99,8 @@ The band that opens a blog under its hero. One article is shown large — its co
 - Direction: `data-direction` on the panel is `forward` or `back` (from the arrow key, the autoplay step, or the index change) and drives an out-in slide of the panel's article, mirrored under `rtl`
 - Fill: `data-fill` is set; from `lg` the band's height is the viewport minus `var(--layout-header-height)` and the section gaps, the panel takes the free height and its cover drops its fixed aspect; under 50 rem of viewport height the copy tightens and the deck hides
 - Reflow: the hidden layout sizer is `min-w-0`, so the panel never grows past a 320 px box.
+- From `lg` the cover cell stretches to the article row (the hidden sizer keeps the 4:3 floor), so a long deck never leaves a strip of canvas under the cover or cuts its divider short.
+- A wall overline keeps each part of its `meta` whole (`whitespace-nowrap` on the text between `•`, `·` or `|` separators), so it breaks at a separator and never inside the date.
 - A wall title clamps to two lines (`line-clamp-2`); the clamp is visual only, so the full title stays the tab's accessible name, with no `title` attribute.
 
 ## Motion & Animations
@@ -166,7 +168,7 @@ The band that opens a blog under its hero. One article is shown large — its co
 ## Responsive
 
 - Container queries: none; from `lg` the panel splits cover and copy and the wall runs one column per article (three to five).
-- Narrow (< `lg`): the cover stacks over the copy and the wall stacks to one column; `fill` has no effect.
+- Narrow (< `lg`): the cover stacks over the copy; the wall is one column below `sm` and two from `sm`, where an odd last title spans the row so the wall never shows an empty cell; `fill` has no effect.
 - Touch: every wall title is a full-cell button; autoplay pauses only under hover or keyboard focus, and a tap selects.
 - Reflow: no horizontal scroll at 320 px; the hidden sizer is `min-w-0`.
 

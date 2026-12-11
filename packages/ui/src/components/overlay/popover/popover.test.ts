@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/popover/default.vue'
@@ -1128,6 +1128,56 @@ describe('Popover', () => {
       await userEvent.click(listbox()!.querySelector<HTMLElement>('[role="option"]')!)
       expect(panel()).not.toBeNull()
       expect(input.value).toBe('Alpha')
+    })
+  })
+
+  describe('start and end sides on a narrow screen (A8-V-Overlay-1-1)', () => {
+    const sideHost = (side: string, inset: string, dir = 'ltr') =>
+      defineComponent({
+        components: { Popover, PopoverTrigger, PopoverContent },
+        template: `
+        <div dir="${dir}" style="position: fixed; top: 40px; inset-inline-start: ${inset};">
+          <Popover side="${side}" align="start">
+            <PopoverTrigger><button type="button" style="width: 80px">Open</button></PopoverTrigger>
+            <PopoverContent><div style="width: 256px; height: 40px">Panel</div></PopoverContent>
+          </Popover>
+        </div>
+      `
+      })
+
+    const openPanel = async () => {
+      await fireEvent.click(control())
+      await waitFor(() => expect(panel()?.style.translate ?? '').not.toMatch(/-9999px|^$/))
+      return panel()!
+    }
+
+    afterEach(async () => {
+      await page.viewport(414, 896)
+    })
+
+    it.each([
+      ['end', 'ltr'],
+      ['start', 'rtl'],
+      ['start', 'ltr'],
+      ['end', 'rtl']
+    ])(
+      'falls back below the trigger when neither %s nor its opposite side fits (%s)',
+      async (side, dir) => {
+        await page.viewport(390, 844)
+        render(sideHost(side, '155px', dir))
+        const el = await openPanel()
+        await waitFor(() => expect(el.getAttribute('data-side')).toBe('bottom'))
+        const rect = el.getBoundingClientRect()
+        expect(rect.left).toBeGreaterThanOrEqual(0)
+        expect(rect.right).toBeLessThanOrEqual(390)
+      }
+    )
+
+    it('keeps the end side when it fits', async () => {
+      await page.viewport(1280, 800)
+      render(sideHost('end', '16px'))
+      const el = await openPanel()
+      await waitFor(() => expect(el.getAttribute('data-side')).toBe('end'))
     })
   })
 })

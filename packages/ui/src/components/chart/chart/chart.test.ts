@@ -484,6 +484,68 @@ describe('Chart', () => {
     }
   )
 
+  it.each([280, 390, 640])(
+    'thins a crowded category axis with one stride, so the kept labels are evenly spaced (%ipx)',
+    async (width) => {
+      const times = Array.from({ length: 12 }, (_, index) => {
+        const minutes = 5 + index * 5
+        return `13:${String(minutes % 60).padStart(2, '0')}`
+      })
+      const view = render({
+        render: () =>
+          h('div', { style: `width: ${width}px` }, [
+            h(
+              Chart,
+              {
+                series: [{ id: 'a', name: 'A', values: times.map((_, index) => index * 3) }],
+                labels: times,
+                ariaLabel: 'Requests'
+              },
+              { default: () => [h(ChartAxis, { type: 'x' }), h(ChartLine)] }
+            )
+          ])
+      })
+      const axis = () =>
+        view.container.querySelector('[data-testid="chart-axis"][data-type="x"]') as Element
+      await vi.waitFor(() => expect(axis().querySelectorAll('text').length).toBeGreaterThan(1))
+      const kept = [...axis().querySelectorAll('text')].map((text) =>
+        times.indexOf(text.textContent?.trim() ?? '')
+      )
+      const strides = kept.slice(1).map((index, position) => index - kept[position]!)
+      expect(new Set(strides).size).toBe(1)
+    }
+  )
+
+  it('draws round, evenly spaced ticks on a numeric linear axis', async () => {
+    const sizes = [4, 12, 18, 26, 31, 45, 52, 64, 70, 88, 96, 120]
+    const view = render({
+      render: () =>
+        h('div', { style: 'width: 1200px' }, [
+          h(
+            Chart,
+            {
+              series: [{ id: 'a', name: 'A', values: sizes.map((size) => size * 2) }],
+              labels: sizes,
+              labelScale: 'linear',
+              formatLabel: (label: unknown) => `${label} KB`,
+              ariaLabel: 'Response time by object size'
+            },
+            { default: () => [h(ChartAxis, { type: 'x' }), h(ChartLine)] }
+          )
+        ])
+    })
+    const axis = () =>
+      view.container.querySelector('[data-testid="chart-axis"][data-type="x"]') as Element
+    await vi.waitFor(() => expect(axis().querySelectorAll('text').length).toBeGreaterThan(2))
+    const texts = [...axis().querySelectorAll('text')]
+    const values = texts.map((text) => Number.parseFloat(text.textContent ?? ''))
+    const step = values[1]! - values[0]!
+    for (const value of values) expect(value % step).toBe(0)
+    const xs = texts.map((text) => Number(text.getAttribute('x')))
+    const gaps = xs.slice(1).map((x, index) => x - xs[index]!)
+    for (const gap of gaps) expect(Math.abs(gap - gaps[0]!)).toBeLessThan(1)
+  })
+
   it('explains an empty range and offers the consumer actions', async () => {
     const view = render(Chart, {
       props: {
@@ -683,6 +745,38 @@ describe('Chart', () => {
       const none = mount({}, () => [h(ChartLine), h(ChartLegend)])
       expect(none.getAllByTestId('chart-legend__item')[0]!.textContent).not.toBe(withTotal)
     })
+  })
+
+  it('keeps a legend total and its unit in reading order under rtl', async () => {
+    const view = render({
+      render: () =>
+        h('div', { dir: 'rtl', style: 'width: 640px' }, [
+          h(
+            Chart,
+            {
+              series: threats,
+              labels,
+              ariaLabel: 'Threats vs requests',
+              formatValue: (value: number) => `${value} GB`
+            },
+            { default: () => [h(ChartLine), h(ChartLegend, { total: true })] }
+          )
+        ])
+    })
+    await measured(view)
+    const item = view.getAllByTestId('chart-legend__item')[0]!
+    const text = [...item.querySelectorAll('bdi')]
+      .map((node) => node.firstChild)
+      .find((node) => node?.textContent?.includes('GB')) as globalThis.Text
+    expect(text).toBeTruthy()
+    const box = (index: number) => {
+      const range = document.createRange()
+      range.setStart(text, index)
+      range.setEnd(text, index + 1)
+      return range.getBoundingClientRect()
+    }
+    const content = text.textContent ?? ''
+    expect(box(0).left).toBeLessThan(box(content.indexOf('GB')).left)
   })
 
   describe('linearLayout hit-testing', () => {

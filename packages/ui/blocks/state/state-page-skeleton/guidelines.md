@@ -99,7 +99,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 - Session: the whole shell as a wire over a list page: header bar, navigation rail with grouped items, the list controls row and a table card with header, eight rows and pagination.
 - SessionDetail: the same over a detail page: tab bands under the header, a heading and two cards of field rows in the data column.
 - SessionForm: the same over a create page: a heading and two cards of field rows in the create column, with the save bar held at the foot.
-- SessionHome: the same over Home: the Overview wire centred in the data column.
+- SessionHome: the same over Home: the Overview wire centred in the data column when it fits, and starting right under the header when it is taller (a phone or a tablet), so its title band is never cut off.
 - VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `aria-busy` region whose wait is announced through the page announcer, no tabs.
 
 ## Related

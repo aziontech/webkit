@@ -74,6 +74,8 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | ----------- | --------- | ---------------------------------------------------------- |
 | `load-more` | `(event)` | Load more was pressed; the next five matches are revealed. |
 
+The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.
+
 To go live, render the block from the create flow that owns the request and the answer:
 
 ```vue

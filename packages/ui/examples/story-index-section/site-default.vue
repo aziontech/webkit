@@ -137,6 +137,7 @@
       :items="items"
       :facets="facets"
       search-placeholder="Search by company or story"
+      search-short-placeholder="Search stories"
       search-aria-label="Search success stories"
       empty-title="No stories match these filters."
       empty-action-label="View all success stories"

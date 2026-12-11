@@ -32,7 +32,7 @@
   const paneCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
   const drawerCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
 
-  const narrow = useMediaQuery('(max-width: 767px)')
+  const narrow = useMediaQuery('(max-width: 1023px)')
   watch(narrow, (isNarrow) => {
     if (!isNarrow) drawerOpen.value = false
   })

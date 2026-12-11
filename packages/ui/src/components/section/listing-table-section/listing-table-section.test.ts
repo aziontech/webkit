@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render } from '@testing-library/vue'
+import { render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -176,6 +176,17 @@ describe('ListingTableSection', () => {
 
     expect(getByTitle(rows[0]!.values.team).textContent).toBe(rows[0]!.values.team)
     expect(getByTitle(rows[0]!.values.type).textContent).toBe(rows[0]!.values.type)
+  })
+
+  it('wraps the role and clamps metadata to two lines, so a long value never overlaps the next column', () => {
+    const { getByTitle, getByRole } = band()
+
+    const role = within(getByRole('table')).getByRole('link', { name: rows[0]!.values.role })
+    expect(role.className).toContain('whitespace-normal')
+    expect(role.className).toContain('min-w-0')
+    const team = getByTitle(rows[0]!.values.team)
+    expect(team.className).toContain('line-clamp-2')
+    expect(team.className).not.toContain('truncate')
   })
 
   it('renders the phone list with the first column as title and the second as description', () => {

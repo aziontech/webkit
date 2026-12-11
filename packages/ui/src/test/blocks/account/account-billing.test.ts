@@ -149,7 +149,7 @@ describe('account/account-billing', () => {
           h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
             h(AccountBilling, {
               invoices: [invoice],
-              labels: { statusOverdue: 'Vencida', cycleYearly: 'Anual' }
+              labels: { statusOverdue: 'Vencida', cycleYearly: 'Por ano' }
             })
           )
       })
@@ -158,7 +158,7 @@ describe('account/account-billing', () => {
     const table = view.getByRole('table', { name: 'Invoices' })
     expect(table.textContent).toContain('1.234,50')
     expect(table.textContent).toContain('Vencida')
-    expect(table.textContent).toContain('Anual')
+    expect(table.textContent).toContain('Por ano')
     expect(table.textContent).not.toContain('overdue')
     expect(view.queryByRole('link', { name: 'Download invoice INV-C200' })).toBeNull()
   })

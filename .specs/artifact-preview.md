@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: bd64cfd1d60e1ba333e709a95df430b54331e2876f3deb95f701cc4d87962acb
+checksum: d7c655c671b2faf98bb4cee4af71dd6797ad2e152c2e311af082cd09c9e0f20f
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-11
 ---
 
 # ArtifactPreview — Component Spec
@@ -149,6 +149,7 @@ _None._
 - Icons: maximize (Open, which opens the in-page canvas, not a new tab) and download are not mirrored.
 - Keyboard: none.
 - User data: the title text (a file name) is isolated in `bdi`; the heading follows the page direction, so it stays beside the icon in right-to-left.
+- The description and meta line (`description · meta`) is one `bdi` (`dir="auto"`, decision SUP-RTL-1): a size reads `1 KB · JSON`, never `KB · JSON 1`, on a right-to-left page, and the description truncates at the end of its own text while the meta keeps its width.
 
 ## Responsive
 

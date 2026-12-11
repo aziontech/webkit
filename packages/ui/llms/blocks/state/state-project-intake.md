@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/state/state-project-intake/state-project-intake.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-project-intake")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [FileDropzone](../../components/file-dropzone.md), [UploadProgress](../../components/upload-progress.md), `use-file-picker`, `use-focus-trap`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [FileDropzone](../../components/file-dropzone.md), [UploadProgress](../../components/upload-progress.md), `use-announcer`, `use-file-picker`, `use-focus-trap`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-motion-polish`
 
 ## Asked as

@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
@@ -415,6 +417,38 @@ describe('MediaSplit', () => {
     })
 
     expect(getByRole('button', { name: 'Read the guide' })).toBeInTheDocument()
+  })
+
+  it.each([
+    [390, 'stacks the actions full width'],
+    [1100, 'lays the actions in one row at their own width']
+  ])('at %ipx %s', (width) => {
+    const { getAllByRole } = render({
+      render: () =>
+        h('div', { style: `width:${width}px` }, [
+          h(
+            MediaSplit,
+            { title: TITLE, src: SRC, alt: ALT },
+            {
+              actions: () => [
+                h('a', { href: '/signup', style: 'display:inline-flex' }, 'Start for free'),
+                h('a', { href: '/templates', style: 'display:inline-flex' }, 'Browse all templates')
+              ]
+            }
+          )
+        ])
+    })
+    const [first, second] = getAllByRole('link').map((link) => link.getBoundingClientRect())
+    const row = (getAllByRole('link')[0]!.parentElement as HTMLElement).getBoundingClientRect()
+
+    if (width < 640) {
+      expect(first!.width).toBeCloseTo(row.width, 0)
+      expect(second!.width).toBeCloseTo(row.width, 0)
+      expect(second!.top).toBeGreaterThan(first!.top)
+    } else {
+      expect(second!.top).toBeCloseTo(first!.top, 0)
+      expect(first!.width + second!.width).toBeLessThan(row.width)
+    }
   })
 
   it('renders no control when the actions slot is not passed', () => {

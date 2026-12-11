@@ -26,7 +26,8 @@ const SUPPORT: ConsoleLayoutNavGroup = {
 
 function withDemo(group: ConsoleLayoutNavGroup): ConsoleLayoutNavGroup {
   const extra = DEMO_ITEMS[group.label ?? 'overview'] ?? []
-  return { ...group, items: [...extra, ...group.items].map(inApp) }
+  const items = [...extra, ...group.items]
+  return { ...group, items: items.map(inApp) }
 }
 
 function inApp(item: ConsoleLayoutNavItem): ConsoleLayoutNavItem {

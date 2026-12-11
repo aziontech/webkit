@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: b3021b3cadc9ffee32b9a7127152591c405c1ce6cdac4a8c45f07c82acc0cfe9
+checksum: fb621f5ffe8527e12628a43af4b176e9ddeb20de7b8d1dc0e9acad67c553046d
 ---
 
 # ContactHubSection — Component Spec
@@ -31,7 +31,7 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 
 ## Best practices
 
-- Give it as many lanes and channels as the page has: both rows balance themselves (`card-grid` `layout: 'balanced'`), so two channels split the row in halves, three in thirds, four into 2 × 2 and five into 3 + 2, with no empty cell.
+- Give it as many lanes and channels as the page has: both rows balance themselves (`card-grid` `layout: 'balanced'`), so two channels split the row in halves, three in thirds, four into 2 × 2 and five into 3 + 2, with no empty cell; between `sm` and `lg`, where the channels run two across, an odd last channel spans the row.
 - Don't pad `channels` to three or drop one to make the row fit.
 - Put an emergency channel (an attack in progress) first and give it `severity: 'danger'`, so a reader under attack finds it at a glance; no other channel takes a severity.
 - Keep each lane's description to one sentence that states what that team handles.
@@ -108,7 +108,7 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 | Region                | Token (TOKENS.md)                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------- |
 | lane heading          | `.text-body-md`, `var(--text-muted)`                                                        |
-| lane description      | `.text-heading-sm`, `var(--text-default)`                                                   |
+| lane description      | `.text-heading-xs`, `.text-heading-sm` from `md`, `var(--text-default)`                     |
 | lane glyph            | `var(--primary)`                                                                            |
 | status link           | `var(--bg-surface)`, `var(--bg-surface-raised)`, `var(--border-default)`, `.text-button-lg` |
 | anchor scroll offset  | `var(--spacing-2xl)`                                                                        |

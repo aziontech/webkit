@@ -18,6 +18,7 @@
 
 <template>
   <CreatePurgeForm
+    class="max-h-(--demo-viewport-height)"
     :loading="purge.loading.value"
     @submit="onSubmit"
     @cancel="router.push('/app')"

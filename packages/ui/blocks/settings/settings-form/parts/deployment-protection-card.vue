@@ -108,7 +108,7 @@
           <Field orientation="horizontal">
             <Field.Content>
               <Field.Label>{{ copy.shareableLinks }}</Field.Label>
-              <p class="text-body-sm text-(--text-muted)">{{ copy.shareableLinksDescription }}</p>
+              <Field.Description>{{ copy.shareableLinksDescription }}</Field.Description>
             </Field.Content>
             <Switch
               v-model="protection.shareableLinks"

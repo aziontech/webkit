@@ -167,7 +167,6 @@
   const nameMessageId = useId()
   const groupName = useId()
   const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys, copy)
-  const { moveStatus } = fieldList
 
   const guard = useUnsavedChanges(() => ({ form: { ...form }, fields: draftFields.value }), {
     onDiscard: (saved) => {
@@ -239,7 +238,7 @@
   <div
     data-block="edit/edit-function"
     data-layout-fill
-    class="flex h-dvh min-h-0 flex-col"
+    class="relative flex h-dvh min-h-0 flex-col"
   >
     <h1 class="sr-only">{{ pending ? copy.functionHeading : form.name }}</h1>
     <PageTabs v-model="activeTab">
@@ -265,12 +264,6 @@
       <div class="flex min-h-0 flex-1 flex-col">
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
           <legend class="sr-only">{{ copy.settingsLegend(form.name) }}</legend>
-          <p
-            class="sr-only"
-            aria-live="polite"
-          >
-            {{ moveStatus }}
-          </p>
           <Transition
             enter-active-class="animate-content-enter motion-reduce:animate-none"
             leave-active-class="hidden"
@@ -281,7 +274,7 @@
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div
-                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
                 >
                   <ToggleGroup
                     v-model="activeDocument"

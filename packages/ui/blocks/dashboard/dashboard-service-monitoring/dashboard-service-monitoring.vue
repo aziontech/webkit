@@ -187,12 +187,16 @@
       </div>
     </div>
 
-    <OpenAlerts
-      :id="openAlertsId"
-      :alerts="alerts"
-      :loading="loading"
-      :error="error"
-      :labels="labels"
-    />
+    <div class="layout-boundary-inline shrink-0 pb-(--layout-boundary-end) xl:contents">
+      <div class="layout-column xl:contents">
+        <OpenAlerts
+          :id="openAlertsId"
+          :alerts="alerts"
+          :loading="loading"
+          :error="error"
+          :labels="labels"
+        />
+      </div>
+    </div>
   </div>
 </template>

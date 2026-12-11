@@ -311,6 +311,7 @@ describe('Footer', () => {
       expect(hit?.getAttribute('aria-hidden')).toBe('true')
       expect(link.textContent?.trim()).toBe('Docs')
       expect(link.className).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11')
+      expect(link.className).toContain('group-data-[variant=console]/footer:pointer-coarse:min-w-0')
     })
 
     it('a part rendered without a root keeps its own test id', () => {

@@ -29,7 +29,7 @@
     },
     {
       "name": "Schema",
-      "summary": "A JSON document checked against a JSON Schema: with Monaco loaded and `language=\"json\"`, `schema` registers the schema for this editor's model only (no remote fetch), Monaco underlines what breaks it, and `markers-change` hands back the problems as markers so the `Field` turns invalid and `Field.Error` shows the first one. The plain editor does not validate.",
+      "summary": "A JSON document checked against a JSON Schema: with Monaco loaded and `language=\"json\"`, `schema` registers the schema for this editor's model only (no remote fetch), Monaco underlines what breaks it, and `markers-change` hands back the problems as markers. A schema problem is a warning, as Monaco draws it (amber), so the description shows it with a warning icon; only an error-severity marker turns the `Field` invalid and fills `Field.Error`. The plain editor does not validate.",
       "file": "schema.vue"
     },
     {

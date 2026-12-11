@@ -191,7 +191,12 @@
               v-else-if="item.illustration"
               class="w-full min-w-0 px-(--spacing-xl) pt-(--spacing-xl)"
             >
-              <Illustration :name="item.illustration" />
+              <div
+                data-slot="illustration-box"
+                class="aspect-2/1 w-full [&>svg]:size-full"
+              >
+                <Illustration :name="item.illustration" />
+              </div>
             </div>
             <div class="flex flex-1 flex-col items-start gap-(--spacing-lg) p-(--spacing-xl)">
               <p class="m-0 text-pretty text-body-md text-(--text-muted)">

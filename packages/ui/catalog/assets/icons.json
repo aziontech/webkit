@@ -1754,6 +1754,15 @@
    "keywords": ["status","shape","stop","hold"]
   },
   {
+   "name": "az-captions",
+   "class": "az az-captions",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "media",
+   "label": "Turn captions or subtitles on or off",
+   "keywords": ["media"]
+  },
+  {
    "name": "az-circle-play",
    "class": "az az-circle-play",
    "set": "azionicons",

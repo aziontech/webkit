@@ -3,8 +3,8 @@ name: doc-table-of-contents
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: 500265a59b5ad4cde84424bcf8ea31036060977816047b27281dd23b1d0a626e
+spec_version: 6
+checksum: 6ec8380533905afa76f8d447feb0af61ff1687dd54c539fc5362a0bd27bbee62
 created: 2026-08-22
 last_updated: 2026-12-11
 ---
@@ -89,7 +89,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 - Visual states: `default`, `hover` (a morphing highlight follows the pointer), and the active entry
 - The active entry carries `aria-current="location"`; the marker is a dash cut from the rail path, positioned by measured length rather than by an index
 - The complementary groups are deliberately drawn as peers: no rail, no indent, no active marker
-- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph, hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
+- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph (mirrored in right-to-left), hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
 
 ## Motion & Animations
 

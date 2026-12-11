@@ -1,8 +1,6 @@
 <script setup lang="ts">
-  import { computed, onMounted, onScopeDispose, ref, useAttrs } from 'vue'
+  import { computed, useAttrs } from 'vue'
 
-  import { clientBrand } from '../../../assets/logos/clients/brands'
-  import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
@@ -11,7 +9,8 @@
   import LogoWall from '../../marketing/logo-wall/logo-wall.vue'
   import { LINKED_FILL_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
-  import { faceInk } from './lib/face-ink'
+  import { brandOf, faceTheme, logoTreatmentOf, MARK_TREATMENT_CLASS } from './lib/cell-face'
+  import ClientStoryColumnsSectionRevealList from './parts/client-story-columns-section-reveal-list.vue'
 
   defineOptions({
     name: 'ClientStoryColumnsSection',
@@ -48,7 +47,7 @@
     story: string
     /** Brand colours painting the face; defaults to the client registry's colours for `name`. */
     brand?: ClientStoryColumnsSectionBrand
-    /** How the mark is inked on the face; defaults to `color`. */
+    /** How the mark is inked on the face; defaults to `knockout` on a face too light for a white mark and `color` otherwise. */
     logoTreatment?: ThirdPartyLogoTreatment
     /** Width of the mark as a share of the card, such as `35%`; read by `reveal="hover"`. */
     logoWidth?: string
@@ -86,13 +85,8 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'client-story-columns-section'
   )
 
-  const NO_BRAND: ClientStoryColumnsSectionBrand = {
-    base: 'var(--bg-canvas)',
-    glow: 'var(--bg-canvas)'
-  }
-
   const faceStyle = (cell: ClientStoryColumnsSectionCell): Record<string, string> => {
-    const brand = cell.brand ?? clientBrand(cell.name) ?? NO_BRAND
+    const brand = brandOf(cell)
     return {
       '--client-story-columns-section-wall-face':
         `radial-gradient(354px 354px at -15% -15%, ${brand.glow}, transparent 70%), ` +
@@ -101,84 +95,15 @@
     }
   }
 
-  const faceTheme = (cell: ClientStoryColumnsSectionCell): 'light' | 'dark' =>
-    faceInk(cell.brand ?? clientBrand(cell.name) ?? NO_BRAND) === 'dark' ? 'light' : 'dark'
-
   const listName = computed(() => props.ariaLabel || t('clientStoryColumnsSection.list'))
   const story = computed(() => props.linkLabel || t('clientStoryColumnsSection.story'))
 
-  const active = ref(-1)
-  const listEl = ref<HTMLUListElement | null>(null)
-  const panelEls = ref<HTMLElement[]>([])
-  const panelHeights = ref<number[]>([])
-
-  const glowOf = (color: string, at: string, radius: string) =>
-    `radial-gradient(circle ${radius} at ${at}, ${color} 0%, ${color} 22%, color-mix(in srgb, ${color} 50%, transparent) 51%, color-mix(in srgb, ${color} 16%, transparent) 75%, transparent 100%)`
-
-  const revealFaceStyle = (cell: ClientStoryColumnsSectionCell) => {
-    const brand = cell.brand ?? clientBrand(cell.name) ?? NO_BRAND
-    return {
-      background: [
-        glowOf(brand.glow, '0 0', '82cqw'),
-        glowOf(brand.glow, '100% 113cqw', '88cqw'),
-        brand.base
-      ].join(', ')
-    }
-  }
-
-  const flushOf = (index: number) => {
-    if (index === 0) return 'left'
-    if (index === props.cells.length - 1) return 'right'
-    return false
-  }
-
-  const onLeave = (event: FocusEvent | MouseEvent) => {
-    const next = (event as FocusEvent).relatedTarget as Node | null
-    if (event.type === 'focusout' && next && (event.currentTarget as HTMLElement).contains(next))
-      return
-    active.value = -1
-  }
-
-  useElementListener(listEl, 'mouseleave', onLeave)
-  useElementListener(listEl, 'focusout', onLeave)
-
-  let observer: ResizeObserver | undefined
-  onMounted(() => {
-    if (!panelEls.value.length) return
-    observer = new ResizeObserver(() => {
-      panelHeights.value = panelEls.value.map((panel) => panel.offsetHeight)
-    })
-    panelEls.value.forEach((panel) => observer?.observe(panel))
-  })
-  onScopeDispose(() => observer?.disconnect())
-
-  const LOGO_HOLDER_CLASS =
-    'absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center transition-[translate] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none max-lg:-translate-y-[calc(50%+var(--client-story-columns-section-panel-height)/2)] ' +
-    'lg:group-data-[state=open]/spot:-translate-y-[calc(50%+var(--client-story-columns-section-panel-height)/2)]'
-
-  const PANEL_CLASS =
-    'absolute inset-x-0 bottom-0 bg-(--bg-canvas) px-[5.625cqw] py-[6cqw] transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none lg:group-data-[state=closed]/spot:translate-y-full lg:group-data-[state=closed]/spot:opacity-0'
-
-  const PANEL_LINK_LABEL_CLASS =
-    'mt-(--spacing-md) flex translate-y-1 items-center gap-(--spacing-2xs) text-overline-md whitespace-nowrap text-(--text-default) uppercase opacity-0 transition-[opacity,translate] ' +
-    'duration-moderate-01 ease-productive-entrance group-focus-within/spot:translate-y-0 group-focus-within/spot:opacity-100 group-hover/spot:translate-y-0 group-hover/spot:opacity-100 ' +
-    'motion-reduce:transition-none max-lg:translate-y-0 max-lg:opacity-100'
-
-  const REST_CUE_CLASS =
-    'pointer-events-none absolute inset-x-0 bottom-0 hidden items-center gap-(--spacing-2xs) px-[5.625cqw] py-[6cqw] text-overline-md whitespace-nowrap text-(--text-default) uppercase ' +
-    'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none lg:flex lg:group-data-[state=open]/spot:opacity-0'
-
   const LOGO_WALL_CLASS =
-    '[&_[role=list]]:grid-cols-1! [&_a]:[background:var(--client-story-columns-section-wall-face)] group-hover/card:[&_a]:before:opacity-100 group-has-[a:focus-visible]/card:[&_a]:before:opacity-100 ' +
+    '[&_[role=list]]:grid-cols-1! [&_a]:[background:var(--client-story-columns-section-wall-face)] ' +
+    'group-hover/card:[&_a]:before:opacity-100 group-has-[a:focus-visible]/card:[&_a]:before:opacity-100 ' +
     'group-hover/card:[&_a>span:first-child]:-translate-y-(--spacing-sm) group-hover/card:[&_a>span:last-child]:translate-y-0 group-hover/card:[&_a>span:last-child]:opacity-100'
 
-  const MARK_IMAGE_CLASS =
-    'h-7 w-auto max-w-full object-contain sm:max-w-40 ' +
-    'data-[treatment=monochrome]:brightness-0 ' +
-    'dark:data-[treatment=monochrome]:invert ' +
-    'data-[treatment=knockout]:brightness-0'
+  const MARK_IMAGE_CLASS = `h-7 w-auto max-w-full object-contain sm:max-w-40 ${MARK_TREATMENT_CLASS}`
 
   const STORY_LINK_CLASS = `flex-1 bg-(--bg-canvas) p-(--spacing-lg) group-hover/card:before:opacity-100 group-has-[a:focus-visible]/card:before:opacity-100 ${LINKED_FILL_CLASS}`
 </script>
@@ -193,89 +118,12 @@
     :framed="reveal !== 'hover'"
     marks="none"
   >
-    <template v-if="reveal === 'hover'">
-      <RegistrationFrame
-        borders="none"
-        marks="none"
-      >
-        <ul
-          ref="listEl"
-          :aria-label="listName"
-          class="m-0 flex list-none flex-col gap-px border-y border-(--border-default) bg-(--border-default) p-0 lg:flex-row lg:gap-0 lg:border-y-0 lg:bg-transparent"
-        >
-          <li
-            v-for="(cell, index) in cells"
-            :key="cell.name"
-            :data-state="active === index ? 'open' : 'closed'"
-            class="group/spot aspect-[948/960] min-w-0 lg:flex-1 lg:not-first:-ms-px"
-          >
-            <RegistrationFrame
-              :flush="flushOf(index)"
-              borders="all"
-              marks="all"
-              class="h-full max-lg:border-0!"
-            >
-              <a
-                :href="safeHref(cell.href) ?? undefined"
-                :aria-label="`${cell.name}: ${cell.story}, ${story}`"
-                @mouseenter="active = index"
-                @focus="active = index"
-                class="@container relative block h-full overflow-hidden focus-ring-inset"
-              >
-                <div
-                  aria-hidden="true"
-                  class="absolute inset-0"
-                  :data-theme="faceTheme(cell)"
-                  :style="revealFaceStyle(cell)"
-                />
-
-                <div
-                  :style="{
-                    '--client-story-columns-section-panel-height': `${panelHeights[index] ?? 0}px`
-                  }"
-                  :class="LOGO_HOLDER_CLASS"
-                >
-                  <img
-                    :src="cell.logo"
-                    alt=""
-                    decoding="async"
-                    :style="{ width: cell.logoWidth ?? '35%' }"
-                    class="h-auto"
-                  />
-                </div>
-
-                <div
-                  ref="panelEls"
-                  :class="PANEL_CLASS"
-                >
-                  <p class="m-0 text-body-lg text-balance text-(--text-default)">
-                    {{ cell.story }}
-                  </p>
-                  {{ ' ' }}
-                  <span
-                    aria-hidden="true"
-                    :class="PANEL_LINK_LABEL_CLASS"
-                  >
-                    {{ story }}
-                    <i class="az az-arrow-up-right leading-none rtl:-scale-x-100" />
-                  </span>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  data-slot="rest-cue"
-                  :data-theme="faceTheme(cell)"
-                  :class="REST_CUE_CLASS"
-                >
-                  {{ story }}
-                  <i class="az az-arrow-up-right leading-none rtl:-scale-x-100" />
-                </span>
-              </a>
-            </RegistrationFrame>
-          </li>
-        </ul>
-      </RegistrationFrame>
-    </template>
+    <ClientStoryColumnsSectionRevealList
+      v-if="reveal === 'hover'"
+      :cells="cells"
+      :list-name="listName"
+      :story-label="story"
+    />
     <template v-else>
       <ul
         :aria-label="ariaLabel || undefined"
@@ -305,7 +153,7 @@
                     :src="cell.logo"
                     :alt="cell.name"
                     decoding="async"
-                    :data-treatment="cell.logoTreatment ?? 'color'"
+                    :data-treatment="logoTreatmentOf(cell)"
                     :class="MARK_IMAGE_CLASS"
                   />
                 </template>

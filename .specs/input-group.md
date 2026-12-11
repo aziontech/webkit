@@ -7,9 +7,9 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: dbebc078d7cb94996b4d0b4676ac7796d114a13ff75f0f35adb9ab6b3b0cc2b2
+checksum: 928fe4125eedfd4a9aa83d159bd9ce39f3dd6ca1c9d76dbb0cc3c7a3eaa055de
 created: 2026-07-01
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # InputGroup — Component Spec
@@ -229,7 +229,7 @@ Root props:
 
 - Visible focus: the root shows a `focus-within` ring (`ring-2 ring-(--ring-color) ring-offset-2 ring-offset-(--bg-canvas)`) whenever any descendant (any child control or the middle input) has focus. The middle input renders `focus:ring-0 outline-none` so the group's ring is the only visible focus indicator. Suppressed when `data-disabled` is present. Child components (`Button`, `Select`) retain their own focus behavior internally but the group's ring is visually authoritative.
 - Keyboard map: `Tab` moves through the children in DOM order. No custom keybindings on the group.
-- Direction: `<InputGroup.Input>` sets `dir="auto"`, as `Input`, `PasswordInput` and `Textarea` do, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins).
+- Direction: `<InputGroup.Input>` sets `dir="auto"` once it holds a value, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins). An empty input sets no `dir`: it takes the page direction, so its placeholder sits at the inline start.
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*` — the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.

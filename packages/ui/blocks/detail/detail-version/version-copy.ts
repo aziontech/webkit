@@ -106,6 +106,8 @@ export const VERSION_COPY = {
     'This version is deployed, so its settings are read-only. Add a version to change them, then deploy it.',
   readonlyReady:
     'This is an earlier version, so its settings are read-only. Add a version to change them, or revert to this one.',
+  readonlyBuilt:
+    'This version is built, so its settings are read-only. Add a version to change them, or deploy this one.',
   readonlyUnknown:
     'The state of this version is not known, so its settings are read-only. Add a version to change them.',
   generalGroup: 'General',

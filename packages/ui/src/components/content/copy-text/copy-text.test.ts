@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -51,6 +53,22 @@ describe('CopyText', () => {
       expect(shown.classList.contains('wrap-anywhere')).toBe(true)
       expect(shown.getAttribute('dir')).toBe('ltr')
     })
+
+    it.each(['ltr', 'rtl'])(
+      'wraps with wrapLines inside a nowrap ancestor such as a table cell, clear of the copy button (%s)',
+      (dir) => {
+        const { getByTestId } = render({
+          components: { CopyText },
+          template: `<div dir="${dir}" style="white-space: nowrap; width: 160px"><CopyText value="bg-(--bg-surface-overlay)" wrap-lines /></div>`
+        })
+        const shown = getByTestId('copy-text__value')
+        const button = getByTestId('copy-text').querySelector('button')!.getBoundingClientRect()
+        expect(shown.scrollWidth).toBeLessThanOrEqual(shown.clientWidth)
+        const box = shown.getBoundingClientRect()
+        if (dir === 'ltr') expect(box.right).toBeLessThanOrEqual(button.left + 0.5)
+        else expect(box.left).toBeGreaterThanOrEqual(button.right - 0.5)
+      }
+    )
 
     it('honors a consumer data-testid and derives the part testids from it', () => {
       const { getByTestId } = render(CopyText, {
@@ -128,9 +146,10 @@ describe('CopyText', () => {
       await fireEvent.click(getByRole('button', { name: 'Copy x' }))
 
       await waitFor(() => expect(getByRole('button', { name: 'Copied' })).toBeTruthy())
-      const status = getByTestId('copy-text__copy__status')
-      expect(status.getAttribute('role')).toBe('status')
-      expect(status.textContent?.trim()).toBe('Copied')
+      expect(getByTestId('copy-text').querySelector('[role="status"], [aria-live]')).toBeNull()
+      await waitFor(() =>
+        expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
+      )
     })
 
     it('does not write or emit when the value is empty', async () => {

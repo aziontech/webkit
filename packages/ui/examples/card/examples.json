@@ -9,7 +9,7 @@
     },
     {
       "name": "Header",
-      "summary": "An action rendered through the `header` slot stays visible, aligned to the end of the header.",
+      "summary": "An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).",
       "file": "header.vue"
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "Flush",
-      "summary": "Set `padded=false` for edge-to-edge content such as an ItemList with full-width dividers.",
+      "summary": "Set `padded=false` for edge-to-edge content: here an `Item.List` of domains whose rows bring their own padding and whose dividers run to the card edges.",
       "file": "flush.vue"
     },
     {

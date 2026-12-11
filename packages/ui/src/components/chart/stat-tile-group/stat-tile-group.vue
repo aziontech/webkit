@@ -37,6 +37,12 @@
       }
     }
   })
+
+  const CELLS_CLASS =
+    '-me-px -mb-px grid flex-1 grid-cols-1 @md/stat-tile-group:grid-cols-2 ' +
+    '@md/stat-tile-group:[&>:last-child:nth-child(odd)]:col-span-2 ' +
+    '@3xl/stat-tile-group:[&>:last-child:nth-child(odd)]:col-auto ' +
+    '@3xl/stat-tile-group:auto-cols-fr @3xl/stat-tile-group:grid-flow-col @3xl/stat-tile-group:grid-cols-none'
 </script>
 
 <template>
@@ -49,7 +55,7 @@
     class="group/stat-tile-group @container/stat-tile-group flex min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface)"
   >
     <div
-      class="-me-px -mb-px grid flex-1 grid-cols-1 @md/stat-tile-group:grid-cols-2 @3xl/stat-tile-group:auto-cols-fr @3xl/stat-tile-group:grid-flow-col @3xl/stat-tile-group:grid-cols-none"
+      :class="CELLS_CLASS"
       :data-testid="`${testId}__cells`"
     >
       <slot />

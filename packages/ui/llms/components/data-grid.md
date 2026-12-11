@@ -104,7 +104,7 @@
 - Layout: logical utilities only (`start-0`, `ps-` / `pe-`, `text-start` / `text-end`, `border-e`); the frozen first column pins to the inline start edge, the scroll cue sits on the inline edges, and the resize handle sits on the inline end edge of each header.
 - Icons: none of its own; the row checkbox and the empty state are the package's components.
 - Keyboard: `Arrow Left` / `Arrow Right` follow the reading direction (`logicalArrowKey`): under `dir="rtl"` `Arrow Left` moves to the next cell; a resize handle's `Arrow Right` widens under `ltr` and `Arrow Left` widens under `rtl`.
-- User data: cell text renders in a `<bdi>`, so ids, domains and numbers keep their own direction.
+- User data: cell text renders in a `<bdi>`, so ids, domains and numbers keep their own direction; the `<bdi>` takes `text-align: match-parent` (with the `-webkit-` form) and the cell carries the column's alignment, so an English value on a right-to-left page sits on its header's edge and an end-aligned value on the end edge, and a cut value truncates at its own end.
 
 ## Internationalization
 

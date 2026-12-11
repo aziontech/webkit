@@ -28,5 +28,5 @@
  ],
  "sfcFile": "blocks/ai/ai-action-approval/ai-action-approval.vue",
  "guidelinesFile": "blocks/ai/ai-action-approval/guidelines.md",
- "fileSources": ["sample.ts","parts/ai-action-approval-composer.vue","action-approval-copy.ts","composables/use-model-bindings.ts"]
+ "fileSources": ["sample.ts","parts/ai-action-approval-composer.vue","action-approval-copy.ts"]
 }

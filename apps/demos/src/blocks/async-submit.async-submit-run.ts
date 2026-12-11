@@ -41,9 +41,7 @@ export interface AsyncSubmitRunOptions {
   labels?: MaybeRefOrGetter<AsyncSubmitLabels>
   /** The one toast id the run raises, so each state replaces the last. */
   toastId?: string
-  /** How long the run waits before it asks for the outcome, in milliseconds. */
-  durationMs?: number
-  /** How the run ended: the server's answer, or a fixed choice in a prototype. */
+  /** The app's request: resolves with how the run ended once the server answers; a rejection reads as error. */
   outcome: (
     subject: AsyncSubmitRunSubject
   ) => AsyncSubmitRunOutcome | Promise<AsyncSubmitRunOutcome>
@@ -121,9 +119,7 @@ function showOutcome(
 
 export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmitRun {
   const toastId = options.toastId ?? 'async-submit-run'
-  const durationMs = options.durationMs ?? 6000
   const state = reactive<AsyncSubmitRunState>({ status: 'idle', subject: null })
-  let timer: ReturnType<typeof setTimeout> | undefined
   let attempt = 0
 
   const copy = (): AsyncSubmitCopy => ({ ...ASYNC_SUBMIT_COPY, ...toValue(options.labels) })
@@ -162,7 +158,6 @@ export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmi
     if (subject) state.subject = { ...subject }
     const current = state.subject
     if (!current) return
-    clearTimeout(timer)
     attempt += 1
     const run = attempt
     const text = copy()
@@ -171,7 +166,7 @@ export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmi
       id: toastId,
       description: text.toastRunningDescription(`${current.scope ?? REPO.scope}/${current.name}`)
     })
-    timer = setTimeout(() => void finish(run, current), durationMs)
+    void finish(run, current)
   }
 
   const statusOf = (id: string): AsyncSubmitRunStatus =>

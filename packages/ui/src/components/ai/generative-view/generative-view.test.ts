@@ -621,6 +621,19 @@ describe('GenerativeView', () => {
     await expectNoA11yViolations(streaming.container)
   })
 
+  it('keeps inline controls at their own width instead of stretching them across the grid', () => {
+    const root = render(GenerativeView, { props: { tree: [] } }).getByTestId('generative-view')
+    expect(root.className).toContain(
+      '[&>:is([data-slot=button],[data-slot=link],[data-slot=copy-button])]:justify-self-start'
+    )
+    expect(root.className).toContain(
+      '[&>:is([data-slot=badge],[data-slot=tag],[data-slot=severity-tag])]:justify-self-start'
+    )
+    expect(root.className).toContain(
+      '[&>:is([data-slot=priority-tag],[data-slot=status-code],[data-slot=kbd])]:justify-self-start'
+    )
+  })
+
   it('runs an allowed action and ignores an unknown one in the actions example', async () => {
     const result = render(ActionsExample)
     await userEvent.click(await result.findByRole('button', { name: 'Purge cache' }))

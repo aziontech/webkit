@@ -50,6 +50,7 @@
         runs.
       </p>
       <div
+        data-doc-block
         data-doc-chrome
         class="flex flex-wrap gap-(--spacing-sm)"
       >
@@ -72,7 +73,9 @@
         :level="2"
         >Request path</DocHeading
       >
-      <DocFrame caption="A request through a workload, its firewall and its application">
+      <DocFrame
+        caption="A request through an application: its rules send it to cached assets, a function or your API"
+      >
         <Diagram name="applications" />
       </DocFrame>
 
@@ -86,6 +89,7 @@
         <code>POST /v4/workspace/applications/&lt;id&gt;/request_rules</code> to create it.
       </p>
       <CodeBlock
+        data-doc-block
         :tabs="ruleTabs"
         default-value="json"
       />

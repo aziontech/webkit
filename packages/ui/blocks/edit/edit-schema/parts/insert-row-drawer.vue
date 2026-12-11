@@ -37,18 +37,16 @@
   const rowSubmitted = ref(props.defaultSubmitted)
   const isAuto = (column: SchemaEditorColumn) =>
     column.primaryKey && INTEGER_TYPES.includes(column.type)
+  const isRequired = (column: SchemaEditorColumn) =>
+    column.notNull && !isAuto(column) && !column.defaultValue
   const rowError = (column: SchemaEditorColumn) =>
-    rowSubmitted.value &&
-    column.notNull &&
-    !isAuto(column) &&
-    !column.defaultValue &&
-    !String(rowForm[column.name] ?? '').trim()
+    rowSubmitted.value && isRequired(column) && !String(rowForm[column.name] ?? '').trim()
       ? copy.value.cannotBeNull(column.name)
       : ''
   const rowHint = (column: SchemaEditorColumn) => {
     if (isAuto(column)) return copy.value.generatedHint
     if (column.defaultValue) return copy.value.usesDefaultHint(column.defaultValue)
-    return column.notNull ? copy.value.requiredHint : copy.value.storesNullHint
+    return column.notNull ? '' : copy.value.storesNullHint
   }
 
   watch(open, (isOpen) => {
@@ -99,6 +97,7 @@
               v-for="column in table?.columns ?? []"
               :key="column.name"
               :invalid="!!rowError(column)"
+              :required="isRequired(column)"
               :disabled="isAuto(column)"
               :readonly="isAuto(column)"
             >
@@ -117,7 +116,7 @@
                 "
                 autocomplete="off"
               />
-              <Field.Description>{{ rowHint(column) }}</Field.Description>
+              <Field.Description v-if="rowHint(column)">{{ rowHint(column) }}</Field.Description>
               <Field.Error v-if="rowError(column)">{{ rowError(column) }}</Field.Error>
             </Field>
           </fieldset>

@@ -230,6 +230,7 @@
       return {
         '--hero-section-art-width': '100%',
         '--hero-section-art-bleed': '0%',
+        '--hero-section-art-bleed-rtl': '0%',
         '--hero-section-art-trim-top': '0%',
         '--hero-section-art-trim-bottom': '0%'
       }
@@ -245,16 +246,21 @@
       centered = false
     } = ART_BOUNDS[props.illustration] ?? DEFAULT_BOUNDS
     const width = (share * canvas) / (end - start)
-    const bleed = centered
-      ? width * (1 - (start + end) / 2 / canvas) - 0.5
-      : (width * (canvas - end)) / canvas
+    const middle = (start + end) / 2 / canvas
+    const bleed = centered ? width * (1 - middle) - 0.5 : (width * (canvas - end)) / canvas
+    const bleedRtl = centered ? width * middle - 0.5 : (width * start) / canvas
     return {
       '--hero-section-art-width': percent(width),
       '--hero-section-art-bleed': percent(bleed),
+      '--hero-section-art-bleed-rtl': percent(bleedRtl),
       '--hero-section-art-trim-top': percent((width * top) / canvas),
       '--hero-section-art-trim-bottom': percent(rows ? (width * (rows - bottom)) / canvas : 0)
     }
   })
+
+  const ART_CLASS =
+    'w-full [--hero-section-art-edge:var(--hero-section-art-bleed)] rtl:[--hero-section-art-edge:var(--hero-section-art-bleed-rtl)] ' +
+    'md:-mt-(--hero-section-art-trim-top) md:-mb-(--hero-section-art-trim-bottom) md:w-(--hero-section-art-width) md:max-w-none md:shrink-0 md:-me-(--hero-section-art-edge)'
 
   const portrait = computed(() => Boolean(props.image && props.image.height > props.image.width))
 
@@ -377,7 +383,7 @@
       >
         <div
           :style="artStyle"
-          class="w-full md:-mt-(--hero-section-art-trim-top) md:-mb-(--hero-section-art-trim-bottom) md:w-(--hero-section-art-width) md:max-w-none md:shrink-0 md:-me-(--hero-section-art-bleed)"
+          :class="ART_CLASS"
         >
           <Illustration
             v-if="illustration"

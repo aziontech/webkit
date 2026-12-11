@@ -71,7 +71,8 @@ export const DEPLOY_DRAWER_COPY = {
   searchDomains: 'Search domains',
 
   toastEdit: 'Edit',
-  toastRedeploy: 'Redeploy'
+  toastRedeploy: 'Redeploy',
+  toastFailed: "The deployment didn't finish. Nothing changed."
 }
 
 export type DeployDrawerCopy = typeof DEPLOY_DRAWER_COPY

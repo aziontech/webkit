@@ -128,6 +128,7 @@
     },
     { immediate: true }
   )
+  const refreshing = computed(() => props.loading && items.value.length > 0)
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
 
   const teamsLabel = (values: string[]): string =>
@@ -332,7 +333,7 @@
                 icon="az az-refresh"
                 variant="outline"
                 size="medium"
-                :loading="loading"
+                :loading="refreshing"
                 :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />

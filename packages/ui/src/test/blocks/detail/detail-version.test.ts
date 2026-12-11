@@ -245,13 +245,13 @@ describe('detail-version#VersionHistory', () => {
     }
   })
 
-  it('shows each source file size through FileSize and a dash for a folder', () => {
+  it('shows each source file size through FileSize and the same dash for a folder size and date', () => {
     render(Source)
     const table = screen.getByRole('table', { name: 'Source files' })
     const sizes = Array.from(table.querySelectorAll('[data-slot="file-size"]'))
     expect(sizes.map((size) => size.getAttribute('value'))).toContain('6144')
     const folder = within(table).getByRole('button', { name: 'Open assets/' })
-    expect(folder.closest('tr')?.textContent).toContain('-')
+    expect(folder.closest('tr')?.textContent?.match(/—/g)).toHaveLength(2)
   })
 })
 

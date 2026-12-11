@@ -125,12 +125,23 @@ const TOKEN_CHECKS = [
     id: 'rtl-double-flip',
     wide: true,
     regex:
-      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-down|caret)-(?:left|right)|arrow-(?:left|right)-to-line|log-in|log-out|reply|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
+      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-(?:down|up)|caret)-(?:left|right)|arrow-(?:left|right)-to-line|delete-left|forward|log-in|log-out|reply|send|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
     message:
       'rtl:rotate-180 on a directional icon. `@aziontech/ui/styles` already mirrors every ' +
       'directional `az-*` glyph under RTL with `scale: -1 1`; adding a rotation composes with ' +
       'it and the arrow points the WRONG way. Drop the rotation (or use `rtl:-scale-x-100`, ' +
       'which sets the same scale) (contributing/rules/styling.md).'
+  },
+  {
+    id: 'truncate-tight-code',
+    wide: true,
+    regex:
+      /(["'`])(?=[^"'`]*(?<![\w-])(?:truncate|line-clamp-\d+|text-ellipsis)(?![\w-]))[^"'`]*?(?<![\w-])(?:[^\s"'`]*:)?text-label-code-(?:sm|md|lg)(?![\w-])|(["'`])(?=[^"'`]*(?<![\w-])text-label-code-(?:sm|md|lg)(?![\w-]))[^"'`]*?(?<![\w-])(?:truncate|line-clamp-\d+|text-ellipsis)(?![\w-])/g,
+    message:
+      'A truncating line in a text-label-code-* class. The code label roles have line-height 1, so ' +
+      'the overflow clip of truncate or line-clamp cuts the descenders (g, p, y, the underscore) ' +
+      'off a single line. A truncating code value uses a code role with a real line height ' +
+      '(text-body-code-sm), or does not truncate (contributing/rules/styling.md).'
   },
   {
     id: 'off-brand-orange',

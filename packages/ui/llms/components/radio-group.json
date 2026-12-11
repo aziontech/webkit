@@ -37,7 +37,7 @@
   "Use `orientation=\"horizontal\"` only for two or three short options; longer lists read better stacked.",
   "Set `name` whenever the form posts natively; without it the radios share a generated name that is still submitted.",
   "Do not compose radios by hand (a `Field.Label` choice card around a bare radio): every radio is a `RadioGroup.Item` inside a `RadioGroup`.",
-  "With `variant=\"card\"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a \"Recommended\" tag. Use `orientation=\"horizontal\"` for cards that share a row; they wrap at 12rem.",
+  "With `variant=\"card\"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a \"Recommended\" tag. Use `orientation=\"horizontal\"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.",
   "Pass `options` when the list is data (a plan catalog, roles from an API); the `option` slot replaces an option's label, for a custom body such as an avatar."
  ],
  "props": [

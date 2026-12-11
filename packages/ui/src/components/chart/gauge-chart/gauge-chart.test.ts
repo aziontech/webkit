@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -119,6 +121,41 @@ describe('GaugeChart', () => {
     expect(figures.every((figure) => /^[\d.,]+$/.test(figure ?? ''))).toBe(true)
     expect(units.length).toBe(figures.length)
     expect(new Set(units)).toEqual(new Set(['ms']))
+  })
+
+  it.each([224, 288])(
+    'grows the failed-load frame to its card at %ipx, so Try again is never clipped',
+    async (width) => {
+      const view = render({
+        render: () =>
+          h('div', { style: `width: ${width}px` }, [
+            h(GaugeChart, {
+              value: null,
+              label: 'Cache hit ratio',
+              error: 'The metrics service did not answer. Check your connection and try again.',
+              onRetry: () => undefined
+            })
+          ])
+      })
+      const frame = view.getByTestId('gauge-chart__placeholder').getBoundingClientRect()
+      const card = view.getByTestId('gauge-chart__error').getBoundingClientRect()
+      const retry = view.getByRole('button', { name: 'Try again' }).getBoundingClientRect()
+      expect(card.top).toBeGreaterThanOrEqual(frame.top)
+      expect(card.bottom).toBeLessThanOrEqual(frame.bottom)
+      expect(retry.bottom).toBeLessThanOrEqual(frame.bottom)
+    }
+  )
+
+  it('keeps the small dial label on one line, clear of the arc', async () => {
+    const view = render({
+      render: () =>
+        h('div', { style: 'width: 160px' }, [
+          h(GaugeChart, { value: 38, max: 200, size: 'small', label: 'Edge latency, p50' })
+        ])
+    })
+    const label = view.getByTestId('gauge-chart__label')
+    const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight)
+    expect(label.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5)
   })
 
   it('offers Try again in the States example error and draws the data once it is pressed', async () => {

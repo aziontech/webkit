@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 13dfa3982a25325ccf1d67061aa671cca4b71dd6f83a9eafcd4883216c5dbecf
+checksum: 2d470ad22d614149fa37c673b369029eb45de55541d531d780c43e2887b6c0e3
 created: 2026-06-26
 last_updated: 2026-12-11
 ---
@@ -196,28 +196,28 @@ Sub-menus and checkable options:
   - Props: `label: string` default `''` — plain-text label; falls back to the default slot. `disabled: boolean` default `false` — the row cannot open its sub-menu and applies disabled tokens.
   - Events: _none_.
   - Slots: `default` (rich label), `leading` (icon before the label).
-- `dropdown-menu-sub-content/dropdown-menu-sub-content.vue` — the nested panel. Teleported to `body` and positioned by the shared `usePlacement` against the sub-trigger at `side="end"` + `align="start"` (the right side in ltr, the left side under rtl), flipping to the other side when it does not fit; the same surface, border, shadow and motion as the top-level panel, `role="menu"` labelled by the sub-trigger. It is its own menu level: `Down` / `Up` / `Home` / `End` move inside it, `ArrowLeft` (`ArrowRight` under rtl) and `Esc` close it and return focus to the sub-trigger, `Tab` closes the whole menu. Clicks inside it never dismiss the menu. When neither side of the parent has room for it (a phone), it is not teleported: it opens inline under its sub-trigger, indented, without border or shadow (`data-inline`), its list a `role="group"` labelled by the sub-trigger inside the parent menu, so it never covers the row that opened it; the keyboard is unchanged.
+- `dropdown-menu-sub-content/dropdown-menu-sub-content.vue` — the nested panel. Teleported to `body` and positioned by the shared `usePlacement` against the sub-trigger at `side="end"` + `align="start"` (the right side in ltr, the left side under rtl), flipping to the other side when it does not fit, and placed again whenever the panel that holds its sub-trigger moves or ends its open motion (a `default-open` sub-menu opens beside the trigger's final box, never the scaled one, and follows a `ContextMenu` to the pointer); the same surface, border, shadow and motion as the top-level panel, `role="menu"` labelled by the sub-trigger. It is its own menu level: `Down` / `Up` / `Home` / `End` move inside it, `ArrowLeft` (`ArrowRight` under rtl) and `Esc` close it and return focus to the sub-trigger, `Tab` closes the whole menu. Clicks inside it never dismiss the menu. When neither side of the parent has room for it (a phone), it is not teleported: it opens inline under its sub-trigger, indented, without border or shadow (`data-inline`), its list a `role="group"` labelled by the sub-trigger inside the parent menu, so it never covers the row that opened it; the keyboard is unchanged.
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — one or more `<DropdownMenu.Group>` (groups render into this panel exactly as they do at the top level), which may hold further `<DropdownMenu.Sub>`.
 
 ## Props
 
-| Prop               | Type                                                                   | Default    | Required | JSDoc                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `side`             | `DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
-| `align`            | `DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)                   | `'start'`  | false    | Alignment along the trigger edge.                                                                                              |
-| `sideOffset`       | `number`                                                               | `4`        | false    | Pixel gap between the trigger and the panel.                                                                                   |
-| `disabled`         | `boolean`                                                              | `false`    | false    | Prevents the trigger from opening the panel and applies disabled tokens.                                                       |
-| `defaultOpen`      | `boolean`                                                              | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                 |
-| `items`            | `DropdownMenuItemData[]`                                               | `[]`       | false    | Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group.                |
-| `loading`          | `boolean`                                                              | `false`    | false    | The actions are loading: the panel shows the loading row and the menu is busy.                                                 |
-| `error`            | `string`                                                               | `''`       | false    | Message of a failed load; non-empty shows it with a Try again button that emits `retry`.                                       |
-| `moreRows`         | `boolean`                                                              | `false`    | false    | More actions exist after the last one: a Load more button emits `load-more`.                                                   |
-| `loadingMore`      | `boolean`                                                              | `false`    | false    | The next actions are loading: a loading-more row replaces the Load more button.                                                |
-| `emptyTitle`       | `string`                                                               | `''`       | false    | Text shown when the menu has no items; empty uses the locale catalog.                                                          |
-| `emptyDescription` | `string`                                                               | `''`       | false    | Supporting line under the empty title.                                                                                         |
-| `noMatch`          | `string`                                                               | `''`       | false    | Text shown when a search narrows the items to none; set it only while a search is active.                                      |
+| Prop               | Type                                                                   | Default    | Required | JSDoc                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `side`             | `DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
+| `align`            | `DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)                   | `'start'`  | false    | Alignment along the trigger edge.                                                                                                 |
+| `sideOffset`       | `number`                                                               | `4`        | false    | Pixel gap between the trigger and the panel.                                                                                      |
+| `disabled`         | `boolean`                                                              | `false`    | false    | Prevents the trigger from opening the panel and applies disabled tokens.                                                          |
+| `defaultOpen`      | `boolean`                                                              | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                    |
+| `items`            | `DropdownMenuItemData[]`                                               | `[]`       | false    | Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group.                   |
+| `loading`          | `boolean`                                                              | `false`    | false    | The actions are loading: the panel shows the loading row and the menu is busy.                                                    |
+| `error`            | `string`                                                               | `''`       | false    | Message of a failed load; non-empty shows it with a Try again button that emits `retry`.                                          |
+| `moreRows`         | `boolean`                                                              | `false`    | false    | More actions exist after the last one: a Load more button emits `load-more`.                                                      |
+| `loadingMore`      | `boolean`                                                              | `false`    | false    | The next actions are loading: a loading-more row replaces the Load more button.                                                   |
+| `emptyTitle`       | `string`                                                               | `''`       | false    | Text shown when the menu has no items; empty uses the locale catalog.                                                             |
+| `emptyDescription` | `string`                                                               | `''`       | false    | Supporting line under the empty title.                                                                                            |
+| `noMatch`          | `string`                                                               | `''`       | false    | Text shown when a search narrows the items to none; set it only while a search is active.                                         |
 
 ## v-model
 

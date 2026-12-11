@@ -11,9 +11,11 @@
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
+  import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
+  import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatConnection,
     type AiChatInterrupt,
@@ -36,8 +38,6 @@
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
   import type { AiChatDrawerWorkload } from './chat-drawer-workload'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
-  import { useModelBindings } from './composables/use-model-bindings'
-  import { useTurnStatus } from './composables/use-turn-status'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -249,7 +249,7 @@
     const context = contextOptions.value.find((option) => option.value === contextKey.value)
     return context ? copy.value.askAbout(context.label) : copy.value.askAnything
   })
-  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({
     turns,
     loading: () => props.loading,
     error: () => props.error,

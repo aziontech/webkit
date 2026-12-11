@@ -12,7 +12,7 @@
   },
   {
    "name": "AutoPlacement",
-   "summary": "`side=\"auto\"` lets the popover choose the side with the most room at open time. The four triggers below all use the same value. Click one to open its panel: each, anchored near a different viewport corner, resolves toward the side with the most available space.",
+   "summary": "`side=\"auto\"` opens the panel below its trigger, and above it when there is no room below inside the window or the scrolling area that holds it. In this scrolling list, the rows near the top open below and the rows at the bottom edge open above.",
    "file": "examples/popover/auto-placement.vue"
   }
  ]

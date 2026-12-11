@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from '@testing-library/vue'
+import { cleanup, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DnsZoneEmpty from '../../../blocks/detail/detail-dns-zone/variants/empty.vue'
@@ -27,10 +27,7 @@ describe('the load states of the detail blocks', () => {
     }
   )
 
-  it.each([
-    ['detail-dns-zone', DnsZoneError, "Couldn't load the records."],
-    ['detail-domains-card', DomainsCardError, "Couldn't load the domains."]
-  ])(
+  it.each([['detail-dns-zone', DnsZoneError, "Couldn't load the records."]])(
     '%s shows a failed load as a danger alert with Retry, never as empty',
     async (_name, variant, copy) => {
       const view = render(variant)
@@ -48,6 +45,19 @@ describe('the load states of the detail blocks', () => {
       expect(view.container.textContent).not.toContain('0 domains')
     }
   )
+
+  it('detail-domains-card shows a failed load in the table frame with Try again, never as empty', async () => {
+    const view = render(DomainsCardError)
+    const failed = await waitFor(() => {
+      const table = view.container.querySelector<HTMLElement>('[data-slot="data-table"]')
+      expect(table?.textContent ?? '').toContain("Couldn't load the domains.")
+      return table as HTMLElement
+    })
+    expect(within(failed).getByRole('button', { name: 'Try again' })).toBeTruthy()
+    expect(view.container.querySelector('[data-slot="alert"]')).toBeNull()
+    expect(view.container.textContent).not.toContain('No domains yet')
+    expect(view.container.textContent).not.toContain('0 domains')
+  })
 
   it('detail-dns-zone says No records yet with both ways to add one', async () => {
     const view = render(DnsZoneEmpty)

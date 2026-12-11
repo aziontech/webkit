@@ -38,7 +38,9 @@
   const ROOT_CLASS =
     'grid gap-px bg-(--border-default) ' +
     'data-[mobile-columns=1]:grid-cols-1 data-[mobile-columns=2]:grid-cols-2 ' +
-    'data-[columns=2]:sm:grid-cols-2 data-[columns=3]:sm:grid-cols-2 data-[columns=3]:lg:grid-cols-3 data-[columns=4]:sm:grid-cols-2 data-[columns=4]:lg:grid-cols-4'
+    'data-[columns=2]:sm:grid-cols-2 data-[columns=3]:sm:grid-cols-2 data-[columns=3]:lg:grid-cols-3 data-[columns=4]:sm:grid-cols-2 data-[columns=4]:lg:grid-cols-4 ' +
+    'data-[mobile-columns=2]:[&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 ' +
+    'data-[columns=3]:lg:[&>*:last-child:nth-child(odd)]:col-span-1 data-[columns=4]:lg:[&>*:last-child:nth-child(odd)]:col-span-1'
 </script>
 
 <template>

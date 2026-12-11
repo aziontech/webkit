@@ -127,7 +127,9 @@
               />
               {{ lane.title }}
             </h2>
-            <p class="m-0 max-w-(--container-md) text-pretty text-heading-sm text-(--text-default)">
+            <p
+              class="m-0 max-w-(--container-md) text-pretty text-heading-xs text-(--text-default) md:text-heading-sm"
+            >
               {{ lane.description }}
             </p>
           </div>
@@ -203,6 +205,7 @@
         v-for="channel in channels"
         :key="channel.title"
         variant="canvas"
+        class="sm:max-lg:last:odd:not-first:col-span-2"
       >
         <FeatureItem
           :heading-level="2"

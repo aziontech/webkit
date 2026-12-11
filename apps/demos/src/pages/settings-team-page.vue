@@ -44,6 +44,7 @@
 <template>
   <EditTeamPage
     v-if="team"
+    class="max-h-(--demo-viewport-height)"
     :key="id"
     :team="team"
     :users="teamUsers"

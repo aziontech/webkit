@@ -171,8 +171,17 @@
         >
           <template #cell-title="{ row }">
             <code
-              class="rounded-(--shape-control) border border-(--border-default) bg-(--bg-hover) px-(--spacing-xs) py-0.5 text-label-code-sm text-(--text-default)"
-              >{{ row.title }}</code
+              dir="ltr"
+              :class="[
+                'inline-block max-w-full whitespace-normal rounded-(--shape-control) border',
+                'border-(--border-default) bg-(--bg-hover) px-(--spacing-xs) py-0.5',
+                'text-label-code-sm text-(--text-default)'
+              ]"
+              ><template
+                v-for="(part, index) in row.title.split('_')"
+                :key="index"
+                ><template v-if="index">_<wbr /></template>{{ part }}</template
+              ></code
             >
           </template>
         </DataTable>

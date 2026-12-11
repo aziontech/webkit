@@ -30,6 +30,13 @@
    "doc": "Shows placeholder cards and sets aria-busy while true."
   },
   {
+   "name": "loadingFields",
+   "type": "number",
+   "default": "3",
+   "required": "false",
+   "doc": "Label and value rows each placeholder card draws while loading; match the fields the cards show."
+  },
+  {
    "name": "error",
    "type": "string",
    "default": "''",

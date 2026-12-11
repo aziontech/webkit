@@ -121,7 +121,9 @@ what they already did.
 Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
 with no description reads as centred against its dot rather than hanging above it; and the connector
 keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible
-even when the row carries nothing but its title.
+even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both
+dots: it starts that far under its own dot and runs to the bottom of its step, which is that far
+above the next dot.
 
 ## Accessibility
 

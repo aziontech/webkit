@@ -108,7 +108,7 @@
       hideable: false
     },
     { accessorKey: 'permissionNames', header: copy.value.columnPermissions, grow: 2 },
-    { accessorKey: 'members', header: copy.value.columnMembers, sortable: true, minWidth: 100 },
+    { accessorKey: 'members', header: copy.value.columnMembers, sortable: true, minWidth: 120 },
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 110, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
   ])

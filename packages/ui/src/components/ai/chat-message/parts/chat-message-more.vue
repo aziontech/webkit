@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { type ComponentPublicInstance, computed, ref, useAttrs, useTemplateRef } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -28,7 +28,7 @@
     disabled?: boolean
   }
 
-  withDefaults(defineProps<ChatMessageMoreProps>(), {
+  const props = withDefaults(defineProps<ChatMessageMoreProps>(), {
     showFeedback: false,
     feedback: null,
     retryable: false,
@@ -48,15 +48,31 @@
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'chat-message-more'
   })
+
+  const groupsKey = computed(() => `${props.showFeedback}-${props.retryable || props.branchable}`)
+
+  const open = ref(false)
+  const triggerEl = useTemplateRef<ComponentPublicInstance>('triggerEl')
+
+  function onSelect(event: MouseEvent | KeyboardEvent, value: string | number): void {
+    emit('select', event, value)
+    if (value !== 'up' && value !== 'down') return
+    open.value = false
+    const trigger: unknown = triggerEl.value?.$el
+    if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+  }
 </script>
 
 <template>
   <DropdownMenu
+    :key="groupsKey"
+    v-model:open="open"
     align="start"
-    @select="(event, value) => emit('select', event, value)"
+    @select="onSelect"
   >
     <DropdownMenuTrigger>
       <IconButton
+        ref="triggerEl"
         icon="az az-ellipsis"
         :aria-label="t('chatMessage.more')"
         variant="ghost"
@@ -64,10 +80,13 @@
         :data-testid="testId"
       />
     </DropdownMenuTrigger>
-    <DropdownMenuGroup>
+    <DropdownMenuGroup
+      v-if="showFeedback"
+      key="feedback"
+    >
       <DropdownMenuItem
-        v-if="showFeedback"
         value="up"
+        type="radio"
         :label="t('chatMessage.goodResponse')"
         :selected="feedback === 'up'"
       >
@@ -80,8 +99,8 @@
       </DropdownMenuItem>
       <DropdownMenuItem
         key="dropdown-menu-item-2"
-        v-if="showFeedback"
         value="down"
+        type="radio"
         :label="t('chatMessage.badResponse')"
         :selected="feedback === 'down'"
       >
@@ -92,6 +111,11 @@
           />
         </template>
       </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuGroup
+      v-if="retryable || branchable"
+      key="actions"
+    >
       <DropdownMenuItem
         key="dropdown-menu-item-3"
         v-if="retryable"

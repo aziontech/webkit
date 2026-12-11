@@ -54,7 +54,7 @@
    "type": "ClientStoryColumnsSectionCell[]",
    "default": "[]",
    "required": "false",
-   "doc": "The stories, in order; each is `{ name, logo, href, story, brand?, logoTreatment?, logoWidth? }` where `brand` is `{ base, glow, ink? }` (CSS colours painting the face, `ink` `'dark'` or `'light'`) and defaults to the client registry's colours for `name`, `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`), and `logoWidth` (read by `reveal=\"hover\"`) sizes the mark as a share of the card."
+   "doc": "The stories, in order; each is `{ name, logo, href, story, brand?, logoTreatment?, logoWidth? }` where `brand` is `{ base, glow, ink? }` (CSS colours painting the face, `ink` `'dark'` or `'light'`) and defaults to the client registry's colours for `name`, `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`; left out, it is `'knockout'` on a face a white mark would all but vanish on (under 1.5:1 against white, such as Dafiti's white), so a reversed mark never vanishes, and `'color'` otherwise), and `logoWidth` (read by `reveal=\"hover\"`) sizes the mark as a share of the card."
   },
   {
    "name": "reveal",

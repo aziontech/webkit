@@ -65,6 +65,7 @@
     :data-testid="`${testId}__scroll`"
     :data-overflow-start="overflowStart > 0 && !stateShown ? '' : undefined"
     :data-overflow-end="overflowEnd > 0 && !stateShown ? '' : undefined"
+    :style="{ '--table-fade-end-width': `${overflowEnd}px` }"
     class="group/scroll relative flex min-h-0 min-w-0 flex-col"
   >
     <ScrollArea
@@ -137,6 +138,7 @@
       :class="FADE_START_CLASS"
     />
     <span
+      v-if="overflowEndInset === 0"
       aria-hidden="true"
       :data-testid="`${testId}__fade-end`"
       :style="{ insetInlineEnd: `${overflowEndInset}px`, width: `${overflowEnd}px` }"
@@ -150,7 +152,7 @@
         insetInlineEnd: `${overflowEndInset}px`,
         top: `${headBox.top}px`,
         width: `${overflowEnd}px`,
-        height: `${headBox.height}px`
+        height: `calc(${headBox.height}px - var(--border-width-default))`
       }"
       :class="FADE_END_HEAD_CLASS"
     />

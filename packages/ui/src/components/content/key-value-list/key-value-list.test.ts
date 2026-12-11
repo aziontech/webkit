@@ -345,4 +345,39 @@ describe('KeyValueList', () => {
       expect(columnsIn(700, 4)).toBe(2)
     })
   })
+  describe('right-to-left', () => {
+    const xOf = (root: Element, text: string): number => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const start = node.textContent?.indexOf(text) ?? -1
+        if (start < 0) continue
+        const range = document.createRange()
+        range.setStart(node, start)
+        range.setEnd(node, start + text.length)
+        return range.getBoundingClientRect().left
+      }
+      throw new Error(`no text ${text}`)
+    }
+
+    it('keeps a value in its own direction, so a price reads "$0.00 / month" on an rtl page', () => {
+      const { container } = render({
+        components: { Split },
+        template: '<div dir="rtl" style="width: 480px"><Split /></div>'
+      })
+      const value = container.querySelectorAll('dd')[0] as HTMLElement
+      expect(value.querySelector('bdi')?.getAttribute('dir')).toBe('auto')
+      expect(xOf(value, '$0.00')).toBeLessThan(xOf(value, 'month'))
+    })
+
+    it('keeps the value at the end edge of an rtl split row', () => {
+      const { container } = render({
+        components: { Split },
+        template: '<div dir="rtl" style="width: 480px"><Split /></div>'
+      })
+      const row = container.querySelector('[data-slot="key-value-list-item"]') as HTMLElement
+      const term = row.querySelector('dt') as HTMLElement
+      const value = row.querySelector('dd') as HTMLElement
+      expect(value.getBoundingClientRect().right).toBeLessThan(term.getBoundingClientRect().left)
+    })
+  })
 })

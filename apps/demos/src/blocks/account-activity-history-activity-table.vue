@@ -78,7 +78,7 @@
         <template #cell-event="{ row, value }">
           <div class="flex min-w-0 flex-col">
             <span
-              class="line-clamp-2 sm:truncate"
+              class="line-clamp-2 max-w-full self-start whitespace-normal break-words sm:truncate"
               dir="auto"
               >{{ value }}</span
             >
@@ -146,7 +146,10 @@
             </template>
           </EmptyState>
         </template>
-        <template #pagination>
+        <template
+          v-if="paginationProps.total > 0"
+          #pagination
+        >
           <DataTablePagination
             v-bind="paginationProps"
             manual

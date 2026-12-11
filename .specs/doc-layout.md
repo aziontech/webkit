@@ -3,9 +3,9 @@ name: doc-layout
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 8eaec98441d58cb4dc484af035c418a6b7d496d3669b9a5f3242ee07c7cd1829
+checksum: 1b5cb13cafa16a521327ed888b6f6eb533a344e335241c2c838fd7b33d9e128e
 created: 2026-11-12
 last_updated: 2026-12-11
 ---
@@ -201,7 +201,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 ## Responsive
 
 - Breakpoints (viewport, because the layout is the page): the navigation rail shows from `lg`, resizable and collapsible, and is a drawer below (no resize or collapse there); the outline rail shows from `xl`, and below it the outline is a collapsed "On this page" disclosure above the article; the section links show from `lg`. Under a header narrower than `24rem` (the header's `@container`) the `Docs` badge beside the mark is hidden, so it never slides under the search button. The header is an `@container`, so `SearchTrigger collapsible` folds to the magnifier on a narrow header.
-- Header: the search and the `actions` slot always sit at the inline end, pushed there by an empty `AppHeader.Center`; at every width the mark stays at the start and the search never moves next to it.
+- Header: the search and the `actions` slot always sit at the inline end, pushed there by an empty `AppHeader.Center`; at every width the mark stays at the start and the search never moves next to it. The start region keeps its content's width and the end region gives way instead: when the header runs out of room (a tablet width with a long `actions` slot), the unfolded search field shrinks first, so it never paints over the mark or its badge.
 - Narrow: the article takes the full width; the outline opens from the "On this page" disclosure above it, and the end rail content (`aside`) renders once under the article, before the footer, so a call to action never disappears on a tablet or a phone.
 - Touch: menu button and search are 32 px controls, 44 px on coarse pointers through their components.
 - Reflow: no horizontal scroll at 320 px; the document scrolls, never an inner region.

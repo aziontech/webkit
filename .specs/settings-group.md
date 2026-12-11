@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 01f3537b397a56daf40db34c079485c352eb04456e0d0a45eb68a9c63037e46f
-spec_version: 12
+checksum: 65a2079a547325abe520a6d23467d3105af70ed5e0c5d80df4bb86d3622cbb10
+spec_version: 13
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # SettingsGroup — Component Spec
@@ -131,15 +131,15 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                        |
-| ---------------- | ---------------------------------------- |
-| title            | `.text-title-sm` · `var(--text-default)` |
-| band gap         | `var(--layout-section-gap)`              |
-| heading-body gap | `var(--spacing-md)`                      |
-| body gap         | `var(--spacing-lg)`                      |
-| copy-link glyph  | `.text-body-xs` · `var(--text-muted)`    |
-| copy-link shape  | `var(--shape-button)`                    |
-| ring             | `var(--ring-color)`                      |
+| Region           | Token (TOKENS.md)                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| title            | `.text-title-sm` · `var(--text-default)`                                           |
+| band gap         | `var(--layout-section-gap)`, above a group that follows another SettingsGroup only |
+| heading-body gap | `var(--spacing-md)`                                                                |
+| body gap         | `var(--spacing-lg)`                                                                |
+| copy-link glyph  | `.text-body-xs` · `var(--text-muted)`                                              |
+| copy-link shape  | `var(--shape-button)`                                                              |
+| ring             | `var(--ring-color)`                                                                |
 
 ## Theme gaps
 

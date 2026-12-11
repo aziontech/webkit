@@ -19,7 +19,7 @@ afterEach(() => cleanup())
 const NARROW_HIDDEN = '@max-sm/table:hidden'
 
 const cases: [string, Component, string[]][] = [
-  ['account-activity-history', AccountActivityHistory, ['Category', 'User', 'IP address', 'Date']],
+  ['account-activity-history', AccountActivityHistory, ['Date', 'Category', 'User', 'IP address']],
   ['account-mfa-settings', AccountMfaSettings, ['MFA', 'Method', 'Set up']],
   ['account-personal-tokens', AccountPersonalTokens, ['Status']],
   ['account-team-permissions', AccountTeamPermissions, ['Status']],

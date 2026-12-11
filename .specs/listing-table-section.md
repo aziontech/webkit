@@ -6,8 +6,8 @@ status: implemented
 spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 30fb50abb88df2df0ce73e666600e981f9ceb09ea0cc598e77bdc015c45b1ff4
+last_updated: 2026-12-11
+checksum: 004712d69fd166442d850f137f9f88ecef7b18890b9b746d68e875f24458dcc7
 ---
 
 # ListingTableSection — Component Spec
@@ -88,7 +88,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 - Visual states: `default`, `hover` (row fill `var(--bg-hover)` in both the table and the list)
 - Whole-row navigation: a click on a row outside its link is forwarded to the link, keeping `ctrl`/`meta`/`shift`/`alt`; a click that ends a text selection is not forwarded
-- Metadata cells (every column after the first) render `text-overline-sm`, truncated to one line, with their full value as `title`
+- Metadata cells (every column after the first) render `text-overline-sm`, wrapped and clamped to two lines (`line-clamp-2`), with their full value as `title`; the first column's link wraps (`text-pretty`) and the row grows, so a long role never runs into the next column
 - Empty: when `data` or `columns` is empty the band renders nothing — not the header, not the frame
 - The header renders only when `title` is set; the footer button only when `primaryAction` is set
 - Below `sm` the table is hidden and the rows render as an item list
@@ -143,7 +143,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 - Container queries: none.
 - Narrow (< `sm`): the table is hidden and the rows render as an item list, the description in the small overline, the button full width.
 - Touch: each phone row is a whole-item link; each table row is a whole-row target.
-- Reflow: no horizontal scroll at 320 px; metadata truncates instead of widening the table, its full text in the tooltip.
+- Reflow: no horizontal scroll at 320 px; from `sm` to `lg` the role wraps and metadata clamps to two lines instead of widening the table, its full text in the tooltip.
 
 ## Performance
 

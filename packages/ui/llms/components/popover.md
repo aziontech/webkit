@@ -44,7 +44,7 @@
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'start'` and `'end'` fall back below, then above, the trigger when neither horizontal side fits (a phone); `'auto'` opens below, or above when there is no room below inside the clipping boundary (the window, or the scrolling ancestor that holds the trigger). |
 | `align` | `PopoverAlign` | `'start'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `4` | false | Pixel gap between the trigger and the panel. |
 | `disabled` | `boolean` | `false` | false | Prevents the trigger from opening the panel and applies disabled tokens. |

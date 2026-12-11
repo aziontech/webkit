@@ -68,9 +68,10 @@ export const VARIABLES_COPY = {
   markSecret: 'Mark as secret',
   unmarkSecret: 'Unmark as secret',
   editLimit: 'Edit one variable at a time.',
-  entryExample: 'For example, the key API_URL with the value https://api.example.com.',
-  pasteIntoKeyHint:
-    'Paste JSON or .env contents into an empty key field to create one row per variable.',
+  entryHint: (canPaste: boolean) =>
+    canPaste
+      ? 'For example, the key API_URL with the value https://api.example.com. Paste JSON or .env contents into an empty key field to create one row per variable.'
+      : 'For example, the key API_URL with the value https://api.example.com.',
   jsonAriaLabel: 'Variables JSON',
   jsonFormatHint: 'Use a JSON object format, for example:',
   secretHint:

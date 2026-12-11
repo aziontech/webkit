@@ -6,6 +6,7 @@ import { page } from 'vitest/browser'
 import { h } from 'vue'
 
 import DefaultExample from '../../../../examples/plan-comparison-section/default.vue'
+import SupportTiersExample from '../../../../examples/plan-comparison-section/support-tiers.vue'
 
 const settle = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -96,6 +97,21 @@ describe('PlanComparisonSection', () => {
       const barBottom = getByTestId('bar').getBoundingClientRect().bottom
       const headTop = root.querySelector('thead th')?.getBoundingClientRect().top ?? Number.NaN
       expect(headTop).toBeCloseTo(barBottom, 0)
+    })
+  })
+
+  describe('the plan actions (styled)', () => {
+    it('lines every plan action up at the foot of the header row, whatever its description length', async () => {
+      await page.viewport(1280, 900)
+      const { getByTestId } = render(SupportTiersExample)
+      await settle()
+
+      const buttons = [
+        ...getByTestId('plan-comparison-section').querySelectorAll<HTMLElement>('thead th a')
+      ]
+      expect(buttons.length).toBeGreaterThan(1)
+      const bottoms = buttons.map((button) => Math.round(button.getBoundingClientRect().bottom))
+      expect(new Set(bottoms).size).toBe(1)
     })
   })
 })

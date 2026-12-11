@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -97,5 +99,24 @@ describe('PlanFeatureList', () => {
     const view = render(example)
 
     await expectNoA11yViolations(view.container)
+  })
+  it('starts every label and description at the check mark on an rtl page', () => {
+    const host = document.createElement('div')
+    host.setAttribute('dir', 'rtl')
+    host.style.width = '1240px'
+    document.body.appendChild(host)
+    const view = render(WithDescriptions, { container: host })
+    for (const item of view.getAllByTestId('plan-feature-list__item')) {
+      const check = item.querySelector('i') as HTMLElement
+      const column = check.nextElementSibling as HTMLElement
+      const start = column.getBoundingClientRect().right
+      expect(start).toBeLessThanOrEqual(check.getBoundingClientRect().left)
+      for (const text of column.querySelectorAll('span')) {
+        expect(text.matches(':dir(ltr)')).toBe(true)
+        expect(Math.abs(text.getBoundingClientRect().right - start)).toBeLessThan(1)
+      }
+    }
+    view.unmount()
+    host.remove()
   })
 })

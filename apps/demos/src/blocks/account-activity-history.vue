@@ -103,9 +103,9 @@
       header: copy.value.event,
       principal: true,
       hideable: false,
-      grow: 2,
-      minWidth: 240
+      grow: 2
     },
+    { accessorKey: 'at', header: copy.value.date, sortable: true, minWidth: 150, narrow: false },
     {
       accessorKey: 'category',
       header: copy.value.category,
@@ -114,8 +114,7 @@
       narrow: false
     },
     { accessorKey: 'user', header: copy.value.user, sortable: true, minWidth: 200, narrow: false },
-    { accessorKey: 'ip', header: copy.value.ip, minWidth: 150, narrow: false },
-    { accessorKey: 'at', header: copy.value.date, sortable: true, minWidth: 150, narrow: false }
+    { accessorKey: 'ip', header: copy.value.ip, minWidth: 150, narrow: false }
   ])
 
   const {

@@ -1128,6 +1128,17 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
+    it('binds dir="auto" on the search input only once it holds text, and leaves a one-line field without data-wrapped', async () => {
+      const { getByRole, getByTestId } = render(FieldHarness, { props: { searchable: true } })
+      const input = getByRole('combobox') as HTMLInputElement
+      expect(input.hasAttribute('dir')).toBe(false)
+      await userEvent.type(input, 'de')
+      await nextTick()
+      expect(input.getAttribute('dir')).toBe('auto')
+      expect(getByTestId('multi-select-trigger').hasAttribute('data-wrapped')).toBe(false)
+      cleanupTeleported()
+    })
+
     it('typing filters the options (case and accent insensitive) and emits search', async () => {
       const { getByRole, emitted } = render(FieldHarness, { props: { searchable: true } })
       const input = getByRole('combobox') as HTMLInputElement

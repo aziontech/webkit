@@ -25,6 +25,8 @@ import ConsoleMockup, { type ConsoleMockupName } from './console-mockup.vue'
 import { ConsoleMockupInjectionKey } from './injection-key'
 import { APPLICATION_VERSION_TABS } from './lib/application-version-data'
 import DeploymentLogs from './parts/deployment-logs.vue'
+import MockupCursor from './parts/mockup-cursor.vue'
+import WorkloadDeployDrawer from './parts/workload-deploy-drawer.vue'
 import { productWidgets } from './registry'
 
 const TESTID = 'console-mockup'
@@ -431,6 +433,36 @@ describe('ConsoleMockup', () => {
       const still = render(Default)
       const inert = (await frameOf(still)).firstElementChild as HTMLElement
       expect(inert.style.getPropertyValue('--console-mockup-shell-scale')).toBe('')
+    })
+  })
+
+  describe('right-to-left', () => {
+    it('pushes the closed deploy drawer past the inline end in both directions', () => {
+      const { container } = render(WorkloadDeployDrawer)
+      const drawer = container.querySelector('aside')
+      expect(drawer?.classList.contains('end-0')).toBe(true)
+      expect(drawer?.classList.contains('translate-x-full')).toBe(true)
+      expect(drawer?.classList.contains('rtl:-translate-x-full')).toBe(true)
+    })
+
+    it('lays the collaborator cursor out from the left edge its position is measured from', () => {
+      const Cursor = defineComponent({
+        setup() {
+          provide(ConsoleMockupInjectionKey, {
+            cursor: computed(() => true),
+            testId: computed(() => TESTID),
+            motion: computed(() => 'hover' as const)
+          })
+          return () => h('div', { dir: 'rtl' }, [h(MockupCursor, { name: 'Priya', x: 40, y: 12 })])
+        }
+      })
+      const { getByText } = render(Cursor)
+      const cursor = getByText('Priya').parentElement
+      expect(cursor?.getAttribute('dir')).toBe('ltr')
+      expect(cursor?.style.left).toBe('0px')
+      expect(cursor?.classList.contains('start-0')).toBe(false)
+      expect(cursor?.style.translate).toBe('40px 12px')
+      expect(getByText('Priya').getAttribute('dir')).toBe('auto')
     })
   })
 

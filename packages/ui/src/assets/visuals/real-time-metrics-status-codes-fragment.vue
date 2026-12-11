@@ -164,7 +164,7 @@
               </template>
 
               <template #cell-path="{ value }">
-                <span class="truncate text-label-code-sm">{{ value }}</span>
+                <span class="truncate text-body-code-sm">{{ value }}</span>
               </template>
 
               <template #cell-requests="{ value }">

@@ -28,6 +28,7 @@
 
 <template>
   <CreatePage
+    class="max-h-(--demo-viewport-height)"
     :loading="saving"
     :labels="LABELS"
     home-href="/app"

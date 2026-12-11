@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: 04b559b34f7d04f8b6310c2ea40e22e2a9e1d5012a4e70a32007128f857c050f
+checksum: 82360b1e9cecc0730a94c4ea72a5e59a63b1b15a72c7570572f19c8121a13779
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -87,15 +87,15 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 
 ## Props
 
-| Prop          | Type                                                                | Default    | Required | JSDoc                                                                                                                         |
-| ------------- | ------------------------------------------------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `side`        | `HoverCardSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the card opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
-| `align`       | `HoverCardAlign` (`'start' \| 'center' \| 'end'`)                   | `'center'` | false    | Alignment along the trigger edge.                                                                                             |
-| `sideOffset`  | `number`                                                            | `8`        | false    | Pixel gap between the trigger and the card.                                                                                   |
-| `openDelay`   | `number`                                                            | `500`      | false    | Milliseconds the pointer or focus must stay on the trigger before the card opens.                                             |
-| `closeDelay`  | `number`                                                            | `300`      | false    | Milliseconds after the pointer or focus leaves the trigger and the card before the card closes.                               |
-| `disabled`    | `boolean`                                                           | `false`    | false    | Never opens the card.                                                                                                         |
-| `defaultOpen` | `boolean`                                                           | `false`    | false    | Initial open state while `v-model:open` is unbound.                                                                           |
+| Prop          | Type                                                                | Default    | Required | JSDoc                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`        | `HoverCardSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the card opens on, flipped when it does not fit, and `'start'` or `'end'` fall back below, then above, when neither horizontal side fits; `'auto'` tries below, above, end and start in that order and takes the first that fits. |
+| `align`       | `HoverCardAlign` (`'start' \| 'center' \| 'end'`)                   | `'center'` | false    | Alignment along the trigger edge.                                                                                                                                                                                                                     |
+| `sideOffset`  | `number`                                                            | `8`        | false    | Pixel gap between the trigger and the card.                                                                                                                                                                                                           |
+| `openDelay`   | `number`                                                            | `500`      | false    | Milliseconds the pointer or focus must stay on the trigger before the card opens.                                                                                                                                                                     |
+| `closeDelay`  | `number`                                                            | `300`      | false    | Milliseconds after the pointer or focus leaves the trigger and the card before the card closes.                                                                                                                                                       |
+| `disabled`    | `boolean`                                                           | `false`    | false    | Never opens the card.                                                                                                                                                                                                                                 |
+| `defaultOpen` | `boolean`                                                           | `false`    | false    | Initial open state while `v-model:open` is unbound.                                                                                                                                                                                                   |
 
 ## v-model
 

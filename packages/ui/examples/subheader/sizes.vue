@@ -5,7 +5,7 @@
 <template>
   <div class="flex flex-col gap-(--spacing-lg)">
     <Subheader
-      title="Delivery Settings"
+      title="Delivery settings"
       description="How the service answers requests at the edge."
     />
     <Subheader

@@ -201,6 +201,7 @@
       }
     ],
     "searchPlaceholder": "Search by company or story",
+    "searchShortPlaceholder": "Search stories",
     "searchAriaLabel": "Search success stories",
     "emptyTitle": "No stories match these filters.",
     "emptyActionLabel": "View all success stories",

@@ -121,7 +121,7 @@
             </template>
           </Card>
 
-          <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+          <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
             <Subheader
               :title="copy.entriesTitle"
               :description="copy.entriesDescription"
@@ -142,39 +142,45 @@
                   :key="entry"
                 >
                   <Table.Cell principal>
-                    <span class="text-body-code-sm text-(--text-default)">{{ entry }}</span>
+                    <span
+                      dir="ltr"
+                      class="text-body-code-sm text-(--text-default)"
+                      >{{ entry }}</span
+                    >
                   </Table.Cell>
                 </Table.Row>
               </Table.Body>
             </Table>
-          </section>
+          </div>
 
-          <SettingsGroup
-            :label="copy.dangerZone"
-            :hint="copy.dangerZoneHint"
-          >
-            <Card :padded="false">
-              <template #default>
-                <Item.List>
-                  <SettingsRow
-                    :title="copy.deleteRowTitle"
-                    :description="copy.deleteRowDescription"
-                    variant="compact"
-                  >
-                    <Button
-                      type="button"
-                      :label="copy.deleteNetworkList"
-                      variant="danger"
-                      size="medium"
-                      icon="az az-trash"
-                      :disabled="!record"
-                      @click="deleteOpen = true"
-                    />
-                  </SettingsRow>
-                </Item.List>
-              </template>
-            </Card>
-          </SettingsGroup>
+          <div>
+            <SettingsGroup
+              :label="copy.dangerZone"
+              :hint="copy.dangerZoneHint"
+            >
+              <Card :padded="false">
+                <template #default>
+                  <Item.List>
+                    <SettingsRow
+                      :title="copy.deleteRowTitle"
+                      :description="copy.deleteRowDescription"
+                      variant="compact"
+                    >
+                      <Button
+                        type="button"
+                        :label="copy.deleteNetworkList"
+                        variant="danger"
+                        size="medium"
+                        icon="az az-trash"
+                        :disabled="!record"
+                        @click="deleteOpen = true"
+                      />
+                    </SettingsRow>
+                  </Item.List>
+                </template>
+              </Card>
+            </SettingsGroup>
+          </div>
         </template>
       </section>
     </div>

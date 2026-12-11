@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 509dc7cc393adec8707088bcdf2f14a8fbd64ef572213f59f74c6d06476c8e58
+checksum: 4f600af1321107451d3050cb40f19df4a13000cd4cab0643b368e83ebfc5af08
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Radio Group — Component Spec
@@ -45,7 +45,7 @@ RadioGroup is the one "pick one of a few" component: it picks exactly one value 
 - Use `orientation="horizontal"` only for two or three short options; longer lists read better stacked.
 - Set `name` whenever the form posts natively; without it the radios share a generated name that is still submitted.
 - Do not compose radios by hand (a `Field.Label` choice card around a bare radio): every radio is a `RadioGroup.Item` inside a `RadioGroup`.
-- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they wrap at 12rem.
+- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
 - Pass `options` when the list is data (a plan catalog, roles from an API); the `option` slot replaces an option's label, for a custom body such as an avatar.
 
 ## Usage

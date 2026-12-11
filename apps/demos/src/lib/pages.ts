@@ -7,9 +7,11 @@ type PageTitle = string | ((route: RouteLocationNormalized) => string | Promise<
 declare module 'vue-router' {
   interface RouteMeta {
     title?: PageTitle
+    indexTitle?: string
     shell?: 'focused' | 'copilot'
     home?: boolean
     example?: string
+    activeKey?: string
   }
 }
 

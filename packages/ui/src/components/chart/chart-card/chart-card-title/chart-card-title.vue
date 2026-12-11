@@ -24,7 +24,7 @@
     :id="ctx.titleId"
     :data-testid="testId"
     data-slot="chart-card-title"
-    class="m-0 min-w-0 flex-1 truncate text-title-sm text-(--text-default)"
+    class="m-0 min-w-0 flex-auto text-pretty wrap-break-word text-title-sm text-(--text-default)"
   >
     <slot />
   </div>

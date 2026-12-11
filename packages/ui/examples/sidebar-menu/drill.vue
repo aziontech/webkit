@@ -9,7 +9,7 @@
 </script>
 
 <template>
-  <div class="w-[264px] overflow-hidden">
+  <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
     <SidebarMenuRoot aria-label="Console navigation">
       <SidebarMenuBack />
       <SidebarMenuGroup label="Account">

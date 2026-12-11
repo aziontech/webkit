@@ -70,6 +70,16 @@ const parts = (container: Element, id: string) => ({
   end: container.querySelector<HTMLElement>(`[data-testid="${id}__fade-end"]`)
 })
 
+const endCue = (container: Element, id: string, dir: 'ltr' | 'rtl'): DOMRect => {
+  const { end } = parts(container, id)
+  if (end) return end.getBoundingClientRect()
+  const cell = container.querySelector<HTMLElement>('td[data-frozen="end"], th[data-frozen="end"]')!
+  const box = cell.getBoundingClientRect()
+  const width = Number.parseFloat(getComputedStyle(cell, '::before').width)
+  const left = dir === 'rtl' ? box.right : box.left - width
+  return new DOMRect(left, box.top, width, box.height)
+}
+
 const scrollTo = async (viewport: HTMLElement, dir: 'ltr' | 'rtl', where: 'middle' | 'end') => {
   const max = viewport.scrollWidth - viewport.clientWidth
   const offset = where === 'end' ? max : Math.round(max / 2)
@@ -156,13 +166,12 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
     expect(shown(end)).toBe(false)
   })
 
-  it('paints each row rule above the end fade, so a frozen actions column leaves no notch', async () => {
+  it('carries the end cue in the frozen actions cells, so every row rule runs under them', async () => {
     const { container } = mount(() => h(TableCellPresets as Component), 'ltr')
     await settle()
     const { scroll, end } = parts(container, 'data-table')
     expect(scroll.hasAttribute('data-overflow-end')).toBe(true)
-    expect(shown(end)).toBe(true)
-    const fadeZ = Number(getComputedStyle(end!).zIndex)
+    expect(end).toBeNull()
     const rows = Array.from(container.querySelectorAll<HTMLElement>('tr, [role=row]'))
     const ruled = rows.filter(
       (row) => Number.parseFloat(getComputedStyle(row).borderBottomWidth) > 0
@@ -171,10 +180,18 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
     for (const row of ruled) {
       const rule = getComputedStyle(row, '::before')
       expect(rule.position).toBe('absolute')
-      expect(Number(rule.zIndex)).toBeGreaterThan(fadeZ)
       expect(Number.parseFloat(rule.height)).toBeGreaterThan(0)
       expect(Number.parseFloat(rule.bottom)).toBeCloseTo(-Number.parseFloat(rule.height), 1)
       expect(rule.backgroundColor).toBe(getComputedStyle(row).borderBottomColor)
+      for (const cell of row.querySelectorAll<HTMLElement>('[data-frozen="end"]')) {
+        expect(getComputedStyle(cell).boxShadow).toContain(getComputedStyle(row).borderBottomColor)
+      }
+    }
+    const last = container.querySelector<HTMLElement>('tbody > tr:last-child')!
+    for (const cell of last.querySelectorAll<HTMLElement>('[data-frozen="end"]')) {
+      expect(getComputedStyle(cell).boxShadow).not.toContain(
+        getComputedStyle(ruled[0]!).borderBottomColor
+      )
     }
   })
 
@@ -193,21 +210,40 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
   })
 
   it.each(['ltr', 'rtl'] as const)(
-    'puts the end fade beside the frozen end columns, which draw no cut (%s)',
+    "fades beside the frozen end columns in each row's own fill (%s)",
     async (dir) => {
       const { container } = mount(
-        () => h(DataTable, { data: rows, columns: twoEndFrozen, rowKey: 'id', ariaLabel: 'Rules' }),
+        () =>
+          h(DataTable, {
+            data: rows,
+            columns: twoEndFrozen,
+            rowKey: 'id',
+            ariaLabel: 'Rules',
+            selectable: true,
+            selectedKeys: ['2']
+          }),
         dir
       )
       await settle()
       const { scroll, end } = parts(container, 'data-table')
       expect(scroll.hasAttribute('data-overflow-end')).toBe(true)
+      expect(end).toBeNull()
       const frozen = Array.from(
         container.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen="end"]')
       ).map((el) => el.getBoundingClientRect())
-      const fade = end!.getBoundingClientRect()
+      const fade = endCue(container, 'data-table', dir)
       if (dir === 'rtl') expect(fade.left).toBeCloseTo(Math.max(...frozen.map((r) => r.right)), 0)
       else expect(fade.right).toBeCloseTo(Math.min(...frozen.map((r) => r.left)), 0)
+      for (const row of container.querySelectorAll<HTMLElement>('tbody tr')) {
+        const cell = row.querySelector<HTMLElement>('td[data-frozen="end"]')!
+        const cue = getComputedStyle(cell, '::before')
+        expect(cue.backgroundImage).toContain(getComputedStyle(cell).backgroundColor)
+      }
+      const fills = Array.from(
+        container.querySelectorAll<HTMLElement>('tbody td[data-frozen="end"]'),
+        (cell) => getComputedStyle(cell).backgroundColor
+      )
+      expect(new Set(fills).size).toBeGreaterThan(1)
     }
   )
 
@@ -384,10 +420,10 @@ describe('a column cut at the end edge never shows a partial value', () => {
       for (const width of [320, 390]) {
         const { container, unmount } = mount(() => h(view as Component), pageDir, width)
         await settle()
-        const { viewport, end } = parts(container, id)
+        const { viewport } = parts(container, id)
         const dir = getComputedStyle(viewport).direction === 'rtl' ? 'rtl' : 'ltr'
         const edge = endEdge(viewport, dir)
-        const fade = end!.getBoundingClientRect()
+        const fade = endCue(container, id, dir)
         const covered = dir === 'rtl' ? fade.right : fade.left
         for (const head of viewport.querySelectorAll<HTMLElement>('th, [role=columnheader]')) {
           if (head.dataset['frozen']) continue

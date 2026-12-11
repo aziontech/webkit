@@ -184,7 +184,7 @@
           :invalid="!!errors.name"
         >
           <Field.Label>{{ copy.nameTitle }}</Field.Label>
-          <InputGroup>
+          <InputGroup dir="ltr">
             <InputGroup.Input
               v-model="form.name"
               :placeholder="copy.recordNamePlaceholder"

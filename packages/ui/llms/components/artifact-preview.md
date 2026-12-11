@@ -82,6 +82,7 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
 - Icons: maximize (Open, which opens the in-page canvas, not a new tab) and download are not mirrored.
 - Keyboard: none.
 - User data: the title text (a file name) is isolated in `bdi`; the heading follows the page direction, so it stays beside the icon in right-to-left.
+- The description and meta line (`description · meta`) is one `bdi` (`dir="auto"`, decision SUP-RTL-1): a size reads `1 KB · JSON`, never `KB · JSON 1`, on a right-to-left page, and the description truncates at the end of its own text while the meta keeps its width.
 
 ## Internationalization
 

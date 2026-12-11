@@ -244,7 +244,7 @@
         </div>
         <fieldset
           :disabled="saving"
-          class="layout-section-start mx-0 flex min-w-0 flex-col gap-(--layout-section-gap) border-0 p-0"
+          class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
         >
           <legend class="sr-only">{{ title }}</legend>
           <ConnectorGeneralGroup

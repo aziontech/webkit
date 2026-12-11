@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: f46ef9a3e8e736787b66642ec289d893063f5b8044a902401d4e1c3f45e26fe0
+checksum: 014dd254dcde34d831637f7d6b1ed4eeb7ade90783e4c30c6c58628da1351bed
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -103,7 +103,7 @@ Types: `TagEditorTag = { key: string; value: string; existing?: boolean; markedF
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, Undo), `disabled`
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled`
 - Saved tags (`existing`) render the key read-only.
 
 ## Motion & Animations

@@ -35,6 +35,16 @@
     createdAt: string | Date
   }
 
+  /** The events the service summary raises, re-emitted by the overview tab. */
+  export type ServiceSummaryEmits = {
+    /** An item of the service actions menu was picked. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** Add custom domain was pressed. */
+    'add-domain': [event: MouseEvent]
+    /** Add environment was picked in the environment menu. */
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+  }
+
   export interface ServiceSummaryCardProps {
     /** The service; left out, the sample. */
     service?: ServiceSummary
@@ -47,14 +57,7 @@
     labels: () => ({})
   })
 
-  const emit = defineEmits<{
-    /** An item of the service actions menu was picked. */
-    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
-    /** Add custom domain was pressed. */
-    'add-domain': [event: MouseEvent]
-    /** Add environment was picked in the environment menu. */
-    'add-environment': [event: MouseEvent | KeyboardEvent]
-  }>()
+  const emit = defineEmits<ServiceSummaryEmits>()
 
   const environment = defineModel<string>('environment', { required: true })
 

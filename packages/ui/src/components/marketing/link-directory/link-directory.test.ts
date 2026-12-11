@@ -1,7 +1,11 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { defineComponent } from 'vue'
 
+import ColumnsExample from '../../../../examples/link-directory/columns.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import LinkDirectory from './index'
 import LinkDirectoryColumn from './link-directory-column/link-directory-column.vue'
@@ -316,5 +320,33 @@ describe('LinkDirectory', () => {
 
       await expectNoA11yViolations(container)
     })
+  })
+
+  describe('layout', () => {
+    afterEach(async () => {
+      await page.viewport(414, 896)
+    })
+
+    it.each([390, 768, 1280])(
+      'fills every row of the grid at %ipx, so no empty cell shows the divider fill',
+      async (width) => {
+        await page.viewport(width, 900)
+        const { getAllByRole } = render(ColumnsExample)
+
+        for (const grid of getAllByRole('navigation')) {
+          const box = grid.getBoundingClientRect()
+          const rows = new Map<number, number>()
+          for (const column of grid.children) {
+            const rect = column.getBoundingClientRect()
+            const top = Math.round(rect.top)
+            rows.set(top, (rows.get(top) ?? 0) + rect.width)
+          }
+          const tracks = getComputedStyle(grid).gridTemplateColumns.split(' ').length
+          for (const covered of rows.values()) {
+            expect(covered + (tracks - 1)).toBeGreaterThanOrEqual(box.width - 1)
+          }
+        }
+      }
+    )
   })
 })

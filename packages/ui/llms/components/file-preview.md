@@ -64,7 +64,7 @@
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `actions` | — | More actions in the header, before Download (copy link, delete). |
+| `actions` | — | More actions in the header, before Download (copy link, delete); pass them `size="small"` so they match Download's height. |
 
 ## States
 

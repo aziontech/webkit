@@ -7,7 +7,6 @@ export const videoPlayer = {
   mute: 'Mute',
   volume: 'Volume',
   captions: 'Captions (CC)',
-  captionsShort: 'CC',
   enterFullscreen: 'Enter full screen',
   exitFullscreen: 'Exit full screen',
   pending: 'Waiting to generate',

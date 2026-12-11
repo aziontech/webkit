@@ -14,12 +14,12 @@
     },
     {
       "name": "WithAddonStart",
-      "summary": "`<InputGroupAddon>` before the middle input — static-text island on the left.",
+      "summary": "`<InputGroupAddon>` before the middle input: a static-text island at the inline start.",
       "file": "with-addon-start.vue"
     },
     {
       "name": "WithAddonEnd",
-      "summary": "`<InputGroupAddon>` after the middle input — static-text island on the right.",
+      "summary": "`<InputGroupAddon>` after the middle input: a static-text island at the inline end.",
       "file": "with-addon-end.vue"
     },
     {
@@ -29,17 +29,17 @@
     },
     {
       "name": "WithButton",
-      "summary": "`<Button>` as a direct child on the right. The Button keeps its own API (`label`, `variant`, `size`, `@click`) — the group only joins the border/seam.",
+      "summary": "`<Button>` as a direct child after the input, at the inline end. The Button keeps its own API (`label`, `variant`, `size`, `@click`); the group only joins the border and the seam.",
       "file": "with-button.vue"
     },
     {
       "name": "WithSelect",
-      "summary": "`<Select>` as a direct child on the left. The Select composition (`Trigger` + `Content` + `Option`) is unchanged — the group only joins the border/seam.",
+      "summary": "`<Select>` as a direct child before the input, at the inline start, inside a Field whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",
       "file": "with-select.vue"
     },
     {
       "name": "WithAll",
-      "summary": "Addon + input + Button in a single row. Seams are drawn between adjacent children; only the outer edges are rounded.",
+      "summary": "Addon, input and Button in a single row inside a labelled Field. Seams are drawn between adjacent children; only the outer edges are rounded.",
       "file": "with-all.vue"
     },
     {

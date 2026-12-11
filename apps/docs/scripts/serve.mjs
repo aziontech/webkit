@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createSecureServer } from 'node:http2'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -10,6 +10,8 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 
 const EXAMPLE_FRAME = '/frame/example/'
+
+const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/examples')
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,12 +38,32 @@ export const SECURITY_HEADERS = {
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 const DATA_BLOCK = /\btype\s*=\s*["']?application\/(?:ld\+)?json/i
 
-export function pagePolicy(html) {
+const WIDGET_SCRIPT = /<script>([\s\S]*?)<\$\{'\/'\}script>/g
+
+const scriptHash = (code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
+
+export function widgetScriptHashes(root = EXAMPLES) {
+  if (!existsSync(root)) return []
+  const hashes = new Set()
+  for (const entry of readdirSync(root, { recursive: true })) {
+    const file = String(entry)
+    if (!file.endsWith('.vue')) continue
+    for (const [, code] of readFileSync(join(root, file), 'utf8').matchAll(WIDGET_SCRIPT)) {
+      if (!code.includes('\\') && !code.includes('${')) hashes.add(scriptHash(code))
+    }
+  }
+  return [...hashes].sort()
+}
+
+const WIDGET_HASHES = widgetScriptHashes()
+
+export function pagePolicy(html, widgetHashes = WIDGET_HASHES) {
   const hashes = new Set()
   for (const [, attributes, code] of html.matchAll(INLINE_SCRIPT)) {
     if (/\bsrc\s*=/i.test(attributes) || DATA_BLOCK.test(attributes)) continue
-    hashes.add(`'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+    hashes.add(scriptHash(code))
   }
+  for (const hash of widgetHashes) hashes.add(hash)
   return [
     SECURITY_HEADERS['Content-Security-Policy'],
     `script-src 'self' ${[...hashes].join(' ')}`.trim(),

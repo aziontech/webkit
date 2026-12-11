@@ -114,6 +114,20 @@ describe('ai/ai-chat Artifact', () => {
     })
   })
 
+  it('opens the canvas in a drawer at tablet width, where three columns would not fit', async () => {
+    await page.viewport(768, 900)
+    try {
+      const view = render(Artifact)
+      await waitFor(() => expect(view.queryByRole('separator')).toBeNull())
+      expect(view.queryByRole('region', { name: 'top-orders.sql' })).toBeNull()
+      const [firstOpen] = view.getAllByRole('button', { name: 'Open top-orders.sql' })
+      await userEvent.click(firstOpen!)
+      await view.findByRole('dialog', { name: 'Artifact' })
+    } finally {
+      await page.viewport(414, 896)
+    }
+  })
+
   it('opens the canvas in a drawer on a narrow screen', async () => {
     await page.viewport(414, 896)
     const view = render(Artifact)
@@ -301,7 +315,7 @@ describe('ai/ai-chat', () => {
       expect(view.getAllByRole('button', { name: 'Feedback' })[0]).not.toBeDisabled()
     )
     await userEvent.click(view.getAllByRole('button', { name: 'Feedback' })[0]!)
-    await userEvent.click(await view.findByRole('menuitem', { name: 'Good response' }))
+    await userEvent.click(await view.findByRole('menuitemradio', { name: 'Good response' }))
     await page.viewport(414, 896)
     const [[value, message]] = view.emitted('feedback') as [[string, AiChatMessage]]
     expect(value).toBe('up')
@@ -553,7 +567,7 @@ describe('ai/ai-chat', () => {
         expect(within(row).getByRole('button', { name: 'Feedback' })).not.toBeDisabled()
       )
       await userEvent.click(within(row).getByRole('button', { name: 'Feedback' }))
-      await userEvent.click(await view.findByRole('menuitem', { name: 'Bad response' }))
+      await userEvent.click(await view.findByRole('menuitemradio', { name: 'Bad response' }))
       expect(view.emitted('feedback')![0]).toEqual([
         'down',
         expect.objectContaining({ id: 'a1' }),

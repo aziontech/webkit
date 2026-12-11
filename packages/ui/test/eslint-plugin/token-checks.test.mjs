@@ -375,6 +375,35 @@ test('rtl-double-flip covers exactly DIRECTIONAL_ICONS', async () => {
   }
 })
 
+test('truncate-tight-code fires when a truncating line uses a code label role', () => {
+  for (const content of [
+    'class="min-w-0 truncate text-label-code-sm"',
+    'class="text-label-code-md truncate text-(--text-default)"',
+    "'min-w-0 truncate text-(--text-default) data-mono:text-label-code-sm'",
+    'class="line-clamp-2 text-label-code-lg"'
+  ]) {
+    assert.ok(
+      ids(content).includes('truncate-tight-code'),
+      `expected truncate-tight-code for: ${content}`
+    )
+  }
+})
+
+test('truncate-tight-code stays silent on a code body role or a code label that does not truncate', () => {
+  for (const content of [
+    'class="min-w-0 truncate text-body-code-sm"',
+    'class="text-label-code-sm text-(--text-muted)"',
+    '<span class="truncate">a</span><code class="text-label-code-sm">b</code>',
+    'class="truncated text-label-code-sm"',
+    'class="truncate text-label-code-smx"'
+  ]) {
+    assert.ok(
+      !ids(content).includes('truncate-tight-code'),
+      `expected truncate-tight-code silent for: ${content}`
+    )
+  }
+})
+
 test('off-brand-orange fires on an orange text token and on any orange step but the logo orange', () => {
   for (const content of [
     'class="text-(--text-primary)"',
@@ -411,6 +440,7 @@ test('tokenChecksFor runs only the wide checks over blocks, examples and given e
   const WIDE = [
     'universal-sibling-selector',
     'rtl-double-flip',
+    'truncate-tight-code',
     'off-brand-orange',
     'status-fill-as-text',
     'color-logo-interpolated'

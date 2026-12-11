@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 333542492bf961a4afcac4251f017537c96e40ab9051d6c28fae20db230e257b
+checksum: b2e0de069e75194db5c9b0553b643b678ca532da2475227e5b5afd00e3dd4b5b
 spec_version: 10
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # SaveBar — Component Spec
@@ -119,7 +119,7 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the root
 - `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar (decision R1-G1-2: a single-column create form, OD-1129-7, passes `form-single` so the actions end at its column)
-- Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
+- Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. The check runs again whenever the content around the bar resizes (rows that load after the bar mounts, a table that grows), so content that only grows under the bar later still gets its room. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
 - Responsive: the root is the `@container/save-bar`. `floating` and `docked` put the message and the actions on one row from `@xl` of the bar; below it the actions stack full width under the message, Discard above Save, so the screen order is the focus order. `plain` stacks the same way below `@md`. `fade` keeps `leading` (Back) and the actions on one row at every width, the actions at the inline end. `centered` keeps the card centred and one row: the optional `leading` or `default` content first, then the actions; the card never grows wider than the bar and lets clicks through around it. Below `@md` of the bar (a phone) the card docks: the row becomes a full-width opaque strip with a top border (`var(--bg-canvas)`, `var(--border-default)`), the card drops its border, fill, radius and shadow, and the actions sit at the inline end, so the bar reads as the bottom of the screen instead of a card floating over the form (decision R1-N3-3, A7-263). The bar keeps `env(safe-area-inset-bottom)` clear on phones.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
 

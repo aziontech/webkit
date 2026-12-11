@@ -236,9 +236,7 @@
             novalidate
             @submit.prevent="save"
           >
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 :title="copy.settingsTitle"
                 :description="copy.projectDescription"
@@ -248,7 +246,7 @@
 
               <div
                 v-if="stale"
-                class="mt-(--layout-section-gap)"
+                class="layout-section-start"
               >
                 <Alert
                   v-if="freshness === 'conflict'"
@@ -292,10 +290,7 @@
                 </Alert>
               </div>
 
-              <fieldset
-                :data-stale="stale ? '' : null"
-                class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0 data-[stale]:mt-(--spacing-lg)"
-              >
+              <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
                 <legend class="sr-only">{{ copy.projectFormLabel }}</legend>
 
                 <SettingsGroup

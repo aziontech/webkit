@@ -6,7 +6,7 @@
    "type": "`HoverCardSide | 'auto'` (`'top' | 'bottom' | 'start' | 'end'`)",
    "default": "'bottom'",
    "required": "false",
-   "doc": "Side of the trigger the card opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time."
+   "doc": "Side of the trigger the card opens on, flipped when it does not fit, and `'start'` or `'end'` fall back below, then above, when neither horizontal side fits; `'auto'` tries below, above, end and start in that order and takes the first that fits."
   },
   {
    "name": "align",

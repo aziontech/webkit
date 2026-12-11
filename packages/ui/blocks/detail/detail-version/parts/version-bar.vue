@@ -7,6 +7,7 @@
   import { computed, ref } from 'vue'
 
   import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
+  import { isLiveUnknown } from '../detail-version-states'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import RevertDiff from './revert-diff.vue'
 
@@ -50,10 +51,8 @@
   ])
 
   const isDraft = computed(() => props.viewed.state === 'draft')
-  const liveUnknown = computed(
-    () =>
-      props.viewed.state === 'ready' &&
-      (props.liveUnknownReason !== '' || props.version.id === props.viewed.id)
+  const liveUnknown = computed(() =>
+    isLiveUnknown(props.viewed, props.version, props.liveUnknownReason)
   )
   const statusLabel = computed(() => {
     if (props.creating) return copy.value.creatingVersion

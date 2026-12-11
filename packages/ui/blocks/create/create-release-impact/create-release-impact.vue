@@ -5,6 +5,7 @@
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
+  import Spinner from '@aziontech/ui/spinner'
   import { toast } from '@aziontech/ui/toast'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
@@ -155,10 +156,10 @@
 
   const blocker = computed(() => {
     const [firstMissing] = missing.value
-    if (firstMissing) return copy.value.missingVersion(firstMissing.name)
-    if (impactState.value === 'loading') return copy.value.computingImpact
-    return ''
+    return firstMissing ? copy.value.missingVersion(firstMissing.name) : ''
   })
+
+  const computing = computed(() => impactState.value === 'loading')
 
   const canDeploy = computed(() => !deploying.value && !missing.value.length)
 
@@ -349,6 +350,14 @@
               aria-hidden="true"
             />
             {{ blocker }}
+          </p>
+          <p
+            v-else-if="computing"
+            class="flex items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
+            data-testid="create-release-impact__computing"
+          >
+            <Spinner class="size-4" />
+            {{ copy.computingImpact }}
           </p>
           <p
             v-else

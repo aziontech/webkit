@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Checkbox from '@aziontech/ui/checkbox'
   import CopyButton from '@aziontech/ui/copy-button'
@@ -12,8 +11,10 @@
 
   import { mfaAccount, mfaSetupKey, recoveryCodes as sampleRecoveryCodes } from './auth-sign-in.sample'
   import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { codeNotice } from './auth-sign-in.sign-in-rules'
   import { type AuthCodeFailure, useCodeCheck } from './auth-sign-in.use-code-check'
   import AuthCard from './auth-sign-in-auth-card.vue'
+  import SignInNotice from './auth-sign-in-sign-in-notice.vue'
 
   export interface MfaSetupCardProps {
     /** The account the authenticator entry is for; empty, the sample account. */
@@ -109,6 +110,9 @@
     if (props.loading || props.verified || !props.error || props.error === 'rejected') return ''
     return props.error === 'unreachable' ? copy.value.mfaUnreachable : props.error
   })
+  const cardNotice = computed(() =>
+    codeNotice(props.verified ? copy.value.mfaEnabled : '', notice.value, props.error)
+  )
 
   const SETUP_KEY_CLASS =
     'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
@@ -124,29 +128,13 @@
         :description="copy.mfaSetupDescription"
       />
 
-      <Alert
-        key="alert-1"
-        v-if="verified"
-        severity="success"
-        size="small"
-        :label="copy.mfaEnabled"
+      <SignInNotice
+        v-if="cardNotice"
+        :notice="cardNotice"
+        :retry-label="copy.retry"
+        :loading="loading"
+        @retry="verify"
       />
-      <Alert
-        key="alert-2"
-        v-else-if="notice"
-        :severity="error === 'unreachable' ? 'warning' : 'danger'"
-        size="small"
-      >
-        {{ notice }}
-        <template #actions>
-          <Button
-            :label="copy.retry"
-            variant="secondary"
-            size="small"
-            @click="verify"
-          />
-        </template>
-      </Alert>
 
       <template v-if="!verified">
         <ol

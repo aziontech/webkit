@@ -75,7 +75,7 @@
     'flex min-h-0 flex-1 [&_tr:has([data-open-event])]:[--table-row-bg:var(--bg-selected)]!'
 
   const STATUS_CELL_CLASS =
-    'min-w-0 truncate text-label-code-sm tabular-nums text-(--text-default) ' +
+    'min-w-0 truncate text-body-code-sm tabular-nums text-(--text-default) ' +
     'data-[severity=danger]:text-(--danger-foreground) data-[severity=warning]:text-(--warning-foreground)'
 
   defineExpose({
@@ -117,7 +117,7 @@
         </template>
 
         <template #cell-time="{ value }">
-          <span class="min-w-0 truncate text-label-code-sm tabular-nums text-(--text-muted)">
+          <span class="min-w-0 truncate text-body-code-sm tabular-nums text-(--text-muted)">
             {{ value }}
           </span>
         </template>
@@ -135,7 +135,9 @@
             v-if="compact"
             class="flex min-w-0 flex-col gap-(--spacing-2xs) py-(--spacing-2xs)"
           >
-            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
+            >
               <Tag
                 :label="String(row.level)"
                 :severity="eventLevelSeverity(row.level)"
@@ -173,7 +175,7 @@
           #[`cell-${field.id}`]="{ value }"
         >
           <span
-            class="min-w-0 truncate text-(--text-default) data-mono:text-label-code-sm data-numeric:tabular-nums"
+            class="min-w-0 truncate text-(--text-default) data-mono:text-body-code-sm data-numeric:tabular-nums"
             :data-mono="field.mono || null"
             :data-numeric="field.align === 'end' || null"
           >

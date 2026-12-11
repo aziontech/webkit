@@ -194,4 +194,50 @@ describe('account/account-users', () => {
     await fireEvent.click(list.getByRole('button', { name: 'Refresh' }))
     expect(list.emitted('refresh')).toHaveLength(1)
   })
+
+  it('spins Refresh only while existing rows refresh, not on the first load', () => {
+    const first = render(AccountUsers, { props: { loading: true } })
+    expect(first.getByRole('button', { name: 'Refresh' }).hasAttribute('data-loading')).toBe(false)
+    first.unmount()
+    const again = render(AccountUsers, {
+      props: {
+        loading: true,
+        users: [
+          {
+            id: 'u1',
+            name: '',
+            email: 'operator@example.com',
+            owner: false,
+            role: 'Developer' as const,
+            status: 'Invited' as const,
+            teams: [],
+            lastActive: null
+          }
+        ]
+      }
+    })
+    expect(again.getByRole('button', { name: 'Refresh' }).hasAttribute('data-loading')).toBe(true)
+    again.unmount()
+  })
+
+  it('lays a name cell out by its own text, so an email shown as the name truncates at its end', () => {
+    const view = render(AccountUsers, {
+      props: {
+        users: [
+          {
+            id: 'u1',
+            name: '',
+            email: 'operator@example.com',
+            owner: false,
+            role: 'Developer' as const,
+            status: 'Invited' as const,
+            teams: [],
+            lastActive: null
+          }
+        ]
+      }
+    })
+    const cells = view.getAllByText('operator@example.com')
+    expect(cells.some((cell) => cell.getAttribute('dir') === 'auto')).toBe(true)
+  })
 })

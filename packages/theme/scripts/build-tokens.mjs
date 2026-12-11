@@ -288,6 +288,11 @@ const emitKeyframes = () => {
 
 const ROOT_SELECTOR = LIGHT_SELECTOR;
 
+const DIRECTION_VARIANTS = [
+  '@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *):not(:where([dir=ltr], [dir=ltr] *)));',
+  '@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *), [dir=ltr], [dir=ltr] *));',
+].join('\n');
+
 const DARK_VARIANT = [
   '@custom-variant dark {',
   '  &:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *) {',
@@ -360,6 +365,8 @@ const emitGlobalsCss = () => {
     '@import "tailwindcss";',
     '',
     DARK_VARIANT,
+    '',
+    DIRECTION_VARIANTS,
     '',
     '@theme {',
     formatVars(themeVars, '  '),

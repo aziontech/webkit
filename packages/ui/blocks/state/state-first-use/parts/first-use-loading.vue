@@ -36,20 +36,42 @@
     >
       <template #default>
         <div
-          class="flex flex-col items-center gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-xl)"
+          class="flex flex-col items-center gap-(--spacing-6) px-(--spacing-8) py-(--spacing-12)"
         >
           <Skeleton
-            width="2.5rem"
-            height="2.5rem"
+            width="var(--size-10)"
+            height="var(--size-10)"
           />
-          <Skeleton
-            width="14rem"
-            height="1.25rem"
-          />
-          <Skeleton
-            width="20rem"
-            height="0.875rem"
-          />
+          <div class="flex w-full max-w-(--container-xl) flex-col items-center gap-(--spacing-xs)">
+            <div
+              class="flex h-lh w-full items-center justify-center text-heading-sm in-data-[type-set=console]:text-title-md"
+            >
+              <Skeleton
+                width="var(--size-56)"
+                height="var(--size-5)"
+              />
+            </div>
+            <div class="flex w-full flex-col items-center text-body-sm">
+              <div class="flex h-lh w-full items-center justify-center">
+                <Skeleton
+                  width="min(100%, var(--size-80))"
+                  height="var(--size-3)"
+                />
+              </div>
+              <div class="flex h-lh w-full items-center justify-center sm:hidden">
+                <Skeleton
+                  width="min(70%, var(--size-56))"
+                  height="var(--size-3)"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="flex h-10 items-center">
+            <Skeleton
+              width="var(--size-28)"
+              height="var(--size-4)"
+            />
+          </div>
         </div>
 
         <div
@@ -63,26 +85,44 @@
             >
               <Item.Media>
                 <Skeleton
-                  width="2rem"
-                  height="2rem"
+                  width="var(--size-8)"
+                  height="var(--size-8)"
                 />
               </Item.Media>
               <Item.Content>
-                <div class="flex flex-col gap-(--spacing-2xs)">
-                  <Skeleton
-                    width="8rem"
-                    height="0.875rem"
-                  />
-                  <Skeleton
-                    width="16rem"
-                    height="0.75rem"
-                  />
+                <div class="flex flex-col text-body-sm">
+                  <div class="flex h-lh items-center">
+                    <Skeleton
+                      width="var(--size-32)"
+                      height="var(--size-3)"
+                    />
+                  </div>
+                  <div class="flex h-lh items-center">
+                    <Skeleton
+                      width="min(100%, var(--size-64))"
+                      height="var(--size-3)"
+                    />
+                  </div>
+                  <div class="flex h-lh items-center sm:hidden">
+                    <Skeleton
+                      width="min(60%, var(--size-40))"
+                      height="var(--size-3)"
+                    />
+                  </div>
                 </div>
               </Item.Content>
-              <Item.Actions>
+              <div
+                v-if="method === 'cli'"
+                class="flex basis-full justify-end md:max-w-(--container-3xs) md:flex-1 md:basis-auto"
+              >
+                <Item.Actions class="w-full">
+                  <Skeleton height="var(--size-8)" />
+                </Item.Actions>
+              </div>
+              <Item.Actions v-else>
                 <Skeleton
-                  width="5rem"
-                  height="2rem"
+                  width="var(--size-20)"
+                  height="var(--size-8)"
                 />
               </Item.Actions>
             </Item>
@@ -99,22 +139,40 @@
       <Card
         v-for="promo in promos"
         :key="promo"
+        :padded="false"
         class="w-full"
       >
         <template #default>
-          <div class="flex flex-col gap-(--spacing-md)">
-            <Skeleton
-              width="7rem"
-              height="2rem"
-            />
-            <div class="flex flex-col gap-(--spacing-2xs)">
+          <Item class="h-full">
+            <div class="flex w-full flex-col items-start gap-(--spacing-md)">
               <Skeleton
-                width="12rem"
-                height="1rem"
+                width="var(--size-24)"
+                height="var(--size-8)"
               />
-              <Skeleton height="0.875rem" />
+              <div class="flex w-full flex-col gap-(--spacing-2xs)">
+                <div class="flex h-lh items-center text-heading-2xs">
+                  <Skeleton
+                    width="var(--size-48)"
+                    height="var(--size-4)"
+                  />
+                </div>
+                <div class="flex flex-col text-body-sm">
+                  <div class="flex h-lh items-center">
+                    <Skeleton
+                      width="min(100%, var(--size-96))"
+                      height="var(--size-3)"
+                    />
+                  </div>
+                  <div class="flex h-lh items-center @lg/card:hidden">
+                    <Skeleton
+                      width="min(60%, var(--size-40))"
+                      height="var(--size-3)"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+          </Item>
         </template>
       </Card>
     </div>

@@ -66,7 +66,13 @@
         v-if="context.loading.value"
         :width="context.variant.value === 'split' ? '6rem' : '100%'"
       />
-      <slot v-else-if="hasValue()" />
+      <bdi
+        v-else-if="hasValue()"
+        dir="auto"
+        class="contents"
+        :data-testid="`${testId}__value`"
+        ><slot
+      /></bdi>
       <template v-else>
         <span
           aria-hidden="true"

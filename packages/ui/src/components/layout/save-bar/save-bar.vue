@@ -57,7 +57,9 @@
   const shellEl = ref<HTMLElement | null>(null)
   const reserved = ref(0)
   let observer: ResizeObserver | null = null
+  let contentObserver: ResizeObserver | null = null
   let measured = -1
+  let reserveRun = 0
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'save-bar')
 
@@ -110,26 +112,51 @@
     return total
   }
 
+  async function reserve(height: number) {
+    const run = ++reserveRun
+    if (reserved.value) {
+      reserved.value = 0
+      await nextTick()
+    }
+    if (!height || run !== reserveRun) return
+    const before = reachableScroll()
+    reserved.value = height
+    await nextTick()
+    if (run === reserveRun && reachableScroll() <= before) reserved.value = 0
+  }
+
   async function measure(element: HTMLElement | null, floating: boolean) {
     const height = element ? element.offsetHeight : 0
     if (height === measured) return
     measured = height
     publish(height, floating)
-    if (!floating) return
-    if (reserved.value) {
-      reserved.value = 0
-      await nextTick()
-    }
-    if (!height) return
-    const before = reachableScroll()
-    reserved.value = height
-    await nextTick()
-    if (reachableScroll() <= before) reserved.value = 0
+    if (floating) await reserve(height)
+  }
+
+  function onContentResize() {
+    if (measured > 0 && !reserved.value) void reserve(measured)
+  }
+
+  function watchContent() {
+    const element = rootEl.value
+    const container = element && scrollContainer(element)
+    if (!element || !container) return
+    const documentRoot = globalThis.document?.documentElement
+    const targets = new Set<Element>([container, ...Array.from(container.children)])
+    if (container === documentRoot && globalThis.document?.body)
+      targets.add(globalThis.document.body)
+    if (element.parentElement) targets.add(element.parentElement)
+    targets.delete(element)
+    contentObserver = new ResizeObserver(onContentResize)
+    for (const target of targets) contentObserver.observe(target)
   }
 
   function release() {
+    reserveRun += 1
     observer?.disconnect()
     observer = null
+    contentObserver?.disconnect()
+    contentObserver = null
     measured = -1
     reserved.value = 0
     publish(0, false)
@@ -143,6 +170,7 @@
       const floating = variant === 'floating'
       observer = new ResizeObserver(() => measure(element, floating))
       observer.observe(element)
+      if (floating) watchContent()
       measure(element, floating)
     },
     { flush: 'post' }

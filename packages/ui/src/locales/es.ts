@@ -1637,7 +1637,6 @@ export const es: Messages = {
     mute: 'Silenciar',
     volume: 'Volumen',
     captions: 'Subtítulos (CC)',
-    captionsShort: 'CC',
     enterFullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
     pending: 'Esperando para generar',

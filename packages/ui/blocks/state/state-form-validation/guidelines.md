@@ -37,7 +37,7 @@ This block is a page body for a create page: render it under the focused creatio
 
 ### B. Loading rows — `Skeleton` (loading only)
 
-While the form's data loads (the options a select offers, the record an edit form opens with), four pairs of bands stand in for label and control inside a `role="status"` region with an accessible name. Create stays disabled until the fields arrive.
+While the form's data loads (the options a select offers, the record an edit form opens with), four rows shaped like the fields stand in for them (a label band, a control band 32px tall, or 80px for the Description textarea, and a hint band under it, each on the line height of the text it replaces), so the actions do not move when the fields arrive, inside a `role="status"` region with an accessible name. Create stays disabled until the fields arrive.
 
 ### C. Field — `Field` (required)
 

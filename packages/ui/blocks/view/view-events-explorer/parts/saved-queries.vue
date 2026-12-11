@@ -91,7 +91,7 @@
                 <span class="max-w-full truncate text-label-sm text-(--text-default)">
                   {{ entry.name }}
                 </span>
-                <span class="max-w-full truncate text-label-code-sm text-(--text-muted)">
+                <span class="max-w-full truncate text-body-code-sm text-(--text-muted)">
                   {{ entry.text }}
                 </span>
               </span>

@@ -86,11 +86,11 @@
   const TITLE_CLASS =
     'm-0 text-balance text-(--text-default) ' +
     'group-data-[size=small]:text-heading-lg group-data-[size=medium]:text-heading-xl group-data-[size=large]:text-heading-2xl ' +
-    'md:[grid-column:span_var(--module-header-headline-span,1)/span_var(--module-header-headline-span,1)] md:[max-width:var(--module-header-headline-max,none)]'
+    'lg:[grid-column:span_var(--module-header-headline-span,1)/span_var(--module-header-headline-span,1)] lg:[max-width:var(--module-header-headline-max,none)]'
 
   const DESCRIPTION_CLASS =
-    'm-0 self-start text-pretty text-body-lg text-(--text-muted) md:col-start-3 md:group-data-[description-width=wide]:col-span-2 md:group-data-[description-width=wide]:col-start-2 ' +
-    'md:group-data-[description-width=wide]:max-w-(--container-xl) md:group-data-[description-width=wide]:justify-self-end'
+    'm-0 self-start text-pretty text-body-lg text-(--text-muted) lg:col-start-3 lg:group-data-[description-width=wide]:col-span-2 lg:group-data-[description-width=wide]:col-start-2 ' +
+    'lg:group-data-[description-width=wide]:max-w-(--container-xl) lg:group-data-[description-width=wide]:justify-self-end'
 
   const ACTIONS_CLASS =
     'flex w-full max-w-full min-w-0 flex-col items-stretch gap-(--spacing-md) ' +
@@ -121,7 +121,7 @@
           cursor
           >{{ eyebrow }}</Eyebrow
         >
-        <div class="grid gap-(--spacing-xl) md:grid-cols-3">
+        <div class="grid gap-(--spacing-xl) lg:grid-cols-3">
           <h2 :class="TITLE_CLASS">
             {{ title }}
           </h2>

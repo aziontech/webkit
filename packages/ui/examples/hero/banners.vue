@@ -11,7 +11,7 @@
     >
       <template #background>
         <div class="flex h-full items-center justify-end">
-          <div class="w-full mask-l-from-50% md:w-3/5">
+          <div class="w-full ltr:mask-l-from-50% rtl:mask-r-from-50% md:w-3/5">
             <Illustration name="global-network" />
           </div>
         </div>

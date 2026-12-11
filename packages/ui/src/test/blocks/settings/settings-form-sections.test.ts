@@ -129,4 +129,15 @@ describe('settings/settings-form · save per group and per card', () => {
     window.dispatchEvent(dirty)
     expect(dirty.defaultPrevented).toBe(true)
   })
+
+  it('describes the Shareable links switch with its Field description', async () => {
+    const view = render(DeploymentProtectionCard)
+    const toggle = view.getByRole('switch')
+    await waitFor(() => {
+      const ids = (toggle.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
+      expect(ids.map((id) => document.getElementById(id)?.textContent?.trim())).toContain(
+        'Allow bypassing protection with a generated link.'
+      )
+    })
+  })
 })

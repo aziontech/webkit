@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
@@ -8,9 +10,6 @@ import Kinds from '../../../../examples/doc-callout/variants.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocProse from '../doc-prose/doc-prose.vue'
 import DocCallout from './doc-callout.vue'
-
-// Browser mode loads no Tailwind, so per-kind colours are unverifiable here;
-// asserted instead: the severity/glyph each variant resolves to, testid, and copy.
 
 const VARIANTS = [
   { variant: 'note', severity: 'info', icon: 'az az-circle-info', neutral: false },
@@ -79,6 +78,26 @@ describe('DocCallout', () => {
         slots: { default: 'Copy.' }
       })
       expect(getByTestId('doc-callout')).toHaveAttribute('role', 'status')
+    })
+  })
+
+  describe('layout (styled)', () => {
+    it('keeps a Markdown paragraph on its icon line, behind the hidden type word', () => {
+      const { container, getByText } = render(DocCallout, {
+        props: { variant: 'note' },
+        slots: {
+          default:
+            '<span class="block pt-(--spacing-xs) first:pt-0">A first deploy takes about a minute.</span>'
+        }
+      })
+      const paragraph = getByText('A first deploy takes about a minute.')
+      const icon = container.querySelector('i[aria-hidden="true"]')!.getBoundingClientRect()
+      const line = paragraph.getBoundingClientRect()
+
+      expect(getComputedStyle(paragraph).paddingTop).toBe('0px')
+      expect(
+        Math.abs(icon.top + icon.height / 2 - (line.top + line.height / 2))
+      ).toBeLessThanOrEqual(2)
     })
   })
 

@@ -53,7 +53,7 @@
 
   const frame = computed(() => (props.framed ? RegistrationFrame : 'div'))
   const frameProps = computed(() =>
-    props.framed ? { flush: true, borders: 'y', marks: 'all' } : {}
+    props.framed ? { flush: true, borders: 'y', marks: 'bottom' } : {}
   )
 </script>
 

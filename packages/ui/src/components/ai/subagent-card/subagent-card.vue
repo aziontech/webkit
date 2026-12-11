@@ -173,7 +173,7 @@
   const TRIGGER_CLASS =
     'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
-    'pointer-coarse:min-h-11 focus-ring'
+    "pointer-coarse:min-h-11 focus-ring after:absolute after:inset-0 after:content-['']"
 
   const CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-body-xs text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +
@@ -193,7 +193,9 @@
     class="flex w-full flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-ring"
   >
     <div class="flex flex-col gap-(--spacing-2xs)">
-      <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
+      <div
+        class="relative flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+      >
         <button
           v-if="expandable()"
           ref="toggleEl"
@@ -212,11 +214,6 @@
             :title="title"
             :name="name"
           />
-          <i
-            :data-state="isOpen ? 'open' : 'closed'"
-            :class="CHEVRON_CLASS"
-            aria-hidden="true"
-          />
         </button>
         <div
           v-else
@@ -232,6 +229,13 @@
           />
         </div>
         <div class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)">
+          <i
+            v-if="expandable()"
+            :data-state="isOpen ? 'open' : 'closed'"
+            :data-testid="`${testId}__chevron`"
+            :class="CHEVRON_CLASS"
+            aria-hidden="true"
+          />
           <span
             v-if="elapsed"
             :data-testid="`${testId}__elapsed`"
@@ -253,7 +257,7 @@
           <span
             v-if="showStop"
             ref="stopEl"
-            class="flex shrink-0"
+            class="relative z-1 flex shrink-0"
           >
             <Button
               :label="t('subagentCard.stop')"

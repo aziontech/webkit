@@ -24,20 +24,20 @@ export const sampleCategories: EventsExplorerFieldCategory[] = [
 ]
 
 export const sampleFields: EventsExplorerField[] = [
-  { id: 'time', label: 'Time', core: true, minWidth: 80, mono: true },
+  { id: 'time', label: 'Time', core: true, minWidth: 152, mono: true },
   { id: 'level', label: 'Level', core: true, minWidth: 104 },
-  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 80 },
+  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 120 },
   { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
-  { id: 'host', label: 'Host', category: 'request', minWidth: 160, mono: true },
-  { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 80, mono: true },
+  { id: 'host', label: 'Host', category: 'request', minWidth: 176, mono: true },
+  { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 96, mono: true },
   { id: 'requestUri', label: 'Path', category: 'request', grow: 2, mono: true },
-  { id: 'status', label: 'Status', category: 'response', align: 'end', minWidth: 80, mono: true },
+  { id: 'status', label: 'Status', category: 'response', align: 'end', minWidth: 96, mono: true },
   {
     id: 'requestTimeMs',
     label: 'Request time',
     category: 'performance',
     align: 'end',
-    minWidth: 80,
+    minWidth: 136,
     format: 'milliseconds'
   },
   {
@@ -45,24 +45,24 @@ export const sampleFields: EventsExplorerField[] = [
     label: 'Bytes sent',
     category: 'response',
     align: 'end',
-    minWidth: 80,
+    minWidth: 128,
     format: 'number'
   },
-  { id: 'cacheStatus', label: 'Cache status', category: 'cache', minWidth: 80, mono: true },
-  { id: 'country', label: 'Country', category: 'geolocation', minWidth: 80 },
-  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 80, mono: true },
+  { id: 'cacheStatus', label: 'Cache status', category: 'cache', minWidth: 136, mono: true },
+  { id: 'country', label: 'Country', category: 'geolocation', minWidth: 104 },
+  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 160, mono: true },
   { id: 'ruleName', label: 'Rule', category: 'security', minWidth: 80 },
-  { id: 'serviceName', label: 'Service', category: 'services', minWidth: 80, mono: true },
+  { id: 'serviceName', label: 'Service', category: 'services', minWidth: 104, mono: true },
   {
     id: 'serviceDurationMs',
     label: 'Service duration',
     category: 'services',
     align: 'end',
-    minWidth: 80,
+    minWidth: 160,
     format: 'milliseconds'
   },
-  { id: 'requestId', label: 'Request ID', category: 'identifiers', minWidth: 80, mono: true },
-  { id: 'resourceId', label: 'Resource ID', category: 'identifiers', minWidth: 80, mono: true },
+  { id: 'requestId', label: 'Request ID', category: 'identifiers', minWidth: 120, mono: true },
+  { id: 'resourceId', label: 'Resource ID', category: 'identifiers', minWidth: 128, mono: true },
   { id: 'userAgent', label: 'User agent', category: 'client', grow: 3, mono: true }
 ]
 

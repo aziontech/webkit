@@ -58,7 +58,7 @@
             >
               <span
                 dir="ltr"
-                class="min-w-0 truncate text-label-code-md text-(--text-default)"
+                class="min-w-0 truncate text-body-code-sm text-(--text-default)"
                 >{{ form.clientId }}</span
               >
               <CopyButton

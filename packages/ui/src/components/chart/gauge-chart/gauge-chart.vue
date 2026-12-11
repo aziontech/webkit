@@ -228,41 +228,50 @@
     <div
       v-else-if="hasError || isEmpty"
       :data-size="size"
-      class="flex aspect-[15/8] w-full data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
+      class="grid w-full data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
     >
-      <slot
-        v-if="hasError"
-        name="error"
+      <div
+        aria-hidden="true"
+        class="col-start-1 row-start-1 aspect-[15/8]"
+      />
+      <div
+        class="col-start-1 row-start-1 flex min-w-0"
+        :data-testid="`${testId}__state`"
       >
-        <ChartPlaceholder
-          type="error"
-          shape="gauge"
-          :title="t('chart.loadError')"
-          :description="error"
-          :retryable="hasListener('retry')"
-          :test-id="testId"
-          @retry="emit('retry', $event)"
-        />
-      </slot>
-      <slot
-        v-else
-        name="empty"
-      >
-        <ChartPlaceholder
-          type="empty"
-          shape="gauge"
-          :title="emptyTitle || t('gaugeChart.emptyTitle')"
-          :description="emptyDescription"
-          :test-id="testId"
+        <slot
+          v-if="hasError"
+          name="error"
         >
-          <template
-            v-if="$slots['empty-actions']"
-            #actions
+          <ChartPlaceholder
+            type="error"
+            shape="gauge"
+            :title="t('chart.loadError')"
+            :description="error"
+            :retryable="hasListener('retry')"
+            :test-id="testId"
+            @retry="emit('retry', $event)"
+          />
+        </slot>
+        <slot
+          v-else
+          name="empty"
+        >
+          <ChartPlaceholder
+            type="empty"
+            shape="gauge"
+            :title="emptyTitle || t('gaugeChart.emptyTitle')"
+            :description="emptyDescription"
+            :test-id="testId"
           >
-            <slot name="empty-actions" />
-          </template>
-        </ChartPlaceholder>
-      </slot>
+            <template
+              v-if="$slots['empty-actions']"
+              #actions
+            >
+              <slot name="empty-actions" />
+            </template>
+          </ChartPlaceholder>
+        </slot>
+      </div>
     </div>
     <div
       v-else
@@ -342,7 +351,9 @@
           </span>
           <span
             v-if="label || status"
-            class="line-clamp-2 text-body-sm text-(--text-muted)"
+            :data-size="size"
+            :data-testid="`${testId}__label`"
+            class="line-clamp-2 text-body-sm text-(--text-muted) data-[size=small]:line-clamp-1 data-[size=small]:text-label-sm"
             >{{
               status && label ? t('gaugeChart.labelWithStatus', { label, status }) : label || status
             }}</span

@@ -42,7 +42,6 @@
     pasteId,
     pasteOpen,
     pasteText,
-    status,
     pasteToggleEl,
     pasteReport,
     pasteOverflow,
@@ -147,13 +146,6 @@
             >
           </template>
         </PastePanel>
-        <p
-          class="sr-only"
-          role="status"
-          aria-live="polite"
-        >
-          {{ status }}
-        </p>
         <AttributeEditor
           v-model:items="rows"
           :definition="columns"

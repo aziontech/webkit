@@ -44,6 +44,10 @@
       description: copy.value.typeLiveIngestDescription
     }
   ])
+
+  const currentType = computed(() =>
+    typeOptions.value.find((option) => option.value === values.value.type)
+  )
 </script>
 
 <template>
@@ -78,9 +82,27 @@
             >
           </SettingsRow>
           <SettingsRow
+            v-if="lockType"
+            key="type-locked"
+            :title="copy.typeTitle"
+            :description="copy.typeLocked"
+          >
+            <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+              <span class="text-label-md text-(--text-default)">{{
+                currentType?.label ?? values.type
+              }}</span>
+              <span
+                v-if="currentType"
+                class="text-body-sm text-(--text-muted)"
+                >{{ currentType.description }}</span
+              >
+            </span>
+          </SettingsRow>
+          <SettingsRow
+            v-else
+            key="type"
             :title="copy.typeTitle"
             variant="stacked"
-            :description="lockType ? copy.typeLocked : ''"
           >
             <RadioGroup
               v-model="values.type"
@@ -88,7 +110,6 @@
               variant="card"
               name="connector-type"
               :aria-label="copy.typeTitle"
-              :disabled="lockType"
             />
           </SettingsRow>
           <SettingsRow

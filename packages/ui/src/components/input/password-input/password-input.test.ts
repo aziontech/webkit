@@ -4,10 +4,26 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/password-input/default.vue'
 import Monospace from '../../../../examples/password-input/monospace.vue'
+import Sizes from '../../../../examples/password-input/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import PasswordInput from './password-input.vue'
 
 describe('PasswordInput', () => {
+  it('maps size to the frame, large by default and medium beside medium inputs', async () => {
+    const large = render(PasswordInput)
+    expect(
+      large.getByTestId('password-input').closest('[data-size]')?.getAttribute('data-size')
+    ).toBe('large')
+    large.unmount()
+    const medium = render(PasswordInput, { props: { size: 'medium' } })
+    expect(
+      medium.getByTestId('password-input').closest('[data-size]')?.getAttribute('data-size')
+    ).toBe('medium')
+    medium.unmount()
+    const sizes = render(Sizes)
+    await expectNoA11yViolations(sizes.container as HTMLElement)
+  })
+
   it('renders the input with the default testid and masks the value by default', () => {
     const { getByTestId } = render(PasswordInput)
 
@@ -335,9 +351,19 @@ describe('PasswordInput', () => {
   })
 
   describe('direction of the typed value', () => {
-    it('uses dir="auto" so a value in another script keeps its own direction', () => {
-      const { getByTestId } = render(PasswordInput)
+    it('uses dir="auto" once there is a value, so a value in another script keeps its own direction', () => {
+      const { getByTestId } = render(PasswordInput, { props: { modelValue: 'example' } })
       expect(getByTestId('password-input').getAttribute('dir')).toBe('auto')
+    })
+
+    it('leaves an empty field in the page direction, so its placeholder sits at the inline start', () => {
+      const Host = defineComponent({
+        render: () => h('div', { dir: 'rtl' }, [h(PasswordInput, { placeholder: 'Search' })])
+      })
+      const { getByTestId } = render(Host)
+      const control = getByTestId('password-input')
+      expect(control.hasAttribute('dir')).toBe(false)
+      expect(getComputedStyle(control).direction).toBe('rtl')
     })
 
     it('lets a dir attribute override the default', () => {

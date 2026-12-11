@@ -75,6 +75,7 @@ export const monacoOptions = (
   scrollBeyondLastLine: false,
   fontLigatures: false,
   renderLineHighlight: 'all',
+  renderLineHighlightOnlyWhenFocus: true,
   tabFocusMode: true,
   ariaLabel
 })

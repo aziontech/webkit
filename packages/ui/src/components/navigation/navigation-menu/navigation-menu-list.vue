@@ -3,6 +3,7 @@
 
   import { cn } from '../../../utils/cn'
   import { safeHref } from '../../../utils/safe-href'
+  import { attrsWithoutClass } from '../../overlay/parts/attrs-without-class'
   import { useNavigationMenuContext } from './composables/use-navigation-menu-context'
   import { useNavigationMenuListHighlight } from './composables/use-navigation-menu-list-highlight'
   import { provideNavigationMenuListHighlightContext } from './composables/use-navigation-menu-list-highlight-context'
@@ -31,12 +32,7 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
-  const passthroughAttrs = computed(() => {
-    const rest = { ...attrs }
-    delete rest.class
-    delete rest['data-testid']
-    return rest
-  })
+  const passthroughAttrs = computed(() => attrsWithoutClass(attrs))
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-list'
   )

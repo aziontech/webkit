@@ -113,7 +113,7 @@
   const ROOT_CLASS =
     'group/head relative flex h-11 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
-    'data-[compact]:h-9 data-[compact]:px-(--spacing-xs) pointer-coarse:data-[compact]:h-11 pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
+    'data-[compact]:h-9 pointer-coarse:data-[compact]:h-11 pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
     'text-label-sm text-(--text-muted) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
     'data-[align=end]:justify-end data-[align=end]:data-[sortable]:flex-row-reverse ' +
@@ -123,15 +123,17 @@
     'data-[type=checkbox]:w-10 data-[type=checkbox]:flex-none data-[type=checkbox]:justify-center data-[type=checkbox]:px-0 data-[type=action]:ms-auto data-[type=action]:w-10 ' +
     'data-[type=action]:flex-none data-[type=action]:justify-center data-[type=action]:px-0 ' +
     'data-[frozen=start]:sticky data-[frozen=start]:start-0 data-[frozen=end]:sticky data-[frozen=end]:end-0 data-[frozen]:z-10 data-[frozen]:bg-[var(--table-row-bg,var(--bg-surface))] ' +
+    'data-[frozen]:shadow-[0_var(--border-width-default)_0_0_var(--border-default)] ' +
     'data-[frozen=start]:after:pointer-events-none data-[frozen=start]:after:absolute data-[frozen=start]:after:inset-y-0 data-[frozen=start]:after:-end-6 data-[frozen=start]:after:w-6 ' +
     "data-[frozen=start]:after:content-[''] " +
     'group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-l ' +
     'rtl:group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-r ' +
     'data-[frozen=start]:after:from-transparent data-[frozen=start]:after:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:pointer-events-none ' +
-    "data-[frozen=end]:before:absolute data-[frozen=end]:before:inset-y-0 data-[frozen=end]:before:-start-6 data-[frozen=end]:before:w-6 data-[frozen=end]:before:content-[''] " +
+    'data-[frozen=end]:before:absolute data-[frozen=end]:before:inset-y-0 ' +
+    "data-[frozen=end]:before:-start-(--table-fade-end-width) data-[frozen=end]:before:w-(--table-fade-end-width) data-[frozen=end]:before:content-[''] " +
     'group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-r ' +
     'rtl:group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-l ' +
-    'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))]'
+    'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:to-[min(1.5rem,100%)]'
 
   const SORT_CLASS =
     'flex h-full shrink-0 items-center justify-center opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +

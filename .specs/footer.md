@@ -7,9 +7,9 @@ spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: 4e1b8886ea0ed53b27ea2b17fa8012163f03532dfd0f4696d19c5d83d6afd063
+checksum: eaa7a971703f916a6374bea17cce1ba84838bf32b099e102ff492a8b1e88c543
 created: 2026-08-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Footer — Component Spec
@@ -238,7 +238,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 - The home link (`homeHref`) is a native anchor named by `homeAriaLabel` (locale fallback `footer.home`), so the logo link always has a name; the brand mark inside it is decoration of that name.
 - Contrast ≥4.5:1 for column titles and links on `--bg-canvas`.
 - `motion-reduce:transition-none` on the link color transition.
-- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping.
+- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping. In the `console` row the links sit side by side, so a box widened to 44 px would push short labels apart unevenly: there each link keeps its text width, the `touch-target` span widens its hit area to 44 px around the label, and the row gap grows to `--spacing-lg`, so the words read evenly spaced and two neighbouring hit areas never overlap.
 
 ## Examples
 

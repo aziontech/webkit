@@ -30,7 +30,7 @@
   const LINKS_CLASS =
     'flex flex-col items-start gap-(--spacing-xs) pointer-coarse:gap-0 ' +
     'group-data-[variant=console]/footer:flex-row group-data-[variant=console]/footer:flex-wrap group-data-[variant=console]/footer:items-center ' +
-    'group-data-[variant=console]/footer:gap-x-(--spacing-md)'
+    'group-data-[variant=console]/footer:gap-x-(--spacing-md) group-data-[variant=console]/footer:pointer-coarse:gap-x-(--spacing-lg)'
 </script>
 
 <template>

@@ -14,7 +14,7 @@
     },
     {
       "name": "Sizes",
-      "summary": "Medium, the band heading, and small, a muted label-sized heading.",
+      "summary": "Both `size` values stacked. Since the console type set (CT-1) they render the same 14px medium title in the same colour; `size` is kept for compatibility and changes nothing a reader sees, so leave it at its default.",
       "file": "sizes.vue"
     },
     {

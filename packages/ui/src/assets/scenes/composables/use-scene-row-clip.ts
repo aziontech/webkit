@@ -22,24 +22,38 @@ export function useSceneRowClip(
   pageEl: Ref<HTMLElement | null>,
   rows: string
 ): UseSceneRowClipReturn {
-  const inset = ref(0)
+  const clip = ref<string | undefined>(undefined)
 
   const measure = () => {
     const page = pageEl.value
     if (!page) return
     const box = page.getBoundingClientRect()
+    const scale = page.offsetHeight ? box.height / page.offsetHeight : 1
     const padding = Number.parseFloat(getComputedStyle(page).paddingBottom) || 0
-    const pageBottom =
-      box.bottom - padding * (page.offsetHeight ? box.height / page.offsetHeight : 1)
+    const pageBottom = box.bottom - padding * scale
     let cut = Number.POSITIVE_INFINITY
+    let cutLimit = box.bottom
     for (const row of page.querySelectorAll(rows)) {
       const rect = row.getBoundingClientRect()
       if (!rect.height) continue
       const limit = visibleBottom(row, page, pageBottom)
-      if (rect.top < limit && rect.bottom > limit + 0.5) cut = Math.min(cut, rect.top)
+      if (rect.top < limit && rect.bottom > limit + 0.5 && rect.top < cut) {
+        cut = rect.top
+        cutLimit = limit
+      }
     }
-    const scale = page.offsetHeight ? box.height / page.offsetHeight : 1
-    inset.value = Number.isFinite(cut) ? Math.max(0, (box.bottom - cut) / scale) : 0
+    if (!Number.isFinite(cut)) {
+      clip.value = undefined
+      return
+    }
+    const top = Math.max(0, (cut - box.top) / scale)
+    if (cutLimit >= pageBottom - 0.5) {
+      const inset = Math.max(0, (box.bottom - cut) / scale)
+      clip.value = inset ? `inset(0 0 ${inset}px 0)` : undefined
+      return
+    }
+    const bottom = Math.max(top, (cutLimit - box.top) / scale)
+    clip.value = `polygon(0 0, 100% 0, 100% ${top}px, 0 ${top}px, 0 ${bottom}px, 100% ${bottom}px, 100% 100%, 0 100%)`
   }
 
   let frame = 0
@@ -64,6 +78,6 @@ export function useSceneRowClip(
   })
 
   return {
-    clipPath: computed(() => (inset.value ? `inset(0 0 ${inset.value}px 0)` : undefined))
+    clipPath: computed(() => clip.value)
   }
 }

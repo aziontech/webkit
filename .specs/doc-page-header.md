@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 547027268ade6c3aa27081e4d9db087785d921a43f1076ec6ef574d1a682fab2
+checksum: 61573071e0feb69f3352f8313980e60f0fbf77a85c4c6dcf060deea22bfd7a08
 created: 2026-08-22
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # DocPageHeader — Component Spec
@@ -92,13 +92,13 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 
 ## Slots
 
-| Slot          | Scope | Notes                                                                                      |
-| ------------- | ----- | ------------------------------------------------------------------------------------------ |
-| `breadcrumbs` | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.               |
-| `title`       | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.       |
+| Slot          | Scope | Notes                                                                                                       |
+| ------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `breadcrumbs` | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.                                |
+| `title`       | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.                        |
 | `description` | —     | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
-| `actions`     | —     | A control on the title's line. Empty by default; the meta line carries the page's actions. |
-| `details`     | —     | Rows between the deck and the meta line — a page's own facts, tags or references.          |
+| `actions`     | —     | A control on the title's line. Empty by default; the meta line carries the page's actions.                  |
+| `details`     | —     | Rows between the deck and the meta line — a page's own facts, tags or references.                           |
 
 ## States
 
@@ -107,7 +107,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink on the column.
 - The rules between entries render from `md` up only. Below that the line wraps per entry, and a rule at the end of a wrapped line has nothing after it.
 - Below `sm` a passed `actions` control leaves the title's line and stacks under it at its natural width; from `sm` up the two share one row.
-- Below `md` the last-updated line takes its own row and the meta actions wrap under it, each row pulled `-ms-(--spacing-xs)` so every action's glyph starts on the date's edge. A meta action with `target="_blank"` ends with the `az-arrow-up-right` glyph (hidden from assistive technology; the new-tab text is in its accessible name).
+- Below `md` the last-updated line takes its own row and the meta actions wrap under it, each row pulled `-ms-(--spacing-xs)` so every action's glyph starts on the date's edge. A meta action with `target="_blank"` ends with the `az-arrow-up-right` glyph (mirrored in right-to-left; hidden from assistive technology; the new-tab text is in its accessible name).
 
 ## Motion & Animations
 
@@ -115,18 +115,18 @@ _none_
 
 ## Tokens
 
-| Region                    | Token (TOKENS.md)                           |
-| ------------------------- | ------------------------------------------- |
-| typography (title)        | `.text-heading-2xl` / `sm:.text-heading-xl` |
-| typography (deck)         | `.text-body-md`                             |
+| Region                    | Token (TOKENS.md)                                                    |
+| ------------------------- | -------------------------------------------------------------------- |
+| typography (title)        | `.text-heading-2xl` / `sm:.text-heading-xl`                          |
+| typography (deck)         | `.text-body-md`                                                      |
 | typography (deck `code`)  | `.text-label-code-md` on `--bg-hover`, `--border-default` inset ring |
-| typography (last updated) | `.text-label-sm`                            |
-| typography (meta entry)   | `Button` `variant="ghost"` `size="small"`   |
-| text                      | `var(--text-default)`                       |
-| text (last updated)       | `var(--text-muted)`                         |
-| border (the closing rule) | `var(--border-default)`                     |
-| border (entry separator)  | `Separator` `orientation="vertical"`        |
-| spacing                   | `var(--spacing-lg)` / `var(--spacing-2xs)`  |
+| typography (last updated) | `.text-label-sm`                                                     |
+| typography (meta entry)   | `Button` `variant="ghost"` `size="small"`                            |
+| text                      | `var(--text-default)`                                                |
+| text (last updated)       | `var(--text-muted)`                                                  |
+| border (the closing rule) | `var(--border-default)`                                              |
+| border (entry separator)  | `Separator` `orientation="vertical"`                                 |
+| spacing                   | `var(--spacing-lg)` / `var(--spacing-2xs)`                           |
 
 ## Theme gaps
 

@@ -501,6 +501,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Composables
 
 - [useAiChatTools](composables/use-ai-chat-tools.md): `useAiChatTools` and 2 more exports (options, return, helpers and types).
+- [useAiChatTurnStatus](composables/use-ai-chat-turn-status.md): `useAiChatTurnStatus` and 2 more exports (options, return, helpers and types).
 - [useAiChatVersions](composables/use-ai-chat-versions.md): `useAiChatVersions` and 2 more exports (options, return, helpers and types).
 - [useAnnouncer](composables/use-announcer.md): `useAnnouncer` and 1 more exports (options, return, helpers and types).
 - [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
@@ -514,6 +515,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useHeadingNavigation](composables/use-heading-navigation.md): `useHeadingNavigation` and 7 more exports (options, return, helpers and types).
 - [useLocale](composables/use-locale.md): `useLocale` and 20 more exports (options, return, helpers and types).
 - [useMediaQuery](composables/use-media-query.md): `useMediaQuery`.
+- [useModelBindings](composables/use-model-bindings.md): `useModelBindings` and 1 more exports (options, return, helpers and types).
 - [usePinnedRow](composables/use-pinned-row.md): `usePinnedRow` and 2 more exports (options, return, helpers and types).
 - [usePlacement](composables/use-placement.md): `usePlacement` and 13 more exports (options, return, helpers and types).
 - [useReferenceLabels](composables/use-reference-labels.md): `useReferenceLabels` and 5 more exports (options, return, helpers and types).

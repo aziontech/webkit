@@ -2152,6 +2152,16 @@
       "legacy": ["ai ai-circle-pause", "ai ai-pause-circle", "pi pi-pause-circle"]
     },
     {
+      "name": "captions",
+      "set": "mono",
+      "group": "interface",
+      "category": "media",
+      "shows": "A rounded screen with two rows of short text bars",
+      "means": "Turn captions or subtitles on or off",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "circle-play",
       "set": "mono",
       "group": "interface",

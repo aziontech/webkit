@@ -1,6 +1,7 @@
 <script setup>
   import AppHeader from '@aziontech/ui/app-header'
   import AppLayout from '@aziontech/ui/app-layout'
+  import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import HelpPanel from '@aziontech/ui/help-panel'
   import IconButton from '@aziontech/ui/icon-button'
@@ -8,24 +9,35 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { onMounted, ref } from 'vue'
 
+  const frameEl = ref(null)
   const toolsOpen = ref(false)
 
   onMounted(() => {
-    toolsOpen.value = window.matchMedia('(min-width: 48rem)').matches
+    toolsOpen.value = (frameEl.value?.clientWidth ?? 0) >= 768
   })
 
   const crumbs = [{ label: 'Workloads', href: '/workloads' }, { label: 'Firewall' }]
 </script>
 
 <template>
-  <div class="h-dvh">
+  <div
+    ref="frameEl"
+    class="h-dvh"
+  >
     <AppLayout
       v-model:tools-open="toolsOpen"
       tools-label="Help: Firewall"
     >
       <template #header="{ toggleTools }">
         <AppHeader aria-label="Console">
-          <AppHeader.Start />
+          <AppHeader.Start>
+            <AppHeader.Brand
+              href="/"
+              aria-label="Azion home"
+            >
+              <Brand size="small" />
+            </AppHeader.Brand>
+          </AppHeader.Start>
           <AppHeader.Center />
           <AppHeader.End>
             <IconButton

@@ -60,10 +60,11 @@
       </PanelHeader>
 
       <PanelBody>
-        <div class="flex flex-col gap-(--spacing-sm)">
+        <div class="flex flex-col gap-(--spacing-lg)">
           <Item
             v-for="step in steps"
             :key="`${step.id}:${step.done ? 'done' : 'todo'}`"
+            variant="inline"
             size="medium"
             :data-done="step.done || null"
           >
@@ -86,11 +87,9 @@
               <Item.Description>
                 {{ step.description }}
               </Item.Description>
-            </Item.Content>
-
-            <Item.Footer>
               <Tag
                 v-if="step.done"
+                class="mt-(--spacing-sm) self-start"
                 icon="az az-check"
                 :label="step.doneNote || copy.stepDone"
                 severity="neutral"
@@ -98,12 +97,13 @@
               />
               <Button
                 v-else
+                class="mt-(--spacing-sm) self-start"
                 :label="step.actionLabel || step.title"
                 variant="outline"
                 size="small"
                 @click="(event: MouseEvent) => emit('step', event, step.id)"
               />
-            </Item.Footer>
+            </Item.Content>
           </Item>
         </div>
       </PanelBody>

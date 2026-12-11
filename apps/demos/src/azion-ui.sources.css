@@ -236,9 +236,11 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/lib/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-error.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-group-list.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-project-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-project-row.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-project-sort.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-projects.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-rename.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-row-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation-history/parts/conversation-history-row.vue";
@@ -379,6 +381,7 @@
 @source "../node_modules/@aziontech/ui/src/components/chart/lib/stack.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/lib/state.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/lib/types.ts";
+@source "../node_modules/@aziontech/ui/src/components/chart/map-chart/composables/use-map-chart-geometry.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/map-chart/lib/map-geometry.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/map-chart/map-chart-countries.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/map-chart/map-chart.vue";
@@ -697,7 +700,9 @@
 @source "../node_modules/@aziontech/ui/src/components/data/pagination/pagination-page-size/pagination-page-size.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/pagination/pagination.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-draft.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-focus-shortcut.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-keyboard.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-match-count.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-query.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-token-suggestions.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-tokens.ts";
@@ -819,6 +824,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/lib/rows.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/parts/attribute-editor-group-bar.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/parts/attribute-editor-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/parts/attribute-editor-row.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/checkbox/checkbox.vue";
@@ -833,6 +839,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/parts/combobox-option.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/parts/combobox-sections.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/types.ts";
+@source "../node_modules/@aziontech/ui/src/components/input/date-picker/composables/use-date-picker-draft.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/date-picker/composables/use-date-picker-grid-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/date-picker/composables/use-date-picker-panel.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/date-picker/date-picker.vue";
@@ -1179,6 +1186,7 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/trigger-host.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/use-modal-content.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/composables/use-popover-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/popover/composables/use-popover-sides.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/popover-close/popover-close.vue";
@@ -1215,7 +1223,9 @@
 @source "../node_modules/@aziontech/ui/src/components/section/client-mosaic-section/lib/trailing-spans.ts";
 @source "../node_modules/@aziontech/ui/src/components/section/client-quotes-section/client-quotes-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/client-story-columns-section/client-story-columns-section.vue";
+@source "../node_modules/@aziontech/ui/src/components/section/client-story-columns-section/lib/cell-face.ts";
 @source "../node_modules/@aziontech/ui/src/components/section/client-story-columns-section/lib/face-ink.ts";
+@source "../node_modules/@aziontech/ui/src/components/section/client-story-columns-section/parts/client-story-columns-section-reveal-list.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/closing-call-to-action-section/closing-call-to-action-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/closing-call-to-action-section/parts/closing-call-to-action-section-audiences.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/competitor-comparison-section/competitor-comparison-section.vue";
@@ -1278,6 +1288,8 @@
 @source "../node_modules/@aziontech/ui/src/components/section/template-gallery-section/template-gallery-section.vue";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-tools/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-tools/use-ai-chat-tools.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-turn-status/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-turn-status/use-ai-chat-turn-status.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/use-ai-chat-versions.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-announcer/index.ts";
@@ -1379,6 +1391,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-overlay/use-modal-return-focus.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-root/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-root/use-modal-root.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-model-bindings/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-model-bindings/use-model-bindings.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-open-state/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-open-state/use-open-state.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-layer/index.ts";

@@ -31,3 +31,14 @@ test('every src file sideEffects marks has a real side effect, so bundlers can d
   const pure = marked.filter((file) => !hasSideEffect(file, readFileSync(join(PKG, file), 'utf-8')))
   assert.deepEqual(pure.slice(0, 10), [], `${pure.length} side-effect-free file(s) marked`)
 })
+
+test('every src script that only imports a stylesheet is marked, so bundlers keep the stylesheet', () => {
+  const stylesheetImporters = walk(join(PKG, 'src'))
+    .map((file) => relative(PKG, file))
+    .filter((file) => /\.(js|ts|mjs)$/.test(file) && !/\.test\.|\.d\.ts$|^src\/test\//.test(file))
+    .filter((file) => /^import\s+['"][^'"]+\.css['"]/m.test(readFileSync(join(PKG, file), 'utf-8')))
+  const unmarked = stylesheetImporters.filter(
+    (file) => !sideEffects.some((glob) => matchesGlob(file, glob))
+  )
+  assert.deepEqual(unmarked, [])
+})

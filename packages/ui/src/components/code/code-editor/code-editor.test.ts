@@ -328,6 +328,7 @@ describe('CodeEditor', () => {
     )
     const format = fake.calls.options[0]?.['lineNumbers'] as (line: number) => string
     expect(format(3)).toBe('03')
+    expect(fake.calls.options[0]?.['renderLineHighlightOnlyWhenFocus']).toBe(true)
     await view.rerender({ padLineNumbers: false })
     expect(fake.calls.options.at(-1)?.['lineNumbers']).toBe('on')
   })

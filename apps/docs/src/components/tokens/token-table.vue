@@ -265,7 +265,7 @@
                         :key="layer"
                         :title="row.value"
                         :data-layer="sample === 'shadow' || null"
-                        class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                        class="min-w-0 truncate text-body-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
                         >{{ layer }}</code
                       >
                     </span>
@@ -276,7 +276,7 @@
                         :key="layer"
                         :title="row.dark"
                         :data-layer="sample === 'shadow' || null"
-                        class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                        class="min-w-0 truncate text-body-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
                         >{{ layer }}</code
                       >
                     </span>
@@ -319,7 +319,7 @@
                       v-for="layer in layers(row.value)"
                       :key="layer"
                       :title="row.value"
-                      class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                      class="min-w-0 truncate text-body-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
                       :data-layer="sample === 'shadow' || null"
                       >{{ layer }}</code
                     >

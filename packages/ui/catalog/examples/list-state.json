@@ -7,7 +7,7 @@
   },
   {
    "name": "Sizes",
-   "summary": "The no-match state at both sizes: one line for a picker panel (small) and the centred block for a table or tree (medium), with a description and Clear search in `no-match-actions`.",
+   "summary": "One search narrows a picker panel and a list: the no-match state at both sizes, one line in the panel (small) and the centred block under the list (medium), with a description and Clear search in `no-match-actions` that brings the rows back.",
    "file": "examples/list-state/sizes.vue"
   },
   {

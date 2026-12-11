@@ -114,9 +114,11 @@
 
       <section
         :aria-label="copy.realUserTimings(windowLabel)"
-        class="flex min-w-0 flex-col gap-(--layout-group-gap)"
+        class="@container/vitals flex min-w-0 flex-col gap-(--layout-group-gap)"
       >
-        <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-4">
+        <ul
+          class="grid grid-cols-1 gap-(--spacing-md) @xl/vitals:grid-cols-2 @6xl/vitals:grid-cols-4"
+        >
           <li
             v-for="vital in figures"
             :key="vital.id"
@@ -157,7 +159,7 @@
               :trend="panel.values"
             >
               <template #aside>
-                <span class="shrink-0 text-body-sm text-(--text-muted)">{{
+                <span class="shrink-0 text-label-sm text-(--text-muted)">{{
                   copy.latestWindow
                 }}</span>
               </template>

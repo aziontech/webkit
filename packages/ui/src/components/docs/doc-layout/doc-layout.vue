@@ -195,7 +195,7 @@
       class="@container sticky top-0 z-30 w-full"
     >
       <AppHeader :data-testid="`${testId}__header`">
-        <AppHeaderStart>
+        <AppHeaderStart class="shrink-0!">
           <div class="flex min-w-0 items-center justify-start gap-(--spacing-xs)">
             <IconButton
               v-if="navigation.length"
@@ -238,7 +238,7 @@
           </div>
         </AppHeaderStart>
         <AppHeaderCenter />
-        <AppHeaderEnd>
+        <AppHeaderEnd class="min-w-0 shrink!">
           <SearchTrigger
             collapsible
             :label="t('docLayout.search')"

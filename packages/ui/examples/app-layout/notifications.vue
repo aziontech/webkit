@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import AppHeader from '@aziontech/ui/app-header'
   import AppLayout from '@aziontech/ui/app-layout'
+  import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import PageHeader from '@aziontech/ui/page-header'
   import { ref } from 'vue'
@@ -17,7 +18,14 @@
     <AppLayout>
       <template #header>
         <AppHeader aria-label="Console">
-          <AppHeader.Start />
+          <AppHeader.Start>
+            <AppHeader.Brand
+              href="/"
+              aria-label="Azion home"
+            >
+              <Brand size="small" />
+            </AppHeader.Brand>
+          </AppHeader.Start>
           <AppHeader.Center />
           <AppHeader.End />
         </AppHeader>

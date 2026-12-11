@@ -32,6 +32,8 @@ describe('InputGroup', () => {
       ['Default', Default],
       ['WithButton', WithButton],
       ['WithAddons', WithAddons],
+      ['WithSelect', WithSelect],
+      ['WithAll', WithAll],
       ['Disabled', Disabled]
     ])('caps the %s example at a realistic field width', (_name, example) => {
       const view = render(example)
@@ -80,12 +82,28 @@ describe('InputGroup', () => {
   })
 
   describe('direction of the typed value', () => {
-    it('uses dir="auto" on the middle input, and lets a dir attribute win (A7-R1-31)', () => {
-      const auto = render(InputGroupInput, { attrs: { 'aria-label': 'Domain' } })
+    it('uses dir="auto" on the middle input once it has a value, and lets a dir attribute win (A7-R1-31)', () => {
+      const auto = render(InputGroupInput, {
+        props: { modelValue: 'example.com' },
+        attrs: { 'aria-label': 'Domain' }
+      })
       expect(auto.getByTestId('input-group-input').getAttribute('dir')).toBe('auto')
       auto.unmount()
       const ltr = render(InputGroupInput, { attrs: { 'aria-label': 'Domain', dir: 'ltr' } })
       expect(ltr.getByTestId('input-group-input').getAttribute('dir')).toBe('ltr')
+    })
+
+    it('leaves an empty input on the page direction, so the placeholder sits at the inline start (A8-V-Input-2-3)', () => {
+      const { getByTestId } = render(() =>
+        h('div', { dir: 'rtl' }, [
+          h(InputGroup, null, {
+            default: () => h(InputGroupInput, { 'aria-label': 'Search', placeholder: 'Search' })
+          })
+        ])
+      )
+      const input = getByTestId('input-group-input')
+      expect(input.hasAttribute('dir')).toBe(false)
+      expect(getComputedStyle(input).direction).toBe('rtl')
     })
   })
 
@@ -383,6 +401,14 @@ describe('InputGroup', () => {
       expect(trigger.getAttribute('role')).toBe('combobox')
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
       expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('USD')
+    })
+
+    it('names the WithSelect amount input by its Field label and keeps the currency trigger on its own id', () => {
+      const { getByRole } = render(WithSelect)
+      const amount = getByRole('textbox', { name: 'Amount' })
+      const currency = getByRole('combobox', { name: 'Currency' })
+      expect(amount.id).not.toBe('')
+      expect(currency.id).not.toBe(amount.id)
     })
 
     it('renders the Sizes story with one group per size, each carrying data-size', () => {

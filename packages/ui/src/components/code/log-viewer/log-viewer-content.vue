@@ -135,19 +135,24 @@
       v-if="
         ctx.copyable.value && !ctx.loading.value && !ctx.error.value && !ctx.headerMounted.value
       "
-      class="absolute end-(--spacing-sm) top-(--spacing-sm) z-3"
-      :data-testid="`${ctx.testId.value}__copy-anchor`"
+      dir="ltr"
+      class="pointer-events-none absolute inset-0 z-3"
     >
-      <CopyButton
-        :value="ctx.copyText.value"
-        variant="outline"
-        size="small"
-        :ariaLabel="t('logViewer.copy')"
-        :copiedLabel="t('logViewer.copied')"
-        :disabled="!ctx.canCopy.value"
-        :data-testid="`${ctx.testId.value}__copy`"
-        @copy="ctx.emitCopy"
-      />
+      <div
+        class="pointer-events-auto absolute end-(--spacing-sm) top-(--spacing-sm)"
+        :data-testid="`${ctx.testId.value}__copy-anchor`"
+      >
+        <CopyButton
+          :value="ctx.copyText.value"
+          variant="outline"
+          size="small"
+          :ariaLabel="t('logViewer.copy')"
+          :copiedLabel="t('logViewer.copied')"
+          :disabled="!ctx.canCopy.value"
+          :data-testid="`${ctx.testId.value}__copy`"
+          @copy="ctx.emitCopy"
+        />
+      </div>
     </div>
 
     <div

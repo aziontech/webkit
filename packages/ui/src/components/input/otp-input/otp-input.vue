@@ -179,7 +179,7 @@
     :data-invalid="isInvalid || null"
     :data-disabled="isDisabled || null"
     :class="attrs.class"
-    class="group relative inline-flex max-w-full items-center gap-(--spacing-xs)"
+    class="group relative inline-flex w-fit max-w-full items-center gap-(--spacing-xs)"
   >
     <template
       v-for="box in boxes"

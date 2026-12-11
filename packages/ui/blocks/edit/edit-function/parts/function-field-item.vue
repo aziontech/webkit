@@ -72,7 +72,7 @@
             <Item.Title class="min-w-0">
               <span
                 :data-empty="!field.key || null"
-                class="truncate text-label-code-sm data-empty:text-(--text-muted)"
+                class="truncate text-body-code-sm data-empty:text-(--text-muted)"
               >
                 {{ field.key || copy.unnamedField }}
               </span>

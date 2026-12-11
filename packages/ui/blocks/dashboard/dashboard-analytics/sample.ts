@@ -155,8 +155,8 @@ export interface UsageProject {
   project: string
   /** Requests served in the period. */
   requests: number
-  /** Data transferred in the period, written. */
-  dataTransferred: string
+  /** Data transferred in the period, in bytes. */
+  dataTransferred: number
 }
 
 /** Labels and series of one usage chart. */
@@ -329,43 +329,43 @@ export const sampleUsageProjects: UsageProject[] = [
     id: 'web-app-prod',
     project: 'web-app-prod',
     requests: 18420000,
-    dataTransferred: '340 GB'
+    dataTransferred: 340000000000
   },
   {
     id: 'web-app-eu-prod',
     project: 'web-app-eu-prod',
     requests: 11730000,
-    dataTransferred: '190 GB'
+    dataTransferred: 190000000000
   },
   {
     id: 'storefront-checkout',
     project: 'storefront-checkout',
     requests: 7910000,
-    dataTransferred: '120 GB'
+    dataTransferred: 120000000000
   },
   {
     id: 'marketing-site',
     project: 'marketing-site',
     requests: 4380000,
-    dataTransferred: '76.0 GB'
+    dataTransferred: 76000000000
   },
   {
     id: 'payments-api',
     project: 'payments-api',
     requests: 6240000,
-    dataTransferred: '41.0 GB'
+    dataTransferred: 41000000000
   },
   {
     id: 'campaign-landing',
     project: 'campaign-landing',
     requests: 1570000,
-    dataTransferred: '23.0 GB'
+    dataTransferred: 23000000000
   },
-  { id: 'status-page', project: 'status-page', requests: 860000, dataTransferred: '9.8 GB' },
+  { id: 'status-page', project: 'status-page', requests: 860000, dataTransferred: 9800000000 },
   {
     id: 'web-app-staging',
     project: 'web-app-staging',
     requests: 210000,
-    dataTransferred: '3.2 GB'
+    dataTransferred: 3200000000
   }
 ]

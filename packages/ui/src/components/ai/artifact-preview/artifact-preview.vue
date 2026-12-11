@@ -86,16 +86,24 @@
         </h3>
         <p
           v-if="description || meta"
-          class="m-0 truncate text-body-xs text-(--text-muted)"
+          :data-testid="`${testId}__meta`"
+          class="m-0 flex min-w-0 text-body-xs text-(--text-muted)"
         >
-          <span v-if="description">{{ description }}</span>
-          <span
-            v-if="description && meta"
-            aria-hidden="true"
-          >
-            ·
-          </span>
-          <span v-if="meta">{{ meta }}</span>
+          <bdi class="flex min-w-0">
+            <span
+              v-if="description"
+              class="min-w-0 truncate"
+              >{{ description }}</span><span
+              v-if="description && meta"
+              aria-hidden="true"
+              class="shrink-0 whitespace-pre"
+              >{{ ' · ' }}</span
+            ><span
+              v-if="meta"
+              class="max-w-full shrink-0 truncate"
+              >{{ meta }}</span
+            >
+          </bdi>
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-(--spacing-2xs)">

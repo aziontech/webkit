@@ -1,6 +1,9 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import { defineComponent, h } from 'vue'
 
 import ConnectedExample from '../../../../examples/agent-setup-card/connected.vue'
@@ -17,6 +20,27 @@ afterEach(() => {
 })
 
 describe('AgentSetupCard', () => {
+  it('keeps the card title larger than its description at phone, tablet and desktop width', async () => {
+    try {
+      for (const [width, height] of [
+        [390, 844],
+        [768, 1024],
+        [1280, 800]
+      ] as const) {
+        await page.viewport(width, height)
+        const view = render(AgentSetupCard)
+        const title = view.getByRole('heading', { level: 2 })
+        const description = title.nextElementSibling as HTMLElement
+        const titleSize = parseFloat(getComputedStyle(title).fontSize)
+        const descriptionSize = parseFloat(getComputedStyle(description).fontSize)
+        expect(titleSize, `${width}px`).toBeGreaterThan(descriptionSize)
+        view.unmount()
+      }
+    } finally {
+      await page.viewport(414, 896)
+    }
+  })
+
   it('renders a named section with the catalog strings and every agent', () => {
     const { getByRole, getByTestId, getAllByRole } = render(AgentSetupCard)
     const root = getByTestId('agent-setup-card')

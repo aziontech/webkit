@@ -261,89 +261,95 @@
         >{{ metric.value }}</FlowDiagramItem
       >
     </FlowDiagramFooter>
-    <span
-      v-if="targets"
-      :data-testid="`${testId}__targets`"
-      :class="TARGETS_CLASS"
-      >{{ targets }}</span
+    <div
+      v-if="targets || collapsible"
+      data-slot="flow-diagram-card-end"
+      class="mt-auto flex flex-col"
     >
-    <template v-if="collapsible">
-      <button
-        type="button"
-        :aria-expanded="open"
-        :aria-controls="bodyId"
-        :data-state="open ? 'open' : 'closed'"
-        :data-testid="`${testId}__node-toggle`"
-        :class="NODE_TOGGLE_CLASS"
-        @click="map.toggle(node.id)"
+      <span
+        v-if="targets"
+        :data-testid="`${testId}__targets`"
+        :class="TARGETS_CLASS"
+        >{{ targets }}</span
       >
-        <span class="sr-only">{{ node.title || kind }}</span>
-        {{ t('flowDiagram.details') }}
-        <i
-          :class="TOGGLE_CHEVRON_CLASS"
-          aria-hidden="true"
-        />
-      </button>
-      <div
-        :id="bodyId"
-        :inert="!open || undefined"
-        :data-state="open ? 'open' : 'closed'"
-        :data-testid="`${testId}__node-details`"
-        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
-      >
-        <div class="overflow-hidden">
-          <div
-            class="flex flex-col gap-(--spacing-sm) border-t border-solid border-(--border-muted) p-(--spacing-md)"
-          >
-            <p
-              v-if="node.message"
-              class="m-0 text-body-xs text-(--text-muted)"
-            >
-              {{ node.message }}
-            </p>
+      <template v-if="collapsible">
+        <button
+          type="button"
+          :aria-expanded="open"
+          :aria-controls="bodyId"
+          :data-state="open ? 'open' : 'closed'"
+          :data-testid="`${testId}__node-toggle`"
+          :class="NODE_TOGGLE_CLASS"
+          @click="map.toggle(node.id)"
+        >
+          <span class="sr-only">{{ node.title || kind }}</span>
+          {{ t('flowDiagram.details') }}
+          <i
+            :class="TOGGLE_CHEVRON_CLASS"
+            aria-hidden="true"
+          />
+        </button>
+        <div
+          :id="bodyId"
+          :inert="!open || undefined"
+          :data-state="open ? 'open' : 'closed'"
+          :data-testid="`${testId}__node-details`"
+          class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
+        >
+          <div class="overflow-hidden">
             <div
-              v-for="field in node.fields ?? []"
-              :key="field.label"
-              class="flex flex-col gap-(--spacing-2xs)"
+              class="flex flex-col gap-(--spacing-sm) border-t border-solid border-(--border-muted) p-(--spacing-md)"
             >
-              <span class="text-label-sm text-(--text-muted)">{{ field.label }}</span>
-              <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <a
-                  v-if="field.href"
-                  :href="safeHref(field.href) ?? undefined"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  :class="FIELD_LINK_CLASS"
-                >
+              <p
+                v-if="node.message"
+                class="m-0 text-body-xs text-(--text-muted)"
+              >
+                {{ node.message }}
+              </p>
+              <div
+                v-for="field in node.fields ?? []"
+                :key="field.label"
+                class="flex flex-col gap-(--spacing-2xs)"
+              >
+                <span class="text-label-sm text-(--text-muted)">{{ field.label }}</span>
+                <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                  <a
+                    v-if="field.href"
+                    :href="safeHref(field.href) ?? undefined"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    :class="FIELD_LINK_CLASS"
+                  >
+                    <span
+                      dir="auto"
+                      class="min-w-0 truncate underline-offset-2 group-hover/field-link:underline [text-align:-webkit-match-parent] [text-align:match-parent]"
+                      >{{ field.value }}</span
+                    >
+                    <span class="sr-only">{{ ` ${t('common.newTab')}` }}</span>
+                    <i
+                      class="az az-external-link shrink-0 text-body-xs leading-none"
+                      aria-hidden="true"
+                    />
+                  </a>
                   <span
+                    v-else
                     dir="auto"
-                    class="min-w-0 truncate underline-offset-2 group-hover/field-link:underline"
+                    class="min-w-0 truncate text-body-xs text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
                     >{{ field.value }}</span
                   >
-                  <span class="sr-only">{{ ` ${t('common.newTab')}` }}</span>
-                  <i
-                    class="az az-external-link shrink-0 text-body-xs leading-none"
-                    aria-hidden="true"
+                  <CopyButton
+                    v-if="field.copyable"
+                    variant="outline"
+                    :value="field.value"
+                    :aria-label="t('flowDiagram.copy', { field: `${kind} ${field.label}` })"
+                    size="small"
                   />
-                </a>
-                <span
-                  v-else
-                  dir="auto"
-                  class="min-w-0 truncate text-body-xs text-(--text-default)"
-                  >{{ field.value }}</span
-                >
-                <CopyButton
-                  v-if="field.copyable"
-                  variant="outline"
-                  :value="field.value"
-                  :aria-label="t('flowDiagram.copy', { field: `${kind} ${field.label}` })"
-                  size="small"
-                />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </template>
+      </template>
+    </div>
   </div>
 </template>

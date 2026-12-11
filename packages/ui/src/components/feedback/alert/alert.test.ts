@@ -499,6 +499,23 @@ describe('Alert', () => {
       )
     })
 
+    it.each(['ltr', 'rtl'])('starts the wrapped action on the message edge in %s', (dir) => {
+      const host = boxOf(320)
+      host.dir = dir
+      const view = render(Alert, {
+        props: { label: 'The certificate expires in 3 days.', actionLabel: 'Renew' },
+        container: host
+      })
+      const action = view.getByRole('button', { name: 'Renew' }).getBoundingClientRect()
+      const message = view.getByTestId('alert__content').getBoundingClientRect()
+
+      if (dir === 'ltr') {
+        expect(Math.abs(action.left - message.left)).toBeLessThanOrEqual(1)
+      } else {
+        expect(Math.abs(action.right - message.right)).toBeLessThanOrEqual(1)
+      }
+    })
+
     it('keeps the action on the message line in a wide box', () => {
       const view = mountIn(900)
       const action = view.getByRole('button', { name: 'Renew' })

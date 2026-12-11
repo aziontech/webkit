@@ -19,6 +19,8 @@
     searchLabel: string
     /** Writes the requests count of a row. */
     formatCount: (value: number) => string
+    /** Writes the data transferred by a row, in bytes; unset prints the value as it is. */
+    formatBytes?: (value: number) => string
     /** The rows are loading. */
     loading?: boolean
     /** Title of the empty state when there are no rows; empty never shows it. */
@@ -34,6 +36,7 @@
   }
 
   const props = withDefaults(defineProps<SearchTableProps>(), {
+    formatBytes: undefined,
     loading: false,
     emptyTitle: '',
     emptyDescription: '',
@@ -137,6 +140,13 @@
         <template #cell-requests="{ row }">
           <span class="tabular-nums">{{
             formatCount('requests' in row ? Number(row.requests) : 0)
+          }}</span>
+        </template>
+        <template #cell-dataTransferred="{ row }">
+          <span class="tabular-nums">{{
+            formatBytes && 'dataTransferred' in row
+              ? formatBytes(Number(row.dataTransferred))
+              : String('dataTransferred' in row ? row.dataTransferred : '')
           }}</span>
         </template>
         <template #pagination>

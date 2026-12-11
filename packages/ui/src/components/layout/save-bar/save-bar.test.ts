@@ -489,6 +489,34 @@ describe('SaveBar', () => {
       host.remove()
     })
 
+    it('reserves scroll room once the content grows past the bar after it mounted', async () => {
+      const rows = ref(1)
+      const host = document.createElement('div')
+      host.style.cssText = 'height: 300px; overflow-y: auto'
+      document.body.appendChild(host)
+      const view = render(
+        {
+          components: { SaveBar },
+          setup: () => ({ rows }),
+          template:
+            '<div><div v-for="row in rows" :key="row" style="height: 100px">Row {{ row }}</div><SaveBar>You have unsaved changes.</SaveBar></div>'
+        },
+        { container: host }
+      )
+      const root = view.getByTestId('save-bar')
+      await vi.waitFor(() => expect(inset()).toMatch(/^[1-9]\d*px$/))
+      expect(root.style.height).toBe('')
+
+      rows.value = 8
+      await vi.waitFor(() => expect(root.style.height).toBe(inset()))
+      host.scrollTop = host.scrollHeight
+      const lastRow = view.getByText('Row 8').getBoundingClientRect()
+      const bar = root.firstElementChild!.getBoundingClientRect()
+      expect(lastRow.bottom).toBeLessThanOrEqual(bar.top + 1)
+      view.unmount()
+      host.remove()
+    })
+
     it('reserves scroll room when the page itself scrolls, with no scroll region around it', async () => {
       const view = render({
         components: { SaveBar },

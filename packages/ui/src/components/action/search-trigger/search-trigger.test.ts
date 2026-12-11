@@ -1,7 +1,10 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CollapsibleExample from '../../../../examples/search-trigger/collapsible.vue'
@@ -11,6 +14,7 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Command from '../../overlay/command/command.vue'
+import IconButton from '../icon-button/icon-button.vue'
 import SearchTrigger from './search-trigger.vue'
 
 describe('SearchTrigger', () => {
@@ -101,6 +105,7 @@ describe('SearchTrigger', () => {
       const button = getByTestId('search-trigger')
       const label = getByTestId('search-trigger__label')
       button.style.width = '224px'
+      label.style.display = 'inline'
       await settle()
       button.focus()
       await nextTick()
@@ -231,6 +236,32 @@ describe('SearchTrigger', () => {
       const { getByRole } = render(DefaultExample)
       await user.click(getByRole('button', { name: 'Search' }))
       expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    })
+
+    it('draws the magnifier at the medium IconButton glyph size (A8-V-Layout-1-4)', () => {
+      const { getByTestId } = render({
+        setup: () => () =>
+          h('div', { class: 'flex' }, [
+            h(SearchTrigger, { collapsible: true }),
+            h(IconButton, { icon: 'az az-menu', size: 'medium', ariaLabel: 'Menu' })
+          ])
+      })
+      const glyph = getByTestId('search-trigger__icon').querySelector('i')!
+      const neighbour = getByTestId('icon-button').querySelector('i')!
+      expect(getComputedStyle(glyph).fontSize).toBe(getComputedStyle(neighbour).fontSize)
+    })
+
+    it('shows the full field in the wide Collapsible row on a phone (A8-V-Action-1-1)', async () => {
+      await page.viewport(390, 844)
+      try {
+        const { getByRole } = render(CollapsibleExample)
+        const wide = getByRole('button', { name: 'Search docs' })
+        const narrow = getByRole('button', { name: 'Search' })
+        expect(narrow.getBoundingClientRect().width).toBe(32)
+        expect(wide.getBoundingClientRect().width).toBeGreaterThan(32)
+      } finally {
+        await page.viewport(414, 896)
+      }
     })
 
     it('renders the Collapsible and Disabled examples', async () => {

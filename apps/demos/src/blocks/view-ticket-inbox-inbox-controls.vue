@@ -47,9 +47,15 @@
       ? copy.value.viewOptionUrgent(view.label, view.count)
       : copy.value.viewOption(view.label, view.count)
 
-  const displayView = (key: string) => {
+  const shownView = computed(() => props.views.find((entry) => entry.key === viewKey.value))
+
+  const displayView = (key: string | undefined) => {
     const view = props.views.find((entry) => entry.key === key)
-    return view ? labelOf(view) : ''
+    return view ? labelOf(view) : copy.value.view
+  }
+
+  const onViewChange = (key: string | undefined) => {
+    if (key !== undefined) viewKey.value = key
   }
 </script>
 
@@ -57,11 +63,12 @@
   <div class="flex w-full flex-wrap items-start gap-(--spacing-xs)">
     <div class="w-full @2xl/controls:w-(--container-3xs) @2xl/controls:shrink-0">
       <Select
-        v-model="viewKey"
+        :model-value="shownView?.key"
         size="medium"
         :placeholder="copy.view"
         :disabled="!views.length"
         :display-value="displayView"
+        @update:model-value="onViewChange"
       >
         <Select.Trigger
           :aria-label="copy.view"

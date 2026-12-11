@@ -219,18 +219,20 @@
           <span
             v-if="to.length"
             dir="auto"
+            class="max-w-full self-start"
             >{{ t('messageThread.to', { addresses: addresses(to) }) }}</span
           >
           <span
             v-if="cc.length"
             dir="auto"
+            class="max-w-full self-start"
             >{{ t('messageThread.cc', { addresses: addresses(cc) }) }}</span
           >
         </div>
         <div
           :data-testid="`${testId}__content`"
           dir="auto"
-          class="min-w-0 max-w-(--layout-measure-content) whitespace-pre-line break-words text-body-md text-(--text-default)"
+          class="min-w-0 max-w-(--layout-measure-content) whitespace-pre-line break-words text-body-md text-(--text-default) self-start"
         >
           <slot />
         </div>
@@ -251,10 +253,15 @@
             :data-testid="`${testId}__quoted`"
             :data-state="quotedOpen ? 'open' : 'closed'"
             :hidden="!quotedOpen"
-            dir="auto"
             :class="QUOTED_CLASS"
           >
-            <slot name="quoted" />
+            <div
+              dir="auto"
+              class="w-fit max-w-full"
+              :data-testid="`${testId}__quoted-text`"
+            >
+              <slot name="quoted" />
+            </div>
           </div>
         </template>
         <div

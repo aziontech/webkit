@@ -94,6 +94,22 @@ describe('CardList', () => {
     expect(empty.getByText('No items yet')).toBeTruthy()
   })
 
+  it('draws placeholder cards in the card anatomy, with the select-all row kept', () => {
+    const view = render(CardList, {
+      props: { items, loading: true, loadingFields: 4, selectionMode: 'multiple' }
+    })
+    const card = view.getAllByTestId('card-list__loading')[0]!
+    const bars = card.querySelectorAll('[data-slot="skeleton"]')
+    expect(bars).toHaveLength(2 + 4 * 2)
+    expect(view.getByTestId('card-list__select-all-loading')).toBeTruthy()
+    expect(view.queryByTestId('card-list__select-all')).toBeNull()
+    view.unmount()
+    const plain = render(CardList, { props: { items, loading: true } })
+    const plainCard = plain.getAllByTestId('card-list__loading')[0]!
+    expect(plainCard.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1 + 3 * 2)
+    expect(plain.queryByTestId('card-list__select-all-loading')).toBeNull()
+  })
+
   it('shows a failed load as a danger alert in place of the cards, never as empty', async () => {
     const view = render(CardList, {
       props: { items, error: 'The service did not answer.' },
@@ -153,10 +169,14 @@ describe('CardList', () => {
   it('keeps the selection across pages with useCollection', async () => {
     const view = render(Selectable)
     await fireEvent.click(view.getByLabelText('Select all on this page'))
-    expect(within(view.container).getByRole('status').textContent).toContain('6 selected')
+    expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
+      '6 selected'
+    )
     await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
     await fireEvent.click(view.getByRole('checkbox', { name: 'Edge node 7' }))
-    expect(within(view.container).getByRole('status').textContent).toContain('7 selected')
+    expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
+      '7 selected'
+    )
   })
 
   it('has no axe violations', async () => {

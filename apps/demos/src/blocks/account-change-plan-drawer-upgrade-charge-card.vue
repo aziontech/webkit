@@ -36,7 +36,7 @@
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">{{ copy.summary }}</p>
+      <h2 class="text-title-sm text-(--text-default)">{{ copy.summary }}</h2>
       <ToggleGroup
         v-model="upgradePeriod"
         :options="billingPeriods"

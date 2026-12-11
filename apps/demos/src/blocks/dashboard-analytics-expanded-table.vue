@@ -10,6 +10,8 @@
     columns: TableColumn[]
     /** Writes the requests count of a row. */
     formatCount: (value: number) => string
+    /** Writes the data transferred by a row, in bytes; unset prints the value as it is. */
+    formatBytes?: (value: number) => string
     /** Title of the empty state. */
     emptyTitle: string
     /** Description of the empty state. */
@@ -40,6 +42,13 @@
     <template #cell-requests="{ row }">
       <span class="tabular-nums">{{
         formatCount('requests' in row ? Number(row.requests) : 0)
+      }}</span>
+    </template>
+    <template #cell-dataTransferred="{ row }">
+      <span class="tabular-nums">{{
+        formatBytes && 'dataTransferred' in row
+          ? formatBytes(Number(row.dataTransferred))
+          : String('dataTransferred' in row ? row.dataTransferred : '')
       }}</span>
     </template>
     <template #pagination>

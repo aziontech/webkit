@@ -6,6 +6,7 @@
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, ref } from 'vue'
 
@@ -13,6 +14,7 @@
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import { sampleUploadedProject } from '../sample'
   import BuildPresetField from './build-preset-field.vue'
+  import DeployFooter from './deploy-footer.vue'
   import DeployHeading from './deploy-heading.vue'
   import DiscardDialog from './discard-dialog.vue'
 
@@ -78,6 +80,19 @@
   const onLeave = () => guard.confirmLeave()
 
   const panelEl = ref<HTMLElement | null>(null)
+
+  const deploy = () => {
+    if (canDeploy.value) guard.commit()
+  }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => copy.value.deploy,
+    group: () => copy.value.shortcutGroup,
+    element: panelEl,
+    when: () => canDeploy.value,
+    handler: deploy
+  })
 
   onMounted(() =>
     panelEl.value
@@ -210,12 +225,10 @@
         </template>
 
         <template #footer>
-          <Button
-            class="w-full"
-            :label="copy.deploy"
-            variant="primary"
-            size="large"
+          <DeployFooter
             :disabled="!canDeploy"
+            :labels="labels"
+            @deploy="deploy"
           />
         </template>
       </Card>

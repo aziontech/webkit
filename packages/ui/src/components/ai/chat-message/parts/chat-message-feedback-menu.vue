@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { type ComponentPublicInstance, computed, ref, useAttrs, useTemplateRef } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -41,13 +41,21 @@
     return typeof id === 'string' ? id : 'chat-message-feedback-menu'
   })
 
+  const open = ref(false)
+  const triggerEl = useTemplateRef<ComponentPublicInstance>('triggerEl')
+
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number): void {
-    if (value === 'up' || value === 'down') emit('select', event, value)
+    if (value !== 'up' && value !== 'down') return
+    emit('select', event, value)
+    open.value = false
+    const trigger: unknown = triggerEl.value?.$el
+    if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
   }
 </script>
 
 <template>
   <DropdownMenu
+    v-model:open="open"
     side="bottom"
     align="start"
     :disabled="loading"
@@ -55,6 +63,7 @@
   >
     <DropdownMenuTrigger>
       <IconButton
+        ref="triggerEl"
         :icon="feedbackIcon(props.feedback)"
         :aria-label="t('chatMessage.feedback')"
         variant="ghost"
@@ -67,6 +76,7 @@
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="up"
+        type="radio"
         :label="t('chatMessage.goodResponse')"
         :selected="props.feedback === 'up'"
         :data-testid="`${testId}__up`"
@@ -81,6 +91,7 @@
       <DropdownMenuItem
         key="dropdown-menu-item-2"
         value="down"
+        type="radio"
         :label="t('chatMessage.badResponse')"
         :selected="props.feedback === 'down'"
         :data-testid="`${testId}__down`"

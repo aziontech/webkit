@@ -100,7 +100,9 @@
     'group-data-[featured]/card:items-center group-data-[featured]/card:px-(--spacing-sm) group-data-[featured]/card:py-(--spacing-lg) group-data-[featured]/card:text-center'
 
   const GLOW_CLASS =
-    'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] opacity-10 transition-opacity duration-moderate-01 ease-productive-entrance ' +
+    'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 ' +
+    'bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] ' +
+    'opacity-10 transition-opacity duration-moderate-01 ease-productive-entrance ' +
     'group-hover/card:opacity-20 motion-reduce:transition-none'
 
   const LOGO_CLASS =

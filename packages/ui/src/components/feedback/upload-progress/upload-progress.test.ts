@@ -90,6 +90,16 @@ describe('UploadProgress', () => {
     expect(message.outerHTML).not.toContain('-foreground')
   })
 
+  it('draws the success mark in the box and glyph size of a small IconButton', () => {
+    const view = render(UploadProgress, { props: { items: running(), floating: false } })
+    const mark = view.container.querySelector<HTMLElement>('.az-check')!.parentElement!
+    const cancel = view.getAllByTestId('upload-progress__cancel')[0]!
+    expect(mark.getAttribute('aria-hidden')).toBe('true')
+    expect(mark.classList.contains('size-7')).toBe(true)
+    expect(cancel.getAttribute('data-size')).toBe('small')
+    expect(mark.classList.contains('text-button-md')).toBe(true)
+  })
+
   it('emits retry and close', async () => {
     const items: UploadProgressItem[] = [
       { id: 'x', name: 'x.bin', status: 'error', error: 'Connection lost' }

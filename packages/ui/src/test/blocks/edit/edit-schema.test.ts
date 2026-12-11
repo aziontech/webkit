@@ -217,13 +217,27 @@ describe('edit/edit-schema Type picker', () => {
   it('offers NULL as the placeholder only for nullable columns', async () => {
     render(InsertRow)
     const email = await waitFor(() => {
-      const field = Array.from(drawer().querySelectorAll('[data-slot="field"]')).find(
-        (node) => node.querySelector('label')?.textContent?.trim() === 'email'
+      const field = Array.from(drawer().querySelectorAll('[data-slot="field"]')).find((node) =>
+        node.querySelector('label')?.textContent?.trim().startsWith('email')
       )
       expect(field).toBeTruthy()
       return field!.querySelector('input') as HTMLInputElement
     })
     expect(email.placeholder).not.toBe('NULL')
+  })
+
+  it('marks NOT NULL columns with no default as required fields, not with a Required word', async () => {
+    render(InsertRow)
+    const email = await waitFor(() => {
+      const field = Array.from(drawer().querySelectorAll('[data-slot="field"]')).find((node) =>
+        node.querySelector('label')?.textContent?.trim().startsWith('email')
+      )
+      expect(field).toBeTruthy()
+      return field as HTMLElement
+    })
+    expect(email.querySelector('input')?.getAttribute('aria-required')).toBe('true')
+    expect(email.querySelector('label')?.textContent).toContain('*')
+    expect(drawer().textContent).not.toContain('Required.')
   })
 
   it('moves from the search field to the options with ArrowDown and closes on Escape', async () => {

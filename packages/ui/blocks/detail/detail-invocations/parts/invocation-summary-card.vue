@@ -88,7 +88,7 @@
             aria-hidden="true"
             >/</span
           >
-          <span class="min-w-16 truncate text-label-code-sm text-(--text-muted)">{{ run.id }}</span>
+          <span class="min-w-16 truncate text-body-code-sm text-(--text-muted)">{{ run.id }}</span>
           <CopyButton
             variant="outline"
             :value="run.id"
@@ -216,7 +216,7 @@
             class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-foreground) rtl:-scale-x-100"
             aria-hidden="true"
           />
-          <span class="truncate text-label-code-sm text-(--text-muted)">{{ run.trigger }}</span>
+          <span class="truncate text-body-code-sm text-(--text-muted)">{{ run.trigger }}</span>
           <CopyButton
             variant="outline"
             :value="run.trigger"

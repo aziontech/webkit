@@ -12,7 +12,7 @@
   },
   {
    "name": "WithAddonStart",
-   "summary": "`<InputGroupAddon>` before the middle input — static-text island on the left.",
+   "summary": "`<InputGroupAddon>` before the middle input: a static-text island at the inline start.",
    "file": "examples/input-group/with-addon-start.vue"
   }
  ]

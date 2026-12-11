@@ -269,17 +269,16 @@
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <ul
-            :lang="bodyLang(settings.locale)"
-            class="flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-md) text-body-sm"
-          >
-            <RawHtml
-              v-for="line in doc.related"
-              :key="line"
-              tag="li"
-              :html="line"
-            />
-          </ul>
+          <LaterProse :lang="bodyLang(settings.locale)">
+            <ul>
+              <RawHtml
+                v-for="line in doc.related"
+                :key="line"
+                tag="li"
+                :html="line"
+              />
+            </ul>
+          </LaterProse>
         </div>
       </section>
 

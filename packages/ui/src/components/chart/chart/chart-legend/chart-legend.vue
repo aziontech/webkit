@@ -60,7 +60,7 @@
           v-if="total"
           class="tabular-nums text-(--text-muted)"
         >
-          {{ entry.total }}
+          <bdi>{{ entry.total }}</bdi>
         </span>
       </ChartLegendButton>
     </li>

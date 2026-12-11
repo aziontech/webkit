@@ -110,7 +110,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     :data-state="collapsible ? (open ? 'open' : 'closed') : undefined"
-    class="flex min-w-0 flex-col gap-(--spacing-md) [&:not(:first-of-type)]:mt-(--layout-section-gap)"
+    class="flex min-w-0 flex-col gap-(--spacing-md) [[data-slot=settings-group]+&]:mt-(--layout-section-gap)"
   >
     <div class="group/heading relative flex min-w-0 items-center gap-(--spacing-2xs)">
       <button

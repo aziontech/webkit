@@ -4,19 +4,15 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Kbd from '@aziontech/ui/kbd'
   import Tag from '@aziontech/ui/tag'
-  import {
-    toAriaKeyshortcuts,
-    useShortcuts,
-    useShortcutsEnabled
-  } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, reactive, ref } from 'vue'
 
   import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import { type DeployFormSetting, sampleIntegration, sampleIntegrationSettings } from '../sample'
+  import DeployFooter from './deploy-footer.vue'
   import DiscardDialog from './discard-dialog.vue'
 
   export interface InstallIntegrationPageProps {
@@ -27,7 +23,6 @@
   const props = withDefaults(defineProps<InstallIntegrationPageProps>(), { labels: () => ({}) })
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const service = 'service-01'
   const originName = `${service}-origin`
   const settings = sampleIntegrationSettings
@@ -154,11 +149,18 @@
               class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-md)"
             >
               <p class="text-label-sm text-(--text-default)">{{ copy.records }}</p>
-              <p class="text-body-sm text-(--text-muted)">
-                {{ copy.originRecord }}
+              <p
+                class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
+                data-testid="install-integration-page__origin"
+              >
+                <span>{{ copy.originRecord }}</span>
                 <span class="text-(--text-default)">{{ preview.origin.name }}</span>
-                →
-                {{ preview.origin.address }}
+                <i
+                  class="az az-arrow-right text-body-xs rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+                <span class="sr-only">{{ copy.originPointsTo }}</span>
+                <span>{{ preview.origin.address }}</span>
               </p>
             </div>
 
@@ -206,21 +208,11 @@
           </template>
 
           <template #footer>
-            <Button
-              class="w-full"
-              variant="primary"
-              size="large"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-              @click="install"
-            >
-              {{ copy.addTo(service) }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
+            <DeployFooter
+              :label="copy.addTo(service)"
+              :labels="labels"
+              @deploy="install"
+            />
           </template>
         </Card>
 

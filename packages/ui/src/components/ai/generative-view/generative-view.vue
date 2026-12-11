@@ -66,6 +66,12 @@
   ): void {
     emit('action', event, action, node)
   }
+
+  const ROOT_CLASS =
+    'grid min-w-0 max-w-full grid-cols-1 gap-(--layout-group-gap) ' +
+    '[&>:is([data-slot=button],[data-slot=link],[data-slot=copy-button])]:justify-self-start ' +
+    '[&>:is([data-slot=badge],[data-slot=tag],[data-slot=severity-tag])]:justify-self-start ' +
+    '[&>:is([data-slot=priority-tag],[data-slot=status-code],[data-slot=kbd])]:justify-self-start'
 </script>
 
 <template>
@@ -78,7 +84,7 @@
     :role="role"
     :aria-label="name"
     :aria-busy="streaming ? 'true' : undefined"
-    class="grid min-w-0 max-w-full grid-cols-1 gap-(--layout-group-gap)"
+    :class="ROOT_CLASS"
   >
     <GenerativeViewNotice
       v-if="catalogLoad === 'error'"

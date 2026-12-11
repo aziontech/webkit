@@ -23,6 +23,7 @@ export interface DataTableResizeOptions {
   headers: ComputedRef<DataTableHeader[]>
   leadingCells: () => number
   skip: () => boolean
+  headOnly: () => boolean
   skipLabels: () => boolean
   showingRows: () => boolean
   refit: () => unknown[]
@@ -59,7 +60,7 @@ const measureAuto = (o: DataTableResizeOptions): Record<string, number> | null =
     ids.push(header.column.id)
     cells.push(cell)
   })
-  columnContentMinWidths(cells).forEach((w, i) => {
+  columnContentMinWidths(cells, o.headOnly()).forEach((w, i) => {
     const id = ids[i] ?? ''
     next[id] = Math.max(next[id] ?? 0, w)
   })

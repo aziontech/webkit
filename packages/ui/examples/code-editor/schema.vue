@@ -31,11 +31,12 @@
 `)
 
   const problems = ref([])
-  const first = computed(() => problems.value[0])
+  const error = computed(() => problems.value.find((marker) => marker.severity === 'danger'))
+  const warning = computed(() => problems.value.find((marker) => marker.severity === 'warning'))
 </script>
 
 <template>
-  <Field :invalid="Boolean(first)">
+  <Field :invalid="Boolean(error)">
     <Field.Label>Default arguments</Field.Label>
     <CodeEditor
       v-model="args"
@@ -46,7 +47,23 @@
       height="10rem"
       @markers-change="(markers) => (problems = markers)"
     />
-    <Field.Description>Each instance starts from these values.</Field.Description>
-    <Field.Error v-if="first">Line {{ first.line }}: {{ first.message }}</Field.Error>
+    <Field.Description
+      v-if="warning && !error"
+      key="warning"
+    >
+      <span class="inline-flex items-baseline gap-(--spacing-2xs)">
+        <i
+          class="az az-triangle-alert text-(--warning-mark)"
+          aria-hidden="true"
+        />
+        <span>Line {{ warning.line }}: {{ warning.message }}</span>
+      </span>
+    </Field.Description>
+    <Field.Description
+      v-else
+      key="hint"
+      >Each instance starts from these values.</Field.Description
+    >
+    <Field.Error v-if="error">Line {{ error.line }}: {{ error.message }}</Field.Error>
   </Field>
 </template>

@@ -200,6 +200,11 @@ describe('ChatMessage', () => {
       return found
     })
     expect(items.map((item) => item.textContent?.trim())).toEqual(['Good response', 'Bad response'])
+    expect(items.map((item) => item.getAttribute('role'))).toEqual([
+      'menuitemradio',
+      'menuitemradio'
+    ])
+    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'false'])
     expect(
       document.querySelector('[data-testid="chat-message-feedback__up"] .az-thumbs-up')
     ).not.toBeNull()
@@ -227,6 +232,9 @@ describe('ChatMessage', () => {
     const bad = await menuItem('Bad response')
     expect(bad).toHaveAttribute('role', 'menuitemradio')
     expect(bad).toHaveAttribute('aria-checked', 'true')
+    const good = await menuItem('Good response')
+    expect(good).toHaveAttribute('role', 'menuitemradio')
+    expect(good).toHaveAttribute('aria-checked', 'false')
     await userEvent.click(bad)
     expect(value.value).toBeNull()
     loading.value = false
@@ -521,8 +529,16 @@ describe('ChatMessage', () => {
         node.textContent?.trim()
       )
       expect(labels).toEqual(['Good response', 'Bad response', 'Try again', 'Branch in new chat'])
+      expect(bad).toHaveAttribute('role', 'menuitemradio')
+      expect(bad).toHaveAttribute('aria-checked', 'false')
       await userEvent.click(bad)
       expect(feedback.value).toBe('down')
+      await vi.waitFor(() =>
+        expect(getByRole('button', { name: 'More actions' })).toHaveAttribute(
+          'aria-expanded',
+          'false'
+        )
+      )
       await openMore(getByRole)
       const retry = await vi.waitFor(() => {
         const item = Array.from(document.body.querySelectorAll('[role^="menuitem"]')).find((node) =>

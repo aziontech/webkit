@@ -71,7 +71,8 @@
               tabindex="0"
               role="group"
               aria-label="Source lines"
-              class="h-full overflow-auto p-(--spacing-md) text-body-sm text-(--text-muted) outline-none focus-ring-inset"
+              dir="ltr"
+              class="h-full overflow-auto p-(--spacing-md) text-start text-body-code-sm text-(--text-muted) outline-none focus-ring-inset"
             >
               <p
                 v-for="(line, index) in lines"

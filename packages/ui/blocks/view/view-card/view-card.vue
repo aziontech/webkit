@@ -187,6 +187,7 @@
             <CardList
               v-bind="cardListProps"
               :loading="loading"
+              :loading-fields="shownFields.length"
               :aria-label="copy.listAriaLabel"
             >
               <template #header="{ item }">

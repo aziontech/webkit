@@ -980,7 +980,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 668 entries.
+`v6-props.json`, 669 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1214,6 +1214,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | toast-item › type › value | `error` | `danger` |
 | toast-item › type › value | `default` | `neutral` |
 | log-viewer-root | `warningsOnly` | (removed) |
+| language-select | `emptyTitle` | `noMatch` |
 | link | `showIcon` | (removed) |
 | tabs-trigger | `selected` | (removed) |
 | navigation-menu-trigger | `nativeButton` | (removed) |

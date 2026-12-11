@@ -219,8 +219,9 @@
           #[`cell-${column.name}`]="{ value }"
         >
           <span
+            dir="ltr"
             :data-null="isNull(value) || null"
-            class="truncate text-label-code-sm text-(--text-default) data-null:italic data-null:text-(--text-muted)"
+            class="truncate text-body-code-sm text-(--text-default) data-null:italic data-null:text-(--text-muted)"
             >{{ displayCell(value) }}</span
           >
         </template>

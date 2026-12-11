@@ -106,6 +106,8 @@
 
   const tabId = (index: number): string => `${baseId}-tab-${index}`
 
+  const wallMeta = computed(() => props.items.map((item) => item.meta.split(/(\s+[•·|]\s+)/)))
+
   const {
     autoplayEnabled,
     autoplayRunning,
@@ -178,7 +180,7 @@
 
   const ARTICLE_MEDIA_CLASS =
     'relative block aspect-video overflow-hidden border-b border-(--border-default) bg-(--bg-canvas) ' +
-    'lg:aspect-4/3 lg:group-data-[fill]/highlight:aspect-auto lg:border-e lg:border-b-0'
+    'lg:aspect-auto lg:border-e lg:border-b-0'
 
   const ARTICLE_COPY_CLASS =
     'flex min-w-0 flex-col justify-center gap-(--spacing-sm) p-(--spacing-xl) lg:p-(--spacing-2xl) lg:[@media(max-height:50rem)]:group-data-[fill]/highlight:py-(--spacing-lg) ' +
@@ -339,6 +341,7 @@
             variant="canvas"
             :padded="false"
             role="presentation"
+            class="sm:max-lg:last:odd:not-first:col-span-2"
           >
             <button
               :id="tabId(index)"
@@ -352,7 +355,17 @@
               @click="select(index)"
               @keydown="onKeydown($event, index)"
             >
-              <span class="text-overline-sm text-(--text-muted)">{{ item.meta }}</span>
+              <span class="text-overline-sm text-(--text-muted)"
+                ><template
+                  v-for="(part, partIndex) in wallMeta[index] ?? []"
+                  :key="partIndex"
+                  ><span
+                    v-if="partIndex % 2 === 0"
+                    class="whitespace-nowrap"
+                    >{{ part }}</span
+                  ><template v-else>{{ part }}</template></template
+                ></span
+              >
               <span class="line-clamp-2 text-balance text-heading-2xs text-(--text-default)">
                 {{ item.title }}
               </span>

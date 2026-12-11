@@ -100,6 +100,16 @@ describe('account-change-plan-drawer', () => {
     expect(text.indexOf('Total')).toBeLessThan(text.indexOf("What's included"))
   })
 
+  it('titles the Summary card like its sibling cards, as a level-two heading', async () => {
+    render(Checkout)
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Summary')
+      return dialog() as HTMLElement
+    })
+    const headings = Array.from(panel.querySelectorAll('h2')).map((h) => h.textContent?.trim())
+    expect(headings).toEqual(expect.arrayContaining(['Summary', 'Payment method']))
+  })
+
   it('renders the plans it is given and emits plan-select and upgrade', async () => {
     const view = render(AccountChangePlanDrawer, {
       props: {

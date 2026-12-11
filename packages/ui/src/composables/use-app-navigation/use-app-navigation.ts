@@ -183,14 +183,20 @@ export const matchActiveId = (
 ): string => {
   const here = pathOf(currentPath)
   if (!here) return ''
-  let best = ''
-  let bestLength = -1
-  for (const item of navLeaves(groups.flatMap((group) => group.items))) {
+  const leaves = navLeaves(groups.flatMap((group) => group.items)).flatMap((item) => {
     const href = hrefOf(item)
     const path = href ? pathOf(href) : null
-    if (!path) continue
+    return path ? [{ item, path }] : []
+  })
+  const isAppRoot = (path: string) =>
+    path === '/' ||
+    (leaves.length > 2 &&
+      leaves.every((leaf) => leaf.path === path || leaf.path.startsWith(`${path}/`)))
+  let best = ''
+  let bestLength = -1
+  for (const { item, path } of leaves) {
     const exact = path === here
-    const prefix = path !== '/' && here.startsWith(`${path}/`)
+    const prefix = !isAppRoot(path) && here.startsWith(`${path}/`)
     if (!exact && !prefix) continue
     const score = exact ? path.length + 1 : path.length
     if (score > bestLength) {

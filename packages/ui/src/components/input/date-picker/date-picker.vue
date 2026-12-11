@@ -1,22 +1,20 @@
 <script setup lang="ts">
-  import { computed, nextTick, provide, ref, useAttrs, watch } from 'vue'
+  import { computed, provide, ref, useAttrs } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import { useDatePickerDraft } from './composables/use-date-picker-draft'
   import { useDatePickerPanel } from './composables/use-date-picker-panel'
-  import { asSingle, formatValueLabel, startOfDay, withTime } from './format'
+  import { formatValueLabel } from './format'
   import {
     DatePickerInjectionKey,
     type DatePickerMonth,
     type DatePickerOrientation,
-    type DatePickerRange,
     type DatePickerSize,
     type DatePickerValue
   } from './injection-key'
-  import { dayOutOfBounds } from './lib/calendar-bounds'
-  import { fromPanelValue, toPanelValue } from './lib/panel-value'
   import DatePickerControl from './parts/date-picker-control.vue'
   import DatePickerControlButton from './parts/date-picker-control-button.vue'
   import DatePickerPopover from './parts/date-picker-popover.vue'
@@ -125,97 +123,42 @@
 
   const { panel, panelOpen } = useDatePickerPanel(isOpen)
 
-  const toPanel = (value: DatePickerValue | undefined) => toPanelValue(value, timeZone.value)
-  const fromPanel = (value: DatePickerValue) => fromPanelValue(value, timeZone.value)
-
-  const draft = ref<DatePickerValue>(toPanel(model.value))
-  const draftRef = computed(() => draft.value)
-
-  watch(isOpen, (open) => {
-    if (open) {
-      draft.value = toPanel(model.value)
-    }
-  })
-
   const focusTrigger = () => triggerEl.value?.querySelector('button')?.focus()
 
-  const commitIfImmediate = () => {
-    if (props.showApply) {
-      return
-    }
-    model.value = fromPanel(draft.value)
-    if (asSingle(draft.value)) {
+  const {
+    draft: draftRef,
+    hasSelection,
+    panelMin,
+    panelMax,
+    toPanel,
+    selectDay,
+    selectValue,
+    setEndpoint,
+    clearDraft,
+    applySelection,
+    cancelSelection,
+    clearCommitted
+  } = useDatePickerDraft({
+    model,
+    commit: (value) => {
+      model.value = value
+    },
+    open: isOpen,
+    disabled: isDisabled,
+    immediate: () => !props.showApply,
+    timeZone,
+    min: () => props.min,
+    max: () => props.max,
+    close: () => {
       setOpen(false)
       focusTrigger()
-    }
-  }
-
-  const selectDay = (date: Date) => {
-    if (isDisabled.value) {
-      return
-    }
-    draft.value = withTime(date, asSingle(draft.value), false)
-    commitIfImmediate()
-  }
-
-  const selectValue = (_event: Event, value: Date | DatePickerRange) => {
-    if (isDisabled.value) {
-      return
-    }
-    const date = value instanceof Date ? value : (value.start ?? value.end ?? null)
-    draft.value = date ? new Date(date.getTime()) : null
-    commitIfImmediate()
-  }
-
-  const panelMin = computed(() => toPanel(props.min) ?? undefined)
-  const panelMax = computed(() => toPanel(props.max) ?? undefined)
-
-  const setEndpoint = (_which: 'start' | 'end', date: Date | null) => {
-    if (isDisabled.value) {
-      return
-    }
-    if (date && dayOutOfBounds(startOfDay(date), panelMin.value, panelMax.value)) {
-      return
-    }
-    draft.value = date
-    commitIfImmediate()
-  }
-
-  const clearDraft = () => {
-    if (isDisabled.value) {
-      return
-    }
-    draft.value = null
-    commitIfImmediate()
-  }
+    },
+    focus: focusTrigger,
+    apply: (event, value) => emit('apply', event, value)
+  })
 
   const changeMonth = (month: DatePickerMonth) => {
     emit('month-change', month)
-  }
-
-  const hasSelection = computed<boolean>(() => asSingle(draft.value) !== null)
-
-  const applySelection = (event: Event) => {
-    if (isDisabled.value) {
-      return
-    }
-    model.value = fromPanel(draft.value)
-    emit('apply', event, fromPanel(draft.value))
-    setOpen(false)
-    focusTrigger()
-  }
-
-  const cancelSelection = () => {
-    draft.value = toPanel(model.value)
-    setOpen(false)
-    focusTrigger()
-  }
-
-  const clearCommitted = () => {
-    if (isDisabled.value) return
-    model.value = null
-    draft.value = null
-    void nextTick(focusTrigger)
   }
 
   const displayValue = computed(() =>

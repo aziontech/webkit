@@ -355,7 +355,7 @@
           :invalid="!!errors.domain"
         >
           <Field.Label>{{ copy.domain }}</Field.Label>
-          <InputGroup>
+          <InputGroup dir="ltr">
             <InputGroup.Input
               v-model="form.domain"
               :placeholder="copy.domainPlaceholder"
@@ -401,7 +401,8 @@
     <template #alert>
       <div
         v-if="error"
-        class="px-(--spacing-md) pb-(--spacing-sm)"
+        class="px-(--spacing-lg) pb-(--spacing-sm)"
+        data-testid="create-drawer__save-error"
       >
         <Alert
           severity="danger"

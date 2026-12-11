@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -92,6 +93,7 @@
     () => props.now,
     () => Boolean(props.list)
   )
+  const relativeNow = computed(() => props.now ?? (props.list ? undefined : clock.value))
   const status = computed(() =>
     record.value ? revocationStatus(record.value.nextUpdate, clock.value) : 'Current'
   )
@@ -177,45 +179,49 @@
             </template>
           </Card>
 
-          <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+          <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
             <Subheader
               :title="copy.revokedCertificates"
               :description="copy.revokedDescription"
             />
-            <RevokedCertificatesTable
-              :certificates="record?.revoked ?? []"
-              :list-name="record?.name ?? 'revocation-list'"
-              :loading="loading"
-              :labels="labels"
-            />
-          </section>
+            <ConfigProvider :now="relativeNow">
+              <RevokedCertificatesTable
+                :certificates="record?.revoked ?? []"
+                :list-name="record?.name ?? 'revocation-list'"
+                :loading="loading"
+                :labels="labels"
+              />
+            </ConfigProvider>
+          </div>
 
-          <SettingsGroup
-            :label="copy.dangerZone"
-            :hint="copy.dangerZoneHint"
-          >
-            <Card :padded="false">
-              <template #default>
-                <Item.List>
-                  <SettingsRow
-                    :title="copy.deleteRowTitle"
-                    :description="copy.deleteRowDescription"
-                    variant="compact"
-                  >
-                    <Button
-                      type="button"
-                      :label="copy.deleteRevocationList"
-                      variant="danger"
-                      size="medium"
-                      icon="az az-trash"
-                      :disabled="!record"
-                      @click="deleteOpen = true"
-                    />
-                  </SettingsRow>
-                </Item.List>
-              </template>
-            </Card>
-          </SettingsGroup>
+          <div>
+            <SettingsGroup
+              :label="copy.dangerZone"
+              :hint="copy.dangerZoneHint"
+            >
+              <Card :padded="false">
+                <template #default>
+                  <Item.List>
+                    <SettingsRow
+                      :title="copy.deleteRowTitle"
+                      :description="copy.deleteRowDescription"
+                      variant="compact"
+                    >
+                      <Button
+                        type="button"
+                        :label="copy.deleteRevocationList"
+                        variant="danger"
+                        size="medium"
+                        icon="az az-trash"
+                        :disabled="!record"
+                        @click="deleteOpen = true"
+                      />
+                    </SettingsRow>
+                  </Item.List>
+                </template>
+              </Card>
+            </SettingsGroup>
+          </div>
         </template>
       </section>
     </div>

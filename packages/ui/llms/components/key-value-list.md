@@ -108,6 +108,11 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 - No motion of its own; the composed `Skeleton` carries `motion-reduce:animate-none`.
 - Touch targets belong to the composed interactive values; the component adds none.
 
+## Right-to-left
+
+- Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is `display: contents`. A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page, while composed values stay flex items of the `<dd>`, laid out in the page direction, and each value hugs its text at the page's start (or end, in `split`) edge.
+
 ## Examples
 
 Each example ships in `@aziontech/ui`: open its file for the code.

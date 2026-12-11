@@ -184,7 +184,8 @@
     "starters"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "src/styles/katex.js"
   ],
   "exports": {
     "./catalog.json": "./catalog.json",
@@ -2320,6 +2321,7 @@
     "./assets/pernambucanas-extended-mono.svg": "./src/assets/logos/clients/pernambucanas-extended-mono.svg",
     "./assets/pernambucanas-extended-reversed.svg": "./src/assets/logos/clients/pernambucanas-extended-reversed.svg",
     "./assets/personal-tokens.svg": "./src/assets/illustrations/personal-tokens.svg",
+    "./assets/avatar-portrait.svg": "./src/assets/placeholders/avatar-portrait.svg",
     "./assets/placeholder-audio.webm": "./src/assets/placeholders/placeholder-audio.webm",
     "./assets/placeholder-clip.webm": "./src/assets/placeholders/placeholder-clip.webm",
     "./assets/placeholder-image.svg": "./src/assets/placeholders/placeholder-image.svg",
@@ -2818,6 +2820,14 @@
     "./use-ai-chat-tools": {
       "types": "./types/composables/use-ai-chat-tools/index.d.ts",
       "default": "./src/composables/use-ai-chat-tools/index.ts"
+    },
+    "./use-ai-chat-turn-status": {
+      "types": "./types/composables/use-ai-chat-turn-status/index.d.ts",
+      "default": "./src/composables/use-ai-chat-turn-status/index.ts"
+    },
+    "./use-model-bindings": {
+      "types": "./types/composables/use-model-bindings/index.d.ts",
+      "default": "./src/composables/use-model-bindings/index.ts"
     },
     "./shortcuts-dialog": {
       "types": "./types/components/overlay/shortcuts-dialog/shortcuts-dialog.vue.d.ts",
@@ -4578,6 +4588,12 @@
       ],
       "use-ai-chat-tools": [
         "./types/composables/use-ai-chat-tools/index.d.ts"
+      ],
+      "use-ai-chat-turn-status": [
+        "./types/composables/use-ai-chat-turn-status/index.d.ts"
+      ],
+      "use-model-bindings": [
+        "./types/composables/use-model-bindings/index.d.ts"
       ],
       "shortcuts-dialog": [
         "./types/components/overlay/shortcuts-dialog/shortcuts-dialog.vue.d.ts"

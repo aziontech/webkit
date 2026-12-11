@@ -218,10 +218,7 @@
           </template>
           <template #limit>{{ copy.editLimit }}</template>
           <template #info>
-            <FieldDescription
-              >{{ copy.entryExample
-              }}<template v-if="!editing"> {{ copy.pasteIntoKeyHint }}</template></FieldDescription
-            >
+            <FieldDescription>{{ copy.entryHint(!editing) }}</FieldDescription>
           </template>
         </AttributeEditor>
       </template>

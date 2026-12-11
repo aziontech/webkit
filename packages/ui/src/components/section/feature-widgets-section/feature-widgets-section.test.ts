@@ -230,6 +230,14 @@ describe('FeatureWidgetsSection', () => {
     expect(getByTestId('module-header')).toHaveAttribute('data-align', 'start')
   })
 
+  it('sets every illustration in one 2:1 box, so sibling sentences start on one line', () => {
+    const { container } = band()
+
+    const boxes = container.querySelectorAll('[data-slot="illustration-box"]')
+    expect(boxes.length).toBeGreaterThan(0)
+    boxes.forEach((box) => expect(box.className).toContain('aspect-2/1'))
+  })
+
   it('draws an item scene in place of its illustration', async () => {
     const { findByTestId } = band({
       items: [

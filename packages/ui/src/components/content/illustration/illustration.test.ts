@@ -130,6 +130,28 @@ describe('Illustration', () => {
     }
   )
 
+  it.each(['quick-start-with-templates', 'ai-gateway-horizontal-hub'])(
+    'keeps the text of %s on its drawn anchors on a right-to-left page',
+    async (name) => {
+      const view = render({
+        components: { Illustration },
+        template: `<div dir="rtl"><Illustration name="${name}" /></div>`
+      })
+      await drawsScene(view, await sceneOf(name))
+      const el = await root(view)
+      expect(globalThis.getComputedStyle(el).direction).toBe('ltr')
+      const texts = [...el.querySelectorAll<globalThis.SVGTextElement>('text[x]')].filter(
+        (text) => !text.closest('[text-anchor]') && text.textContent?.trim()
+      )
+      expect(texts.length).toBeGreaterThan(0)
+      for (const text of texts) {
+        expect(text.getBBox().x, text.textContent ?? '').toBeGreaterThanOrEqual(
+          Number.parseFloat(text.getAttribute('x') ?? '0') - 0.5
+        )
+      }
+    }
+  )
+
   it('paints the scene from the illustration roles of the subtree it renders in', async () => {
     const view = themed(
       '--illustration-surface: rgb(1, 2, 3); --illustration-ink: rgb(4, 5, 6)',

@@ -1,5 +1,5 @@
 <script setup>
-  import CopyCommandSection from '@aziontech/ui/copy-command-section'
+  import ConsoleTraceScene from '@aziontech/ui/assets/console-trace-scene'
   import HeroSection from '@aziontech/ui/hero-section'
 </script>
 
@@ -21,11 +21,11 @@
     />
     <HeroSection
       variant="center-band"
-      title="Ship from your terminal"
-      description="One command creates, builds and deploys a project."
+      title="Follow every request from edge to origin"
+      description="Trace one invocation across functions, cache and origin."
     >
       <template #bottom>
-        <CopyCommandSection value="npm create azion@latest" />
+        <ConsoleTraceScene :width="760" />
       </template>
     </HeroSection>
   </div>

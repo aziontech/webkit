@@ -107,20 +107,19 @@
     class="layout-boundary"
   >
     <div class="layout-column flex min-h-full flex-col">
-      <nav
-        :aria-label="copy.breadcrumb"
-        class="pt-(--layout-group-gap)"
-      >
-        <Link
-          href="/marketplace"
-          :label="copy.backToMarketplace"
-          size="medium"
-        />
-      </nav>
       <PageHeader
         :title="integration.name"
         :description="integration.description"
       >
+        <template #breadcrumbs>
+          <nav :aria-label="copy.breadcrumb">
+            <Link
+              href="/marketplace"
+              :label="copy.backToMarketplace"
+              size="medium"
+            />
+          </nav>
+        </template>
         <template #actions>
           <Button
             :label="copy.documentation"

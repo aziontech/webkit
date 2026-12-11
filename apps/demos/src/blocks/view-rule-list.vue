@@ -7,6 +7,7 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
@@ -20,7 +21,6 @@
   } from './view-rule-list.rule-list'
   import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
   import { sampleApplicationRules, sampleFirewallRules } from './view-rule-list.sample'
-  import { useNarrowViewport } from './view-rule-list.use-narrow-viewport'
   import { useRuleListAnnouncement } from './view-rule-list.use-rule-list-announcement'
   import { useRuleListDraft } from './view-rule-list.use-rule-list-draft'
   import { useRuleListPosition } from './view-rule-list.use-rule-list-position'
@@ -189,11 +189,11 @@
   )
 
   const listEl = ref<HTMLElement | null>(null)
-  const { announcement, announce } = useRuleListAnnouncement()
+  const { announce } = useRuleListAnnouncement()
   const reorder = useRuleListReorder(draft, searching, saving, listEl, announce, copy)
   const positioning = useRuleListPosition(draft, reorder)
 
-  const narrow = useNarrowViewport('(width < 48rem)')
+  const narrow = useMediaQuery('(width < 48rem)')
   const columns = computed(() => ruleColumns(narrow.value, copy.value, props.readonly))
 
   const setActive = (item: RuleListRule, value: boolean) => {
@@ -364,15 +364,6 @@
           @set-active="setActive"
           @clear-search="search = ''"
         />
-
-        <p
-          role="status"
-          aria-live="polite"
-          class="sr-only"
-          data-testid="rule-list__announcer"
-        >
-          {{ announcement }}
-        </p>
       </section>
 
       <SaveBar

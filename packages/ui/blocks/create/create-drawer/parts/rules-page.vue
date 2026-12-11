@@ -6,6 +6,7 @@
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
+  import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -157,12 +158,10 @@
       :shortcut-label="copy.addRule"
       :labels="labels"
       :busy="submitting"
-      spaced
       @update:open="onParentOpenChange"
       @submit="submitParent"
     >
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
+      <SettingsGroup :label="copy.general">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -196,10 +195,9 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
 
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.behavior }}</p>
+      <SettingsGroup :label="copy.behavior">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -257,7 +255,7 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
     </FormDrawer>
 
     <FormDrawer
@@ -268,12 +266,10 @@
       :labels="labels"
       :busy="childSubmitting"
       size="medium"
-      spaced
       @update:open="onChildOpenChange"
       @submit="submitChild"
     >
-      <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
+      <SettingsGroup :label="copy.general">
         <Card :padded="false">
           <template #default>
             <Item.List>
@@ -335,7 +331,7 @@
             </Item.List>
           </template>
         </Card>
-      </section>
+      </SettingsGroup>
     </FormDrawer>
 
     <UnsavedChangesDialog

@@ -95,6 +95,26 @@ describe('ArticleHighlightSection', () => {
     expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1'])
   })
 
+  it('keeps each part of a wall overline whole, so it breaks at the separator and never inside the date', () => {
+    const { getAllByRole } = band()
+
+    const tab = getAllByRole('tab')[0]!
+    const parts = [...tab.querySelectorAll('span.whitespace-nowrap')].map(
+      (part) => part.textContent
+    )
+    expect(parts).toEqual(items[0]!.meta.split(/\s+[•·|]\s+/))
+    expect(tab.textContent).toContain(items[0]!.meta)
+  })
+
+  it('spans an odd last wall title across the two tablet columns', () => {
+    const { getAllByRole } = band()
+
+    const cells = getAllByRole('tab').map((tab) => tab.closest('[data-slot="card-grid-cell"]'))
+    cells.forEach((cell) =>
+      expect(cell?.className).toContain('sm:max-lg:last:odd:not-first:col-span-2')
+    )
+  })
+
   it('labels the panel by the selected tab and links it back', () => {
     const { getByRole, getAllByRole } = band()
 

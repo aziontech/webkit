@@ -191,7 +191,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 - AddEnvironment: the same form opened from the environment menu (the `trigger` slot), titled and saved as Add environment (`title`).
 - EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `submitLabel`), with the Certificate select showing the covering wildcard.
 - AddRecord: the DNS zone record form; Name and Value carry the Required marker from the start and turn invalid only after an empty Add record.
-- ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `Item` rows in flush cards, saved together by one Add origin.
+- ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `SettingsGroup` headings over `Item` rows in flush cards, saved together by one Add origin.
 - NestedDrawer: Add rule on the storefront resource's Rules Engine, with an Origin select whose Create origin option opens a second, medium drawer and selects the new origin back.
 - DeploymentSettings: the drawer that creates a Deployment Setting, with General and Routing and policy sections.
 - Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private key is empty, so Save flags it.

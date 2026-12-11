@@ -44,7 +44,7 @@
       <template #actions>
         <div
           v-if="unavailableReason"
-          class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row"
+          class="grid w-full gap-(--spacing-xs) md:w-fit md:grid-flow-col md:auto-cols-max"
         >
           <Button
             :label="copy.openEditor"

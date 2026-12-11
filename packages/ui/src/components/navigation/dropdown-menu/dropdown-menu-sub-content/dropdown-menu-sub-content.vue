@@ -59,7 +59,7 @@
   watch(isOpen, syncInline, { flush: 'sync', immediate: true })
   watch(isOpen, syncInline, { flush: 'post', immediate: true })
 
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle, updatePosition } = usePlacement({
     triggerRef: sub.triggerEl,
     panelRef: panelEl,
     isOpen,
@@ -69,6 +69,34 @@
     sideOffset: 4,
     onDismiss: () => sub.setOpen(false)
   })
+
+  const hostPanel = () =>
+    sub.triggerEl.value?.closest<globalThis.HTMLElement>(
+      '[data-slot="dropdown-menu-sub-content"]'
+    ) ?? parent.panelEl.value
+
+  let hostObserver: globalThis.MutationObserver | null = null
+
+  const stopFollowing = () => {
+    hostObserver?.disconnect()
+    hostObserver = null
+  }
+
+  watch(
+    () => isOpen.value && !inline.value && hostPanel(),
+    (host) => {
+      stopFollowing()
+      if (!host || !globalThis.MutationObserver) return
+      const follow = () => {
+        updatePosition()
+        requestAnimationFrame(() => hostObserver && updatePosition())
+      }
+      hostObserver = new globalThis.MutationObserver(follow)
+      hostObserver.observe(host, { attributes: true, attributeFilter: ['style', 'class'] })
+      follow()
+    },
+    { flush: 'post', immediate: true }
+  )
 
   const focusFirstOption = () => focusMenuItem(panelEl.value, 'first')
 
@@ -124,7 +152,10 @@
     }
   })
 
-  onBeforeUnmount(unregisterPanel)
+  onBeforeUnmount(() => {
+    stopFollowing()
+    unregisterPanel()
+  })
 
   provide(DropdownMenuInjectionKey, {
     ...parent,

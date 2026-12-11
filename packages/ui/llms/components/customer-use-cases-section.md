@@ -70,7 +70,7 @@
 
 ## Responsive
 
-- Below large the intro cell and the use cases stack in one column; from large the intro cell spans two rows beside the use cases.
+- Below small the intro cell and the use cases stack in one column; from small to large the intro cell spans the row over the use cases, which run two across with an odd last case spanning the row; from large the intro cell spans two rows beside the use cases.
 - No horizontal scroll at 320 px.
 
 ## Examples

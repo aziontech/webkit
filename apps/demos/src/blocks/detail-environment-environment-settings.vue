@@ -112,12 +112,13 @@
   <form
     ref="formEl"
     data-block="detail/detail-environment"
-    class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+    class="flex min-w-0 flex-col"
     novalidate
     @submit.prevent="onSave"
   >
     <Alert
       v-if="saveError"
+      class="mb-(--layout-section-gap)"
       severity="danger"
       :label="saveError"
     />

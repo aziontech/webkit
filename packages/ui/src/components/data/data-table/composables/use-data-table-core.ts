@@ -81,7 +81,7 @@ export interface UseDataTableCoreReturn extends UseDataTableRowsReturn {
 }
 
 interface LateBound {
-  paging?: UseDataTablePagingReturn
+  paging: ShallowRef<UseDataTablePagingReturn | undefined>
   leanSlice: ShallowRef<(() => DataTableRecord[]) | undefined>
 }
 
@@ -105,8 +105,8 @@ const createTable = (host: DataTableHost, base: CoreBase, late: LateBound): Data
     subRowsOf: props.getSubRows ? (row) => props.getSubRows?.(row) : undefined,
     manualSorting: () => props.manualSorting,
     manualFiltering: () => props.manualFiltering,
-    manualPagination: () => late.paging?.manualPagination() ?? true,
-    rowCount: () => late.paging?.rowCount(),
+    manualPagination: () => late.paging.value?.manualPagination() ?? true,
+    rowCount: () => late.paging.value?.rowCount(),
     columnFilters: () => base.filters.columnFilters.value,
     writeSelectedKeys: (keys) => (host.models.selectedKeys.value = keys),
     writeOpenKeys: (keys) => (host.models.openKeys.value = keys),
@@ -132,7 +132,7 @@ const createBase = (host: DataTableHost, late: LateBound): CoreBase => {
     lean: () =>
       props.manualSorting &&
       props.manualFiltering &&
-      (late.paging?.manualPagination() ?? true) &&
+      (late.paging.value?.manualPagination() ?? true) &&
       !props.getSubRows
   }
 }
@@ -140,7 +140,7 @@ const createBase = (host: DataTableHost, late: LateBound): CoreBase => {
 export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
   const { props, emit } = host
   const hasListener = useHasListener()
-  const late: LateBound = { leanSlice: shallowRef() }
+  const late: LateBound = { leanSlice: shallowRef(), paging: shallowRef() }
   const base = createBase(host, late)
   const { records, lean } = base
   const tree = (): boolean => Boolean(props.getSubRows)
@@ -151,7 +151,7 @@ export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
     records,
     lean
   })
-  late.paging = paging
+  late.paging.value = paging
   return {
     ...useDataTableRows({
       table,

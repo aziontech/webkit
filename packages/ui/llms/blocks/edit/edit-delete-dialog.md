@@ -99,7 +99,7 @@ Then delete `sample.ts` and its import.
 - Don't enable Delete on a partial or case-insensitive match.
 - Don't put the warning in the input's label or placeholder.
 - Don't make Delete the only button, or use primary for it; it is `variant="danger"` beside Cancel.
-- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert` and let Delete run again.
+- Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert`, and let Delete run again unless `usedBy` says what still holds the resource.
 - Don't clear the input as the dialog closes; the field would flash empty during the exit.
 
 ## Copy
@@ -140,7 +140,7 @@ Then delete `sample.ts` and its import.
 
 - `Default` — primary (the files below)
 - `SettingsRow` — The danger-zone delete of a settings page: an outlined `Item` row under the page's `PageHeader` names what the delete removes and holds the danger trigger, and the medium `ConfirmDialog` it opens stacks a warning `Alert` (with the Help Center link) over the `confirmation-phrase` field asking for the exact resource name, with Delete disabled until the typed name matches and loading while it runs. The field clears every time the dialog opens. Built from `PageHeader`, `Item`, `ConfirmDialog`, `Alert` and `Button`. The page is a page body for ConsoleLayout.
-- `Error` — A delete the server refuses (the resource is still in use): the dialog stays open (in a live flow the typed name stays in the field), the warning gives way to a danger `Alert` saying what blocks the delete and how to fix it, and Delete can run again.
+- `Error` — A delete the server refuses because the resource is still in use (`error` with `usedBy`): the dialog stays open, the warning gives way to a danger `Alert` saying what blocks the delete with a View workloads link, the confirmation field is gone and Delete stays disabled until the workloads let the resource go. A refusal with no `usedBy` keeps the typed name and lets Delete run again.
 
 Each variant is the same screen in another state: `get_block("edit/edit-delete-dialog", { variant })`, or the file under `blocks/edit/edit-delete-dialog/variants/`.
 

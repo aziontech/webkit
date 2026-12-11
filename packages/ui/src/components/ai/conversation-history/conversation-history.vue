@@ -1,18 +1,16 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, ref, useAttrs, useSlots } from 'vue'
+  import { computed, ref, useAttrs, useSlots } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useListState } from '../../../composables/use-list-state'
   import { useLocaleContext, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import IconButton from '../../action/icon-button/icon-button.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
-  import Input from '../../input/input/input.vue'
   import { provideConversationHistoryContext } from './composables/use-conversation-history-context'
   import { useConversationHistoryGroups } from './composables/use-conversation-history-groups'
   import { useConversationHistoryProjects } from './composables/use-conversation-history-projects'
   import { useConversationHistoryRemovalFocus } from './composables/use-conversation-history-removal-focus'
-  import { NEW_CHAT_CLASS, NOTE_CLASS } from './lib/conversation-history-classes'
+  import { NOTE_CLASS } from './lib/conversation-history-classes'
   import { toggleIn } from './lib/toggle-key'
   import type {
     ConversationHistoryGroupBy,
@@ -26,7 +24,8 @@
   } from './lib/types'
   import ConversationHistoryError from './parts/conversation-history-error.vue'
   import ConversationHistoryGroupList from './parts/conversation-history-group-list.vue'
-  import ConversationHistoryProjectRow from './parts/conversation-history-project-row.vue'
+  import ConversationHistoryHeader from './parts/conversation-history-header.vue'
+  import ConversationHistoryProjects from './parts/conversation-history-projects.vue'
   import ConversationHistorySection from './parts/conversation-history-section.vue'
 
   export type {
@@ -149,31 +148,6 @@
   const query = ref('')
   const renamingId = ref<string | null>(null)
 
-  const ProjectSortMenu = defineAsyncComponent({
-    loader: () => import('./parts/conversation-history-project-sort.vue'),
-    loadingComponent: {
-      inheritAttrs: false,
-      render: () =>
-        h(IconButton, {
-          icon: 'az az-sliders-horizontal',
-          ariaLabel: t('conversationHistory.organizeProjects'),
-          variant: 'ghost',
-          size: 'small',
-          disabled: true
-        })
-    },
-    delay: 0
-  })
-
-  const ConversationHistoryToolbar = defineAsyncComponent({
-    loader: () => import('./parts/conversation-history-toolbar.vue'),
-    loadingComponent: {
-      inheritAttrs: false,
-      render: () => h('div', { class: 'h-8', 'aria-hidden': 'true' })
-    },
-    delay: 0
-  })
-
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'conversation-history'
   )
@@ -203,8 +177,6 @@
       (props.projects.length > 0 || props.projectCreatable) && !(needle.value && !rows.value.length)
   )
   const sectionOpen = computed<boolean>(() => Boolean(needle.value) || projectsOpen.value)
-  const isProjectOpen = (id: string): boolean =>
-    Boolean(needle.value) || openKeys.value.includes(id)
   const isSectionOpen = (key: string): boolean =>
     Boolean(needle.value) || openSectionKeys.value.includes(key)
 
@@ -265,56 +237,16 @@
     data-slot="conversation-history"
     class="flex min-w-0 flex-col gap-(--spacing-md) outline-none"
   >
-    <ConversationHistoryToolbar
-      v-if="showToolbar"
+    <ConversationHistoryHeader
+      v-model:query="query"
+      :show-toolbar="showToolbar"
       :creatable="creatable"
       :project-creatable="projectCreatable"
-      :data-testid="`${testId}__toolbar`"
+      :searchable="searchable"
       @search-open="(event: MouseEvent | KeyboardEvent) => emit('search-open', event)"
       @create="(event: MouseEvent) => emit('create', event)"
       @project-create="(event: MouseEvent) => emit('project-create', event)"
     />
-    <div
-      v-if="(creatable && !showToolbar) || searchable"
-      class="flex flex-col gap-(--spacing-xs)"
-    >
-      <button
-        v-if="creatable && !showToolbar"
-        type="button"
-        :class="NEW_CHAT_CLASS"
-        :data-testid="`${testId}__create`"
-        @click="(event: MouseEvent) => emit('create', event)"
-      >
-        <span
-          class="flex size-8 shrink-0 items-center justify-center overflow-hidden"
-          aria-hidden="true"
-        >
-          <i
-            aria-hidden="true"
-            class="az az-square-pen size-4 shrink-0 text-[length:inherit] leading-none text-(--text-muted) group-hover:text-(--text-default) group-focus-visible:text-(--text-default)"
-          />
-        </span>
-        <span class="min-w-0 flex-1 truncate">{{ t('conversationHistory.newChat') }}</span>
-      </button>
-      <Input
-        v-if="searchable"
-        v-model="query"
-        :aria-label="t('conversationHistory.search')"
-        :placeholder="t('conversationHistory.search')"
-        role="searchbox"
-        enterkeyhint="search"
-        autocomplete="off"
-        :spellcheck="false"
-        :data-testid="`${testId}__search`"
-      >
-        <template #leading>
-          <i
-            aria-hidden="true"
-            class="az az-search"
-          />
-        </template>
-      </Input>
-    </div>
     <ul
       v-if="loading"
       class="m-0 flex list-none flex-col p-0"
@@ -352,46 +284,18 @@
         :label="t('conversationHistory.pinned')"
         :data-testid="`${testId}__pinned`"
       />
-      <ConversationHistorySection
+      <ConversationHistoryProjects
         v-if="showProjects"
-        :label="t('conversationHistory.projects')"
+        v-model:open-keys="openKeys"
+        v-model:project-sort="projectSort"
+        :rows="rows"
         :open="sectionOpen"
-        eager
-        :data-testid="`${testId}__projects`"
+        :expand-all="Boolean(needle)"
+        :sortable="projects.length > 1"
+        :project-creatable="projectCreatable && !showToolbar"
         @toggle="projectsOpen = !projectsOpen"
-      >
-        <template #actions>
-          <ProjectSortMenu
-            v-if="projects.length > 1"
-            v-model="projectSort"
-            :data-testid="`${testId}__sort`"
-          />
-          <IconButton
-            v-if="projectCreatable && !showToolbar"
-            icon="az az-plus"
-            :ariaLabel="t('conversationHistory.newProject')"
-            variant="ghost"
-            size="small"
-            :data-testid="`${testId}__project-create`"
-            @click="(event: MouseEvent) => emit('project-create', event)"
-          />
-        </template>
-        <template #default="{ labelId }">
-          <ul
-            :aria-labelledby="labelId"
-            class="m-0 flex list-none flex-col p-0"
-          >
-            <ConversationHistoryProjectRow
-              v-for="row in rows"
-              :key="row.project.id"
-              :row="row"
-              :open="isProjectOpen(row.project.id)"
-              :data-testid="`${testId}__project`"
-              @toggle="openKeys = toggleIn(openKeys, row.project.id)"
-            />
-          </ul>
-        </template>
-      </ConversationHistorySection>
+        @project-create="(event: MouseEvent) => emit('project-create', event)"
+      />
       <div
         v-if="!items.length"
         :class="NOTE_CLASS"

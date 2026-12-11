@@ -50,7 +50,7 @@
     >
       <span
         dir="auto"
-        class="min-w-0 truncate underline-offset-2 group-hover/link:underline"
+        class="min-w-0 truncate underline-offset-2 group-hover/link:underline [text-align:-webkit-match-parent] [text-align:match-parent]"
         ><slot
       /></span>
       <i
@@ -61,7 +61,7 @@
     <span
       v-else
       dir="auto"
-      class="min-w-0 truncate text-label-md text-(--text-default)"
+      class="min-w-0 truncate text-label-md text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
       ><slot
     /></span>
     <span

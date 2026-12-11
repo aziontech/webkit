@@ -103,6 +103,13 @@ describe('ProcessScrollSection', () => {
     expect(frame?.className).toContain('after:z-1')
   })
 
+  it('narrows the cards from medium, so a tablet row always shows part of the next stage', () => {
+    const { container } = render(Default)
+    const track = container.querySelector('[data-slot="process-scroll-section-viewport"] ol')
+    expect(track?.className).toContain('auto-cols-[min(22rem,80vw)]')
+    expect(track?.className).toContain('md:auto-cols-[min(22rem,38vw)]')
+  })
+
   it('renders under rtl with logical card borders', () => {
     const { container } = render({ render: () => h('div', { dir: 'rtl' }, [h(Default)]) })
     expect(container.querySelector('li')?.className).toContain('not-last:border-e')

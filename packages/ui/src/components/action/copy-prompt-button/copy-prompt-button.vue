@@ -127,6 +127,7 @@
   }
 
   const reasoned = computed(() => props.disabled && !!props.disabledReason)
+  const layerTheme = computed(() => (props.disabled ? undefined : 'dark'))
 
   const frameEl = ref<HTMLElement | null>(null)
 
@@ -195,7 +196,6 @@
         ref="rootEl"
         type="button"
         v-bind="$attrs"
-        :data-theme="disabled ? undefined : 'dark'"
         :data-testid="testId"
         :data-state="copied ? 'copied' : 'idle'"
         :data-disabled="disabled ? '' : undefined"
@@ -209,17 +209,23 @@
       >
         <span
           aria-hidden="true"
+          :data-theme="layerTheme"
           :class="BORDER_SWEEP_CLASS"
         />
         <span
           aria-hidden="true"
+          :data-theme="layerTheme"
           :class="GRADIENT_FILL_CLASS"
         />
         <span
           aria-hidden="true"
+          :data-theme="layerTheme"
           :class="BACKDROP_FILL_CLASS"
         />
-        <span :class="CONTENT_CLASS">
+        <span
+          :data-theme="layerTheme"
+          :class="CONTENT_CLASS"
+        >
           <span class="grid min-w-0">
             <span
               :data-testid="`${testId}__label`"

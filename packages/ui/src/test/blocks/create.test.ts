@@ -8,10 +8,12 @@ import CreateDeployDrawer from '../../../blocks/create/create-deploy-drawer/crea
 import CreateDeployDrawerBuilding from '../../../blocks/create/create-deploy-drawer/variants/building.vue'
 import CreateDeployDrawerDependencies from '../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import CreateDrawerItemRows from '../../../blocks/create/create-drawer/variants/item-rows.vue'
+import CreateDrawerSaveError from '../../../blocks/create/create-drawer/variants/save-error.vue'
 import CreateHub from '../../../blocks/create/create-hub/create-hub.vue'
 import CreateHubConnectError from '../../../blocks/create/create-hub/variants/connect-error.vue'
 import CreateOrganization from '../../../blocks/create/create-page/variants/create-organization.vue'
 import CreateService from '../../../blocks/create/create-page/variants/create-service.vue'
+import EditFunctionArguments from '../../../blocks/edit/edit-function/variants/arguments.vue'
 import { useToastRegion } from '../toast-region'
 
 useToastRegion()
@@ -135,4 +137,39 @@ describe('create blocks, styled', () => {
       Math.abs(footer.getBoundingClientRect().right - submit.getBoundingClientRect().right)
     ).toBeLessThan(2)
   })
+  it('lines the drawer save error up with the fields below it', async () => {
+    await atWidth(1280)
+    render(CreateDrawerSaveError)
+    const dialog = await screen.findByRole('dialog')
+    const alert = await waitFor(() =>
+      within(within(dialog).getByTestId('create-drawer__save-error')).getByRole('alert')
+    )
+    const field = within(dialog).getAllByRole('textbox')[0]!.closest('[data-slot="field"]')!
+    const a = alert.getBoundingClientRect()
+    const f = field.getBoundingClientRect()
+    expect(Math.abs(a.left - f.left)).toBeLessThan(1.5)
+    expect(Math.abs(a.right - f.right)).toBeLessThan(1.5)
+  })
+
+  it.each(['ltr', 'rtl'] as const)(
+    'starts the function document toolbar on the page tabs inset, with no overflow (%s)',
+    async (dir) => {
+      await atWidth(1280)
+      document.documentElement.dir = dir
+      try {
+        render(EditFunctionArguments)
+        const tablist = screen.getByRole('tablist')
+        const toolbar = screen.getAllByRole('radiogroup')[0]!
+        const edge = (el: Element) =>
+          dir === 'rtl' ? el.getBoundingClientRect().right : el.getBoundingClientRect().left
+        const firstTab = within(tablist).getAllByRole('tab')[0]!
+        expect(Math.abs(edge(toolbar) - edge(firstTab))).toBeLessThan(1.5)
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth
+        )
+      } finally {
+        document.documentElement.dir = 'ltr'
+      }
+    }
+  )
 })

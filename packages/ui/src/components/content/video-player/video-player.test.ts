@@ -50,7 +50,9 @@ describe('VideoPlayer', () => {
     expect(view.getByRole('button', { name: 'Mute' }).getAttribute('aria-pressed')).toBe('false')
     expect(view.getByRole('button', { name: 'Mute' }).classList.contains('ms-auto')).toBe(true)
     expect(view.getByRole('slider', { name: 'Volume' })).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Captions (CC)' }).textContent).toContain('CC')
+    expect(
+      view.getByRole('button', { name: 'Captions (CC)' }).querySelector('.az-captions')
+    ).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })
 
@@ -178,6 +180,12 @@ describe('VideoPlayer', () => {
     expect(failed.getAttribute('data-status')).toBe('error')
     expect(failed.hasAttribute('aria-busy')).toBe(false)
     expect(failed.textContent).toContain('The model stopped before the video was done')
+    const failure = failed.querySelector(`[data-testid="${TEST_ID}__error"]`) as HTMLElement
+    expect(failure.getAttribute('role')).toBe('alert')
+    expect(failure.getAttribute('data-severity')).toBe('danger')
+    expect(failure.querySelector('h1, h2, h3, h4, h5, h6')?.textContent?.trim()).toBe(
+      'The video could not load'
+    )
 
     for (const root of [pending, running, failed]) {
       expect(root.querySelector('video')).toBeNull()

@@ -4,12 +4,12 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 03a0601301ad127e24305dcf0a4897dd4ea050894c289700e25b369598da49d1
+checksum: 8615b151f5f0cbc7ace322dbb759a96eb6713ce946d59ed1116e4ca2327d3d2b
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=7495-24338
   node_id: 7495:24338
 created: 2026-08-11
-last_updated: 2026-11-16
+last_updated: 2026-12-11
 ---
 
 # Module Header — Component Spec
@@ -46,7 +46,7 @@ The framed header row that opens a page section: an optional overline, the secti
 - Keep one `module-header` per section, and let it own the section's `h2` so the page keeps one document outline. `size` changes the headline's step on the type scale, never its heading level — a page with a `large` and a `small` header still reads as two `h2`s.
 - Leave `size` at `medium` for an ordinary section opener. Reach for `large` only where the headline is the band's whole statement, and for `small` where the header opens a subsection inside a band that already has one.
 - Write the eyebrow as one or two words: it is set uppercase and prefixed with `//`, so a sentence in it reads as noise.
-- Reach for `split` when the description is long enough to earn its own column — on a narrow viewport it stacks back under the headline.
+- Reach for `split` when the description is long enough to earn its own column. The three columns start at `lg` (1024px); on a phone or a tablet it stacks back under the headline, because a third of a 768px band is too narrow for a headline or a sentence.
 - In `split`, set `--module-header-headline-span` to `2` from the consumer's class to run the headline across the middle column too, when it would otherwise wrap to three lines; the description keeps the third column, and the default `1` leaves that column as air. `--module-header-headline-max` caps the headline's width inside its span (`none` by default), so a headline that would fit on one line across two columns still breaks into two.
 - In `split`, set `descriptionWidth="wide"` when the description runs to a paragraph and would stack six or more lines in the third column alone; it then spans the middle and third columns, capped at `--container-xl` and aligned to the right edge so it ends where the narrow description ends. It takes the column a `--module-header-headline-span` of `2` would claim, so use one or the other. Outside `split` the prop has no effect.
 - Put the section's CTAs in the `actions` slot rather than in the body; the slot already stacks them fluid below `sm` and aligns them with the chosen `align` above it.

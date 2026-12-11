@@ -25,7 +25,7 @@
   "A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.",
   "A list of such rows: `Item.Group` for gapped rows off a card, `Item.List` for divided rows inside a `card`.",
   "A whole row that is one link or button — set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.",
-  "A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant=\"option\"` with `clickable`, so the row is a native button. The row is 38 px — `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md` — and paints `var(--bg-selected)` when the row is `aria-pressed=\"true\"` or `aria-selected=\"true\"`."
+  "A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant=\"option\"` with `clickable`, so the row is a native button. The row is 40 px, the height of a `large` field: `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md`, inside a 1 px transparent edge that keeps the fills of two stacked rows 2 px apart (so the painted fill is 38 px). It paints `var(--bg-selected)` when the row is `aria-pressed=\"true\"` or `aria-selected=\"true\"`."
  ],
  "avoidWhen": [
   "Records that share columns and need sorting, selection or paging → use `table`.",
@@ -53,7 +53,7 @@
    "type": "'default' | 'outline' | 'muted' | 'inline' | 'option'",
    "default": "'default'",
    "required": "false",
-   "doc": "Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (38 px, title at body-md) that fills when its element is pressed or selected."
+   "doc": "Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (40 px with its transparent edge, title at body-md) that fills when its element is pressed or selected."
   },
   {
    "name": "size",

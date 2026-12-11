@@ -24,7 +24,7 @@
     },
     {
       "name": "AutoPlacement",
-      "summary": "`side=\"auto\"` lets the dropdown choose the side with the most room at open time. The four triggers below all use the same prop value — each resolves to a different side based on the available space around them. The resolved value is reflected in `data-side` on the open panel.",
+      "summary": "`side=\"auto\"` opens the dropdown below its trigger, or above it when there is no room below. The four triggers below all use the same prop value; each resolves to a side from the space around it. The resolved value is reflected in `data-side` on the open panel.",
       "file": "auto-placement.vue"
     },
     {
@@ -44,7 +44,7 @@
     },
     {
       "name": "GroupsWithHeaderAndFooter",
-      "summary": "Click the trigger to open two groups each using the `header` and `footer` slots — a per-section caption above the options and a footer action below. Different from the root `header`/`footer` (which are sticky outside the scroll area), group-level slots render inline within the section.",
+      "summary": "Click the trigger to open two groups each using the `header` and `footer` slots — a per-section caption above the options and a footer action below, its label on the same start edge as the caption and the option labels. Different from the root `header`/`footer` (which are sticky outside the scroll area), group-level slots render inline within the section.",
       "file": "groups-with-header-and-footer.vue"
     },
     {

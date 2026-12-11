@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
@@ -142,5 +144,22 @@ describe('RuntimeApiScene', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(host({ animated: false }))
     await expectNoA11yViolations(container)
+  })
+  it('writes the Azion APIs in the default text colour and marks them with the orange border', () => {
+    const probe = document.createElement('div')
+    probe.style.color = 'var(--text-default)'
+    probe.style.backgroundColor = 'var(--primary)'
+    document.body.appendChild(probe)
+    const { color: text, backgroundColor: orange } = getComputedStyle(probe)
+    probe.remove()
+    const { container } = render(RuntimeApiCloud)
+    const azion = container.querySelectorAll<HTMLElement>('[data-look="azion"]')
+    expect(azion.length).toBeGreaterThan(0)
+    for (const pill of azion) {
+      const style = getComputedStyle(pill)
+      expect(style.color).toBe(text)
+      expect(style.color).not.toBe(orange)
+      expect(style.backgroundImage).toContain(orange)
+    }
   })
 })

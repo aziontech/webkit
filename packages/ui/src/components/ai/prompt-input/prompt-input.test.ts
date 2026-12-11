@@ -770,6 +770,8 @@ describe('PromptInput', () => {
       expect(trigger).toMatchTextContent('Low')
       expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
       await userEvent.click(trigger)
+      const description = (await screen.findByText('Everyday')).closest('span') as HTMLElement
+      expect(description.className).toContain('flex-[100_100_0%]')
       await userEvent.click(await screen.findByRole('button', { name: 'Terra 6.1' }))
       await userEvent.click(screen.getByRole('button', { name: 'High' }))
       expect(screen.getByRole('button', { name: 'Terra 6.1' })).toHaveAttribute(

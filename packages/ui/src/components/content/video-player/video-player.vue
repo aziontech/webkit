@@ -294,7 +294,9 @@
     >
       <EmptyState
         :data-testid="`${testId}__error`"
-        :title="error || t('videoPlayer.error')"
+        severity="danger"
+        :title="t('videoPlayer.error')"
+        :description="error"
         icon="az az-circle-alert"
         size="small"
       >
@@ -306,8 +308,8 @@
             :data-testid="`${testId}__retry`"
             :label="t('videoPlayer.retry')"
             icon="az az-refresh"
-            variant="outline"
-            size="medium"
+            variant="secondary"
+            size="small"
             @click="onRetryClick"
           />
         </template>
@@ -407,10 +409,11 @@
             @update:model-value="onVolume"
           />
         </div>
-        <Button
+        <IconButton
           v-if="captions.length"
+          key="captions"
           :data-testid="`${testId}__captions`"
-          :label="t('videoPlayer.captionsShort')"
+          icon="az az-captions"
           :aria-label="t('videoPlayer.captions')"
           :aria-pressed="captionsOn"
           variant="ghost"
@@ -419,6 +422,7 @@
         />
         <IconButton
           v-if="fullscreenAvailable"
+          key="fullscreen"
           :data-testid="`${testId}__fullscreen`"
           :icon="fullscreen ? 'az az-minimize' : 'az az-maximize'"
           :aria-label="

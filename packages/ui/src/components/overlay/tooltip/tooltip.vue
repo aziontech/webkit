@@ -21,7 +21,7 @@
   export interface TooltipProps {
     /** Plain text shown inside the tooltip. */
     content: string
-    /** Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. */
+    /** Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` takes the first side that fits, in the order top, bottom, end, start. */
     side?: TooltipSide | 'auto'
     /** Alignment along the trigger edge. */
     align?: TooltipAlign

@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 
-const { SECURITY_HEADERS, cachePolicy, pagePolicy, serve } = await import('../scripts/serve.mjs')
+const { SECURITY_HEADERS, cachePolicy, pagePolicy, serve, widgetScriptHashes } =
+  await import('../scripts/serve.mjs')
 
 const INLINE = "document.documentElement.dataset.theme='dark'"
 const PAGE = `<!doctype html><title>Docs</title><script>${INLINE}</script><script type="module" src="/app.js"></script><script type="application/ld+json">{}</script>`
@@ -43,10 +44,33 @@ test('a page allows only its own scripts and the inline scripts it carries, by h
   assert.ok(policy.startsWith(SECURITY_HEADERS['Content-Security-Policy']))
   assert.match(
     policy,
-    new RegExp(`script-src 'self' 'sha256-${hash.replace(/[+/]/g, '\\$&')}'(;|$)`)
+    new RegExp(`script-src 'self' 'sha256-${hash.replace(/[+/]/g, '\\$&')}'( 'sha256-[^']+')*(;|$)`)
   )
   assert.doesNotMatch(policy, /unsafe-inline/)
   assert.equal(policy, pagePolicy(PAGE))
+})
+
+test('the inline script of an example widget runs in its sandboxed frame, by hash only', () => {
+  const examples = mkdtempSync(join(tmpdir(), 'docs-widgets-'))
+  try {
+    const widget = "\n  parent.postMessage({ ready: true }, '*')\n"
+    mkdirSync(join(examples, 'app-frame'))
+    writeFileSync(
+      join(examples, 'app-frame/default.vue'),
+      `<script setup>\n  const html = \`<p>Hi</p><script>${widget}<\${'/'}script>\`\n</script>`
+    )
+    const hashes = widgetScriptHashes(examples)
+    const expected = `'sha256-${createHash('sha256').update(widget).digest('base64')}'`
+    assert.deepEqual(hashes, [expected])
+    const policy = pagePolicy(PAGE, hashes)
+    assert.ok(policy.includes(expected))
+    assert.doesNotMatch(policy, /unsafe-inline/)
+  } finally {
+    rmSync(examples, { recursive: true, force: true })
+  }
+  const shipped = widgetScriptHashes()
+  assert.ok(shipped.length > 0, 'the McpAppFrame example widget is found')
+  assert.ok(shipped.every((hash) => pagePolicy(PAGE).includes(hash)))
 })
 
 test('the build manifests under .vite are never served', async () => {

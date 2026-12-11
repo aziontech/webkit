@@ -97,6 +97,10 @@ describe('detail/detail-customer', () => {
     const [[event, ticket]] = view.emitted('open-ticket') as [[MouseEvent, { id: string }]]
     expect(event).toBeInstanceOf(MouseEvent)
     expect(ticket).toMatchObject({ id: '4812' })
+    await fireEvent.click(within(table).getByText('#4812'))
+    expect(view.emitted('open-ticket')).toHaveLength(1)
+    expect(table.getAttribute('aria-label')).toMatch(/^Tickets/)
+    expect(table.querySelector('caption')).toBeNull()
   })
 
   it('switches tabs through the tab model', async () => {

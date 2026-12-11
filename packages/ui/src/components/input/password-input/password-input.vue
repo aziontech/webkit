@@ -9,6 +9,8 @@
 
   export type PasswordInputAutocomplete = 'current-password' | 'new-password' | 'off'
 
+  export type PasswordInputSize = 'medium' | 'large'
+
   defineOptions({
     name: 'PasswordInput',
     inheritAttrs: false
@@ -33,6 +35,8 @@
     autocomplete?: PasswordInputAutocomplete
     /** Sets the value and placeholder in the monospace code face, for API tokens, client secrets and keys. */
     monospace?: boolean
+    /** Size token; affects height only. Heights: medium=32px, large=40px. */
+    size?: PasswordInputSize
   }
   const props = withDefaults(defineProps<PasswordInputProps>(), {
     placeholder: '',
@@ -43,7 +47,8 @@
     invalid: false,
     toggleable: true,
     autocomplete: 'current-password',
-    monospace: false
+    monospace: false,
+    size: 'large'
   })
 
   /** Two-way bound value of the field. */
@@ -93,12 +98,10 @@
     focus: (): void => inputEl.value?.focus()
   })
 
-  const ROOT_CLASS =
-    'group gap-(--spacing-xs) pe-(--spacing-xs) [&>[data-slot=leading]]:ps-(--spacing-md)'
+  const ROOT_CLASS = 'group gap-(--spacing-xs) ps-(--spacing-md) pe-(--spacing-xs)'
 
   const INPUT_CLASS =
-    'relative z-(--z-control) w-full min-w-0 border-0 bg-transparent py-0 pe-0 ps-(--spacing-md) ' +
-    'group-data-[leading]:ps-0 ' +
+    'relative z-(--z-control) w-full min-w-0 border-0 bg-transparent p-0 ' +
     'outline-none text-label-sm ' +
     'group-data-[monospace]:text-label-code-sm ' +
     'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]:text-label-code-lg ' +
@@ -108,7 +111,7 @@
 
 <template>
   <InputFrame
-    size="large"
+    :size="size"
     :disabled="isDisabled"
     :readonly="readonly"
     :invalid="isInvalid"
@@ -135,7 +138,7 @@
       :autocomplete="autocomplete"
       :readonly="readonly"
       :data-testid="testId"
-      dir="auto"
+      :dir="model ? 'auto' : undefined"
       :class="INPUT_CLASS"
       v-bind="{ ...controlState, ...passthroughAttrs }"
       :id="controlId"

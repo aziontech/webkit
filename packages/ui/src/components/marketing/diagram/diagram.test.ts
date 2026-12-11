@@ -1,6 +1,8 @@
+import '../../../test/reflow.css'
+
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/diagram/default.vue'
 import Flow from '../../../../examples/diagram/flow.vue'
@@ -325,5 +327,69 @@ describe('Diagram', () => {
       expect(layout.getByTestId('custom-layout')).toBeTruthy()
       expect(layout.getByTestId('diagram-node')).toBeTruthy()
     })
+  })
+
+  describe('styled layout', () => {
+    const inColumn = (width: number, props: Record<string, unknown>, dir = 'ltr') =>
+      render({
+        render: () => h('div', { style: `width:${width}px`, dir }, [h(Diagram, props)])
+      })
+
+    const overlaps = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+
+    it('lays the widest drawing side by side in a 1180px site column', async () => {
+      const { container } = inColumn(1180, { name: 'ai-gateway' })
+      const canvas = await ready(container)
+      const figure = container.querySelector('figure') as HTMLElement
+      const row = canvas.querySelector('[data-stack]') as HTMLElement
+
+      expect(getComputedStyle(row).flexDirection).toBe('row')
+      expect(canvas.getBoundingClientRect().width).toBeLessThanOrEqual(
+        figure.getBoundingClientRect().width
+      )
+    })
+
+    it('widens the root padding at the 3xl container width', async () => {
+      const wide = inColumn(1180, { spec })
+      await ready(wide.container)
+      const wideValue = getComputedStyle(
+        wide.container.querySelector('figure > div') as HTMLElement
+      ).paddingTop
+      wide.unmount()
+
+      const narrow = inColumn(390, { spec })
+      await ready(narrow.container)
+      const narrowValue = getComputedStyle(
+        narrow.container.querySelector('figure > div') as HTMLElement
+      ).paddingTop
+
+      expect(Number.parseFloat(wideValue)).toBeGreaterThan(Number.parseFloat(narrowValue))
+    })
+
+    it.each(['ltr', 'rtl'])(
+      'keeps every branch label chip off the nodes in the stacked tree (%s)',
+      async (dir) => {
+        const branching: DiagramSpec = {
+          ...spec,
+          edges: spec.edges.map((edge) =>
+            edge.label ? { ...edge, label: `${edge.label} from the fallback pool` } : edge
+          )
+        }
+        const { container } = inColumn(390, { spec: branching }, dir)
+        const canvas = await ready(container)
+        const nodes = [...canvas.querySelectorAll('[data-diagram-node]')].map((node) =>
+          node.getBoundingClientRect()
+        )
+        const chips = [...canvas.querySelectorAll('span.absolute.rounded-full')].map((chip) =>
+          chip.getBoundingClientRect()
+        )
+
+        expect(chips).toHaveLength(2)
+        for (const chip of chips) {
+          for (const node of nodes) expect(overlaps(chip, node)).toBe(false)
+        }
+      }
+    )
   })
 })

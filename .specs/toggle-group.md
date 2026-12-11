@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 215c80f660c08a96cb4008ca44bdc22dc99c73e930882891da47a724e35f4fac
+checksum: 5d424ff5765e41480115d503df63b1d63063d842c304a19ac268693170965db9
 created: 2026-11-09
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ToggleGroup — Component Spec
@@ -170,7 +170,7 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: item icons are the consumer's and do not mirror.
 - Keyboard: `ArrowRight`/`ArrowLeft` move to the next/previous item, swapped under `dir="rtl"` (`useDirection(rootEl)` + `logicalArrowKey`): `ArrowLeft` moves forward.
-- Indicator: the selection pill is anchored with a physical `left: 0` and moved by the measured `offsetLeft`, which is already a physical distance, so it lands on the selected item in both directions.
+- Indicator: the selection pill is anchored with a physical `left: 0` and moved by the measured `offsetLeft`, which is already a physical distance, so it lands on the selected item in both directions; it measures again when the direction changes after mount (a `dir` switch moves the items without resizing them, so the `ResizeObserver` alone would leave it behind).
 - User data: none.
 
 ## Internationalization

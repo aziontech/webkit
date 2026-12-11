@@ -62,3 +62,9 @@ export const noticeFor = (error: string, notice: string, copy: SignInCopy): Card
   }
   return null
 }
+
+export const codeNotice = (verified: string, message: string, error: string): CardNotice | null => {
+  if (verified) return { severity: 'success', label: verified }
+  if (!message) return null
+  return { severity: error === 'unreachable' ? 'warning' : 'danger', label: message, retry: true }
+}

@@ -259,10 +259,10 @@
         />
       </span>
       <span
-        class="text-label-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
+        class="text-body-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
         :data-testid="`${testId}__label-text`"
       >
-        {{ labelText }}
+        <bdi>{{ labelText }}</bdi>
       </span>
       <CopyButton
         v-if="copyInHeader"
@@ -323,11 +323,11 @@
         />
       </span>
       <span
-        class="text-label-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
+        class="text-body-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
         :data-testid="`${testId}__filename-label`"
         :title="activeTab.fileName"
       >
-        {{ activeTab.fileName }}
+        <bdi>{{ activeTab.fileName }}</bdi>
       </span>
       <CopyButton
         v-if="copyInFileName"

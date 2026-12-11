@@ -65,7 +65,7 @@
       header: copy.value.openAlertsColumn,
       align: 'end',
       sortable: true,
-      minWidth: 104
+      minWidth: 136
     }
   ])
 </script>

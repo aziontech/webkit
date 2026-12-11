@@ -9,7 +9,7 @@
 <template>
   <div class="relative h-[28rem] w-full border border-dashed border-(--border-muted)">
     <p
-      class="absolute top-(--spacing-md) left-1/2 -translate-x-1/2 text-body-sm text-(--text-muted) text-center max-w-md"
+      class="absolute inset-x-(--spacing-md) top-1/2 mx-auto max-w-md -translate-y-1/2 text-center text-body-sm text-(--text-muted)"
     >
       All four triggers use <code>side="auto"</code>.<br />
       Each panel resolves to the best-fitting corner based on its position in the viewport.
@@ -20,7 +20,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="top-left trigger"
+            label="top-start trigger"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -41,7 +41,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="top-right trigger"
+            label="top-end trigger"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -62,7 +62,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="bottom-left trigger"
+            label="bottom-start trigger"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -83,7 +83,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="bottom-right trigger"
+            label="bottom-end trigger"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>

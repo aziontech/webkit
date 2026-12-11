@@ -15,16 +15,21 @@ export const DIRECTIONAL_ICONS: ReadonlySet<string> = new Set([
   'az-circle-arrow-right',
   'az-arrow-down-left',
   'az-arrow-down-right',
+  'az-arrow-up-left',
+  'az-arrow-up-right',
   'az-caret-left',
   'az-caret-right',
+  'az-delete-left',
+  'az-forward',
   'az-log-in',
   'az-log-out',
   'az-reply',
+  'az-send',
   'az-undo'
 ])
 
 const DIRECTIONAL_TOKEN =
-  /(?:^|\s)az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-down|caret)-(?:left|right)|arrow-(?:left|right)-to-line|log-in|log-out|reply|undo)(?=\s|$)/
+  /(?:^|\s)az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-(?:down|up)|caret)-(?:left|right)|arrow-(?:left|right)-to-line|delete-left|forward|log-in|log-out|reply|send|undo)(?=\s|$)/
 
 export function isDirectionalIcon(icon?: string | null): boolean {
   return Boolean(icon && DIRECTIONAL_TOKEN.test(icon))

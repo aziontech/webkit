@@ -238,7 +238,7 @@
   <div
     data-block="edit/edit-function"
     data-layout-fill
-    class="flex h-dvh min-h-0 flex-col"
+    class="relative flex h-dvh min-h-0 flex-col"
   >
     <h1 class="sr-only">{{ pending ? copy.functionHeading : form.name }}</h1>
     <PageTabs v-model="activeTab">
@@ -274,7 +274,7 @@
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div
-                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
                 >
                   <ToggleGroup
                     v-model="activeDocument"

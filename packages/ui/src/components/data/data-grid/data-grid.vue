@@ -334,6 +334,7 @@
               :data-editing="isEditing(r, col - 1) || null"
               :data-invalid="(isEditing(r, col - 1) && invalid) || null"
               :data-frozen="frozen(col - 1)"
+              :data-align="columnAt(col - 1)?.align === 'end' ? 'end' : null"
               :data-testid="
                 columnAt(col - 1)
                   ? `${testId}__cell-${r}-${columnAt(col - 1)?.id}`
@@ -363,7 +364,7 @@
                 v-else
                 :data-align="columnAt(col - 1)?.align ?? 'start'"
                 :data-readonly="readonlyAt(col - 1) || null"
-                class="min-w-0 flex-1 truncate text-start data-[align=end]:text-end data-[align=end]:tabular-nums data-[readonly]:text-(--text-muted)"
+                class="min-w-0 flex-1 truncate [text-align:-webkit-match-parent] [text-align:match-parent] data-[align=end]:tabular-nums data-[readonly]:text-(--text-muted)"
                 >{{ displayAt(row, col - 1) }}</bdi
               >
             </div>

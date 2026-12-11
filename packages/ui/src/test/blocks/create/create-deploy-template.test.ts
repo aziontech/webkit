@@ -27,6 +27,15 @@ describe('create-deploy-template#Upload', () => {
     expect(screen.getByText('68 B').getAttribute('data-slot')).toBe('file-size')
     await expectNoA11yViolations(view.container as HTMLElement)
   })
+
+  it('commits through the shared footer: Deploy waits for a root, with no shortcut while off', async () => {
+    render(DeployTemplateUpload)
+    const deploy = screen.getByRole('button', { name: 'Deploy' }) as HTMLButtonElement
+    expect(deploy.disabled).toBe(true)
+    expect(deploy.querySelector('kbd')).toBeNull()
+    expect(deploy.getAttribute('aria-keyshortcuts')).toBeNull()
+    expect(deploy.closest('.justify-end')).not.toBeNull()
+  })
 })
 
 describe('create-deploy-template#ConnectGit', () => {
@@ -120,6 +129,16 @@ describe('create-deploy-template#InstallIntegration', () => {
     expect(hostHeader.value).toBe('')
     expect(hostHeader.placeholder).not.toContain('${')
     expect(screen.getByText(/Leave it empty to pass the request host through/)).toBeTruthy()
+  })
+
+  it('points the origin at its address with a mirrored arrow and commits through the shared footer', () => {
+    render(InstallIntegration)
+    const origin = screen.getByTestId('install-integration-page__origin')
+    expect(origin.textContent).not.toContain('→')
+    expect(origin.querySelector('i.az-arrow-right')?.getAttribute('aria-hidden')).toBe('true')
+    expect(origin.textContent).toContain('points to')
+    const add = screen.getByRole('button', { name: /Add to service-01/ })
+    expect(add.closest('.justify-end')).not.toBeNull()
   })
   it('goes back to the Creation Center on Escape', async () => {
     const view = render(CreateDeployTemplate)

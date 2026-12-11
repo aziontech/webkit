@@ -14,25 +14,23 @@ import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-co
 import { sampleApplicationRules, sampleRuleDetails } from './view-rule-list.sample'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
-/** The rules of the Edit rule variant and the rule open in the builder. */
+/** The rules as the app saved them and the rule open in the builder; it sends no request. */
 export interface UseRuleEditingReturn {
   /** The rules, as saved. */
   rules: ComputedRef<RuleListRule[]>
-  /** The order is saving. */
-  saving: ComputedRef<boolean>
   /** The builder is open. */
   builderOpen: WritableComputedRef<boolean>
   /** The rule open in the builder, or nothing for a new one. */
   editingRule: ComputedRef<RuleSeed | null>
   /** The phase a new rule starts in. */
   newRulePhase: ComputedRef<RuleListPhase>
-  /** Saves the new order after a short delay. */
-  onSave: (event: MouseEvent, next: RuleListRule[]) => void
+  /** Takes the new order once the app saved it. */
+  commitOrder: (next: RuleListRule[]) => void
   /** Opens a rule in the builder. */
   openRule: (row: RuleListRule | null) => void
   /** Opens the builder for a new rule. */
   addRule: (phase?: RuleListPhase) => void
-  /** Takes what the builder saved. */
+  /** Takes the rule the app saved from the builder and says so in a toast. */
   applyRule: (form: RuleForm) => void
 }
 
@@ -78,7 +76,6 @@ export function useRuleEditing(
   initialRules: readonly RuleListRule[] = sampleApplicationRules
 ): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(initialRules.map((item) => ({ ...item })))
-  const saving = ref(false)
   const builderOpen = ref(false)
   const editingRule = ref<RuleSeed | null>(null)
   const editingRow = ref<RuleListRule | null>(null)
@@ -110,7 +107,6 @@ export function useRuleEditing(
 
   return {
     rules: computed(() => rules.value),
-    saving: computed(() => saving.value),
     builderOpen: computed({
       get: () => builderOpen.value,
       set: (value) => {
@@ -119,13 +115,8 @@ export function useRuleEditing(
     }),
     editingRule: computed(() => editingRule.value),
     newRulePhase: computed(() => newRulePhase.value),
-    onSave: (_event, next) => {
-      if (saving.value) return
-      saving.value = true
-      setTimeout(() => {
-        rules.value = next
-        saving.value = false
-      }, 900)
+    commitOrder: (next) => {
+      rules.value = next
     },
     openRule,
     addRule: (phase = 'request') => {

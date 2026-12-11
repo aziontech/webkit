@@ -10,7 +10,7 @@
 
 <template>
   <div class="flex flex-wrap items-start gap-(--spacing-md)">
-    <div class="w-[264px] overflow-hidden">
+    <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
       <SidebarMenuRoot aria-label="Expands in place">
         <SidebarMenuGroup label="Expands in place">
           <SidebarMenuSub default-open>
@@ -34,7 +34,7 @@
         </SidebarMenuGroup>
       </SidebarMenuRoot>
     </div>
-    <div class="w-[264px] overflow-hidden">
+    <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
       <SidebarMenuRoot aria-label="Replaces the menu">
         <SidebarMenuBack />
         <SidebarMenuGroup label="Replaces the menu">

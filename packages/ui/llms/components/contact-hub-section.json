@@ -22,7 +22,7 @@
   "`customer-use-cases-section` — the sibling band of icon-led topics."
  ],
  "bestPractices": [
-  "Give it as many lanes and channels as the page has: both rows balance themselves (`card-grid` `layout: 'balanced'`), so two channels split the row in halves, three in thirds, four into 2 × 2 and five into 3 + 2, with no empty cell.",
+  "Give it as many lanes and channels as the page has: both rows balance themselves (`card-grid` `layout: 'balanced'`), so two channels split the row in halves, three in thirds, four into 2 × 2 and five into 3 + 2, with no empty cell; between `sm` and `lg`, where the channels run two across, an odd last channel spans the row.",
   "Don't pad `channels` to three or drop one to make the row fit.",
   "Put an emergency channel (an attack in progress) first and give it `severity: 'danger'`, so a reader under attack finds it at a glance; no other channel takes a severity.",
   "Keep each lane's description to one sentence that states what that team handles.",

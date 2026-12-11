@@ -7,9 +7,9 @@ spec_version: 3
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: e083e4ecc474dc203539fa1094383808b5aa3135d47df366c05cf7360949edaf
+checksum: 0d196a8cb3b65f64a37d91aa5befa420576eca4a53b7e84991c290ac11104cfa
 created: 2026-08-05
-last_updated: 2026-11-23
+last_updated: 2026-12-11
 ---
 
 # Illustration — Component Spec
@@ -126,6 +126,7 @@ import) when an image, not an inline themed scene, is wanted.
 - Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio. Artwork that runs off an edge on purpose keeps the full frame.
+- Direction: the root carries the SVG presentation attribute `direction="ltr"`. A drawing does not mirror in right-to-left, so on a right-to-left page its text keeps the anchors it was drawn with and stays inside its boxes.
 - Every instance scopes the SVG's internal ids, so two scenes — or two copies of one — on the same page never resolve each other's gradients, masks or filters.
 
 ## Motion & Animations
@@ -183,7 +184,7 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 - Assets — composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts. A Controls dropdown alone would not show them together.
 - Labeled — the accessible-name form (an args delta of `ariaLabel`).
 - Placeholder — the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach from the `name` dropdown — every option in that list resolves to a scene.
-- Files — the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Controls nor `Assets` shows, and the import path is the one thing a consumer has to know to use one.
+- Files — the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Controls nor `Assets` shows, and the import path is the one thing a consumer has to know to use one. The files are drawn for the dark theme and cannot follow it, so the example sets them on a `data-theme="dark"` panel.
 - Markdown — an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size`. There are no `Loading` / `Disabled` stories: the component declares neither prop (see § States).

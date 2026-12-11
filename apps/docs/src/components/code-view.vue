@@ -20,7 +20,7 @@
     <div
       class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-2xs)"
     >
-      <span class="truncate text-label-code-sm text-(--text-muted)">{{ label }}</span>
+      <span class="truncate text-body-code-sm text-(--text-muted)">{{ label }}</span>
       <CopyButton
         :value="source.code"
         size="small"

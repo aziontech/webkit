@@ -28,6 +28,28 @@ const unitFormat = (locale: string, unit: ByteUnit, digits: number): Intl.Number
   return format
 }
 
+const byteSymbols = new Map<string, string>()
+
+const byteSymbol = (locale: string): string => {
+  let symbol = byteSymbols.get(locale)
+  if (symbol === undefined) {
+    const narrow = new Intl.NumberFormat(intlLocale(locale), {
+      style: 'unit',
+      unit: 'byte',
+      unitDisplay: 'narrow'
+    })
+    symbol = narrow.formatToParts(1).find((part) => part.type === 'unit')?.value ?? 'B'
+    byteSymbols.set(locale, symbol)
+  }
+  return symbol
+}
+
+const formatWholeBytes = (value: number, locale: string): string =>
+  unitFormat(locale, 'kilobyte', 0)
+    .formatToParts(value)
+    .map((part) => (part.type === 'unit' ? byteSymbol(locale) : part.value))
+    .join('')
+
 export function formatBytes(value: number, locale = 'en-US'): string {
   if (!Number.isFinite(value)) return ''
   let size = Math.abs(value)
@@ -36,5 +58,7 @@ export function formatBytes(value: number, locale = 'en-US'): string {
     size /= 1000
     step += 1
   }
-  return unitFormat(locale, BYTE_UNITS[step], step ? 1 : 0).format(Math.sign(value) * size)
+  const signed = Math.sign(value) * size
+  if (step === 0) return formatWholeBytes(signed, locale)
+  return unitFormat(locale, BYTE_UNITS[step], 1).format(signed)
 }

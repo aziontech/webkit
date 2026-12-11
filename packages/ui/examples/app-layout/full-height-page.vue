@@ -1,6 +1,7 @@
 <script setup>
   import AppHeader from '@aziontech/ui/app-header'
   import AppLayout from '@aziontech/ui/app-layout'
+  import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -14,7 +15,14 @@
     <AppLayout>
       <template #header>
         <AppHeader aria-label="Console">
-          <AppHeader.Start />
+          <AppHeader.Start>
+            <AppHeader.Brand
+              href="/"
+              aria-label="Azion home"
+            >
+              <Brand size="small" />
+            </AppHeader.Brand>
+          </AppHeader.Start>
           <AppHeader.Center />
           <AppHeader.End />
         </AppHeader>

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 87ff577bab0ee515ff2615054ab4879b20e0b64bb6ce062867f063a68c8fa3ed
+checksum: e522e38526ffc0fa6e2fd62a40fcac2f2426fa74d067f17736cea6c53e1d69a8
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -89,7 +89,7 @@ _No slots._
 
 - Visual states: `default`; each avatar `hover` (raised above its neighbours, `z-1`); the `+N` button `hover`, `focus-visible`, and `data-state="open|closed"` while its list is shown.
 - `data-orientation` on the root mirrors `orientation`: horizontal overlaps each avatar onto the previous one's end edge, vertical onto its bottom edge.
-- `data-size` on the root mirrors `size` and sets the overlap: `var(--spacing-2xs)` for `small` and `medium`, `var(--spacing-xs)` for `large`, so the initials of each avatar stay readable under the next.
+- `data-size` on the root mirrors `size` and sets the overlap: `var(--spacing-2xs)` for `medium`, `var(--spacing-xs)` for `large`; at `small` the circles sit edge to edge and only the next avatar's 2 px ring overlaps, because a 24 px circle has no room for a deeper overlap without the ring cutting the end of its initials.
 - Each avatar (`__avatar`) and the `+N` button carry a 2 px ring in `--avatar-group-ring` (default `var(--bg-canvas)`) so the overlap reads as separate circles; a group on a card or a panel sets that variable to the surface behind it (`[--avatar-group-ring:var(--bg-surface)]`) on the group or an ancestor, so the gap matches the surface. It shows the photo when `src` loads, else the initials from `label` or the first letters of the first and last words of `name` (two letters at every size; at `small` they step down to `.text-tag-sm`, so "JD" fits the 24px circle and Jane Doe never reads the same as John Smith); a photo that fails to load falls back to the initials. The `+N` button carries a hidden hit area (`data-slot="touch-target"`) that grows its target to 44px on a coarse pointer without changing its drawn size.
 - Overflow: when `max` is above 0 and `items` holds more than `max` people, the first `max` render and a `+N` button (`__overflow`) closes the stack. It toggles a native popover (`__list`) anchored below it that lists the names of the rest, scrolling past `var(--container-3xs)` of height. With `max` 0 or few enough items, no button renders.
 - Empty: with no `items` the group renders nothing but its empty `group` root.
@@ -102,19 +102,20 @@ _No slots._
 
 ## Tokens
 
-| Region                     | Token (TOKENS.md)                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| avatar and button surface  | `var(--bg-surface-raised)`                                                                         |
-| initials and button text   | `.text-label-sm`, `.text-tag-sm` (small initials), `.text-label-md` (large), `var(--text-default)` |
-| initials and button border | `var(--border-default)`                                                                            |
-| separator ring             | `var(--avatar-group-ring, var(--bg-canvas))`, 2 px                                                 |
-| overlap (small, medium)    | `var(--spacing-2xs)` negative inline-start / block-start margin                                    |
-| overlap (large)            | `var(--spacing-xs)` negative inline-start / block-start margin                                     |
-| button hover               | `var(--bg-hover)`                                                                                  |
-| focus ring                 | `var(--ring-color)`, offset `var(--bg-canvas)`                                                     |
-| list surface               | `var(--bg-surface-raised)`, `var(--border-default)`, `var(--shape-control)`, `var(--shadow-sm)`    |
-| list spacing and text      | `var(--spacing-2xs)` gap, `var(--spacing-xs)` padding, `.text-body-sm`                             |
-| list height                | `var(--container-3xs)` max                                                                         |
+| Region                     | Token (TOKENS.md)                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| avatar and button surface  | `var(--bg-surface-raised)`                                                                      |
+| initials and button text   | `.text-label-sm`, `.text-tag-sm` (small), `.text-label-md` (large), `var(--text-default)`       |
+| initials and button border | `var(--border-default)`                                                                         |
+| separator ring             | `var(--avatar-group-ring, var(--bg-canvas))`, 2 px                                              |
+| overlap (medium)           | `var(--spacing-2xs)` negative inline-start / block-start margin                                 |
+| overlap (small)            | none: the circles touch and the 2 px ring overlaps                                              |
+| overlap (large)            | `var(--spacing-xs)` negative inline-start / block-start margin                                  |
+| button hover               | `var(--bg-hover)`                                                                               |
+| focus ring                 | `var(--ring-color)`, offset `var(--bg-canvas)`                                                  |
+| list surface               | `var(--bg-surface-raised)`, `var(--border-default)`, `var(--shape-control)`, `var(--shadow-sm)` |
+| list spacing and text      | `var(--spacing-2xs)` gap, `var(--spacing-xs)` padding, `.text-body-sm`                          |
+| list height                | `var(--container-3xs)` max                                                                      |
 
 ## Theme gaps
 

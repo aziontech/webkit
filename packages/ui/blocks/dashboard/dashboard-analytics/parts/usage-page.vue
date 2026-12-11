@@ -175,6 +175,7 @@
         :tiles="tiles"
         :comparison="current.comparison"
         :columns="3"
+        variant="sans"
       />
 
       <div
@@ -236,6 +237,7 @@
             :search-label="copy.searchProjects"
             :labels="labels"
             :format-count="formatCount"
+            :format-bytes="formatUsageBytes"
             v-bind="empty"
           />
         </MetricCard>
@@ -277,6 +279,7 @@
         :rows="rows"
         :columns="columns"
         :format-count="formatCount"
+        :format-bytes="formatUsageBytes"
         v-bind="empty"
       />
     </ExpandedDialog>

@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-764 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+765 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,12 +12,12 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (342) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+- **Interface** (343) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
   - Arrows (50) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
   - Status (27) — Alerts, information, success, help and states such as on, off or loading.
   - Files (20) — Files, folders, documents and attachments.
-  - Media (24) — Playback, sound, images, video and recording.
+  - Media (25) — Playback, sound, images, video and recording.
   - Communication (13) — Mail, chat, notifications, calls, feeds and webhooks.
   - Commerce (18) — Money, currencies, carts, shops, payment and billing.
   - People (12) — People, accounts and identity.
@@ -322,6 +322,7 @@ Playback, sound, images, video and recording.
 | `az az-backward` | Rewind or skip back | Two left-pointing triangles side by side |  |
 | `az az-camera` | Take a photo | A camera |  |
 | `az az-circle-pause` | Pause | Two vertical bars in a circle |  |
+| `az az-captions` | Turn captions or subtitles on or off | A rounded screen with two rows of short text bars |  |
 | `az az-circle-play` | Play or start | A play triangle in a circle |  |
 | `az az-circle-stop` | Stop | A small square in a circle |  |
 | `az az-forward` | Fast forward or skip ahead | Two right-pointing triangles side by side |  |

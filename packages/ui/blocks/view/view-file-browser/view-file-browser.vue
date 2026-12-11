@@ -24,6 +24,7 @@
   import PageDropZone from './parts/page-drop-zone.vue'
   import TransferCard from './parts/transfer-card.vue'
   import UploadDialog from './parts/upload-dialog.vue'
+  import { useTransferSpace } from './use-transfer-space'
   import { type FileBrowserSort, useViewFileBrowser } from './use-view-file-browser'
 
   /** Whether an entry is a folder or a file. */
@@ -204,6 +205,11 @@
   const hasSelectedFiles = (selectedRows: FileRow[]) =>
     selectedRows.some((item) => item.kind === 'file')
 
+  const transferCardEl = ref<InstanceType<typeof TransferCard> | null>(null)
+  const transferSpace = useTransferSpace(
+    computed(() => (transferCardEl.value?.$el as HTMLElement | undefined) ?? null)
+  )
+
   const uploadOpen = ref(false)
   const uploadMode = ref<UploadMode>('files')
 
@@ -254,7 +260,14 @@
     data-block="view/view-file-browser"
     class="layout-boundary"
   >
-    <div class="flex h-full min-h-0 flex-col">
+    <div
+      class="flex h-full min-h-0 flex-col"
+      :style="
+        transferSpace
+          ? { paddingBlockEnd: `calc(${transferSpace}px + var(--spacing-md))` }
+          : undefined
+      "
+    >
       <section
         key="section-error"
         v-if="error"
@@ -405,6 +418,7 @@
     />
     <TransferCard
       v-if="transferItems.length"
+      ref="transferCardEl"
       :transfer-items="transferItems"
       :transfer-operation="transferOperation"
       :labels="labels"

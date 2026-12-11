@@ -19,7 +19,7 @@ export const CELL_CLASS =
   'data-[selected]:bg-(--bg-selected) ' +
   'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) ' +
   'data-[frozen]:sticky data-[frozen]:z-1 ' +
-  'data-[editing]:p-0 ' +
+  'data-[editing]:p-0 data-[align=end]:text-end ' +
   'motion-reduce:transition-none pointer-coarse:min-h-11'
 
 export const SELECT_EDITOR_CLASS =

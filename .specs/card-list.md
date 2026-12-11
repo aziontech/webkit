@@ -3,9 +3,9 @@ name: card-list
 category: data
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 6f41cc24a843e5c5e3bf285ed45b741f276f682cbde1aa0e83bea953533eb449
+checksum: 86909932ebd077119dc677628c0ee6634cf15163990710f7bcc58a3f422b1b4b
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -65,14 +65,15 @@ A collection shown as cards, after Cloudscape's cards: one card per item, named 
 
 ## Props
 
-| Prop            | Type                               | Default  | Required | JSDoc                                                                                           |
-| --------------- | ---------------------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `items`         | `TItem[]`                          | `[]`     | false    | The items, one card each.                                                                       |
-| `itemKey`       | `string`                           | `'id'`   | false    | Field that identifies an item; selection keys read it.                                          |
-| `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false    | No selection, one card, or several cards with a select-all above them.                          |
-| `loading`       | `boolean`                          | `false`  | false    | Shows placeholder cards and sets aria-busy while true.                                          |
-| `error`         | `string`                           | `''`     | false    | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. |
-| `ariaLabel`     | `string`                           | `''`     | false    | Accessible name of the list. Empty uses the locale catalog.                                     |
+| Prop            | Type                               | Default  | Required | JSDoc                                                                                            |
+| --------------- | ---------------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `items`         | `TItem[]`                          | `[]`     | false    | The items, one card each.                                                                        |
+| `itemKey`       | `string`                           | `'id'`   | false    | Field that identifies an item; selection keys read it.                                           |
+| `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false    | No selection, one card, or several cards with a select-all above them.                           |
+| `loading`       | `boolean`                          | `false`  | false    | Shows placeholder cards and sets aria-busy while true.                                           |
+| `loadingFields` | `number`                           | `3`      | false    | Label and value rows each placeholder card draws while loading; match the fields the cards show. |
+| `error`         | `string`                           | `''`     | false    | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards.  |
+| `ariaLabel`     | `string`                           | `''`     | false    | Accessible name of the list. Empty uses the locale catalog.                                      |
 
 The component is generic over the item: `TItem extends object`, inferred from `items` (default `Record<string, unknown>`), so the `header` and `default` slots receive `item` typed as the consumer's own interface. Types (exported from `@aziontech/ui/card-list`): `CardListSelectionMode = 'none' | 'single' | 'multiple'`; `CardListItemSlotProps<TItem> = { item: TItem; index: number; selected: boolean }`.
 
@@ -99,7 +100,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 

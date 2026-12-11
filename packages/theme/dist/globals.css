@@ -16,6 +16,9 @@
   }
 }
 
+@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *):not(:where([dir=ltr], [dir=ltr] *)));
+@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *), [dir=ltr], [dir=ltr] *));
+
 @theme {
   --color-base-white: #FFFFFF;
   --color-base-black: #000000;

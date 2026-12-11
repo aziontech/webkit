@@ -778,10 +778,22 @@ describe('auth/auth-sign-in#Invite', () => {
     expect(email.value).toBe('sam.lee@example.com')
     expect(email.readOnly).toBe(true)
     expect(email.getAttribute('autocomplete')).toBe('username')
+    await waitFor(() => {
+      const ids = (email.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
+      expect(ids.map((id) => document.getElementById(id)?.textContent?.trim())).toContain(
+        'The invitation was sent to this address. You sign in with it.'
+      )
+    })
     expect(view.getByLabelText(/^Password\b/).getAttribute('autocomplete')).toBe('new-password')
     expect(view.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login')
     await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Full name\b/)))
     await expectNoA11yViolations(view.container)
+  })
+
+  it('renders the sample invitation when the app passes none', () => {
+    const view = render(AcceptInvite)
+    expect(view.getByRole('heading', { level: 1, name: 'Join Acme on Azion' })).toBeTruthy()
+    expect((view.getByLabelText(/^Email\b/) as HTMLInputElement).value).toBe('sam.lee@example.com')
   })
 
   it('asks for a name and a strong password on submit and emits nothing', async () => {

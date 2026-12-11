@@ -226,7 +226,7 @@
                         />
                         <div
                           v-if="connectError"
-                          class="w-(--container-xs) max-w-full"
+                          class="w-(--container-xs) max-w-full text-start"
                           data-testid="create-hub__connect-error"
                         >
                           <Alert
@@ -292,7 +292,7 @@
                         <Input
                           v-model="search"
                           size="large"
-                          :placeholder="copy.searchRepositories"
+                          :placeholder="copy.searchRepositoriesPlaceholder"
                           :aria-label="copy.searchRepositories"
                           class="w-full"
                         >

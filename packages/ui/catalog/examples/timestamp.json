@@ -7,7 +7,7 @@
   },
   {
    "name": "Time zone",
-   "summary": "A time zone picker bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.",
+   "summary": "A labelled time zone field (a `Select` fed through `options`) bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.",
    "file": "examples/timestamp/time-zone.vue"
   },
   {

@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: 9e3f9798fd7d8b5f166e8af40a103b68682016297d8f77e3e1f7e17d39d316c6
+checksum: 767708ad199d2776ddb49348b8a6cb0f032ee7badafe2804ad4f111cd129140a
 created: 2026-06-02
 last_updated: 2026-12-11
 ---
@@ -74,7 +74,7 @@ Surfaces a short hint anchored to a trigger element when the user hovers, focuse
 | Prop          | Type                                              | Default    | Required | JSDoc                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `content`     | `string`                                          | —          | true     | Plain text shown inside the tooltip.                                                                                                                                                                         |
-| `side`        | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'`    | false    | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time.                                                                             |
+| `side`        | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'`    | false    | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` takes the first side that fits, in the order top, bottom, end, start, inside the clipping boundary.                         |
 | `align`       | `'start' \| 'center' \| 'end'`                    | `'center'` | false    | Alignment along the trigger edge.                                                                                                                                                                            |
 | `sideOffset`  | `number`                                          | `8`        | false    | Pixel gap between the trigger and the tooltip.                                                                                                                                                               |
 | `delay`       | `number`                                          | `200`      | false    | Hover-open delay in milliseconds.                                                                                                                                                                            |
@@ -159,7 +159,7 @@ The panel is positioned with the standalone **`translate`** property, never `top
 
 - Default — tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
 - Placements — composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
-- AutoPlacement — four triggers near the viewport edges with `side="auto"`; each resolves to the side with the most room at open time (reflected in `data-side`).
+- AutoPlacement — a scrolling list of rows, each with an icon button whose tooltip uses `side="auto"`; the first row has no room above, so its tooltip opens below, and the others open above (reflected in `data-side`).
 - Disabled — trigger present, tooltip activation no-op.
 
 ## Constraints — DO NOT

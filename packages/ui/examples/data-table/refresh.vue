@@ -72,16 +72,24 @@
     >
       <template #title>Deployments</template>
       <template #toolbar>
-        <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)">
-          <span class="shrink-0">Updated</span>
-          <TableCellTime :value="updatedAt" />
-        </div>
-        <div class="flex items-center gap-(--spacing-xs) text-body-sm text-(--text-default)">
-          <Switch
-            v-model="autoRefresh"
-            aria-label="Auto-refresh every 30 seconds"
-          />
-          <span aria-hidden="true">Auto-refresh</span>
+        <div class="flex min-w-0 items-center gap-(--spacing-md)">
+          <div
+            class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
+          >
+            <span class="shrink-0">Updated</span>
+            <TableCellTime :value="updatedAt" />
+          </div>
+          <label
+            for="deployments-auto-refresh"
+            class="flex shrink-0 cursor-pointer items-center gap-(--spacing-xs) text-body-sm text-(--text-default)"
+          >
+            <Switch
+              id="deployments-auto-refresh"
+              v-model="autoRefresh"
+              aria-label="Auto-refresh every 30 seconds"
+            />
+            <span>Auto-refresh</span>
+          </label>
         </div>
         <TableRefreshButton :loading="refreshing" />
       </template>

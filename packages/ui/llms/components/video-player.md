@@ -39,7 +39,7 @@
 | `captions` | `VideoPlayerCaption[]` | `[]` | false | WebVTT caption tracks. |
 | `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | false | Generation status; success plays. |
 | `progress` | `number` | `undefined` | false | Percent done while generating; unset is indeterminate. |
-| `error` | `string` | `''` | false | Message of the error state. |
+| `error` | `string` | `''` | false | Message of the error state, shown under its title. |
 | `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 | `ariaLabel` | `string` | `''` | false | Accessible name; empty reads Video. |
 
@@ -53,7 +53,7 @@
 
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
 - `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
-- `error`: `EmptyState` with `error` or the default message; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
+- `error`: a danger `EmptyState` (`severity="danger"`, so it is announced as an alert) titled with the localized `videoPlayer.error`, with the `error` message as its description; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, secondary, small) under the message, like the error states of Timeline and ListState.
 - `success`: the video and its controls; `data-paused`, `data-muted`.
 
 ## Accessibility
@@ -72,23 +72,22 @@
 
 ## Internationalization
 
-| Key                           | English source                                                                                                   | Override prop |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------- |
-| `videoPlayer.label`           | `Video`                                                                                                          | `ariaLabel`   |
-| `videoPlayer.play`            | `Play`                                                                                                           | —             |
-| `videoPlayer.pause`           | `Pause`                                                                                                          | —             |
-| `videoPlayer.seek`            | `Seek`                                                                                                           | —             |
-| `videoPlayer.seekValue`       | `{current} of {duration}`                                                                                        | —             |
-| `videoPlayer.mute`            | `Mute`                                                                                                           | —             |
-| `videoPlayer.volume`          | `Volume`                                                                                                         | —             |
-| `videoPlayer.captions`        | `Captions (CC)`                                                                                                  | —             |
-| `videoPlayer.captionsShort`   | `CC` (the visible text of the Captions button; its accessible name is `videoPlayer.captions`, which contains it) | —             |
-| `videoPlayer.enterFullscreen` | `Enter full screen`                                                                                              | —             |
-| `videoPlayer.exitFullscreen`  | `Exit full screen`                                                                                               | —             |
-| `videoPlayer.pending`         | `Waiting to generate`                                                                                            | —             |
-| `videoPlayer.running`         | `Generating video`                                                                                               | —             |
-| `videoPlayer.error`           | `The video could not load`                                                                                       | `error`       |
-| `videoPlayer.retry`           | `Try again`                                                                                                      | —             |
+| Key                           | English source             | Override prop |
+| ----------------------------- | -------------------------- | ------------- |
+| `videoPlayer.label`           | `Video`                    | `ariaLabel`   |
+| `videoPlayer.play`            | `Play`                     | —             |
+| `videoPlayer.pause`           | `Pause`                    | —             |
+| `videoPlayer.seek`            | `Seek`                     | —             |
+| `videoPlayer.seekValue`       | `{current} of {duration}`  | —             |
+| `videoPlayer.mute`            | `Mute`                     | —             |
+| `videoPlayer.volume`          | `Volume`                   | —             |
+| `videoPlayer.captions`        | `Captions (CC)`            | —             |
+| `videoPlayer.enterFullscreen` | `Enter full screen`        | —             |
+| `videoPlayer.exitFullscreen`  | `Exit full screen`         | —             |
+| `videoPlayer.pending`         | `Waiting to generate`      | —             |
+| `videoPlayer.running`         | `Generating video`         | —             |
+| `videoPlayer.error`           | `The video could not load` | `error`       |
+| `videoPlayer.retry`           | `Try again`                | —             |
 
 - Formatting: the percentage goes through `formatNumber` with `style: 'percent'` and the `ConfigProvider` locale (so `42 %` or `%42` where a locale writes it so); the time digits through `formatNumber`, reading `m:ss` (`h:mm:ss` from one hour).
 

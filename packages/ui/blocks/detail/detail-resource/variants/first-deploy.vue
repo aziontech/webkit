@@ -52,7 +52,6 @@
           >
             <Link
               href="#connect-repository"
-              size="small"
               label="Connect Git repository"
             />
             <div class="flex min-w-0 items-center gap-(--spacing-2xs)">

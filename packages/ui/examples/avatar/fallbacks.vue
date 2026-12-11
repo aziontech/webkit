@@ -1,5 +1,5 @@
 <script setup>
-  import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'
+  import avatarPortrait from '@aziontech/ui/assets/avatar-portrait.svg'
   import Avatar from '@aziontech/ui/avatar'
 </script>
 
@@ -7,7 +7,7 @@
   <div class="flex flex-wrap items-end gap-6">
     <div class="flex flex-col items-center gap-(--spacing-xs)">
       <Avatar
-        :src="placeholderImage"
+        :src="avatarPortrait"
         alt="Portrait of a user"
         size="large"
       />

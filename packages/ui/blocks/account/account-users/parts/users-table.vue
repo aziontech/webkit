@@ -88,9 +88,11 @@
               variant="square"
             />
             <div class="flex min-w-0 flex-col">
-              <span class="truncate text-body-sm text-(--text-default)">{{
-                displayName(row)
-              }}</span>
+              <span
+                class="max-w-full self-start truncate text-body-sm text-(--text-default)"
+                dir="auto"
+                >{{ displayName(row) }}</span
+              >
               <div
                 aria-hidden="true"
                 data-slot="narrow-summary"

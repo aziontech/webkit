@@ -68,7 +68,7 @@
   const BODY_CLASS =
     'relative min-w-0 flex-1 md:border-s md:border-(--border-default) md:ps-(--spacing-lg) md:data-titled:ps-(--spacing-xl) ' +
     'md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:-mt-(--spacing-2xl) md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:pt-(--spacing-2xl) ' +
-    '[&_h3:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-lg)! ' +
+    '[&_h3:not(:first-child,[data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-lg)! ' +
     'data-titled:[[data-doc-changelog-entry]:has(+[data-doc-changelog-entry])_&]:pb-(--spacing-xl) ' +
     '[&>*:first-child]:pt-0!'
 

@@ -225,6 +225,26 @@ describe('FlowDiagram', () => {
     }
   )
 
+  it.each(['ltr', 'rtl'])(
+    'starts a node description on the same edge as its title (%s)',
+    async (dir) => {
+      const { container } = render(() => h('div', { dir, style: 'width: 1280px' }, [h(Default)]))
+      const description = await waitFor(() => {
+        const found = container.querySelector('[data-slot="flow-diagram-description"]')
+        expect(found).toBeTruthy()
+        return found as HTMLElement
+      })
+      const range = document.createRange()
+      range.selectNodeContents(description)
+      const text = range.getBoundingClientRect()
+      const box = description.getBoundingClientRect()
+      const padding = parseFloat(getComputedStyle(description).paddingInlineStart)
+      const offset =
+        dir === 'rtl' ? box.right - padding - text.right : text.left - box.left - padding
+      expect(Math.abs(offset)).toBeLessThan(2)
+    }
+  )
+
   it('stages a bind until Apply in the topology', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     const { container } = render(Topology)
@@ -606,7 +626,9 @@ describe('FlowDiagram', () => {
       expect(view.getByRole('button', { name: 'Add a resource inside Google Cloud' })).toBeTruthy()
       await user.click(view.getByRole('button', { name: 'Remove New cache' }))
       expect(view.queryByRole('button', { name: /^New cache/ })).toBeNull()
-      expect(within(view.container).getByRole('status').textContent).toContain('New cache removed.')
+      expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
+        'New cache removed.'
+      )
       await expectNoA11yViolations(view.container)
     })
 

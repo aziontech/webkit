@@ -158,7 +158,12 @@ const routes: RouteRecordRaw[] = [
     path: '/app/settings/teams/:id',
     name: 'settings-team',
     component: () => import('../pages/settings-team-page.vue'),
-    meta: { shell: 'focused', title: teamTitle, example: '/app/settings/teams/team-2' }
+    meta: {
+      shell: 'focused',
+      title: teamTitle,
+      indexTitle: `Team details - ${ACCOUNT_SETTINGS}`,
+      example: '/app/settings/teams/team-2'
+    }
   },
   {
     path: '/app/resources/new',
@@ -171,18 +176,6 @@ const routes: RouteRecordRaw[] = [
     name: 'support-ticket-create',
     component: () => import('../pages/support-create-ticket-page.vue'),
     meta: { shell: 'focused', title: `Create ticket - ${SUPPORT}` }
-  },
-  {
-    path: '/app/connectors/new',
-    name: 'connector-create',
-    component: connectorFormPage,
-    meta: { shell: 'focused', title: 'Create connector - Connectors' }
-  },
-  {
-    path: '/app/custom-pages/new',
-    name: 'custom-page-create',
-    component: customPageFormPage,
-    meta: { shell: 'focused', title: 'Create custom page - Custom Pages' }
   },
   {
     path: '/app/domains/create',
@@ -203,6 +196,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       shell: 'focused',
       title: templateTitle,
+      indexTitle: 'Start from a template - Creation Center',
       example: '/app/create/templates/nuxt-ecommerce'
     }
   },
@@ -210,7 +204,12 @@ const routes: RouteRecordRaw[] = [
     path: '/app/create/import/:repository',
     name: 'create-import',
     component: createTemplatePage,
-    meta: { shell: 'focused', title: templateTitle, example: '/app/create/import/docs-site' }
+    meta: {
+      shell: 'focused',
+      title: templateTitle,
+      indexTitle: 'Import a repository - Creation Center',
+      example: '/app/create/import/docs-site'
+    }
   },
   {
     path: '/app/real-time-purge',
@@ -241,25 +240,41 @@ const routes: RouteRecordRaw[] = [
           default: tableViewPage,
           dialog: () => import('../pages/delete-with-confirmation-page.vue')
         },
-        meta: { title: resourceTitle('Delete'), example: `${FIRST_RESOURCE}/delete` }
+        meta: {
+          title: resourceTitle('Delete'),
+          indexTitle: `Delete resource - ${RESOURCES}`,
+          example: `${FIRST_RESOURCE}/delete`
+        }
       },
       {
         path: 'resources/:id',
         name: 'resource',
         component: () => import('../pages/details-page.vue'),
-        meta: { title: resourceTitle(''), example: FIRST_RESOURCE }
+        meta: {
+          title: resourceTitle(''),
+          indexTitle: `Resource details - ${RESOURCES}`,
+          example: FIRST_RESOURCE
+        }
       },
       {
         path: 'resources/:id/edit',
         name: 'resource-edit',
         component: () => import('../pages/edit-resource-page.vue'),
-        meta: { title: resourceTitle('Edit'), example: `${FIRST_RESOURCE}/edit` }
+        meta: {
+          title: resourceTitle('Edit'),
+          indexTitle: `Edit resource - ${RESOURCES}`,
+          example: `${FIRST_RESOURCE}/edit`
+        }
       },
       {
         path: 'resources/:id/deploy',
         name: 'resource-deploy',
         component: () => import('../pages/async-submit-page.vue'),
-        meta: { title: resourceTitle('Deploy'), example: `${FIRST_RESOURCE}/deploy` }
+        meta: {
+          title: resourceTitle('Deploy'),
+          indexTitle: `Deploy resource - ${RESOURCES}`,
+          example: `${FIRST_RESOURCE}/deploy`
+        }
       },
       {
         path: 'network-lists',
@@ -295,13 +310,18 @@ const routes: RouteRecordRaw[] = [
         path: 'assistant/c/:chatId',
         name: 'assistant-chat',
         component: assistantPage,
-        meta: { shell: 'copilot', title: 'Agent', example: '/app/assistant/c/h1' }
+        meta: {
+          shell: 'copilot',
+          title: 'Agent',
+          indexTitle: 'Agent conversation',
+          example: '/app/assistant/c/h1'
+        }
       },
       {
         path: 'assistant/mcp-app',
         name: 'assistant-mcp-app',
         component: () => import('../pages/ai-chat-mcp-app-page.vue'),
-        meta: { shell: 'copilot', title: 'Agent' }
+        meta: { shell: 'copilot', title: 'Agent', indexTitle: 'Agent with an MCP app' }
       },
       {
         path: 'workloads/storefront',
@@ -417,13 +437,21 @@ const routes: RouteRecordRaw[] = [
         path: 'support/tickets/:id',
         name: 'support-ticket',
         component: () => import('../pages/support-ticket-page.vue'),
-        meta: { title: ticketTitle, example: '/app/support/tickets/4812' }
+        meta: {
+          title: ticketTitle,
+          indexTitle: `Ticket details - ${SUPPORT}`,
+          example: '/app/support/tickets/4812'
+        }
       },
       {
         path: 'support/customers/:id',
         name: 'support-customer',
         component: () => import('../pages/support-customer-page.vue'),
-        meta: { title: customerTitle, example: '/app/support/customers/cus_1042' }
+        meta: {
+          title: customerTitle,
+          indexTitle: `Customer details - ${SUPPORT}`,
+          example: '/app/support/customers/cus_1042'
+        }
       },
       {
         path: 'support/settings/canned-responses',
@@ -471,7 +499,9 @@ const routes: RouteRecordRaw[] = [
             const id = String(route.params.id ?? '')
             return [findRevocationList(id)?.name ?? id, 'Certificate Manager'].join(' - ')
           },
-          example: '/app/certificate-revocation-lists/7120351'
+          indexTitle: 'Revocation list details - Certificate Manager',
+          example: '/app/certificate-revocation-lists/7120351',
+          activeKey: 'certificate-manager'
         }
       },
       {
@@ -490,6 +520,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: (route: RouteLocationNormalized) =>
             [String(route.params.bucket ?? ''), 'Object Storage'].filter(Boolean).join(' - '),
+          indexTitle: 'Bucket details - Object Storage',
           example: '/app/object-storage/web-app-assets'
         }
       },
@@ -540,7 +571,11 @@ const routes: RouteRecordRaw[] = [
         path: 'projects/:id',
         name: 'project',
         component: () => import('../pages/project-page.vue'),
-        meta: { title: projectTitle, example: '/app/projects/4410203040' }
+        meta: {
+          title: projectTitle,
+          indexTitle: 'Project details - Projects',
+          example: '/app/projects/4410203040'
+        }
       },
       {
         path: 'workloads',
@@ -552,7 +587,11 @@ const routes: RouteRecordRaw[] = [
         path: 'workloads/:id',
         name: 'workload-detail',
         component: () => import('../pages/details-page.vue'),
-        meta: { title: workloadTitle, example: '/app/workloads/1020655' }
+        meta: {
+          title: workloadTitle,
+          indexTitle: 'Workload details - Workloads',
+          example: '/app/workloads/1020655'
+        }
       },
       {
         path: 'domains',
@@ -572,6 +611,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/deployment-page.vue'),
         meta: {
           title: (route) => `${String(route.params.id ?? '')} - Deployments`,
+          indexTitle: 'Deployment details - Deployments',
           breadcrumbs: [
             { label: 'Deployments', href: '/app/deployments' },
             { label: 'Deployment' }
@@ -594,6 +634,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/application-page.vue'),
         meta: {
           title: productTitle('Applications', (id) => findApplication(id)?.name),
+          indexTitle: 'Application details - Applications',
           breadcrumbs: [
             { label: 'Build' },
             { label: 'Applications', href: '/app/applications' },
@@ -621,11 +662,25 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Connectors', breadcrumbs: [{ label: 'Build' }, { label: 'Connectors' }] }
       },
       {
+        path: 'connectors/new',
+        name: 'connector-create',
+        component: connectorFormPage,
+        meta: {
+          title: 'Create connector - Connectors',
+          breadcrumbs: [
+            { label: 'Build' },
+            { label: 'Connectors', href: '/app/connectors' },
+            { label: 'Create connector' }
+          ]
+        }
+      },
+      {
         path: 'connectors/:id',
         name: 'connector',
         component: connectorFormPage,
         meta: {
           title: productTitle('Connectors', (id) => findConnector(id)?.name),
+          indexTitle: 'Connector details - Connectors',
           breadcrumbs: [
             { label: 'Build' },
             { label: 'Connectors', href: '/app/connectors' },
@@ -644,11 +699,25 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'custom-pages/new',
+        name: 'custom-page-create',
+        component: customPageFormPage,
+        meta: {
+          title: 'Create custom page - Custom Pages',
+          breadcrumbs: [
+            { label: 'Build' },
+            { label: 'Custom Pages', href: '/app/custom-pages' },
+            { label: 'Create custom page' }
+          ]
+        }
+      },
+      {
         path: 'custom-pages/:id',
         name: 'custom-page',
         component: customPageFormPage,
         meta: {
           title: productTitle('Custom Pages', (id) => findCustomPage(id)?.name),
+          indexTitle: 'Custom page details - Custom Pages',
           breadcrumbs: [
             { label: 'Build' },
             { label: 'Custom Pages', href: '/app/custom-pages' },
@@ -669,6 +738,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/marketplace-solution-page.vue'),
         meta: {
           title: productTitle('Marketplace', (id) => findSolution(id)?.name),
+          indexTitle: 'Solution details - Marketplace',
           breadcrumbs: [
             { label: 'Marketplace', href: '/app/marketplace' },
             { label: 'Integration' }
@@ -685,6 +755,7 @@ const routes: RouteRecordRaw[] = [
             const name = findSolution(id)?.name
             return name ? `Configure ${name}` : undefined
           }),
+          indexTitle: 'Configure a solution - Marketplace',
           breadcrumbs: [{ label: 'Marketplace', href: '/app/marketplace' }, { label: 'Configure' }],
           example: '/app/marketplace/waiting-room/configure'
         }
@@ -693,14 +764,22 @@ const routes: RouteRecordRaw[] = [
         path: 'network-lists/:id',
         name: 'network-list',
         component: () => import('../pages/network-list-detail-page.vue'),
-        meta: { title: networkListTitle, example: '/app/network-lists/7412' }
+        meta: {
+          title: networkListTitle,
+          indexTitle: 'Network list details - Network Lists',
+          example: '/app/network-lists/7412'
+        }
       },
       { path: 'services', redirect: '/app/services/1020655' },
       {
         path: 'services/:id',
         name: 'service',
         component: () => import('../pages/service-detail-page.vue'),
-        meta: { title: serviceTitle, example: '/app/services/1020655' }
+        meta: {
+          title: serviceTitle,
+          indexTitle: 'Service details - Services',
+          example: '/app/services/1020655'
+        }
       },
       {
         path: ':path(.*)*',

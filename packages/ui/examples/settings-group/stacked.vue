@@ -16,7 +16,7 @@
     { key: 'cache', title: 'Cache', description: 'Customize advanced cache settings.' },
     {
       key: 'image_optimization',
-      title: 'Image Optimization',
+      title: 'Image optimization',
       description: 'Enable dynamic image resizing and format conversion.'
     }
   ]

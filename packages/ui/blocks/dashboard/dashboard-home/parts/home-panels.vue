@@ -47,6 +47,38 @@
     props.panels.reduce((total, panel) => total + (panel.recent ? 2 : 1), 0)
   )
 
+  const fillRow = (run: number, columns: number) => {
+    const rest = run % columns
+    return rest === 0 ? 1 : columns - rest + 1
+  }
+
+  const spans = computed(() => {
+    const result: Record<string, { sm: number; lg: number; xl: number }> = {}
+    let run: string[] = []
+    const close = () => {
+      const last = run.at(-1)
+      if (last) result[last] = { sm: fillRow(run.length, 2), lg: fillRow(run.length, 3), xl: 1 }
+      run = []
+    }
+    for (const panel of props.panels) {
+      if (panel.recent) {
+        close()
+        result[panel.key] = { sm: 2, lg: 3, xl: 2 }
+      } else {
+        result[panel.key] = { sm: 1, lg: 1, xl: 1 }
+        run.push(panel.key)
+      }
+    }
+    close()
+    return result
+  })
+
+  const spanStyle = (key: string) => ({
+    '--home-panel-span-sm': spans.value[key]?.sm ?? 1,
+    '--home-panel-span-lg': spans.value[key]?.lg ?? 1,
+    '--home-panel-span-xl': spans.value[key]?.xl ?? 1
+  })
+
   const CARD_GRID_CLASS =
     'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
@@ -63,8 +95,8 @@
     <div
       v-for="panel in panels"
       :key="panel.key"
-      class="flex min-w-0 flex-col gap-(--spacing-xs) xl:min-h-0"
-      :class="panel.recent ? 'sm:col-span-2 lg:col-span-3 xl:col-span-2' : ''"
+      class="flex min-w-0 flex-col gap-(--spacing-xs) sm:col-span-(--home-panel-span-sm) lg:col-span-(--home-panel-span-lg) xl:min-h-0 xl:col-span-(--home-panel-span-xl)"
+      :style="spanStyle(panel.key)"
     >
       <div class="flex min-h-(--size-6) items-center justify-between gap-(--spacing-xs)">
         <h2 class="text-label-sm text-(--text-default)">{{ panel.label }}</h2>
@@ -137,7 +169,7 @@
                     />
                   </span>
                   <span
-                    class="min-w-0 text-label-md wrap-anywhere text-(--text-default)"
+                    class="min-w-0 truncate text-label-md text-(--text-default)"
                     dir="auto"
                   >
                     {{ resource.name }}

@@ -167,7 +167,7 @@
     >
       <div
         :key="current.value"
-        class="flex w-full min-w-0 animate-fade-in flex-col items-stretch justify-center gap-(--spacing-sm) motion-reduce:animate-none sm:items-center lg:flex-row"
+        class="flex w-full min-w-0 animate-fade-in flex-col items-stretch justify-center gap-(--spacing-sm) motion-reduce:animate-none sm:flex-row sm:flex-wrap sm:items-center"
       >
         <div
           v-if="current.copy"

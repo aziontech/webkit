@@ -35,14 +35,14 @@
 | `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list of stories. |
 | `linkLabel` | `string` | `''` | false | Label the mark face reveals on hover and the link's accessible name. |
-| `cells` | `ClientStoryColumnsSectionCell[]` | `[]` | false | The stories, in order; each is `{ name, logo, href, story, brand?, logoTreatment?, logoWidth? }` where `brand` is `{ base, glow, ink? }` (CSS colours painting the face, `ink` `'dark'` or `'light'`) and defaults to the client registry's colours for `name`, `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`), and `logoWidth` (read by `reveal="hover"`) sizes the mark as a share of the card. |
+| `cells` | `ClientStoryColumnsSectionCell[]` | `[]` | false | The stories, in order; each is `{ name, logo, href, story, brand?, logoTreatment?, logoWidth? }` where `brand` is `{ base, glow, ink? }` (CSS colours painting the face, `ink` `'dark'` or `'light'`) and defaults to the client registry's colours for `name`, `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`; left out, it is `'knockout'` on a face a white mark would all but vanish on (under 1.5:1 against white, such as Dafiti's white), so a reversed mark never vanishes, and `'color'` otherwise), and `logoWidth` (read by `reveal="hover"`) sizes the mark as a share of the card. |
 | `reveal` | `ClientStoryColumnsSectionReveal` | `'always'` | false | When the story shows: `always` under each face, or `hover`, where each card opens to reveal it while hovered or focused and stays open below the large breakpoint. |
 
 ## States
 
 - Visual states: `default`, `hover` on each column (the face reveals the link line, the story fill rises), and `focus-visible` on its mark link (both halves take the same `var(--bg-hover)` fill as on hover, with the link's inset ring; R1-N2-5)
 - At rest, in the default layout, each story carries the link label and an arrow under its line, so a card says it is a link before it is hovered
-- The face colours are bound as the `--wall-face` and `--wall-ink` custom properties from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink
+- The face colours are bound as the `--wall-face` and `--wall-ink` custom properties from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink, in both layouts
 - `reveal="hover"`: each list item carries `data-state=open|closed`; one card is open at a time on large screens, every card is open below the large breakpoint; a closed card on large screens shows the link label ("Read story") at its foot, so a visitor at rest knows each card holds a story
 - Empty: when `cells` is empty the band renders nothing
 

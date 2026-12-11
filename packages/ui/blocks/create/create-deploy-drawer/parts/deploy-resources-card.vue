@@ -69,6 +69,18 @@
 
   const dependenciesLoading = (row: DeployDrawerResource) =>
     props.dependenciesLoadingKeys.includes(row.key)
+
+  const firstToBuild = computed(
+    () =>
+      props.resources
+        .flatMap((row) => [
+          row,
+          ...(row.owner && props.dependenciesOpen && !dependenciesLoading(row)
+            ? row.dependencies
+            : [])
+        ])
+        .find((row) => !row.note && !row.versions.length && row.buildHref)?.key ?? ''
+  )
 </script>
 
 <template>
@@ -118,6 +130,7 @@
           >
             <VersionPicker
               v-model:open="versionOpen[row.key]"
+              :data-autofocus="row.key === firstToBuild || undefined"
               :row="row"
               :selected-key="versionOf(row)?.id"
               :labels="labels"
@@ -243,6 +256,7 @@
                         <Item.Actions v-if="!dependency.note">
                           <VersionPicker
                             v-model:open="versionOpen[dependency.key]"
+                            :data-autofocus="dependency.key === firstToBuild || undefined"
                             :row="dependency"
                             :selected-key="versionOf(dependency)?.id"
                             :labels="labels"

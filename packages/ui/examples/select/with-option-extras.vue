@@ -6,7 +6,7 @@
   const value = ref('')
   const options = [
     { value: 'heart', label: 'With icon', icon: 'az az-heart' },
-    { value: 'left', label: 'With left slot', leftIcon: 'az az-star' },
+    { value: 'leading', label: 'With leading slot', leadingIcon: 'az az-star' },
     { value: 'tag', label: 'With tag', tag: 'Label' }
   ]
 </script>
@@ -27,11 +27,11 @@
           :icon="o.icon"
         >
           <template
-            v-if="o.leftIcon"
+            v-if="o.leadingIcon"
             #leading
           >
             <i
-              :class="o.leftIcon"
+              :class="o.leadingIcon"
               aria-hidden="true"
             />
           </template>

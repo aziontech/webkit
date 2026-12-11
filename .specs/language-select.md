@@ -3,7 +3,7 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-11

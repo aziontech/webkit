@@ -43,7 +43,7 @@
         />
         <span
           dir="ltr"
-          class="min-w-0 truncate text-label-code-sm text-(--text-muted)"
+          class="min-w-0 truncate text-body-code-sm text-(--text-muted)"
           >{{ address }}</span
         >
       </span>

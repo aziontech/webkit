@@ -11,6 +11,7 @@
   import ToolApproval from '@aziontech/ui/tool-approval'
   import ToolCall from '@aziontech/ui/tool-call'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -41,7 +42,6 @@
   import { computed, ref } from 'vue'
 
   import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from './action-approval-copy'
-  import { useModelBindings } from './composables/use-model-bindings'
   import AiActionApprovalComposer from './parts/ai-action-approval-composer.vue'
   import { sampleMessages, sampleTools } from './sample'
 

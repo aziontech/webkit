@@ -243,7 +243,7 @@
       :max="max"
       :step="step"
       :data-testid="testId"
-      dir="auto"
+      :dir="model === null ? undefined : 'auto'"
       v-bind="{ ...controlState, ...PASSWORD_MANAGER_IGNORE, ...passthroughAttrs }"
       :class="INPUT_CLASS"
       @beforeinput="onBeforeinput"

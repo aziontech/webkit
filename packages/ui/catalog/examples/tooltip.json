@@ -12,7 +12,7 @@
   },
   {
    "name": "AutoPlacement",
-   "summary": "`side=\"auto\"` lets the tooltip pick the side with the most available space at open time. The four edge-positioned triggers all share the same prop value. Hover or focus each one: its tooltip resolves to the side that fits best, reflected in `data-side`.",
+   "summary": "`side=\"auto\"` takes the first side that fits, in the order top, bottom, end, start, inside the window or the scrolling area that holds it. In this scrolling list, the first row has no room above, so its tooltip opens below; the others open above. The resolved side is in `data-side`.",
    "file": "examples/tooltip/auto-placement.vue"
   }
  ]

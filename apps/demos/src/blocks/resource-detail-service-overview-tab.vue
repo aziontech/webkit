@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
@@ -9,7 +8,10 @@
   import type { UseTopologyStagingReturn } from './resource-detail.use-topology-staging'
   import ProductionChecklistCard from './resource-detail-production-checklist-card.vue'
   import ProductionChecklistDrawer from './resource-detail-production-checklist-drawer.vue'
-  import ServiceSummaryCard, { type ServiceSummary } from './resource-detail-service-summary-card.vue'
+  import ServiceSummaryCard, {
+    type ServiceSummary,
+    type ServiceSummaryEmits
+  } from './resource-detail-service-summary-card.vue'
   import TopologyPanel from './resource-detail-topology-panel.vue'
 
   export interface ServiceOverviewTabProps {
@@ -26,14 +28,7 @@
     labels: () => ({})
   })
 
-  const emit = defineEmits<{
-    /** An item of the service actions menu was picked. */
-    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
-    /** Add custom domain was pressed. */
-    'add-domain': [event: MouseEvent]
-    /** Add environment was picked in the environment menu. */
-    'add-environment': [event: MouseEvent | KeyboardEvent]
-  }>()
+  const emit = defineEmits<ServiceSummaryEmits>()
 
   const environment = defineModel<string>('environment', { required: true })
 
@@ -85,12 +80,6 @@
           :labels="labels"
           @expand="detailOpen = true"
         />
-        <ProductionChecklistDrawer
-          v-model:open="detailOpen"
-          :steps="productionSteps"
-          :labels="labels"
-          @step="showStep"
-        />
         <TopologyPanel
           ref="topologyEl"
           v-model:open-keys="expanded"
@@ -123,5 +112,11 @@
         </TopologyPanel>
       </section>
     </div>
+    <ProductionChecklistDrawer
+      v-model:open="detailOpen"
+      :steps="productionSteps"
+      :labels="labels"
+      @step="showStep"
+    />
   </div>
 </template>

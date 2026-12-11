@@ -72,36 +72,38 @@
               :key="route.path"
             >
               <Table.Cell principal>
-                <span class="flex min-w-0 flex-col">
-                  <RouterLink
-                    v-if="route.url"
-                    v-slot="{ href, navigate }"
-                    :to="route.url"
-                    custom
+                <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                  <span class="text-label-md whitespace-normal wrap-anywhere">
+                    <RouterLink
+                      v-if="route.url"
+                      v-slot="{ href, navigate }"
+                      :to="route.url"
+                      custom
+                    >
+                      <Link
+                        :href="href"
+                        :label="route.title"
+                        inline
+                        @click="navigate"
+                      />
+                    </RouterLink>
+                    <template v-else>{{ route.title }}</template>
+                  </span>
+                  <code class="truncate text-body-xs text-(--text-muted)"
+                    ><bdi dir="ltr">{{ route.path }}</bdi></code
                   >
-                    <Link
-                      :href="href"
-                      :label="route.title"
-                      size="medium"
-                      @click="navigate"
-                    />
-                  </RouterLink>
-                  <span
-                    v-else
-                    class="text-label-md"
-                    >{{ route.title }}</span
-                  >
-                  <code class="truncate text-body-xs text-(--text-muted)">{{ route.path }}</code>
                 </span>
               </Table.Cell>
               <Table.Cell>
-                <span class="flex min-w-0 flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
+                <span
+                  class="flex min-w-0 flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) text-body-sm whitespace-normal wrap-anywhere"
+                >
                   <Link
                     v-for="block in route.blocks"
                     :key="block.id"
                     :href="`${DOCS}${block.docs}`"
                     :label="block.id"
-                    size="small"
+                    inline
                     target="_blank"
                   />
                 </span>

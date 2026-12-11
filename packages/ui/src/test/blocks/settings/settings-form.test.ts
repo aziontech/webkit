@@ -98,10 +98,21 @@ describe('settings/settings-form · Profile', () => {
     expect(name.value).toBe('Acme')
   })
 
-  it('shows Skeleton cards while loading and a Retry alert when it fails', async () => {
+  it('shows skeleton sections in the shape of the settings rows while loading and a Retry alert when it fails', async () => {
     const loading = render(Loading)
-    expect(loading.getByLabelText('Loading the profile').getAttribute('aria-busy')).toBe('true')
+    const busy = loading.getByLabelText('Loading the profile')
+    expect(busy.getAttribute('aria-busy')).toBe('true')
     expect(loading.queryByRole('textbox', { name: 'Account name' })).toBeNull()
+    const rows = busy.querySelectorAll('[data-slot="settings-row"]')
+    expect(rows.length).toBeGreaterThan(3)
+    rows.forEach((row) => {
+      expect(
+        row.querySelector('[data-testid="settings-row__title"] [data-testid="skeleton"]')
+      ).not.toBeNull()
+      expect(
+        row.querySelector('[data-testid="settings-row__control"] [data-testid="skeleton"]')
+      ).not.toBeNull()
+    })
     loading.unmount()
     const failed = render(Failed)
     expect(failed.container.textContent).toContain('The profile could not be loaded.')
@@ -190,6 +201,10 @@ describe('settings/settings-form', () => {
     expect(alert.textContent).toContain("The profile wasn't saved.")
     expect(alert.textContent).toContain("The request didn't reach the server.")
     expect(document.body.textContent?.split("The profile wasn't saved.").length).toBe(2)
+    const lead = Array.from(alert.querySelectorAll('span')).find(
+      (span) => span.textContent === "The profile wasn't saved."
+    )
+    expect(lead?.classList.contains('text-label-md')).toBe(true)
     await fireEvent.click(within(bar).getByRole('button', { name: /^Save/ }))
     expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toMatchObject({
       email: 'alex.morgan@example.com'

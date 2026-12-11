@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-05-24
 last_updated: 2026-12-11
-checksum: 4bc9f89456f3f2c4a1b903d75535c181f097330bdcfd0b6eeea8e08644dfa560
+checksum: 5b02323ab4dc35f7456a9cc4da413a70962790913641fba80c3a34087f55d4b5
 ---
 
 # Item — Component Spec
@@ -22,7 +22,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 - A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.
 - A list of such rows: `Item.Group` for gapped rows off a card, `Item.List` for divided rows inside a `card`.
 - A whole row that is one link or button — set `href` and the row renders as an anchor, or set `clickable` and bind `@click` and it renders as a native button.
-- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 38 px — `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md` — and paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
+- A compact option in a chooser list (a workload, a host, an application picked under a search field): `variant="option"` with `clickable`, so the row is a native button. The row is 40 px, the height of a `large` field: `--spacing-xs` block padding, `--spacing-sm` inline padding and gap, the title at `text-body-md`, inside a 1 px transparent edge that keeps the fills of two stacked rows 2 px apart (so the painted fill is 38 px). It paints `var(--bg-selected)` when the row is `aria-pressed="true"` or `aria-selected="true"`.
 
 ## When NOT to use
 
@@ -119,12 +119,12 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 
 ## Props
 
-| Prop        | Type                                                        | Default     | Required | JSDoc                                                                                                                                                                                                                                                     |
-| ----------- | ----------------------------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`   | `'default' \| 'outline' \| 'muted' \| 'inline' \| 'option'` | `'default'` | false    | Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (38 px, title at body-md) that fills when its element is pressed or selected. |
-| `size`      | `'small' \| 'medium'`                                       | `'medium'`  | false    | Item root density (padding and gap).                                                                                                                                                                                                                      |
-| `href`      | `string`                                                    | `''`        | false    | When set, the whole row renders as an anchor link to this URL.                                                                                                                                                                                            |
-| `clickable` | `boolean`                                                   | `false`     | false    | Renders the whole row as a button; bind the click handler on the Item. Ignored when href is set.                                                                                                                                                          |
+| Prop        | Type                                                        | Default     | Required | JSDoc                                                                                                                                                                                                                                                                               |
+| ----------- | ----------------------------------------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`   | `'default' \| 'outline' \| 'muted' \| 'inline' \| 'option'` | `'default'` | false    | Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (40 px with its transparent edge, title at body-md) that fills when its element is pressed or selected. |
+| `size`      | `'small' \| 'medium'`                                       | `'medium'`  | false    | Item root density (padding and gap).                                                                                                                                                                                                                                                |
+| `href`      | `string`                                                    | `''`        | false    | When set, the whole row renders as an anchor link to this URL.                                                                                                                                                                                                                      |
+| `clickable` | `boolean`                                                   | `false`     | false    | Renders the whole row as a button; bind the click handler on the Item. Ignored when href is set.                                                                                                                                                                                    |
 
 > `ItemMedia` carries its own `type` prop (`'default' | 'icon' | 'image'`, default `'default'`) — see the Sub-components section. It is not a root `Item` prop.
 

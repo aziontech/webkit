@@ -11,6 +11,7 @@ import {
   AREA_SECTIONS,
   areaOf,
   AREAS,
+  ASSETS_HASH_TARGETS,
   assetsTarget,
   bodyLang,
   BRAND_CONTENT,
@@ -33,7 +34,7 @@ import {
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { areaCards } from '../src/lib/nav-build.ts'
-import { PATTERN_REFERENCES, PATTERN_SLUGS } from '../src/lib/patterns.ts'
+import { MOVED_FROM_FOUNDATIONS, PATTERN_REFERENCES, PATTERN_SLUGS } from '../src/lib/patterns.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -113,7 +114,7 @@ test('every page of the retired Content, Website and Templates areas forwards to
 })
 
 test('the build writes a static forward for every old address, in every language', () => {
-  const pages = new Map(redirectPages())
+  const pages = new Map(redirectPages().map(([from, to]) => [from, to]))
   for (const [from, to] of Object.entries(MOVED)) {
     assert.equal(pages.get(from), to, from)
     assert.equal(pages.get(`/pt-BR${from}`), `/pt-BR${to}`, from)
@@ -127,7 +128,27 @@ test('the build writes a static forward for every old address, in every language
     /location\.replace\("\/brand\/voice-and-tone" \+ location\.search \+ location\.hash\)/
   )
   assert.match(html, /<meta name="robots" content="noindex">/)
-  assert.match(read('plugins/docs-plugin.ts'), /for \(const \[from, to\] of redirectPages\(\)\)/)
+  assert.match(
+    read('plugins/docs-plugin.ts'),
+    /for \(const \[from, to, byHash\] of redirectPages\(\)\)/
+  )
+})
+
+test('an address the client forwards by hash, or from the foundations, also has a static page', () => {
+  const pages = new Map(redirectPages().map(([from, to, byHash]) => [from, { to, byHash }]))
+  assert.deepEqual(pages.get('/assets'), { to: '/marketing/assets', byHash: ASSETS_HASH_TARGETS })
+  assert.equal(pages.get('/pt-BR/assets')?.to, '/pt-BR/marketing/assets')
+  assert.equal(pages.get('/es/assets')?.byHash?.['#icons'], '/es/foundations/icons')
+  for (const hash of Object.keys(ASSETS_HASH_TARGETS))
+    assert.equal(pages.get('/assets')?.byHash?.[hash], assetsTarget(hash))
+  for (const slug of MOVED_FROM_FOUNDATIONS)
+    assert.equal(pages.get(`/foundations/${slug}`)?.to, `/patterns/${slug}`)
+  const html = redirectPage('/marketing/assets', ASSETS_HASH_TARGETS)
+  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/marketing\/assets">/)
+  assert.match(
+    html,
+    /location\.replace\(\(\{"#brand":"\/brand\/logo",[^)]*\}\[location\.hash\] \|\| "\/marketing\/assets"\) \+ location\.search \+ location\.hash\)/
+  )
 })
 
 test('each address belongs to the area its content is about', () => {

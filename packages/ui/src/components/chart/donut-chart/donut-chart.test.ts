@@ -45,7 +45,7 @@ describe('DonutChart', () => {
       ])
     )
     const probe = document.createElement('div')
-    probe.style.width = 'var(--container-sm)'
+    probe.style.width = 'var(--container-3xs)'
     container.appendChild(probe)
     const cap = probe.getBoundingClientRect().width
     expect(cap).toBeGreaterThan(0)
@@ -53,6 +53,29 @@ describe('DonutChart', () => {
       cap + 0.5
     )
   })
+
+  it.each(['small', 'medium', 'large'] as const)(
+    'stacks the %s legend under the ring on a phone, with every name in full',
+    (size) => {
+      const { getByTestId, getAllByTestId } = render(() =>
+        h('div', { style: 'width: 356px' }, [
+          h(DonutChart, {
+            series: [...countries, { id: 'uk', name: 'United Kingdom', values: [9000] }],
+            size,
+            ariaLabel: 'Top WAF threat requests by country'
+          })
+        ])
+      )
+      const ring = getByTestId('donut-chart').querySelector('svg')!.getBoundingClientRect()
+      expect(getByTestId('donut-chart__legend').getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        ring.bottom
+      )
+      for (const item of getAllByTestId('donut-chart__legend-item')) {
+        const name = item.querySelector('.truncate') as HTMLElement
+        expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth)
+      }
+    }
+  )
 
   it('maps type and size to data attributes', () => {
     const root = mount({ type: 'pie', size: 'large' }).getByTestId('donut-chart')

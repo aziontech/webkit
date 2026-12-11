@@ -29,4 +29,4 @@ export const STACKED_ROW_CLASS =
   '@max-lg/table:flex-wrap @max-lg/table:py-(--spacing-2xs) @max-lg/table:before:hidden'
 
 export const STACKED_CELL_CLASS =
-  '@max-lg/table:static! @max-lg/table:before:hidden! @max-lg/table:after:hidden!'
+  '@max-lg/table:static! @max-lg/table:shadow-none! @max-lg/table:before:hidden! @max-lg/table:after:hidden!'

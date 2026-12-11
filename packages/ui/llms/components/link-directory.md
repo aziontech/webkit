@@ -77,6 +77,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-columns` and `data-mobile-columns` on the block mirror the track counts it lays out at each breakpoint
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answers the pointer
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
+- While the grid holds two tracks (a three- or four-column block between the small and large breakpoints, or `mobileColumns` `2`), a last column left alone on its row spans both tracks, so no empty cell shows the divider fill
 - Empty: a block with no columns draws no rules, so an unfilled block leaves no hairline on the page
 
 ## Accessibility

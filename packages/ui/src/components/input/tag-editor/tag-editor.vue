@@ -5,7 +5,6 @@
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import Button from '../../action/button/button.vue'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
   import AttributeEditor, {
@@ -256,21 +255,29 @@
         >
       </template>
       <template #row-actions="{ item, index, remove, removable, removeLabel }">
-        <Button
+        <LazyTooltip
           v-if="item.markedForRemoval"
-          :label="t('tagEditor.undo')"
-          :aria-label="
-            t('tagEditor.undoLabel', { index: String(item.key ?? '').trim() || index + 1 })
-          "
-          variant="ghost"
-          size="medium"
-          :disabled="isDisabled || left === 0"
-          :disabled-reason="!isDisabled && left === 0 ? t('tagEditor.limitReached', { limit }) : ''"
-          :data-testid="`${testId}__undo`"
-          @click="setRemoval(index, false, $event)"
-        />
+          key="undo"
+          :content="t('tagEditor.undo')"
+        >
+          <IconButton
+            icon="az az-undo"
+            variant="outline"
+            size="medium"
+            :aria-label="
+              t('tagEditor.undoLabel', { index: String(item.key ?? '').trim() || index + 1 })
+            "
+            :disabled="isDisabled || left === 0"
+            :disabled-reason="
+              !isDisabled && left === 0 ? t('tagEditor.limitReached', { limit }) : ''
+            "
+            :data-testid="`${testId}__undo`"
+            @click="setRemoval(index, false, $event)"
+          />
+        </LazyTooltip>
         <LazyTooltip
           v-else-if="removable"
+          key="remove"
           :content="removeLabel"
         >
           <IconButton

@@ -18,14 +18,15 @@ interface InputFrameProps {
 const FRAME_CLASS =
   'relative inline-flex items-center w-full cursor-text rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
   'text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
-  '[&:not(:focus-within):not([data-disabled]):not([data-readonly])]:hover:border-(--border-strong) ' +
+  '[&:not(:focus-within):not([data-disabled]):not([data-readonly]):not(:has(input:disabled))]:hover:border-(--border-strong) ' +
   'focus-within:outline-none focus-within:ring-2 focus-within:ring-(--ring-color) focus-within:ring-offset-2 ' +
   'focus-within:ring-offset-[var(--input-ring-offset,var(--bg-canvas))] ' +
   'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 ' +
   'data-[invalid]:border-(--danger-border) ' +
   'data-[readonly]:cursor-default ' +
   'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed ' +
-  'data-[disabled]:hover:border-(--border-input) data-[disabled]:focus-within:ring-0 data-[disabled]:focus-within:ring-offset-0'
+  'data-[disabled]:hover:border-(--border-input) data-[disabled]:focus-within:ring-0 data-[disabled]:focus-within:ring-offset-0 ' +
+  'has-[input:disabled]:bg-(--bg-disabled) has-[input:disabled]:text-(--text-disabled) has-[input:disabled]:cursor-not-allowed has-[input:disabled]:hover:border-(--border-input)'
 
 const TOUCH_TARGET_CLASS = 'absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block'
 

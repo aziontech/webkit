@@ -7,7 +7,7 @@
   <Card class="w-full max-w-[512px]">
     <template #header>
       <div class="flex items-center justify-between w-full">
-        <h2 class="text-label-md text-(--text-default)">Staging</h2>
+        <h2 class="text-title-sm text-(--text-default)">Staging</h2>
         <IconButton
           icon="az az-chevron-right"
           aria-label="Open staging"

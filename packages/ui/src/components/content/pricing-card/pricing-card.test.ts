@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
 import Default from '../../../../examples/pricing-card/default.vue'
+import Slots from '../../../../examples/pricing-card/slots.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -335,5 +336,12 @@ describe('PricingCard', () => {
     expect(view.queryByTestId(`${ROOT}__action`)).toBeNull()
     expect(view.getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent('/ year')
     expect(view.getByTestId(`${ROOT}__tag`)).toMatchTextContent('New')
+  })
+  it('lists the plan features with PlanFeatureList in the slots example', async () => {
+    const view = render(Slots)
+    const list = view.getByRole('list', { name: 'Pro plan features' })
+    expect(list.closest('[data-slot="plan-feature-list"]')).not.toBeNull()
+    expect(view.getAllByTestId('plan-feature-list__item')).toHaveLength(4)
+    await expectNoA11yViolations(view.container)
   })
 })

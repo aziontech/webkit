@@ -128,56 +128,58 @@
     :data-name="spec ? undefined : name"
     :role="label ? 'img' : undefined"
     :aria-label="label || undefined"
-    class="@container m-0 w-full min-w-0 p-(--spacing-md) select-none @3xl:p-(--spacing-xl)"
+    class="@container m-0 w-full min-w-0 select-none"
   >
-    <div
-      v-if="drawn"
-      ref="canvasEl"
-      aria-hidden="true"
-      :data-testid="`${testId}__canvas`"
-      :data-ready="ready || null"
-      class="relative mx-auto w-fit max-w-full opacity-0 transition-opacity duration-moderate-02 ease-productive-entrance data-[ready]:opacity-100 motion-reduce:transition-none"
-    >
-      <svg
-        :viewBox="`0 0 ${width} ${height}`"
-        fill="none"
-        class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+    <div class="p-(--spacing-md) @3xl:p-(--spacing-xl)">
+      <div
+        v-if="drawn"
+        ref="canvasEl"
+        aria-hidden="true"
+        :data-testid="`${testId}__canvas`"
+        :data-ready="ready || null"
+        class="relative mx-auto w-fit max-w-full opacity-0 transition-opacity duration-moderate-02 ease-productive-entrance data-[ready]:opacity-100 motion-reduce:transition-none"
       >
-        <path
-          v-for="path in paths"
-          :key="path.key"
-          :d="path.d"
-          :data-active="path.active || null"
-          :stroke-dasharray="path.active ? '4 4' : undefined"
-          class="stroke-(--border-default) [stroke-width:var(--border-width-default)] data-[active]:stroke-(--accent) data-[active]:animate-flow-dash-settle motion-reduce:animate-none"
-        />
-      </svg>
+        <svg
+          :viewBox="`0 0 ${width} ${height}`"
+          fill="none"
+          class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        >
+          <path
+            v-for="path in paths"
+            :key="path.key"
+            :d="path.d"
+            :data-active="path.active || null"
+            :stroke-dasharray="path.active ? '4 4' : undefined"
+            class="stroke-(--border-default) [stroke-width:var(--border-width-default)] data-[active]:stroke-(--accent) data-[active]:animate-flow-dash-settle motion-reduce:animate-none"
+          />
+        </svg>
 
-      <div class="relative">
-        <DiagramLayout
-          :item="drawn.layout"
-          :nodes="nodes"
+        <div class="relative">
+          <DiagramLayout
+            :item="drawn.layout"
+            :nodes="nodes"
+          />
+        </div>
+
+        <span
+          v-for="port in ports"
+          :key="port.key"
+          :data-active="port.active || null"
+          :data-side="port.side"
+          :class="PORT_CLASS"
+          :style="at(port.x, port.y)"
         />
+
+        <span
+          v-for="chip in labels"
+          :key="chip.key"
+          :data-active="chip.active || null"
+          :class="LABEL_CLASS"
+          :style="at(chip.x, chip.y)"
+        >
+          {{ chip.label }}
+        </span>
       </div>
-
-      <span
-        v-for="port in ports"
-        :key="port.key"
-        :data-active="port.active || null"
-        :data-side="port.side"
-        :class="PORT_CLASS"
-        :style="at(port.x, port.y)"
-      />
-
-      <span
-        v-for="chip in labels"
-        :key="chip.key"
-        :data-active="chip.active || null"
-        :class="LABEL_CLASS"
-        :style="at(chip.x, chip.y)"
-      >
-        {{ chip.label }}
-      </span>
     </div>
   </figure>
 </template>

@@ -6,6 +6,7 @@ import { h, nextTick } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import { NETWORK_MAP_CITIES, NETWORK_MAP_VIEWS } from './lib/cities'
+import { haloRadius } from './lib/draw'
 import { type Frame, globeProjector, landDots, mapProjector, routePairs } from './lib/geometry'
 import NetworkMap from './network-map.vue'
 
@@ -244,6 +245,43 @@ describe('NetworkMap', () => {
       expect(landDots(true)).toBe(landDots(true))
       expect(landDots(true).length).toBeGreaterThan(1000)
       expect(landDots(false).length).toBeGreaterThan(1000)
+    })
+  })
+
+  describe('globe halo', () => {
+    const contextOf = (width: number, height: number, ratio = 2) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width * ratio
+      canvas.height = height * ratio
+      const context = canvas.getContext('2d') as CanvasRenderingContext2D
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      return context
+    }
+
+    it('keeps the halo inside the canvas when the sphere fills it, so it never ends in a straight edge', () => {
+      expect(haloRadius(contextOf(480, 480), 240, 240, 240)).toBe(240)
+      expect(haloRadius(contextOf(480, 480), 230, 240, 240)).toBe(240)
+    })
+
+    it('draws the full halo when the frame has room for it', () => {
+      expect(haloRadius(contextOf(800, 480), 200, 400, 240)).toBeCloseTo(224)
+    })
+
+    it('fades the halo to transparent at the canvas edge of a brand globe', () => {
+      const context = contextOf(240, 240, 1)
+      const frameBox: Frame = {
+        width: 240,
+        height: 240,
+        scale: 1,
+        anchorX: 0.5,
+        anchorY: 0.5,
+        offsetX: 0,
+        offsetY: 0
+      }
+      const projection = globeProjector(NETWORK_MAP_VIEWS.world, frameBox)
+      const halo = haloRadius(context, projection.radius, projection.cx, projection.cy)
+      expect(projection.cy - halo).toBeGreaterThanOrEqual(-0.001)
+      expect(projection.cx + halo).toBeLessThanOrEqual(240.001)
     })
   })
 })

@@ -153,7 +153,7 @@
     </p>
     <div class="@container sticky top-0 z-40 w-full">
       <AppHeader :aria-label="t.siteHeader">
-        <AppHeader.Start>
+        <AppHeader.Start class="shrink-0!">
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
             <div class="shrink-0 xl:hidden">
               <IconButton
@@ -182,7 +182,7 @@
           </div>
         </AppHeader.Start>
         <AppHeader.Center />
-        <AppHeader.End>
+        <AppHeader.End class="min-w-0 shrink!">
           <div
             class="flex min-w-0 xl:max-[90rem]:@container xl:max-[90rem]:w-8 xl:max-[90rem]:shrink-0"
           >

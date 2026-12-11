@@ -4,16 +4,13 @@
   import { computed, onScopeDispose, ref, watch } from 'vue'
 
   import { type DeployRunOutcome, useDeployRun } from '../composables/use-deploy-run'
-  import CreateDeployDrawer, {
-    type DeployDrawerEnvironment,
-    type DeployDrawerValues
-  } from '../create-deploy-drawer.vue'
+  import CreateDeployDrawer, { type DeployDrawerValues } from '../create-deploy-drawer.vue'
   import {
-    type DeployDrawerReach,
     sampleDefaultValues,
-    sampleEnvironmentEntries,
-    sampleEnvironmentReach,
-    sampleLastUsedEnvironment,
+    sampleDeployEnvironments as deployEnvironments,
+    sampleEnvironmentChoices,
+    sampleProjectCount as projectCount,
+    sampleReachOf,
     sampleResources
   } from '../sample'
 
@@ -34,13 +31,7 @@
   const versionOf = (values: DeployDrawerValues) =>
     service?.versions.find((entry) => entry.id === values.versions[service.key])?.name ?? ''
 
-  const reachOf = (name: string): DeployDrawerReach =>
-    sampleEnvironmentReach[name] ?? { settings: '', replaced: '', groups: [] }
-
-  const current = computed(() => reachOf(environment.value))
-
-  const deployEnvironments = (name: string) =>
-    reachOf(name).groups.map((group) => group.environment)
+  const current = computed(() => sampleReachOf(environment.value))
 
   const alsoDeploys = computed(() =>
     deployEnvironments(environment.value).filter((name) => name !== environment.value)
@@ -53,30 +44,9 @@
       `so this deployment goes live in ${deployEnvironments(environment.value).length} environments at once.`
   )
 
-  const projectCount = (name: string) =>
-    reachOf(name).groups.reduce((total, group) => total + group.projects.length, 0)
-
   const shared = computed(() => projectCount(environment.value) > 1)
 
-  const environmentChoices = computed(() =>
-    sampleEnvironmentEntries.map((entry): DeployDrawerEnvironment => {
-      if (entry.lock)
-        return {
-          name: entry.name,
-          description: entry.lock,
-          tag: 'Strict',
-          tagSeverity: 'neutral',
-          disabled: true
-        }
-      if (alsoDeploys.value.includes(entry.name))
-        return { ...entry, tag: 'Also deploys', tagSeverity: 'warning' }
-      return {
-        ...entry,
-        tag: entry.name === sampleLastUsedEnvironment ? 'Last used' : '',
-        tagSeverity: 'info'
-      }
-    })
-  )
+  const environmentChoices = computed(() => sampleEnvironmentChoices(alsoDeploys.value))
 
   const reloading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined

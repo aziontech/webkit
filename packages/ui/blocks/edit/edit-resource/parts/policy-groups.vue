@@ -111,7 +111,7 @@
             :description="copy.policyProjectDescription"
             variant="compact"
           >
-            <span class="text-body-md text-(--text-default)">{{ samplePolicyProjectName }}</span>
+            <span class="text-body-sm text-(--text-default)">{{ samplePolicyProjectName }}</span>
           </SettingsRow>
         </Item.List>
       </template>

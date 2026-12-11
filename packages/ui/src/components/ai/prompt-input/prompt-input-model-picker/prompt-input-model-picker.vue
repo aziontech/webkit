@@ -340,7 +340,7 @@
               >
               <span
                 v-else-if="option.description"
-                class="ms-(--spacing-2xs) min-w-0 max-w-36 shrink-[100] truncate text-body-xs text-(--text-muted)"
+                class="ms-(--spacing-2xs) min-w-0 max-w-36 flex-[100_100_0%] truncate text-body-xs text-(--text-muted)"
               >
                 {{ option.description }}
               </span>

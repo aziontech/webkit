@@ -18,6 +18,22 @@ describe('Hero', () => {
     expect(widths.match(/border-dashed/g)).toHaveLength(3)
   })
 
+  it('fades every side mask of an example toward the copy in both directions', () => {
+    const sources = import.meta.glob('../../../../examples/hero/*.vue', {
+      query: '?raw',
+      import: 'default',
+      eager: true
+    }) as Record<string, string>
+    const sideMasks = Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/(?<=["\s])([\w:-]*mask-[lr]-from-[\w%]+)/g)].map((match) => match[1])
+    )
+
+    expect(sideMasks.length).toBeGreaterThan(0)
+    sideMasks.forEach((mask) => expect(mask).toMatch(/^(ltr|rtl):/))
+    expect(sideMasks).toContain('ltr:mask-l-from-50%')
+    expect(sideMasks).toContain('rtl:mask-r-from-50%')
+  })
+
   it('teaches a length, never a percentage, for the bottom window in every example and section', () => {
     const sources = {
       ...import.meta.glob('../../../../examples/hero/*.vue', {

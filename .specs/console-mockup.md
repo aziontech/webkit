@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 5d940eb5ad3409ddb86938885f752de61dfcb58c9ec16d3d7d1582b737890f63
+checksum: 6b0531bc3eaeec532af08f41b092b8e4f65075a043d381652207c12fefc7e3d1
 created: 2026-10-23
-last_updated: 2026-12-09
+last_updated: 2026-12-11
 ---
 
 # ConsoleMockup — Component Spec
@@ -158,6 +158,8 @@ The root's own tokens are the padding and fade color of the window it draws arou
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: every chevron and angle inside the widget fragments mirrors (`rtl:-scale-x-100`), the pagination angles included.
+- Motion: every horizontal slide mirrors. A closed drawer at the inline end is pushed past that end (`translate-x-full rtl:-translate-x-full`), and the filter menu's drill-in and back slides swap sides under `rtl`.
+- Collaborator cursor: a pointer is physical. The cursor is laid out left to right (`dir="ltr"`, its inline style anchored at `left: 0`) because its position is measured from the stage's left edge, so it lands on its target in both directions; the name tag reads in its own direction (`dir="auto"`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: domains, IDs and code samples in the mock data keep their own direction.
 

@@ -35,3 +35,34 @@ test('the block preview viewport labels come from the message catalogs', () => {
   for (const key of ['viewportMobile', 'viewportTablet', 'viewportDesktop', 'viewportFull'])
     assert.match(frame, new RegExp(`t\\.value\\.${key}`))
 })
+
+test('a clamped text keeps its padding on a wrapper, so the clamp clips at the text box', async () => {
+  const { readdirSync } = await import('node:fs')
+  const root = resolve(HERE, '../src')
+  const files = readdirSync(root, { recursive: true }).map(String)
+  for (const file of files.filter((name) => name.endsWith('.vue'))) {
+    for (const [classes] of source(file).matchAll(/class="[^"]*\bline-clamp-\d[^"]*"/g)) {
+      assert.doesNotMatch(
+        classes,
+        /(^|[\s"])(\w+:)*p[ybt]?-/,
+        `${file}: ${classes} pads the clamped element, so its next line paints into the padding`
+      )
+    }
+  }
+})
+
+test('the Related list of a component page and of a block page render through the same prose', () => {
+  const related = (page: string) => {
+    const markup = source(page)
+    const start = markup.indexOf('{{ t.related }}')
+    assert.ok(start > 0, `${page} has no Related heading`)
+    return markup.slice(start, markup.indexOf('</div>', start))
+  }
+  assert.match(related('pages/component-page.vue'), /<LaterProse\b/)
+  assert.match(related('pages/block-page.vue'), /<DocProse\b/)
+  assert.match(
+    source('pages/component-page.vue'),
+    /LaterProse = defineAsyncComponent\(\{\s*loader: afterIdle\(\(\) => import\('@aziontech\/ui\/doc-prose'\)\)/
+  )
+  assert.doesNotMatch(related('pages/component-page.vue'), /text-body-sm/)
+})

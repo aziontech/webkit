@@ -247,11 +247,19 @@
               :key="row"
               class="flex flex-col gap-(--spacing-xs)"
             >
-              <Skeleton
-                width="var(--size-24)"
-                height="var(--size-3)"
-              />
-              <Skeleton height="var(--size-8)" />
+              <div class="flex h-lh items-center text-label-sm">
+                <Skeleton
+                  width="var(--size-24)"
+                  height="var(--size-3)"
+                />
+              </div>
+              <Skeleton :height="row === 4 ? 'var(--size-20)' : 'var(--size-8)'" />
+              <div class="flex h-lh items-center text-label-sm">
+                <Skeleton
+                  width="60%"
+                  height="var(--size-3)"
+                />
+              </div>
             </div>
           </div>
 

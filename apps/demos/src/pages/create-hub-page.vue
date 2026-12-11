@@ -11,6 +11,7 @@
 
 <template>
   <CreateHub
+    class="*:max-h-(--demo-viewport-height)"
     :accounts="accounts"
     @connect="accounts = sampleAccounts"
     @import="(_event, repository) => router.push(`/app/create/import/${repository.name}`)"

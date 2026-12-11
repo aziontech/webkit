@@ -19,7 +19,7 @@
     },
     {
       "name": "Resizable",
-      "summary": "Drag the corner to change the span and the height, or focus it: Left and Right change the span by one column, Up and Down the height by 24 pixels.",
+      "summary": "Drag the corner to change the span and the height, or focus it: Left and Right change the span by one column, Up and Down the height by 24 pixels. The description reports the span.",
       "file": "resizable.vue"
     },
     {

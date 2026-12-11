@@ -6,7 +6,7 @@
 - Source: `blocks/ai/ai-action-approval/ai-action-approval.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-action-approval")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), [ImageGallery](../../components/image-gallery.md), `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [StreamingResponse](../../components/streaming-response.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-locale`, `utils/ai-chat`
+- Components: [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), [ImageGallery](../../components/image-gallery.md), `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [StreamingResponse](../../components/streaming-response.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-locale`, `use-model-bindings`, `utils/ai-chat`
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
@@ -220,4 +220,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-action-approval/sample.ts`
 - `blocks/ai/ai-action-approval/parts/ai-action-approval-composer.vue`
 - `blocks/ai/ai-action-approval/action-approval-copy.ts`
-- `blocks/ai/ai-action-approval/composables/use-model-bindings.ts`

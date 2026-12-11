@@ -6,7 +6,7 @@ status: implemented
 spec_version: 12
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 12b5dc6652cba0ca348bfdd479c17d184f717923a1182cfa72703a07dcb42f83
+checksum: 5ace7b78ce649a7d81698d81f3f1804f66226eac0eec1207d6c1b930dce5a91b
 ---
 
 # PlanComparisonSection — Component Spec
@@ -107,6 +107,7 @@ The feature-by-feature matrix under the plan cards on Pricing: one column per pl
 
 - Visual states: `default`
 - The highlighted plan carries the accent bar and the secondary button; the others carry an outlined button
+- Every plan's action sits at the foot of its header cell (the cell fills the header row, the button takes `mt-auto`), so the actions line up across columns whatever the length of each description
 - Below the large breakpoint only the picked plan's column shows (`data-folded` on the others); the picker opens on the highlighted plan, or the first
 - Picker search: the picker's list carries a search field that narrows the plans by name; with no match the select panel shows its no-match state (`SelectContent` `noMatch`, drawn by `ListState` outside the listbox and spoken through the page announcer) with the locale catalog's `No results found.`; the query clears each time the list opens or closes
 - Cells: an included cell is a `az az-circle-check` mark and a not-included cell an `az az-circle-minus` mark, each with a tooltip of its label on hover and the same label as `sr-only` text

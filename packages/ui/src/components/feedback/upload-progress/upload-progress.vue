@@ -309,11 +309,13 @@
                 :data-testid="`${testId}__retry`"
                 @click="emit('retry', $event, item.id)"
               />
-              <i
+              <span
                 v-else-if="item.status === 'success'"
-                class="az az-check shrink-0 px-(--spacing-xs) text-(--text-muted)"
+                class="inline-flex size-7 shrink-0 items-center justify-center text-button-md text-(--text-muted)"
                 aria-hidden="true"
-              />
+              >
+                <i class="az az-check leading-none" />
+              </span>
             </div>
             <Progress
               v-if="item.status === 'running'"

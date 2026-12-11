@@ -72,7 +72,7 @@ export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
     } catch (error) {
       outcome = {
         status: 'error',
-        title: loading.title,
+        title: copy.toastFailed,
         description: error instanceof Error ? error.message : ''
       }
     }

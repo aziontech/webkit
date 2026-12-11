@@ -9,7 +9,7 @@
     },
     {
       "name": "Framed",
-      "summary": "`framed` makes the band draw its own registration frame, for a page that places it in a column with no frame of its own.",
+      "summary": "`framed` makes the band draw its own registration frame: the bottom rule and its two corner marks. The top edge is the rule of the band above it on the page, so a junction keeps one hairline and one mark per corner.",
       "file": "framed.vue"
     },
     {

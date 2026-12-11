@@ -188,7 +188,7 @@
     rowIndex === (props.sections[sectionIndex]?.rows.length ?? 0) - 1
 
   const PLAN_HEADER_CELL_CLASS =
-    'sticky top-(--layout-sticky-top) z-20 border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
+    'sticky top-(--layout-sticky-top) z-20 h-px border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
     'lg:p-(--spacing-lg) font-normal max-lg:data-folded:hidden'
 
   const ROW_HEADER_CELL_CLASS =
@@ -293,7 +293,7 @@
                 :label="plan.action.label"
                 :variant="plan.highlighted ? 'secondary' : 'outline'"
                 size="large"
-                class="w-full max-lg:h-auto max-lg:min-h-10 max-lg:py-(--spacing-xs) max-lg:text-center max-lg:whitespace-normal"
+                class="mt-auto w-full max-lg:h-auto max-lg:min-h-10 max-lg:py-(--spacing-xs) max-lg:text-center max-lg:whitespace-normal"
                 :href="plan.action.href"
               />
             </div>

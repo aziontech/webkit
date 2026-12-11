@@ -9,7 +9,7 @@
     },
     {
       "name": "Collapsible",
-      "summary": "The same trigger in a narrow and a wide container: folded to the magnifier, then the full field.",
+      "summary": "The same trigger in a container under 47rem, folded to the magnifier, and in one of 47rem or more (clipped on a phone), the full field.",
       "file": "collapsible.vue"
     },
     {

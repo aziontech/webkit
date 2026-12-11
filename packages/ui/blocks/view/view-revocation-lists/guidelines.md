@@ -39,9 +39,9 @@ When `error` is set or the server fetch rejects, a danger `Alert` with the messa
 
 `DataTable :bordered="false"` inside the flush card, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort, the page, the saved preferences (`storageKey: 'revocation-lists-table'`) and the URL. Columns: Name (principal), Status, Issuer, Revoked (right-aligned, tabular numbers), Used by (the number of workloads, sorted by that number; "Not in use" in muted text), Next update and a hidden ID. Revoked, Used by, Next update and ID hide on a phone. `<DataTablePagination v-bind="paginationProps" manual />` is the footer.
 
-### F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId` (required)
+### F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId`, `ConfigProvider` (required)
 
-Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current is success, Expiring soon (the next update is seven days away or less) is warning, Expired is danger. Next update is `TableCellTime` (relative, absolute in the tooltip). ID is `TableCellId` with a copy button named "Copy revocation list ID".
+Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current is success, Expiring soon (the next update is seven days away or less) is warning, Expired is danger. Next update is `TableCellTime` (relative, absolute in the tooltip), read on the block's clock: the table sits in a `ConfigProvider` with the `now` the statuses use, so Expiring soon and in 5 days always agree. ID is `TableCellId` with a copy button named "Copy revocation list ID".
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -69,7 +69,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Data
 
-The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`.
+The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
 | Prop              | Type                                    | What it does                                                                                                                                                              |
 | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

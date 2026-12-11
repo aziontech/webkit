@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 1fa23dbb4b3c0d6270f344ca8c139c9d1760077838b3073d9c1f2b7d645024c6
+checksum: d85f6873c58ec87cfe51801c5b7a214642d72dc9d9cf5d4f20aa7878642bd6e1
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # PlanFeatureList — Component Spec
@@ -132,7 +132,7 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 - Layout: logical utilities only; the check sits at the inline start and the text after it, so the row mirrors under `dir="rtl"`.
 - Icons: the check does not mirror.
 - Keyboard: no arrow-key logic.
-- User data: each label and description renders `dir="auto"`, so a product name in another script keeps its own direction.
+- User data: each label and description renders `dir="auto"`, so a product name in another script keeps its own direction. Each hugs its text (`self-start`), so on a right-to-left page every label and description starts right beside its check mark, whatever the length of the text around it.
 
 ## Responsive
 

@@ -63,7 +63,7 @@
 - Layout: logical utilities only; the check sits at the inline start and the text after it, so the row mirrors under `dir="rtl"`.
 - Icons: the check does not mirror.
 - Keyboard: no arrow-key logic.
-- User data: each label and description renders `dir="auto"`, so a product name in another script keeps its own direction.
+- User data: each label and description renders `dir="auto"`, so a product name in another script keeps its own direction. Each hugs its text (`self-start`), so on a right-to-left page every label and description starts right beside its check mark, whatever the length of the text around it.
 
 ## Internationalization
 

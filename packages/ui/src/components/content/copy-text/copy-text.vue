@@ -70,7 +70,7 @@
     <span
       v-if="wrapLines"
       dir="ltr"
-      class="min-w-0 py-0.5 text-start wrap-anywhere"
+      class="min-w-0 py-0.5 text-start whitespace-normal wrap-anywhere"
       :data-testid="`${testId}__value`"
       >{{ value }}</span
     >

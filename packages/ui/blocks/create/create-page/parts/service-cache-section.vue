@@ -3,6 +3,7 @@
   import Item from '@aziontech/ui/item'
   import NumberInput from '@aziontech/ui/number-input'
   import RadioGroup from '@aziontech/ui/radio-group'
+  import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import { computed } from 'vue'
 
@@ -27,8 +28,7 @@
 </script>
 
 <template>
-  <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-    <h2 class="text-title-sm text-(--text-default)">{{ copy.cacheExpiration }}</h2>
+  <SettingsGroup :label="copy.cacheExpiration">
     <Card :padded="false">
       <template #default>
         <Item.List>
@@ -109,5 +109,5 @@
         </Item.List>
       </template>
     </Card>
-  </section>
+  </SettingsGroup>
 </template>

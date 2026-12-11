@@ -13,6 +13,7 @@
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
@@ -90,6 +91,13 @@
   const overwriteOpen = ref(false)
   const noticeEl = ref<{ $el?: HTMLElement } | null>(null)
   let editsBeforeReload: EditResourceProject | null = null
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(freshness, (now) => {
+    if (now === 'conflict') announce(`${copy.value.staleTitle} ${copy.value.staleBody}`)
+    if (now === 'reloaded') announce(`${copy.value.reloadedTitle} ${copy.value.reloadedBody}`)
+  })
 
   watch(
     () => props.stale,
@@ -228,9 +236,7 @@
             novalidate
             @submit.prevent="save"
           >
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 :title="copy.settingsTitle"
                 :description="copy.projectDescription"
@@ -240,8 +246,7 @@
 
               <div
                 v-if="stale"
-                class="mt-(--layout-section-gap)"
-                aria-live="polite"
+                class="layout-section-start"
               >
                 <Alert
                   v-if="freshness === 'conflict'"
@@ -285,10 +290,7 @@
                 </Alert>
               </div>
 
-              <fieldset
-                :data-stale="stale ? '' : null"
-                class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0 data-[stale]:mt-(--spacing-lg)"
-              >
+              <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
                 <legend class="sr-only">{{ copy.projectFormLabel }}</legend>
 
                 <SettingsGroup

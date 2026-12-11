@@ -41,7 +41,7 @@
 
 - Visual states: `default`, `hover` (row fill `var(--bg-hover)` in both the table and the list)
 - Whole-row navigation: a click on a row outside its link is forwarded to the link, keeping `ctrl`/`meta`/`shift`/`alt`; a click that ends a text selection is not forwarded
-- Metadata cells (every column after the first) render `text-overline-sm`, truncated to one line, with their full value as `title`
+- Metadata cells (every column after the first) render `text-overline-sm`, wrapped and clamped to two lines (`line-clamp-2`), with their full value as `title`; the first column's link wraps (`text-pretty`) and the row grows, so a long role never runs into the next column
 - Empty: when `data` or `columns` is empty the band renders nothing — not the header, not the frame
 - The header renders only when `title` is set; the footer button only when `primaryAction` is set
 - Below `sm` the table is hidden and the rows render as an item list
@@ -72,7 +72,7 @@
 - Container queries: none.
 - Narrow (< `sm`): the table is hidden and the rows render as an item list, the description in the small overline, the button full width.
 - Touch: each phone row is a whole-item link; each table row is a whole-row target.
-- Reflow: no horizontal scroll at 320 px; metadata truncates instead of widening the table, its full text in the tooltip.
+- Reflow: no horizontal scroll at 320 px; from `sm` to `lg` the role wraps and metadata clamps to two lines instead of widening the table, its full text in the tooltip.
 
 ## Examples
 

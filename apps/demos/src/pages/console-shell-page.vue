@@ -96,7 +96,7 @@
   <ShellConsole
     class="max-h-(--demo-viewport-height)"
     :navigation="copilot ? [] : navigation"
-    active-key=""
+    :active-key="route.meta.activeKey ?? ''"
     :breadcrumbs="breadcrumbs"
     :account="shellAccount"
     :recents="recents"

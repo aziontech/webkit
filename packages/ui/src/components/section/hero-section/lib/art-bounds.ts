@@ -46,6 +46,7 @@ export const ART_BOUNDS: Record<string, HeroSectionArtBounds> = {
     rows: 300
   },
   'fastest-path-to-live-website': { canvas: 592, start: 84, end: 510 },
+  'global-network': { canvas: 592, start: 60, end: 592 },
   'ddos-protection': { canvas: 186, start: -93, end: 279 },
   'quick-start-with-templates': {
     canvas: 592,

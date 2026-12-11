@@ -10,6 +10,7 @@ import {
   usePanelStyleWriter,
   usePlacement
 } from './index'
+import { placedStyle, releaseMinWidth } from './lib/panel-style'
 
 const rect = (left: number, top: number, width: number, height: number): Rect => ({
   left,
@@ -198,6 +199,63 @@ describe('computePlacement (text direction)', () => {
     const r = computePlacement(base({ triggerRect: nearLeft, side: 'end', dir: 'rtl' }))
     expect(r.physicalSide).toBe('right')
     expect(r.side).toBe('start')
+  })
+
+  it('falls back below the trigger when neither start nor end has room, in both directions', () => {
+    const phone = rect(0, 0, 390, 844)
+    const row = rect(16, 200, 358, 40)
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const r = computePlacement(
+        base({
+          boundary: phone,
+          triggerRect: row,
+          side: 'end',
+          dir,
+          panelSize: { width: 240, height: 120 }
+        })
+      )
+      expect(r.side).toBe('bottom')
+      expect(r.left).toBeGreaterThanOrEqual(8)
+      expect(r.left + r.width).toBeLessThanOrEqual(382)
+    }
+  })
+
+  it('falls back above the trigger when start, end and below are all too small', () => {
+    const phone = rect(0, 0, 390, 844)
+    const row = rect(16, 780, 358, 40)
+    const r = computePlacement(
+      base({
+        boundary: phone,
+        triggerRect: row,
+        side: 'start',
+        panelSize: { width: 240, height: 120 }
+      })
+    )
+    expect(r.side).toBe('top')
+  })
+})
+
+describe('placedStyle', () => {
+  it('pins min-width to the max-width cap so a CSS minimum cannot push the panel off screen', () => {
+    const panel = document.createElement('div')
+    const result = computePlacement(
+      base({ boundary: rect(0, 0, 300, 600), panelSize: { width: 400, height: 100 } })
+    )
+    const style = placedStyle(result, { left: 0, top: 0, scaleX: 1, scaleY: 1 }, 50, panel, null)
+    expect(result.maxWidth).not.toBeNull()
+    expect(panel.style.minWidth).toBe(style['maxWidth'])
+  })
+
+  it('gives the panel its own min-width back once the cap is released', () => {
+    const panel = document.createElement('div')
+    panel.style.minWidth = 'var(--container-3xs)'
+    const result = computePlacement(
+      base({ boundary: rect(0, 0, 300, 600), panelSize: { width: 400, height: 100 } })
+    )
+    placedStyle(result, { left: 0, top: 0, scaleX: 1, scaleY: 1 }, 50, panel, null)
+    expect(panel.style.minWidth).not.toBe('var(--container-3xs)')
+    releaseMinWidth(panel)
+    expect(panel.style.minWidth).toBe('var(--container-3xs)')
   })
 })
 

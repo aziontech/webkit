@@ -13,9 +13,10 @@ describe('directional icons', () => {
     expect(isDirectionalIcon('az az-chevron-right')).toBe(true)
     expect(isDirectionalIcon('az az-arrow-left')).toBe(true)
     expect(isDirectionalIcon('az az-log-out')).toBe(true)
+    expect(isDirectionalIcon('az az-arrow-up-right')).toBe(true)
     for (const icon of [
       'az az-external-link',
-      'az az-arrow-up-right',
+      'az az-arrow-up',
       'az az-play',
       'az az-github',
       'az az-chevron-down',
@@ -40,7 +41,7 @@ describe('directional icons', () => {
       expect(isDirectionalIcon(`x${icon}`)).toBe(false)
     }
     for (const icon of [
-      'az-arrow-up-left',
+      'az-arrow-up',
       'az-circle-arrow-up',
       'pi-chevron-left',
       'ai-chevron-double-left',

@@ -47,6 +47,15 @@
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 128 },
     { accessorKey: 'deployedAt', header: copy.value.columnDeployed, minWidth: 160, narrow: false }
   ])
+  const loadingDeployments: EnvironmentDeployment[] = Array.from({ length: 5 }, (_, index) => ({
+    id: `loading-${index}`,
+    version: '',
+    status: 'pending',
+    current: false,
+    duration: '',
+    author: '',
+    deployedAt: new Date(0)
+  }))
 </script>
 
 <template>
@@ -55,7 +64,10 @@
       :title="copy.deployments"
       :description="copy.deploymentsDescription(environmentName)"
     >
-      <template #actions>
+      <template
+        v-if="loading || deployments.length"
+        #actions
+      >
         <Button
           :label="copy.viewAll"
           variant="outline"
@@ -95,7 +107,7 @@
     >
       <template #default>
         <DataTable
-          :data="deployments"
+          :data="loading ? loadingDeployments : deployments"
           :columns="columns"
           row-key="id"
           :loading="loading"

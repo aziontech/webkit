@@ -46,9 +46,13 @@ export function useButtonRoot(
   const off = () => props.disabled || `${attrs['aria-disabled']}` === 'true'
   const blocked = () => off() || props.loading
 
-  const reasonAttrs = () =>
+  const reasonAttrs = (href: string | null) =>
     props.disabled && props.disabledReason
-      ? { disabled: false, tabindex: attrs['tabindex'], title: props.disabledReason }
+      ? {
+          disabled: href === null ? false : undefined,
+          tabindex: attrs['tabindex'],
+          title: props.disabledReason
+        }
       : {}
 
   const anchorAttrs = (href: string, inert: boolean) => ({
@@ -58,7 +62,7 @@ export function useButtonRoot(
     target: props.target,
     rel: props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
     type: undefined,
-    disabled: false,
+    disabled: undefined,
     tabindex: inert ? -1 : attrs['tabindex']
   })
 
@@ -85,7 +89,7 @@ export function useButtonRoot(
       'data-loading': flag(props.loading),
       'data-inert': flag(inert),
       'data-testid': attrs['data-testid'] ?? name,
-      ...reasonAttrs()
+      ...reasonAttrs(href)
     }
   })
 

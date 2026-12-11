@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: b3654895bea9d6a2e00f267042c878c6141c8dde7e49b16e7bf60e56f3e72482
+checksum: 951f34d502831ab1db9f972ba3046e4f3d3e94591534c1d6d161cc969040a9a2
 created: 2026-11-23
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # MessageThread — Component Spec
@@ -298,7 +298,7 @@ _None._
 - Layout: logical utilities only (`ps-`, `border-s-2`, `text-start`); the avatar sits at the inline start and the actions at the inline end; the time sits at the inline end of the meta block when it fits beside the identity, and under the name at the inline start when it wraps; the quoted rule is on the inline-start edge.
 - Icons: lock, history, ellipsis and the channel glyphs (mail, comments, phone, globe, code) are not mirrored; the app's `az-reply` glyph mirrors through the stylesheet's directional set (there is no forward-mail glyph; Forward is a text item in the More menu).
 - Keyboard: no arrow keys.
-- User data: the author name renders in `bdi` and the address list inside Unicode isolates (U+2068 … U+2069); the body is `dir="auto"` so a message written in another script keeps its own direction.
+- User data: the author name renders in `bdi` and the address list inside Unicode isolates (U+2068 … U+2069); the body, each recipients line and the quoted text are `dir="auto"` so text written in another script keeps its own direction. Each of them hugs its text (`self-start`, or `w-fit` inside the quoted region, which keeps the page direction so its rule stays on the inline-start edge), so on a right-to-left page the recipients, the body, the quoted text and the attachments start at the same inline-start edge as the header; checked in `src/test/message-thread-header.test.ts`.
 
 ## Responsive
 

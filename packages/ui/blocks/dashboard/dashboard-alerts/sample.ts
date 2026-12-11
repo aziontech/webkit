@@ -11,6 +11,8 @@ import type {
 const at = (month: number, day: number, hour: number, minute: number) =>
   new Date(Date.UTC(2026, month, day, hour, minute))
 
+export const sampleNow = at(10, 10, 11, 42)
+
 export const sampleKpis: AlertsDashboardKpis = {
   open: { value: 42, delta: 10.5 },
   'critical-high': { value: 9, delta: 28.6 },

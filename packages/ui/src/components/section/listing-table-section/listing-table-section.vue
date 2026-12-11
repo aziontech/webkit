@@ -198,12 +198,12 @@
               <a
                 v-if="index === 0"
                 :href="safeHref(row.href) ?? undefined"
-                class="text-label-lg text-(--text-default) focus-ring"
+                class="min-w-0 whitespace-normal text-pretty wrap-break-word text-label-lg text-(--text-default) focus-ring"
                 >{{ row.values[column.key] }}</a
               >
               <span
                 v-else
-                class="min-w-0 truncate"
+                class="min-w-0 line-clamp-2 whitespace-normal text-pretty"
                 :title="row.values[column.key]"
                 >{{ row.values[column.key] }}</span
               >

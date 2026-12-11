@@ -270,7 +270,7 @@
           <span
             v-else
             dir="auto"
-            class="min-w-0 flex-1 truncate"
+            class="min-w-0 flex-1 truncate [text-align:-webkit-match-parent] [text-align:match-parent]"
             >{{ cell.value }}</span
           >
         </TableCell>

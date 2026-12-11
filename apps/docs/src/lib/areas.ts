@@ -665,11 +665,14 @@ export const MOVED: Record<string, string> = {
   '/templates/fonts': '/brand/typography'
 }
 
+export const ASSETS_HASH_TARGETS: Record<string, string> = {
+  '#brand': '/brand/logo',
+  '#illustrations': assetKindPath('illustrations'),
+  '#icons': '/foundations/icons'
+}
+
 export function assetsTarget(hash: string): string {
-  if (hash === '#brand') return '/brand/logo'
-  if (hash === '#illustrations') return assetKindPath('illustrations')
-  if (hash === '#icons') return '/foundations/icons'
-  return ASSET_LIBRARY
+  return Object.hasOwn(ASSETS_HASH_TARGETS, hash) ? ASSETS_HASH_TARGETS[hash] : ASSET_LIBRARY
 }
 
 function startsWith(path: string, prefix: string) {

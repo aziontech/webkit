@@ -67,6 +67,7 @@ export const SECURITY_COPY = {
   ipSearch: 'Search addresses, networks or attacks',
   noMatchingRows: 'No matching rows',
   changeSearch: 'Change the search.',
+  clearSearch: 'Clear search',
 
   attentionTitle: 'Needs attention',
   attentionHint: 'Settings and traffic on your services that ask for a decision.',

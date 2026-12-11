@@ -1,9 +1,10 @@
-import type { ChatMessageStatus } from '@aziontech/ui/chat-message'
-import type { PromptInputStatus } from '@aziontech/ui/prompt-input'
-import { type AiChatMessage, hasAnswer } from '@aziontech/ui/utils/ai-chat'
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
-export interface UseTurnStatusOptions {
+import type { ChatMessageStatus } from '../../components/ai/chat-message/injection-key'
+import type { PromptInputStatus } from '../../components/ai/prompt-input/types'
+import { type AiChatMessage, hasAnswer } from '../../utils/ai-chat'
+
+export interface UseAiChatTurnStatusOptions {
   /** The user and assistant turns, oldest first. */
   turns: MaybeRefOrGetter<AiChatMessage[]>
   /** The assistant is responding. */
@@ -16,7 +17,7 @@ export interface UseTurnStatusOptions {
   stoppedIds: MaybeRefOrGetter<ReadonlySet<string>>
 }
 
-export interface UseTurnStatusReturn {
+export interface UseAiChatTurnStatusReturn {
   /** The newest turn. */
   last: ComputedRef<AiChatMessage | undefined>
   /** Why the last response failed, or empty. */
@@ -33,7 +34,9 @@ export interface UseTurnStatusReturn {
   stopped: (turn: AiChatMessage) => boolean
 }
 
-export function useTurnStatus(options: UseTurnStatusOptions): UseTurnStatusReturn {
+export function useAiChatTurnStatus(
+  options: UseAiChatTurnStatusOptions
+): UseAiChatTurnStatusReturn {
   const last = computed(() => {
     const turns = toValue(options.turns)
     return turns[turns.length - 1]

@@ -8,21 +8,21 @@
       :divided="false"
       align="start"
       eyebrow="Platform"
-      title="Left"
+      title="Start"
     >
       <p class="m-0 text-body-md text-(--text-muted)">The header sits at the start edge.</p>
     </Module>
     <Module
       align="center"
       eyebrow="Platform"
-      title="Centered"
+      title="Center"
     >
       <p class="m-0 text-body-md text-(--text-muted)">The header is centered.</p>
     </Module>
     <Module
       align="split"
       eyebrow="Platform"
-      title="Horizontal"
+      title="Split"
       description="The description takes its own column."
     >
       <p class="m-0 text-body-md text-(--text-muted)">

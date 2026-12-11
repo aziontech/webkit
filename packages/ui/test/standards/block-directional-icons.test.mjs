@@ -5,12 +5,12 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'vue/compiler-sfc'
 
+import { DIRECTIONAL_ICONS } from '../../src/utils/directional-icons.ts'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const DEMOS = join(ROOT, '../../apps/demos/src')
 
-// The glyphs `directionalIconClass` mirrors (src/utils/directional-icons.ts).
-const DIRECTIONAL_TOKEN =
-  /(?:^|\s)az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-down|caret)-(?:left|right)|arrow-(?:left|right)-to-line|log-in|log-out|reply|undo)(?=\s|$)/
+const DIRECTIONAL_TOKEN = new RegExp(`(?:^|\\s)(?:${[...DIRECTIONAL_ICONS].join('|')})(?=\\s|$)`)
 
 function vueFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

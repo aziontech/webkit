@@ -95,6 +95,29 @@ function observeContainerResize(resolveContainer: () => HTMLElement | null, onRe
   onScopeDispose(disconnect)
 }
 
+function observeDirection(resolveContainer: () => HTMLElement | null, onChange: () => void) {
+  let mutationObserver: MutationObserver | undefined
+
+  const disconnect = () => {
+    mutationObserver?.disconnect()
+    mutationObserver = undefined
+  }
+
+  watch(
+    resolveContainer,
+    (element) => {
+      disconnect()
+      const owner = element?.closest('[dir]') ?? element?.ownerDocument.documentElement
+      if (!owner || typeof globalThis.MutationObserver === 'undefined') return
+      mutationObserver = new globalThis.MutationObserver(onChange)
+      mutationObserver.observe(owner, { attributes: true, attributeFilter: ['dir'] })
+    },
+    { immediate: true }
+  )
+
+  onScopeDispose(disconnect)
+}
+
 export function useNavigationMenuListHighlight(
   container: MaybeRefOrGetter<NavigationMenuHighlightTarget>,
   root: HighlightRoot
@@ -131,6 +154,7 @@ export function useNavigationMenuListHighlight(
   }
 
   observeContainerResize(resolveContainer, remeasure)
+  observeDirection(resolveContainer, remeasure)
 
   watch(
     () => root.activeTriggerEl.value,

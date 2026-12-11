@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/doc-table-of-contents/default.vue'
@@ -131,6 +131,7 @@ describe('DocTableOfContents', () => {
       expect(link.getAttribute('target')).toBe('_blank')
       expect(link.getAttribute('rel')).toBe('noopener noreferrer')
       expect(link.querySelector('i.az-arrow-up-right')).toHaveAttribute('aria-hidden', 'true')
+      expect(link.querySelector('i.az-arrow-up-right')).toHaveClass('rtl:-scale-x-100')
     })
 
     it('opens a mail or phone link in place, with no new-tab cue', () => {
@@ -226,6 +227,17 @@ describe('DocTableOfContents', () => {
       await fireEvent.focusOut(first, { relatedTarget: next })
       await fireEvent.focusIn(next)
       expect(highlight.style.opacity).toBe('1')
+    })
+  })
+
+  describe('active marker', () => {
+    it('paints no marker while no entry is active, so the round cap leaves no dot', async () => {
+      const { getByTestId, rerender } = render(DocTableOfContents, { props: { items: ITEMS } })
+      const marker = getByTestId('doc-table-of-contents__marker')
+      expect(marker.style.opacity).toBe('0')
+
+      await rerender({ items: ITEMS, activeKey: 'deploy' })
+      await waitFor(() => expect(marker.style.opacity).toBe('1'))
     })
   })
 

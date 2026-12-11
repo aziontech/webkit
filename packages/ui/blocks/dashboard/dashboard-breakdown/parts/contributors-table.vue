@@ -29,7 +29,7 @@
       header: copy.value.rankColumn,
       align: 'start',
       sortable: true,
-      minWidth: 64
+      minWidth: 96
     },
     {
       accessorKey: 'name',

@@ -1,5 +1,6 @@
-import { render } from '@testing-library/vue'
+import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import NetworkSection from './network-section.vue'
@@ -274,6 +275,22 @@ describe('NetworkSection', () => {
     expect(getByRole('heading', { level: 2, name: TITLE })).toBeInTheDocument()
     expect(queryAllByRole('img')).toHaveLength(0)
     expect(container.querySelectorAll('blockquote')).toHaveLength(0)
+  })
+
+  it('parks the wide map at the inline end, fading toward the copy, in both directions', async () => {
+    const ltr = band()
+    const wide = () =>
+      document.querySelector('[data-testid="network-map"][data-fade]:not([data-fade="none"])')
+    expect(wide()).toHaveAttribute('data-fade', 'left')
+    ltr.unmount()
+
+    render({
+      render: () =>
+        h('div', { dir: 'rtl' }, [
+          h(NetworkSection, { title: TITLE, claimsEyebrow: LEAD, claims, outcomes })
+        ])
+    })
+    await waitFor(() => expect(wide()).toHaveAttribute('data-fade', 'right'))
   })
 
   it('has no a11y violations on the outcomes floor', async () => {

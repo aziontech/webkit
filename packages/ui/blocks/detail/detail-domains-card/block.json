@@ -43,7 +43,7 @@
     },
     {
       "name": "Error",
-      "summary": "The domains could not load: a danger Alert with Retry takes the table's place, and the footer keeps Add domain.",
+      "summary": "The domains could not load: the table's failed state shows the message with Retry inside the card, and the footer keeps Add domain at its end.",
       "file": "variants/error.vue"
     }
   ]

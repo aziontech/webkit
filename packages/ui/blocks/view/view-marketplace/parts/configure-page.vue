@@ -3,14 +3,12 @@
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
-  import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -108,21 +106,21 @@
     data-block="view/view-marketplace"
     class="layout-boundary"
   >
-    <div class="layout-column flex min-h-full flex-col">
-      <nav
-        :aria-label="copy.breadcrumb"
-        class="pt-(--layout-group-gap)"
-      >
-        <Link
-          href="/marketplace/waiting-room"
-          :label="copy.backToWaitingRoom"
-          size="medium"
-        />
-      </nav>
+    <div class="layout-column-form flex min-h-full flex-col">
       <PageHeader
         :title="copy.configureTitle"
         :description="copy.configureDescription"
-      />
+      >
+        <template #breadcrumbs>
+          <nav :aria-label="copy.breadcrumb">
+            <Link
+              href="/marketplace/waiting-room"
+              :label="copy.backToWaitingRoom"
+              size="medium"
+            />
+          </nav>
+        </template>
+      </PageHeader>
 
       <form
         ref="formEl"
@@ -142,19 +140,16 @@
           :hint="copy.queueHint"
         >
           <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
-            <Item.List>
-              <SettingsRow
-                :title="copy.queueVisitors"
-                :description="copy.queueVisitorsDescription"
-                variant="compact"
-              >
-                <Switch
-                  v-model="form.enabled"
-                  :aria-label="copy.queueVisitors"
-                  :disabled="saving"
-                />
-              </SettingsRow>
-            </Item.List>
+            <Field
+              orientation="horizontal"
+              :disabled="saving"
+            >
+              <Switch v-model="form.enabled" />
+              <Field.Content>
+                <Field.Label>{{ copy.queueVisitors }}</Field.Label>
+                <Field.Description>{{ copy.queueVisitorsDescription }}</Field.Description>
+              </Field.Content>
+            </Field>
             <Field
               required
               :invalid="Boolean(errors.capacity)"

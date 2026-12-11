@@ -3,7 +3,7 @@ name: listing-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11

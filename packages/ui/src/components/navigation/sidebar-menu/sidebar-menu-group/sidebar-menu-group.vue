@@ -54,7 +54,7 @@
   })
 
   const ROOT_CLASS =
-    'relative z-10 flex w-full flex-col my-(--spacing-sm) first-of-type:my-0 translate-x-0 ' +
+    'relative z-10 flex w-full flex-col my-(--spacing-sm) first-of-type:mt-0 translate-x-0 ' +
     'data-[motion=push]:bg-[var(--sidebar-menu-slide-surface,var(--bg-surface))] ' +
     'data-[motion=pop]:bg-[var(--sidebar-menu-slide-surface,var(--bg-surface))] ' +
     'aria-hidden:z-0 ' +

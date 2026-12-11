@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, useAttrs } from 'vue'
+  import { computed, inject, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { useListboxTrigger } from '../../../../composables/use-listbox-trigger'
@@ -46,6 +46,21 @@
   })
 
   const field = computed(() => ctx.variant.value === 'chips' || ctx.searchable.value)
+
+  const flowEl = ref<globalThis.HTMLElement | null>(null)
+  const wrapped = ref(false)
+  let flowObserver: globalThis.ResizeObserver | null = null
+  const measureWrap = () => {
+    const line = ctx.controlEl.value?.offsetHeight ?? 0
+    wrapped.value = line > 0 && (flowEl.value?.offsetHeight ?? 0) > line * 1.5
+  }
+  watch(flowEl, (el) => {
+    flowObserver?.disconnect()
+    flowObserver =
+      el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureWrap) : null
+    if (el) flowObserver?.observe(el)
+  })
+  onScopeDispose(() => flowObserver?.disconnect())
 
   const selection = computed(() => ctx.modelValue.value ?? [])
   const shownChips = computed(() => {
@@ -123,7 +138,7 @@
   const { onKeydown } = useListboxTrigger(ctx)
 
   const FIELD_ROOT_CLASS =
-    'group relative flex w-full cursor-pointer flex-wrap items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) py-px ' +
+    'group relative flex w-full cursor-pointer items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) py-px data-[wrapped]:py-(--spacing-2xs) ' +
     'ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
@@ -134,13 +149,13 @@
     'data-[readonly]:cursor-default'
 
   const SEARCH_INPUT_CLASS =
-    'h-6 min-w-16 flex-1 bg-transparent ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md ' +
+    'h-6 min-w-16 flex-1 bg-transparent ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
     'text-(--text-default) outline-none placeholder:text-(--text-muted) ' +
     'data-[filled]:placeholder:text-(--text-default) ' +
     'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled)'
 
   const FIELD_CHEVRON_CLASS =
-    'az az-chevron-down ms-auto shrink-0 text-(--text-muted) ' +
+    'az az-chevron-down shrink-0 text-(--text-muted) ' +
     'group-data-[disabled]:text-(--text-disabled) ' +
     'transition-[rotate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
@@ -165,6 +180,7 @@
     :data-variant="ctx.variant.value"
     :data-searchable="ctx.searchable.value || null"
     :data-filled="ctx.filled.value || null"
+    :data-wrapped="wrapped || null"
     :class="[FIELD_ROOT_CLASS, attrs.class]"
   >
     <span
@@ -173,62 +189,67 @@
       class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
     />
     <slot name="leading" />
-    <template v-if="ctx.variant.value === 'chips'">
-      <Chip
-        v-for="value in shownChips"
-        :key="valueKey(value)"
-        :label="ctx.labelOf(value)"
-        :removable="!ctx.locked()"
-        :disabled="ctx.disabled.value"
-        :data-testid="`${testId}__chip`"
-        variant="filled"
-        size="small"
-        class="max-w-full"
-        @remove="removeChip(value)"
-      />
-      <Chip
-        v-if="hiddenChips > 0"
-        :label="t('multiSelect.more', { count: hiddenChips })"
-        :data-testid="`${testId}__more`"
-        variant="outline"
-        size="small"
-      />
-    </template>
-    <input
-      v-if="ctx.searchable.value"
-      :ref="ctx.controlEl"
-      v-bind="ctx.controlAttrs($attrs)"
-      :aria-label="(attrs['aria-label'] as string | undefined) ?? ctx.ariaLabel.value"
-      data-control
-      type="text"
-      :value="ctx.query.value"
-      :placeholder="inputPlaceholder"
-      aria-autocomplete="list"
-      :readonly="ctx.readonly.value"
-      :data-filled="(ctx.variant.value === 'summary' && ctx.filled.value) || null"
-      :data-testid="`${testId}__input`"
-      autocomplete="off"
-      :spellcheck="false"
-      autocapitalize="none"
-      autocorrect="off"
-      dir="auto"
-      :class="SEARCH_INPUT_CLASS"
-      @input="onInput"
-      @keydown="onInputKeydown"
-    />
-    <button
-      v-else
-      :ref="ctx.controlEl"
-      v-bind="ctx.controlAttrs($attrs)"
-      data-control
-      type="button"
-      :aria-disabled="ctx.disabled.value || undefined"
-      :data-testid="`${testId}__control`"
-      @keydown="onKeydown"
-      class="h-6 min-w-4 flex-1 truncate ps-(--spacing-2xs) text-start text-label-sm text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)"
+    <div
+      ref="flowEl"
+      class="flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs)"
     >
-      <template v-if="!ctx.filled.value">{{ ctx.placeholder.value }}</template>
-    </button>
+      <template v-if="ctx.variant.value === 'chips'">
+        <Chip
+          v-for="value in shownChips"
+          :key="valueKey(value)"
+          :label="ctx.labelOf(value)"
+          :removable="!ctx.locked()"
+          :disabled="ctx.disabled.value"
+          :data-testid="`${testId}__chip`"
+          variant="filled"
+          size="small"
+          class="max-w-full"
+          @remove="removeChip(value)"
+        />
+        <Chip
+          v-if="hiddenChips > 0"
+          :label="t('multiSelect.more', { count: hiddenChips })"
+          :data-testid="`${testId}__more`"
+          variant="outline"
+          size="small"
+        />
+      </template>
+      <input
+        v-if="ctx.searchable.value"
+        :ref="ctx.controlEl"
+        v-bind="ctx.controlAttrs($attrs)"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? ctx.ariaLabel.value"
+        data-control
+        type="text"
+        :value="ctx.query.value"
+        :placeholder="inputPlaceholder"
+        aria-autocomplete="list"
+        :readonly="ctx.readonly.value"
+        :data-filled="(ctx.variant.value === 'summary' && ctx.filled.value) || null"
+        :data-testid="`${testId}__input`"
+        autocomplete="off"
+        :spellcheck="false"
+        autocapitalize="none"
+        autocorrect="off"
+        :dir="ctx.query.value ? 'auto' : undefined"
+        :class="SEARCH_INPUT_CLASS"
+        @input="onInput"
+        @keydown="onInputKeydown"
+      />
+      <button
+        v-else
+        :ref="ctx.controlEl"
+        v-bind="ctx.controlAttrs($attrs)"
+        data-control
+        type="button"
+        :aria-disabled="ctx.disabled.value || undefined"
+        :data-testid="`${testId}__control`"
+        @keydown="onKeydown"
+        class="h-6 min-w-4 flex-1 truncate ps-(--spacing-2xs) text-start text-label-sm text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)"
+      >
+        <template v-if="!ctx.filled.value">{{ ctx.placeholder.value }}</template>
+      </button>
+    </div>
     <i
       :class="FIELD_CHEVRON_CLASS"
       :data-state="ctx.open.value ? 'open' : 'closed'"

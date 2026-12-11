@@ -7,7 +7,7 @@
   },
   {
    "name": "PartialError",
-   "summary": "Settled with one failure: Deployed 4 of 5 Deployment Settings with a warning `OutcomeIcon`, staging-settings marked Failed with the reason, the bar at the 4 of 5 that succeeded, Retry failed as the primary action beside an outlined Close, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises an error toast with Edit (reopens the dialog on the failed rows) and Redeploy.",
+   "summary": "Settled with one failure: Deployed 4 of 5 Deployment Settings with a warning `OutcomeIcon`, staging-settings marked Failed with the reason, the bar at the 4 of 5 that succeeded, an outlined Close then Retry failed as the main action at the end of the footer, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises an error toast with Edit (reopens the dialog on the failed rows) and Redeploy.",
    "file": "blocks/create/create-deploy-progress-dialog/variants/partial-error.vue"
   },
   {

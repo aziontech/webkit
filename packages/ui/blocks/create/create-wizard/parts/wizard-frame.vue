@@ -118,12 +118,14 @@
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb :items="breadcrumb" />
+        <div class="min-w-0 max-sm:hidden">
+          <Breadcrumb :items="breadcrumb" />
+        </div>
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
+          :name="copy.account"
           :aria-label="copy.accountSettings"
         />
       </AppHeader.End>

@@ -180,6 +180,17 @@ describe('CompetitorComparisonSection', () => {
     expect(within(bare).queryByTestId('hint')).toBeNull()
   })
 
+  it('holds the hint to the last word of its capability, so it follows a wrapped label', async () => {
+    const { getByRole } = band()
+
+    const defined = getByRole('rowheader', { name: /Bot management/ })
+    const end = defined.querySelector('[data-slot="capability-end"]')
+    expect(end?.className).toContain('whitespace-nowrap')
+    expect(end?.firstChild?.textContent).toBe('management')
+    expect(await within(end as HTMLElement).findByTestId('hint__trigger')).toBeInTheDocument()
+    expect(defined.textContent?.trim().startsWith('Bot management')).toBe(true)
+  })
+
   it('names the platform columns in text on phones instead of shrinking the logos', () => {
     const { getByTestId, getByRole } = band()
 
