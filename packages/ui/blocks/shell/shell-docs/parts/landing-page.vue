@@ -98,7 +98,7 @@
               <DocCard
                 title="Explore use cases"
                 icon="az az-sitemap"
-                href="/docs/customer-use-cases-section"
+                href="/docs/customer-use-cases"
                 >Validated designs that show how Azion products combine to solve each use case,
                 grouped by solution.</DocCard
               >

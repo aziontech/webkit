@@ -135,7 +135,7 @@
         <DocCard
           title="Secure your application"
           icon="az az-shield"
-          href="/docs/secure"
+          href="/docs/secure-your-application"
           >Add a firewall and WAF rules.</DocCard
         >
         <DocCard

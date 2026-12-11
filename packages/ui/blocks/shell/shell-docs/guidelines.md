@@ -62,16 +62,19 @@ In the footer's language slot: `variant="ghost"`, the compact round flag and lan
 
 ## Data
 
-The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn` and `ShellDocsSocial` are exported from `shell-docs.vue`): `sections`, `navigation`, `outline-groups`, `footer-columns` and `socials`. Left out, the sample docs tree, sections, outline links, footer columns and socials in `sample.ts` render; the app passes its own and deletes `sample.ts` and its import.
+The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn` and `ShellDocsSocial` are exported from `shell-docs.vue`): `sections`, `navigation`, `outline-groups`, `footer-columns` and `socials`. Left out, the sample docs tree, sections, outline links, footer columns and socials in `sample.ts` render; the app passes its own and deletes `sample.ts` and its import. The footer's language picker binds `v-model:language` and offers `languages`; the theme follows `useColorMode`, the same store as the rest of the app. Palette groups of the app (sections, recent searches) go in the `search` slot, listed before the navigation pages, and a choice there comes back as `search-select` with the item's value.
+
+Every page of the tree is a `ShellDocsTopic` record (`href`, `title`, `description`, `icon`, `parent`), and `sampleTopics` lists one for every docs path the samples link to. The Topic page body renders one of them by `href`: an app routes `/docs/:page+` to it after its written pages, looks the path up in the same list, and keeps every docs link on a real page.
 
 ## Do
 
 - Compose `DocLayout` once in the app's root around `RouterView` (the primary); each route renders only its `<article>`.
-- For a real page, start from a variant (Article, Reference, Landing, AgentSetup, AgentGuide): each is a page body built from the `Doc*` parts only, with no layout of its own. `azion-ui add shell/shell-docs --variant Article` copies the shell and the page side by side; keep the shell as `App.vue` and route to the page.
+- For a real page, start from a variant (Article, Reference, Landing, AgentSetup, AgentGuide, Topic): each is a page body built from the `Doc*` parts only, with no layout of its own. `azion-ui add shell/shell-docs --variant Article` copies the shell and the page side by side; keep the shell as `App.vue` and route to the page.
 - Give every section `DocHeading` an `anchor`; the layout lists those headings as the outline.
 - Put everything under `DocPageHeader` in one `DocProse`.
 - Give every navigation row an `id` and an `href` (an in-app path is followed with the router); keep the rail scoped to the current product; the header section links switch products.
 - Build a docs home from the Landing variant: `DocHero` with `CopyPromptButton`, then `DocAgentCard` above the Console / CLI / API cards; its headings carry no `anchor`, so the page shows no outline rail. A section named by its heading points `aria-labelledby` at an `id` on a span inside the `DocHeading`, never at the unanchored heading, which renders no `id`.
+- Route every docs path without a written page to the Topic variant, and check the path against the topics list (a lookup, never a catch-all): a section page lists its children, a leaf its neighbours, and both carry the breadcrumb and the pager.
 - Build an index of peers (agents, SDKs, integrations) from AgentSetup: pick (a `Tabs` filter over a `DocCardGroup`, with `data-doc-block` on `Tabs` inside `DocProse`), compare (a `Table`), understand (glossary `DocCard`s). Give each peer its own page from AgentGuide.
 - Render copy authored as Markdown with MDX tags (a content file, a CMS field, a sentence in data) with `DocMarkdown` inside `DocProse`; the headings it renders are `DocHeading`s with slug ids and join the outline on their own. AgentGuide uses it for its step bodies and accordion answers.
 - Show a comparison of peers or a list of tools as a `DataTable` (`bordered`, imported from `data-table`) inside an element with `data-doc-block data-doc-chrome`, so the prose rules stay off it; a yes/no cell is a check or minus glyph with a visually hidden `Yes` / `No`, a category cell a `Tag` with `severity="neutral"`.
@@ -111,6 +114,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 - Reference: a product reference page with a callout, the request-path diagram, a JSON rule and a term list; pager forward only.
 - AgentSetup: an index page; the picker tabs filter the agent cards, the comparison table scrolls inside its frame on a narrow page, the outline indents its three level 3 entries.
 - AgentGuide: one agent's page; steps with code, the tools table, prompts, accordions collapsed by default, pager in both directions.
+- Topic: one record of the tree; In this section cards when it has children, Related pages rows of its neighbours, the pager to the pages beside it, outline from its two headings.
 - Landing: the documentation home page body; navigation rail, no outline rail (unanchored headings), `DocHero` with `CopyPromptButton`, `DocAgentCard`, entry-point grids, pager forward to the first page.
 
 ## Related

@@ -31,7 +31,7 @@ export const sampleBlogPage: SitePageProps = {
         items: [
           {
             key: 'ship-portfolio-two-commands-azion-cli',
-            href: '/blog/ship-portfolio-two-commands-azion-cli',
+            href: 'https://www.azion.com/en/blog/ship-portfolio-two-commands-azion-cli/',
             image: placeholderImage,
             highlightImage: placeholderImage,
             meta: 'Developers • SEP 25, 2026',
@@ -43,7 +43,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             key: 'how-to-reduce-ai-agent-latency',
-            href: '/blog/how-to-reduce-ai-agent-latency',
+            href: 'https://www.azion.com/en/blog/how-to-reduce-ai-agent-latency/',
             image: placeholderImage,
             highlightImage: placeholderImage,
             meta: 'Serverless • SEP 23, 2026',
@@ -55,7 +55,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             key: 'cloudflare-alternatives-and-competitors',
-            href: '/blog/cloudflare-alternatives-and-competitors',
+            href: 'https://www.azion.com/en/blog/cloudflare-alternatives-and-competitors/',
             image: placeholderImage,
             highlightImage: placeholderImage,
             meta: 'Security • SEP 22, 2026',
@@ -67,7 +67,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             key: 'which-azion-plan-is-right-for-your-project',
-            href: '/blog/which-azion-plan-is-right-for-your-project',
+            href: 'https://www.azion.com/en/blog/which-azion-plan-is-right-for-your-project/',
             image: placeholderImage,
             highlightImage: placeholderImage,
             meta: 'Company news • SEP 22, 2026',
@@ -79,7 +79,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             key: 'how-to-structure-an-ai-saas-with-security',
-            href: '/blog/how-to-structure-an-ai-saas-with-security',
+            href: 'https://www.azion.com/en/blog/how-to-structure-an-ai-saas-with-security-on-azion/',
             image: placeholderImage,
             highlightImage: placeholderImage,
             meta: 'Security • SEP 18, 2026',
@@ -102,7 +102,7 @@ export const sampleBlogPage: SitePageProps = {
         items: [
           {
             id: 'ship-portfolio-two-commands-azion-cli',
-            href: '/blog/ship-portfolio-two-commands-azion-cli',
+            href: 'https://www.azion.com/en/blog/ship-portfolio-two-commands-azion-cli/',
             image: placeholderImage,
             meta: 'Developers • SEP 25, 2026',
             title: 'How I Shipped My Portfolio in Just Two Commands',
@@ -119,7 +119,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             id: 'how-to-reduce-ai-agent-latency',
-            href: '/blog/how-to-reduce-ai-agent-latency',
+            href: 'https://www.azion.com/en/blog/how-to-reduce-ai-agent-latency/',
             image: placeholderImage,
             meta: 'Serverless • SEP 23, 2026',
             title: 'How do you reduce AI agent latency?',
@@ -136,7 +136,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             id: 'cloudflare-alternatives-and-competitors',
-            href: '/blog/cloudflare-alternatives-and-competitors',
+            href: 'https://www.azion.com/en/blog/cloudflare-alternatives-and-competitors/',
             image: placeholderImage,
             meta: 'Security • SEP 22, 2026',
             title: 'Best Cloudflare alternatives and competitors',
@@ -153,7 +153,7 @@ export const sampleBlogPage: SitePageProps = {
           },
           {
             id: 'which-azion-plan-is-right-for-your-project',
-            href: '/blog/which-azion-plan-is-right-for-your-project',
+            href: 'https://www.azion.com/en/blog/which-azion-plan-is-right-for-your-project/',
             image: placeholderImage,
             meta: 'Company news • SEP 22, 2026',
             title: 'Which Azion plan is right for your project?',

@@ -72,7 +72,7 @@
               :label="copy.talkToSales"
               variant="outline"
               size="large"
-              href="/en/contact/"
+              href="https://www.azion.com/en/contact/"
             />
           </template>
         </Hero.Title>

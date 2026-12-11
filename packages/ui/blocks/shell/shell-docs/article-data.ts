@@ -52,7 +52,7 @@ export const related = [
   {
     title: 'Azion CLI',
     icon: 'az az-desktop',
-    href: '/docs/azion-cli',
+    href: '/docs/dev-tools/cli',
     text: 'Build and deploy from your terminal.'
   }
 ]

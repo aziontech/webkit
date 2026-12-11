@@ -12,7 +12,7 @@
   import type { DocTableOfContentsGroup } from '@aziontech/ui/doc-table-of-contents'
   import Footer from '@aziontech/ui/footer'
   import IconButton from '@aziontech/ui/icon-button'
-  import LanguageSelect from '@aziontech/ui/language-select'
+  import LanguageSelect, { type LanguageSelectOption } from '@aziontech/ui/language-select'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
@@ -46,6 +46,20 @@
     href: string
   }
 
+  /** One page of the docs tree, for the Topic page body and the app's route lookup. */
+  export interface ShellDocsTopic {
+    /** The page path, such as /docs/functions. */
+    href: string
+    /** The page title, as its h1 reads. */
+    title: string
+    /** One sentence on what the page covers; the masthead deck and the card text. */
+    description: string
+    /** Icon class shown on the page's card. */
+    icon: string
+    /** Path of the page above this one; left out, the page sits at the top of the tree. */
+    parent?: string
+  }
+
   export type ShellDocsLabels = Partial<DocsCopy>
 
   export interface ShellDocsProps {
@@ -59,6 +73,8 @@
     footerColumns?: ShellDocsFooterColumn[]
     /** The footer's social profiles. Left out, the sample profiles render. */
     socials?: ShellDocsSocial[]
+    /** The languages the footer's picker offers. */
+    languages?: LanguageSelectOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellDocsLabels
   }
@@ -69,12 +85,24 @@
     outlineGroups: () => sampleOutlineGroups,
     footerColumns: () => sampleFooterColumns,
     socials: () => sampleSocials,
+    languages: () => [
+      { value: 'en', label: 'English' },
+      { value: 'pt-BR', label: 'Português (Brasil)' }
+    ],
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    'search-select': [event: MouseEvent | KeyboardEvent, value: string | number]
+  }>()
+
+  const language = defineModel<string>('language', { default: 'en' })
 
   const slots = defineSlots<{
     /** The page body: the route's article; the sample guide stands in for RouterView. */
     default?(): unknown
+    /** Palette groups of the app, listed before the navigation pages. */
+    search?(props: { query: string }): unknown
   }>()
 
   const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
@@ -89,8 +117,6 @@
   const activeId = () => pageId.value || (slots.default ? '' : 'functions-getting-started')
 
   const { mode: theme } = useColorMode()
-
-  const language = ref('en')
 </script>
 
 <template>
@@ -101,6 +127,7 @@
     :sections="sections"
     home="/docs"
     :outline-groups="outlineGroups"
+    @search-select="(event, value) => emit('search-select', event, value)"
   >
     <slot>
       <article
@@ -145,6 +172,13 @@
         </DocProse>
       </article>
     </slot>
+
+    <template #search="{ query }">
+      <slot
+        name="search"
+        :query="query"
+      />
+    </template>
 
     <template #actions>
       <IconButton
@@ -227,6 +261,7 @@
             <LanguageSelect
               v-model="language"
               variant="ghost"
+              :options="languages"
             />
           </template>
 

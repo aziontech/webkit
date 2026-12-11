@@ -5,6 +5,7 @@ export const sampleContactPage: SitePageProps = {
     {
       _id: 'hero-form-section',
       props: {
+        anchor: 'sales',
         eyebrow: 'Sales',
         titleHighlight: '',
         title: 'Talk to our sales team',
@@ -161,7 +162,7 @@ export const sampleContactPage: SitePageProps = {
               'Discuss your requirements, get custom pricing, or see the platform running on your own workload.',
             action: {
               label: 'Talk to sales',
-              href: '/contact/sales'
+              href: '#sales'
             }
           },
           {

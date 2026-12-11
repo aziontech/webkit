@@ -55,6 +55,7 @@ A row of headline figures inside a `RegistrationFrame`.
 - Set `data-theme="dark"` on `<html>` (in `index.html`) for the dark site, so the layout, the teleported mega-menus and the palette all resolve the dark tokens.
 - Keep every band on the site measure; one off-measure section breaks the side rules.
 - Give every navigation item an `href`; add extra palette groups (articles, docs results) in the `search` slot.
+- Link every item the app does not serve to its absolute azion.com URL, as `sample.ts` does; an app that serves some pages itself (pricing, blog, contact, a product) passes `navigation` and `footer` with its own paths for those items.
 - Separate sections with `Spacer`, not with spacing utilities.
 - Keep one primary action per band.
 

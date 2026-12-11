@@ -24,7 +24,7 @@ export const sampleProductPage: SitePageProps = {
         },
         secondaryAction: {
           label: 'Docs',
-          href: 'https://www.azion.com/en/documentation/products/store/sql-database/'
+          href: 'https://www.azion.com/en/documentation/platform/sql-database/'
         }
       }
     }
@@ -38,7 +38,7 @@ export const sampleProductPage: SitePageProps = {
         description: 'Compute, storage and security that deploy together.',
         primaryAction: {
           label: 'Explore the platform',
-          href: '/platform',
+          href: 'https://www.azion.com/en/documentation/fundamentals/how-it-works/',
           trailing: true
         },
         items: [
@@ -72,11 +72,11 @@ export const sampleProductPage: SitePageProps = {
           'deploy it from the terminal.',
         primaryAction: {
           label: 'Start for free',
-          href: '/signup'
+          href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
           label: 'Docs',
-          href: '/site/docs',
+          href: 'https://www.azion.com/en/documentation/platform/sql-database/',
           trailing: true
         },
         columns: 3,
@@ -100,7 +100,7 @@ export const sampleProductPage: SitePageProps = {
             illustration: 'build-applications',
             action: {
               label: 'Docs',
-              href: '/site/docs'
+              href: 'https://www.azion.com/en/documentation/platform/sql-database/'
             }
           },
           {
@@ -110,7 +110,7 @@ export const sampleProductPage: SitePageProps = {
             illustration: 'quick-start-with-templates',
             action: {
               label: 'Docs',
-              href: '/site/docs'
+              href: 'https://www.azion.com/en/documentation/platform/sql-database/'
             }
           }
         ]
@@ -124,7 +124,7 @@ export const sampleProductPage: SitePageProps = {
         description: 'Four ways teams put vector search and SQL to work.',
         primaryAction: {
           label: 'Docs',
-          href: '/site/docs',
+          href: 'https://www.azion.com/en/documentation/platform/sql-database/',
           trailing: true
         },
         items: [
@@ -333,7 +333,7 @@ export const sampleProductPage: SitePageProps = {
         ],
         primaryAction: {
           label: 'See customer stories',
-          href: '/success-cases',
+          href: 'https://www.azion.com/en/success-case/',
           trailing: true
         }
       }
@@ -384,11 +384,11 @@ export const sampleProductPage: SitePageProps = {
           'Get faster launches, lower latency, and less infrastructure overhead from day one.',
         primaryAction: {
           label: 'Start for free',
-          href: '/signup'
+          href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
           label: 'Docs',
-          href: '/docs',
+          href: 'https://www.azion.com/en/documentation/',
           trailing: true
         }
       }

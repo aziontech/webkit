@@ -29,7 +29,11 @@ export const DOCS_COPY = {
   verifyHeading: 'Verify the response',
   verifyText: 'Request the domain and read the header the function sets.',
   nextStepsHeading: 'Next steps',
-  nextStepsText: 'Read the limits before you move a production route onto the function.'
+  nextStepsText: 'Read the limits before you move a production route onto the function.',
+
+  docsHome: 'Docs',
+  topicChildrenHeading: 'In this section',
+  topicRelatedHeading: 'Related pages'
 }
 
 export type DocsCopy = typeof DOCS_COPY

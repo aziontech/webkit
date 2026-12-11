@@ -2,12 +2,19 @@ import { cleanup, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type Component, defineComponent, h } from 'vue'
 
+import TopicPage from '../../../../blocks/shell/shell-docs/parts/topic-page.vue'
+import {
+  sampleNavigation,
+  sampleSections,
+  sampleTopics
+} from '../../../../blocks/shell/shell-docs/sample'
 import DocsShell from '../../../../blocks/shell/shell-docs/shell-docs.vue'
 import AgentGuide from '../../../../blocks/shell/shell-docs/variants/agent-guide.vue'
 import AgentSetup from '../../../../blocks/shell/shell-docs/variants/agent-setup.vue'
 import Article from '../../../../blocks/shell/shell-docs/variants/article.vue'
 import Landing from '../../../../blocks/shell/shell-docs/variants/landing.vue'
 import Reference from '../../../../blocks/shell/shell-docs/variants/reference.vue'
+import Topic from '../../../../blocks/shell/shell-docs/variants/topic.vue'
 
 afterEach(() => cleanup())
 
@@ -16,7 +23,8 @@ const pages: [string, Component][] = [
   ['Reference', Reference],
   ['Landing', Landing],
   ['AgentSetup', AgentSetup],
-  ['AgentGuide', AgentGuide]
+  ['AgentGuide', AgentGuide],
+  ['Topic', Topic]
 ]
 
 const inShell = (page: Component) =>
@@ -131,5 +139,69 @@ describe('shell/shell-docs marks the page you are on in the rail', () => {
   it('the stand-in page marks Getting started', async () => {
     render(DocsShell)
     await waitFor(() => expect(current()).toContain('Getting started'))
+  })
+})
+
+describe('shell/shell-docs topics', () => {
+  const sources = import.meta.glob('../../../../blocks/shell/shell-docs/**/*.{vue,ts}', {
+    query: '?raw',
+    import: 'default',
+    eager: true
+  }) as Record<string, string>
+
+  it('gives every docs path the block links to a page of the tree', () => {
+    const known = new Set(['/docs', ...sampleTopics.map((topic) => topic.href)])
+    const linked = new Set<string>()
+    for (const source of Object.values(sources)) {
+      for (const match of source.matchAll(/['"`](\/docs(?:\/[a-z0-9-]+)*)(?=['"`#?])/g)) {
+        linked.add(match[1])
+      }
+    }
+    for (const group of sampleNavigation) {
+      for (const item of group.items) {
+        for (const row of [item, ...(item.children ?? [])]) if (row.href) linked.add(row.href)
+      }
+    }
+    for (const section of sampleSections) linked.add(section.href)
+    expect([...linked].filter((href) => !known.has(href))).toEqual([])
+  })
+
+  it('names every parent after a page of the tree', () => {
+    const known = new Set(sampleTopics.map((topic) => topic.href))
+    expect(sampleTopics.filter((topic) => topic.parent && !known.has(topic.parent))).toEqual([])
+  })
+
+  it('renders one topic with its parent chain, its child pages and its neighbours', () => {
+    const view = render(TopicPage, { props: { href: '/docs/applications' } })
+    const crumbs = view.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(crumbs).getByRole('link', { name: 'Reference' }).getAttribute('href')).toBe(
+      '/docs/reference'
+    )
+    expect(view.getByRole('heading', { level: 1, name: 'Applications' })).toBeTruthy()
+    expect(view.getByRole('link', { name: /Rules Engine/ }).getAttribute('href')).toBe(
+      '/docs/applications/rules-engine'
+    )
+    const pager = view.getByTestId('doc-previous-next')
+    expect(
+      within(pager)
+        .getByRole('link', { name: /Workloads/ })
+        .getAttribute('href')
+    ).toBe('/docs/workloads')
+    expect(view.getByText('In this section')).toBeTruthy()
+  })
+
+  it('leaves out the section list on a page with no children, and rewords through labels', () => {
+    const view = render(TopicPage, {
+      props: { href: '/docs/templates/hono', labels: { topicRelatedHeading: 'Veja também' } }
+    })
+    expect(view.queryByText('In this section')).toBeNull()
+    expect(view.getByText('Veja também')).toBeTruthy()
+    expect(view.getByRole('link', { name: /Gatsby Blog/ })).toBeTruthy()
+  })
+
+  it('fills the shell outline from its headings', async () => {
+    const view = inShell(Topic)
+    const rail = await view.findByTestId('doc-layout__aside')
+    await waitFor(() => expect(outlineLinks(rail)).toEqual(['In this section', 'Related pages']))
   })
 })
