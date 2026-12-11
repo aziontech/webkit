@@ -13,6 +13,7 @@
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
+  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
@@ -79,6 +80,11 @@
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
+  const guard = useUnsavedChanges(() => form, {
+    enabled: dirty,
+    onDiscard: () => Object.assign(form, JSON.parse(baseline.value) as EditResourceProject)
+  })
+  watch(baseline, () => guard.commit())
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
   const overwriteOpen = ref(false)
@@ -186,6 +192,11 @@
     freshness.value = null
     emit('discard', event)
   }
+
+  defineExpose({
+    /** Asks with the unsaved-changes dialog while the form holds edits; resolves true when the page may be left. */
+    confirmLeave: () => guard.confirmLeave()
+  })
 </script>
 
 <template>
@@ -364,6 +375,7 @@
               :visible="dirty || saving"
               :saving="saving"
               :discard-label="freshness === 'conflict' ? copy.discardAndReload : copy.discard"
+              :guard="guard"
               :labels="labels"
               @save="save"
               @discard="discard"

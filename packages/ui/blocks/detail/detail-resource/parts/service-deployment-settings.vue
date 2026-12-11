@@ -54,7 +54,7 @@
             <div class="pointer-events-auto">
               <TableCellLink
                 :label="SETTINGS_NAME"
-                href="/account/build-deployment"
+                href="/settings/build-deployment"
                 :destination="copy.buildDeploymentSettings"
               />
             </div>

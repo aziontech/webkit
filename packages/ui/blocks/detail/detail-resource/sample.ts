@@ -252,7 +252,7 @@ export const serviceTopology = {
     title: 'web-app-assets',
     status: 'Public',
     severity: 'info',
-    href: '/storage/web-app-assets',
+    href: '/object-storage/web-app-assets',
     fields: [
       { label: 'Access', value: 'Public' },
       { label: 'Files', value: '24' },

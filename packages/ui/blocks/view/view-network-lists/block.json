@@ -1,0 +1,88 @@
+{
+  "id": "view/view-network-lists",
+  "name": "ViewNetworkLists",
+  "title": "Blocks/View/ViewNetworkLists",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Network Lists page and the page of one list. The list page is the console list shape: a medium `PageHeader` with Documentation and Create network list, then `CollectionControls` (a filter over Name, Type, Status and Last editor, Refresh, Download CSV and preferences) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus`, then ID, Type (IP/CIDR, ASN or Countries), Entries as `TableCellTags` counted in addresses, ASNs or countries, and Last modified with its author; the row menu holds View details, Clone and Delete. Delete asks in a `ConfirmDialog` that takes the list's name as its confirmation phrase. The detail page (the network-list-detail part) shows the facts in a `KeyValueList` card, the entries in a bordered `Table` and a Danger zone with Delete. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "products": ["Network Lists"],
+  "intents": [
+    "network lists",
+    "network list",
+    "ip list",
+    "ip allowlist",
+    "ip blocklist",
+    "asn list",
+    "country list",
+    "geo blocking list",
+    "firewall lists",
+    "listas de rede",
+    "lista de rede",
+    "lista de ips",
+    "lista de países",
+    "listas de red",
+    "lista de red",
+    "lista de países bloqueados"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "file": "view-network-lists.vue"
+  },
+  "files": [
+    "lib/network-list-table.ts",
+    "lib/network-lists-copy.ts",
+    "parts/delete-network-list-dialog.vue",
+    "parts/network-list-detail.vue",
+    "parts/network-list-row-actions.vue",
+    "parts/network-lists-empty.vue",
+    "sample.ts"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Detail",
+      "summary": "The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.",
+      "file": "variants/detail.vue"
+    },
+    {
+      "name": "DetailLoading",
+      "summary": "The detail page while the list loads: the facts and the entries show their skeletons.",
+      "file": "variants/detail-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "DetailError",
+      "summary": "The list could not load: a danger Alert with Retry takes the page body.",
+      "file": "variants/detail-error.vue",
+      "visual": true
+    }
+  ]
+}

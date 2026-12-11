@@ -274,6 +274,29 @@ describe('edit-resource data contract', () => {
     expect(values).toEqual({ ...given, name: 'acme-shop' })
   })
 
+  it('asks before the page is left with edits and stays when Keep editing is picked', async () => {
+    let page: { confirmLeave: () => Promise<boolean> } | null = null
+    render({
+      components: { EditResource },
+      setup: () => ({
+        given,
+        bind: (el: unknown) => {
+          page = el as typeof page
+        }
+      }),
+      template: '<EditResource :ref="bind" :resource="given" />'
+    })
+    await expect(page!.confirmLeave()).resolves.toBe(true)
+    await fireEvent.update(
+      document.getElementById('resource-name') as HTMLInputElement,
+      'acme-shop'
+    )
+    const leaving = page!.confirmLeave()
+    const dialog = await screen.findByRole('alertdialog', {}, wait)
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+    await expect(leaving).resolves.toBe(false)
+  })
+
   it('rewords its headings, rows and save bar through labels', async () => {
     const labels = {
       settingsTitle: 'Configurações',
