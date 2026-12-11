@@ -195,8 +195,8 @@ Each needs a file Azion UI cannot fetch from a public source, or has no official
 G2 Leader and G2 High Performer are recognitions, not brand marks (F12-ZC-4). Their badge files are
 in G2's vendor portal (my.G2, Marketing Content › G2 Badges), behind a signed-in account on a paid
 plan since the Summer 2025 reports; no public press or badge kit carries them (checked 2026-12-10:
-https://company.g2.com/brand-resources offers the G2 logo only). Until the Azion team downloads
-them there, `g2-leader` and `g2-high-performer` render as their names in plain text, from
+https://company.g2.com/brand-resources offers the G2 logo only). With no badge file in the kit,
+`g2-leader` and `g2-high-performer` render as their names in plain text, from
 `RECOGNITION_NAMES` in `src/assets/logos/recognitions/names.ts`. A badge file joins
 `recognitions/` with a row under Shipped and an artwork entry in `recognitions/registry.ts`; call
 sites do not change.
