@@ -98,7 +98,12 @@ export const AI_CHAT_COPY = {
 
   artifact: 'Artifact',
   resizeArtifact: 'Resize the artifact',
-  artifactMeta: (lines: number) => `SQL · ${lines} lines`
+  artifactMeta: (lines: number) => `SQL · ${lines} lines`,
+
+  metricsRequests: 'Requests',
+  metricsCacheHitRatio: 'Cache hit ratio',
+  metricsErrorRate: 'Error rate',
+  metricsLatency: 'Latency p95'
 }
 
 export type AiChatCopy = typeof AI_CHAT_COPY

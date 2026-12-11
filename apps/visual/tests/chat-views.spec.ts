@@ -223,7 +223,7 @@ for (const mode of DRAWER_MODES) {
 }
 
 const FRAMES = [
-  { id: 'ai/ai-chat', tiles: 'acme-store this week', count: 3, list: 'Workload diagnosis' },
+  { id: 'ai/ai-chat', tiles: 'shop.example.com, last hour', count: 4, list: 'Workload diagnosis' },
   { id: 'ai/ai-chat-drawer', tiles: 'Storefront, last hour', count: 3, list: 'Diagnosis' }
 ]
 

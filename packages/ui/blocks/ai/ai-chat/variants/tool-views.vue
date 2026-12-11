@@ -1,24 +1,16 @@
 <script setup lang="ts">
-  import KeyValueList from '@aziontech/ui/key-value-list'
-  import StatTile from '@aziontech/ui/stat-tile'
-  import StatTileGroup from '@aziontech/ui/stat-tile-group'
-  import StatusIndicator from '@aziontech/ui/status-indicator'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 
   import AiChat from '../ai-chat.vue'
-
-  interface Metrics {
-    requests: number
-    cacheHitRatio: number
-    errorRate: number
-    requestsTrend: number[]
-  }
+  import AiChatMetricsView from '../parts/ai-chat-metrics-view.vue'
+  import AiChatStructuredFields from '../parts/ai-chat-structured-fields.vue'
+  import { sampleDiagnosis, sampleDiagnosisFields, sampleMetrics } from '../sample'
 
   const messages: AiChatMessage[] = [
     {
       id: 'q1',
       role: 'user',
-      parts: [{ type: 'text', content: 'How is acme-store doing this week?' }],
+      parts: [{ type: 'text', content: 'How is shop.example.com doing?' }],
       createdAt: new Date('2026-11-19T11:02:00')
     },
     {
@@ -29,14 +21,9 @@
           type: 'tool-call',
           id: 'metrics-call',
           name: 'get_metrics',
-          arguments: '{"workload":"acme-store","range":"7d"}',
+          arguments: '{"application":"acme-store","domain":"shop.example.com"}',
           state: 'complete',
-          output: {
-            requests: 8400000,
-            cacheHitRatio: 92,
-            errorRate: 0.4,
-            requestsTrend: [1.1, 1.2, 1.15, 1.25, 1.2, 1.22, 1.26]
-          }
+          output: sampleMetrics
         },
         {
           type: 'tool-call',
@@ -49,18 +36,13 @@
         {
           type: 'text',
           content:
-            'acme-store served **8.4 million requests** this week. The cache hit ratio rose to 92%, and I purged the cached products page so the new prices show.'
+            'shop.example.com served **182.4K requests** in the last hour, 94.2% of them from the cache, and I purged the cached products page so the new prices show.'
         },
         {
           type: 'structured-output',
           status: 'complete',
-          raw: '{"workload":"acme-store","status":"Healthy","cause":"No errors above the usual rate","nextStep":"Keep the current cache settings"}',
-          data: {
-            workload: 'acme-store',
-            status: 'Healthy',
-            cause: 'No errors above the usual rate',
-            nextStep: 'Keep the current cache settings'
-          }
+          raw: JSON.stringify(sampleDiagnosis),
+          data: sampleDiagnosis
         }
       ],
       createdAt: new Date('2026-11-19T11:02:00')
@@ -71,10 +53,6 @@
     get_metrics: { title: 'Reading the metrics' },
     purge_cache: { title: 'Purging the cache' }
   }
-
-  const metricsOf = (output: unknown) => output as Metrics
-  const diagnosisOf = (data: unknown) =>
-    (data ?? {}) as Partial<Record<'workload' | 'status' | 'cause' | 'nextStep', string>>
 </script>
 
 <template>
@@ -82,42 +60,22 @@
     :messages="messages"
     :tools="tools"
   >
-    <template #tool="{ call, status }">
-      <StatTileGroup
-        v-if="call.name === 'get_metrics' && status === 'success'"
-        aria-label="acme-store this week"
-      >
-        <StatTile
-          label="Requests"
-          :value="metricsOf(call.output).requests"
-          :trend="metricsOf(call.output).requestsTrend"
-        />
-        <StatTile
-          label="Cache hit ratio"
-          :value="metricsOf(call.output).cacheHitRatio"
-          unit="%"
-        />
-        <StatTile
-          label="Error rate"
-          :value="metricsOf(call.output).errorRate"
-          unit="%"
-          inverse
-        />
-      </StatTileGroup>
+    <template #tool="{ call, result, status }">
+      <AiChatMetricsView
+        v-if="call.name === 'get_metrics'"
+        :call="call"
+        :result="result"
+        :status="status"
+        aria-label="shop.example.com, last hour"
+      />
     </template>
-    <template #structured="{ data }">
-      <KeyValueList aria-label="Workload diagnosis">
-        <KeyValueList.Item label="Workload">{{ diagnosisOf(data).workload }}</KeyValueList.Item>
-        <KeyValueList.Item label="Status">
-          <StatusIndicator
-            v-if="diagnosisOf(data).status"
-            severity="success"
-            :label="diagnosisOf(data).status"
-          />
-        </KeyValueList.Item>
-        <KeyValueList.Item label="Cause">{{ diagnosisOf(data).cause }}</KeyValueList.Item>
-        <KeyValueList.Item label="Next step">{{ diagnosisOf(data).nextStep }}</KeyValueList.Item>
-      </KeyValueList>
+    <template #structured="{ part, data }">
+      <AiChatStructuredFields
+        :data="data"
+        :fields="sampleDiagnosisFields"
+        :streaming="part.status === 'streaming'"
+        aria-label="Workload diagnosis"
+      />
     </template>
   </AiChat>
 </template>

@@ -1,30 +1,23 @@
 <script setup lang="ts">
-  import KeyValueList from '@aziontech/ui/key-value-list'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
+  import {
+    type AiChatToolCallPart,
+    type AiChatToolResultPart,
+    toolOutputOf
+  } from '@aziontech/ui/utils/ai-chat'
 
   import AiChatDrawer from '../ai-chat-drawer.vue'
+  import AiChatStructuredFields from '../parts/ai-chat-structured-fields.vue'
   import {
-    type SampleDiagnosis,
-    sampleMetricsOf,
+    sampleDiagnosisFields,
     sampleMetricTools,
-    sampleToolViewMessages
+    sampleToolViewMessages,
+    type SampleWorkloadMetrics
   } from '../sample'
 
-  const diagnosisLabels: Record<keyof SampleDiagnosis, string> = {
-    cause: 'Cause',
-    origin: 'Origin',
-    firstSeen: 'First seen',
-    fix: 'Fix'
-  }
-
-  function diagnosisOf(data: unknown): [string, string][] {
-    if (!data || typeof data !== 'object') return []
-    const record = data as Record<string, unknown>
-    return Object.entries(diagnosisLabels).flatMap(([key, label]) =>
-      typeof record[key] === 'string' ? [[label, record[key] as string]] : []
-    )
-  }
+  const metricsOf = (call: AiChatToolCallPart, result?: AiChatToolResultPart) =>
+    toolOutputOf<SampleWorkloadMetrics>(call, result)
 </script>
 
 <template>
@@ -35,43 +28,36 @@
     <template #tool="{ call, result, status }">
       <StatTileGroup
         v-if="
-          call.name === 'get_workload_metrics' &&
-          status === 'success' &&
-          sampleMetricsOf(result?.content)
+          call.name === 'get_workload_metrics' && status === 'success' && metricsOf(call, result)
         "
         aria-label="Storefront, last hour"
       >
         <StatTile
           label="Requests / second"
-          :value="sampleMetricsOf(result?.content)?.requests"
+          :value="metricsOf(call, result)?.requests"
           unit="/s"
         />
         <StatTile
           label="Error rate"
-          :value="sampleMetricsOf(result?.content)?.errorRate"
+          :value="metricsOf(call, result)?.errorRate"
           unit="%"
           inverse
         />
         <StatTile
           label="Latency, p95"
-          :value="sampleMetricsOf(result?.content)?.latency"
+          :value="metricsOf(call, result)?.latency"
           unit="ms"
         />
       </StatTileGroup>
     </template>
-    <template #structured="{ data }">
-      <KeyValueList
-        v-if="diagnosisOf(data).length"
+    <template #structured="{ part, data }">
+      <AiChatStructuredFields
+        v-if="data && typeof data === 'object'"
+        :data="data"
+        :fields="sampleDiagnosisFields"
+        :streaming="part.status === 'streaming'"
         aria-label="Diagnosis"
-      >
-        <KeyValueList.Item
-          v-for="[label, value] in diagnosisOf(data)"
-          :key="label"
-          :label="label"
-        >
-          {{ value }}
-        </KeyValueList.Item>
-      </KeyValueList>
+      />
     </template>
   </AiChatDrawer>
 </template>
