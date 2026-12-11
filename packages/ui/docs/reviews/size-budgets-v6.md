@@ -6007,3 +6007,21 @@ Budget-raise: table-root 3.5 KB → 3.65 KB (measured 3.59 KB): the viewport scr
 Budget-raise: data-table 67.35 KB → 67.55 KB (measured 67.47 KB): the viewport scroll padding follows the frozen start columns that `useScrollEdges` now measures, so a focused or tapped control never sits under a frozen column, and the head cell keeps the sort button's touch area clear of the resize handle.
 
 Budget-raise: data-grid 14.45 KB → 14.55 KB (measured 14.49 KB): the viewport scroll padding follows the frozen start columns that `useScrollEdges` now measures, so a focused or tapped control never sits under a frozen column, and the head cell keeps the sort button's touch area clear of the resize handle.
+
+## Run phase 1-2, integration fixes (2026-12-11)
+
+The baseline review of the integration branch found the console rail leaving its current entry under the scroll fade, link cells running over the next column, and the sidebar opening only the last section seeded open; the fixes, and the table's start-frozen measurement, add a few bytes to the entries below.
+
+Budget-raise: console-layout-root 97.25 KB → 97.35 KB (measured 97.30 KB): the console rail reveals its current entry clear of the scroll fade and centres it when it is not (`reveal-active`), and the SidebarMenu inside it opens every section seeded with `defaultOpen` in the same tick.
+
+Budget-raise: site-layout 96 KB → 96.05 KB (measured 96.02 KB): it renders the SidebarMenu, which now opens every section seeded with `defaultOpen` in the same tick, and the console rail reveal that keeps the current entry clear of the scroll fade.
+
+Budget-raise: console-application-scene 127.05 KB → 127.3 KB (measured 127.24 KB): its table keeps the sort button's 44px touch area clear of frozen columns (`useScrollEdges` measures the start-frozen columns), its link cells truncate inside narrow columns, and its rail reveals the current entry clear of the scroll fade.
+
+Budget-raise: listing-index-section 50.4 KB → 50.65 KB (measured 50.58 KB): its table measures the start-frozen columns for the viewport scroll padding (`useScrollEdges`), so a focused or tapped control never sits under a frozen column, and its link cells truncate inside narrow columns.
+
+Budget-raise: listing-table-section 28.85 KB → 28.95 KB (measured 28.92 KB): its table measures the start-frozen columns for the viewport scroll padding (`useScrollEdges`), so a focused or tapped control never sits under a frozen column, and its link cells truncate inside narrow columns.
+
+Budget-raise: table 10.9 KB → 10.95 KB (measured 10.91 KB): the compound Table carries the start-frozen column measurement of `useScrollEdges` (viewport scroll padding, WCAG 2.4.11) and the coarse-pointer head cell that keeps the sort button's touch area clear of the resize handle.
+
+Budget-raise: sidebar-menu-root 21.85 KB → 21.9 KB (measured 21.86 KB): SidebarMenu opens every section seeded with `defaultOpen` in the same tick: it keeps the keys pending in that tick instead of reading the model each one has not written yet.
