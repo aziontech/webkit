@@ -1,46 +1,25 @@
 import { ref } from 'vue'
 
-export type Resource = {
-  id: string
-  name: string
-  domain: string
-  domains: string[]
-  domainCount: number
-  status: 'Live' | 'Inactive'
-  owner: string
+import { sampleResources } from '../blocks/table-view.sample'
+import type { TableViewResource } from '../blocks/table-view.vue'
+
+export type Resource = TableViewResource & {
   createdAt: Date
-  modifiedAt: Date
-  lastModified: string
   dnssec: boolean
   deployed: boolean
 }
 
-const OWNERS = ['Amy Chen', 'Ben Carter', 'Chloe Park', 'David Kim', 'Ella Grant', 'Frank Miller']
+const CREATOR = 'Amy Chen'
 
-const REFERENCE = Date.UTC(2026, 10, 10, 12)
-const AGES = ['just now', '3 weeks ago', '1 month ago', '2 months ago', '3 months ago']
-
-function seed(n: number): Resource {
-  const name = `resource-${String(n).padStart(2, '0')}`
-  const domain = `${name}.example.com`
-  const aliases = Array.from({ length: n * 3 }, (_, j) => `${name}-alias-${j + 1}.example.com`)
-  return {
-    id: String(1020482 + n * 173),
-    name,
-    domain,
-    domains: [domain, ...aliases],
-    domainCount: aliases.length,
-    status: n === 7 ? 'Inactive' : 'Live',
-    owner: OWNERS[n % OWNERS.length],
-    createdAt: new Date(REFERENCE - (n - 1) * 18 * 86_400_000),
-    modifiedAt: new Date(REFERENCE - (n - 1) * 18 * 86_400_000),
-    lastModified: AGES[Math.min(n - 1, AGES.length - 1)],
-    dnssec: n % 2 === 0,
+export const resources = ref<Resource[]>(
+  sampleResources.map((resource, index) => ({
+    ...resource,
+    domains: [...resource.domains],
+    createdAt: resource.modifiedAt,
+    dnssec: index % 2 === 1,
     deployed: true
-  }
-}
-
-export const resources = ref<Resource[]>(Array.from({ length: 8 }, (_, i) => seed(i + 1)))
+  }))
+)
 
 let nextId = 1030000
 
@@ -56,12 +35,10 @@ export function createResource(input: { name: string; domain: string; dnssec: bo
     name: input.name,
     domain: input.domain,
     domains: [input.domain],
-    domainCount: 0,
     status: 'Inactive',
-    owner: OWNERS[0],
+    owner: CREATOR,
     createdAt: now,
     modifiedAt: now,
-    lastModified: 'just now',
     dnssec: input.dnssec,
     deployed: false
   }
@@ -83,7 +60,6 @@ export function cloneResource(id: string): Resource | undefined {
     name,
     createdAt: now,
     modifiedAt: now,
-    lastModified: 'just now',
     status: 'Inactive',
     deployed: false
   }
@@ -98,7 +74,7 @@ export function cloneResource(id: string): Resource | undefined {
 
 export function updateResource(id: string, patch: Partial<Resource>) {
   resources.value = resources.value.map((item) =>
-    item.id === id ? { ...item, ...patch, modifiedAt: new Date(), lastModified: 'just now' } : item
+    item.id === id ? { ...item, ...patch, modifiedAt: new Date() } : item
   )
 }
 

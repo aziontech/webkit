@@ -144,7 +144,7 @@ Both areas render outside the console shell (`meta: { shell: 'focused' }`); thei
 | `/app/auth/sign-up`               | `auth/auth-sign-in` SignUp                 | Work email and password, then Check your inbox; the same answer for an address that already has an account         |
 | `/app/auth/verify?email=`         | `auth/auth-sign-in` CheckInbox             | Where the link went, Resend email, Return to sign in                                                               |
 | `/app/auth/two-step?email=`       | `auth/auth-sign-in` MfaCode                | 6-digit code or a recovery code; an accepted code opens `/resources`                                               |
-| `/app/auth/invite/acme-developer` | `auth/auth-sign-in` parts                  | Join Acme: full name and password, Accept invitation opens `/resources`; `/invite/expired` explains who to ask     |
+| `/app/auth/invite/acme-developer` | `auth/auth-sign-in` Invite                 | Join Acme: full name and password, Accept invitation opens `/resources`; `/invite/expired` explains who to ask     |
 | `/docs`                           | `shell/shell-docs` Landing                 | Docs home in `DocLayout`: rail, search (⌘K) and footer                                                             |
 | `/docs/guides/first-deploy`       | `shell/shell-docs` Article                 | The guide, with the outline                                                                                        |
 | `/docs/reference/request-rules`   | `shell/shell-docs` Reference               | One API reference page                                                                                             |
@@ -158,14 +158,12 @@ the password field), `locked@example.com` a locked account, `limited@example.com
 
 Content changes in the copies (`npx @aziontech/ui diff <file>`):
 
-- `auth-sign-in.sign-in-copy.ts` gains the words of the SignUp, CheckInbox and MfaCode cards and of
-  three outcomes the block does not name (`locked`, `rate-limited`, `link-expired`), in en, pt-BR
-  and es; `auth-sign-in.sign-in-rules.ts` and the unions in `auth-sign-in.vue` list them.
+- `auth-sign-in.sign-in-copy.ts` keeps the older key names the SignUp, CheckInbox and MfaCode cards
+  read (`mfaAppLabel`, `createPassword`…), in en, pt-BR and es. The `locked`, `rate-limited` and
+  `link-expired` outcomes are the block's own.
 - `auth-sign-in-sign-up-card.vue` reads the copy table, takes `loading` and emits `submit` instead of
   answering with its own timer; `auth-sign-in-check-inbox.vue` takes the `email`, and
   `auth-sign-in-mfa-code-card.vue` the `account`, emitting `verified`; the variants pass the hrefs.
-- `auth-sign-in.vue` clears the password error on Forgot your password?, so a 401 before a reset is
-  gone when the reset returns to the password step.
 - `auth-sign-in-sign-in-frame.vue` stops above the demo bar (`h-(--demo-viewport-height)`).
 - `shell-docs.vue` takes its data as props (the sample is removed), passes a `search` slot and
   `search-select` through, and binds the theme and language with `v-model`; the Landing, Article
@@ -243,7 +241,7 @@ To update after a release, run `npx @aziontech/ui check --strict`; for each bloc
 and reapply the content changes listed above.
 
 Outside this repository the same commands are `npx @aziontech/ui add <block>`. The shared
-pieces are small: `src/lib/navigation.ts` (the rail and palette data), `src/lib/store.ts` (the resources), `src/lib/deploy.ts` (the deploy run and its
+pieces are small: `src/lib/navigation.ts` (the rail and palette data), `src/lib/store.ts` (the resources, seeded from the `view/view-table` sample the table copy brings), `src/lib/deploy.ts` (the deploy run and its
 toast), `src/lib/assistant.ts` (the assistant's canned answers), `src/lib/assistant-model.ts` (TanStack AI's `fakeText` model behind `useChat`, run in the browser with no server or key, with a deployment tool that asks for approval and a `get_metrics` client tool that runs in the browser, and a structured answer (`chat({ outputSchema, stream: true })` on a fake model that writes the schema's JSON as its answer, the way a provider with native structured output does); the pages draw the tool result with the block's `tool` slot as a `StatTileGroup` (`src/components/assistant-metrics.vue`), loading while the tool runs, leave every other tool to its row, and draw the structured answer with the `structured` slot as a `KeyValueList` that fills in while it streams (`src/components/assistant-diagnosis.vue`); a `render_ui` tool whose arguments stream in pieces draws the model's own view with `GenerativeView` from the partial arguments (`src/components/assistant-generated-view.vue`, trees in `src/lib/assistant-views.ts`), and a generated action runs only when `src/lib/assistant-actions.ts` allows it: `purge_cache` sends a prompt the model answers with a `purge_cache` call that asks for approval, any other action shows a toast and runs nothing), `src/lib/settings.ts` (theme, direction, language) and `src/router.ts`. Styles come in through
 `src/azion-ui.css` (the theme, `@aziontech/ui/styles` and the `azion-ui.sources.css` the Azion UI Vite plugin writes from the demos' imports, the setup `azion-ui init` gives an app) and `src/styles/main.css` (the app's own base styles), and the app
 lints with the strict `@aziontech/ui/eslint-plugin` preset and the Azion UI Stylelint config. Blocks import their images from `@aziontech/ui/assets/<file>`, so the demos have no public folder.

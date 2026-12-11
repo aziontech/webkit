@@ -8,6 +8,11 @@ export const SIGN_IN_COPY = {
       'Sign-in is unavailable right now. What you entered is kept; retry in a few minutes.',
     serverError: 'Sign-in failed on our side. You are still signed out. Error 500.',
     timeout: 'The server did not answer in time. Your session may already be open.',
+    locked:
+      'This account is locked after too many failed sign-ins. Reset your password to unlock it now, or wait 30 minutes.',
+    rateLimited: 'Too many sign-in attempts from this browser. Wait a minute and retry.',
+    linkExpired:
+      "This reset link expired or was already used. Enter your email and we'll send a new one.",
     sessionExpired: 'Your session expired. Sign in again to pick up where you left off.',
     signedIn: 'Signed in.',
     passwordUpdated: 'Password updated. Sign in with the new one.',
@@ -168,6 +173,11 @@ export const SIGN_IN_COPY = {
       'O login está indisponível no momento. O que você digitou foi mantido; tente de novo em alguns minutos.',
     serverError: 'O login falhou do nosso lado. Você continua desconectado. Erro 500.',
     timeout: 'O servidor não respondeu a tempo. Sua sessão pode já estar aberta.',
+    locked:
+      'Esta conta foi bloqueada depois de muitas tentativas de login com falha. Redefina sua senha para desbloquear agora, ou aguarde 30 minutos.',
+    rateLimited: 'Muitas tentativas de login neste navegador. Aguarde um minuto e tente de novo.',
+    linkExpired:
+      'Este link de redefinição expirou ou já foi usado. Digite seu e-mail e enviaremos um novo.',
     sessionExpired: 'Sua sessão expirou. Entre de novo para continuar de onde parou.',
     signedIn: 'Login feito.',
     passwordUpdated: 'Senha atualizada. Entre com a nova senha.',
@@ -331,6 +341,12 @@ export const SIGN_IN_COPY = {
       'El inicio de sesión no está disponible ahora. Lo que escribiste se conserva; vuelve a intentarlo en unos minutos.',
     serverError: 'El inicio de sesión falló de nuestro lado. Sigues sin sesión. Error 500.',
     timeout: 'El servidor no respondió a tiempo. Puede que tu sesión ya esté abierta.',
+    locked:
+      'Esta cuenta está bloqueada tras demasiados intentos fallidos. Restablece tu contraseña para desbloquearla ahora, o espera 30 minutos.',
+    rateLimited:
+      'Demasiados intentos de inicio de sesión desde este navegador. Espera un minuto y vuelve a intentarlo.',
+    linkExpired:
+      'Este enlace de restablecimiento caducó o ya se usó. Ingresa tu correo y te enviaremos uno nuevo.',
     sessionExpired: 'Tu sesión caducó. Inicia sesión de nuevo para seguir donde lo dejaste.',
     signedIn: 'Sesión iniciada.',
     passwordUpdated: 'Contraseña actualizada. Inicia sesión con la nueva.',

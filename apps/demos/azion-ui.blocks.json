@@ -421,6 +421,33 @@
       "version": "5.13.0",
       "files": [
         {
+          "path": "src/blocks/auth-sign-in-accept-invite-card.vue",
+          "source": "blocks/auth/auth-sign-in/parts/accept-invite-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/invite-copy": "./auth-sign-in.invite-copy",
+            "../lib/sign-in-copy": "./auth-sign-in.sign-in-copy",
+            "../lib/sign-in-rules": "./auth-sign-in.sign-in-rules",
+            "./auth-card.vue": "./auth-sign-in-auth-card.vue",
+            "./password-field.vue": "./auth-sign-in-password-field.vue",
+            "./sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue"
+          },
+          "checksum": "sha256:b9993bfb0df2e891624891895c29a9f8ad8ead6e35d98a55b3f8054ccb908808"
+        },
+        {
+          "path": "src/blocks/auth-sign-in-accept-invite.vue",
+          "source": "blocks/auth/auth-sign-in/accept-invite.vue",
+          "variant": "Data",
+          "imports": {
+            "./lib/invite-copy": "./auth-sign-in.invite-copy",
+            "./lib/sign-in-copy": "./auth-sign-in.sign-in-copy",
+            "./parts/accept-invite-card.vue": "./auth-sign-in-accept-invite-card.vue",
+            "./parts/sign-in-footer.vue": "./auth-sign-in-sign-in-footer.vue",
+            "./parts/sign-in-frame.vue": "./auth-sign-in-sign-in-frame.vue"
+          },
+          "checksum": "sha256:9c1cdeea9ee03d8e67dcaefd88573e02dc5a66325e4f2176e216a9ea84ef91e7"
+        },
+        {
           "path": "src/blocks/auth-sign-in-auth-card.vue",
           "source": "blocks/auth/auth-sign-in/parts/auth-card.vue",
           "variant": "Data",
@@ -586,6 +613,15 @@
           "source": "blocks/auth/auth-sign-in/parts/step-back.vue",
           "variant": "Data",
           "checksum": "sha256:b1d7b2aae71c3d10759d7c4fa8baa25a0d241c5a55fdc55d04178254c08c4b85"
+        },
+        {
+          "path": "src/blocks/auth-sign-in.invite-copy.ts",
+          "source": "blocks/auth/auth-sign-in/lib/invite-copy.ts",
+          "variant": "Data",
+          "imports": {
+            "../parts/accept-invite-card.vue": "./auth-sign-in-accept-invite-card.vue"
+          },
+          "checksum": "sha256:90e4971706cdd725dfa1bfac89c355d277370fc53b24b8ba7fd15201e92242da"
         },
         {
           "path": "src/blocks/auth-sign-in.sign-in-copy.ts",
