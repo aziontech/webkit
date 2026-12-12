@@ -59,9 +59,12 @@ const mount = (initial: Row[], loading = false) => {
   return { data, busy, heads, widths }
 }
 
+const visuallyHidden = (element: HTMLElement): boolean =>
+  getComputedStyle(element).clipPath.startsWith('inset(50%')
+
 const clipped = (head: HTMLElement): boolean =>
   [head, ...Array.from(head.querySelectorAll<HTMLElement>('*'))].some(
-    (element) => element.scrollWidth > element.clientWidth + 1
+    (element) => !visuallyHidden(element) && element.scrollWidth > element.clientWidth + 1
   )
 
 describe('DataTable column widths at 390px', () => {

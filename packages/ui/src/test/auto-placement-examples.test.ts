@@ -32,9 +32,13 @@ describe('side="auto" examples resolve differently inside their scrolling list',
   })
 
   it('Tooltip: the first row has no room above and opens below, the second opens above', async () => {
-    render(TooltipAutoPlacement)
+    const { getAllByRole } = render(TooltipAutoPlacement)
+    const first = getAllByRole('button')[0]!
 
-    await userEvent.keyboard('{Tab}')
+    for (let step = 0; step < 3 && document.activeElement !== first; step++) {
+      await userEvent.keyboard('{Tab}')
+    }
+    expect(document.activeElement).toBe(first)
     await waitFor(() => expect(sideOf('[role="tooltip"]')).toBe('bottom'))
     await userEvent.keyboard('{Tab}')
     await waitFor(() => {

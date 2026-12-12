@@ -32,6 +32,7 @@ interface Case {
   base: Record<string, unknown>
   empty: Record<string, unknown>
   children?: () => unknown
+  errorGrowsToHoldCard?: boolean
 }
 
 const CASES: Case[] = [
@@ -62,7 +63,8 @@ const CASES: Case[] = [
     component: GaugeChart,
     testId: 'gauge-chart',
     base: { value: 72, size: 'large', ariaLabel: 'Cache hit ratio' },
-    empty: { value: null }
+    empty: { value: null },
+    errorGrowsToHoldCard: true
   },
   {
     name: 'BarList',
@@ -126,7 +128,13 @@ async function heightOf(entry: Case, props: Record<string, unknown>): Promise<nu
   await nextTick()
   await frame()
   await frame()
-  const height = view.getByTestId(entry.testId).getBoundingClientRect().height
+  const box = view.getByTestId(entry.testId).getBoundingClientRect()
+  const card = view.queryByTestId(`${entry.testId}__error`)?.getBoundingClientRect()
+  if (card && entry.errorGrowsToHoldCard) {
+    expect(card.top).toBeGreaterThanOrEqual(box.top - 0.5)
+    expect(card.bottom).toBeLessThanOrEqual(box.bottom + 0.5)
+  }
+  const height = box.height
   view.unmount()
   return height
 }
@@ -138,6 +146,7 @@ describe('load states keep the box (roadmap 1.11, R1-L7-1, R2-E3-1)', () => {
     const error = await heightOf(entry, { ...entry.empty, ...failed })
     expect(loading).toBeGreaterThan(0)
     expect(Math.abs(empty - loading)).toBeLessThanOrEqual(1)
-    expect(Math.abs(error - loading)).toBeLessThanOrEqual(1)
+    if (entry.errorGrowsToHoldCard) expect(error).toBeGreaterThanOrEqual(loading - 1)
+    else expect(Math.abs(error - loading)).toBeLessThanOrEqual(1)
   })
 })

@@ -50,16 +50,16 @@
               title=""
             >
               <template #title>
-                <Skeleton
-                  width="7rem"
-                  height="0.875rem"
-                />
-              </template>
-              <template #description>
-                <Skeleton
-                  :width="row"
-                  height="0.75rem"
-                />
+                <div class="flex flex-col gap-(--spacing-2xs)">
+                  <Skeleton
+                    width="7rem"
+                    height="0.875rem"
+                  />
+                  <Skeleton
+                    :width="row"
+                    height="0.75rem"
+                  />
+                </div>
               </template>
               <Skeleton height="2.5rem" />
             </SettingsRow>

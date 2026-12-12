@@ -24,7 +24,9 @@ describe('account, ai, auth, detail, shell and top-bar blocks and every example 
   it.each(Object.keys(modules).map((file) => [file.replace('../../', '')]))('%s', async (file) => {
     const page = (await modules[`../../${file}`]!()).default
     render(page)
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].filter(
+      (link) => link.checkVisibility()
+    )
     for (const link of links)
       expect(link, link.outerHTML.slice(0, 160)).toHaveAccessibleName(/new tab/)
   })

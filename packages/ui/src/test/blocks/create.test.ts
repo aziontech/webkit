@@ -123,20 +123,27 @@ describe('create blocks, styled', () => {
     ).toBeLessThan(2)
   })
 
-  it('ends the Add origin drawer on an end-aligned button, not a full-width bar, on a phone', async () => {
+  it('shares the Add origin drawer footer row between Cancel and the primary action, ending on the primary, on a phone', async () => {
     await atWidth(390)
     render(CreateDrawerItemRows)
     await fireEvent.click(screen.getByRole('button', { name: 'Add origin' }))
     const dialog = await screen.findByRole('dialog')
-    const submit = [...dialog.querySelectorAll<HTMLButtonElement>('button[type="submit"]')].at(-1)!
-    const footer = submit.parentElement!
-    expect(submit.getBoundingClientRect().width).toBeLessThan(
-      footer.getBoundingClientRect().width * 0.75
-    )
-    expect(
-      Math.abs(footer.getBoundingClientRect().right - submit.getBoundingClientRect().right)
-    ).toBeLessThan(2)
+    const footer = await waitFor(() => within(dialog).getAllByTestId('panel-footer').at(-1)!)
+    const buttons = [...footer.querySelectorAll<HTMLButtonElement>(':scope > button')]
+    expect(buttons.map((button) => button.type)).toEqual(['button', 'submit'])
+    const [cancel, submit] = buttons.map((button) => button.getBoundingClientRect())
+    const box = footer.getBoundingClientRect()
+    const style = getComputedStyle(footer)
+    const contentStart = box.left + parseFloat(style.paddingLeft)
+    const contentEnd = box.right - parseFloat(style.paddingRight)
+    expect(submit!.width).toBeLessThan(box.width * 0.75)
+    expect(cancel!.width).toBeGreaterThan(box.width * 0.25)
+    expect(Math.round(cancel!.top)).toBe(Math.round(submit!.top))
+    expect(submit!.left).toBeGreaterThan(cancel!.right)
+    expect(Math.abs(cancel!.left - contentStart)).toBeLessThan(1)
+    expect(Math.abs(contentEnd - submit!.right)).toBeLessThan(1)
   })
+
   it('lines the drawer save error up with the fields below it', async () => {
     await atWidth(1280)
     render(CreateDrawerSaveError)

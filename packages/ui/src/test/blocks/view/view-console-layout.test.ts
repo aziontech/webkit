@@ -109,8 +109,8 @@ describe('view blocks — right-to-left values', () => {
     cleanup()
     const query = render(QueryEditorQuery)
     await settle()
-    const sql = [...query.container.querySelectorAll<HTMLElement>('.text-label-code-sm')].find(
-      (el) => el.textContent?.trim().startsWith('SELECT')
+    const sql = [...query.container.querySelectorAll<HTMLElement>('[title^="SELECT"] span')].find(
+      (el) => el.children.length === 0 && el.textContent?.trim().startsWith('SELECT')
     )
     expect(sql).toBeTruthy()
     expect(getComputedStyle(sql!).direction).toBe('ltr')

@@ -70,14 +70,15 @@ const parts = (container: Element, id: string) => ({
   end: container.querySelector<HTMLElement>(`[data-testid="${id}__fade-end"]`)
 })
 
-const endCue = (container: Element, id: string, dir: 'ltr' | 'rtl'): DOMRect => {
+const cueOf = (cell: Element): HTMLElement =>
+  cell.querySelector<HTMLElement>(':scope > [data-slot="table-frozen-cue"]')!
+
+const endCue = (container: Element, id: string): DOMRect => {
   const { end } = parts(container, id)
   if (end) return end.getBoundingClientRect()
-  const cell = container.querySelector<HTMLElement>('td[data-frozen="end"], th[data-frozen="end"]')!
-  const box = cell.getBoundingClientRect()
-  const width = Number.parseFloat(getComputedStyle(cell, '::before').width)
-  const left = dir === 'rtl' ? box.right : box.left - width
-  return new DOMRect(left, box.top, width, box.height)
+  return cueOf(
+    container.querySelector('td[data-frozen="end"], th[data-frozen="end"]')!
+  ).getBoundingClientRect()
 }
 
 const scrollTo = async (viewport: HTMLElement, dir: 'ltr' | 'rtl', where: 'middle' | 'end') => {
@@ -231,12 +232,12 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
       const frozen = Array.from(
         container.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen="end"]')
       ).map((el) => el.getBoundingClientRect())
-      const fade = endCue(container, 'data-table', dir)
+      const fade = endCue(container, 'data-table')
       if (dir === 'rtl') expect(fade.left).toBeCloseTo(Math.max(...frozen.map((r) => r.right)), 0)
       else expect(fade.right).toBeCloseTo(Math.min(...frozen.map((r) => r.left)), 0)
       for (const row of container.querySelectorAll<HTMLElement>('tbody tr')) {
         const cell = row.querySelector<HTMLElement>('td[data-frozen="end"]')!
-        const cue = getComputedStyle(cell, '::before')
+        const cue = getComputedStyle(cueOf(cell))
         expect(cue.backgroundImage).toContain(getComputedStyle(cell).backgroundColor)
       }
       const fills = Array.from(
@@ -423,7 +424,7 @@ describe('a column cut at the end edge never shows a partial value', () => {
         const { viewport } = parts(container, id)
         const dir = getComputedStyle(viewport).direction === 'rtl' ? 'rtl' : 'ltr'
         const edge = endEdge(viewport, dir)
-        const fade = endCue(container, id, dir)
+        const fade = endCue(container, id)
         const covered = dir === 'rtl' ? fade.right : fade.left
         for (const head of viewport.querySelectorAll<HTMLElement>('th, [role=columnheader]')) {
           if (head.dataset['frozen']) continue

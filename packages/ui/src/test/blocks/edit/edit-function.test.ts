@@ -14,7 +14,7 @@ import FunctionEditorLoading from '../../../../blocks/edit/edit-function/variant
 import FunctionEditorSaving from '../../../../blocks/edit/edit-function/variants/saving.vue'
 import FunctionEditorTestRun from '../../../../blocks/edit/edit-function/variants/test-run.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
-import { announced } from '../../announcer'
+import { clearAnnouncer, recordAnnouncements } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -34,6 +34,7 @@ const buttonIn = (root: Document | HTMLElement, text: string) =>
   ) as HTMLButtonElement
 
 afterEach(() => {
+  clearAnnouncer()
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
 })
@@ -45,8 +46,13 @@ describe('edit-function#Arguments', () => {
     expect(
       (view.getByRole('button', { name: 'Move defaultFormat up' }) as HTMLButtonElement).disabled
     ).toBe(true)
+    const announcements = recordAnnouncements()
     await userEvent.click(up)
-    await waitFor(() => expect(announced()).toBe('quality moved to position 1 of 2.'))
+    await waitFor(() => expect(announcements.messages[0]).toBe('quality moved to position 1 of 2.'))
+    await waitFor(() =>
+      expect(announcements.messages.slice(1)).toEqual(['You have unsaved changes.'])
+    )
+    announcements.stop()
     expect(view.container.querySelector('[role="button"]')).toBeNull()
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Move quality down')

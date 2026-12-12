@@ -35,9 +35,7 @@
       class="w-full"
     >
       <template #default>
-        <div
-          class="flex flex-col items-center gap-(--spacing-6) px-(--spacing-8) py-(--spacing-12)"
-        >
+        <div class="flex flex-col items-center gap-(--spacing-xl) p-(--spacing-xl)">
           <Skeleton
             width="var(--size-10)"
             height="var(--size-10)"

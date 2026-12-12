@@ -67,7 +67,7 @@
   const domains = computed(() => service.value.domains)
   const { formatDate } = useLocale()
   const created = computed(() =>
-    formatDate(service.value.createdAt, { month: 'short', day: 'numeric' })
+    formatDate(service.value.createdAt, { month: 'short', day: 'numeric', timeZone: 'UTC' })
   )
 
   const onEnvironmentSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {

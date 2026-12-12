@@ -611,15 +611,17 @@ describe('edit-resource tab set (A6-W7-4)', () => {
   it('draws the five tabs of the resource overview, on Settings, and hands any other tab back', async () => {
     const view = render(EditResource)
     const detail = render(DetailResource)
+    const viewEl = view.container as HTMLElement
+    const detailEl = detail.container as HTMLElement
     const shared = ['Overview', 'Versions', 'Build', 'Deployments', 'Settings']
-    expect(tabNames(view.container)).toEqual(shared)
-    expect(tabNames(detail.container)).toEqual(shared)
+    expect(tabNames(viewEl)).toEqual(shared)
+    expect(tabNames(detailEl)).toEqual(shared)
     expect(
-      within(view.container).getByRole('tab', { name: 'Settings' }).getAttribute('aria-selected')
+      within(viewEl).getByRole('tab', { name: 'Settings' }).getAttribute('aria-selected')
     ).toBe('true')
-    await fireEvent.click(within(view.container).getByRole('tab', { name: 'Versions' }))
+    await fireEvent.click(within(viewEl).getByRole('tab', { name: 'Versions' }))
     expect(view.emitted('update:tab')).toEqual([['versions']])
-    await fireEvent.click(within(detail.container).getByRole('tab', { name: 'Settings' }))
+    await fireEvent.click(within(detailEl).getByRole('tab', { name: 'Settings' }))
     expect(detail.emitted('update:tab')).toEqual([['settings']])
   })
 })

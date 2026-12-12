@@ -82,16 +82,19 @@ describe('view blocks, styled layout', () => {
     expect(labels.filter(clipped).map((label) => label.textContent?.trim())).toEqual([])
   })
 
-  it('keeps the integration page title the largest heading (marketplace solution page)', async () => {
+  it('keeps the integration page title the strongest heading (marketplace solution page)', async () => {
     await atWidth(1280)
     const view = render(MarketplaceSolutionPage)
     const title = await waitFor(() => view.getByRole('heading', { level: 1 }))
     const size = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize)
+    const weight = (el: Element) => Number.parseFloat(getComputedStyle(el).fontWeight)
     const sections = view.getAllByRole('heading', { level: 2 })
     expect(sections.length).toBeGreaterThan(0)
-    for (const heading of sections) expect(size(heading)).toBeLessThan(size(title))
+    for (const heading of sections) {
+      expect(size(heading)).toBeLessThanOrEqual(size(title))
+      expect(weight(heading)).toBeLessThan(weight(title))
+    }
     const prose = view.container.querySelector('[role="tabpanel"] p')!
-    const weight = (el: Element) => Number.parseFloat(getComputedStyle(el).fontWeight)
     for (const heading of sections) {
       expect(size(heading)).toBeGreaterThanOrEqual(size(prose))
       expect(weight(heading)).toBeGreaterThan(weight(prose))

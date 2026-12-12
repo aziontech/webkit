@@ -29,8 +29,10 @@ describe('clipped content', () => {
 
   it('keeps the state-first-use loading rows apart on a phone', () => {
     const view = render(() => h('div', { style: 'width: 358px' }, [h(FirstUseLoading)]))
-    const rows = view.container.querySelectorAll<HTMLElement>('[data-slot="item"]')
-    expect(rows.length).toBeGreaterThan(0)
+    const rows = view.container.querySelectorAll<HTMLElement>(
+      '[data-slot="item-list"] [data-slot="item"]'
+    )
+    expect(rows.length).toBe(3)
     for (const row of rows) {
       const bars = [...row.querySelectorAll('[data-slot="item-content"] [data-testid="skeleton"]')]
       const action = row.querySelector('[data-slot="item-actions"] [data-testid="skeleton"]')!
@@ -55,7 +57,7 @@ describe('clipped content', () => {
     expect(headers.length).toBeGreaterThan(0)
     for (const header of headers) {
       const key = header.querySelector<HTMLElement>(
-        '[data-slot="item-content"] .text-label-code-sm'
+        '[data-slot="item-content"] .text-body-code-sm'
       )!
       expect(key.textContent?.trim()).not.toBe('')
       expect(key.getBoundingClientRect().width).toBeGreaterThan(0)

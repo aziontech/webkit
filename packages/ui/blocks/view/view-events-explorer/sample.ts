@@ -25,7 +25,7 @@ export const sampleCategories: EventsExplorerFieldCategory[] = [
 
 export const sampleFields: EventsExplorerField[] = [
   { id: 'time', label: 'Time', core: true, minWidth: 152, mono: true },
-  { id: 'level', label: 'Level', core: true, minWidth: 104 },
+  { id: 'level', label: 'Level', core: true, minWidth: 96 },
   { id: 'sourceLabel', label: 'Source', core: true, minWidth: 120 },
   { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
   { id: 'host', label: 'Host', category: 'request', minWidth: 176, mono: true },
@@ -50,7 +50,7 @@ export const sampleFields: EventsExplorerField[] = [
   },
   { id: 'cacheStatus', label: 'Cache status', category: 'cache', minWidth: 136, mono: true },
   { id: 'country', label: 'Country', category: 'geolocation', minWidth: 104 },
-  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 160, mono: true },
+  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 152, mono: true },
   { id: 'ruleName', label: 'Rule', category: 'security', minWidth: 80 },
   { id: 'serviceName', label: 'Service', category: 'services', minWidth: 104, mono: true },
   {
