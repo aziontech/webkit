@@ -3,6 +3,7 @@
 
   import Checkbox from '../../../input/checkbox/checkbox.vue'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
+  import { useFrozenEndCue } from '../../table/composables/use-frozen-end-cue'
   import SlotOutlet from '../../table/parts/slot-outlet'
   import TableCaption from '../../table/table-caption/table-caption.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
@@ -44,6 +45,7 @@
   )
 
   const frameEl = ref<HTMLElement | null>(null)
+  useFrozenEndCue(frameEl, overflowEnd)
   const headBox = ref<{ top: number; height: number }>({ top: 0, height: 0 })
   watch(
     [overflowEnd, overflowEndInset, stacked],
@@ -65,7 +67,6 @@
     :data-testid="`${testId}__scroll`"
     :data-overflow-start="overflowStart > 0 && !stateShown ? '' : undefined"
     :data-overflow-end="overflowEnd > 0 && !stateShown ? '' : undefined"
-    :style="{ '--table-fade-end-width': `${overflowEnd}px` }"
     class="group/scroll relative flex min-h-0 min-w-0 flex-col"
   >
     <ScrollArea

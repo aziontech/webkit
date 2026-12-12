@@ -170,6 +170,7 @@
       v-if="hidden.length"
       :id="listId"
       popover="auto"
+      tabindex="-1"
       :data-testid="`${testId}__list`"
       :style="{ positionAnchor: anchorName }"
       :class="LIST_CLASS"

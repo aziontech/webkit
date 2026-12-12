@@ -139,17 +139,18 @@
     if (vertical.value && ctx.labelScale.value === 'linear') {
       return numericTicks() ?? spacedTicks(texts)
     }
-    const build = (every: number) =>
-      texts.flatMap((text, index): CategoryTick[] => {
-        if (index % every !== 0) return []
-        const at = layout.position(index)
+    const build = (every: number) => {
+      const ticks: CategoryTick[] = []
+      for (let index = 0; index < total; index += every) {
         let anchor: CategoryTick['anchor'] = 'middle'
         if (vertical.value && !layout.banded && total > 1) {
           if (index === 0) anchor = rtl.value ? 'end' : 'start'
           else if (index === total - 1) anchor = rtl.value ? 'start' : 'end'
         }
-        return [{ key: index, at, anchor, text }]
-      })
+        ticks.push({ key: index, at: layout.position(index), anchor, text: texts[index]! })
+      }
+      return ticks
+    }
     if (!vertical.value) return build(1)
     const first = Math.max(
       Math.ceil(total / Math.max(1, props.ticks)),

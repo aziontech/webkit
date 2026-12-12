@@ -188,7 +188,7 @@
     rowIndex === (props.sections[sectionIndex]?.rows.length ?? 0) - 1
 
   const PLAN_HEADER_CELL_CLASS =
-    'sticky top-(--layout-sticky-top) z-20 h-px border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
+    'sticky top-(--layout-sticky-top) z-20 h-full border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
     'lg:p-(--spacing-lg) font-normal max-lg:data-folded:hidden'
 
   const ROW_HEADER_CELL_CLASS =
@@ -214,7 +214,9 @@
     :filled="columns.length > 0"
     :framed="false"
   >
-    <table class="w-full table-auto border-separate border-spacing-0 text-start lg:table-fixed">
+    <table
+      class="h-px w-full table-auto border-separate border-spacing-0 text-start lg:table-fixed"
+    >
       <caption
         v-if="caption"
         class="sr-only"
@@ -222,7 +224,7 @@
         {{ caption }}
       </caption>
       <thead>
-        <tr>
+        <tr class="h-full">
           <th
             scope="col"
             class="sticky top-(--layout-sticky-top) z-20 border-b border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) text-start align-top lg:p-(--spacing-lg) font-normal"

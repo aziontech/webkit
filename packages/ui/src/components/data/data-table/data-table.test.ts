@@ -831,7 +831,11 @@ describe('DataTable', () => {
 
   describe('column resize — on by default, widths written when a drag ends', () => {
     const handles = (container: Element): HTMLElement[] =>
-      Array.from(container.querySelectorAll<HTMLElement>('th > span[aria-hidden="true"]'))
+      Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'th > span[aria-hidden="true"][class*="cursor-col-resize"]'
+        )
+      )
 
     const drag = async (handle: HTMLElement, by: number): Promise<void> => {
       const x = handle.getBoundingClientRect().left

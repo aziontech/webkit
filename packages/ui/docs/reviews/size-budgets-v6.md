@@ -6697,3 +6697,29 @@ Budget-raise: sidebar-menu-item 13.95 KB → 14 KB (measured 13.99 KB): a neutra
 Budget-raise: card-grid 2.64 KB → 2.85 KB (measured 2.81 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
 
 Budget-raise: card-grid-cell 1.57 KB → 1.8 KB (measured 1.78 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+## F12 leftovers, frozen-column sideways scroll (2026-12-12)
+
+Budget-raise: table-root 3.65 KB → 3.9 KB (measured 3.87 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle).
+
+Budget-raise: table 11.05 KB → 11.3 KB (measured 11.26 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle).
+
+Budget-raise: table-cell 1.25 KB → 1.3 KB (measured 1.28 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle).
+
+Budget-raise: listing-index-section 51.35 KB → 51.6 KB (measured 51.56 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle), through the Table it renders.
+
+Budget-raise: listing-table-section 29.4 KB → 29.65 KB (measured 29.60 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle), through the Table it renders.
+
+Budget-raise: console-application-scene 128.6 KB → 128.8 KB (measured 128.75 KB): the frozen end column's scroll cue is a span in each frozen end cell whose width `useFrozenEndCue` writes on the cue itself (and on cues mounted later), instead of a `--table-fade-end-width` variable on the scroll frame that restyled the whole table on every sideways scroll frame (data-table-frozen-sideways-scroll style recalc 2.35 → 0.14 of a full table restyle), through the Table it renders.
+
+## F12 leftovers, browser-suite triage (2026-12-12)
+
+Budget-raise: doc-layout 86.2 KB → 86.25 KB (measured 86.21 KB): PanelFooter keeps every action at least as wide as its content on a phone (`max-sm:*:min-w-fit!`) and Kbd no longer shrinks in a flex row (`shrink-0`), so a keycap never spills out of a squeezed footer button (the dark contrast failures of four block drawers), through the PanelFooter and Kbd it renders.
+
+Budget-raise: card-list 12.25 KB → 12.4 KB (measured 12.36 KB): the loading, empty and failed states share one height computed from the placeholder card anatomy (`--card-list-state-height`), so CardList keeps its box across its load states (load-states-size).
+
+Budget-raise: plan-comparison-section 44.15 KB → 44.2 KB (measured 44.15 KB): the header row and its cells take the full row height (`h-px` table, `h-full` row and cells), so every plan action lines up at the foot of the header row in Firefox too.
+
+Budget-raise: chart 27.6 KB → 27.65 KB (measured 27.60 KB): the category-axis stride search steps through the labels it keeps instead of filtering every label on each try (chart-10k mount 2049 → 210 ms), and the empty and failed placeholder ghost grows from a zero basis so GaugeChart keeps one height across its load states.
+
+Budget-raise: bar-list 9.7 KB → 9.75 KB (measured 9.70 KB): the shared chart placeholder ghost grows from a zero basis (`grow basis-0`), so a chart keeps one height across its loading, empty and failed states, through the ChartPlaceholder it renders.

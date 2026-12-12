@@ -164,7 +164,7 @@ describe('DocMarkdown', () => {
     expect(container.querySelector('[data-testid="tabs"]')?.hasAttribute('data-doc-block')).toBe(
       true
     )
-    expect(getByRole('tabpanel').textContent).toContain('Open Settings, then Domains.')
+    expect((await findByRole('tabpanel')).textContent).toContain('Open Settings, then Domains.')
     await user.click(getByRole('tab', { name: 'CLI' }))
     expect(getByRole('tab', { name: 'CLI' }).getAttribute('aria-selected')).toBe('true')
     expect(getByRole('tabpanel').textContent).toContain('Run the link command.')

@@ -65,13 +65,13 @@
     "data-[frozen=start]:after:content-[''] " +
     'group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-l ' +
     'rtl:group-data-[overflow-start]/scroll:data-[frozen=start]:after:bg-gradient-to-r ' +
-    'data-[frozen=start]:after:from-transparent data-[frozen=start]:after:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:pointer-events-none ' +
-    'data-[frozen=end]:before:absolute data-[frozen=end]:before:inset-y-0 ' +
-    "data-[frozen=end]:before:-start-(--table-fade-end-width) data-[frozen=end]:before:w-(--table-fade-end-width) data-[frozen=end]:before:content-[''] " +
-    'group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-r ' +
-    'rtl:group-data-[overflow-end]/scroll:data-[frozen=end]:before:bg-gradient-to-l ' +
-    'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))] data-[frozen=end]:before:to-[min(1.5rem,100%)] ' +
+    'data-[frozen=start]:after:from-transparent data-[frozen=start]:after:to-[var(--table-row-bg,var(--bg-surface))] ' +
     'data-[clickable]:cursor-pointer data-[clickable]:underline'
+
+  const FROZEN_CUE_CLASS =
+    'pointer-events-none absolute inset-y-0 end-full ' +
+    'group-data-[overflow-end]/scroll:bg-gradient-to-r rtl:group-data-[overflow-end]/scroll:bg-gradient-to-l ' +
+    'from-transparent to-[var(--table-row-bg,var(--bg-surface))] to-[min(1.5rem,100%)]'
 </script>
 
 <template>
@@ -88,6 +88,12 @@
     :data-clickable="clickable || null"
     :class="ROOT_CLASS"
   >
+    <span
+      v-if="frozen === 'end'"
+      aria-hidden="true"
+      data-slot="table-frozen-cue"
+      :class="FROZEN_CUE_CLASS"
+    />
     <slot />
   </td>
 </template>

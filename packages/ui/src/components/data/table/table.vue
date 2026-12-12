@@ -2,6 +2,7 @@
   import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
 
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
+  import { useFrozenEndCue } from './composables/use-frozen-end-cue'
   import { useTableFrame } from './composables/use-table-frame'
   import {
     type TableAppliedFilter,
@@ -139,6 +140,8 @@
     startInset: frozenStartInset,
     measure: measureEdges
   } = useScrollEdges(viewportEl, { columns: 'th' })
+  const scrollEl = ref<HTMLElement | null>(null)
+  useFrozenEndCue(scrollEl, overflowEnd)
 
   const ROOT_CLASS =
     '@container/table ' +
@@ -187,8 +190,8 @@
     <div
       :data-testid="`${testId}__scroll`"
       :data-overflow-start="overflowStart > 0 ? '' : undefined"
+      ref="scrollEl"
       :data-overflow-end="overflowEnd > 0 ? '' : undefined"
-      :style="{ '--table-fade-end-width': `${overflowEnd}px` }"
       class="group/scroll relative flex min-h-0 min-w-0 flex-col"
     >
       <div

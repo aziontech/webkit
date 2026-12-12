@@ -359,7 +359,7 @@ describe('StreamingResponse', () => {
     })
     const chips = getAllByRole('button', { name: 'Azion +1, sources 1, 2' })
     expect(chips).toHaveLength(2)
-    expect(chips[0]).toMatchTextContent('Azion+1')
+    expect(chips[0]).toMatchTextContent('Azion +1')
   })
 
   it('parses citation markers into one node per run of numbers', () => {
@@ -386,7 +386,7 @@ describe('StreamingResponse', () => {
     paragraph.querySelectorAll('[data-testid="sources-mark"]').forEach((mark) => mark.remove())
     const text = paragraph.textContent
     expect(text).toBe(
-      'Served by azion\u00A0azion.com. Then (see\u00A0example.com), more\u00A0azion.com+1; and\u00A0azion.com: done\u00A0example.com next'
+      'Served by azion\u00A0azion.com. Then (see\u00A0example.com), more\u00A0azion.com +1; and\u00A0azion.com: done\u00A0example.com next'
     )
   })
 

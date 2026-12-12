@@ -69,7 +69,7 @@
       <bdi
         v-else-if="hasValue()"
         dir="auto"
-        class="contents"
+        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
         :data-testid="`${testId}__value`"
         ><slot
       /></bdi>

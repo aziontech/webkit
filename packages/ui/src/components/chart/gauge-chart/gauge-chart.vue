@@ -228,7 +228,7 @@
     <div
       v-else-if="hasError || isEmpty"
       :data-size="size"
-      class="grid w-full data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
+      class="grid w-full grid-cols-1 data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
     >
       <div
         aria-hidden="true"

@@ -121,6 +121,13 @@
       : null
   )
   const SKELETONS = 6
+  const stateHeight = computed(() => {
+    const fields = Math.max(props.loadingFields, 0)
+    const card =
+      `2 * var(--spacing-md) + 2 * var(--border-width-default) + 1.25rem + var(--spacing-sm) + ` +
+      `${fields} * 1.25rem + ${Math.max(fields - 1, 0)} * var(--spacing-xs)`
+    return { '--card-list-state-height': `max(15rem, calc(2 * (${card}) + var(--spacing-sm)))` }
+  })
   const SKELETON_CARD_CLASS =
     'flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) ' +
     '@max-xl/card-list:nth-[n+3]:hidden @max-4xl/card-list:nth-[n+5]:hidden'
@@ -143,6 +150,7 @@
     :data-testid="testId"
     :data-selection="selectionMode"
     :aria-busy="loading || undefined"
+    :style="stateHeight"
     class="@container/card-list flex w-full min-w-0 flex-col gap-(--spacing-sm)"
   >
     <div
@@ -182,7 +190,7 @@
       v-if="loading"
       :aria-label="ariaLabel || t('cardList.label')"
       :data-testid="`${testId}__list`"
-      class="grid min-h-60 grid-cols-1 content-start gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
+      class="grid min-h-(--card-list-state-height) grid-cols-1 content-start gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
     >
       <li
         v-for="n in SKELETONS"
@@ -234,7 +242,7 @@
       :title="t('cardList.errorTitle')"
       :description="error"
       :data-testid="`${testId}__error`"
-      class="min-h-60"
+      class="min-h-(--card-list-state-height)"
     >
       <template
         v-if="hasListener('retry')"
@@ -328,7 +336,7 @@
     <div
       v-else
       :data-testid="`${testId}__empty`"
-      class="flex min-h-60 flex-col justify-center"
+      class="flex min-h-(--card-list-state-height) flex-col justify-center"
     >
       <slot name="empty">
         <EmptyState

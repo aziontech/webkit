@@ -104,9 +104,11 @@ describe('AgentQuestion', () => {
     })
     const field = getByRole('textbox', { name: 'Which domain should I use?' })
     expect(field).toHaveAttribute('placeholder', 'example.com')
-    expect(field).toHaveAttribute('dir', 'auto')
+    expect(field).not.toHaveAttribute('dir')
     expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
-    await userEvent.type(field, 'shop.example.com{Enter}')
+    await userEvent.type(field, 'shop.example.com')
+    expect(field).toHaveAttribute('dir', 'auto')
+    await userEvent.keyboard('{Enter}')
     const [event, value] = emitted<unknown[]>('submit')![0]!
     expect(event).toBeInstanceOf(Event)
     expect(value).toBe('shop.example.com')

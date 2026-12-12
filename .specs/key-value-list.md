@@ -3,7 +3,7 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 73b0f6912689657e057c40afbddba8cf2bc1341a756b9efbe86ccdb2917e7d8a
+checksum: e97efa961c1bf5cbaa6a87cd259410a097d30fa70b44917489369bd10503b10e
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-11
@@ -253,7 +253,7 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 ## Right-to-left
 
 - Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
-- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is `display: contents`. A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page, while composed values stay flex items of the `<dd>`, laid out in the page direction, and each value hugs its text at the page's start (or end, in `split`) edge.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge.
 
 ## Examples
 
