@@ -85,6 +85,9 @@ build:catalog` writes them into `catalog/demos.json` `flows` with the pages, blo
 each one runs, and `npx @aziontech/ui add flow/<name>` installs exactly those files into an app
 (`add flow` lists them). The demo bar's Flows menu is generated from the same list, so a new route
 shows up there once it is in a flow; `labels` names a route whose title is set at run time.
+The store is in memory, so a session can delete the seeded resource the resource and workload
+links open (`1020655`): the Flows menu and the index then open the first resource left, or the
+list when none is left (`liveResourcePath` in `src/lib/store.ts`), and a reload seeds it again.
 
 ## The demos gate
 

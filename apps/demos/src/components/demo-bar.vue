@@ -8,6 +8,7 @@
   import { useRouter } from 'vue-router'
 
   import { LOCALES, resolvedTheme, settings } from '../lib/settings'
+  import { liveResourcePath } from '../lib/store'
 
   const router = useRouter()
   const expanded = ref(false)
@@ -48,7 +49,7 @@
     items: flow.items
   }))
 
-  const onFlow = (_event: unknown, value: unknown) => router.push(String(value))
+  const onFlow = (_event: unknown, value: unknown) => router.push(liveResourcePath(String(value)))
   const toggleTheme = () => (settings.theme = resolvedTheme.value === 'dark' ? 'light' : 'dark')
   const toggleBar = () => (expanded.value = !expanded.value)
   const toggleDir = () => (settings.dir = settings.dir === 'rtl' ? 'ltr' : 'rtl')

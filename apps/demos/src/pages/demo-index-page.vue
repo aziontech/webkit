@@ -5,6 +5,8 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Table from '@aziontech/ui/table'
 
+  import { liveResourcePath } from '../lib/store'
+
   type DemoRoute = (typeof index.routes)[number]
 
   const DOCS = 'https://design.azion.run'
@@ -77,7 +79,7 @@
                     <RouterLink
                       v-if="route.url"
                       v-slot="{ href, navigate }"
-                      :to="route.url"
+                      :to="liveResourcePath(route.url)"
                       custom
                     >
                       <Link

@@ -39,11 +39,24 @@ export const resources = ref<Resource[]>([
   topologyResource
 ])
 
+const SEEDED_IDS = new Set(resources.value.map((item) => item.id))
+
+const RESOURCE_PATH = /^\/app\/(resources|workloads)\/([^/?#]+)(.*)$/
+
 let nextId = 1030000
 
 export function findResource(key: unknown): Resource | undefined {
   const wanted = String(key)
   return resources.value.find((item) => item.id === wanted || item.name === wanted)
+}
+
+export function liveResourcePath(url: string): string {
+  const match = RESOURCE_PATH.exec(url)
+  if (!match) return url
+  const [, segment, id, rest] = match
+  if (!SEEDED_IDS.has(id) || findResource(id)) return url
+  const first = resources.value[0]
+  return first ? `/app/${segment}/${first.id}${rest}` : `/app/${segment}`
 }
 
 export interface Service {

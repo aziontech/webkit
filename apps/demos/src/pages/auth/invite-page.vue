@@ -24,6 +24,7 @@
 <template>
   <AcceptInvite
     v-if="invitation"
+    class="max-h-(--demo-viewport-height)"
     :invitation="invitation"
     :loading="accepting"
     home-href="/"
