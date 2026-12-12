@@ -128,3 +128,4 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/navigation-menu/default.vue`
+- Active page: `examples/navigation-menu/active-page.vue`

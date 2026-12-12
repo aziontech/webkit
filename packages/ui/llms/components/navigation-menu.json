@@ -118,6 +118,10 @@
   {
    "name": "Default",
    "file": "examples/navigation-menu/default.vue"
+  },
+  {
+   "name": "Active page",
+   "file": "examples/navigation-menu/active-page.vue"
   }
  ],
  "docs": "components/navigation-menu.md"

@@ -52,7 +52,7 @@
 
 ## Accessibility
 
-- The trigger is a button named `Show all <count> <noun>` (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
+- The trigger is a button named `Show all <count> <noun>`, or `Show 1 <noun>` when one item is hidden (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
 - On a coarse pointer the trigger answers a tap across 44px (an invisible `data-slot="touch-target"` layer, as `Button` has), while the chip keeps its drawn size.
 - Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more.
 - The summary is announced through `useAnnouncer` (the page's one polite live region) after a search or Load more; the popover renders no live region of its own.
@@ -69,16 +69,16 @@
 
 ## Internationalization
 
-| Key                      | English source              | Override prop |
-| ------------------------ | --------------------------- | ------------- |
-| `overflowCount.noun`     | `item` / `items` (plural)   | `noun`        |
-| `overflowCount.summary`  | `{count} {noun}`            | —             |
-| `overflowCount.paged`    | `{shown} of {count} {noun}` | —             |
-| `overflowCount.showAll`  | `Show all {count} {noun}`   | —             |
-| `overflowCount.search`   | `Search`                    | —             |
-| `overflowCount.noMatch`  | `Nothing matches “{query}”` | —             |
-| `overflowCount.loadMore` | `Load {count} more`         | —             |
-| `common.newTab`          | `(opens in a new tab)`      | —             |
+| Key                      | English source                                             | Override prop |
+| ------------------------ | ---------------------------------------------------------- | ------------- |
+| `overflowCount.noun`     | `item` / `items` (plural)                                  | `noun`        |
+| `overflowCount.summary`  | `{count} {noun}`                                           | —             |
+| `overflowCount.paged`    | `{shown} of {count} {noun}`                                | —             |
+| `overflowCount.showAll`  | `Show {count} {noun}` / `Show all {count} {noun}` (plural) | —             |
+| `overflowCount.search`   | `Search`                                                   | —             |
+| `overflowCount.noMatch`  | `Nothing matches “{query}”`                                | —             |
+| `overflowCount.loadMore` | `Load {count} more`                                        | —             |
+| `common.newTab`          | `(opens in a new tab)`                                     | —             |
 
 - Formatting: counts go through the locale's number format.
 

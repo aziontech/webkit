@@ -67,7 +67,7 @@
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
 - Keyboard map: `Tab` moves filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
-- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region.
+- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
 

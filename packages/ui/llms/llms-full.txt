@@ -4931,7 +4931,7 @@ The block takes its accounts, repositories and templates through props and emits
 
 Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `v-model:scope`.
 
-Event: `connect`, `update:scope`, `retry`, `import`, `upload`.
+Event: `back`, `connect`, `update:scope`, `retry`, `import`, `upload`.
 
 What each prop and event does, and the go-live code: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 
@@ -22034,7 +22034,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 ## Accessibility
 
-- The trigger is a button named `Show all <count> <noun>` (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
+- The trigger is a button named `Show all <count> <noun>`, or `Show 1 <noun>` when one item is hidden (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
 - On a coarse pointer the trigger answers a tap across 44px (an invisible `data-slot="touch-target"` layer, as `Button` has), while the chip keeps its drawn size.
 - Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more.
 - The summary is announced through `useAnnouncer` (the page's one polite live region) after a search or Load more; the popover renders no live region of its own.
@@ -25201,7 +25201,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - Page search key: while mounted and not `disabled`, the filter registers `/` with `useShortcuts` (listed in `ShortcutsDialog` as `propertyFilter.focusShortcut`, Focus search), so `/` focuses the field from anywhere on…
 - Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret a…
-- In query mode an invalid query sets `aria-invalid` on the field and `aria-describedby` to the message under the field, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` §…
+- An `aria-describedby` passed to `PropertyFilter` lands on the field (the `combobox`), not on the wrapper, so a note the host draws outside the filter (`CollectionControls`' note about properties that do not filter) de…
+- In query mode an invalid query sets `aria-invalid` on the field and adds the message under the field to its `aria-describedby`, after any id the host passed, and the message is spoken through the page's one live regio…
 - Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label o…
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
@@ -34453,6 +34454,8 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
   </div>
 </template>
 ```
+
+1 more example(s) in [components/navigation-menu.md](components/navigation-menu.md).
 
 ---
 
