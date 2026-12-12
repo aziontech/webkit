@@ -274,6 +274,9 @@ jobs:
       - name: TypeScript check
         run: pnpm run typecheck:ui
 
+      - name: Visual suite TypeScript check
+        run: pnpm run typecheck:visual
+
       - name: Tests TypeScript check
         run: pnpm run typecheck:ui:tests
 

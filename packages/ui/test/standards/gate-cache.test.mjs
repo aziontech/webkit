@@ -11,7 +11,8 @@ import {
   gateKey,
   matchesInputs,
   openCache,
-  PACKAGE_INPUTS
+  PACKAGE_INPUTS,
+  TYPECHECK_INPUTS
 } from '../../scripts/lib/gate-cache.mjs'
 import { GATES, gateCache, parseGateArgs } from '../../scripts/run-gates.mjs'
 
@@ -115,7 +116,12 @@ test('only the package-scoped compilers and linters narrow their inputs', () => 
   for (const id of ['toolkit', 'spelling', 'api-diff', 'docs-tests', 'catalog', 'hooks']) {
     assert.ok(!narrowed.includes(id), id)
   }
-  assert.ok(GATES.filter((g) => g.inputs).every((g) => g.inputs === PACKAGE_INPUTS))
+  assert.ok(
+    GATES.filter((g) => g.inputs && g.id !== 'typecheck').every((g) => g.inputs === PACKAGE_INPUTS)
+  )
+  assert.equal(GATES.find((g) => g.id === 'typecheck').inputs, TYPECHECK_INPUTS)
+  assert.equal(matchesInputs('apps/visual/tests/lib.ts', TYPECHECK_INPUTS), true)
+  assert.equal(matchesInputs('apps/visual/tests/lib.ts', PACKAGE_INPUTS), false)
   assert.equal(matchesInputs('packages/ui/a.ts', PACKAGE_INPUTS), true)
   assert.equal(matchesInputs('ROADMAP.md', PACKAGE_INPUTS), false)
   assert.equal(matchesInputs('ROADMAP.md', undefined), true)

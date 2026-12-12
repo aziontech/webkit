@@ -32,7 +32,7 @@ const source = (dir: string, file: string) => {
 }
 
 async function expectNoGraphicOnTexture(page: Page) {
-  const found = await page.evaluate(findGraphicsOnTexture)
+  const found = await page.evaluate(findGraphicsOnTexture, undefined)
   expect(
     found.map((hit) => `${hit.graphic} on ${hit.texture} (${hit.area}px²)`),
     'a chart, diagram, map or stat lies on a texture: a texture is a backdrop for text only (contributing/rules/styling.md)'
@@ -85,7 +85,7 @@ test('texture backdrop detector sees a chart drawn on a texture', async ({ page 
     layer.style.cssText = 'position:absolute;inset:0'
     graphic?.parentElement?.prepend(layer)
   })
-  const found = await page.evaluate(findGraphicsOnTexture)
+  const found = await page.evaluate(findGraphicsOnTexture, undefined)
   expect(found.map((hit) => hit.graphic)).toContain('chart')
 })
 

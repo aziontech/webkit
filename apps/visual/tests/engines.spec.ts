@@ -302,7 +302,7 @@ test.describe('engines touch paths', () => {
       const box = (await track.boundingBox())!
       const y = box.y + box.height / 2
       const client = await page.context().newCDPSession(page)
-      const touch = (type: string, x: number) =>
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
         client.send('Input.dispatchTouchEvent', {
           type,
           touchPoints: type === 'touchEnd' ? [] : [{ x, y }]

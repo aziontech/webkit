@@ -17,6 +17,8 @@ export const PACKAGE_INPUTS = [
   '.nvmrc'
 ]
 
+export const TYPECHECK_INPUTS = [...PACKAGE_INPUTS, 'apps/visual/']
+
 const TOOL_VERSIONS = [
   ['typos', '--version'],
   ['actionlint', '-version'],

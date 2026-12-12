@@ -45,6 +45,7 @@ test.describe('agent tasks on the demos', () => {
       const report = passed
         ? ''
         : formatPageResult({
+            ok: passed,
             url: page.url(),
             title: await page.title(),
             steps,

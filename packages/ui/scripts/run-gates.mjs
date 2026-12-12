@@ -11,7 +11,8 @@ import {
   gateKey,
   globalFacts,
   openCache,
-  PACKAGE_INPUTS
+  PACKAGE_INPUTS,
+  TYPECHECK_INPUTS
 } from './lib/gate-cache.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -248,10 +249,13 @@ export const GATES = [
   },
   {
     id: 'typecheck',
-    inputs: PACKAGE_INPUTS,
-    label: 'TypeScript check (vue-tsc)',
+    inputs: TYPECHECK_INPUTS,
+    label: 'TypeScript check (vue-tsc on the package, tsc on the visual suite)',
     root: true,
-    steps: [['pnpm', 'run', 'typecheck:ui']]
+    steps: [
+      ['pnpm', 'run', 'typecheck:ui'],
+      ['pnpm', 'run', 'typecheck:visual']
+    ]
   },
   {
     id: 'type-coverage',

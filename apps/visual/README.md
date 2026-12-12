@@ -9,6 +9,7 @@ suite owns pixels: layout, color, contrast in context, focus rings, overflow.
 pnpm build:docs && pnpm build:demos   # the suite serves apps/docs/dist and apps/demos/dist
 pnpm test:visual                      # compare with apps/visual/baselines
 pnpm update:visual                    # rewrite the baselines (only inside the Playwright image)
+pnpm typecheck:visual                 # tsc over tests/ and the configs (the typecheck gate runs it)
 ```
 
 ## What it covers

@@ -15,8 +15,12 @@ const NOT_FOUND = /not found/i
 
 const origin = new URL(DEMOS).origin
 const base = new URL(DEMOS).pathname.replace(/\/$/, '')
-const inApp = (pathname: string) =>
-  base && pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname
+const appPath = (pathname: string, prefix: string) => {
+  if (!prefix) return pathname
+  if (pathname === prefix) return '/'
+  return pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname
+}
+const inApp = (pathname: string) => appPath(pathname, base)
 
 async function landedOnNotFound(page: Page) {
   if (NOT_FOUND.test(await page.title())) return true
@@ -34,6 +38,15 @@ async function links(page: Page) {
     .filter((url) => url.origin === origin)
     .map((url) => inApp(url.pathname) + url.search)
 }
+
+test('demo links: the base path is stripped only on a segment boundary', () => {
+  expect(appPath('/settings', '')).toBe('/settings')
+  expect(appPath('/demos', '/demos')).toBe('/')
+  expect(appPath('/demos/', '/demos')).toBe('/')
+  expect(appPath('/demos/settings', '/demos')).toBe('/settings')
+  expect(appPath('/demos-x/settings', '/demos')).toBe('/demos-x/settings')
+  expect(appPath('/other', '/demos')).toBe('/other')
+})
 
 test('no in-app link of a demo lands on a not-found page', async ({ page }) => {
   test.setTimeout(15 * 60_000)
