@@ -412,7 +412,7 @@ Reference: `button.vue` variants (`bg-(--secondary)`, `text-(--secondary-foregro
 5. **Radius** — `rounded-(--shape-*)`.
 6. **Shadow** — `shadow-(--shadow-*)` from `primitives/effects/shadow.js` when the surface elevates.
 7. **Color** — `bg-(--…)`, `text-(--…)`, `border-(--…)`.
-8. **Interactive states** — `::before` / `::after` ghost layers for `--bg-hover` / `--bg-active`; `focus-visible:ring-2 focus-visible:ring-offset-1`; `duration-fast-02` + `ease-productive-*` (see § Interactive states).
+8. **Interactive states** — `::before` / `::after` ghost layers for `--bg-hover` / `--bg-active`; the `focus-ring`, `focus-ring-offset` or `focus-ring-inset` utility (never the long form); `duration-fast-02` + `ease-productive-*` (see § Interactive states).
 9. **Motion** — `duration` / `curve` from `animate.js` only; `data-state` overlays use a `presets/transitions.ts` module (see § Motion — reference: Drawer).
 10. **Examples** — Add or update examples under `packages/ui/examples/<name>/` for new states and sizes.
 

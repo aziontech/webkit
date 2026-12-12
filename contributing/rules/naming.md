@@ -201,12 +201,17 @@ The full dictionary (concept → canonical name, banned aliases, values) is
   physical side (`left`, `right`, `top-left`, `bottom-right`, …), whatever the prop is called.
 - **Picture edges are the one exception.** A prop that names an edge of a picture keeps
   `left` / `right`, because the picture does not mirror in right-to-left: its left edge is still
-  its left edge. The allowlist is closed — `NetworkMapFade`, `ConsoleMockupShellFade` and
-  `RegistrationFrameSide` (owner decision, 2026-11-16), plus the unions that describe the same
-  pictures: `NetworkMapPosition` (where the map parks, paired with its fade), `TextureFade` (the
-  texture `ConsoleMockupShell` fades), and the frame's corners `RegistrationFrameCorner` /
-  `RegistrationFrameMarks`. A new type joins it only with an owner decision. The list is
+  its left edge. The allowlist is closed — `NetworkMapFade` and `ConsoleMockupShellFade` (owner
+  decision, 2026-11-16), plus the unions that describe the same pictures: `NetworkMapPosition`
+  (where the map parks, paired with its fade) and `TextureFade` (the texture
+  `ConsoleMockupShell` fades). A new type joins it only with an owner decision. The list is
   `PHYSICAL_EDGE_TYPES` in [`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs).
+- **`RegistrationFrame` sides are logical.** Its sides and corners render on logical sides, so
+  they are `start` / `end` (`top-start`, `bottom-end`) since 6.0 and left the allowlist
+  (decision F12-OD-8, 2026-12-12). The old `left` / `right` names stay accepted for 6.x as the one
+  deprecated alias, typed `RegistrationFrameDeprecatedSide` / `RegistrationFrameDeprecatedCorner`
+  and removed in 7.0 (see [`deprecation.md`](./deprecation.md)). The check accepts exactly those
+  two types: `DEPRECATED_EDGE_ALIASES` in the same engine.
 - **Booleans are positive and unprefixed**: no `is`/`has`, no `hide*` (→ `show<Part>`), no
   `enable*` (→ the `-able` adjective: `sortable`), no `disable*` except `disabled`.
 - **camelCase** in `defineProps`; consumers write kebab attributes (`aria-label`, `icon-position`).
@@ -609,48 +614,48 @@ One engine checks every rule that a machine can decide, and every rule blocks: t
 (`NAMING_STAGED_BLOCKS` is `true`). The write-time hook blocks a violation a write adds, and
 `check:naming` fails CI on any violation in the tree.
 
-| Rule id             | Checks                                                                                     | Decision       |
-| ------------------- | ------------------------------------------------------------------------------------------ | -------------- |
-| `export-kebab`      | export subpaths and block ids are kebab-case English                                       | N18            |
-| `block-id`          | a block's `id` equals its folder path                                                      | N9             |
-| `export-synonym`    | no export is a market alias or synonym of another export                                   | N12            |
-| `export-retired`    | no retired v6 name (`v6.json`) comes back as an export                                     | N12            |
-| `near-duplicate`    | abbreviations, plurals and synonyms in exports, blocks, folders, examples                  | N12, N18       |
-| `export-category`   | no category segment in an export key                                                       | N11            |
-| `category-folder`   | category folders are singular and in the closed list                                       | N11            |
-| `block-path`        | `blocks/<group>/<block>/`, group in the closed list, no surface level                      | N9             |
-| `block-word`        | "block", never "pattern" or "template", in titles, catalog keys and MCP tools              | N9             |
-| `block-state`       | block variant names use the state words                                                    | N10            |
-| `part-word`         | part suffix in the closed list or a declared domain part; `Body` placement                 | N8             |
-| `part-export`       | every part folder has its `<root>-<part>` export                                           | N8             |
-| `block-group-first` | a block's name starts with its group word, once (`dashboard/dashboard-alerts`)             | WN07           |
-| `section-suffix`    | every component in `src/components/section/` ends in `-section`, and no other has the word | N12, WN-S01    |
-| `docs-prefix`       | every component in `src/components/docs/` starts with `doc-`, and only those do            | WN04           |
-| `example-file`      | first example is `default.vue`; no banned example file names                               | N13            |
-| `prop-name`         | prop names against the vocabulary (specs and `.vue`)                                       | N1, N5, N6     |
-| `prop-value`        | value sets, `Severity`-derived types, `left`/`right` only in `PHYSICAL_EDGE_TYPES`         | N2, N3, N5, N7 |
-| `model-shape`       | `defineModel` names and types per concept, `default<Model>` seeds, template `v-model:`     | N6             |
-| `event-name`        | kebab events, no echo, the shared event words                                              | N5             |
-| `slot-name`         | kebab slots; `leading`/`trailing`, never `prefix`/`suffix`/`left`/`right`                  | N7             |
-| `type-name`         | no `*Kind` type, no bare `Props`, exported types prefixed, `<Component><Axis>` unions      | N1             |
-| `data-attribute`    | kebab `data-*`, no banned attributes                                                       | N1, N6, N7     |
-| `testid`            | fallback is the own name; inner parts `__part`; no category prefix                         | N11            |
-| `i18n-key`          | camelCase namespaces and keys                                                              | N16            |
-| `injection-key`     | `<Component>[<Part>]InjectionKey` and its `Symbol` description                             | N16            |
-| `composable-file`   | `use-x.ts` exports `useX`                                                                  | N16            |
-| `handler-name`      | `onX` handlers in Vue DOM casing, no `handleX`                                             | N16            |
-| `dom-ref-name`      | element refs end in `El` / `Els`                                                           | N16            |
-| `private-folder`    | a component's private helpers in `lib/`, never `_lib`, `utils`, `helpers`                  | N16            |
-| `css-variable`      | component CSS variables carry the component prefix, no abbreviations                       | N16            |
-| `token-name`        | `2xs`/`2xl`, `-foreground`, `code-syntax`, every fill has a foreground pair                | N4, N15        |
-| `icon-name`         | used icon names exist in the icons package; no legacy or `pi` names                        | N14            |
-| `file-name`         | kebab files and folders in packages and apps                                               | N18            |
-| `script-name`       | `<verb>:<target>` scripts named after their script file                                    | N17            |
-| `filter-name`       | `pnpm --filter` with the full package name                                                 | N17            |
-| `workflow-name`     | kebab workflow files; sentence-case names without milestone codes or Storybook             | N17            |
-| `eslint-rule-name`  | lint rule names start with a verb prefix                                                   | N18            |
-| `tooling-name`      | skills, agents and hooks name shapes                                                       | N18            |
-| `cli-name`          | CLI commands one word; MCP tools `<verb>_<noun>`                                           | N9, N18        |
+| Rule id             | Checks                                                                                                          | Decision       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
+| `export-kebab`      | export subpaths and block ids are kebab-case English                                                            | N18            |
+| `block-id`          | a block's `id` equals its folder path                                                                           | N9             |
+| `export-synonym`    | no export is a market alias or synonym of another export                                                        | N12            |
+| `export-retired`    | no retired v6 name (`v6.json`) comes back as an export                                                          | N12            |
+| `near-duplicate`    | abbreviations, plurals and synonyms in exports, blocks, folders, examples                                       | N12, N18       |
+| `export-category`   | no category segment in an export key                                                                            | N11            |
+| `category-folder`   | category folders are singular and in the closed list                                                            | N11            |
+| `block-path`        | `blocks/<group>/<block>/`, group in the closed list, no surface level                                           | N9             |
+| `block-word`        | "block", never "pattern" or "template", in titles, catalog keys and MCP tools                                   | N9             |
+| `block-state`       | block variant names use the state words                                                                         | N10            |
+| `part-word`         | part suffix in the closed list or a declared domain part; `Body` placement                                      | N8             |
+| `part-export`       | every part folder has its `<root>-<part>` export                                                                | N8             |
+| `block-group-first` | a block's name starts with its group word, once (`dashboard/dashboard-alerts`)                                  | WN07           |
+| `section-suffix`    | every component in `src/components/section/` ends in `-section`, and no other has the word                      | N12, WN-S01    |
+| `docs-prefix`       | every component in `src/components/docs/` starts with `doc-`, and only those do                                 | WN04           |
+| `example-file`      | first example is `default.vue`; no banned example file names                                                    | N13            |
+| `prop-name`         | prop names against the vocabulary (specs and `.vue`)                                                            | N1, N5, N6     |
+| `prop-value`        | value sets, `Severity`-derived types, `left`/`right` only in `PHYSICAL_EDGE_TYPES` or `DEPRECATED_EDGE_ALIASES` | N2, N3, N5, N7 |
+| `model-shape`       | `defineModel` names and types per concept, `default<Model>` seeds, template `v-model:`                          | N6             |
+| `event-name`        | kebab events, no echo, the shared event words                                                                   | N5             |
+| `slot-name`         | kebab slots; `leading`/`trailing`, never `prefix`/`suffix`/`left`/`right`                                       | N7             |
+| `type-name`         | no `*Kind` type, no bare `Props`, exported types prefixed, `<Component><Axis>` unions                           | N1             |
+| `data-attribute`    | kebab `data-*`, no banned attributes                                                                            | N1, N6, N7     |
+| `testid`            | fallback is the own name; inner parts `__part`; no category prefix                                              | N11            |
+| `i18n-key`          | camelCase namespaces and keys                                                                                   | N16            |
+| `injection-key`     | `<Component>[<Part>]InjectionKey` and its `Symbol` description                                                  | N16            |
+| `composable-file`   | `use-x.ts` exports `useX`                                                                                       | N16            |
+| `handler-name`      | `onX` handlers in Vue DOM casing, no `handleX`                                                                  | N16            |
+| `dom-ref-name`      | element refs end in `El` / `Els`                                                                                | N16            |
+| `private-folder`    | a component's private helpers in `lib/`, never `_lib`, `utils`, `helpers`                                       | N16            |
+| `css-variable`      | component CSS variables carry the component prefix, no abbreviations                                            | N16            |
+| `token-name`        | `2xs`/`2xl`, `-foreground`, `code-syntax`, every fill has a foreground pair                                     | N4, N15        |
+| `icon-name`         | used icon names exist in the icons package; no legacy or `pi` names                                             | N14            |
+| `file-name`         | kebab files and folders in packages and apps                                                                    | N18            |
+| `script-name`       | `<verb>:<target>` scripts named after their script file                                                         | N17            |
+| `filter-name`       | `pnpm --filter` with the full package name                                                                      | N17            |
+| `workflow-name`     | kebab workflow files; sentence-case names without milestone codes or Storybook                                  | N17            |
+| `eslint-rule-name`  | lint rule names start with a verb prefix                                                                        | N18            |
+| `tooling-name`      | skills, agents and hooks name shapes                                                                            | N18            |
+| `cli-name`          | CLI commands one word; MCP tools `<verb>_<noun>`                                                                | N9, N18        |
 
 ## Review-only
 

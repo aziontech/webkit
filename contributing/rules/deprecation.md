@@ -30,6 +30,8 @@ For a whole component:
 
 Azion UI 6.0 is the one **clean-break major**: every name marked `@deprecated` before it, and every rename made for it, is removed outright in 6.0 — no alias, no "Removed in 7.0". Apps migrate once, with [`MIGRATION_V6.md`](../../packages/ui/MIGRATION_V6.md) and `npx @aziontech/ui migrate v6` (maps in `packages/ui/src/cli/migrations/v6*.json`). **From 6.0 on**, the lifecycle above applies to every public part: mark → at least one major → remove. The only names 6.0 still resolves are **data aliases** read from external content (a site page's old section `_id`, an old `Illustration` scene name, a Markdown `<CardGroup cols>`), kept so stored page data keeps rendering; they carry no `@deprecated` tag and no removal version.
 
+**The one listed code alias.** `RegistrationFrame` renamed its physical side and corner values to logical ones in 6.0 (`left` / `right` → `start` / `end`, `top-left` → `top-start` and so on), and keeps the old values as deprecated aliases for 6.x (decision F12-OD-8, 2026-12-12). They are typed `RegistrationFrameDeprecatedSide` and `RegistrationFrameDeprecatedCorner`, tagged `@deprecated` with the replacement and the removal version 7.0, resolve to their logical names and warn once in development; `migrate v6` rewrites them. No other code alias is allowed in 6.x: the naming check accepts exactly these two types (`DEPRECATED_EDGE_ALIASES` in `packages/ui/scripts/lib/naming-rules.mjs`), and `check-deprecated-usage.mjs` fails any use of the old values inside the repository.
+
 ## Preview parts — the cycle starts at GA
 
 A new component or block ships as **preview** (`stability: preview` in its spec frontmatter or `block.json`) until the owner marks it **GA** by hand (`stability: ga`, or no field). Everything that existed on 2026-11-23 is GA. The lifecycle above applies **from GA on**:
@@ -48,7 +50,7 @@ A new component or block ships as **preview** (`stability: preview` in its spec 
 ## Hard prohibitions
 
 - Do not remove or rename a public part without a deprecation cycle first (except while a component is still on the legacy whitelist and unreleased, and except the 6.0 clean break, which removed old names outright).
-- Do not add a compatibility alias for a code-level name (prop, event, slot, type, export) in 6.x; only data aliases for stored external content are kept.
+- Do not add a compatibility alias for a code-level name (prop, event, slot, type, export) in 6.x; only data aliases for stored external content are kept, plus the one listed `RegistrationFrame` side alias.
 - Do not write `@deprecated` without naming the replacement and the removal version.
 - Do not change a deprecated part's behaviour during its cycle — annotate, don't mutate.
 - Do not ship a removal as anything other than a `major` (`BREAKING CHANGE:`).
