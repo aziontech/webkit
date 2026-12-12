@@ -29,6 +29,8 @@
     "packages/theme/dist/",
     "apps/demos/src/blocks/",
     "apps/docs/azion/",
-    "apps/visual/*-baseline.json"
+    "apps/visual/*-baseline.json",
+    "packages/ui/**/*.d.ts",
+    "packages/ui/**/*.min.css"
   ]
 }
