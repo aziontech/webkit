@@ -715,6 +715,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/parts/property-filter-tokens.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/property-filter.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/query-language.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/table/composables/use-frozen-end-cue.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/composables/use-table-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/composables/use-table-frame.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/filter-menu-bridge.ts";

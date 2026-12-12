@@ -111,7 +111,7 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 ## Right-to-left
 
 - Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
-- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is `display: contents`. A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page, while composed values stay flex items of the `<dd>`, laid out in the page direction, and each value hugs its text at the page's start (or end, in `split`) edge.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge.
 
 ## Examples
 
