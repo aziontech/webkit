@@ -162,7 +162,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ table: en.table, dataTable: en.dataTable })
-  const typed = <T,>(value: unknown): T => value as T
+  const typed = <T>(value: unknown): T => value as T
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'data-table'

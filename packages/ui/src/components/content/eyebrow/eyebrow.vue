@@ -42,7 +42,8 @@
       v-if="prefix"
       aria-hidden="true"
       class="me-(--spacing-2xs) text-(--text-default) group-data-[single-line]/eyebrow:whitespace-nowrap after:content-['\2060']"
-      >{{ prefix }}</span><span
+      >{{ prefix }}</span
+    ><span
       :data-testid="`${testId}__label`"
       class="text-(--text-default) uppercase"
       ><slot /><span

@@ -6,7 +6,8 @@ import { keyframes } from '../src/tokens/primitives/animations/keyframes.js'
 
 const TAILWIND_KEYFRAMES = new Set(['spin', 'ping', 'pulse'])
 const LAYOUT_ALLOWED = new Set(['progressIndeterminate', 'progressIndeterminateShort'])
-const LAYOUT_PROPS = /(^|;|\s)(height|width|max-height|max-width|top|left|right|bottom|margin[a-z-]*|padding[a-z-]*)\s*:/
+const LAYOUT_PROPS =
+  /(^|;|\s)(height|width|max-height|max-width|top|left|right|bottom|margin[a-z-]*|padding[a-z-]*)\s*:/
 const PAIRS = [
   ['fade-in', 'fade-out'],
   ['popup-scale-in', 'popup-scale-out'],
@@ -29,7 +30,10 @@ const declarations = (frame) =>
 test('every animation says when to use it, and nothing documents an animation that does not exist', () => {
   assert.deepEqual(Object.keys(useWhen).sort(), Object.keys(animate).sort())
   for (const [name, text] of Object.entries(useWhen)) {
-    assert.ok(text.trim().length >= 40, `${name}: the when-to-use text is too short to guide anyone`)
+    assert.ok(
+      text.trim().length >= 40,
+      `${name}: the when-to-use text is too short to guide anyone`
+    )
   }
 })
 

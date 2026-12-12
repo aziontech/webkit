@@ -8,7 +8,13 @@
   import ToolCallHeading from './parts/tool-call-heading.vue'
 
   export type ToolCallStatus =
-    'pending' | 'streaming' | 'running' | 'success' | 'error' | 'canceled' | 'denied'
+    | 'pending'
+    | 'streaming'
+    | 'running'
+    | 'success'
+    | 'error'
+    | 'canceled'
+    | 'denied'
 
   defineOptions({
     name: 'ToolCall',

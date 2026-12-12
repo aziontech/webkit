@@ -1,7 +1,14 @@
 import data from '../../../../skills/patterns.json' with { type: 'json' }
 
 export type PatternGroup =
-  'screens' | 'forms' | 'data' | 'feedback' | 'navigation' | 'content' | 'ai' | 'azion'
+  | 'screens'
+  | 'forms'
+  | 'data'
+  | 'feedback'
+  | 'navigation'
+  | 'content'
+  | 'ai'
+  | 'azion'
 
 export type PatternReference = {
   slug: string

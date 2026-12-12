@@ -246,7 +246,10 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
 
   const settings = entry('blocks/edit/edit-resource.md')
   for (const heading of ['## Copy', '## Live on API v6']) {
-    assert.match(files['blocks/edit/edit-resource.md'], new RegExp(`^${heading}\n\n(?!On the block page)\\S`, 'm'))
+    assert.match(
+      files['blocks/edit/edit-resource.md'],
+      new RegExp(`^${heading}\n\n(?!On the block page)\\S`, 'm')
+    )
     assert.match(settings, new RegExp(`^${heading}\n\nOn the block page: \\[blocks/edit`, 'm'))
   }
   assert.match(settings, /^## Related\n\n`shell\/shell-console`, `create\/create-page`/m)

@@ -25,9 +25,7 @@
 <template>
   <table class="w-full border-collapse text-body-sm text-(--text-default)">
     <caption class="sr-only">
-      {{
-        caption
-      }}
+      {{ caption }}
     </caption>
     <thead>
       <tr>

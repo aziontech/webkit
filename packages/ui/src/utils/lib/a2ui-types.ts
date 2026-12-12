@@ -78,7 +78,11 @@ export interface A2uiSurface {
 
 /** What `fromA2ui` reads: a message, a list of messages, a JSON Lines string, an A2UI sample (`{ messages }`) or an assembled surface. */
 export type A2uiInput =
-  A2uiMessage | A2uiMessage[] | string | { messages: A2uiMessage[] } | A2uiSurface
+  | A2uiMessage
+  | A2uiMessage[]
+  | string
+  | { messages: A2uiMessage[] }
+  | A2uiSurface
 
 /** Options of `fromA2ui`. */
 export interface A2uiOptions {

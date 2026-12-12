@@ -200,7 +200,10 @@
 
   const readColumnInset = () => {
     const node = barEl.value?.$el as
-      globalThis.Element | globalThis.CharacterData | null | undefined
+      | globalThis.Element
+      | globalThis.CharacterData
+      | null
+      | undefined
     const el = node instanceof globalThis.Element ? node : node?.nextElementSibling
     if (el) {
       columnInset.value = Number.parseFloat(globalThis.getComputedStyle(el).paddingLeft) || 0

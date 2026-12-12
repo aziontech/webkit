@@ -5,7 +5,13 @@ import type { ConversationHistoryGroupBy, ConversationHistoryItem } from '../lib
 import { timeOf } from './use-conversation-history-projects'
 
 export type ConversationHistoryGroupKey =
-  'today' | 'yesterday' | 'previous7' | 'previous30' | 'older' | 'working' | 'settled'
+  | 'today'
+  | 'yesterday'
+  | 'previous7'
+  | 'previous30'
+  | 'older'
+  | 'working'
+  | 'settled'
 
 export interface ConversationHistoryGroup {
   key: ConversationHistoryGroupKey

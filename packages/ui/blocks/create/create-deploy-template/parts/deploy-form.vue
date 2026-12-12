@@ -131,12 +131,7 @@
   const isMissing = (field: { name: string; required: boolean }) =>
     field.required && !(values[field.name] || '').trim()
 
-  const errorOf = (field: {
-    name: string
-    required: boolean
-    label?: string
-    variable?: string
-  }) =>
+  const errorOf = (field: { name: string; required: boolean; label?: string; variable?: string }) =>
     submitted.value && isMissing(field)
       ? copy.value.fieldRequired(field.label ?? field.variable ?? '')
       : ''

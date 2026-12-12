@@ -15,7 +15,12 @@
 
   /** A card on the grid. */
   export type ConfigurableDashboardCardId =
-    'requests' | 'regions' | 'transfer' | 'errors' | 'sources' | 'latency'
+    | 'requests'
+    | 'regions'
+    | 'transfer'
+    | 'errors'
+    | 'sources'
+    | 'latency'
 
   /** A card that draws series. */
   export type ConfigurableDashboardChartId = Exclude<ConfigurableDashboardCardId, 'sources'>

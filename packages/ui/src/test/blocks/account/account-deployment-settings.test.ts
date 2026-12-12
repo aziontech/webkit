@@ -29,7 +29,8 @@ const visibleText = (element: HTMLElement) => {
 
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find((button) => visibleText(button) === text) as
-    HTMLButtonElement | undefined
+    | HTMLButtonElement
+    | undefined
 describe('account/account-deployment-settings', () => {
   it('rewords the page through labels', () => {
     const view = render(BuildDeployment, {

@@ -17,7 +17,12 @@
 
   export type AgentQuestionType = 'choice' | 'text' | 'confirm'
   export type AgentQuestionStatus =
-    'pending' | 'running' | 'success' | 'error' | 'canceled' | 'skipped'
+    | 'pending'
+    | 'running'
+    | 'success'
+    | 'error'
+    | 'canceled'
+    | 'skipped'
 
   export interface AgentQuestionOption {
     /** Answer written to the model when the option is picked. */

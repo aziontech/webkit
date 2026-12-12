@@ -23,7 +23,12 @@
 
   /** Layout of the opening band. */
   export type HeroSectionVariant =
-    'center' | 'title-band' | 'center-band' | 'compact-band' | 'copy-beside-art' | 'copy-on-top-art'
+    | 'center'
+    | 'title-band'
+    | 'center-band'
+    | 'compact-band'
+    | 'copy-beside-art'
+    | 'copy-on-top-art'
 
   /** Length of the headline: `short` sets it on a measure derived from its length, in two balanced lines; `long` lets it take the whole column. */
   export type HeroSectionTitleLength = 'short' | 'long'

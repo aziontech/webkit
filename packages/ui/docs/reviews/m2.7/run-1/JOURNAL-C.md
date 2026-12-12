@@ -59,7 +59,7 @@ tool runs (docs build 3 min, gates 45 s, lint 27 s, type-check 27 s, SSR 57 s), 
    table (the most useful single table in the repo) and the gates list.
 6. **`.claude/commands/spec-create.md`, `component-create.md`, `.claude/skills/spec-validate`,
    `.claude/agents/spec-reviewer.md`, `.specs/_template.md`, `.claude/rules/{testing,
-component-structure,bundle-budget,prop-vocabulary}.md`.** I read these as each step needed
+   component-structure,bundle-budget,prop-vocabulary}.md`.** I read these as each step needed
    them.
    - _Missing:_ `spec-validate` is "deterministic" but is an LLM skill. No script computes the
      checksum or flips the status. I wrote a 40-line script over `.claude/hooks/_lib/spec.mjs`.
@@ -343,7 +343,7 @@ Last run at 06:05–06:10 on `b01682546`:
    that runs without a paid session. Keep the paid run for CI dispatch.
 8. **Extend the token/class check to blocks and examples.** Unknown utilities such as
    `layout-column-wide` and `text-display-sm` should fail `patterns:check`, the way `<DocProse
-class>` already does.
+   class>` already does.
 9. **Remove surprising defaults and document context dependencies.** `MenuItem icon='pi pi-home'`
    should default to `''`. `DocHeading` outside `DocProse` should warn, or carry its own scale.
    `/example?path=` should state that it takes the stem without `.vue`.

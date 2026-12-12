@@ -311,7 +311,8 @@
               v-if="descriptionLink"
               :href="safeHref(descriptionLink.href) ?? undefined"
               class="text-link"
-              >{{ descriptionLink.label }}</a>{{ descriptionAfter }}
+              >{{ descriptionLink.label }}</a
+            >{{ descriptionAfter }}
             <span
               v-for="paragraph in paragraphs"
               :key="paragraph.text"

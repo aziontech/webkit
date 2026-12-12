@@ -237,7 +237,7 @@ in the browser. The output is plain static files:
 - Send the security headers `scripts/serve.mjs` sends: `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, and on each HTML page a
   `Content-Security-Policy` of `frame-ancestors 'self'; object-src 'none'; base-uri 'self';
-script-src 'self'` plus the `sha256` hash of each inline script the page carries, and
+  script-src 'self'` plus the `sha256` hash of each inline script the page carries, and
   `worker-src 'self' blob:` (`pagePolicy()` computes it from the page).
 - The site expects to live at the domain root. To serve it under a path, set Vite's `base` in
   `vite.config.ts`.

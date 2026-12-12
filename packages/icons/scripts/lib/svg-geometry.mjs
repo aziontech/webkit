@@ -268,7 +268,8 @@ const affine = (transform) => {
   let matrix = IDENTITY
   for (const [, name, body] of (transform ?? '').matchAll(/(translate|scale|matrix)\(([^)]*)\)/g)) {
     const values = numbers(body)
-    if (name === 'translate') matrix = multiply(matrix, [1, 0, 0, 1, values[0] ?? 0, values[1] ?? 0])
+    if (name === 'translate')
+      matrix = multiply(matrix, [1, 0, 0, 1, values[0] ?? 0, values[1] ?? 0])
     if (name === 'scale') matrix = multiply(matrix, [values[0], 0, 0, values[1] ?? values[0], 0, 0])
     if (name === 'matrix' && values.length === 6) matrix = multiply(matrix, values)
   }

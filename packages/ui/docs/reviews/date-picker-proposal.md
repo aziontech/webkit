@@ -197,7 +197,7 @@ It was not a value. The End field was **empty**, and its placeholder was a real-
 (`Jun 30, 2026`, time `23:59`). A placeholder that looks like data reads as data. Fixed two ways:
 
 - Placeholders are now hints, never bare values: `e.g. Jan 31, 2026` (pt-BR `ex.: 31 de jan. de
-2026`, es `p. ej.: …`) for dates and `hh:mm` for times.
+  2026`, es `p. ej.: …`) for dates and `hh:mm` for times.
 - An end that is not after the start is flagged **as soon as it is typed or picked** (`role="alert"`
   under the fields), instead of only after Apply. Apply still refuses it. Picking a day in the grid
   before the start already swaps the two ends, so a reversed range can only come from typing.

@@ -300,7 +300,7 @@ What this shows:
 - **Different spacing tokens.** Pages use `gap-(--spacing-xl)` and `px-(--spacing-md)`, not the
   layout tokens `--layout-section-gap` / `--layout-boundary-inline`.
 - **No route uses the theme's container classes.** `grep -rn "layout-column\|layout-boundary"
-apps/docs/src` finds nothing. `rules/webkit-page-layout.md` says "Never hand-roll a page cap"
+  apps/docs/src` finds nothing. `rules/webkit-page-layout.md` says "Never hand-roll a page cap"
   and lists `.layout-column-content` for documentation. The `DocLayout` example
   (`packages/webkit/examples/doc-layout/default.vue:65–66`) does it right:
   `<div class="layout-boundary"><div class="layout-column-content …">`.
@@ -393,7 +393,7 @@ My recommendation:
    Curtis, released CC0, so free to use). Monochrome (`src/svg-raw/az/az-markdown.svg`, font
    glyph, inherits text color); `icons.json` entry: `set: mono`, `group: external`,
    `category: language` (like `html`), `shows: "The Markdown mark: an M and a down arrow in a
-rounded box"`, `means: "Markdown"`. Rebuild and confirm it appears in the catalog, the gallery
+   rounded box"`, `means: "Markdown"`. Rebuild and confirm it appears in the catalog, the gallery
    and the docs Icons page.
 2. **One place for the action.** Add a `markdownHref` prop to `DocPageHeader` (spec change):
    when set, the header shows the standard "View as Markdown" action with `az az-markdown`,

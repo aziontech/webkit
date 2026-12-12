@@ -50,7 +50,10 @@ test('the two display headings track at -0.02em on phones and -0.03em from sm, l
     assert.equal(tracking['display-phone'], '-0.02em')
     assert.equal(tracking['display-sm'], '-0.03em')
     const steps = [letterSpacing._, letterSpacing.sm, letterSpacing.md].map(parseFloat)
-    assert.ok(steps[0] > steps[1] && steps[1] > steps[2], `${name} tracking tightens as the size grows: ${steps}`)
+    assert.ok(
+      steps[0] > steps[1] && steps[1] > steps[2],
+      `${name} tracking tightens as the size grows: ${steps}`
+    )
   }
 })
 

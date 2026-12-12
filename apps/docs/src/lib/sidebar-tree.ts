@@ -97,7 +97,10 @@ function assetLevel(t: Messages, nav: Nav): SidebarMenuGroupNode[] {
     ...toGroups(t, [
       {
         label: areaCard(t, assetKindPath('product-visuals')).title,
-        items: VISUAL_CATEGORIES.map(({ id, title }) => ({ label: title, to: visualCategoryPath(id) }))
+        items: VISUAL_CATEGORIES.map(({ id, title }) => ({
+          label: title,
+          to: visualCategoryPath(id)
+        }))
       },
       ...(scenes.length ? [{ label: categoryLabel('scenes'), items: scenes }] : [])
     ])

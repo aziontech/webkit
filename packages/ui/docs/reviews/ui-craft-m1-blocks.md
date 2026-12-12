@@ -15,7 +15,7 @@ files, is not fixed here: it is an M1.10 row (30–38 in `ROADMAP.md`).
 ## Cross-block
 
 - The console shell copied into the platform blocks now reads one way everywhere: `Build and
-deployment`, `Account settings`, `Personal tokens`, `Home page`, `Activity history`,
+  deployment`, `Account settings`, `Personal tokens`, `Home page`, `Activity history`,
   `Expand sidebar` / `Collapse sidebar`, `Switch to light theme` / `Switch to dark theme`
   (`webkit-microcopy`: sentence case, no `&`).
 - Filter-field placeholders in `detail/record-table` and `edit/attribute-editor` read

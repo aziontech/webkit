@@ -159,7 +159,7 @@
 
   const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
-  const fallback = <T,>(sample: T[]): T[] => (props.loading || props.error ? [] : sample)
+  const fallback = <T>(sample: T[]): T[] => (props.loading || props.error ? [] : sample)
   const items = computed<TicketInboxTicket[]>(
     () => props.tickets ?? fallback(sampleTicketsOf(viewKey.value))
   )

@@ -92,7 +92,10 @@ test('geometryIssues flags each kind of distortion', () => {
     geometryIssues(svg(`<g transform="matrix(1 0 0 0.5 0 0)">${square}</g>`), 'k')[0],
     /does not scale x and y alike/
   )
-  assert.deepEqual(geometryIssues(svg(`<g transform="rotate(45) scale(0.5)">${square}</g>`), 'k'), [])
+  assert.deepEqual(
+    geometryIssues(svg(`<g transform="rotate(45) scale(0.5)">${square}</g>`), 'k'),
+    []
+  )
   assert.match(geometryIssues(svg('<path d="M0 0H15V14H0Z"/>'), 'k')[0], /overflows the canvas/)
   assert.match(geometryIssues(svg('<path d="M0 5H14V9H0Z"/>'), 'k')[0], /badly non-square/)
   assert.deepEqual(geometryIssues(svg('<path d="M0 5H14V9H0Z"/>'), 'az/az-minus.svg'), [])

@@ -257,9 +257,8 @@
   const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const blank = computed(() => props.loading || props.error !== '')
-  const list = <T,>(value: T[] | undefined, sample: T[]): T[] =>
-    value ?? (blank.value ? [] : sample)
-  const one = <T,>(value: T | undefined, sample: T): T | undefined =>
+  const list = <T>(value: T[] | undefined, sample: T[]): T[] => value ?? (blank.value ? [] : sample)
+  const one = <T>(value: T | undefined, sample: T): T | undefined =>
     value ?? (blank.value ? undefined : sample)
 
   const current = computed(() => one(props.ticket, sampleTicket))
@@ -276,7 +275,7 @@
   )
 
   const withTicket =
-    <E,>(handler: (event: E, ticket: DetailTicketTicket) => void) =>
+    <E>(handler: (event: E, ticket: DetailTicketTicket) => void) =>
     (event: E) => {
       if (current.value) handler(event, current.value)
     }

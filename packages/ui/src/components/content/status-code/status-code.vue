@@ -10,7 +10,12 @@
 
   /** HTTP status class derived from the code. */
   export type StatusCodeClass =
-    'informational' | 'success' | 'redirect' | 'client-error' | 'server-error' | 'invalid'
+    | 'informational'
+    | 'success'
+    | 'redirect'
+    | 'client-error'
+    | 'server-error'
+    | 'invalid'
 
   export interface StatusCodeProps {
     /** HTTP status, as a number or a string (`404`, `'404'`). 1xx to 3xx render neutral, 4xx warning, 5xx danger; anything else renders muted as written, empty a dash. */

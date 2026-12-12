@@ -51,9 +51,7 @@
               <Table.Cell align="end"
                 ><span class="tabular-nums">{{ row.requests }}</span></Table.Cell
               >
-              <Table.Cell align="end"
-                ><span class="tabular-nums">{{ row.hit }}</span></Table.Cell
-              >
+              <Table.Cell align="end"><span class="tabular-nums">{{ row.hit }}</span></Table.Cell>
             </Table.Row>
           </Table.Body>
         </Table>

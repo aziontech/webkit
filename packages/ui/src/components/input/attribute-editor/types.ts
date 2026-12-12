@@ -12,7 +12,8 @@ export type AttributeEditorColumn = {
 export type AttributeEditorRowErrors = Record<string, string | undefined>
 
 export type AttributeEditorErrors =
-  (AttributeEditorRowErrors | undefined)[] | (AttributeEditorRowErrors | undefined)[][]
+  | (AttributeEditorRowErrors | undefined)[]
+  | (AttributeEditorRowErrors | undefined)[][]
 
 export type AttributeEditorSize = 'small' | 'medium' | 'large'
 

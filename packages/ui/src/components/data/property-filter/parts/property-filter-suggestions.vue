@@ -156,9 +156,7 @@
               @click="item.apply()"
               @keydown.enter.prevent="item.apply()"
             >
-              <span class="min-w-0 flex-1 truncate"
-                ><bdi>{{ item.label }}</bdi></span
-              >
+              <span class="min-w-0 flex-1 truncate"><bdi>{{ item.label }}</bdi></span>
               <span
                 v-if="item.count !== undefined"
                 :data-testid="`${testId}__count-value`"

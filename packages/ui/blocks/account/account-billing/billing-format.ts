@@ -16,7 +16,7 @@ export const methodLabel = (method: BillingPaymentMethod): string =>
   `${method.brand} •••• ${method.last4}`
 
 export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
-  (({ paid: 'success', refunded: 'neutral', overdue: 'danger' }) as const)[status] ?? 'neutral'
+  ({ paid: 'success', refunded: 'neutral', overdue: 'danger' } as const)[status] ?? 'neutral'
 
 export const statusLabel = (copy: BillingCopy, status: BillingInvoiceStatus): string =>
   ({ paid: copy.statusPaid, refunded: copy.statusRefunded, overdue: copy.statusOverdue })[status] ??

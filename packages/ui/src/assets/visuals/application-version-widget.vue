@@ -33,7 +33,11 @@
   const { t } = useTranslate({ consoleMockup })
 
   export type ConsoleMockupApplicationVersionTab =
-    'main-settings' | 'cache-settings' | 'device-groups' | 'functions' | 'rules-engine'
+    | 'main-settings'
+    | 'cache-settings'
+    | 'device-groups'
+    | 'functions'
+    | 'rules-engine'
 
   interface Props {
     /** Tab of the version editor on show. */

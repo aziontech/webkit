@@ -44,10 +44,8 @@ const statusKeys = {
   Pending: 'statusPending'
 } as const satisfies Record<AccountHierarchyResourceStatus, keyof HierarchyCopy>
 
-export const statusLabel = (
-  copy: HierarchyCopy,
-  status?: AccountHierarchyResourceStatus
-): string => (status ? copy[statusKeys[status]] : '')
+export const statusLabel = (copy: HierarchyCopy, status?: AccountHierarchyResourceStatus): string =>
+  status ? copy[statusKeys[status]] : ''
 
 const statusSeverities: Record<AccountHierarchyResourceStatus, TagSeverity> = {
   Active: 'success',

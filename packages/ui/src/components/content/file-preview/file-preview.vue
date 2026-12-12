@@ -262,7 +262,8 @@
             <span
               v-if="kind"
               class="truncate"
-              >{{ kind }}</span><span
+              >{{ kind }}</span
+            ><span
               v-if="kind && size"
               class="shrink-0 whitespace-pre"
               >{{ ' · ' }}</span

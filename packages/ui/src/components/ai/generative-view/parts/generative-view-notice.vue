@@ -8,7 +8,12 @@
   defineOptions({ name: 'GenerativeViewNotice', inheritAttrs: false })
 
   export type GenerativeViewNoticeType =
-    'invalid' | 'unknown' | 'load' | 'render' | 'tooLarge' | 'catalog'
+    | 'invalid'
+    | 'unknown'
+    | 'load'
+    | 'render'
+    | 'tooLarge'
+    | 'catalog'
 
   export interface GenerativeViewNoticeProps {
     /** Why the notice replaces the node or the view. */

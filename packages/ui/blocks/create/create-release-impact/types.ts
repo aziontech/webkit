@@ -1,6 +1,11 @@
 /** The kind of resource a card or a dependency row deploys. */
 export type ReleaseImpactResourceType =
-  'service' | 'policy' | 'storage' | 'errorPage' | 'module' | 'integration'
+  | 'service'
+  | 'policy'
+  | 'storage'
+  | 'errorPage'
+  | 'module'
+  | 'integration'
 
 /** One version a resource can deploy at. */
 export interface ReleaseImpactVersion {

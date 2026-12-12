@@ -93,7 +93,8 @@
             <span
               v-if="description"
               class="min-w-0 truncate"
-              >{{ description }}</span><span
+              >{{ description }}</span
+            ><span
               v-if="description && meta"
               aria-hidden="true"
               class="shrink-0 whitespace-pre"

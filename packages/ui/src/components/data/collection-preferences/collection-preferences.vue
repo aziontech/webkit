@@ -34,7 +34,11 @@
 
   /** A section of the preferences panel. */
   export type CollectionPreferencesSection =
-    'page-size' | 'columns' | 'wrap-lines' | 'striped' | 'density'
+    | 'page-size'
+    | 'columns'
+    | 'wrap-lines'
+    | 'striped'
+    | 'density'
 
   /** A column the panel lists. A locked column always shows. */
   export interface CollectionPreferencesColumn {

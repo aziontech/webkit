@@ -34,7 +34,7 @@ export const useFlowDiagramFit = (
   orientation: MaybeRefOrGetter<'horizontal' | 'vertical' | 'responsive'>
 ): UseFlowDiagramFitReturn => {
   const fixed = (): FlowDiagramDirection | null =>
-    (({ horizontal: 'row', vertical: 'column', responsive: null }) as const)[toValue(orientation)]
+    ({ horizontal: 'row', vertical: 'column', responsive: null } as const)[toValue(orientation)]
 
   const direction = ref<FlowDiagramDirection>(fixed() ?? 'column')
   const overflowStart = ref<boolean>(false)

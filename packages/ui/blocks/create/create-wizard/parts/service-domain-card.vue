@@ -133,9 +133,8 @@
         </div>
         <p class="text-label-sm text-(--text-muted)">
           {{ copy.serviceCreatedAs }}
-          <span class="text-(--text-default)">{{ names.service || copy.unnamed }}</span>{{
-            copy.serviceCreatedAsEnd
-          }}
+          <span class="text-(--text-default)">{{ names.service || copy.unnamed }}</span
+          >{{ copy.serviceCreatedAsEnd }}
         </p>
       </div>
     </template>

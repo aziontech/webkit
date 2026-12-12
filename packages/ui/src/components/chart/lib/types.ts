@@ -7,7 +7,11 @@ export type ChartSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 export type ChartSemanticSeverity = Exclude<Severity, 'neutral'>
 
 export type ChartSeverity =
-  'severity-critical' | 'severity-high' | 'severity-medium' | 'severity-low' | 'severity-info'
+  | 'severity-critical'
+  | 'severity-high'
+  | 'severity-medium'
+  | 'severity-low'
+  | 'severity-info'
 
 export type ChartColor = ChartSlot | 'other' | ChartSemanticSeverity | ChartSeverity
 

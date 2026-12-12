@@ -7,7 +7,12 @@ export type ToastSeverity = Severity
 
 /** Corner (or edge-center) a toast (or the whole Toaster) is anchored to; `start` and `end` follow the reading direction. */
 export type ToastPosition =
-  'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end'
+  | 'top-start'
+  | 'top-center'
+  | 'top-end'
+  | 'bottom-start'
+  | 'bottom-center'
+  | 'bottom-end'
 
 /** An inline action affordance rendered as a text button inside the toast. */
 export interface ToastAction {

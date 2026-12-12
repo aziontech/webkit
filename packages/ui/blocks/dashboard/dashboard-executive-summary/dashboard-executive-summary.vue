@@ -29,11 +29,21 @@
 
   /** A scorecard tile and its twelve-month trend. */
   export type ExecutiveSummaryDashboardMetric =
-    'revenue' | 'active-users' | 'retention' | 'nps' | 'uptime' | 'cost-per-request'
+    | 'revenue'
+    | 'active-users'
+    | 'retention'
+    | 'nps'
+    | 'uptime'
+    | 'cost-per-request'
 
   /** How a figure is written. */
   export type ExecutiveSummaryDashboardFormat =
-    'currency' | 'count' | 'percentage' | 'uptime' | 'score' | 'cost'
+    | 'currency'
+    | 'count'
+    | 'percentage'
+    | 'uptime'
+    | 'score'
+    | 'cost'
 
   /** The figure a scorecard tile shows. */
   export interface ExecutiveSummaryDashboardKpi {

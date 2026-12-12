@@ -163,7 +163,7 @@
   const path = computed<PathNode[]>(() => {
     const c = copy.value
     const failed = run.value?.status === 'Failed'
-    const pick = <T,>(onFail: T, onRun: T, onDone: T) =>
+    const pick = <T>(onFail: T, onRun: T, onDone: T) =>
       failed ? onFail : running.value ? onRun : onDone
     return [
       {

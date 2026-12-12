@@ -1,75 +1,75 @@
 #!/usr/bin/env node
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import { animate, curve, duration } from '../src/tokens/primitives/animations/animate.js';
-import { animateExtras, keyframes } from '../src/tokens/primitives/animations/keyframes.js';
-import { breakpoints } from '../src/tokens/primitives/breakpoints.js';
-import { compilePrimitivesVars } from './lib/primitives.mjs';
+import { animate, curve, duration } from '../src/tokens/primitives/animations/animate.js'
+import { animateExtras, keyframes } from '../src/tokens/primitives/animations/keyframes.js'
+import { breakpoints } from '../src/tokens/primitives/breakpoints.js'
+import { compilePrimitivesVars } from './lib/primitives.mjs'
 import {
   compileThemeCss,
   compileThemeVars,
   LIGHT_PIN,
   LIGHT_SELECTOR,
   SYSTEM_SELECTOR,
-  UNPINNED_ROOT,
-} from '../src/tokens/theme-colors.js';
-import { code } from '../src/tokens/semantic/code.js';
-import { interactionUtilities } from '../src/tokens/semantic/interaction.js';
-import { layout, layoutUtilities } from '../src/tokens/semantic/layout.js';
-import { spacing } from '../src/tokens/semantic/spacing.js';
-import { typography } from '../src/tokens/semantic/typography.js';
-import { zIndex } from '../src/tokens/semantic/z-index.js';
-import { assertNoZeroWithUnit } from './lib/zero-unit.mjs';
+  UNPINNED_ROOT
+} from '../src/tokens/theme-colors.js'
+import { code } from '../src/tokens/semantic/code.js'
+import { interactionUtilities } from '../src/tokens/semantic/interaction.js'
+import { layout, layoutUtilities } from '../src/tokens/semantic/layout.js'
+import { spacing } from '../src/tokens/semantic/spacing.js'
+import { typography } from '../src/tokens/semantic/typography.js'
+import { zIndex } from '../src/tokens/semantic/z-index.js'
+import { assertNoZeroWithUnit } from './lib/zero-unit.mjs'
 
-const BREAKPOINT_ORDER = ['sm', 'md', 'lg', 'xl', '2xl'];
+const BREAKPOINT_ORDER = ['sm', 'md', 'lg', 'xl', '2xl']
 
-const kebab = (s) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+const kebab = (s) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
 
-const flattenPrimitives = () => compilePrimitivesVars();
+const flattenPrimitives = () => compilePrimitivesVars()
 
 const splitResponsive = (value) => {
-  if (value === null || typeof value !== 'object') return { _: String(value) };
-  const out = {};
-  for (const [bp, v] of Object.entries(value)) out[bp] = String(v);
-  return out;
-};
+  if (value === null || typeof value !== 'object') return { _: String(value) }
+  const out = {}
+  for (const [bp, v] of Object.entries(value)) out[bp] = String(v)
+  return out
+}
 
 const flattenSingleValue = (data, varNameOf) => {
-  const byBp = {};
+  const byBp = {}
   for (const [key, val] of Object.entries(data)) {
     for (const [bp, v] of Object.entries(splitResponsive(val))) {
-      (byBp[bp] ||= {})[varNameOf(key)] = v;
+      ;(byBp[bp] ||= {})[varNameOf(key)] = v
     }
   }
-  return byBp;
-};
+  return byBp
+}
 
 const flattenBundle = (data) => {
-  const byBp = {};
+  const byBp = {}
   for (const [key, bundle] of Object.entries(data)) {
     for (const [prop, val] of Object.entries(bundle)) {
-      if (prop === 'states' || prop === 'fontSizeFit') continue;
-      const varName = `--${key}-${kebab(prop)}`;
+      if (prop === 'states' || prop === 'fontSizeFit') continue
+      const varName = `--${key}-${kebab(prop)}`
       for (const [bp, v] of Object.entries(splitResponsive(val))) {
-        (byBp[bp] ||= {})[varName] = v;
+        ;(byBp[bp] ||= {})[varName] = v
       }
     }
   }
-  return byBp;
-};
+  return byBp
+}
 
 const pseudoClassName = (key) => {
-  if (key === 'focusVisible') return 'focus-visible';
-  return key;
-};
+  if (key === 'focusVisible') return 'focus-visible'
+  return key
+}
 
 const formatStateDecls = (rules) =>
   Object.entries(rules)
     .map(([prop, val]) => `${kebab(prop)}: ${val}`)
-    .join('; ');
+    .join('; ')
 
 const buildFlatModel = () => ({
   primitives: flattenPrimitives(),
@@ -77,107 +77,103 @@ const buildFlatModel = () => ({
   zIndices: flattenSingleValue(zIndex, (k) => `--${k}`),
   layouts: flattenSingleValue(layout, (k) => `--${k}`),
   code: flattenSingleValue(code, (k) => `--${k}`),
-  texts: flattenBundle(typography),
-});
+  texts: flattenBundle(typography)
+})
 
 const formatVars = (vars, indent) =>
   Object.entries(vars)
     .map(([k, v]) => `${indent}${k}: ${v};`)
-    .join('\n');
+    .join('\n')
 
 const emitComponentClasses = (indent = '  ') => {
-  const lines = [];
+  const lines = []
 
-  lines.push(`${indent}/* ── Spacings ── */`);
+  lines.push(`${indent}/* ── Spacings ── */`)
   for (const key of Object.keys(spacing)) {
-    lines.push(`${indent}.gap-${key} { gap: var(--${key}); }`);
-    lines.push(`${indent}.p-${key} { padding: var(--${key}); }`);
+    lines.push(`${indent}.gap-${key} { gap: var(--${key}); }`)
+    lines.push(`${indent}.p-${key} { padding: var(--${key}); }`)
   }
 
-  lines.push('');
-  lines.push(`${indent}/* ── Animation extras (properties beyond the animation shorthand) ── */`);
+  lines.push('')
+  lines.push(`${indent}/* ── Animation extras (properties beyond the animation shorthand) ── */`)
   for (const [selector, decls] of Object.entries(animateExtras)) {
     const body = Object.entries(decls)
       .map(([prop, val]) => `${prop}: ${val};`)
-      .join(' ');
-    lines.push(`${indent}.${selector} { ${body} }`);
+      .join(' ')
+    lines.push(`${indent}.${selector} { ${body} }`)
   }
 
-  return lines.join('\n');
-};
+  return lines.join('\n')
+}
 
 const emitTextUtilities = () => {
-  const blocks = [];
+  const blocks = []
   for (const [key, bundle] of Object.entries(typography)) {
     const baseProps = Object.keys(bundle).filter(
-      (prop) => prop !== 'states' && prop !== 'fontSizeFit',
-    );
+      (prop) => prop !== 'states' && prop !== 'fontSizeFit'
+    )
     const declLines = baseProps.map((prop) => {
-      const value = `var(--${key}-${kebab(prop)})`;
+      const value = `var(--${key}-${kebab(prop)})`
       if (prop === 'fontSize' && bundle.fontSizeFit) {
-        return `  font-size: min(${value}, ${bundle.fontSizeFit});`;
+        return `  font-size: min(${value}, ${bundle.fontSizeFit});`
       }
-      return `  ${kebab(prop)}: ${value};`;
-    });
-    const nested = [];
+      return `  ${kebab(prop)}: ${value};`
+    })
+    const nested = []
     if (bundle.states) {
       for (const [pseudo, rules] of Object.entries(bundle.states)) {
-        const pseudoSuffix = pseudoClassName(pseudo);
-        nested.push(`  &:${pseudoSuffix} { ${formatStateDecls(rules)}; }`);
+        const pseudoSuffix = pseudoClassName(pseudo)
+        nested.push(`  &:${pseudoSuffix} { ${formatStateDecls(rules)}; }`)
       }
     }
-    blocks.push(`@utility ${key} {\n${[...declLines, ...nested].join('\n')}\n}`);
+    blocks.push(`@utility ${key} {\n${[...declLines, ...nested].join('\n')}\n}`)
 
     if (bundle.transition) {
-      blocks.push(
-        `@media (prefers-reduced-motion: reduce) {\n  .${key} { transition: none; }\n}`,
-      );
+      blocks.push(`@media (prefers-reduced-motion: reduce) {\n  .${key} { transition: none; }\n}`)
     }
   }
-  return blocks.join('\n\n');
-};
+  return blocks.join('\n\n')
+}
 
 const AXIS_BY_PREFIX = {
   'bg-': { utility: (k) => k, prop: 'background-color' },
   'text-': { utility: (k) => k, prop: 'color' },
   'border-': { utility: (k) => k, prop: 'border-color' },
-  'ring-': { utility: (k) => k, prop: '--tw-ring-color' },
-};
+  'ring-': { utility: (k) => k, prop: '--tw-ring-color' }
+}
 
-const isCodeSyntax = (key) => key.startsWith('code-syntax-');
-const isIllustration = (key) => key.startsWith('illustration-');
-const isChart = (key) => key.startsWith('chart-');
-const isSeverity = (key) => key.startsWith('severity-');
+const isCodeSyntax = (key) => key.startsWith('code-syntax-')
+const isIllustration = (key) => key.startsWith('illustration-')
+const isChart = (key) => key.startsWith('chart-')
+const isSeverity = (key) => key.startsWith('severity-')
 
 const emitSemanticColorUtilities = () => {
-  const { light } = compileThemeVars();
-  const keys = Object.keys(light).map((k) => k.replace(/^--/, ''));
-  const blocks = [];
-  const emitted = new Set(Object.keys(typography));
+  const { light } = compileThemeVars()
+  const keys = Object.keys(light).map((k) => k.replace(/^--/, ''))
+  const blocks = []
+  const emitted = new Set(Object.keys(typography))
 
   for (const key of keys) {
-    if (isCodeSyntax(key) || isIllustration(key) || isChart(key) || isSeverity(key)) continue;
-    const prefixEntry = Object.entries(AXIS_BY_PREFIX).find(([prefix]) =>
-      key.startsWith(prefix),
-    );
+    if (isCodeSyntax(key) || isIllustration(key) || isChart(key) || isSeverity(key)) continue
+    const prefixEntry = Object.entries(AXIS_BY_PREFIX).find(([prefix]) => key.startsWith(prefix))
     if (prefixEntry) {
-      const [, axis] = prefixEntry;
-      const utility = axis.utility(key);
-      if (emitted.has(utility)) continue;
-      emitted.add(utility);
-      blocks.push(`@utility ${utility} { ${axis.prop}: var(--${key}); }`);
-      continue;
+      const [, axis] = prefixEntry
+      const utility = axis.utility(key)
+      if (emitted.has(utility)) continue
+      emitted.add(utility)
+      blocks.push(`@utility ${utility} { ${axis.prop}: var(--${key}); }`)
+      continue
     }
     for (const [prefix, axis] of Object.entries(AXIS_BY_PREFIX)) {
-      if (prefix === 'ring-') continue;
-      const utility = `${prefix}${key}`;
-      if (emitted.has(utility)) continue;
-      emitted.add(utility);
-      blocks.push(`@utility ${utility} { ${axis.prop}: var(--${key}); }`);
+      if (prefix === 'ring-') continue
+      const utility = `${prefix}${key}`
+      if (emitted.has(utility)) continue
+      emitted.add(utility)
+      blocks.push(`@utility ${utility} { ${axis.prop}: var(--${key}); }`)
     }
   }
-  return blocks.join('\n');
-};
+  return blocks.join('\n')
+}
 
 const emitUtilities = (utilities) =>
   Object.entries(utilities)
@@ -186,19 +182,19 @@ const emitUtilities = (utilities) =>
         .map(([prop, value]) =>
           typeof value === 'object'
             ? `  ${prop} { ${formatStateDecls(value)}; }`
-            : `  ${prop}: ${value};`,
+            : `  ${prop}: ${value};`
         )
-        .join('\n');
-      return `@utility ${name} {\n${body}\n}`;
+        .join('\n')
+      return `@utility ${name} {\n${body}\n}`
     })
-    .join('\n\n');
+    .join('\n\n')
 
-const emitLayoutUtilities = () => emitUtilities(layoutUtilities);
+const emitLayoutUtilities = () => emitUtilities(layoutUtilities)
 
 const emitInteractionUtilities = () =>
   Object.entries(interactionUtilities)
     .map(([name, { apply }]) => `@utility ${name} {\n  @apply ${apply.join(' ')};\n}`)
-    .join('\n\n');
+    .join('\n\n')
 
 const emitBaseLayer = () =>
   [
@@ -235,8 +231,8 @@ const emitBaseLayer = () =>
     '  summary {',
     '    cursor: pointer;',
     '  }',
-    '}',
-  ].join('\n');
+    '}'
+  ].join('\n')
 
 const FORCED_COLORS_SELECTED = [
   '[role="option"][aria-selected="true"]',
@@ -248,8 +244,8 @@ const FORCED_COLORS_SELECTED = [
   '[role="menuitemradio"][aria-checked="true"]',
   '[role="menuitemcheckbox"][aria-checked="true"]',
   '[aria-current]:not([aria-current="false"])',
-  '[aria-pressed="true"]',
-];
+  '[aria-pressed="true"]'
+]
 
 const emitAccessibilityMedia = () =>
   [
@@ -272,26 +268,26 @@ const emitAccessibilityMedia = () =>
     '    transition-duration: 0.01ms !important;',
     '    scroll-behavior: auto !important;',
     '  }',
-    '}',
-  ].join('\n');
+    '}'
+  ].join('\n')
 
 const emitKeyframes = () => {
-  const blocks = [];
+  const blocks = []
   for (const [name, steps] of Object.entries(keyframes)) {
     const body = Object.entries(steps)
       .map(([step, decls]) => `  ${step} { ${decls}; }`)
-      .join('\n');
-    blocks.push(`@keyframes ${name} {\n${body}\n}`);
+      .join('\n')
+    blocks.push(`@keyframes ${name} {\n${body}\n}`)
   }
-  return blocks.join('\n\n');
-};
+  return blocks.join('\n\n')
+}
 
-const ROOT_SELECTOR = LIGHT_SELECTOR;
+const ROOT_SELECTOR = LIGHT_SELECTOR
 
 const DIRECTION_VARIANTS = [
   '@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *):not(:where([dir=ltr], [dir=ltr] *)));',
-  '@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *), [dir=ltr], [dir=ltr] *));',
-].join('\n');
+  '@custom-variant ltr (&:where(:not([dir=rtl], [dir=rtl] *), [dir=ltr], [dir=ltr] *));'
+].join('\n')
 
 const DARK_VARIANT = [
   '@custom-variant dark {',
@@ -302,34 +298,38 @@ const DARK_VARIANT = [
   `    &:where(${SYSTEM_SELECTOR}, ${SYSTEM_SELECTOR} *) {`,
   '      @slot;',
   '    }',
-  `    &:where(${UNPINNED_ROOT}, ${UNPINNED_ROOT} *):not(:where(${LIGHT_PIN}, ${LIGHT_PIN.split(', ').map((s) => `${s} *`).join(', ')})) {`,
+  `    &:where(${UNPINNED_ROOT}, ${UNPINNED_ROOT} *):not(:where(${LIGHT_PIN}, ${LIGHT_PIN.split(
+    ', '
+  )
+    .map((s) => `${s} *`)
+    .join(', ')})) {`,
   '      @slot;',
   '    }',
   '  }',
-  '}',
-].join('\n');
+  '}'
+].join('\n')
 
 const emitGlobalsCss = () => {
-  const m = buildFlatModel();
-  const primitivesEntries = Object.entries(m.primitives);
+  const m = buildFlatModel()
+  const primitivesEntries = Object.entries(m.primitives)
 
-  const themeVars = {};
-  const rootPrimitiveVars = {};
+  const themeVars = {}
+  const rootPrimitiveVars = {}
   for (const [k, v] of primitivesEntries) {
-    if (k.startsWith('--color-') || k.startsWith('--breakpoint-')) themeVars[k] = v;
-    else rootPrimitiveVars[k] = v;
-    if (k.startsWith('--container-')) themeVars[k] = v;
+    if (k.startsWith('--color-') || k.startsWith('--breakpoint-')) themeVars[k] = v
+    else rootPrimitiveVars[k] = v
+    if (k.startsWith('--container-')) themeVars[k] = v
   }
 
   for (const [name, shorthand] of Object.entries(animate)) {
-    themeVars[`--animate-${name}`] = shorthand;
+    themeVars[`--animate-${name}`] = shorthand
   }
 
   for (const [name, value] of Object.entries(duration)) {
-    themeVars[`--transition-duration-${name}`] = value;
+    themeVars[`--transition-duration-${name}`] = value
   }
   for (const [name, value] of Object.entries(curve)) {
-    themeVars[`--ease-${name}`] = value;
+    themeVars[`--ease-${name}`] = value
   }
 
   const semanticBase = {
@@ -338,25 +338,21 @@ const emitGlobalsCss = () => {
     ...(m.zIndices._ || {}),
     ...(m.layouts._ || {}),
     ...(m.code._ || {}),
-    ...(m.texts._ || {}),
-  };
+    ...(m.texts._ || {})
+  }
 
-  const mediaBlocks = [];
+  const mediaBlocks = []
   for (const bp of BREAKPOINT_ORDER) {
     const merged = {
       ...(m.spacings[bp] || {}),
       ...(m.zIndices[bp] || {}),
       ...(m.layouts[bp] || {}),
-      ...(m.texts[bp] || {}),
-    };
-    if (Object.keys(merged).length === 0) continue;
+      ...(m.texts[bp] || {})
+    }
+    if (Object.keys(merged).length === 0) continue
     mediaBlocks.push(
-      [
-        `  @media (min-width: ${breakpoints[bp]}) {`,
-        formatVars(merged, '    '),
-        `  }`,
-      ].join('\n'),
-    );
+      [`  @media (min-width: ${breakpoints[bp]}) {`, formatVars(merged, '    '), `  }`].join('\n')
+    )
   }
 
   return [
@@ -398,26 +394,23 @@ const emitGlobalsCss = () => {
     emitBaseLayer(),
     '',
     emitAccessibilityMedia(),
-    '',
-  ].join('\n');
-};
+    ''
+  ].join('\n')
+}
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const dir = resolve(__dirname, '../dist');
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const dir = resolve(__dirname, '../dist')
 
-const fontsCss = await readFile(
-  resolve(__dirname, '../src/tokens/primitives/fonts.css'),
-  'utf8',
-);
+const fontsCss = await readFile(resolve(__dirname, '../src/tokens/primitives/fonts.css'), 'utf8')
 
-await mkdir(dir, { recursive: true });
-const css = emitGlobalsCss();
-assertNoZeroWithUnit(css, 'globals.css');
-await writeFile(resolve(dir, 'globals.css'), css, 'utf8');
-await writeFile(resolve(dir, 'globals.scss'), css, 'utf8');
-await writeFile(resolve(dir, 'globals.d.ts'), 'export {};\n', 'utf8');
-const fonts = `/* generated by build-tokens.mjs — do not edit */\n\n${fontsCss}`;
-assertNoZeroWithUnit(fonts, 'fonts.css');
-await writeFile(resolve(dir, 'fonts.css'), fonts, 'utf8');
-await writeFile(resolve(dir, 'fonts.d.ts'), 'export {};\n', 'utf8');
-console.log(`✓ theme → ${dir}`);
+await mkdir(dir, { recursive: true })
+const css = emitGlobalsCss()
+assertNoZeroWithUnit(css, 'globals.css')
+await writeFile(resolve(dir, 'globals.css'), css, 'utf8')
+await writeFile(resolve(dir, 'globals.scss'), css, 'utf8')
+await writeFile(resolve(dir, 'globals.d.ts'), 'export {};\n', 'utf8')
+const fonts = `/* generated by build-tokens.mjs — do not edit */\n\n${fontsCss}`
+assertNoZeroWithUnit(fonts, 'fonts.css')
+await writeFile(resolve(dir, 'fonts.css'), fonts, 'utf8')
+await writeFile(resolve(dir, 'fonts.d.ts'), 'export {};\n', 'utf8')
+console.log(`✓ theme → ${dir}`)

@@ -75,9 +75,10 @@ export function fakeConnection(run: (params: ChatParams) => AsyncIterable<Stream
   })
 }
 
-export function chatOptionsOf(
-  params: ChatParams
-): Pick<ChatOptions, 'messages' | 'threadId' | 'runId' | 'parentRunId'> & {
+export function chatOptionsOf(params: ChatParams): Pick<
+  ChatOptions,
+  'messages' | 'threadId' | 'runId' | 'parentRunId'
+> & {
   resume?: ChatParams['resume']
 } {
   return {

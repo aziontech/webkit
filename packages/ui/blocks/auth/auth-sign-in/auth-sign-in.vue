@@ -39,7 +39,10 @@
 
   /** A neutral or success outcome with its own copy. */
   export type SignInNoticeKind =
-    'session-expired' | 'signed-in' | 'password-updated' | 'link-expired'
+    | 'session-expired'
+    | 'signed-in'
+    | 'password-updated'
+    | 'link-expired'
 
   /** The card's copy; pass any key to translate or reword it over the locale default. */
   export type SignInLabels = Partial<SignInCopy>

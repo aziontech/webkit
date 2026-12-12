@@ -96,9 +96,8 @@
       <span
         :data-testid="`${testId}__type`"
         class="sr-only"
-        >{{ `${typeWord}: ` }}</span><span class="contents"
-        ><slot>{{ label }}</slot></span
-      >
+        >{{ `${typeWord}: ` }}</span
+      ><span class="contents"><slot>{{ label }}</slot></span>
     </div>
     <DocProseCopyTip
       :copy="copy"

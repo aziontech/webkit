@@ -27,12 +27,8 @@
         <Table.Cell principal
           ><span class="min-w-0 flex-1 truncate">{{ item.name }}</span></Table.Cell
         >
-        <Table.Cell
-          ><span class="min-w-0 flex-1 truncate">{{ item.status }}</span></Table.Cell
-        >
-        <Table.Cell
-          ><span class="min-w-0 flex-1 truncate">{{ item.editor }}</span></Table.Cell
-        >
+        <Table.Cell><span class="min-w-0 flex-1 truncate">{{ item.status }}</span></Table.Cell>
+        <Table.Cell><span class="min-w-0 flex-1 truncate">{{ item.editor }}</span></Table.Cell>
       </Table.Row>
     </Table.Body>
   </Table>

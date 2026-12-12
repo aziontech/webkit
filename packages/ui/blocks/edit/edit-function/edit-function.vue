@@ -23,7 +23,12 @@
 
   /** The value type of one argument field. */
   export type FunctionEditorFieldType =
-    'string' | 'integer' | 'number' | 'boolean' | 'select' | 'array'
+    | 'string'
+    | 'integer'
+    | 'number'
+    | 'boolean'
+    | 'select'
+    | 'array'
 
   /** What every argument field carries, whatever its type. */
   export interface FunctionEditorFieldBase {

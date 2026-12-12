@@ -3,7 +3,13 @@ import type { RuleListCopy } from './rule-list-copy'
 
 export type OptionSource = 'policies' | 'cache-settings' | 'services'
 export type ArgumentField =
-  'target' | 'policyId' | 'serviceId' | 'cacheId' | 'capturedArray' | 'subject' | 'regex'
+  | 'target'
+  | 'policyId'
+  | 'serviceId'
+  | 'cacheId'
+  | 'capturedArray'
+  | 'subject'
+  | 'regex'
 export type DragScope = 'behavior'
 
 export interface BuilderPhase {

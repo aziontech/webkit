@@ -34,7 +34,12 @@
 
   /** What happened in an activity event; picks its marker. */
   export type DetailCustomerEventType =
-    'joined' | 'created' | 'replied' | 'rated' | 'merged' | 'solved'
+    | 'joined'
+    | 'created'
+    | 'replied'
+    | 'rated'
+    | 'merged'
+    | 'solved'
 
   /** The person who contacts support. */
   export interface DetailCustomerCustomer {

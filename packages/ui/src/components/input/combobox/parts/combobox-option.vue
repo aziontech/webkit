@@ -69,9 +69,7 @@
         :option="row.option"
       />
       <template v-else>
-        <span class="min-w-0 flex-1 truncate"
-          ><bdi>{{ optionLabel(row.option) }}</bdi></span
-        >
+        <span class="min-w-0 flex-1 truncate"><bdi>{{ optionLabel(row.option) }}</bdi></span>
         <span
           v-if="row.option.description"
           class="shrink-0 truncate text-label-sm text-(--text-muted)"

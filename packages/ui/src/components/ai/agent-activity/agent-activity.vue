@@ -13,7 +13,12 @@
 
   /** Where a step stands, from the shared status set. */
   export type AgentActivityStatus =
-    'pending' | 'running' | 'success' | 'error' | 'canceled' | 'skipped'
+    | 'pending'
+    | 'running'
+    | 'success'
+    | 'error'
+    | 'canceled'
+    | 'skipped'
 
   /** One step of the agent's work. */
   export interface AgentActivityStep {

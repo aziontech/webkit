@@ -12,7 +12,12 @@
   export type RegistrationFrameCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
   /** Any way of naming a set of edges: a keyword, one edge, or an explicit list. */
   export type RegistrationFrameSides =
-    'all' | 'none' | 'x' | 'y' | RegistrationFrameSide | RegistrationFrameSide[]
+    | 'all'
+    | 'none'
+    | 'x'
+    | 'y'
+    | RegistrationFrameSide
+    | RegistrationFrameSide[]
   /** Any way of naming a set of corners: a keyword, one corner, or an explicit list. */
   export type RegistrationFrameMarks =
     | 'all'

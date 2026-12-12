@@ -22,7 +22,10 @@
 
   /** The four tiles of the usage band, in the order they render. */
   export type HomeDashboardMetricId =
-    'data-transferred' | 'requests-per-second' | 'bandwidth-saving' | 'data-offload'
+    | 'data-transferred'
+    | 'requests-per-second'
+    | 'bandwidth-saving'
+    | 'data-offload'
 
   /** The measured part of one usage tile. */
   export interface HomeDashboardMetric {
@@ -132,7 +135,7 @@
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
-  const fallback = <T,>(value: T | undefined, sample: T, empty: T): T =>
+  const fallback = <T>(value: T | undefined, sample: T, empty: T): T =>
     value ?? (blank.value ? empty : sample)
 
   const name = computed(() => props.userName ?? sampleUserName)

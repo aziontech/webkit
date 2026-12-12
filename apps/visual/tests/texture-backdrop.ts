@@ -43,7 +43,11 @@ export function findGraphicsOnTexture(
       const width = Math.min(box.right, layer.right) - Math.max(box.left, layer.left)
       const height = Math.min(box.bottom, layer.bottom) - Math.max(box.top, layer.top)
       if (width <= 0 || height <= 0 || width * height < MIN_AREA) continue
-      found.push({ graphic: name(graphic), texture: name(texture), area: Math.round(width * height) })
+      found.push({
+        graphic: name(graphic),
+        texture: name(texture),
+        area: Math.round(width * height)
+      })
     }
   }
   return found

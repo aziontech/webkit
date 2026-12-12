@@ -19,7 +19,14 @@
 
   /** The framework a template is built on, shown as its badge and in the preview. */
   export type TemplateBrowserFramework =
-    'next' | 'astro' | 'nuxt' | 'angular' | 'hugo' | 'vite' | 'hono' | 'javascript'
+    | 'next'
+    | 'astro'
+    | 'nuxt'
+    | 'angular'
+    | 'hugo'
+    | 'vite'
+    | 'hono'
+    | 'javascript'
 
   /** One template of the catalog. */
   export interface TemplateBrowserTemplate {

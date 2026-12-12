@@ -1,5 +1,11 @@
 export type MarkdownFormat =
-  'bold' | 'italic' | 'link' | 'bulleted-list' | 'numbered-list' | 'quote' | 'code'
+  | 'bold'
+  | 'italic'
+  | 'link'
+  | 'bulleted-list'
+  | 'numbered-list'
+  | 'quote'
+  | 'code'
 
 export interface MarkdownEdit {
   from: number

@@ -9,7 +9,14 @@
 
   /** Shape of the gray ghost drawn behind the label, the shape of the content that is missing. */
   export type ChartPlaceholderShape =
-    'line' | 'bar' | 'list' | 'donut' | 'gauge' | 'grid' | 'strip' | 'map'
+    | 'line'
+    | 'bar'
+    | 'list'
+    | 'donut'
+    | 'gauge'
+    | 'grid'
+    | 'strip'
+    | 'map'
   /** Why there is nothing to draw. */
   export type ChartPlaceholderType = 'empty' | 'error'
 

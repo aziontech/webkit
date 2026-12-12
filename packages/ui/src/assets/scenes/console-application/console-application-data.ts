@@ -8,7 +8,9 @@ export type ConsoleApplicationSceneTab =
   | 'main-settings'
 
 export type ConsoleApplicationFormRow =
-  { label: string; value: string } | { label: string; tag: string } | { label: string; on: boolean }
+  | { label: string; value: string }
+  | { label: string; tag: string }
+  | { label: string; on: boolean }
 
 export type ConsoleApplicationFormBand = {
   title: string

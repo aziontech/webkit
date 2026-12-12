@@ -1383,7 +1383,7 @@ columns in one place:
   chips reopen the menu or remove the filter (`filter-remove`). The property type shows its own
   tokens and needs no chips.
 - `Table.ColumnSelector` (`./table-column-selector`) is removed. Put `<CollectionPreferences
-:sections="['columns']" />` with no `columns` in the DataTable toolbar: it lists the table's
+  :sections="['columns']" />` with no `columns` in the DataTable toolbar: it lists the table's
   columns (a `hideable: false` one locked) with their order, and Confirm writes the visibility and
   the order back to the table. Bound to `useCollection`, keep `v-bind="preferencesProps"`.
 - `PropertyFilter` gains `show-operations` (default `true`); `:show-operations="false"` hides the Match all / Match any toggle.
@@ -2515,7 +2515,7 @@ Gaps the first run showed, all fixed in the codemod:
   components with another API. v3 projects now get `MANUAL` with the right replacement (`Select`,
   `Separator`, `Alert`, `Pagination`).
 - **Comments rewritten.** Identifier renames reached comments (`PrimeVue InputText/DropdownMenu
-defaults`); comments are now left alone.
+  defaults`); comments are now left alone.
 - **Silent misses.** About 80 v3 paths (`inputtext`, `plugin`, `use-toast`, `field-dropdown`, …) and
   the category paths passed without a word; each now has a rewrite or a `MANUAL` hint, and any path
   v6 does not export is `MANUAL`.

@@ -233,9 +233,7 @@
         v-if="caption"
         class="sr-only"
       >
-        {{
-          caption
-        }}
+        {{ caption }}
       </caption>
       <colgroup>
         <col class="w-[52%] sm:w-[50%] md:w-[44%] lg:w-[40%]" />

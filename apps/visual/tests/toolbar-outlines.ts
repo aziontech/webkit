@@ -48,7 +48,10 @@ export function findMixedToolbarOutlines(): MixedOutline[] {
     if (
       sides.some(
         ([width, lineStyle, color]) =>
-          parseFloat(width) < 1 || lineStyle === 'none' || lineStyle === 'hidden' || transparent(color)
+          parseFloat(width) < 1 ||
+          lineStyle === 'none' ||
+          lineStyle === 'hidden' ||
+          transparent(color)
       )
     )
       return null

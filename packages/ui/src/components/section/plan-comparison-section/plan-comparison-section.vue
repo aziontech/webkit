@@ -219,9 +219,7 @@
         v-if="caption"
         class="sr-only"
       >
-        {{
-          caption
-        }}
+        {{ caption }}
       </caption>
       <thead>
         <tr>

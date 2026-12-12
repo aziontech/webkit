@@ -7,11 +7,20 @@ export { parseAttributes } from './lib/parse-doc-attributes'
 
 /** A JSON value inside a braced MDX attribute. */
 export type DocMarkdownData =
-  string | number | boolean | null | DocMarkdownData[] | { [key: string]: DocMarkdownData }
+  | string
+  | number
+  | boolean
+  | null
+  | DocMarkdownData[]
+  | { [key: string]: DocMarkdownData }
 
 /** An attribute value an MDX tag may carry. */
 export type DocMarkdownValue =
-  string | number | boolean | DocMarkdownData[] | { [key: string]: DocMarkdownData }
+  | string
+  | number
+  | boolean
+  | DocMarkdownData[]
+  | { [key: string]: DocMarkdownData }
 
 /** The attributes of one MDX tag, keyed by name. */
 export type DocMarkdownAttributes = Record<string, DocMarkdownValue>
