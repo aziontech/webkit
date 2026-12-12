@@ -1754,7 +1754,7 @@ const PROPER_NOUNS = new Set([
   'Vitest',
   'ESLint',
   'Stylelint',
-  'Prettier',
+  'Oxfmt',
   'TypeScript',
   'TruffleHog',
   'Scorecard',
@@ -1784,7 +1784,7 @@ function sentenceCaseProblem(name) {
   if (
     ws.length &&
     /^[a-z]/.test(ws[0]) &&
-    !/^(pnpm|npm|node|npx|vue-tsc|eslint|prettier)$/.test(ws[0])
+    !/^(pnpm|npm|node|npx|vue-tsc|eslint|oxfmt)$/.test(ws[0])
   )
     return 'must start with a capital (sentence case)'
   return null

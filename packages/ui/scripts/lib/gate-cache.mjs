@@ -12,8 +12,7 @@ export const PACKAGE_INPUTS = [
   'tsconfig.json',
   'eslint.config.js',
   '.stylelintrc.json',
-  '.prettierrc.json',
-  '.prettierignore',
+  '.oxfmtrc.json',
   '.editorconfig',
   '.nvmrc'
 ]

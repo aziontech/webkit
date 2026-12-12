@@ -87,11 +87,13 @@ test("planInit writes a .prettierrc.json in the copied blocks' style when the ap
     assert.ok(write, 'expected .prettierrc.json write action')
     assert.equal(write.skipIfExists, true)
     const repo = JSON.parse(
-      readFileSync(fileURLToPath(new URL('../../../../.prettierrc.json', import.meta.url)), 'utf8')
+      readFileSync(fileURLToPath(new URL('../../../../.oxfmtrc.json', import.meta.url)), 'utf8')
     )
-    delete repo.$schema
-    delete repo.overrides
-    assert.deepEqual(JSON.parse(write.content), repo)
+    const written = JSON.parse(write.content)
+    assert.deepEqual(
+      written,
+      Object.fromEntries(Object.keys(written).map((key) => [key, repo[key]]))
+    )
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

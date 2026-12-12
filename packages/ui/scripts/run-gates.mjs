@@ -276,10 +276,9 @@ export const GATES = [
   },
   {
     id: 'format',
-    inputs: PACKAGE_INPUTS,
-    label: 'Prettier check',
+    label: 'Oxfmt check, every workspace',
     root: true,
-    steps: [['pnpm', 'run', 'check:ui:format']]
+    steps: [['pnpm', 'run', 'check:format']]
   },
   {
     id: 'unused',

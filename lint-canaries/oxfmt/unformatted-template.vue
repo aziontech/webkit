@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// CANARY — must keep failing `prettier --check`.
+// CANARY — must keep failing `oxfmt --check`.
 // Script content is not indented (vueIndentScriptAndStyle: true) and the
 // template puts several attributes on one line (singleAttributePerLine: true).
-// This tree is listed in the root .prettierignore, so repo-wide
-// `prettier --write` sweeps never "fix" it; the canary runner bypasses the
-// ignore file with --ignore-path=/dev/null.
+// This tree is in the ignorePatterns of the root .oxfmtrc.json, so repo-wide
+// `oxfmt --write` sweeps never "fix" it; the canary runner formats it with a
+// copy of the config that has no ignorePatterns.
 const props = defineProps({ label: { type: String, default: 'Deploy' } })
 </script>
 

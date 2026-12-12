@@ -8,7 +8,7 @@
  *   fixture lints clean           →  canary FAILS ❌ (someone weakened the lint)
  *
  * A fixture that stops failing means eslint.config.js / .stylelintrc.json /
- * .prettierrc.json / commitlint.config.js was relaxed — or a dependency bump
+ * .oxfmtrc.json / commitlint.config.js was relaxed — or a dependency bump
  * changed a rule's behavior. Either way CI must stop and a human must decide.
  *
  * The check is per-rule, not per-exit-code: each fixture must be flagged by the
@@ -22,7 +22,8 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -180,8 +181,8 @@ const STYLELINT_CANARIES = [
   }
 ]
 
-/** every file must show up in `prettier --list-different`. */
-const PRETTIER_CANARIES = ['prettier/unformatted-script.ts', 'prettier/unformatted-template.vue']
+/** every file must show up in `oxfmt --list-different`. */
+const OXFMT_CANARIES = ['oxfmt/unformatted-script.ts', 'oxfmt/unformatted-template.vue']
 
 /** every message must be rejected, reporting the expected rule. */
 const COMMITLINT_CANARIES = [
@@ -348,25 +349,44 @@ function checkStylelint() {
 }
 
 // ---------------------------------------------------------------------------
-// Prettier
+// Oxfmt
 // ---------------------------------------------------------------------------
 
-function checkPrettier() {
-  console.log('\n▶ Prettier canaries (.prettierrc.json)')
-  if (!assertFixturesExist(PRETTIER_CANARIES)) return
+function checkOxfmt() {
+  console.log('\n▶ Oxfmt canaries (.oxfmtrc.json)')
+  if (!assertFixturesExist(OXFMT_CANARIES)) return
 
-  const files = PRETTIER_CANARIES.map((f) => rel(f))
-  // --ignore-path=/dev/null bypasses the root .prettierignore (which excludes
-  // lint-canaries/ so repo-wide `prettier --write` sweeps cannot "fix" the
-  // fixtures) and prettier 3's default .gitignore handling — the canary run is
-  // the ONE place these files must still be seen by prettier.
-  const res = run('prettier', ['--list-different', '--ignore-path', '/dev/null', ...files])
+  const files = OXFMT_CANARIES.map((f) => rel(f))
+  // The root .oxfmtrc.json lists lint-canaries/ in ignorePatterns so repo-wide
+  // `oxfmt --write` sweeps cannot "fix" the fixtures. The canary run is the ONE
+  // place these files must still be seen, so it formats them with a copy of
+  // the config without ignorePatterns, and --ignore-path=/dev/null drops the
+  // default .gitignore / .prettierignore handling.
+  const config = JSON.parse(readFileSync(join(ROOT, '.oxfmtrc.json'), 'utf8'))
+  delete config.ignorePatterns
+  delete config.$schema
+  const dir = mkdtempSync(join(tmpdir(), 'oxfmt-canary-'))
+  const configPath = join(dir, '.oxfmtrc.json')
+  writeFileSync(configPath, JSON.stringify(config))
+  let res
+  try {
+    res = run('oxfmt', [
+      '--list-different',
+      '-c',
+      configPath,
+      '--ignore-path',
+      '/dev/null',
+      ...files
+    ])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 
   // 0 = everything formatted (all canaries dead), 1 = differences (expected).
   if (res.error || (res.status !== 0 && res.status !== 1)) {
     console.error(res.stderr || res.error?.message || '')
-    for (const file of PRETTIER_CANARIES) {
-      weakened(`prettier (${rel(file)})`, `prettier did not run (exit ${res.status})`)
+    for (const file of OXFMT_CANARIES) {
+      weakened(`oxfmt (${rel(file)})`, `oxfmt did not run (exit ${res.status})`)
     }
     return
   }
@@ -378,15 +398,12 @@ function checkPrettier() {
       .filter(Boolean)
   )
 
-  for (const file of PRETTIER_CANARIES) {
-    const label = `prettier (${rel(file)})`
+  for (const file of OXFMT_CANARIES) {
+    const label = `oxfmt (${rel(file)})`
     if (different.has(normalize(rel(file)))) {
       stillBroken(label, 'still listed by --list-different')
     } else {
-      weakened(
-        label,
-        'now considered formatted — .prettierrc.json weakened or fixture reformatted?'
-      )
+      weakened(label, 'now considered formatted — .oxfmtrc.json weakened or fixture reformatted?')
     }
   }
 }
@@ -425,7 +442,7 @@ console.log(`Repo root: ${ROOT}`)
 
 checkEslint()
 checkStylelint()
-checkPrettier()
+checkOxfmt()
 checkCommitlint()
 
 const total = passCount + failures.length
