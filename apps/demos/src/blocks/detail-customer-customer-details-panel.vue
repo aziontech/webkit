@@ -99,9 +99,7 @@
         <KeyValueList.Item :label="copy.localTime">
           <template v-if="customer">
             <bdi v-if="localTime">{{ localTime }}</bdi>
-            <span class="text-(--text-muted)"
-              ><bdi dir="ltr">{{ customer.timeZone }}</bdi></span
-            >
+            <span class="text-(--text-muted)"><bdi dir="ltr">{{ customer.timeZone }}</bdi></span>
           </template>
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.language">

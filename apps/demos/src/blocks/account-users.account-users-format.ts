@@ -35,7 +35,7 @@ export const roleVariant = (value: UsersRole): TagVariant | undefined =>
 export const displayName = (user: UsersUser): string => user.name || user.email
 
 export const statusSeverity = (value: UsersStatus): TagSeverity =>
-  (({ Active: 'success', Invited: 'warning', Inactive: 'neutral' }) as const)[value] ?? 'neutral'
+  ({ Active: 'success', Invited: 'warning', Inactive: 'neutral' } as const)[value] ?? 'neutral'
 
 export const teamsLabelOf = (copy: UsersCopy, teams: UsersTeam[], values: string[]): string =>
   values.length

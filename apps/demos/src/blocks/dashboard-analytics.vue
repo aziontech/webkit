@@ -46,7 +46,10 @@
 
   /** The four figures of the KPI row, in the order they render. */
   export type AnalyticsDashboardKpiId =
-    'requests' | 'data-transferred' | 'success-rate' | 'status-5xx'
+    | 'requests'
+    | 'data-transferred'
+    | 'success-rate'
+    | 'status-5xx'
 
   /** The measured part of one KPI tile. */
   export interface AnalyticsDashboardKpi {
@@ -170,7 +173,7 @@
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
-  const fallback = <T,>(value: T | undefined, sample: T, empty: T): T =>
+  const fallback = <T>(value: T | undefined, sample: T, empty: T): T =>
     value ?? (blank.value ? empty : sample)
 
   const kpiValues = computed(() => fallback(props.kpis, sampleKpis, {}))

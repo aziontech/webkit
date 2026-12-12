@@ -161,7 +161,8 @@
         {{ copy.redirectStart }}
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
-        }}</span>. {{ copy.revokeStart }}
+        }}</span
+        >. {{ copy.revokeStart }}
         <Link
           v-if="authorizedAppsHref"
           inline

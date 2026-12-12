@@ -60,7 +60,8 @@
         inline
         :href="privacyHref"
         target="_blank"
-        >{{ terms.privacy }}</Link>.
+        >{{ terms.privacy }}</Link
+      >.
     </p>
   </div>
 </template>

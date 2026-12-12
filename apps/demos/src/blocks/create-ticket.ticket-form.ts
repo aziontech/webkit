@@ -7,7 +7,12 @@ import type {
 } from './create-ticket.vue'
 
 export type TicketFormField =
-  'requester' | 'contactName' | 'contactEmail' | 'cc' | 'subject' | 'description'
+  | 'requester'
+  | 'contactName'
+  | 'contactEmail'
+  | 'cc'
+  | 'subject'
+  | 'description'
 
 export interface TicketFormDraft {
   requesterEmail: string
