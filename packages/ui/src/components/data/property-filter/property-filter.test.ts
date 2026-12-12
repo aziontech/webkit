@@ -467,6 +467,22 @@ describe('PropertyFilter', () => {
       expect(input.getAttribute('aria-describedby')).toBeNull()
     })
 
+    it('puts a passed aria-describedby on the field and adds the error after it', async () => {
+      const view = render(PropertyFilter, {
+        props: queryProps,
+        attrs: { 'aria-describedby': 'host-note' }
+      })
+      const input = view.getByRole('combobox') as HTMLInputElement
+      expect(input.getAttribute('aria-describedby')).toBe('host-note')
+      expect(view.getByTestId('property-filter').getAttribute('aria-describedby')).toBeNull()
+      await fireEvent.update(input, 'stat = Active')
+      await fireEvent.keyDown(input, { key: 'Enter' })
+      const error = view.getByTestId('property-filter__error')
+      expect(input.getAttribute('aria-describedby')).toBe(`host-note ${error.id}`)
+      await fireEvent.update(input, 'status = Active')
+      expect(input.getAttribute('aria-describedby')).toBe('host-note')
+    })
+
     it('uses the validate and suggest props in place of the built-in grammar', async () => {
       const view = render(PropertyFilter, {
         props: {

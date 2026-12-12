@@ -1092,7 +1092,10 @@ export const es: Messages = {
     },
     summary: '{count} {noun}',
     paged: '{shown} de {count} {noun}',
-    showAll: 'Ver lista completa: {count} {noun}',
+    showAll: {
+      one: 'Ver {count} {noun}',
+      other: 'Ver lista completa: {count} {noun}'
+    },
     search: 'Buscar',
     noMatch: 'Nada coincide con “{query}”',
     loadMore: 'Cargar {count} más'

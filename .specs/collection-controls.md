@@ -4,11 +4,11 @@ category: data
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 0c507e41781064f819f2231f940b4e2bc710b5044db9a21a53e97eafdefe64b8
+checksum: e4ed9092586ba9bbb4871c50b1afe58a5dcaa84a29dfb297f3dc9acbd9e04d83
 created: 2026-12-10
-last_updated: 2026-12-10
+last_updated: 2026-12-12
 ---
 
 # CollectionControls — Component Spec
@@ -146,7 +146,7 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
 - Keyboard map: `Tab` moves filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
-- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region.
+- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
 

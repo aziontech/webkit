@@ -18,6 +18,7 @@
   import { usePropertyFilterMatchCount } from './composables/use-property-filter-match-count'
   import { usePropertyFilterQuery } from './composables/use-property-filter-query'
   import { usePropertyFilterTokens } from './composables/use-property-filter-tokens'
+  import { describedByOf, rootAttrsOf } from './lib/field-attrs'
   import { capSuggestions } from './lib/suggestion'
   import PropertyFilterSuggestions from './parts/property-filter-suggestions.vue'
   import PropertyFilterTokens from './parts/property-filter-tokens.vue'
@@ -108,9 +109,7 @@
   usePropertyFilterMatchCount({ count: () => (props.showClear ? props.totalCount : undefined), t })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'property-filter')
-  const rootAttrs = computed(() =>
-    Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
-  )
+  const rootAttrs = computed(() => rootAttrsOf(attrs))
 
   const uid = useId()
   const listId = `${uid}-suggestions`
@@ -179,6 +178,10 @@
     }
   })
   const { showError, syncCaret, error: queryError } = queryState
+
+  const describedBy = computed(() =>
+    describedByOf(attrs['aria-describedby'], showError.value ? errorId : '')
+  )
 
   usePropertyFilterFocusShortcut({ field: () => fieldEl.value, disabled: () => props.disabled, t })
 
@@ -270,7 +273,7 @@
         :aria-label="
           ariaLabel || (isQuery ? t('propertyFilter.queryLabel') : t('propertyFilter.label'))
         "
-        :aria-describedby="showError ? errorId : undefined"
+        :aria-describedby="describedBy"
         :placeholder="
           placeholder ||
           (isQuery ? t('propertyFilter.queryPlaceholder') : t('propertyFilter.placeholder'))

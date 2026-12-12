@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent as keyboardUser } from 'vitest/browser'
 import { defineComponent, ref } from 'vue'
 
+import ActivePage from '../../../../examples/navigation-menu/active-page.vue'
 import Default from '../../../../examples/navigation-menu/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
@@ -269,6 +270,15 @@ describe('NavigationMenu', () => {
         await waitFor(() => expect(currentPages().sort()).toEqual(['Docs', 'Docs entry']), {
           timeout: OPEN_TIMEOUT
         })
+      })
+
+      it('marks Pricing as the current page in the Active page example', async () => {
+        const view = render(ActivePage)
+        const pricing = view.getByRole('link', { name: 'Pricing' })
+        expect(pricing.getAttribute('aria-current')).toBe('page')
+        expect(pricing.hasAttribute('data-active')).toBe(true)
+        expect(view.getByRole('link', { name: 'Docs' }).getAttribute('aria-current')).toBeNull()
+        await expectNoA11yViolations(view.container)
       })
 
       it('never marks the links of an open panel through the panel item value', async () => {

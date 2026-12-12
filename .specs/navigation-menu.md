@@ -3,13 +3,13 @@ name: navigation-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: e61505cfb8b11314366fc2f871b60b14f436c5e4ea9bf1ddf07df91858bd3bb2
+checksum: 0a2d0c3a00b5d5fa9ca4592cdccad9e8dbbd3d2d3d47801915ee50e4a1c70c50
 created: 2026-05-22
-last_updated: 2026-12-11
+last_updated: 2026-12-12
 ---
 
 # Navigation Menu — Component Spec
@@ -230,6 +230,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 ## Examples
 
 - Default
+- Active page — `activeKey` on the root marks the link of the current page (`aria-current="page"`, `data-active`) with no `active` on the link.
 
 ## Constraints — DO NOT
 

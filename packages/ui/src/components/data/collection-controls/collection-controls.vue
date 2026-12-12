@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, normalizeClass, useAttrs } from 'vue'
+  import { computed, normalizeClass, useAttrs, useId } from 'vue'
 
   import type {
     CollectionPreferencesProps,
@@ -58,6 +58,8 @@
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'collection-controls'
   })
+
+  const noteId = `${useId()}-note`
 
   const filterable = (key: string): boolean =>
     !props.filterableKeys || props.filterableKeys.includes(key)
@@ -121,6 +123,7 @@
           :show-clear="loading || propertyFilterProps.totalCount > 0"
           :placeholder="label"
           :aria-label="label"
+          :aria-describedby="unavailable ? noteId : undefined"
           :disabled="disabled"
         />
       </div>
@@ -157,6 +160,7 @@
     </div>
     <p
       v-if="unavailable"
+      :id="noteId"
       :data-testid="`${testId}__note`"
       class="text-start text-body-sm text-(--text-muted)"
     >

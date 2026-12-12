@@ -388,7 +388,7 @@
     ],
     "/frame/block/account/account-hierarchy/default @desktop": [
       "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 label\""
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 label\""
     ],
     "/frame/block/account/account-hierarchy/default @phone": [
       "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
@@ -410,7 +410,7 @@
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Developers\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Finance\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Security\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 tag\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 tag\"",
       "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 3 tags\""
     ],
     "/frame/block/account/account-team-permissions/default @phone": [
@@ -1562,7 +1562,7 @@
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"live-events\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"site-assets\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"staging-media\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 1 address\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show 1 address\"",
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 2 addresses\""
     ],
     "/frame/block/view/view-connectors/list @phone": [
@@ -1618,7 +1618,7 @@
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Office egress\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Partner API clients\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Staging allowlist\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 address\""
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 address\""
     ],
     "/frame/block/view/view-network-lists/default @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
@@ -1713,9 +1713,9 @@
       "tap-target|button \"Decrement\"",
       "tap-target|button \"Increment\"",
       "tap-target|input[data-testid=\"number-input\"] \"\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 IP address\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 country\"",
-      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 path\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 IP address\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 country\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show 1 path\"",
       "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 2 IP addresses\"",
       "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 2 countries\"",
       "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 2 paths\"",

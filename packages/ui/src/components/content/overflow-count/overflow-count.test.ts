@@ -166,6 +166,30 @@ describe('OverflowCount', () => {
     expect(view.getByRole('button', { name: 'Ver lista completa: 2 itens' })).toBeTruthy()
   })
 
+  it('names the trigger without "all" when one item is hidden', () => {
+    const view = render(OverflowCount, {
+      props: { items: ['api.example.com'], noun: { one: 'address', other: 'addresses' } }
+    })
+    expect(view.getByRole('button', { name: 'Show 1 address' })).toBeTruthy()
+    expect(view.queryByRole('button', { name: /Show all/ })).toBeNull()
+  })
+
+  it.each([
+    ['pt-BR', 'Ver 1 item'],
+    ['es', 'Ver 1 elemento']
+  ])('names one hidden item in %s', (locale, name) => {
+    const Host = defineComponent({
+      render: () =>
+        h(
+          ConfigProvider,
+          { locale, catalogs: LOCALES },
+          { default: () => h(OverflowCount, { items: ['a'] }) }
+        )
+    })
+    const view = render(Host)
+    expect(view.getByRole('button', { name })).toBeTruthy()
+  })
+
   it('keeps the chip under rtl', () => {
     const Host = defineComponent({
       render: () => h('div', { dir: 'rtl' }, [h(OverflowCount, { items: ['a', 'b'] })])

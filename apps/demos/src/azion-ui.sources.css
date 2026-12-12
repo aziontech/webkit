@@ -707,6 +707,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-token-suggestions.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-tokens.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/composables/use-property-filter-values.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/property-filter/lib/field-attrs.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/lib/query-lexer.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/lib/suggestion.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/property-filter/lib/token-query.ts";

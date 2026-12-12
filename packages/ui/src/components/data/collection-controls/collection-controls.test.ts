@@ -167,9 +167,17 @@ describe('CollectionControls', () => {
     expect(view.emitted('update:query')).toBeUndefined()
   })
 
+  it('ties the note to the filter field with aria-describedby', () => {
+    const view = mount({ filterableKeys: ['name'] })
+    const note = view.getByTestId('collection-controls__note')
+    expect(note.id).not.toBe('')
+    expect(view.getByRole('combobox').getAttribute('aria-describedby')).toBe(note.id)
+  })
+
   it('shows no note when every property filters', () => {
     const view = mount({ filterableKeys: ['name', 'owner', 'region'] })
     expect(view.queryByTestId('collection-controls__note')).toBeNull()
+    expect(view.getByRole('combobox').getAttribute('aria-describedby')).toBeNull()
   })
 
   it('reads its strings from the active locale', () => {

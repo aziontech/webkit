@@ -5,7 +5,10 @@ export const overflowCount = {
   },
   summary: '{count} {noun}',
   paged: '{shown} of {count} {noun}',
-  showAll: 'Show all {count} {noun}',
+  showAll: {
+    one: 'Show {count} {noun}',
+    other: 'Show all {count} {noun}'
+  },
   search: 'Search',
   noMatch: 'Nothing matches “{query}”',
   loadMore: 'Load {count} more'
