@@ -64,7 +64,8 @@ export function useAccountPaymentMethodCard(
     if (!next && previous) focusById(ids.change)
   })
 
-  const submitValues = () => (toValue(formEl)?.validate() ? { ...form, holder: form.holder.trim() } : null)
+  const submitValues = () =>
+    toValue(formEl)?.validate() ? { ...form, holder: form.holder.trim() } : null
 
   return { form, ids, startEditing, cancelEditing, submitValues }
 }

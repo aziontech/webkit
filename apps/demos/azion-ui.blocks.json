@@ -686,7 +686,7 @@
           "path": "src/blocks/account-payment-method-card.use-account-payment-method-card.ts",
           "source": "blocks/account/account-payment-method-card/use-account-payment-method-card.ts",
           "variant": "Data",
-          "checksum": "sha256:728e50faf2aefdc5aed4091fd58baa9e35ae9dac1822f900683bd2e0c732d2cf"
+          "checksum": "sha256:c1cdb1d53994f68c65c2b3368a218d79404f359cddbe1916c7d6c180f167579f"
         },
         {
           "path": "src/blocks/account-payment-method-card.vue",
