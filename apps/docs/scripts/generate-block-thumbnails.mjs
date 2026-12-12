@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 import { BLOCK_THUMBNAIL, blockThumbnailFile } from '../src/lib/block-thumbnails.ts'
+import { samePixels, thumbnailArgs } from './lib/block-thumbnails.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../../..')
@@ -27,10 +28,45 @@ function primaryShot(id, theme) {
   return pick ? join(dir, pick) : null
 }
 
-const ids = Object.keys(JSON.parse(readFileSync(CATALOG, 'utf8')).blocks)
+const catalogIds = Object.keys(JSON.parse(readFileSync(CATALOG, 'utf8')).blocks)
+let options
+try {
+  options = thumbnailArgs(process.argv.slice(2), catalogIds)
+} catch (error) {
+  console.error(`✖ ${error.message}`)
+  console.error('usage: generate-block-thumbnails.mjs [--only <id>[,<id>…]] [--force]')
+  process.exit(2)
+}
+const { ids, force } = options
 const browser = await chromium.launch()
 const page = await browser.newPage()
 const missing = []
+let written = 0
+let unchanged = 0
+
+const decode = (source) =>
+  page.evaluate(async (source) => {
+    const image = new Image()
+    image.src = source
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    return Array.from(context.getImageData(0, 0, canvas.width, canvas.height).data)
+  }, source)
+
+async function keepsExisting(out, bytes) {
+  if (force || !existsSync(out)) return false
+  const existing = readFileSync(out)
+  if (existing.equals(bytes)) return true
+  const [before, after] = await Promise.all([
+    decode(`data:image/webp;base64,${existing.toString('base64')}`),
+    decode(`data:image/webp;base64,${bytes.toString('base64')}`)
+  ])
+  return samePixels(before, after)
+}
 
 for (const id of ids) {
   for (const theme of THEMES) {
@@ -56,8 +92,14 @@ for (const id of ids) {
       { source, from: SOURCE, to: BLOCK_THUMBNAIL }
     )
     const out = join(PUBLIC, blockThumbnailFile(id, theme))
+    const bytes = Buffer.from(webp.split(',')[1], 'base64')
+    if (await keepsExisting(out, bytes)) {
+      unchanged += 1
+      continue
+    }
     mkdirSync(dirname(out), { recursive: true })
-    writeFileSync(out, Buffer.from(webp.split(',')[1], 'base64'))
+    writeFileSync(out, bytes)
+    written += 1
   }
 }
 
@@ -67,4 +109,4 @@ if (missing.length) {
   console.error(`✖ no visual baseline for: ${missing.join(', ')}`)
   process.exit(1)
 }
-console.log(`✓ ${ids.length * THEMES.length} block thumbnails in ${PUBLIC}`)
+console.log(`✓ ${written} block thumbnails written, ${unchanged} unchanged, in ${PUBLIC}`)

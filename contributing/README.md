@@ -28,11 +28,16 @@ differs. Every rule, skill, command and agent brief is a Markdown file here, so 
    ```bash
    node contributing/scripts/hooks-on-diff.mjs            # every hook .claude/settings.json wires, on the files changed since the base branch
    node contributing/scripts/hooks-on-diff.mjs --pipeline # inside the component flow, where component-create is the pipeline
+   node contributing/scripts/hooks-on-diff.mjs --base HEAD --timeout 300 # only uncommitted work, stop after 300 s
    ```
 
    It replays each changed file as the write that made it (an edit from the base version, or a new
    file) and exits 2 on the first block, with the hook's message. CI runs the same checks at the pull
-   request whatever the agent.
+   request whatever the agent. The hooks that run before a write see the base version in a scratch
+   copy of the file's folders under the system temp folder, so the checkout is never changed and an
+   interrupted run (Ctrl+C, `SIGTERM`, a killed process) leaves no file missing. It prints a progress
+   line every 10 seconds on stderr (`--quiet` turns it off); `--timeout <s>` stops after that many
+   seconds with exit code 3 and says how many files it checked.
 
 4. **The whole flow, hands-off.** [`scripts/component-new.mjs`](./scripts/component-new.mjs) runs
    `/component-new` from a **New component** issue to a draft pull request with no human step: it reads

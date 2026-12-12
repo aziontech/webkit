@@ -1,7 +1,16 @@
 #!/usr/bin/env node
 
-import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +19,9 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SETTINGS = join(ROOT, '.claude/settings.json')
 const DEFAULT_BASE = 'origin/feat/webkit-ai-ready'
 const PIPELINE_MARK = 'contributing/commands/component-create.md'
+const SCRATCH_PREFIX = 'azion-ui-hooks-'
+const PROGRESS_EVERY_MS = 10_000
+const SIGNAL_CODES = { SIGINT: 130, SIGTERM: 143 }
 
 const git = (args) =>
   execFileSync('git', args, {
@@ -48,8 +60,8 @@ export function isText(buffer) {
   return Buffer.from(buffer.toString('utf8'), 'utf8').equals(buffer)
 }
 
-export function hookInput(file, before, after, transcript) {
-  const file_path = join(ROOT, file)
+export function hookInput(file, before, after, transcript, root = ROOT) {
+  const file_path = join(root, file)
   const tool_input =
     before === null || before === ''
       ? { file_path, content: after }
@@ -61,25 +73,62 @@ export function hookInput(file, before, after, transcript) {
   }
 }
 
-function runHook(command, input) {
-  const [bin, ...args] = command.split(' ')
-  const result = spawnSync(bin, args, {
-    cwd: ROOT,
-    input: JSON.stringify(input),
-    encoding: 'utf8'
-  })
-  return { blocked: result.status === 2, output: `${result.stdout}${result.stderr}`.trim() }
+export function shadowTree(dir, file, before, root = ROOT) {
+  const parts = file.split('/')
+  let real = root
+  let shadow = dir
+  mkdirSync(shadow, { recursive: true })
+  for (const [depth, part] of parts.entries()) {
+    for (const entry of readdirSync(real)) {
+      if (entry !== part) symlinkSync(join(real, entry), join(shadow, entry))
+    }
+    if (depth === parts.length - 1) break
+    real = join(real, part)
+    shadow = join(shadow, part)
+    mkdirSync(shadow)
+  }
+  if (before !== null) writeFileSync(join(dir, file), before)
+  return dir
 }
 
-export function replay({ base = DEFAULT_BASE, pipeline = false, files: only = null } = {}) {
+function processAlive(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return error.code === 'EPERM'
+  }
+}
+
+export function removeStaleScratch(dir = tmpdir()) {
+  const pattern = new RegExp(`^${SCRATCH_PREFIX}(\\d+)-`)
+  for (const entry of readdirSync(dir)) {
+    const pid = Number(pattern.exec(entry)?.[1])
+    if (pid && pid !== process.pid && !processAlive(pid)) {
+      rmSync(join(dir, entry), { recursive: true, force: true })
+    }
+  }
+}
+
+function* replaySteps({ base, pipeline, files: only, deadline, onProgress }) {
   const hooks = writeHooks()
   const { mergeBase, files } = changedFiles(base)
-  const scratch = mkdtempSync(join(tmpdir(), 'azion-ui-hooks-'))
+  const list = only ?? files
+  removeStaleScratch()
+  const scratch = mkdtempSync(join(tmpdir(), `${SCRATCH_PREFIX}${process.pid}-`))
   const transcript = pipeline ? join(scratch, 'transcript.txt') : null
   if (transcript) writeFileSync(transcript, PIPELINE_MARK)
   const blocks = []
+  let checked = 0
+  let timedOut = false
   try {
-    for (const file of only ?? files) {
+    for (const [index, file] of list.entries()) {
+      if (deadline && Date.now() > deadline) {
+        timedOut = true
+        break
+      }
+      onProgress?.(index, list.length, file)
+      checked = index + 1
       const path = join(ROOT, file)
       if (!existsSync(path)) continue
       const raw = readFileSync(path)
@@ -87,40 +136,133 @@ export function replay({ base = DEFAULT_BASE, pipeline = false, files: only = nu
       const after = raw.toString('utf8')
       const before = baseContent(mergeBase, file)
       if (before === after) continue
-      const input = hookInput(file, before, after, transcript)
-      try {
-        if (before === null) unlinkSync(path)
-        else writeFileSync(path, before)
-        for (const command of hooks.pre) {
-          const result = runHook(command, input)
-          if (result.blocked) blocks.push({ file, command, phase: 'pre', output: result.output })
+      if (hooks.pre.length) {
+        const tree = shadowTree(join(scratch, `tree-${index}`), file, before)
+        const input = hookInput(file, before, after, transcript, tree)
+        try {
+          for (const command of hooks.pre) {
+            const result = yield { command, input, cwd: tree }
+            if (result.blocked) blocks.push({ file, command, phase: 'pre', output: result.output })
+          }
+        } finally {
+          rmSync(tree, { recursive: true, force: true })
         }
-      } finally {
-        writeFileSync(path, raw)
       }
+      const input = hookInput(file, before, after, transcript)
       for (const command of hooks.post) {
-        const result = runHook(command, input)
+        const result = yield { command, input, cwd: ROOT }
         if (result.blocked) blocks.push({ file, command, phase: 'post', output: result.output })
       }
     }
   } finally {
     rmSync(scratch, { recursive: true, force: true })
   }
-  return { mergeBase, files: only ?? files, hooks, blocks }
+  return { mergeBase, files: list, hooks, blocks, checked, timedOut }
 }
 
-function main(argv) {
+function runHook({ command, input, cwd }) {
+  const [bin, ...args] = command.split(' ')
+  const result = spawnSync(bin, args, { cwd, input: JSON.stringify(input), encoding: 'utf8' })
+  return { blocked: result.status === 2, output: `${result.stdout}${result.stderr}`.trim() }
+}
+
+function runHookAsync({ command, input, cwd }, children) {
+  const [bin, ...args] = command.split(' ')
+  return new Promise((done, fail) => {
+    const child = spawn(bin, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+    children.add(child)
+    let output = ''
+    child.stdout.on('data', (chunk) => (output += chunk))
+    child.stderr.on('data', (chunk) => (output += chunk))
+    child.on('error', fail)
+    child.on('close', (status) => {
+      children.delete(child)
+      done({ blocked: status === 2, output: output.trim() })
+    })
+    child.stdin.on('error', () => {})
+    child.stdin.end(JSON.stringify(input))
+  })
+}
+
+const replayOptions = ({
+  base = DEFAULT_BASE,
+  pipeline = false,
+  files = null,
+  timeout = 0,
+  onProgress
+} = {}) => ({
+  base,
+  pipeline,
+  files,
+  deadline: timeout > 0 ? Date.now() + timeout * 1000 : 0,
+  onProgress
+})
+
+export function replay(options) {
+  const steps = replaySteps(replayOptions(options))
+  let step = steps.next()
+  while (!step.done) step = steps.next(runHook(step.value))
+  return step.value
+}
+
+export async function replayAsync(options) {
+  const steps = replaySteps(replayOptions(options))
+  const children = new Set()
+  let stopped = null
+  const stop = (signal) => {
+    stopped = signal
+    for (const child of children) child.kill(signal)
+  }
+  for (const signal of Object.keys(SIGNAL_CODES)) process.on(signal, stop)
+  try {
+    let step = steps.next()
+    while (!step.done) {
+      const result = await runHookAsync(step.value, children)
+      if (stopped) return { stopped }
+      step = steps.next(result)
+    }
+    return step.value
+  } finally {
+    steps.return()
+    for (const signal of Object.keys(SIGNAL_CODES)) process.off(signal, stop)
+  }
+}
+
+function progressReporter(quiet) {
+  const started = Date.now()
+  let last = started
+  return (index, total, file) => {
+    const now = Date.now()
+    if (quiet || (index > 0 && now - last < PROGRESS_EVERY_MS)) return
+    last = now
+    const seconds = Math.round((now - started) / 1000)
+    console.error(`… ${index}/${total} file(s) replayed in ${seconds} s, next ${file}`)
+  }
+}
+
+export async function main(argv) {
   const value = (flag) => {
     const index = argv.indexOf(flag)
     return index >= 0 ? argv[index + 1] : undefined
   }
-  const result = replay({
+  const timeout = Number(value('--timeout') ?? 0)
+  if (!Number.isFinite(timeout) || timeout < 0) {
+    console.error('✖ --timeout takes a number of seconds.')
+    return 1
+  }
+  const result = await replayAsync({
     base: value('--base') ?? DEFAULT_BASE,
-    pipeline: argv.includes('--pipeline')
+    pipeline: argv.includes('--pipeline'),
+    timeout,
+    onProgress: progressReporter(argv.includes('--quiet'))
   })
+  if (result.stopped) {
+    console.error(`\n✖ stopped by ${result.stopped}; the checkout was not touched.`)
+    return SIGNAL_CODES[result.stopped]
+  }
   if (argv.includes('--json')) {
     console.log(JSON.stringify(result, null, 2))
-    return result.blocks.length ? 2 : 0
+    return result.blocks.length ? 2 : result.timedOut ? 3 : 0
   }
   for (const block of result.blocks) {
     console.error(`\n✖ ${block.command} blocked ${block.file} (${block.phase}):\n${block.output}`)
@@ -132,10 +274,17 @@ function main(argv) {
     )
     return 2
   }
+  if (result.timedOut) {
+    console.error(
+      `\n✖ --timeout ${timeout} s reached after ${result.checked} of ${result.files.length} changed file(s), with no block so far. Run it again with a nearer --base or a longer --timeout.`
+    )
+    return 3
+  }
   console.log(
     `✓ ${count} write-time hook(s) from .claude/settings.json pass on ${result.files.length} changed file(s) since ${result.mergeBase.slice(0, 9)}.`
   )
   return 0
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)))
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  process.exit(await main(process.argv.slice(2)))

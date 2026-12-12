@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -13,7 +21,14 @@ import {
   parseIssue,
   plan
 } from '../../../../contributing/scripts/component-new.mjs'
-import { hookInput, isText, writeHooks } from '../../../../contributing/scripts/hooks-on-diff.mjs'
+import {
+  hookInput,
+  isText,
+  main as hooksOnDiff,
+  removeStaleScratch,
+  shadowTree,
+  writeHooks
+} from '../../../../contributing/scripts/hooks-on-diff.mjs'
 
 const RUNNER = fileURLToPath(
   new URL('../../../../contributing/scripts/component-new.mjs', import.meta.url)
@@ -137,4 +152,58 @@ test('the hook replay leaves images and other binary files alone', () => {
   assert.equal(isText(png), false)
   assert.equal(isText(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x41])), false)
   assert.equal(isText(Buffer.from('const a = "olá"\n', 'utf8')), true)
+})
+
+test('the hook replay shows the pre hooks the base file in a scratch tree, never in the checkout', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hooks-root-'))
+  const scratch = mkdtempSync(join(tmpdir(), 'hooks-scratch-'))
+  try {
+    mkdirSync(join(root, 'src/parts'), { recursive: true })
+    writeFileSync(join(root, 'package.json'), '{}')
+    writeFileSync(join(root, 'src/new.vue'), 'after')
+    writeFileSync(join(root, 'src/old.ts'), 'after')
+    writeFileSync(join(root, 'src/parts/kept.ts'), 'kept')
+
+    const added = shadowTree(join(scratch, 'a'), 'src/new.vue', null, root)
+    assert.equal(existsSync(join(added, 'src/new.vue')), false)
+    assert.equal(readFileSync(join(added, 'src/old.ts'), 'utf8'), 'after')
+    assert.equal(readFileSync(join(added, 'src/parts/kept.ts'), 'utf8'), 'kept')
+    assert.ok(lstatSync(join(added, 'package.json')).isSymbolicLink())
+
+    const edited = shadowTree(join(scratch, 'b'), 'src/old.ts', 'before', root)
+    assert.equal(readFileSync(join(edited, 'src/old.ts'), 'utf8'), 'before')
+    assert.equal(
+      hookInput('src/old.ts', 'before', 'after', null, edited).tool_input.file_path,
+      join(edited, 'src/old.ts')
+    )
+
+    rmSync(scratch, { recursive: true, force: true })
+    assert.equal(readFileSync(join(root, 'src/new.vue'), 'utf8'), 'after')
+    assert.equal(readFileSync(join(root, 'src/old.ts'), 'utf8'), 'after')
+    assert.equal(readFileSync(join(root, 'src/parts/kept.ts'), 'utf8'), 'kept')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+    rmSync(scratch, { recursive: true, force: true })
+  }
+})
+
+test('the hook replay clears the scratch a killed run left, and only that', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hooks-tmp-'))
+  try {
+    const dead = spawnSync(process.execPath, ['-e', 'process.pid']).pid
+    mkdirSync(join(dir, `azion-ui-hooks-${dead}-abc`))
+    mkdirSync(join(dir, `azion-ui-hooks-${process.pid}-def`))
+    mkdirSync(join(dir, 'other'))
+    removeStaleScratch(dir)
+    assert.equal(existsSync(join(dir, `azion-ui-hooks-${dead}-abc`)), false)
+    assert.ok(existsSync(join(dir, `azion-ui-hooks-${process.pid}-def`)))
+    assert.ok(existsSync(join(dir, 'other')))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('the hook replay refuses a --timeout that is not a number of seconds', async () => {
+  assert.equal(await hooksOnDiff(['--timeout', 'soon']), 1)
+  assert.equal(await hooksOnDiff(['--timeout', '-5']), 1)
 })

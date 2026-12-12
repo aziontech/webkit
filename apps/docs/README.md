@@ -118,7 +118,10 @@ folder of media the docs site serves itself is `public/thumbnails/blocks/`: the 
 state is its closed trigger has a `<state>-open--<theme>-1280.png` shot with the overlay open
 (`OPEN_OVERLAY` in `apps/visual/tests/blocks.spec.ts`), and the thumbnail is cut from that. After a block is added or its baselines are
 regenerated, run `pnpm --filter @aziontech/ui-docs generate:block-thumbnails` and commit the files;
-`test/block-thumbnails.test.ts` fails when a block has none. `packages/ui/llms/` is served at `/llms/` and its `llms.txt` at
+`test/block-thumbnails.test.ts` fails when a block has none. Pass `-- --only <id>[,<id>]` to cut
+only those blocks (`--only create/create-hub,view/view-table`). The script leaves a file as it is
+when the new WebP decodes to the same pixels (each channel within 12 of the old one), so a run
+rewrites only the thumbnails whose picture changed; `--force` writes every file. `packages/ui/llms/` is served at `/llms/` and its `llms.txt` at
 `/llms.txt`; component, block and foundation pages link their `.md` as "View as Markdown".
 
 ## Token table pattern
