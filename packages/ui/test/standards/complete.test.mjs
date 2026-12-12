@@ -14,7 +14,9 @@ import {
   summarize
 } from '../../scripts/check-complete.mjs'
 import {
+  BASE_SIZE_LIMITS,
   FALLBACK_BASE,
+  baseBudgets,
   baseRef,
   budgetRaiseLines,
   justifies,
@@ -309,6 +311,39 @@ test('a new raise whose only reason is a merge fails; an old one or a named feat
   assert.deepEqual(mergeOnlyRaises([raise], [merge], merge, feature), [])
   assert.deepEqual(linesAfter(`${merge}\n\n## Raises after audit 6\n\n${feature}\n`), [feature])
   assert.deepEqual(linesAfter(merge), [])
+})
+
+test('baseBudgets falls back to the packages/webkit budgets at a pre-rename base', () => {
+  assert.deepEqual(BASE_SIZE_LIMITS, [
+    'packages/ui/.size-limit.json',
+    'packages/webkit/.size-limit.json'
+  ])
+  const old = [{ name: 'button', path: 'src/components/actions/button/button.vue', limit: '2 KB' }]
+  const files = { 'packages/webkit/.size-limit.json': JSON.stringify(old) }
+  assert.deepEqual(
+    baseBudgets((path) => files[path] ?? null),
+    { path: 'packages/webkit/.size-limit.json', entries: old }
+  )
+  files['packages/ui/.size-limit.json'] = '[]'
+  assert.equal(baseBudgets((path) => files[path] ?? null).path, 'packages/ui/.size-limit.json')
+  assert.equal(
+    baseBudgets(() => null),
+    null
+  )
+})
+
+test('raisedBudgets matches a moved entry by name when its path changed', () => {
+  const before = [
+    { name: 'button', path: 'src/components/actions/button/button.vue', limit: '2 KB' }
+  ]
+  const after = [{ name: 'button', path: 'src/components/action/button/button.vue', limit: '3 KB' }]
+  assert.deepEqual(raisedBudgets(before, after), [{ name: 'button', from: '2 KB', to: '3 KB' }])
+  const renamed = [{ name: 'push-button', path: before[0].path, limit: '3 KB' }]
+  assert.deepEqual(raisedBudgets(before, renamed), [
+    { name: 'push-button', from: '2 KB', to: '3 KB' }
+  ])
+  const fresh = [{ name: 'chip', path: 'src/components/input/chip/chip.vue', limit: '9 KB' }]
+  assert.deepEqual(raisedBudgets(before, fresh), [])
 })
 
 test('baseRef uses the PR base, skips non-PR CI runs, falls back locally', () => {

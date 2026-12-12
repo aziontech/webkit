@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(SCRIPT_DIR, '../../..')
 const SIZE_LIMIT = 'packages/ui/.size-limit.json'
+export const BASE_SIZE_LIMITS = [SIZE_LIMIT, 'packages/webkit/.size-limit.json']
 export const FALLBACK_BASE = 'origin/main'
 const RECORD = 'packages/ui/docs/reviews/size-budgets-v6.md'
 
@@ -21,11 +22,11 @@ export function limitToBytes(limit) {
 }
 
 export function raisedBudgets(baseEntries, headEntries) {
-  const key = (e) => e.path ?? e.name
-  const base = new Map(baseEntries.map((e) => [key(e), e]))
+  const byPath = new Map(baseEntries.filter((e) => e.path).map((e) => [e.path, e]))
+  const byName = new Map(baseEntries.filter((e) => e.name).map((e) => [e.name, e]))
   const raised = []
   for (const e of headEntries) {
-    const before = base.get(key(e))
+    const before = (e.path && byPath.get(e.path)) || (e.name && byName.get(e.name))
     if (!before) continue
     const narrowed = Boolean(e.entryOnly) && !before.entryOnly
     if (narrowed || limitToBytes(e.limit) > limitToBytes(before.limit)) {
@@ -104,6 +105,14 @@ export function baseRef(env) {
   return { ref: FALLBACK_BASE }
 }
 
+export function baseBudgets(show) {
+  for (const path of BASE_SIZE_LIMITS) {
+    const text = show(path)
+    if (text !== null) return { path, entries: JSON.parse(text) }
+  }
+  return null
+}
+
 function git(args) {
   const res = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
   return res.status === 0 ? res.stdout : null
@@ -124,17 +133,19 @@ function main() {
     console.log(`ℹ size ratchet skipped: no merge base between HEAD and ${base.ref}.`)
     return 0
   }
-  const baseText = git(['show', `${mergeBase}:${SIZE_LIMIT}`])
-  if (baseText === null) {
-    console.log(`ℹ size ratchet skipped: ${SIZE_LIMIT} does not exist at the merge base.`)
+  const before = baseBudgets((path) => git(['show', `${mergeBase}:${path}`]))
+  if (before === null) {
+    console.log(`ℹ size ratchet skipped: no ${BASE_SIZE_LIMITS.join(' or ')} at the merge base.`)
     return 0
   }
   const head = JSON.parse(readFileSync(join(ROOT, SIZE_LIMIT), 'utf-8'))
-  const raised = raisedBudgets(JSON.parse(baseText), head)
+  const raised = raisedBudgets(before.entries, head)
   const short = mergeBase.slice(0, 9)
 
   if (!raised.length) {
-    console.log(`✓ size ratchet: no budget raised against ${base.ref} (merge base ${short}).`)
+    console.log(
+      `✓ size ratchet: no budget raised against ${base.ref} (merge base ${short}, ${before.path}).`
+    )
     return 0
   }
   const list = raised.map((r) => `  ${r.name}: ${r.from} → ${r.to}`).join('\n')
