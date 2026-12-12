@@ -39,6 +39,17 @@ Slots are the **anatomy** surface of a component (where the consumer puts conten
 
 A component never inspects its slot's vnodes to learn about its children (their labels, props, types or count) and never reads its own vnode to learn which listeners are bound. Take the list as an `options` / `items` data prop, let parts register through the shared `useItemRegistry`, or declare a prop. Only the shared modules touch vnodes: `src/composables/`, `src/utils/` (the emptiness check `hasRenderedContent`) and the overlay trigger host (`CODE_QUALITY.md` 3.6).
 
+## Keep a frequently changing style out of a render that holds a slot
+
+A style that changes on every hover, scroll or drag (a width, a transform, a scroll position, a
+highlight's offset) is written outside the render of a component whose template holds a `<slot>`:
+set a CSS variable or the style on the element from a `watchEffect` or a listener, through a
+template ref. Bound in the template (`:style="highlightStyle"`), each change re-renders the
+component, runs its slot again and re-renders every child the slot holds. `NavigationMenu.List`
+bound its sliding highlight that way, and hovering one of 200 links re-rendered 601 components;
+writing the style from a `watchEffect` brought it to 0 (decision F12-PF-1,
+[`render-patterns-f12.md`](../../packages/ui/docs/reviews/render-patterns-f12.md)).
+
 ## Hard prohibitions
 
 - Do not leave slots undeclared or untyped — use `defineSlots<{…}>()`.
@@ -46,6 +57,7 @@ A component never inspects its slot's vnodes to learn about its children (their 
 - Do not pass scoped-slot payload positionally — use a named-key object.
 - Do not add a prop to stand in for a slot's content (config-array / text-prop anti-pattern — see [`compound-api.md`](./compound-api.md)).
 - Do not add a slot the spec's Slots table does not list.
+- Do not bind a style that changes on every hover, scroll or drag (a width, a transform, a scroll position) in the template of a component that renders a slot; write it on the element outside the render (a CSS variable or a style set through a template ref).
 - Do not forward a slot behind `v-if="$slots.x"` on a component rendered in a list or recursively: the conditional slot makes every row's slots dynamic, so every row re-renders on any parent update. Pass the slot always, and tell the child with a boolean prop (or render through a functional outlet) when it must know the slot is there.
 
 ## Enforcement
@@ -55,6 +67,7 @@ A component never inspects its slot's vnodes to learn about its children (their 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** counts top-level `defineSlots` entries and blocks slots not in the spec's Slots table (scoped-slot props are correctly skipped).
 - The component-scaffolder emits `defineSlots` from the spec's Slots table with the declared scoped payloads.
 - **`azion-ui/require-stable-slot-forwarding`** (ESLint, `error` in `recommended`, `strict` and `performance`, and in the repo's own lint over every `.vue`) blocks a slot template forwarded behind a check on the slots (`v-if="$slots.x"`) on a component rendered in a `v-for` or recursively, when that check is the only thing that makes the child's slots dynamic.
+- **A frequently changing style outside the render** is held in review (the `ui-craft` review and the required approval): no static check can tell how often a bound style changes. The `renderUpdates` scenarios in [`perf-budgets.json`](../../packages/ui/perf-budgets.json), run by [`render-updates.test.ts`](../../packages/ui/src/test/render-updates.test.ts), count the components one hover, select or open state re-renders in every list, recursive and chart component the review measured, so a regression there fails the browser suite.
 
 ## Why this rule exists
 

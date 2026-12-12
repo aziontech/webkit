@@ -218,7 +218,9 @@ export const STANDARDS = [
       { surface: 'lint', by: 'require-authoring-standards' },
       { surface: 'lint', by: 'no-dropped-children' },
       { surface: 'ci', by: 'check-slot-reading' },
-      { surface: 'lint', by: 'require-stable-slot-forwarding' }
+      { surface: 'lint', by: 'require-stable-slot-forwarding' },
+      { surface: 'ci', by: 'vitest' },
+      { surface: 'review', by: 'required-approval' }
     ]
   },
   {
