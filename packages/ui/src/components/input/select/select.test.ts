@@ -681,7 +681,7 @@ describe('Select', () => {
     )
 
     // ---- Focus ring: arrow-key navigation focuses the option (ENG-46730) -----
-    // Options carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`
+    // Options carry the `focus-ring-inset` theme utility
     // and `tabindex="-1"`, so the ring shows when the keyboard handler moves
     // focus to the option via `.focus()`. This regression test asserts the
     // handler actually moves DOM focus, which is the missing link when the ring
@@ -698,7 +698,7 @@ describe('Select', () => {
       // Options render tabindex=-1 + the focus-visible ring classes; asserting
       // both here proves the ring is reachable by keyboard navigation.
       expect(options[0].getAttribute('tabindex')).toBe('-1')
-      expect(options[0].className).toContain('focus-visible:ring-2')
+      expect(options[0].classList.contains('focus-ring-inset')).toBe(true)
     })
 
     it('wraps ArrowDown from the last option back to the first (ENG-46730)', async () => {

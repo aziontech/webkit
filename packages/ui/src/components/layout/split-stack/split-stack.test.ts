@@ -11,7 +11,7 @@ const BAND = `[data-testid="${TESTID}__band"]`
 
 const band = (label: string) => h('p', label)
 
-const EVERY_CORNER = 'top-left top-right bottom-left bottom-right'
+const EVERY_CORNER = 'top-start top-end bottom-start bottom-end'
 const SRC = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
 const split = (title: string) => h(MediaSplit, { title, src: SRC, alt: title })
 

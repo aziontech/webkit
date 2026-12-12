@@ -12,19 +12,19 @@
         marks="top" — both top corners
       </div>
     </RegistrationFrame>
-    <RegistrationFrame marks="left">
+    <RegistrationFrame marks="start">
       <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-        marks="left" — both left corners
+        marks="start" — both start corners
       </div>
     </RegistrationFrame>
-    <RegistrationFrame marks="top-right">
+    <RegistrationFrame marks="top-end">
       <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-        marks="top-right" — one corner
+        marks="top-end" — one corner
       </div>
     </RegistrationFrame>
-    <RegistrationFrame :marks="['top-left', 'bottom-right']">
+    <RegistrationFrame :marks="['top-start', 'bottom-end']">
       <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-        :marks="['top-left', 'bottom-right']" — an explicit list
+        :marks="['top-start', 'bottom-end']" — an explicit list
       </div>
     </RegistrationFrame>
     <RegistrationFrame marks="none">

@@ -9,6 +9,7 @@ import ErrorExample from '../../../../examples/data-table/error.vue'
 import ExportExample from '../../../../examples/data-table/export.vue'
 import FilterMenuExample from '../../../../examples/data-table/filter-menu.vue'
 import Loading from '../../../../examples/data-table/loading.vue'
+import LoadingRowCount from '../../../../examples/data-table/loading-row-count.vue'
 import NoMatchExample from '../../../../examples/data-table/no-match.vue'
 import SerializableState from '../../../../examples/data-table/serializable-state.vue'
 import WithCheckboxes from '../../../../examples/data-table/with-checkboxes.vue'
@@ -34,6 +35,7 @@ import TableSearch from '../table/table-search/table-search.vue'
 import DataTableRoot from './data-table.vue'
 import DataTableEmpty from './data-table-empty/data-table-empty.vue'
 import DataTablePagination from './data-table-pagination/data-table-pagination.vue'
+import DataTableSkeleton from './data-table-skeleton/data-table-skeleton.vue'
 
 const DataTable = hostable(DataTableRoot)
 
@@ -2018,6 +2020,68 @@ describe('DataTable', () => {
         props: { columns, data: rows.slice(0, 3), loading: true }
       })
       expect(view.getAllByRole('row').slice(1)).toHaveLength(3)
+    })
+
+    const withSkeleton = (skeleton: Record<string, unknown>, table: Record<string, unknown>) => {
+      const tableProps = ref<Record<string, unknown>>({ columns, ...table })
+      const view = render(
+        defineComponent({
+          components: { DataTable, DataTableSkeleton },
+          setup: () => ({ tableProps, skeleton }),
+          template: `
+            <DataTable v-bind="tableProps">
+              <template #loading>
+                <DataTableSkeleton v-bind="skeleton" />
+              </template>
+            </DataTable>
+          `
+        })
+      )
+      return { view, tableProps }
+    }
+
+    it('draws the rows DataTableSkeleton names while the first rows load', () => {
+      const { view } = withSkeleton({ rows: 3 }, { data: [], loading: true })
+      const body = view.getByTestId('data-table-skeleton')
+      expect(body.getAttribute('data-slot')).toBe('data-table-skeleton')
+      expect(within(body).getAllByRole('row')).toHaveLength(3)
+      expect(view.container.querySelector('[aria-busy="true"]')).toBeTruthy()
+    })
+
+    it('keeps one skeleton row per row it holds on a reload, whatever DataTableSkeleton names', () => {
+      const { view } = withSkeleton({ rows: 6 }, { data: rows, loading: true })
+      expect(within(view.getByTestId('data-table-skeleton')).getAllByRole('row')).toHaveLength(3)
+    })
+
+    it('falls back to the page size capped at 10 when DataTableSkeleton names no rows', () => {
+      const { view } = withSkeleton({}, { data: [], loading: true })
+      expect(within(view.getByTestId('data-table-skeleton')).getAllByRole('row')).toHaveLength(10)
+    })
+
+    it('ignores a DataTableSkeleton row count that is not a finite number above 0', () => {
+      for (const count of [Number.POSITIVE_INFINITY, Number.NaN, -2, 0.5]) {
+        const { view } = withSkeleton({ rows: count }, { data: [], loading: true })
+        expect(within(view.getByTestId('data-table-skeleton')).getAllByRole('row')).toHaveLength(10)
+        view.unmount()
+      }
+    })
+
+    it('lets a consumer data-testid win on DataTableSkeleton and draws nothing once loaded', async () => {
+      const { view, tableProps } = withSkeleton(
+        { rows: 2, 'data-testid': 'domains-skeleton' },
+        { data: [], loading: true }
+      )
+      expect(within(view.getByTestId('domains-skeleton')).getAllByRole('row')).toHaveLength(2)
+      tableProps.value = { columns, data: rows, loading: false }
+      await nextTick()
+      expect(view.queryByTestId('domains-skeleton')).toBeNull()
+      expect(view.getByText('Charlie')).toBeTruthy()
+    })
+
+    it('renders the LoadingRowCount example with three skeleton rows and no a11y violations', async () => {
+      const view = render(LoadingRowCount)
+      expect(within(view.getByTestId('data-table-skeleton')).getAllByRole('row')).toHaveLength(3)
+      await expectNoA11yViolations(view.container)
     })
 
     it('states no row count while the first page loads, and hides only the count on a known total', async () => {

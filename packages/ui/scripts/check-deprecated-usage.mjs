@@ -21,9 +21,21 @@ export const SCANNED = [
   'fragments'
 ]
 
+const FRAME = 'layout/registration-frame/registration-frame.vue'
+
 export const VALUE_DEPRECATIONS = [
   { component: 'content/badge/badge.vue', prop: 'severity', value: 'default', use: 'neutral' },
-  { component: 'feedback/skeleton/skeleton.vue', prop: 'kind', value: 'shape', use: 'rectangle' }
+  { component: 'feedback/skeleton/skeleton.vue', prop: 'kind', value: 'shape', use: 'rectangle' },
+  { component: FRAME, prop: 'borders', value: 'left', use: 'start' },
+  { component: FRAME, prop: 'borders', value: 'right', use: 'end' },
+  { component: FRAME, prop: 'flush', value: 'left', use: 'start' },
+  { component: FRAME, prop: 'flush', value: 'right', use: 'end' },
+  { component: FRAME, prop: 'marks', value: 'left', use: 'start' },
+  { component: FRAME, prop: 'marks', value: 'right', use: 'end' },
+  { component: FRAME, prop: 'marks', value: 'top-left', use: 'top-start' },
+  { component: FRAME, prop: 'marks', value: 'top-right', use: 'top-end' },
+  { component: FRAME, prop: 'marks', value: 'bottom-left', use: 'bottom-start' },
+  { component: FRAME, prop: 'marks', value: 'bottom-right', use: 'bottom-end' }
 ]
 
 export const DOCUMENTED_DEPRECATIONS = [

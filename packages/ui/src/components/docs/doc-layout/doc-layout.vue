@@ -381,7 +381,7 @@
         </ScrollArea>
         <PanelFooter
           v-if="$slots['navigation-footer']"
-          class="w-full px-(--spacing-md) max-sm:*:flex-none"
+          class="w-full justify-start px-(--spacing-md) max-sm:*:flex-none"
         >
           <slot name="navigation-footer" />
         </PanelFooter>

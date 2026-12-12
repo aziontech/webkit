@@ -28,8 +28,8 @@
     'relative inline-flex w-fit items-center gap-(--spacing-xs) pointer-coarse:min-h-11 pointer-coarse:min-w-11 ' +
     'group-data-[variant=console]/footer:pointer-coarse:min-w-0 ' +
     'text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance outline-none ' +
-    'visited:text-(--text-default) hover:text-(--text-muted) active:text-(--text-muted) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) motion-reduce:transition-none'
+    'visited:text-(--text-default) hover:text-(--text-muted) active:text-(--text-muted) focus-ring-offset ' +
+    'motion-reduce:transition-none'
 </script>
 
 <template>

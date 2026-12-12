@@ -60,8 +60,7 @@
 
   const ROOT_CLASS =
     'flex flex-col overflow-clip bg-(--bg-surface) border border-(length:--border-width-default) border-(--border-default) rounded-(--shape-card) ' +
-    'data-[link]:text-(--text-default) data-[link]:no-underline data-[link]:outline-none data-[link]:focus-visible:ring-2 data-[link]:focus-visible:ring-(--ring-color) ' +
-    'data-[link]:focus-visible:ring-offset-2 data-[link]:focus-visible:ring-offset-(--bg-canvas)'
+    'data-[link]:text-(--text-default) data-[link]:no-underline data-[link]:outline-none data-[link]:focus-ring-offset'
 
   const HEADER_CLASS =
     'group flex min-h-14 shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) ' +

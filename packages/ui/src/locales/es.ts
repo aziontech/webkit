@@ -1655,6 +1655,29 @@ export const es: Messages = {
     next: 'Siguiente',
     submit: 'Crear'
   },
+  paymentCardForm: {
+    legend: 'Datos de la tarjeta',
+    number: 'Número de tarjeta',
+    numberPlaceholder: '1234 1234 1234 1234',
+    expiry: 'Fecha de vencimiento',
+    expiryPlaceholder: 'MM / AA',
+    expiryHint: 'Mes y año, como MM/AA.',
+    code: 'Código de seguridad',
+    codePlaceholder: '123',
+    codeHint: '3 dígitos en el reverso de la tarjeta.',
+    codeHintFront: '4 dígitos en el frente de la tarjeta.',
+    holder: 'Nombre en la tarjeta',
+    country: 'País o región',
+    countryPlaceholder: 'Selecciona un país',
+    countrySearch: 'Buscar país',
+    noMatch: 'No se encontró ningún país.',
+    required: 'Este campo es obligatorio.',
+    numberInvalid: 'Introduce un número de tarjeta válido.',
+    expiryInvalid: 'Introduce el mes y el año como MM/AA.',
+    expiryPast: 'Esta tarjeta está vencida.',
+    codeInvalid: 'Introduce el código de seguridad de {count} dígitos.',
+    brandDetected: 'Tarjeta {brand}'
+  },
   paymentBrand: {
     unknown: 'Tarjeta'
   },

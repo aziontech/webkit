@@ -200,7 +200,7 @@
 
   const WIDTH_HANDLE_CLASS =
     'group/handle absolute inset-y-0 end-0 flex w-6 cursor-col-resize touch-none items-center justify-center rounded-(--shape-control) outline-none ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
 
   const WIDTH_GRIP_CLASS =
     'h-8 w-1 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +
@@ -210,7 +210,7 @@
 
   const HEIGHT_HANDLE_CLASS =
     'group/handle absolute inset-x-0 bottom-0 flex h-6 cursor-row-resize touch-none items-center justify-center rounded-(--shape-control) outline-none ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
 
   const HEIGHT_GRIP_CLASS =
     'h-1 w-8 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +

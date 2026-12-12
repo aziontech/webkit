@@ -101,7 +101,7 @@
   const LINK_CLASS =
     'group/link relative inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-button) text-body-sm text-(--text-default) no-underline outline-none ' +
     'data-[link]:cursor-pointer ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas)'
 </script>
 
 <template>

@@ -1022,6 +1022,31 @@ test('migrateSource maps a Toaster corner onto the logical position', () => {
   assert.equal(migrateSource(source, v6).source, source)
 })
 
+test('migrateSource maps RegistrationFrame physical sides onto start and end', () => {
+  const v6 = loadMigration(6)
+  const sfc = [
+    '<script setup>',
+    "import RegistrationFrame from '@aziontech/ui/registration-frame'",
+    "import FrameBox from '@aziontech/ui/frame-box'",
+    '</script>',
+    '<template>',
+    '  <RegistrationFrame flush="left" marks="right" borders="y" />',
+    '  <RegistrationFrame marks="top-left" />',
+    "  <RegistrationFrame :flush=\"['top', 'left']\" />",
+    '  <FrameBox borders="right" marks="bottom-right" />',
+    '</template>'
+  ].join('\n')
+  const { source, warnings } = migrateSource(sfc, v6)
+  assert.match(source, /<RegistrationFrame flush="start" marks="end" borders="y" \/>/)
+  assert.match(source, /<RegistrationFrame marks="top-start" \/>/)
+  assert.match(source, /<RegistrationFrame borders="end" marks="bottom-end" \/>/)
+  assert.ok(
+    warnings.some((w) => w.includes('registration-frame') && w.includes('bound expression')),
+    'a bound array with a physical side is MANUAL'
+  )
+  assert.equal(migrateSource(source, v6).source, source)
+})
+
 test('DocStep inside DocSteps becomes DocSteps.Step, and the import follows', () => {
   const v6 = loadMigration(6)
   const withRoot = [

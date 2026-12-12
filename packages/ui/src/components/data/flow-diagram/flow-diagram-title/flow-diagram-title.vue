@@ -32,7 +32,7 @@
 
   const LINK_CLASS =
     'group/link inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-label-md text-(--text-default) outline-none ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'focus-ring'
 </script>
 
 <template>

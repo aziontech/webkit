@@ -51,13 +51,11 @@
           </DialogDescription>
         </PanelBody>
         <PanelFooter>
-          <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-            <Button
-              label="Close"
-              variant="outline"
-              @click="openBySize[size] = false"
-            />
-          </div>
+          <Button
+            label="Close"
+            variant="outline"
+            @click="openBySize[size] = false"
+          />
         </PanelFooter>
       </DialogContent>
     </Dialog>

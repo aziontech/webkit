@@ -79,8 +79,7 @@
     'rounded-(--shape-button) border border-transparent px-(--spacing-md) py-(--spacing-sm) no-underline ' +
     'text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'hover:bg-(--bg-hover) ' +
-    'focus-ring ' +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
 
   const onEntryClick = (event: MouseEvent) => {
     if (!props.closeOnClick) {

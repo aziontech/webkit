@@ -3,13 +3,13 @@ name: empty-state
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: 3e7e7f82763b01e1374cadad1b0b2aa0d128a400b562cae87be04ae7a9c5bbb1
+checksum: 7eb96861c6066447dd4e6c47eab763edd4b4c4eb745b30b68839bc3ce0328e7b
 created: 2026-06-25
-last_updated: 2026-12-11
+last_updated: 2026-12-12
 ---
 
 # Empty State — Component Spec
@@ -110,7 +110,7 @@ Centered placeholder shown when a resource list or section has no content yet. S
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
 - `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
-- Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale). The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Motion & Animations
 
@@ -137,7 +137,7 @@ _none_
 
 ### Harmonic scale (per `size`)
 
-Every axis steps up one rung per size on a single harmonic ramp. The title climbs the **heading** scale (`heading` tokens only — never `body`); the description climbs the **body** scale one rung below it, so the pair stays in proportion at every size.
+Type and the adornment step up one rung per size on a single harmonic ramp; padding and gap follow the semantic spacing steps below. The title climbs the **heading** scale (`heading` tokens only — never `body`); the description climbs the **body** scale one rung below it, so the pair stays in proportion at every size.
 
 | Axis                   | `small`                                                         | `medium`                                                            |
 | ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -145,8 +145,13 @@ Every axis steps up one rung per size on a single harmonic ramp. The title climb
 | description typography | `.text-body-xs` (12px)                                          | `.text-body-sm` (14px)                                              |
 | adornment tile         | `size-8` (32px)                                                 | `size-10` (40px)                                                    |
 | adornment glyph        | `.text-label-md` (14px)                                         | `.text-label-lg` (16px)                                             |
-| padding (x · y)        | `var(--spacing-6)` · `var(--spacing-8)`                         | `var(--spacing-8)` · `var(--spacing-12)`                            |
-| stack gap              | `var(--spacing-md)`                                             | `var(--spacing-6)`                                                  |
+| padding (x · y)        | `var(--spacing-lg)` · `var(--spacing-xl)`                       | `var(--spacing-xl)` · `var(--spacing-xl)`                           |
+| stack gap              | `var(--spacing-md)`                                             | `var(--spacing-xl)`                                                 |
+
+Padding and gap use semantic spacing steps only (decision A8-C08-3). The steps grow with the viewport
+(`--spacing-lg` 16 → 24px from `sm`; `--spacing-xl` 24 → 32px from `sm` and 48px from `xl`), so a
+phone gets a tighter state and a wide screen keeps the roomy one. The component adds no breakpoint
+of its own.
 
 ## Theme gaps
 

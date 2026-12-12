@@ -197,8 +197,7 @@
     'motion-reduce:transition-none lg:text-(--text-muted) lg:group-data-[active]:text-(--text-default)'
 
   const ITEM_BUTTON_CLASS =
-    "m-0 cursor-default p-0 text-start lg:cursor-pointer lg:after:absolute lg:after:inset-0 lg:after:content-[''] focus-visible:ring-2 focus-visible:ring-(--ring-color) " +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    "m-0 cursor-default p-0 text-start lg:cursor-pointer lg:after:absolute lg:after:inset-0 lg:after:content-[''] focus-ring-offset"
 
   const ITEM_BODY_CLASS =
     'grid grid-rows-[1fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance ' +

@@ -151,7 +151,7 @@
   const TEXT_CLASS =
     'relative cursor-pointer rounded-(--shape-control) text-start underline decoration-dotted ' +
     'decoration-(--border-strong) underline-offset-4 outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'hover:decoration-(--text-default) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'hover:decoration-(--text-default) focus-ring-offset ' +
     'motion-reduce:transition-none'
 
   const ROW_CLASS =

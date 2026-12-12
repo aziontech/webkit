@@ -164,6 +164,22 @@ describe('EmptyState', () => {
     }
   )
 
+  it('spaces each size with the semantic spacing steps only (A8-C08-3)', () => {
+    const { getByTestId } = render(EmptyState, { props: { title: 'Empty' } })
+    const classes = getByTestId('empty-state').className.split(/\s+/)
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        'data-[size=small]:gap-(--spacing-md)',
+        'data-[size=small]:px-(--spacing-lg)',
+        'data-[size=small]:py-(--spacing-xl)',
+        'data-[size=medium]:gap-(--spacing-xl)',
+        'data-[size=medium]:px-(--spacing-xl)',
+        'data-[size=medium]:py-(--spacing-xl)'
+      ])
+    )
+    expect(classes.filter((name) => /--spacing-\d/.test(name))).toEqual([])
+  })
+
   it('has no accessibility violations on the default (transparent) render', async () => {
     const { container } = render(EmptyState, {
       props: {

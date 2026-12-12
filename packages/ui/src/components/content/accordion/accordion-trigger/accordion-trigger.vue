@@ -67,8 +67,8 @@
 
   const TRIGGER_CLASS =
     'group flex w-full items-center justify-between bg-transparent px-[var(--accordion-inset,var(--spacing-md))] text-start text-(--text-default) outline-none transition-colors ' +
-    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) gap-(--spacing-sm) ' +
+    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:bg-(--bg-hover) focus-ring-offset ' +
+    'gap-(--spacing-sm) ' +
     'data-[size=medium]:min-h-8 ' +
     'pointer-coarse:min-h-11! ' +
     'data-[size=medium]:text-body-sm data-[size=large]:min-h-10 data-[size=large]:text-body-md ' +

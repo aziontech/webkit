@@ -101,7 +101,7 @@
           class="flex w-[85vw] max-w-(--container-md) shrink-0 sm:w-(--container-md)"
         >
           <RegistrationFrame
-            borders="right"
+            borders="end"
             marks="all"
             class="w-full bg-(--bg-surface)"
           >

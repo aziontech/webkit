@@ -78,8 +78,7 @@
   const LABEL_LINK_CLASS =
     'flex shrink-0 items-center border border-transparent border-b-(--border-default) mx-(--spacing-md) pb-(--spacing-xs) mb-(--spacing-xs) text-overline-xs text-(--text-muted) ' +
     'cursor-pointer no-underline transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:text-(--text-default) focus-ring focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas)'
+    'motion-reduce:transition-none hover:text-(--text-default) focus-ring-offset'
 
   const SELECTOR_CLASS =
     'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-button) bg-(--navigation-menu-highlight-background) transition-[translate,opacity] duration-moderate-02 ' +

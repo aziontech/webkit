@@ -24,7 +24,7 @@
     },
     {
       "name": "Flush",
-      "summary": "`flush` names the sides a neighbour already draws, so it works on both axes. Vertically, the lower frame is `flush` (shorthand for `top`) with `marks=\"bottom\"`; horizontally, the right-hand frame is `flush=\"left\"` with `marks=\"right\"`. Either way the shared edge reads as one hairline with one mark per corner, instead of two rules and four ticks. It is a subtraction from the frame's own side set, not an offset, so nothing overlaps.",
+      "summary": "`flush` names the sides a neighbour already draws, so it works on both axes. Vertically, the lower frame is `flush` (shorthand for `top`) with `marks=\"bottom\"`; horizontally, the second frame is `flush=\"start\"` with `marks=\"end\"` (`start` and `end` follow the text direction). Either way the shared edge reads as one hairline with one mark per corner, instead of two rules and four ticks. It is a subtraction from the frame's own side set, not an offset, so nothing overlaps.",
       "file": "flush.vue"
     }
   ]

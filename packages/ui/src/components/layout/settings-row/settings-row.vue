@@ -26,7 +26,7 @@
     variant?: SettingsRowVariant
     /** Indent depth under a rule, for a setting that only applies when its parent is on. */
     depth?: SettingsRowDepth
-    /** Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure. */
+    /** Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure; on a compact row whose control is a button, stack the button under the copy below the md container (a phone). */
     stackable?: boolean
     /** Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph. */
     hint?: string
@@ -85,7 +85,11 @@
     '@max-md/settings-row:data-[variant=field]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
     '@max-md/settings-row:data-[variant=field]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))] ' +
     '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))]'
+    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))] ' +
+    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:flex @max-md/settings-row:data-[variant=compact]:data-[stackable]:basis-full ' +
+    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:justify-start ' +
+    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
+    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))]'
 </script>
 
 <template>

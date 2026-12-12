@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed, useAttrs } from 'vue'
+
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
   import TableBody from '../../table/table-body/table-body.vue'
   import TableCell from '../../table/table-cell/table-cell.vue'
@@ -6,43 +8,64 @@
   import { useDataTableContext } from '../composables/use-data-table-context'
   import { STACKED_CELL_CLASS, STACKED_ROW_CLASS } from '../lib/data-table-classes'
 
-  defineOptions({ name: 'DataTableSkeleton' })
+  defineOptions({ name: 'DataTableSkeleton', inheritAttrs: false })
 
+  export interface DataTableSkeletonProps {
+    /** Skeleton rows of a first load, while the table holds no row yet. 0 draws the page size capped at 10. */
+    rows?: number
+  }
+
+  const props = withDefaults(defineProps<DataTableSkeletonProps>(), {
+    rows: 0
+  })
+
+  const attrs = useAttrs()
   const { view } = useDataTableContext()
   const {
-    testId,
-    props,
+    testId: tableTestId,
+    props: tableProps,
     headers,
-    skeletonRowCount,
+    skeletonRowCountOf,
     viewOf,
     selectionFrozen,
     selectionStyle,
     narrowSummaryLines
   } = view
   const { active: reorderActive, frozen: reorderFrozen } = view.reorder
+
+  const testId = computed<string>(() => {
+    const given = attrs['data-testid']
+    return typeof given === 'string' ? given : 'data-table-skeleton'
+  })
+  const rowCount = computed<number>(() => skeletonRowCountOf(props.rows))
 </script>
 
 <template>
-  <TableBody key="skeleton">
+  <TableBody
+    key="skeleton"
+    data-slot="data-table-skeleton"
+    v-bind="$attrs"
+    :data-testid="testId"
+  >
     <TableRow
-      v-for="n in skeletonRowCount"
+      v-for="n in rowCount"
       :key="'sk-' + n"
-      :class="props.stackable ? STACKED_ROW_CLASS : undefined"
+      :class="tableProps.stackable ? STACKED_ROW_CLASS : undefined"
     >
       <TableCell
         v-if="reorderActive"
         key="reorder"
         type="checkbox"
         :frozen="reorderFrozen ? 'start' : undefined"
-        :class="props.stackable ? STACKED_CELL_CLASS : undefined"
+        :class="tableProps.stackable ? STACKED_CELL_CLASS : undefined"
       />
       <TableCell
-        v-if="props.selectable"
+        v-if="tableProps.selectable"
         key="select"
         type="checkbox"
         :frozen="selectionFrozen ? 'start' : undefined"
         :style="selectionStyle"
-        :class="props.stackable ? STACKED_CELL_CLASS : undefined"
+        :class="tableProps.stackable ? STACKED_CELL_CLASS : undefined"
       >
         <Skeleton
           variant="rectangle"
@@ -67,7 +90,7 @@
         >
           <Skeleton height="0.875rem" />
           <div
-            :data-testid="`${testId}__loading-summary`"
+            :data-testid="`${tableTestId}__loading-summary`"
             class="hidden min-w-0 flex-col gap-(--spacing-2xs) @max-sm/table:flex"
           >
             <Skeleton

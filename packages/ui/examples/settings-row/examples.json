@@ -9,7 +9,7 @@
     },
     {
       "name": "CompactRows",
-      "summary": "Login settings: two switches and a Manage button, each at its natural width against the right edge (`compact`).",
+      "summary": "Login settings: two switches and a Manage button, each at its natural width against the right edge (`compact`). The button row sets `stackable`, so on a phone the button drops under the copy while the switches stay at the end side.",
       "file": "compact-rows.vue"
     },
     {

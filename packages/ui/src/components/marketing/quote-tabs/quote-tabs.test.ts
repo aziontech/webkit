@@ -226,7 +226,7 @@ describe('QuoteTabs', () => {
     expect(panelOf(container)).toHaveAttribute('data-borders', 'bottom')
     expect(panelOf(container)).toHaveAttribute(
       'data-marks',
-      'top-left top-right bottom-left bottom-right'
+      'top-start top-end bottom-start bottom-end'
     )
   })
 

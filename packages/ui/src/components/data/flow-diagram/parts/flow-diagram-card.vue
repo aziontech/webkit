@@ -89,13 +89,13 @@
     'absolute start-1/2 top-0 z-1 flex h-(--size-4) w-(--size-8) -translate-1/2 cursor-grab touch-none items-center justify-center rounded-full border ' +
     'border-solid border-(--border-default) bg-(--bg-surface-raised) text-(--text-muted) outline-none ' +
     'opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/node:opacity-100 ' +
-    'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'focus-visible:opacity-100 focus-ring ' +
     'pointer-coarse:opacity-100 hover:text-(--text-default) rtl:translate-x-1/2'
 
   const TITLE_CLASS =
     'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
     'text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'focus-ring'
 
   const SELECT_CLASS = `${TITLE_CLASS} cursor-pointer hover:underline underline-offset-2`
 
@@ -106,7 +106,7 @@
   const NODE_TOGGLE_CLASS =
     'group/toggle flex w-full items-center gap-(--spacing-2xs) rounded-b-(--shape-card) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
     'text-label-sm text-(--text-muted) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'hover:bg-(--bg-hover) hover:text-(--text-default) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
+    'hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring-inset ' +
     'data-[state=open]:rounded-b-none ' +
     'motion-reduce:transition-none'
 
@@ -117,7 +117,7 @@
 
   const FIELD_LINK_CLASS =
     'group/field-link inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-xs text-(--text-default) ' +
-    'outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'outline-none focus-ring'
 </script>
 
 <template>

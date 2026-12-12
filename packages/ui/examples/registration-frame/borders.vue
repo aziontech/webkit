@@ -9,7 +9,7 @@
     </RegistrationFrame>
     <RegistrationFrame borders="x">
       <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-        borders="x" — left and right
+        borders="x" — start and end
       </div>
     </RegistrationFrame>
     <RegistrationFrame borders="y">
@@ -22,9 +22,9 @@
         borders="top" — one side
       </div>
     </RegistrationFrame>
-    <RegistrationFrame :borders="['top', 'left']">
+    <RegistrationFrame :borders="['top', 'start']">
       <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-        :borders="['top', 'left']" — an explicit list
+        :borders="['top', 'start']" — an explicit list
       </div>
     </RegistrationFrame>
     <RegistrationFrame borders="none">

@@ -41,7 +41,7 @@
     class="flex min-w-0"
   >
     <RegistrationFrame
-      :flush="['top', 'left']"
+      :flush="['top', 'start']"
       marks="all"
       class="h-full w-full min-w-0"
     >

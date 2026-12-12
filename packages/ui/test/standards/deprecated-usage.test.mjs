@@ -91,6 +91,26 @@ test('scanVue stays silent on the replacement names', () => {
   assert.deepEqual(scanVue(source, FIXTURE), [])
 })
 
+test('scanVue reports the deprecated physical sides of RegistrationFrame and stays silent on the logical ones', () => {
+  const source = `<script setup>
+  import RegistrationFrame from '@aziontech/ui/registration-frame'
+</script>
+
+<template>
+  <RegistrationFrame borders="right" flush="left" marks="top-left" />
+  <RegistrationFrame borders="end" flush="start" marks="top-start" />
+</template>
+`
+  assert.deepEqual(
+    scanVue(source, FIXTURE).map((f) => f.message),
+    [
+      '<RegistrationFrame> borders="right" is deprecated, use "end"',
+      '<RegistrationFrame> flush="left" is deprecated, use "start"',
+      '<RegistrationFrame> marks="top-left" is deprecated, use "top-start"'
+    ]
+  )
+})
+
 test('scanMarkdown reads fenced snippets and indented ones, and stays silent on current members', () => {
   const source = [
     'Put the trigger first in `AppHeader.End`.',

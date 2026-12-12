@@ -21,7 +21,7 @@ const SRC = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICT
 
 const FOLLOWING = 4
 
-const EVERY_CORNER = 'top-left top-right bottom-left bottom-right'
+const EVERY_CORNER = 'top-start top-end bottom-start bottom-end'
 const CELLS = [`${TESTID}__copy-cell`, `${TESTID}__media-cell`]
 
 function columnsOf(container: HTMLElement): globalThis.Element[] {

@@ -213,14 +213,14 @@ describe('CardGrid', () => {
       expect(cells[0].querySelector('[data-testid="registration-frame"]')).not.toBeNull()
     })
 
-    it('draws only its right and bottom rules, leaving the top and left to the grid', () => {
+    it('draws only its end and bottom rules, leaving the top and start to the grid', () => {
       const { getAllByTestId } = render(framed())
       const frame = getAllByTestId(CELL_TESTID)[0].querySelector(
         '[data-testid="registration-frame"]'
       )
 
-      expect(frame).toHaveAttribute('data-borders', 'right bottom')
-      expect(frame).toHaveAttribute('data-flush', 'top left')
+      expect(frame).toHaveAttribute('data-borders', 'end bottom')
+      expect(frame).toHaveAttribute('data-flush', 'top start')
     })
 
     it('fills with the surface token and pads its content by default', () => {

@@ -1692,6 +1692,13 @@ overlay, traps focus and locks page scroll. `dialog-portal`, `dialog-overlay`, `
   lock a dialog while it saves, write `:closable="!saving"` next to `:dismissible="!saving"`.
 - A drawer that must leave the page beside it usable (an assistant next to the page it talks about)
   takes `:modal="false"`: no overlay, no focus trap, no scroll lock, `aria-modal="false"`.
+- `PanelFooter` (`Dialog.Footer`, `Drawer.Footer`, `Panel.Footer`) end-aligns its actions by
+  default (`justify-end`), as Material, Fluent and Cloudscape do. Put the buttons straight into the
+  footer, primary last, and delete the wrapper row you used to push them to the end
+  (`<div class="flex w-full … md:justify-end">`); below `sm` the footer still stretches each
+  action to an equal width. A footer that spreads its content passes `class="justify-between"` or
+  gives the leading item `me-auto`. The codemod cannot tell an alignment wrapper from a layout one,
+  so this is a hand edit; a footer you leave alone keeps its wrapper and looks the same.
 
 ### Test ids
 
@@ -2076,6 +2083,15 @@ copy them again to get the mirrored version.
 - **Overlays.** `side` and `align` take `start` / `end` and follow the direction (see "Overlays:
   `side` and `align` replace `placement`"): menus, popovers, list boxes and date panels anchored at
   the start edge open from the trigger's right edge under `rtl`.
+- **`RegistrationFrame`.** Its sides and corners are logical, as they always rendered: `borders`,
+  `flush` and `marks` take `start` / `end` (`x` is `start` and `end`) and the corners are
+  `top-start`, `top-end`, `bottom-start`, `bottom-end`. The codemod rewrites a static value
+  (`flush="left"` → `flush="start"`, `marks="top-right"` → `marks="top-end"`) and lists a bound
+  array as `MANUAL`. The old values still work in 6.x as deprecated aliases, typed
+  `RegistrationFrameDeprecatedSide` and `RegistrationFrameDeprecatedCorner`: they render as their
+  logical names and warn once in development, and they are removed in 7.0. The `data-borders`,
+  `data-marks` and `data-flush` attributes now hold the logical names (`top end bottom start`,
+  `top-start …`): update a selector or a test that read `left` or `right`.
 - **User data.** `Input`, `Textarea`, `NumberInput` and `PasswordInput` render `dir="auto"` unless
   you pass `dir`; `CodeBlock` lines, `Kbd`, `LogViewer` timestamps and the `BrowserFrame` address are
   `dir="ltr"`. Snapshot tests of those components see the new attribute.

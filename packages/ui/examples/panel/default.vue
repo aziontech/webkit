@@ -17,16 +17,14 @@
       </p>
     </PanelBody>
     <PanelFooter>
-      <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-        <Button
-          label="Cancel"
-          variant="outline"
-        />
-        <Button
-          label="Save"
-          variant="primary"
-        />
-      </div>
+      <Button
+        label="Cancel"
+        variant="outline"
+      />
+      <Button
+        label="Save"
+        variant="primary"
+      />
     </PanelFooter>
   </Panel>
 </template>

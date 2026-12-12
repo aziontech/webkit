@@ -85,8 +85,8 @@
 
   const TRIGGER_CLASS =
     'group/disclosure relative -mx-(--spacing-2xs) flex items-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-2xs) text-start transition-colors duration-fast-02 ' +
-    'ease-productive-entrance hover:text-(--text-muted) focus-ring focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) motion-reduce:transition-none'
+    'ease-productive-entrance hover:text-(--text-muted) focus-ring-offset ' +
+    'motion-reduce:transition-none'
 
   const CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +

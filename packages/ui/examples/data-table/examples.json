@@ -108,6 +108,11 @@
       "file": "loading.vue"
     },
     {
+      "name": "LoadingRowCount",
+      "summary": "A list that holds a few rows draws as many skeleton rows on its first load: `DataTableSkeleton` in the `loading` slot sets the count with `rows`, so the page does not jump when the rows arrive. Without it a first load draws the page size capped at 10, and a reload draws one skeleton row per row already shown.",
+      "file": "loading-row-count.vue"
+    },
+    {
       "name": "Error",
       "summary": "`error` holds the message of a failed load and replaces the rows with a danger state announced as an alert, never the empty state. When the app listens to `retry`, a Try again button emits it; the `error` slot (scope `{ message }`) replaces the default block.",
       "file": "error.vue"

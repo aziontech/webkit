@@ -110,8 +110,7 @@
   const BUTTON_CLASS =
     'relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm) text-start text-label-md ' +
-    'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) ' +
+    'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring-offset ' +
     'not-data-[active]:group-hover/item:bg-(--bg-hover) not-data-[active]:group-has-[:focus-visible]/item:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
     'data-[description]:h-auto data-[description]:min-h-14 data-[description]:pointer-coarse:min-h-14 data-[description]:py-(--spacing-xs) ' +
     'pointer-coarse:data-[rich]:grid pointer-coarse:data-[rich]:grid-cols-[minmax(0,1fr)_auto] pointer-coarse:data-[rich]:gap-y-0 ' +

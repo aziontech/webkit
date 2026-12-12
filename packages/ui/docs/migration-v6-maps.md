@@ -980,7 +980,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 669 entries.
+`v6-props.json`, 695 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1653,6 +1653,32 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | sources | `anchor` | (removed) |
 | streaming-response | `anchor` | (removed) |
 | doc-table-of-contents | `activeId` | `activeKey` |
+| frame-box | `borders` | `borders` |
+| frame-box › borders › value | `left` | `start` |
+| frame-box › borders › value | `right` | `end` |
+| frame-box | `flush` | `flush` |
+| frame-box › flush › value | `left` | `start` |
+| frame-box › flush › value | `right` | `end` |
+| frame-box | `marks` | `marks` |
+| frame-box › marks › value | `left` | `start` |
+| frame-box › marks › value | `right` | `end` |
+| frame-box › marks › value | `top-left` | `top-start` |
+| frame-box › marks › value | `top-right` | `top-end` |
+| frame-box › marks › value | `bottom-left` | `bottom-start` |
+| frame-box › marks › value | `bottom-right` | `bottom-end` |
+| registration-frame | `borders` | `borders` |
+| registration-frame › borders › value | `left` | `start` |
+| registration-frame › borders › value | `right` | `end` |
+| registration-frame | `flush` | `flush` |
+| registration-frame › flush › value | `left` | `start` |
+| registration-frame › flush › value | `right` | `end` |
+| registration-frame | `marks` | `marks` |
+| registration-frame › marks › value | `left` | `start` |
+| registration-frame › marks › value | `right` | `end` |
+| registration-frame › marks › value | `top-left` | `top-start` |
+| registration-frame › marks › value | `top-right` | `top-end` |
+| registration-frame › marks › value | `bottom-left` | `bottom-start` |
+| registration-frame › marks › value | `bottom-right` | `bottom-end` |
 
 ## Block ids
 

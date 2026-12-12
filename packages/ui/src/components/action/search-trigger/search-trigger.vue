@@ -87,8 +87,8 @@
   const ROOT_CLASS =
     'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
     'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring ' +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
+    'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring-offset ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
     'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'
 

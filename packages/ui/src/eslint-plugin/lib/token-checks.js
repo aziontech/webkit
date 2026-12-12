@@ -186,6 +186,18 @@ const TOKEN_CHECKS = [
       'data with @source inline("az-react") in azion-ui.css (rules/azion-ui-performance.md).'
   },
   {
+    id: 'long-form-focus-ring',
+    wide: true,
+    regex:
+      /(?<![^\s"'`])(?<!focus-visible:ring-1(?![\w-])[^"'`]*)(?:[^\s"'`]*:)?focus-visible:ring-(?:2|\((?:color:)?--ring-color\))(?![^\s"'`])(?![^"'`]*focus-visible:ring-1(?![\w-]))/g,
+    message:
+      'A long-form focus ring (`focus-visible:ring-2 focus-visible:ring-(--ring-color)`). Use the ' +
+      'theme utility, so every control draws one indicator and the browser outline stays off: ' +
+      '`focus-ring`, `focus-ring-offset` (2px clear of the control on --bg-canvas) or ' +
+      '`focus-ring-inset`; a variant prefix works on them (`data-[link]:focus-ring-offset`), and ' +
+      'another offset goes beside `focus-ring` (contributing/rules/accessibility.md).'
+  },
+  {
     id: 'class-in-defineprops',
     regex: /defineProps\s*[<(][^>)]*['"]?class['"]?\s*:/s,
     message:

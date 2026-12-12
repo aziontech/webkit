@@ -103,6 +103,7 @@ import { pagination } from './en/pagination'
 import { passwordInput } from './en/password-input'
 import { passwordRequirements } from './en/password-requirements'
 import { paymentBrand } from './en/payment-brand'
+import { paymentCardForm } from './en/payment-card-form'
 import { phoneInput } from './en/phone-input'
 import { planComparisonSection } from './en/plan-comparison-section'
 import { popover } from './en/popover'
@@ -278,6 +279,7 @@ export {
   passwordInput,
   passwordRequirements,
   paymentBrand,
+  paymentCardForm,
   phoneInput,
   planComparisonSection,
   popover,
@@ -454,6 +456,7 @@ export const en = {
   passwordInput,
   passwordRequirements,
   paymentBrand,
+  paymentCardForm,
   phoneInput,
   planComparisonSection,
   popover,

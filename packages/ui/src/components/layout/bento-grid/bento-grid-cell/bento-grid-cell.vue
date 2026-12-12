@@ -51,7 +51,7 @@
   const SURFACE_CLASS =
     'h-full data-[variant=canvas]:bg-(--bg-canvas) data-[variant=surface]:bg-(--bg-surface) data-[padded]:p-(--spacing-xl) ' +
     'data-[link]:block data-[link]:text-(--text-default) data-[link]:no-underline data-[link]:outline-none ' +
-    'data-[link]:focus-visible:ring-2 data-[link]:focus-visible:ring-inset data-[link]:focus-visible:ring-(--ring-color)'
+    'data-[link]:focus-ring-inset'
 </script>
 
 <template>
@@ -64,7 +64,7 @@
     class="flex min-w-0 data-[span=full]:col-span-full data-[span=2]:md:col-span-2 data-[span=3]:md:col-span-3 data-[span=4]:md:col-span-4 data-[rows=2]:md:row-span-2"
   >
     <RegistrationFrame
-      :flush="['top', 'left']"
+      :flush="['top', 'start']"
       marks="all"
       class="h-full w-full min-w-0"
     >

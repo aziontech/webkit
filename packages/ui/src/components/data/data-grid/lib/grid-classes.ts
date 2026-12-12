@@ -4,20 +4,20 @@ export const ROOT_CLASS =
 
 export const SELECT_ALL_CLASS =
   'relative flex min-h-10 shrink-0 items-center bg-(--bg-surface-raised) px-(--spacing-sm) text-label-sm text-(--text-muted) outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) ' +
+  'focus-ring-inset ' +
   'data-[frozen]:sticky data-[frozen]:z-1 ' +
   'pointer-coarse:min-h-11'
 
 export const RESIZE_HANDLE_CLASS =
   'absolute inset-y-0 -end-3 z-1 w-6 cursor-col-resize touch-none after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-(--border-default) focus-visible:outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-(--ring-color) pointer-coarse:-end-[1.375rem] pointer-coarse:w-11'
+  'focus-ring pointer-coarse:-end-[1.375rem] pointer-coarse:w-11'
 
 export const CELL_CLASS =
   'relative flex min-h-10 shrink-0 cursor-default items-center bg-(--bg-surface) px-(--spacing-sm) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
   'group-hover/row:bg-(--bg-canvas) ' +
   'group-data-[state=selected]/row:bg-(--bg-selected) ' +
   'data-[selected]:bg-(--bg-selected) ' +
-  'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) ' +
+  'focus-ring-inset ' +
   'data-[frozen]:sticky data-[frozen]:z-1 ' +
   'data-[editing]:p-0 data-[align=end]:text-end ' +
   'motion-reduce:transition-none pointer-coarse:min-h-11'

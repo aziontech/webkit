@@ -173,7 +173,7 @@
 
   const VIEWPORT_CLASS =
     'w-full overflow-x-auto overscroll-x-contain p-(--spacing-md) outline-none data-[loading]:min-h-60 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
+    'focus-ring-inset ' +
     '[--flow-diagram-fade-direction:to_right] rtl:[--flow-diagram-fade-direction:to_left] ' +
     'data-[overflow-start]:[--flow-diagram-fade-start:transparent] ' +
     'data-[overflow-end]:[--flow-diagram-fade-end:transparent] ' +

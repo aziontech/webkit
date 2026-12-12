@@ -37,6 +37,7 @@
           title="Authenticator devices"
           description="Manage the devices and recovery codes registered for this account."
           variant="compact"
+          stackable
         >
           <Button
             type="button"

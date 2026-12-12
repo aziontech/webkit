@@ -6529,3 +6529,171 @@ Budget-raise: command-input 7.85 KB → 7.9 KB (measured 7.87 KB): the visual re
 Budget-raise: css-console 25.85 KB → 26.3 KB (measured 26.27 KB): the visual review (ROADMAP 1.5) fixes in the console components (table touch rows, select, tabs and dialog classes), the theme's new `rtl` / `ltr` custom variants, and the mirrored up-arrow, delete-left, forward and send glyph rules
 
 Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.11 KB): the new `captions` glyph and the up-arrow, delete-left, forward and send glyphs that now mirror in right-to-left
+
+## F12 leftovers, owner decisions 7 and 9 (2026-12-12)
+
+Budget-raise: tag 1.15 KB → 1.2 KB (measured 1.17 KB): a neutral Tag inside a selected row (an element with `aria-selected="true"` that is not a tab, or the active row of a navigation list, with `aria-current="page"` and `data-active`) draws on `--bg-surface` with a `--border-default` hairline, so it keeps its pill on the selected fill (A8-V-blocks-1-3, A8-V-blocks-12-2).
+
+Budget-raise: table-cell-tags 17.5 KB → 17.55 KB (measured 17.51 KB): the Tag it renders keeps its pill on a selected table row (A8-V-blocks-1-3).
+
+Budget-raise: settings-row 12.7 KB → 12.75 KB (measured 12.73 KB): `stackable` on a compact row moves its button under the copy on a phone, with the depth indent (A8-V-blocks-11-9).
+
+## F12 leftovers, owner decisions 2, 8 and 10 (2026-12-12)
+
+Budget-raise: site-layout 96.95 KB → 97.2 KB (measured 97.16 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: doc-markdown 39.3 KB → 39.6 KB (measured 39.59 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: doc-agent-card 16.9 KB → 17.15 KB (measured 17.11 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: diagram 7 KB → 7.25 KB (measured 7.22 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: integration-card 13.85 KB → 13.9 KB (measured 13.86 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: registration-frame 1.29 KB → 1.55 KB (measured 1.51 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: spacer 3 KB → 3.2 KB (measured 3.18 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: module-header 2.65 KB → 2.9 KB (measured 2.89 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: footer-root 3.5 KB → 3.7 KB (measured 3.67 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: doc-call-to-action 12.8 KB → 13.05 KB (measured 13.04 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: doc-card-group 1.59 KB → 1.8 KB (measured 1.79 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: doc-changelog-entry 2.79 KB → 2.85 KB (measured 2.83 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: split-stack 1.95 KB → 2.2 KB (measured 2.16 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: logo-wall 5.05 KB → 5.3 KB (measured 5.27 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: media-split 5.8 KB → 6.05 KB (measured 6.03 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: module 2.95 KB → 3.2 KB (measured 3.19 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: site-page 10.95 KB → 11.2 KB (measured 11.17 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: media-tabs 11 KB → 11.2 KB (measured 11.18 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: media-tile 2.18 KB → 2.4 KB (measured 2.37 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: call-to-action 3.8 KB → 4.05 KB (measured 4.01 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: quote-tabs 25.9 KB → 26.1 KB (measured 26.09 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: console-application-scene 128.55 KB → 128.6 KB (measured 128.55 KB): the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton); a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: console-trace-scene 79.1 KB → 79.15 KB (measured 79.10 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: customer-use-cases-section 9.5 KB → 9.75 KB (measured 9.71 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: article-body-section 56.85 KB → 57.1 KB (measured 57.05 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: article-cards-section 6.55 KB → 6.8 KB (measured 6.76 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: article-highlight-section 13.6 KB → 13.85 KB (measured 13.83 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: article-index-section 43.9 KB → 44.15 KB (measured 44.12 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: story-index-section 42.35 KB → 42.55 KB (measured 42.52 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: capability-grid-section 9.6 KB → 9.85 KB (measured 9.82 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: console-showcase-section 22.9 KB → 23.1 KB (measured 23.09 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: process-scroll-section 6.4 KB → 6.7 KB (measured 6.65 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: media-split-section 17.1 KB → 17.4 KB (measured 17.35 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: competitor-comparison-section 21.75 KB → 22 KB (measured 21.98 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: plan-comparison-section 43.9 KB → 44.15 KB (measured 44.14 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: pricing-plans-section 22.65 KB → 22.95 KB (measured 22.90 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: feature-scroll-section 23.65 KB → 23.9 KB (measured 23.85 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: feature-tiles-section 6.6 KB → 6.85 KB (measured 6.84 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: feature-widgets-section 16.45 KB → 16.7 KB (measured 16.66 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: network-section 32.35 KB → 32.55 KB (measured 32.52 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: stats-section 9.4 KB → 9.5 KB (measured 9.49 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: client-mosaic-section 9.35 KB → 9.6 KB (measured 9.58 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: client-story-columns-section 9.8 KB → 10 KB (measured 9.97 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: client-quotes-section 29.2 KB → 29.4 KB (measured 29.38 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: compliance-logos-section 9.9 KB → 10.15 KB (measured 10.12 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: investor-marks-section 6.1 KB → 6.35 KB (measured 6.31 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: job-posting-section 67.3 KB → 67.45 KB (measured 67.41 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: logo-wall-section 24.95 KB → 25.2 KB (measured 25.18 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: photo-marquee-section 8 KB → 8.25 KB (measured 8.21 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: listing-index-section 51.1 KB → 51.35 KB (measured 51.33 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: platform-directory-section 5.1 KB → 5.35 KB (measured 5.34 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: subject-grid-section 10.25 KB → 10.5 KB (measured 10.45 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: template-gallery-section 32 KB → 32.25 KB (measured 32.21 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: recognition-marquee-section 23.5 KB → 23.8 KB (measured 23.77 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: architecture-tabs-section 19.65 KB → 19.9 KB (measured 19.89 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: cli-terminal-section 44.3 KB → 44.55 KB (measured 44.50 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: feature-tabs-section 55.7 KB → 55.9 KB (measured 55.87 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4); the DataTable first-load skeleton becomes the `DataTableSkeleton` companion part in a `loading` slot (DataTable short skeleton).
+
+Budget-raise: contact-hub-section 10.2 KB → 10.45 KB (measured 10.42 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: listing-table-section 29.15 KB → 29.4 KB (measured 29.37 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: site-footer-section 50.85 KB → 51.05 KB (measured 51.04 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: closing-call-to-action-section 11.25 KB → 11.55 KB (measured 11.51 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: newsletter-section 15.1 KB → 15.3 KB (measured 15.29 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: stat-tile 10 KB → 10.05 KB (measured 10.02 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: status-code 1.62 KB → 1.65 KB (measured 1.64 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: tutorial-panel 10.65 KB → 10.7 KB (measured 10.68 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: tutorial-panel-root 9.9 KB → 9.95 KB (measured 9.90 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: config-provider 16.8 KB → 17 KB (measured 16.99 KB): the strings of the new PaymentCardForm (A8-B01-10) and the one-item OverflowCount trigger name (F12-LO-5).
+
+Budget-raise: locales-pt-BR 15.15 KB → 15.4 KB (measured 15.38 KB): the strings of the new PaymentCardForm (A8-B01-10) and the one-item OverflowCount trigger name (F12-LO-5).
+
+Budget-raise: locales-es 15.3 KB → 15.55 KB (measured 15.51 KB): the strings of the new PaymentCardForm (A8-B01-10) and the one-item OverflowCount trigger name (F12-LO-5).
+
+Budget-raise: trace 36.7 KB → 36.75 KB (measured 36.70 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: conversation-history 22.05 KB → 22.1 KB (measured 22.08 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: footer 4.1 KB → 4.3 KB (measured 4.27 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: bento-grid 2.4 KB → 2.65 KB (measured 2.62 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: bento-grid-cell 1.95 KB → 2.2 KB (measured 2.18 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: sidebar-menu 22.6 KB → 22.65 KB (measured 22.63 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: sidebar-menu-root 22.15 KB → 22.2 KB (measured 22.19 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: sidebar-menu-item 13.95 KB → 14 KB (measured 13.99 KB): a neutral Tag keeps its pill on a selected or active row: `--bg-surface` with a `--border-default` hairline (A8-V-blocks-1-3).
+
+Budget-raise: card-grid 2.64 KB → 2.85 KB (measured 2.81 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).
+
+Budget-raise: card-grid-cell 1.57 KB → 1.8 KB (measured 1.78 KB): RegistrationFrame takes `start` and `end` sides and corners and keeps `left` and `right` as deprecated aliases for 6.x, mapped to the logical side with a development-only warning (A8-V-Layout-2-4).

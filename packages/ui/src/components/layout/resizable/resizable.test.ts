@@ -196,8 +196,7 @@ describe('Resizable', () => {
   it('draws the focus ring token on the separator, not only a fill', () => {
     const { getByRole } = render(group())
     const classes = getByRole('separator').classList
-    expect(classes.contains('focus-visible:ring-2')).toBe(true)
-    expect(classes.contains('focus-visible:ring-(--ring-color)')).toBe(true)
+    expect(classes.contains('focus-ring-offset')).toBe(true)
   })
 
   it('has no axe violations on the default render', async () => {

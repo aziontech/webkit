@@ -93,7 +93,7 @@
 
   const MARKER_CLASS =
     'relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-full) outline-none ' +
-    "before:absolute before:-inset-2 before:content-[''] focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)"
+    "before:absolute before:-inset-2 before:content-[''] focus-ring-offset"
 
   const DOT_CLASS =
     'relative size-3 rounded-(--radius-full) border-2 border-(--primary) bg-(--bg-surface) transition-colors duration-fast-02 ease-productive-entrance ' +

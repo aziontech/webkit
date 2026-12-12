@@ -266,10 +266,11 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     treeActive: computed(core.tree),
     headers: core.headers,
     rowTotal: core.rowTotal,
-    skeletonRowCount: computed(() => {
+    skeletonRowCountOf: (firstLoad: number): number => {
       const known = core.paging.active.value ? core.rowTotal.value : core.records().length
-      return Math.max(known || Math.min(core.paging.pageSize.value, FIRST_LOAD_ROWS), 1)
-    }),
+      const first = Number.isFinite(firstLoad) && firstLoad > 0 ? Math.floor(firstLoad) : 0
+      return Math.max(known || first || Math.min(core.paging.pageSize.value, FIRST_LOAD_ROWS), 1)
+    },
     tableAttrs: host.tableAttrs,
     selectAllId: `${useId()}-select-all`,
     pageSelection: core.pageSelection,

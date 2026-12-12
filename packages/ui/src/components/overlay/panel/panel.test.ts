@@ -63,6 +63,20 @@ describe('Panel', () => {
     expect(content.tagName).toBe('DIV')
   })
 
+  it('end-aligns the footer actions by default, and a consumer alignment replaces it', () => {
+    const { getByTestId } = render(composed())
+    const footer = getByTestId('panel-footer')
+    expect(footer.classList.contains('justify-end')).toBe(true)
+
+    const split = render({
+      components: { PanelFooter },
+      template: '<PanelFooter data-testid="split-footer" class="justify-between" />'
+    })
+    const custom = split.getByTestId('split-footer')
+    expect(custom.classList.contains('justify-between')).toBe(true)
+    expect(custom.classList.contains('justify-end')).toBe(false)
+  })
+
   it('gives every sub-component its own name as test id, whatever the shell is called', () => {
     const { getByTestId } = render(composed({}, 'edit-domain-panel'))
 

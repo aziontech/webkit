@@ -829,6 +829,10 @@
       "types": "./types/components/data/data-table/data-table-empty/data-table-empty.vue.d.ts",
       "default": "./src/components/data/data-table/data-table-empty/data-table-empty.vue"
     },
+    "./data-table-skeleton": {
+      "types": "./types/components/data/data-table/data-table-skeleton/data-table-skeleton.vue.d.ts",
+      "default": "./src/components/data/data-table/data-table-skeleton/data-table-skeleton.vue"
+    },
     "./data-grid": {
       "types": "./types/components/data/data-grid/data-grid.vue.d.ts",
       "default": "./src/components/data/data-grid/data-grid.vue"
@@ -1264,6 +1268,10 @@
     "./field-separator": {
       "types": "./types/components/input/field/field-separator/field-separator.vue.d.ts",
       "default": "./src/components/input/field/field-separator/field-separator.vue"
+    },
+    "./payment-card-form": {
+      "types": "./types/components/input/payment-card-form/payment-card-form.vue.d.ts",
+      "default": "./src/components/input/payment-card-form/payment-card-form.vue"
     },
     "./phone-input": {
       "types": "./types/components/input/phone-input/phone-input.vue.d.ts",
@@ -3365,6 +3373,9 @@
       "data-table-empty": [
         "./types/components/data/data-table/data-table-empty/data-table-empty.vue.d.ts"
       ],
+      "data-table-skeleton": [
+        "./types/components/data/data-table/data-table-skeleton/data-table-skeleton.vue.d.ts"
+      ],
       "data-grid": [
         "./types/components/data/data-grid/data-grid.vue.d.ts"
       ],
@@ -3691,6 +3702,9 @@
       ],
       "field-separator": [
         "./types/components/input/field/field-separator/field-separator.vue.d.ts"
+      ],
+      "payment-card-form": [
+        "./types/components/input/payment-card-form/payment-card-form.vue.d.ts"
       ],
       "phone-input": [
         "./types/components/input/phone-input/phone-input.vue.d.ts"

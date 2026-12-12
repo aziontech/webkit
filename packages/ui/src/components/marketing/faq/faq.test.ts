@@ -182,7 +182,7 @@ describe('Faq', () => {
 
     expect(frame).toHaveAttribute('data-borders', 'bottom')
     expect(frame).toHaveAttribute('data-flush', 'top')
-    expect(frame).toHaveAttribute('data-marks', 'bottom-left bottom-right')
+    expect(frame).toHaveAttribute('data-marks', 'bottom-start bottom-end')
   })
 
   it('keeps the heading and the questions in one band when framed', () => {

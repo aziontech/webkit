@@ -5,6 +5,7 @@ import test from 'node:test'
 
 import {
   NAMING_STAGED_BLOCKS,
+  DEPRECATED_EDGE_ALIASES,
   PHYSICAL_EDGE_TYPES,
   RULES,
   addedViolations,
@@ -730,25 +731,38 @@ test('prop-value: a public prop union never names physical sides outside the pic
     'a picture edge on the allowlist stays silent'
   )
   const frame = `${C}/layout/registration-frame/registration-frame.vue`
-  assert.equal(
+  assert.notEqual(
     valueHits(
       frame,
       "export type RegistrationFrameSide = 'top' | 'right' | 'bottom' | 'left'\nexport type RegistrationFrameSides = 'all' | 'none' | RegistrationFrameSide | RegistrationFrameSide[]\ninterface Props { borders?: RegistrationFrameSides; flush?: boolean | RegistrationFrameSides }"
     ).length,
     0,
-    'a union built from an allowlisted side stays silent'
+    'the frame sides left the picture-edge allowlist, so left and right fire'
   )
   assert.equal(
     valueHits(
       frame,
-      "export type RegistrationFrameSide = 'top' | 'left'\ninterface Props { borders?: RegistrationFrameSide | 'right' }"
+      "export type RegistrationFrameSide = 'top' | 'end' | 'bottom' | 'start'\nexport type RegistrationFrameDeprecatedSide = 'left' | 'right'\nexport type RegistrationFrameDeprecatedCorner = 'top-left' | 'bottom-right'\nexport type RegistrationFrameSides = 'all' | RegistrationFrameSide | RegistrationFrameDeprecatedSide | (RegistrationFrameSide | RegistrationFrameDeprecatedSide)[]\nexport type RegistrationFrameMarks = 'start' | RegistrationFrameDeprecatedCorner\ninterface Props { borders?: RegistrationFrameSides; marks?: RegistrationFrameMarks }"
+    ).length,
+    0,
+    'the two deprecated frame aliases stay silent'
+  )
+  assert.equal(
+    valueHits(
+      frame,
+      "export type RegistrationFrameDeprecatedSide = 'left'\ninterface Props { borders?: RegistrationFrameDeprecatedSide | 'right' }"
     ).length,
     1,
-    'a physical word added beside the allowlisted type still fires'
+    'a physical word added beside a deprecated alias still fires'
   )
   assert.deepEqual(
     PHYSICAL_EDGE_TYPES.filter((t) => /Fade$|Side$/.test(t)),
-    ['NetworkMapFade', 'ConsoleMockupShellFade', 'TextureFade', 'RegistrationFrameSide']
+    ['NetworkMapFade', 'ConsoleMockupShellFade', 'TextureFade']
+  )
+  assert.deepEqual(
+    [...DEPRECATED_EDGE_ALIASES],
+    ['RegistrationFrameDeprecatedSide', 'RegistrationFrameDeprecatedCorner'],
+    'the deprecated physical aliases are exactly the RegistrationFrame pair (F12-OD-8, 2026-12-12)'
   )
 })
 

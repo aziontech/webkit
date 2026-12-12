@@ -6,10 +6,10 @@
   import SlotOutlet from '../../table/parts/slot-outlet'
   import TableCaption from '../../table/table-caption/table-caption.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import DataTableSkeleton from '../data-table-skeleton/data-table-skeleton.vue'
   import { FADE_END_CLASS, FADE_END_HEAD_CLASS, FADE_START_CLASS } from '../lib/data-table-classes'
   import DataTableHead from './data-table-head.vue'
   import DataTableRows from './data-table-rows.vue'
-  import DataTableSkeleton from './data-table-skeleton.vue'
   import DataTableStates from './data-table-states.vue'
 
   defineOptions({ name: 'DataTableViewport' })
@@ -119,7 +119,12 @@
           </TableCaption>
           <template v-if="props.columns.length > 0">
             <DataTableHead />
-            <DataTableSkeleton v-if="props.loading" />
+            <SlotOutlet
+              v-if="props.loading && hasSlot('loading')"
+              :slots="slots"
+              name="loading"
+            />
+            <DataTableSkeleton v-else-if="props.loading" />
             <DataTableRows />
           </template>
         </table>

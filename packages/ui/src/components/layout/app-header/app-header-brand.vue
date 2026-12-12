@@ -51,7 +51,7 @@
     'data-[label]:gap-(--spacing-xs) ' +
     '[&_svg]:block [&_svg]:h-[18px] [&_svg]:w-auto [&_svg]:max-w-full ' +
     'data-[link]:min-h-10 data-[link]:self-center data-[link]:rounded-(--shape-control) data-[link]:transition-opacity data-[link]:duration-fast-02 data-[link]:ease-productive-entrance ' +
-    'data-[link]:hover:opacity-80 data-[link]:focus-visible:outline-none data-[link]:focus-visible:ring-2 data-[link]:focus-visible:ring-(--ring-color) ' +
+    'data-[link]:hover:opacity-80 data-[link]:focus-ring ' +
     'data-[link]:focus-visible:ring-offset-2 data-[link]:focus-visible:ring-offset-(--bg-surface) ' +
     'motion-reduce:transition-none pointer-coarse:data-[link]:min-h-11'
 </script>

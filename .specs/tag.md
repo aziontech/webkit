@@ -3,13 +3,13 @@ name: tag
 category: content
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-940&vars=1
   node_id: 476:940
-checksum: 94476f8527e05506e1ed2c11208069667d80b16347151fb4cd2ebbe9ec0c3d10
+checksum: 6de6b10d23be16e31013045217ab2a1ec321e65de5b28fab8c71c5b716e0ab68
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-12-12
 ---
 
 # Tag — Component Spec
@@ -95,6 +95,7 @@ A compact, read-only word on an item, colored by its brand look `variant` or its
 
 - Visual states: `default`. A tag is static text: it takes no focus and has no hover or active state.
 - `data-severity` mirrors `severity` when it is set; otherwise `data-variant` mirrors `variant`.
+- In a selected row: the neutral fill (`--bg-selected`, TAG-1) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, transfer-list row, or `Select` and `Combobox` option; or the active row of a navigation list, which carries `aria-current="page"` with the selected fill: a `ConversationHistory` or `SidebarMenu` row) a neutral tag draws on `--bg-surface` with a `--border-default` hairline and keeps its pill. `Countdown`, which renders a neutral tag, follows. The other severities and variants keep their fill.
 
 ## Motion & Animations
 
@@ -102,17 +103,18 @@ _none_
 
 ## Tokens
 
-| Region              | Token (TOKENS.md)                                                      |
-| ------------------- | ---------------------------------------------------------------------- |
-| typography (medium) | `.text-tag-md` + `leading-none` (Figma Typography/Tag/md, 12px)        |
-| typography (small)  | `.text-tag-sm` + `leading-none` (Figma Typography/Tag/sm, 11px)        |
-| spacing (medium)    | `var(--spacing-xs)` horizontal padding and icon gap                    |
-| spacing (small)     | `var(--spacing-2xs)` horizontal padding and icon gap                   |
-| shape               | `var(--shape-control)`, the one shape of every tag                     |
-| surface (primary)   | `var(--primary)` / `var(--primary-foreground)`, WCAG AA in both themes |
-| surface (contrast)  | `var(--bg-contrast)` / `var(--text-contrast)`                          |
-| surface (neutral)   | `var(--bg-selected)` / `var(--text-default)`                           |
-| ring                | `var(--ring-color)`                                                    |
+| Region                    | Token (TOKENS.md)                                                      |
+| ------------------------- | ---------------------------------------------------------------------- |
+| typography (medium)       | `.text-tag-md` + `leading-none` (Figma Typography/Tag/md, 12px)        |
+| typography (small)        | `.text-tag-sm` + `leading-none` (Figma Typography/Tag/sm, 11px)        |
+| spacing (medium)          | `var(--spacing-xs)` horizontal padding and icon gap                    |
+| spacing (small)           | `var(--spacing-2xs)` horizontal padding and icon gap                   |
+| shape                     | `var(--shape-control)`, the one shape of every tag                     |
+| surface (primary)         | `var(--primary)` / `var(--primary-foreground)`, WCAG AA in both themes |
+| surface (contrast)        | `var(--bg-contrast)` / `var(--text-contrast)`                          |
+| surface (neutral)         | `var(--bg-selected)` / `var(--text-default)`                           |
+| neutral in a selected row | `var(--bg-surface)` + `var(--border-default)` hairline                 |
+| ring                      | `var(--ring-color)`                                                    |
 
 ## Theme gaps
 

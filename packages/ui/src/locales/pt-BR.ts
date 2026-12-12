@@ -1658,6 +1658,29 @@ export const ptBR: Messages = {
     next: 'Próximo',
     submit: 'Criar'
   },
+  paymentCardForm: {
+    legend: 'Dados do cartão',
+    number: 'Número do cartão',
+    numberPlaceholder: '1234 1234 1234 1234',
+    expiry: 'Data de validade',
+    expiryPlaceholder: 'MM / AA',
+    expiryHint: 'Mês e ano, como MM/AA.',
+    code: 'Código de segurança',
+    codePlaceholder: '123',
+    codeHint: '3 dígitos no verso do cartão.',
+    codeHintFront: '4 dígitos na frente do cartão.',
+    holder: 'Nome no cartão',
+    country: 'País ou região',
+    countryPlaceholder: 'Selecione um país',
+    countrySearch: 'Buscar país',
+    noMatch: 'Nenhum país encontrado.',
+    required: 'Este campo é obrigatório.',
+    numberInvalid: 'Digite um número de cartão válido.',
+    expiryInvalid: 'Digite o mês e o ano como MM/AA.',
+    expiryPast: 'Este cartão está vencido.',
+    codeInvalid: 'Digite o código de segurança de {count} dígitos.',
+    brandDetected: 'Cartão {brand}'
+  },
   paymentBrand: {
     unknown: 'Cartão'
   },

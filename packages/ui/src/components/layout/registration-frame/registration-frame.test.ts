@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import Borders from '../../../../examples/registration-frame/borders.vue'
 import Default from '../../../../examples/registration-frame/default.vue'
@@ -7,7 +7,7 @@ import Flush from '../../../../examples/registration-frame/flush.vue'
 import Hatch from '../../../../examples/registration-frame/hatch.vue'
 import Marks from '../../../../examples/registration-frame/marks.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
-import RegistrationFrame from './registration-frame.vue'
+import RegistrationFrame, { type RegistrationFrameProps } from './registration-frame.vue'
 
 const TESTID = 'registration-frame'
 
@@ -17,6 +17,14 @@ const sides = (el: HTMLElement, attr: string) => {
   return value && value !== 'none' ? value.split(' ').sort() : []
 }
 
+const DEPRECATED_VALUES: [RegistrationFrameProps, string, string[]][] = [
+  [{ borders: 'left' }, 'data-borders', ['start']],
+  [{ borders: ['top', 'right'] }, 'data-borders', ['end', 'top']],
+  [{ flush: 'left' }, 'data-flush', ['start']],
+  [{ marks: 'right' }, 'data-marks', ['bottom-end', 'top-end']],
+  [{ marks: ['top-left', 'bottom-right'] }, 'data-marks', ['bottom-end', 'top-start']]
+]
+
 describe('RegistrationFrame', () => {
   it('renders with the default testid and the default frame configuration', () => {
     const { getByTestId } = render(RegistrationFrame)
@@ -24,23 +32,23 @@ describe('RegistrationFrame', () => {
 
     expect(root).toBeInTheDocument()
     // borders/marks carry the RESOLVED side and corner lists, not the raw keyword.
-    expect(sides(root, 'data-borders')).toEqual(['bottom', 'left', 'right', 'top'])
+    expect(sides(root, 'data-borders')).toEqual(['bottom', 'end', 'start', 'top'])
     expect(sides(root, 'data-marks')).toEqual([
-      'bottom-left',
-      'bottom-right',
-      'top-left',
-      'top-right'
+      'bottom-end',
+      'bottom-start',
+      'top-end',
+      'top-start'
     ])
     expect(root).not.toHaveAttribute('data-hatch')
     expect(root).not.toHaveAttribute('data-flush')
   })
 
   it.each([
-    ['all', ['bottom', 'left', 'right', 'top']],
-    ['x', ['left', 'right']],
+    ['all', ['bottom', 'end', 'start', 'top']],
+    ['x', ['end', 'start']],
     ['y', ['bottom', 'top']],
     ['top', ['top']],
-    ['left', ['left']],
+    ['start', ['start']],
     ['none', []]
   ] as const)('resolves borders="%s" to its sides', (borders, expected) => {
     const { getByTestId } = render(RegistrationFrame, { props: { borders } })
@@ -49,10 +57,10 @@ describe('RegistrationFrame', () => {
   })
 
   it('accepts an explicit list of sides', () => {
-    const { getByTestId } = render(RegistrationFrame, { props: { borders: ['top', 'left'] } })
+    const { getByTestId } = render(RegistrationFrame, { props: { borders: ['start', 'top'] } })
     const root = getByTestId(TESTID)
 
-    expect(sides(root, 'data-borders')).toEqual(['left', 'top'])
+    expect(sides(root, 'data-borders')).toEqual(['start', 'top'])
   })
 
   it('renders the four corner marks by default', () => {
@@ -62,12 +70,12 @@ describe('RegistrationFrame', () => {
   })
 
   it.each([
-    ['all', ['bottom-left', 'bottom-right', 'top-left', 'top-right']],
-    ['top', ['top-left', 'top-right']],
-    ['bottom', ['bottom-left', 'bottom-right']],
-    ['left', ['bottom-left', 'top-left']],
-    ['right', ['bottom-right', 'top-right']],
-    ['top-right', ['top-right']],
+    ['all', ['bottom-end', 'bottom-start', 'top-end', 'top-start']],
+    ['top', ['top-end', 'top-start']],
+    ['bottom', ['bottom-end', 'bottom-start']],
+    ['start', ['bottom-start', 'top-start']],
+    ['end', ['bottom-end', 'top-end']],
+    ['top-end', ['top-end']],
     ['none', []]
   ] as const)('resolves marks="%s" to its corners', (marks, expected) => {
     const { getByTestId } = render(RegistrationFrame, { props: { marks } })
@@ -79,19 +87,19 @@ describe('RegistrationFrame', () => {
 
   it('accepts an explicit list of corners', () => {
     const { getByTestId } = render(RegistrationFrame, {
-      props: { marks: ['top-left', 'bottom-right'] }
+      props: { marks: ['bottom-end', 'top-start'] }
     })
     const root = getByTestId(TESTID)
 
-    expect(sides(root, 'data-marks')).toEqual(['bottom-right', 'top-left'])
+    expect(sides(root, 'data-marks')).toEqual(['bottom-end', 'top-start'])
     expect(root.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(2)
   })
 
   it.each([
     ['top', 'top-0'],
     ['bottom', 'bottom-0'],
-    ['left', 'start-0'],
-    ['right', 'end-0']
+    ['start', 'start-0'],
+    ['end', 'end-0']
   ] as const)('anchors the marks="%s" pair to its own edge', (marks, edgeClass) => {
     const { getByTestId } = render(RegistrationFrame, { props: { marks } })
     const squares = [...getByTestId(TESTID).querySelectorAll('span[aria-hidden="true"]')]
@@ -122,14 +130,14 @@ describe('RegistrationFrame', () => {
     const root = getByTestId(TESTID)
 
     expect(root).toHaveAttribute('data-flush', 'top')
-    expect(sides(root, 'data-borders')).toEqual(['bottom', 'left', 'right'])
+    expect(sides(root, 'data-borders')).toEqual(['bottom', 'end', 'start'])
   })
 
   it.each([
-    ['top', ['bottom', 'left', 'right']],
-    ['right', ['bottom', 'left', 'top']],
-    ['bottom', ['left', 'right', 'top']],
-    ['left', ['bottom', 'right', 'top']]
+    ['top', ['bottom', 'end', 'start']],
+    ['end', ['bottom', 'start', 'top']],
+    ['bottom', ['end', 'start', 'top']],
+    ['start', ['bottom', 'end', 'top']]
   ] as const)('flushes the %s side on either axis', (flush, remaining) => {
     const { getByTestId } = render(RegistrationFrame, { props: { flush } })
     const root = getByTestId(TESTID)
@@ -139,11 +147,11 @@ describe('RegistrationFrame', () => {
   })
 
   it('flushes several sides at once for a grid cell', () => {
-    const { getByTestId } = render(RegistrationFrame, { props: { flush: ['top', 'left'] } })
+    const { getByTestId } = render(RegistrationFrame, { props: { flush: ['start', 'top'] } })
     const root = getByTestId(TESTID)
 
-    expect(sides(root, 'data-flush')).toEqual(['left', 'top'])
-    expect(sides(root, 'data-borders')).toEqual(['bottom', 'right'])
+    expect(sides(root, 'data-flush')).toEqual(['start', 'top'])
+    expect(sides(root, 'data-borders')).toEqual(['bottom', 'end'])
   })
 
   it('never leaves a flushed side in the border set', () => {
@@ -151,6 +159,34 @@ describe('RegistrationFrame', () => {
     const root = getByTestId(TESTID)
 
     expect(sides(root, 'data-borders')).toEqual(['bottom'])
+  })
+
+  it.each(DEPRECATED_VALUES)(
+    'still reads the deprecated physical value %o as its logical side',
+    (props, attr, expected) => {
+      const { getByTestId } = render(RegistrationFrame, { props })
+
+      expect(sides(getByTestId(TESTID), attr)).toEqual([...expected])
+    }
+  )
+
+  it('warns once in development when a deprecated physical value is used', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(RegistrationFrame, { props: { marks: 'bottom-left' } })
+    render(RegistrationFrame, { props: { marks: 'bottom-left' } })
+
+    const calls = warn.mock.calls.filter(([message]) => String(message).includes('"bottom-left"'))
+    expect(calls).toHaveLength(1)
+    expect(String(calls[0][0])).toContain('use "bottom-start"')
+    warn.mockRestore()
+  })
+
+  it('does not warn for the logical values', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(RegistrationFrame, { props: { borders: 'x', marks: 'start', flush: ['top', 'end'] } })
+
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 
   it('renders default slot content above the decorative layers', () => {
@@ -169,7 +205,7 @@ describe('RegistrationFrame', () => {
     })
 
     const root = getByTestId('my-frame')
-    expect(sides(root, 'data-borders')).toEqual(['bottom', 'left', 'right', 'top'])
+    expect(sides(root, 'data-borders')).toEqual(['bottom', 'end', 'start', 'top'])
     expect(root.className).toContain('h-40')
   })
 
@@ -191,7 +227,7 @@ describe('RegistrationFrame', () => {
       const { getByTestId, getByText } = render(Default)
       const root = getByTestId(TESTID)
 
-      expect(sides(root, 'data-borders')).toEqual(['bottom', 'left', 'right', 'top'])
+      expect(sides(root, 'data-borders')).toEqual(['bottom', 'end', 'start', 'top'])
       expect(getByText('Framed content')).toBeInTheDocument()
     })
 
@@ -200,11 +236,11 @@ describe('RegistrationFrame', () => {
       const frames = getAllByTestId(TESTID)
 
       expect(frames.map((frame) => sides(frame, 'data-borders'))).toEqual([
-        ['bottom', 'left', 'right', 'top'],
-        ['left', 'right'],
+        ['bottom', 'end', 'start', 'top'],
+        ['end', 'start'],
         ['bottom', 'top'],
         ['top'],
-        ['left', 'top'],
+        ['start', 'top'],
         []
       ])
     })
@@ -220,11 +256,11 @@ describe('RegistrationFrame', () => {
       const frames = getAllByTestId(TESTID)
 
       expect(frames.map((frame) => sides(frame, 'data-marks'))).toEqual([
-        ['bottom-left', 'bottom-right', 'top-left', 'top-right'],
-        ['top-left', 'top-right'],
-        ['bottom-left', 'top-left'],
-        ['top-right'],
-        ['bottom-right', 'top-left'],
+        ['bottom-end', 'bottom-start', 'top-end', 'top-start'],
+        ['top-end', 'top-start'],
+        ['bottom-start', 'top-start'],
+        ['top-end'],
+        ['bottom-end', 'top-start'],
         []
       ])
     })
@@ -235,11 +271,11 @@ describe('RegistrationFrame', () => {
 
       expect(stackTop).not.toHaveAttribute('data-flush')
       expect(stackBottom).toHaveAttribute('data-flush', 'top')
-      expect(sides(stackBottom, 'data-borders')).toEqual(['bottom', 'left', 'right'])
+      expect(sides(stackBottom, 'data-borders')).toEqual(['bottom', 'end', 'start'])
 
       expect(rowLeft).not.toHaveAttribute('data-flush')
-      expect(rowRight).toHaveAttribute('data-flush', 'left')
-      expect(sides(rowRight, 'data-borders')).toEqual(['bottom', 'right', 'top'])
+      expect(rowRight).toHaveAttribute('data-flush', 'start')
+      expect(sides(rowRight, 'data-borders')).toEqual(['bottom', 'end', 'top'])
     })
   })
 })

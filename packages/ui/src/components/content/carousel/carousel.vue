@@ -179,7 +179,7 @@
     '[&::-webkit-scrollbar]:hidden ' +
     'data-[dragging]:cursor-grabbing data-[dragging]:snap-none data-[dragging]:scroll-auto data-[dragging]:select-none ' +
     'data-[scrollable]:not-data-[dragging]:cursor-grab ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) motion-reduce:scroll-auto'
+    'focus-ring-offset motion-reduce:scroll-auto'
 </script>
 
 <template>

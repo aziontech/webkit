@@ -67,27 +67,25 @@
           </div>
         </Dialog.Body>
         <Dialog.Footer>
-          <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-            <Button
-              type="button"
-              label="Cancel"
-              variant="outline"
-              @click="open = false"
+          <Button
+            type="button"
+            label="Cancel"
+            variant="outline"
+            @click="open = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            Rename
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              Rename
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </Dialog.Footer>
       </form>
     </Dialog.Content>

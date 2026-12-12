@@ -249,7 +249,7 @@ describe('LogoWall', () => {
     })
 
     const panel = getByText('Azion transformed our operations.').closest('[data-marks]')
-    expect(panel).toHaveAttribute('data-marks', 'top-left top-right bottom-left bottom-right')
+    expect(panel).toHaveAttribute('data-marks', 'top-start top-end bottom-start bottom-end')
     expect(panel).toHaveAttribute('data-seam', 'true')
   })
 
@@ -260,7 +260,7 @@ describe('LogoWall', () => {
     })
 
     const panel = getByText('One customer still speaks.').closest('[data-marks]')
-    expect(panel).toHaveAttribute('data-marks', 'top-left top-right bottom-left bottom-right')
+    expect(panel).toHaveAttribute('data-marks', 'top-start top-end bottom-start bottom-end')
     expect(panel).not.toHaveAttribute('data-seam')
   })
 

@@ -201,7 +201,7 @@
 
   const VIEWPORT_CLASS =
     'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
+    'focus-ring-inset ' +
     'pointer-fine:group-data-[actionable]/flow-diagram:pt-(--size-8)'
 
   const EDGE_CLASS =

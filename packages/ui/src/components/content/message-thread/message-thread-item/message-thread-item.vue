@@ -100,7 +100,7 @@
 
   const CARD_CLASS =
     'flex min-w-0 flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) outline-none ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
   const META_CLASS = 'whitespace-nowrap text-body-sm text-(--text-muted)'
   const QUOTED_CLASS =
     'whitespace-pre-line break-words border-s-2 border-(--border-default) ps-(--spacing-sm) text-body-sm text-(--text-muted)'

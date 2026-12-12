@@ -120,8 +120,7 @@
   const TAB_CLASS =
     'relative z-2 inline-flex h-8 pointer-coarse:h-11 shrink-0 items-center justify-center rounded-(--shape-control) px-(--spacing-sm) text-label-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ' +
-    'ease-productive-entrance hover:text-(--text-default) focus-ring focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) ' +
+    'ease-productive-entrance hover:text-(--text-default) focus-ring-offset ' +
     'data-[state=active]:text-(--text-default) ' +
     'motion-reduce:transition-none'
 

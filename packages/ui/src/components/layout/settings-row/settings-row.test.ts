@@ -282,6 +282,47 @@ describe('SettingsRow', () => {
     it('keeps a stackable control beside the copy in a wide box', () => {
       expect(beside(mountIn(900, { stackable: true }))).toBe(true)
     })
+
+    const mountButtonIn = (width: number, props: Record<string, unknown> = {}) =>
+      render(SettingsRow, {
+        props: {
+          title: 'Delete this project',
+          description: 'Once deleted, the project and its deployments cannot be recovered.',
+          variant: 'compact',
+          ...props
+        },
+        slots: { default: '<button type="button">Delete project</button>' },
+        container: boxOf(width)
+      })
+
+    it('stacks a stackable compact button under the copy on a phone, at its own width', () => {
+      expect(beside(mountButtonIn(320))).toBe(true)
+
+      const view = mountButtonIn(320, { stackable: true })
+      expect(beside(view)).toBe(false)
+      const button = view.getByRole('button').getBoundingClientRect()
+      const row = view.getByTestId('settings-row').getBoundingClientRect()
+      expect(button.width).toBeLessThan(row.width / 2)
+      expect(Math.abs(button.left - startOf(view.getByTestId('settings-row__title')))).toBeLessThan(
+        2
+      )
+    })
+
+    it('keeps a stackable compact button beside the copy in a drawer-width box', () => {
+      expect(beside(mountButtonIn(520, { stackable: true }))).toBe(true)
+      expect(beside(mountButtonIn(900, { stackable: true }))).toBe(true)
+    })
+
+    it.each([1, 2] as const)(
+      'indents a stacked depth-%s compact button with its copy on a phone',
+      (depth) => {
+        const view = mountButtonIn(320, { stackable: true, depth })
+        const title = startOf(view.getByTestId('settings-row__title'))
+        const button = view.getByRole('button').getBoundingClientRect().left
+
+        expect(Math.abs(button - title)).toBeLessThan(2)
+      }
+    )
   })
 
   it('fills the row with a stacked description on a phone instead of balancing it (A6-138)', () => {

@@ -53,8 +53,7 @@
     'rounded-(--shape-button) ' +
     'border border-(length:--border-width-default) border-(--secondary-mask) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'focus-ring ' +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'focus-ring-offset ' +
     'data-[size=large]:min-w-20 data-[size=large]:h-10 ' +
     'data-[size=medium]:min-w-16 data-[size=medium]:h-8 ' +
     'data-[size=small]:min-w-14 data-[size=small]:h-7 ' +

@@ -148,6 +148,8 @@
       caption(): unknown
       /** Empty state when there are no rows. */
       empty(): unknown
+      /** Skeleton rows while `loading` is true: DataTableSkeleton, to set the row count of a first load. */
+      loading(): unknown
       /** Error state shown in place of the rows while `error` is set. */
       error(props: { message: string }): unknown
       /** Content after the last row that scrolls with the rows: DataTableLoadMore. */

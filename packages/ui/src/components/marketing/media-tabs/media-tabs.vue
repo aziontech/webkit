@@ -176,7 +176,7 @@
     'group/row flex flex-col lg:min-h-(--media-tabs-row) ' +
     'group-data-[orientation=horizontal]/media-tabs:lg:min-h-0 group-data-[orientation=horizontal]/media-tabs:lg:min-w-0 group-data-[orientation=horizontal]/media-tabs:lg:flex-1 ' +
     'group-data-[orientation=horizontal]/media-tabs:lg:not-first:[&>div]:border-s-0 ' +
-    'group-data-[tabs-side=end]/media-tabs:lg:[&>div]:data-[borders~=left]:border-s-0'
+    'group-data-[tabs-side=end]/media-tabs:lg:[&>div]:data-[borders~=start]:border-s-0'
 
   const TAB_FRAME_CLASS =
     'relative flex flex-1 flex-col justify-center bg-(--bg-surface) transition-colors duration-moderate-01 ease-out ' +
@@ -199,8 +199,7 @@
     'group-data-[orientation=horizontal]/media-tabs:group-data-[size=small]/media-tabs:lg:text-heading-xs'
 
   const TAB_BUTTON_CLASS =
-    "m-0 cursor-pointer p-0 text-start after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 " +
-    'focus-visible:ring-offset-(--bg-canvas)'
+    "m-0 cursor-pointer p-0 text-start after:absolute after:inset-0 after:content-[''] focus-ring-offset"
 
   const TAB_DESCRIPTION_CLASS =
     'm-0 text-body-md text-(--text-muted) ' +
@@ -331,7 +330,7 @@
       <RegistrationFrame
         borders="all"
         marks="all"
-        :flush="tabsSide === 'start' ? ['left', 'top'] : 'top'"
+        :flush="tabsSide === 'start' ? ['start', 'top'] : 'top'"
         class="relative hidden overflow-hidden bg-[var(--media-tabs-media-bg,var(--bg-canvas))] lg:block lg:min-w-0 group-data-[orientation=vertical]/media-tabs:lg:flex-1"
       >
         <Texture

@@ -1,15 +1,25 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { logicalCorner, logicalSide } from './lib/logical-edges'
+
   defineOptions({
     name: 'RegistrationFrame',
     inheritAttrs: false
   })
 
-  /** A single edge of the frame. */
-  export type RegistrationFrameSide = 'top' | 'right' | 'bottom' | 'left'
-  /** A single corner of the frame. */
-  export type RegistrationFrameCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  /** A single edge of the frame. `start` and `end` follow the text direction. */
+  export type RegistrationFrameSide = 'top' | 'end' | 'bottom' | 'start'
+  /** A single corner of the frame. `start` and `end` follow the text direction. */
+  export type RegistrationFrameCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
+  /** @deprecated since 6.0, use `start` or `end`. Removed in 7.0. */
+  export type RegistrationFrameDeprecatedSide = 'left' | 'right'
+  /** @deprecated since 6.0, use `top-start`, `top-end`, `bottom-start` or `bottom-end`. Removed in 7.0. */
+  export type RegistrationFrameDeprecatedCorner =
+    | 'top-left'
+    | 'top-right'
+    | 'bottom-left'
+    | 'bottom-right'
   /** Any way of naming a set of edges: a keyword, one edge, or an explicit list. */
   export type RegistrationFrameSides =
     | 'all'
@@ -17,28 +27,31 @@
     | 'x'
     | 'y'
     | RegistrationFrameSide
-    | RegistrationFrameSide[]
+    | RegistrationFrameDeprecatedSide
+    | (RegistrationFrameSide | RegistrationFrameDeprecatedSide)[]
   /** Any way of naming a set of corners: a keyword, one corner, or an explicit list. */
   export type RegistrationFrameMarks =
     | 'all'
     | 'none'
     | 'top'
     | 'bottom'
-    | 'left'
-    | 'right'
+    | 'start'
+    | 'end'
+    | RegistrationFrameDeprecatedSide
     | RegistrationFrameCorner
-    | RegistrationFrameCorner[]
+    | RegistrationFrameDeprecatedCorner
+    | (RegistrationFrameCorner | RegistrationFrameDeprecatedCorner)[]
 
   export interface RegistrationFrameProps {
     /** Which of the frame's own rules to draw. Takes a keyword (`all`, `none`, `x`, `y`), one side, or a list of sides. */
     borders?: RegistrationFrameSides
-    /** Which corner registration squares to draw. Takes a keyword (`all`, `none`, `top`, `bottom`, `left`, `right`), one corner, or a list of corners. */
+    /** Which corner registration squares to draw. Takes a keyword (`all`, `none`, `top`, `bottom`, `start`, `end`), one corner, or a list of corners. */
     marks?: RegistrationFrameMarks
     /** Show the frame's own linear hatch texture behind the content, faded toward the edges. Prefer `texture`'s `lines` kind for a ruled ground; `spacer` composes that instead. */
     hatch?: boolean
     /**
      * Which sides a neighbouring frame already draws, so this one does not draw them again. `true`
-     * is shorthand for `top` (a vertical stack); use `left` for a horizontal row, or a list for a
+     * is shorthand for `top` (a vertical stack); use `start` for a horizontal row, or a list for a
      * grid cell.
      */
     flush?: boolean | RegistrationFrameSides
@@ -57,39 +70,47 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'registration-frame'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'registration-frame'
+  })
 
-  function resolveSides(value: boolean | RegistrationFrameSides): Set<RegistrationFrameSide> {
+  function resolveSides(
+    prop: string,
+    value: boolean | RegistrationFrameSides
+  ): Set<RegistrationFrameSide> {
     if (value === true) return new Set<RegistrationFrameSide>(['top'])
     if (value === false || value === 'none') return new Set<RegistrationFrameSide>()
-    if (value === 'all') return new Set<RegistrationFrameSide>(['top', 'right', 'bottom', 'left'])
-    if (value === 'x') return new Set<RegistrationFrameSide>(['left', 'right'])
+    if (value === 'all') return new Set<RegistrationFrameSide>(['top', 'end', 'bottom', 'start'])
+    if (value === 'x') return new Set<RegistrationFrameSide>(['start', 'end'])
     if (value === 'y') return new Set<RegistrationFrameSide>(['top', 'bottom'])
-    return new Set<RegistrationFrameSide>(Array.isArray(value) ? value : [value])
+    const list = Array.isArray(value) ? value : [value]
+    return new Set<RegistrationFrameSide>(list.map((side) => logicalSide(prop, side)))
   }
 
   function resolveCorners(value: RegistrationFrameMarks): Set<RegistrationFrameCorner> {
     if (value === 'none') return new Set<RegistrationFrameCorner>()
     if (value === 'all')
       return new Set<RegistrationFrameCorner>([
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right'
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end'
       ])
-    if (value === 'top') return new Set<RegistrationFrameCorner>(['top-left', 'top-right'])
-    if (value === 'bottom') return new Set<RegistrationFrameCorner>(['bottom-left', 'bottom-right'])
-    if (value === 'left') return new Set<RegistrationFrameCorner>(['top-left', 'bottom-left'])
-    if (value === 'right') return new Set<RegistrationFrameCorner>(['top-right', 'bottom-right'])
-    return new Set<RegistrationFrameCorner>(Array.isArray(value) ? value : [value])
+    if (value === 'top') return new Set<RegistrationFrameCorner>(['top-start', 'top-end'])
+    if (value === 'bottom') return new Set<RegistrationFrameCorner>(['bottom-start', 'bottom-end'])
+    if (value === 'start' || value === 'left' || value === 'right' || value === 'end') {
+      const side = logicalSide('marks', value)
+      return new Set<RegistrationFrameCorner>([`top-${side}`, `bottom-${side}`])
+    }
+    const list = Array.isArray(value) ? value : [value]
+    return new Set<RegistrationFrameCorner>(list.map((corner) => logicalCorner('marks', corner)))
   }
 
-  const flushSides = computed(() => resolveSides(props.flush))
+  const flushSides = computed(() => resolveSides('flush', props.flush))
 
   const borderSides = computed(() => {
-    const sides = resolveSides(props.borders)
+    const sides = resolveSides('borders', props.borders)
     for (const side of flushSides.value) sides.delete(side)
     return sides
   })
@@ -104,9 +125,7 @@
     flushSides.value.size > 0 ? [...flushSides.value].join(' ') : null
   )
 
-  const hatchAttr = computed(
-    () => props.hatch || (attrs['data-hatch'] as string | undefined) || null
-  )
+  const hatchAttr = computed(() => props.hatch || attrs['data-hatch'] || null)
 
   const hasCorner = (corner: RegistrationFrameCorner) => markCorners.value.has(corner)
 
@@ -114,7 +133,7 @@
 
   const ROOT_CLASS =
     'relative border-(--border-default) ' +
-    'data-[borders~=bottom]:border-b data-[borders~=left]:border-s data-[borders~=right]:border-e data-[borders~=top]:border-t ' +
+    'data-[borders~=bottom]:border-b data-[borders~=start]:border-s data-[borders~=end]:border-e data-[borders~=top]:border-t ' +
     '[[data-frame-edges]>&]:border-x-0! [[data-frame-edges]>&]:border-t-0!'
 
   const HATCH_CLASS =
@@ -141,22 +160,22 @@
     />
 
     <span
-      v-if="hasCorner('top-left')"
+      v-if="hasCorner('top-start')"
       aria-hidden="true"
       :class="[MARK_CLASS, 'start-0 top-0 [[data-frame-edges]>*>&]:hidden']"
     />
     <span
-      v-if="hasCorner('top-right')"
+      v-if="hasCorner('top-end')"
       aria-hidden="true"
       :class="[MARK_CLASS, 'end-0 top-0 [[data-frame-edges]>*>&]:hidden']"
     />
     <span
-      v-if="hasCorner('bottom-left')"
+      v-if="hasCorner('bottom-start')"
       aria-hidden="true"
       :class="[MARK_CLASS, 'start-0 bottom-0']"
     />
     <span
-      v-if="hasCorner('bottom-right')"
+      v-if="hasCorner('bottom-end')"
       aria-hidden="true"
       :class="[MARK_CLASS, 'end-0 bottom-0']"
     />

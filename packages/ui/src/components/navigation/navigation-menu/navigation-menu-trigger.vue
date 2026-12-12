@@ -61,8 +61,7 @@
     'rounded-(--shape-button) bg-transparent px-(--spacing-sm) py-(--spacing-xs) ' +
     'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +
-    'focus-ring ' +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'focus-ring-offset ' +
     'data-[popup-open]:text-(--text-default) data-[pressed]:text-(--text-default) data-[active]:text-(--text-default)'
 
   const resolveElement = () => resolveHostElement(controlEl.value)

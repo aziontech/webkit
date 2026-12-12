@@ -63,8 +63,8 @@
     'flex w-full flex-col items-center justify-center text-center ' +
     'data-[bordered]:rounded-(--shape-button) data-[bordered]:border data-[bordered]:border-dashed data-[bordered]:border-[length:var(--border-width-default,1px)] ' +
     'data-[bordered]:border-(--border-default) data-[bordered]:bg-(--bg-surface) ' +
-    'data-[size=small]:gap-(--spacing-md) data-[size=small]:px-(--spacing-6) data-[size=small]:py-(--spacing-8) data-[size=medium]:gap-(--spacing-6) data-[size=medium]:px-(--spacing-8) ' +
-    'data-[size=medium]:py-(--spacing-12)'
+    'data-[size=small]:gap-(--spacing-md) data-[size=small]:px-(--spacing-lg) data-[size=small]:py-(--spacing-xl) ' +
+    'data-[size=medium]:gap-(--spacing-xl) data-[size=medium]:px-(--spacing-xl) data-[size=medium]:py-(--spacing-xl)'
 
   const ICON_HALO_OUTER_CLASS =
     'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-5 ' +

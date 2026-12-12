@@ -436,6 +436,38 @@ test('off-brand-orange stays silent on the logo orange and on the primary roles'
   }
 })
 
+test('long-form-focus-ring fires on a hand-written focus ring, with or without a variant prefix', () => {
+  for (const content of [
+    'class="focus-visible:ring-2 focus-visible:ring-(--ring-color)"',
+    "'focus-visible:outline-none focus-visible:ring-(--ring-color) focus-visible:ring-offset-2'",
+    "'data-[link]:focus-visible:ring-2 data-[link]:focus-visible:ring-inset'",
+    "'hover:bg-(--bg-hover) focus-visible:ring-2 ' +",
+    "'data-[disabled]:focus-visible:ring-0 focus-visible:ring-2 focus-visible:ring-(--ring-color)'",
+    'class="outline-none focus-visible:ring-(color:--ring-color)"'
+  ]) {
+    assert.ok(
+      ids(content).includes('long-form-focus-ring'),
+      `expected long-form-focus-ring for: ${content}`
+    )
+  }
+})
+
+test('long-form-focus-ring stays silent on the theme utilities and on other rings', () => {
+  for (const content of [
+    'class="focus-ring"',
+    "'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)'",
+    "'data-[link]:focus-ring-offset data-[clickable]:focus-ring-inset'",
+    "'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--ring-color)'",
+    "'has-[[data-slot=chip-body]:focus-visible]:ring-2 has-[[data-slot=chip-body]:focus-visible]:ring-(--ring-color)'",
+    "'group-focus-visible:ring-2'",
+    "'focus:ring-2 focus:ring-(--ring-color) focus:ring-offset-2'",
+    "'data-[fade]:focus-visible:ring-0 data-[fade]:focus-visible:inset-ring-2 data-[fade]:focus-visible:inset-ring-(--ring-color)'",
+    "'ring-2 ring-(--ring-color)'"
+  ]) {
+    assert.ok(!ids(content).includes('long-form-focus-ring'), `expected silence for: ${content}`)
+  }
+})
+
 test('tokenChecksFor runs only the wide checks over blocks, examples and given extra dirs', () => {
   const WIDE = [
     'universal-sibling-selector',
@@ -443,7 +475,8 @@ test('tokenChecksFor runs only the wide checks over blocks, examples and given e
     'truncate-tight-code',
     'off-brand-orange',
     'status-fill-as-text',
-    'color-logo-interpolated'
+    'color-logo-interpolated',
+    'long-form-focus-ring'
   ]
   const idsFor = (rel, dirs) => tokenChecksFor(rel, dirs).map((c) => c.id)
   assert.ok(idsFor('packages/ui/src/components/action/button/button.vue').includes('hex-color'))

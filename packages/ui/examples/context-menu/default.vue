@@ -17,7 +17,7 @@
 
   const RESOURCE_ROW_CLASS =
     'flex h-10 items-center border-b border-(--border-default) px-(--spacing-md) text-body-sm text-(--text-default) outline-none ' +
-    'last:border-b-0 focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'last:border-b-0 focus-ring'
 </script>
 
 <template>

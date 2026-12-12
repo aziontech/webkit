@@ -75,8 +75,8 @@
 
   const ROOT_CLASS =
     'group relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-0.5 transition-colors ' +
-    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-(--bg-canvas) hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] ' +
+    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none focus-ring-offset ' +
+    'hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] ' +
     'data-[invalid]:not-data-[checked]:border-(--danger-border) ' +
     'data-[checked]:border-transparent data-[checked]:bg-(--accent) ' +
     'forced-colors:border-[CanvasText] forced-colors:data-[checked]:border-[Highlight] ' +

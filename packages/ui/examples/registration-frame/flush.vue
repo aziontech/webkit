@@ -27,12 +27,12 @@
         </div>
       </RegistrationFrame>
       <RegistrationFrame
-        flush="left"
-        marks="right"
+        flush="start"
+        marks="end"
         class="flex-1"
       >
         <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          flush="left" — shares the rule beside
+          flush="start" — shares the rule beside
         </div>
       </RegistrationFrame>
     </div>

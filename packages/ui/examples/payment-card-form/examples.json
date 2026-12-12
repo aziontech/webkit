@@ -1,0 +1,26 @@
+{
+  "component": "payment-card-form",
+  "title": "Components/Input/PaymentCardForm",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "The card fields inside a `Card`, in the form that owns Cancel and Update. The submit calls `validate()`, which shows each message and focuses the first field to fix.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "summary": "`size` sets the height of every field: small, medium and large, stacked. `show-country` is off here, for a form that collects the billing country elsewhere.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Disabled",
+      "summary": "`disabled` locks every field, as while the card is being saved.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The invalid state: `errors` carries a declined number from the payment partner and the date and code messages, so each field shows its message in the danger tone and sets `aria-invalid`. On a submit, `validate()` shows the form's own messages the same way.",
+      "file": "error.vue"
+    }
+  ]
+}

@@ -1977,5 +1977,59 @@
   },
   "doc-table-of-contents": {
     "activeId": "activeKey"
+  },
+  "frame-box": {
+    "borders": {
+      "to": "borders",
+      "values": {
+        "left": "start",
+        "right": "end"
+      }
+    },
+    "flush": {
+      "to": "flush",
+      "values": {
+        "left": "start",
+        "right": "end"
+      }
+    },
+    "marks": {
+      "to": "marks",
+      "values": {
+        "left": "start",
+        "right": "end",
+        "top-left": "top-start",
+        "top-right": "top-end",
+        "bottom-left": "bottom-start",
+        "bottom-right": "bottom-end"
+      }
+    }
+  },
+  "registration-frame": {
+    "borders": {
+      "to": "borders",
+      "values": {
+        "left": "start",
+        "right": "end"
+      }
+    },
+    "flush": {
+      "to": "flush",
+      "values": {
+        "left": "start",
+        "right": "end"
+      }
+    },
+    "marks": {
+      "to": "marks",
+      "values": {
+        "left": "start",
+        "right": "end",
+        "top-left": "top-start",
+        "top-right": "top-end",
+        "bottom-left": "bottom-start",
+        "bottom-right": "bottom-end"
+      }
+    }
   }
 }

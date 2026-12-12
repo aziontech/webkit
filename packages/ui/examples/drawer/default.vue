@@ -29,18 +29,16 @@
         </Drawer.Description>
       </Drawer.Body>
       <Drawer.Footer>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <Button
-            label="Cancel"
-            variant="outline"
-            @click="open = false"
-          />
-          <Button
-            label="Save"
-            variant="primary"
-            @click="open = false"
-          />
-        </div>
+        <Button
+          label="Cancel"
+          variant="outline"
+          @click="open = false"
+        />
+        <Button
+          label="Save"
+          variant="primary"
+          @click="open = false"
+        />
       </Drawer.Footer>
     </Drawer.Content>
   </Drawer>

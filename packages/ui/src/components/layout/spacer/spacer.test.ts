@@ -25,10 +25,10 @@ describe('Spacer', () => {
     expect(root).toHaveAttribute('data-flush', 'top')
     expect(root).toHaveAttribute('data-borders', 'bottom')
     expect(root.getAttribute('data-marks')?.split(' ').sort()).toEqual([
-      'bottom-left',
-      'bottom-right',
-      'top-left',
-      'top-right'
+      'bottom-end',
+      'bottom-start',
+      'top-end',
+      'top-start'
     ])
     expect(root.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(4)
   })

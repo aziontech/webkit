@@ -214,7 +214,8 @@ const DOMAIN_PARTS = {
     'button',
     'pagination',
     'more',
-    'empty'
+    'empty',
+    'skeleton'
   ],
   'date-picker': ['clear'],
   'dropdown-menu': ['sub'],
@@ -1273,10 +1274,12 @@ export const PHYSICAL_EDGE_TYPES = Object.freeze([
   'NetworkMapFade',
   'NetworkMapPosition',
   'ConsoleMockupShellFade',
-  'TextureFade',
-  'RegistrationFrameSide',
-  'RegistrationFrameCorner',
-  'RegistrationFrameMarks'
+  'TextureFade'
+])
+
+export const DEPRECATED_EDGE_ALIASES = Object.freeze([
+  'RegistrationFrameDeprecatedSide',
+  'RegistrationFrameDeprecatedCorner'
 ])
 
 const PHYSICAL_WORD = /^(?:[a-z]+-)?(?:left|right)$/
@@ -1290,7 +1293,8 @@ function physicalSideMembers(typeText, script = '', types = new Map()) {
     for (const m of String(text ?? '').matchAll(/'([^']*)'|"([^"]*)"|\b([A-Z][\w$]*)\b/g)) {
       if (m[3]) {
         const name = m[3]
-        if (PHYSICAL_EDGE_TYPES.includes(name) || seen.has(name)) continue
+        if (PHYSICAL_EDGE_TYPES.includes(name) || DEPRECATED_EDGE_ALIASES.includes(name)) continue
+        if (seen.has(name)) continue
         seen.add(name)
         const def = local.get(name) ?? types.get(name)
         if (def) walk(def, depth + 1)

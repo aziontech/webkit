@@ -47,8 +47,8 @@
   }
 
   const flushOf = (index: number) => {
-    if (index === 0) return 'left'
-    if (index === props.cells.length - 1) return 'right'
+    if (index === 0) return 'start'
+    if (index === props.cells.length - 1) return 'end'
     return false
   }
 
