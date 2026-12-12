@@ -62,7 +62,7 @@
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
 - `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
-- Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale). The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Accessibility
 

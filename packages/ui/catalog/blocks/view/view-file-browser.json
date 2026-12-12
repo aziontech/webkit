@@ -34,9 +34,14 @@
    "name": "MoveObject",
    "summary": "Two files of a build folder are selected and the Move dialog is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation=\"move\"`) and ends in a toast with Open folder. Selecting rows shows a selection bar with Move, and every file's row menu has Move.",
    "file": "blocks/view/view-file-browser/variants/move-object.vue"
+  },
+  {
+   "name": "Buckets",
+   "summary": "The Object Storage bucket list, the page a bucket is opened from: a `PageHeader` with Documentation and Create bucket, a `PropertyFilter` over Name and Region with Refresh, Download CSV and the column preferences, and a table of buckets with Name (a `TableCellLink` to the bucket's files, with the bucket glyph), Size (`FileSize`, sorted on bytes), Region and Created (`TableCellTime`). The row menu holds Open and Delete, which asks in a `ConfirmDialog` for the bucket name. A filter with no match shows No matching buckets with Clear filters; an account with no buckets shows the flush empty card with the only Create bucket. The part emits `create`, `refresh`, `retry`, `open` and `delete`.",
+   "file": "blocks/view/view-file-browser/variants/buckets.vue"
   }
  ],
  "sfcFile": "blocks/view/view-file-browser/view-file-browser.vue",
  "guidelinesFile": "blocks/view/view-file-browser/guidelines.md",
- "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/selection-bar.vue","parts/storage-title.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/files-toolbar.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts"]
+ "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/selection-bar.vue","parts/storage-title.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/files-toolbar.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue"]
 }

@@ -1650,8 +1650,8 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   `azion-ui/prefer-hint`.
 - Generate ids with Vue's **`useId()`** for every `for` / `aria-labelledby` /
   `aria-describedby` association — stable across SSR.
-- Style focus with a **`focus-visible`** ring using the ring token
-  (`focus-visible:ring-(--ring-color)`).
+- Style focus with the theme ring utilities, which draw the ring token on `focus-visible`:
+  `focus-ring`, `focus-ring-offset` (2px clear) or `focus-ring-inset` (inside a scroll container).
 - Make overlays **trap focus and restore it**: focus moves into the overlay on open,
   stays trapped while open, and returns to the trigger on close — use a focus-trap
   composable (e.g. VueUse), not a hand-written trap.
@@ -2690,7 +2690,7 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-shortcuts`
+- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -2733,13 +2733,14 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 - S. Card brand — `PaymentBrand` (required)
 - T. Included features — `PlanFeatureList` (required)
 - U. Shortcut keycap — `Kbd` (optional)
+- V. New card — `PaymentCardForm` (required)
 - Toasts — through `toast`
 
 What each part takes: [blocks/account/account-change-plan-drawer.md](blocks/account/account-change-plan-drawer.md).
 
 ## Data
 
-The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress` and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
+The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress`, `ChangePlanDrawerCard` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code) and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
 Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `error`.
 
@@ -2767,7 +2768,7 @@ On the block page: [blocks/account/account-change-plan-drawer.md](blocks/account
 
 - Each drawer is a dialog labelled by its title; focus moves into it on open and returns to the trigger on close, including when the stacked drawer closes.
 - Each fieldset has a visually hidden legend (`Payment method`, `Address information`).
-- After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
+- Change moves focus to the card number.
 - The billing period toggle is labelled; a price change is visible text, not color only.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade, and does nothing while the upgrade runs; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
@@ -3087,7 +3088,7 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-shortcuts`, `utils/focus-invalid`, Wizard
+- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-shortcuts`, `utils/focus-invalid`, Wizard
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3120,7 +3121,7 @@ The `/signup/onboarding` screen, frame included. A new user has an account but n
 - I. Mark picker — `RadioGroup` with `variant="card"` (required)
 - J. Mark — `Avatar` (required)
 - K. Picker hint — `FieldDescription`, `FieldError` (required)
-- L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `Separator`, `Link` (required)
+- L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `PaymentCardForm`, `Separator`, `Link` (required)
 - M. Work step — `Switch`, `Alert` (required)
 
 What each part takes: [blocks/account/account-onboarding-form.md](blocks/account/account-onboarding-form.md).
@@ -3191,7 +3192,7 @@ On the block page: [blocks/account/account-onboarding-form.md](blocks/account/ac
 - Surface: app
 - Source: `blocks/account/account-payment-method-card/account-payment-method-card.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-payment-method-card")`
-- Components: Alert, Button, Card, Field, Input, PaymentBrand, Select, `use-escape-to-cancel`
+- Components: Alert, Button, Card, PaymentBrand, PaymentCardForm, `use-escape-to-cancel`
 - Skills: `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -3215,17 +3216,15 @@ The Payment method card of the Upgrade to Pro drawer. The user needs to confirm 
 
 - A. Section — `Card` (required)
 - B. Actions — `Button` (required)
-- C. Fields — `Field` (required)
-- D. Text inputs — `Input` (required)
-- E. Country — `Select` (required)
-- F. Notices — `Alert` (required)
-- G. Card brand — `PaymentBrand` (required)
+- C. Card fields — `PaymentCardForm` (required)
+- D. Notices — `Alert` (required)
+- E. Card brand — `PaymentBrand` (required)
 
 What each part takes: [blocks/account/account-payment-method-card.md](blocks/account/account-payment-method-card.md).
 
 ## Data
 
-The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
+The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code or empty) and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
 
 Prop: `card`, `editing`, `disabled`, `loading`, `error`.
 
@@ -3237,7 +3236,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-pay
 
 - Show only the last four digits of the card on file.
 - Reset the form to blank on every Change; never prefill card data.
-- Validate on Update: required fields carry the Required marker from the start; on a failed Update, empty fields and malformed numbers take the red invalid state with a message that says what to enter.
+- Validate on Update with `PaymentCardForm`'s `validate()`: required fields carry the Required marker from the start; on a failed Update, empty fields and malformed numbers take the red invalid state with a message that says what to enter.
 
 ## Don't
 
@@ -3252,12 +3251,12 @@ On the block page: [blocks/account/account-payment-method-card.md](blocks/accoun
 
 - The brand plate is an image named after the brand, so the row reads `Visa, Ending in 8888`; set `decorative` on it only when the row text already names the brand.
 - Autocomplete tokens let password managers and browsers fill the card.
-- When Change opens the form, move focus to the first field; on Cancel or Update, back to Change.
+- When Change opens the form, focus moves to the card number; a failed Update focuses the first field in error; on Cancel or Update, focus returns to Change.
 
 ## States
 
 - Default: the card on file (`card`) as one row with Change.
-- Editing: after Change (`editing`), the card form over the PCI notice, with Cancel and Update.
+- Editing: after Change (`editing`), `PaymentCardForm` over the PCI notice, with Cancel and Update.
 - Disabled: while the upgrade submits (`disabled`), the Change action is disabled.
 
 ## Related
@@ -5556,7 +5555,7 @@ On the block page: [blocks/create/create-wizard.md](blocks/create/create-wizard.
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTablePagination`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTablePagination`, `DataTableSkeleton`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -7262,7 +7261,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 - Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-environment")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, ConfirmDialog, CopyText, DataTable, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, Link, PageTabs, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, Button, Card, ConfirmDialog, CopyText, DataTable, `DataTableSkeleton`, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, Link, PageTabs, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`, `azion-ui-tables`
 
 ## Asked as
@@ -7678,7 +7677,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 - Use detail-resource for the tabbed overview of one resource, service, policy or application.
 - A user opens one resource, service, policy or application from its list or from a deploy flow.
-- The resource has more than one concern (overview, versions, build, deployments) that each deserve a tab.
+- The resource has more than one concern (overview, versions, build, deployments, settings) that each deserve a tab.
 - The user needs the live address, the status and the latest deployment of a resource at a glance, with Visit and the resource actions one click away.
 
 ## When not to use
@@ -7802,7 +7801,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - Application: a whole application page body, with working tabs.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
-- ApplicationBuild: an application page body with Overview, Versions, Build and Deployments.
+- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings.
 
 ## Related
 
@@ -8394,7 +8393,7 @@ On the block page: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 
 ## States
 
-- ProjectSettings: a project's Settings tab with General, Modules and Subscription modules from `resource` (the sample when left out); the save bar is hidden until an edit.
+- ProjectSettings: a project's Settings tab, under the resource's five tabs, with General, Modules and Subscription modules from `resource` (the sample when left out); the save bar is hidden until an edit.
 - DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dia…
 - PolicySettings: a security policy's Settings tab with General, Modules with one locked on, Debug rules and Status.
 - WafSettings: a WAF rule set's Main settings tab with General, Status (Active and the Blocking or Learning Mode `Select`) and Threats, one row per threat family with a Sensitivity `Select` beside its `Switch`; the Sens…
@@ -11276,7 +11275,7 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionControls, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellLink`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11285,6 +11284,8 @@ file browser; file manager; storage browser; bucket browser; object storage; fol
 
 The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The table's toolbar is the whole page header, so the storage name, search, the folder path and Add to files all sit on the one surface the files live on.
 
+Object Storage opens on its bucket list first, the Buckets part (`parts/bucket-list.vue`): a table of buckets with name, size, region and created date. Opening a bucket opens this file browser on it, and its storage name and breadcrumb lead back to the list.
+
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
 ## When to use
@@ -11292,10 +11293,12 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - A storage resource (an Object Storage bucket, a build output) opens on its files and folders.
 - Users move through a folder tree and need to know where they are and how to go back up.
 - Files are compared by name, size and last change, and acted on one at a time: open, download, delete.
+- The storage holds several buckets: the Buckets part lists them, and a bucket's name opens its files.
 
 ## When not to use
 
-- A first-level list of resources of one type: use `view/view-table`.
+- A first-level list of resources of one type that are not storage buckets: use `view/view-table`.
+- Buckets as folders at the top of one file browser: a bucket is a resource with a region and a size, so list buckets with the Buckets part.
 - Rows of one resource that are records, not files (database rows, variables): use `detail/detail-dns-zone`.
 - Events or logs explored over time: use `view/view-events-explorer`.
 - Tables and queries of a database: use `view/view-query-editor`.
@@ -11315,12 +11318,15 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - J. Upload — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 - K. Transfer card — `UploadProgress`, `Button` (optional)
 - L. Selection and Move — `DataTable`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
+- M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
 What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
 
 ## Data
 
 The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+
+The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, `buckets` renders `sampleBuckets` and a confirmed delete removes the row; passed, the parent removes it and closes the dialog by ending `deleting` with no `deleteError`.
 
 Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
 
@@ -11349,7 +11355,8 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 
 ## Don't
 
-- Don't add a `PageHeader` above the card; the toolbar is the header.
+- Don't add a `PageHeader` above the file card; the toolbar is the header. Only the Buckets list page has one.
+- Don't list buckets as folders of one file browser; a bucket has a region and a size the folder row cannot show.
 - Don't split Upload file and Add folder into two primary buttons.
 - Don't give the `..` row a row menu, a size or an author.
 - Don't let the table scroll the page sideways; on a phone the grid scrolls sideways inside its card, never the page.
@@ -11387,6 +11394,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry…
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
 - Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- Buckets: the bucket list part with the sample buckets; a name opens the bucket's files at `bucketsHref` plus the name.
 - NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
 
 ## Related
@@ -11395,7 +11403,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 
 ## Variants
 
-`Default` (primary) · `InsideAFolder` · `Uploading` · `Loading` · `Empty` · `NoMatch` · `Error` · `MoveObject`. Code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md), `get_block("view/view-file-browser", { variant })`.
+`Default` (primary) · `InsideAFolder` · `Uploading` · `Loading` · `Empty` · `NoMatch` · `Error` · `MoveObject` · `Buckets`. Code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md), `get_block("view/view-file-browser", { variant })`.
 
 ---
 
@@ -11882,7 +11890,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-media-query`, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -22735,6 +22743,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 - Visual states: `default`.
 - `data-severity` mirrors `severity` when it is set; otherwise `data-variant` mirrors `variant`.
+- In a selected row: the neutral fill (`--bg-selected`, TAG-1) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, tra…
 
 ## Accessibility
 
@@ -24117,6 +24126,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Drive loading through the `loading` prop (skeleton rows, `aria-busy`) and keep the `empty` slot for no-data copy — do not swap the table for a spinner.
+- A list that expects a few rows sets its first-load count with `<DataTableSkeleton :rows="3" />` in the `loading` slot and keeps `data` empty while it loads — do not pass placeholder records to size the skeleton.
 - On a phone a console list keeps its grid and scrolls sideways (the default). Set `stackable` only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a summary in a side panel), where a card per row reads better than a scroll; never on a resource index, a log or a list compared across columns.
 - Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"` — `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
 - Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring — they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
@@ -24189,6 +24199,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `toolbar` | { table, selectedRows, selectedCount, clearSelection, loading } | Action band (search, filter, refresh, export, column preferences) above the scroll viewport, end-aligned beside the title. `table` is the TanStack instance; `selectedRows` / `selectedCount` / `clearSelection` expose the selection for bulk-action toolbars, and `loading` mirrors the prop. |
 | `filters` | { table, selectedRows, selectedCount, clearSelection, loading } | Active-filter chips row below the toolbar; same scope as `toolbar`. |
 | `empty` | — | shown when there are no rows. Defaults to `DataTableEmpty` (the no-data block, or while a search or filter is active the no-match block with Clear filters); place `<DataTableEmpty empty-title="…" no-match="…" />` here to change their text; any other content owns both cases. |
+| `loading` | — | skeleton rows in the body while `loading` is true, under the header row. Defaults to `DataTableSkeleton` (the page size capped at 10 on a first load); place `<DataTableSkeleton :rows="3" />` here to set the count of a first load. |
 | `error` | { message: string } | shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small danger `EmptyState` (`role="alert"`) with `table.errorTitle`, the message and, when the app listens to `refresh`, a Try again button. |
 | `load-more` | — | content after the last row that scrolls with the rows, inside the viewport: `DataTableLoadMore`. |
 | `pagination` | — | `DataTablePagination`. Rendered before the toolbar and the rows and draws nothing in place; the part registers with the table so the first render, server included, is already paged, and the root draws its bar under the viewport. |
@@ -24199,12 +24210,14 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - `@aziontech/ui/data-table-pagination`
 - `@aziontech/ui/data-table-load-more`
 - `@aziontech/ui/data-table-empty`
+- `@aziontech/ui/data-table-skeleton`
 
 ## Sub-components
 
 - `data-table-pagination/data-table-pagination.vue` — **companion part** (`@aziontech/ui/data-table-pagination`), placed in the `pagination` slot, which the root renders before the toolbar and the rows (decision R3-PAG-1).
 - `data-table-load-more/data-table-load-more.vue` — **companion part** (`@aziontech/ui/data-table-load-more`), placed in the `load-more` slot.
 - `data-table-empty/data-table-empty.vue` — **companion part** (`@aziontech/ui/data-table-empty`, not attached), placed in the `empty` slot (decision R1-TABLE-6, `CODE_QUALITY.md` § 3.4 and § 3.7: the root sits at 20 pr…
+- `data-table-skeleton/data-table-skeleton.vue` — **companion part** (`@aziontech/ui/data-table-skeleton`, not attached), placed in the `loading` slot (decision F12-OD-10, lead decision by owner delegation: a companion…
 
 ## v-model
 
@@ -24219,7 +24232,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
-- Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the page size capped at 10, so a first load is no taller than a typical page; `DataTablePagination` states no…
+- Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the `rows` of a `DataTableSkeleton` in the `loading` slot, else the page size capped at 10, so a first load is…
 - Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). A `DataTableEmpty` in the `empty` slot hands its `emptyTitle` and `noMatch` to that announcement, so a screen reader hears the words on screen; the catalog sentences are spoken only when it sets none. Not enough data: one row is still data, so there is no separate not-enough-data state.
 - Column widths across data states: a flexible column (no `width` or `minWidth`) and a `minWidth` column are never narrower than their header, sort affordance included, so no header label truncates in the empty or loadi…
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
@@ -25999,7 +26012,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
 - `data-severity` mirrors the `severity` prop.
-- Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box i…
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale).
 
 ## Accessibility
 
@@ -29417,6 +29430,151 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
   </Field>
 </template>
 ```
+
+---
+
+<!-- components/payment-card-form.md -->
+
+# Payment Card Form
+
+> The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place.
+
+- Import: `import PaymentCardForm from '@aziontech/ui/payment-card-form'`
+- Category: input · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- A billing page, checkout drawer or onboarding step asks for a new payment card.
+- A Change action on the card on file opens a form for a replacement card.
+- Use PaymentCardForm when your payment partner accepts card data from your own page (or tokenizes it in the browser from your fields) and you need the number, expiration date, security code, cardholder name and country together.
+
+## Do
+
+- Keep the submit, Cancel and the card on file in your form; the component draws only the fields.
+- Call `validate()` on submit and send nothing while it returns `false`; it focuses the first field to fix.
+- Put the message your payment partner returns for one field (a declined number) in `errors`, and a message about the whole card (declined, try another card) in an `Alert` above the form.
+- Set `disabled` while the card is being saved, so nobody edits what is in flight.
+- Never log, store or echo the number or the security code; keep the value only until it reaches the payment partner, then reset the model.
+- Show the payment partner's notice (who handles the card data) beside the form, in your own words; the component does not claim compliance for your app.
+
+## Don’t
+
+- Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields) → render the partner's fields; keep `Field` for their labels and layout.
+- Showing the card on file (brand and last four digits) → `PaymentBrand` beside the text, in a row with a Change button.
+- A billing address → `Input`, `Select` and `Field` in the form's own fieldset.
+- A one-time code or a PIN → `OtpInput`.
+- A phone number → `PhoneInput`.
+
+## Related
+
+`payment-brand`, `field`, `input`, `select`, `phone-input`.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `countryOptions` | `PaymentCardFormCountry[]` | `[]` | false | Countries and regions the country field offers, as `{ value, label }` with the ISO 3166-1 alpha-2 code as the value. Empty offers every region, named in the provider's locale. |
+| `showCountry` | `boolean` | `true` | false | Shows the country or region field. Set it to `false` when the form collects the billing country elsewhere. |
+| `errors` | `Partial<Record<PaymentCardFormField, string>>` | `{}` | false | Messages from outside the form, one per field (a number the payment partner declined). A message marks its field invalid and replaces the field's own message. |
+| `legend` | `string` | `''` | false | Accessible name of the fieldset, read before the first field. Empty uses the locale catalog (`Card details`). |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size of every field: heights small=28px, medium=32px, large=40px, matching `Input` and `Select`. |
+| `disabled` | `boolean` | `false` | false | Disables every field, for example while the card is being saved. |
+| `modelValue` | `PaymentCardFormValue` | `() => blankCard()` | false | Two-way value (`v-model`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `card-change` | `[summary: PaymentCardFormSummary]` | One-way snapshot, emitted on mount and whenever the brand, the last four digits or the completeness change. `PaymentCardFormSummary` is `{ brand: PaymentBrandId; last4: string; complete: boolean }`: `brand` is the network id `PaymentBrand` takes (`unknown` while none is detected), `last4` the last four digits of the number (`''` under four digits), `complete` true when every shown field passes its check. Never carries the number or the code. |
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `PaymentCardFormValue` | `{ number: '', expiry: '', code: '', holder: '', country: '' }` | `update:modelValue` | The card as typed, normalized: `number` and `code` hold digits only (no spaces), `expiry` is `MM/YY` once a year digit is typed (the month digits alone before that), `holder` is the text as typed, `country` the ISO code or `''`. Each edit emits a new object (the bound object is never mutated). Via `defineModel`, so the form also works unbound. |
+
+## States
+
+- Layout, in the order a card is read (Stripe Payment Element, Shopify Checkout, Adyen Card): card number; expiration date and security code side by side; name on card; country or region (unless `showCountry` is `false`).
+- Root: `fieldset` with `data-slot="payment-card-form"`, `data-size`, `data-disabled` mirroring `disabled`, `data-brand` (the detected network id, `unknown` while none), and `data-complete` when every shown field passes.
+- Fields: `data-field` `number`, `expiry`, `code`, `holder`, `country` on each `Field` (each `Field` keeps its own `data-slot="field"`); `data-invalid` on a field whose message shows.
+- Number: digits only (pasted spaces, dashes and dots are dropped); grouped as the brand groups it (4-4-4-4, up to 19 digits; American Express 4-6-5, 15 digits; Diners Club 4-6-4, 14 digits); the caret keeps its place a…
+- Expiration date: digits only, shown as `MM / YY`; a first digit from 2 to 9 becomes `0X / `.
+- Security code: digits only, at most 4 (3 for brands other than American Express); its description says where the code is (back of the card, or front for American Express) and changes with the brand.
+- Number check: a length the brand allows and a valid Luhn checksum.
+- Name on card: checked as not empty after trimming.
+- Invalid: a field's message is its `Field.Error`, under the field's hint (the date and the code keep their hint, as every Azion UI form does, rule `azion-ui-form`).
+- Disabled: the fieldset is `disabled`, so every field, the country list and its search are disabled together.
+- Loading, empty, readonly and a list state: none.
+
+## Accessibility
+
+- Pattern: a native `fieldset` named by a visually hidden `legend` (`legend`, else `paymentCardForm.legend`), holding native text inputs labelled by their `Field` labels; the country field is the `Select` (APG select-on…
+- Keyboard map: `Tab` and `Shift+Tab` move through number, expiration date, security code, name on card and country in that order; typing, `Backspace`, `Delete` and the arrow keys edit the text as in any input; the coun…
+- ARIA and autofill: number `inputmode="numeric"`, `autocomplete="cc-number"`; expiration date `inputmode="numeric"`, `autocomplete="cc-exp"`; security code `inputmode="numeric"`, `autocomplete="cc-csc"`; name `autocomp…
+- Announcements: when the detected brand changes to a known one, the shared polite announcer (`useAnnouncer`) says it once (`paymentCardForm.brandDetected`, "Visa card"); field messages are each `Field.Error`, tied to i…
+- Extension points: `data-slot="payment-card-form"` and the `data-testid` fallback `payment-card-form` on the root, `data-field` on each `Field`, and inner parts `payment-card-form__number`, `__expiry`, `__code`, `__holder`, `__country` and `__brand`; the exported `PaymentCardFormProps`; a consumer `class` reaches the root `fieldset` through `$attrs` (Vue's fallthrough merge, no `cn`).
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import PaymentCardForm from '@aziontech/ui/payment-card-form'
+  import { ref, useTemplateRef } from 'vue'
+
+  const blank = () => ({ number: '', expiry: '', code: '', holder: '', country: '' })
+  const card = ref(blank())
+  const cardForm = useTemplateRef('cardForm')
+
+  const onSubmit = () => {
+    if (!cardForm.value?.validate()) return
+    card.value = blank()
+    cardForm.value?.reset()
+  }
+
+  const onCancel = () => {
+    card.value = blank()
+    cardForm.value?.reset()
+  }
+</script>
+
+<template>
+  <form
+    novalidate
+    class="w-full max-w-[512px]"
+    @submit.prevent="onSubmit"
+  >
+    <Card title="Payment method">
+      <PaymentCardForm
+        ref="cardForm"
+        v-model="card"
+      />
+      <template #footer>
+        <Button
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="small"
+          @click="onCancel"
+        />
+        <Button
+          type="submit"
+          label="Update"
+          variant="primary"
+          size="small"
+        />
+      </template>
+    </Card>
+  </form>
+</template>
+```
+
+2 more example(s) in [components/payment-card-form.md](components/payment-card-form.md).
 
 ---
 
@@ -32863,11 +33021,12 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 - Pick `variant` by the control: `field` for Input and Select, `compact` for Switch and Button, `stacked` for Textarea, radio groups and editors.
 - Show a validation message only after Save was pressed.
 - Use `depth` only for a setting that applies when the row above it is on, and render it with `v-if` on that state.
-- Let the row stack on a phone: the title and the full description on top, a `field` control under them at full width. A `compact` switch or button keeps the end side, beside the wrapped copy.
+- Let the row stack on a phone: the title and the full description on top, a `field` control under them at full width. A `compact` switch keeps the end side, beside the wrapped copy; a `compact` button does too unless the row sets `stackable`.
 - Set `stackable` only when the field needs the full measure in a drawer-width box (a long URL or a code value in a side drawer), where a default row would still sit beside its copy; never to fix a centred or cramped look.
 - Let a tall control (an input group of three nameservers, a textarea) sit beside the copy: the title stays at the top of the row.
 - Do not wrap the row or its copy in your own flex box to change the alignment or to stack it; use `variant` and `stackable`.
-- Do not set `stackable` on a `compact` row: a switch or a button always stays at the end side.
+- Set `stackable` on a `compact` row whose control is a button with a label (a danger-zone Delete, a Manage, a Disconnect): on a phone the button drops under the copy, at its natural width, instead of squeezing the description beside it.
+- Do not set `stackable` on a `compact` row whose control is a switch: a switch is narrow and always stays at the end side, level with the title.
 - Keep the description to the one sentence that says what the setting does, and put the rest of a longer explanation in `hint`: the description is never truncated, so a long one makes a tall row, and the Hint glyph beside the title keeps the extra text out of the way until the reader clicks it.
 
 ## Don’t
@@ -32888,7 +33047,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 | `description` | `string` | `''` | false | One sentence under the title that says what the setting does. |
 | `variant` | `'field' \| 'compact' \| 'stacked'` | `'field'` | false | Where the control sits relative to the copy. |
 | `depth` | `0 \| 1 \| 2` | `0` | false | Indent depth under a rule, for a setting that only applies when its parent is on. |
-| `stackable` | `boolean` | `false` | false | Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure. |
+| `stackable` | `boolean` | `false` | false | Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure; on a compact row whose control is a button, stack the button under the copy below the md container (a phone). |
 | `hint` | `string` | `''` | false | Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph. |
 | `required` | `boolean` | `false` | false | Marks the setting as required after its title, as a required field label does. |
 
@@ -33788,7 +33947,7 @@ The compound `./context-menu` also exports `useContextMenuContext` and the `Cont
 
   const RESOURCE_ROW_CLASS =
     'flex h-10 items-center border-b border-(--border-default) px-(--spacing-md) text-body-sm text-(--text-default) outline-none ' +
-    'last:border-b-0 focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'last:border-b-0 focus-ring'
 </script>
 
 <template>
@@ -36217,27 +36376,25 @@ packages/ui/src/components/overlay/command/
           </div>
         </Dialog.Body>
         <Dialog.Footer>
-          <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-            <Button
-              type="button"
-              label="Cancel"
-              variant="outline"
-              @click="open = false"
+          <Button
+            type="button"
+            label="Cancel"
+            variant="outline"
+            @click="open = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            Rename
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              Rename
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </Dialog.Footer>
       </form>
     </Dialog.Content>
@@ -36389,18 +36546,16 @@ packages/ui/src/components/overlay/command/
         </Drawer.Description>
       </Drawer.Body>
       <Drawer.Footer>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <Button
-            label="Cancel"
-            variant="outline"
-            @click="open = false"
-          />
-          <Button
-            label="Save"
-            variant="primary"
-            @click="open = false"
-          />
-        </div>
+        <Button
+          label="Cancel"
+          variant="outline"
+          @click="open = false"
+        />
+        <Button
+          label="Save"
+          variant="primary"
+          @click="open = false"
+        />
       </Drawer.Footer>
     </Drawer.Content>
   </Drawer>
@@ -36567,6 +36722,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 
 - Inside a dialog or drawer, use only `PanelHeader`, `PanelBody` and `PanelFooter`. The overlay already renders the `Panel` root, so a second `Panel` inside it nests two shells.
 - Put long content in `PanelBody`. It is the only region that scrolls; the header and footer stay in place.
+- Put the actions straight into `PanelFooter`. It end-aligns them by default (`justify-end`), so a footer needs no wrapper row to push them to the end, and the primary action goes last. A footer with an action at the start gives that action `me-auto`, or passes `class="justify-between"`.
 - `PanelBody` is the dominant block. Its copy defaults to `.text-body-sm` (14px) in `var(--text-default)`, its padding (`var(--spacing-lg)`) is larger than the header and footer block padding (`var(--spacing-md)`), and it is at least `min-h-24` tall, so a one-line body still reads taller than the header and footer bands. The extra height falls after the text. Children with their own text class keep it.
 - `size` caps the max width (`small`, `medium`, `large` map to the `--container-sm` / `--container-xl` / `--container-2xl` tokens). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
 - `Panel` has no open state, no dismissal and no focus management. Don't use it alone as a modal.
@@ -36616,7 +36772,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
 - `data-width` on the root carries the resolved width: `small` | `medium` | `large`, the same with `-md` when `sizeAtMd` is set, or `fluid` when the internal `data-fluid` attribute is passed (Drawer).
-- Responsive: `PanelBody` is the `@container/panel`, so the content of a dialog or a drawer lays out for the panel width. Below `sm` the `PanelFooter` wraps, stretches its direct children to equal widths (`max-sm:*:flex-1`) and pads the bottom by `env(safe-area-inset-bottom)`. A footer the consumer stacks as a column (`flex-col`) keeps every child at its own height (`max-sm:[&.flex-col]:*:flex-none`), so stacked buttons never collapse below their drawn height. Stacked actions keep DOM order, with the primary action last, at the bottom nearest the thumb, so the screen order is the focus order in every Dialog, Drawer and ConfirmDialog footer.
+- Responsive: `PanelBody` is the `@container/panel`, so the content of a dialog or a drawer lays out for the panel width. From `sm` up the `PanelFooter` end-aligns its actions. Below `sm` it wraps, stretches its direct children to equal widths (`max-sm:*:flex-1`) and pads the bottom by `env(safe-area-inset-bottom)`. A footer the consumer stacks as a column (`flex-col`) keeps every child at its own height (`max-sm:[&.flex-col]:*:flex-none`), so stacked buttons never collapse below their drawn height. Stacked actions keep DOM order, with the primary action last, at the bottom nearest the thumb, so the screen order is the focus order in every Dialog, Drawer and ConfirmDialog footer.
 
 ## Accessibility
 
@@ -36649,16 +36805,14 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
       </p>
     </PanelBody>
     <PanelFooter>
-      <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-        <Button
-          label="Cancel"
-          variant="outline"
-        />
-        <Button
-          label="Save"
-          variant="primary"
-        />
-      </div>
+      <Button
+        label="Cancel"
+        variant="outline"
+      />
+      <Button
+        label="Save"
+        variant="primary"
+      />
     </PanelFooter>
   </Panel>
 </template>

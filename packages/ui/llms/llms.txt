@@ -363,6 +363,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [OtpInput](components/otp-input.md): The field for a one-time code: the six digits an authenticator app shows, or a code sent by email or SMS.
 - [PasswordInput](components/password-input.md): Single-line password input for forms.
 - [PasswordRequirements](components/password-requirements.md): Live checklist of password rules shown under a `PasswordInput`: a caption followed by one chip per rule, each chip turning to the success tone with a check as the typed value satisfies it.
+- [PaymentCardForm](components/payment-card-form.md): Preview. The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place.
 - [PhoneInput](components/phone-input.md): International phone-number control: an `InputGroup` with a searchable country `Select` on the left (the closed trigger shows the selected country's flag, its name and, at the end, its dial code, like a row of the list…
 - [RadioGroup](components/radio-group.md): RadioGroup is the one "pick one of a few" component: it picks exactly one value from a short list of labelled options shown at once.
 - [Rating](components/rating.md): Preview. Rating is a row of stars that picks a whole score from 1 to `max` (5 by default), the way a customer rates a support conversation (CSAT) or a product review.

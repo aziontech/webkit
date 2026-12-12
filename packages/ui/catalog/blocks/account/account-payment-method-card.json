@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Editing",
-   "summary": "After Change: cardholder, country, number, expiry and security code over the PCI notice, with Cancel and Update stacked below sm.",
+   "summary": "After Change: `PaymentCardForm` (card number, expiry and security code, name on card, country) over the PCI notice, with Cancel and Update stacked below sm.",
    "file": "blocks/account/account-payment-method-card/variants/editing.vue"
   },
   {

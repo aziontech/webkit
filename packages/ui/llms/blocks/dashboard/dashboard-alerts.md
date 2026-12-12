@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -101,8 +101,9 @@ Ranks alert types by count, largest first, labelled `Alerts by type`.
 ### L. Highest risk and Open alerts — `DataTable` (required)
 
 Highest risk pairs each entity with its risk score and the `SeverityTag` of its worst open alert,
-and shows the top six. Loading skeletons match what loads: six rows in Highest risk, the page size in
-Open alerts, and tiles that reserve their delta line, so nothing jumps when the period arrives.
+and shows the top six. Loading skeletons match what loads: six rows in Highest risk (a
+`DataTableSkeleton` with `:rows="6"` in the table's `loading` slot), the page size in Open alerts,
+and tiles that reserve their delta line, so nothing jumps when the period arrives.
 Open alerts leads every row with its `SeverityTag` and sorts from critical to info by default.
 Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of
 label and value lines, so the deciding figure never sits off-screen.

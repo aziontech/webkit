@@ -158,7 +158,7 @@ stay.
 - **Don't:** a frame inside a section that already draws its frame, every edge left on, so the
   left, right and bottom rules show twice; two frames side by side each drawing the shared edge.
 - **Do:** the inner frame takes `flush` for the sides its section draws; frames in a row hand
-  the shared edge to one neighbour (`flush="left"`); every frame keeps its corner marks.
+  the shared edge to one neighbour (`flush="start"`); every frame keeps its corner marks.
 
 **Why:** the frame cannot see its containers. Left at its default inside another frame it doubles
 the hairline, which reads as a rendering bug at every width.

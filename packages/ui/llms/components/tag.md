@@ -54,6 +54,7 @@
 
 - Visual states: `default`. A tag is static text: it takes no focus and has no hover or active state.
 - `data-severity` mirrors `severity` when it is set; otherwise `data-variant` mirrors `variant`.
+- In a selected row: the neutral fill (`--bg-selected`, TAG-1) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, transfer-list row, or `Select` and `Combobox` option; or the active row of a navigation list, which carries `aria-current="page"` with the selected fill: a `ConversationHistory` or `SidebarMenu` row) a neutral tag draws on `--bg-surface` with a `--border-default` hairline and keeps its pill. `Countdown`, which renders a neutral tag, follows. The other severities and variants keep their fill.
 
 ## Accessibility
 

@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "rows",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Skeleton rows of a first load, while the table holds no row yet. 0 draws the page size capped at 10."
+  }
+ ]
+}

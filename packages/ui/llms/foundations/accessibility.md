@@ -41,8 +41,8 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   `azion-ui/prefer-hint`.
 - Generate ids with Vue's **`useId()`** for every `for` / `aria-labelledby` /
   `aria-describedby` association — stable across SSR.
-- Style focus with a **`focus-visible`** ring using the ring token
-  (`focus-visible:ring-(--ring-color)`).
+- Style focus with the theme ring utilities, which draw the ring token on `focus-visible`:
+  `focus-ring`, `focus-ring-offset` (2px clear) or `focus-ring-inset` (inside a scroll container).
 - Make overlays **trap focus and restore it**: focus moves into the overlay on open,
   stays trapped while open, and returns to the trigger on close — use a focus-trap
   composable (e.g. VueUse), not a hand-written trap.
