@@ -33,7 +33,8 @@ address `SECURITY.md` publishes.
    Scorecard, cross-browser); two code-owner approvals; squash-merge #1170 as
    `feat(ui)!: Azion UI 6.0`, pasting the `Budget-raise:` lines of
    `packages/ui/docs/reviews/size-budgets-v6.md` into the PR body (`check-size-ratchet.mjs` reads
-   them there).
+   them there; at a merge base from before the rename it compares against
+   `packages/webkit/.size-limit.json`, matching each entry by path, then by name: F12-LO-12).
 3. Merge the release-please PR (expected: Azion UI and Theme 6.0.0, Icons 5.0.0, azion-ui-mcp
    6.0.0) and publish the four packages through the gated `npm` environment.
 4. Verify as a new user: `npx @aziontech/ui init` in an empty Vite app, the MCP server starts,

@@ -42,6 +42,8 @@ degraded state.
 | A list filters only some of the columns it shows                                         | `view/view-table`                                           | `filterableKeys` keeps in the `PropertyFilter` only what the endpoint filters; a note under the controls names the rest, and their columns stay (NoDomainFilter).                                                                                                                                                                    | Implemented (F12-RS-3)                                                                                                                           |
 | No field says which version an environment serves                                        | `detail/detail-version`                                     | With no `liveVersionId`, `liveUnknownReason` makes a built version read Viewing a built version with Deploy behind a confirmation, never a Revert against an unnamed version or a Deployed tag (LiveUnknown).                                                                                                                        | Implemented (F12-RS-4)                                                                                                                           |
 | A resource kind with no create endpoint, or no form in the app yet                       | every create route                                          | `state/state-create-unavailable` keeps the route's heading and says what cannot be done, why, and what is still possible; NoEndpoint drops the CLI row.                                                                                                                                                                              | Implemented (F12-RS-5)                                                                                                                           |
+| No CRL path: no revoked entries, no list of the workloads that use a CRL                 | `view/view-revocation-lists`                                | Issuer, last and next update, CRL number, revoked count and the revoked entries are read from the stored PEM with `parsePemRevocationList` (`@aziontech/ui/utils/pem`); Used by is computed from the workloads whose mutual TLS names the list. No column, check or band is dropped.                                                 | Section in the block (F12-BC-3); request 19 below                                                                                                |
+| No environment path, no environment filter on deployments and domains                    | `detail/detail-environment`                                 | The app reads the deployments and domains lists and keeps the rows of this environment (or of the workload routes to it); the Deployments and Domains bands stay.                                                                                                                                                                    | Section in the block (F12-BC-3); request 20 below                                                                                                |
 
 ## (b) Requests for the API roadmap
 
@@ -109,6 +111,22 @@ they land.
 18. **Create on every resource kind, or say which cannot.** Problem: a kind with no create endpoint
     is discovered only by its absence. Request: a create endpoint per kind, or the schema marking
     the kinds that cannot be created. Use: Create shown, or `state/state-create-unavailable`.
+19. **Certificate revocation lists.** Problem: the review names no CRL path, so a console cannot
+    list, upload, replace or delete a CRL, read the certificates it revokes, or see which workloads
+    use it. Request: a CRL resource (list, get, create from PEM or DER, replace, delete) that
+    returns what the file holds (issuer, last update, next update, CRL number, revoked count), the
+    revoked entries (serial number, revocation date, reason), and the workloads whose mutual TLS
+    names the list (or a CRL filter on workloads). The API also refuses a duplicate name and checks
+    the issuer and signature. Use: the Issuer, Status, Revoked, Next update and Used by columns of
+    `view/view-revocation-lists`, its detail page and its delete dialog. Until then the app parses
+    the stored PEM in the browser and computes Used by from the workloads' mutual TLS settings
+    (F12-BC-3).
+20. **Environments, their deployments and domains.** Problem: the review names no environment path,
+    and the deployments and domains lists take no environment filter. Request: an environment
+    resource (get, update, delete, with its deployment, robots, IP allowlist and branch tracking
+    settings) and an `environment` filter on the deployments and domains lists. Use: the page, the
+    Deployments and Domains bands and View all of `detail/detail-environment`. Until then the app
+    reads the whole lists and keeps this environment's rows (F12-BC-3).
 
 ## Recommendations left open
 
