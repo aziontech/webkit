@@ -91,28 +91,20 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              :disabled="saving"
-              @click="open = false"
-            />
-          </div>
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              type="button"
-              :label="saveFailed ? copy.saveAgain : copy.save"
-              variant="primary"
-              :loading="saving"
-              @click="(event: MouseEvent) => emit('save', event)"
-            />
-          </div>
-        </div>
+        <Button
+          type="button"
+          :label="copy.cancel"
+          variant="outline"
+          :disabled="saving"
+          @click="open = false"
+        />
+        <Button
+          type="button"
+          :label="saveFailed ? copy.saveAgain : copy.save"
+          variant="primary"
+          :loading="saving"
+          @click="(event: MouseEvent) => emit('save', event)"
+        />
       </PanelFooter>
     </DialogContent>
   </Dialog>

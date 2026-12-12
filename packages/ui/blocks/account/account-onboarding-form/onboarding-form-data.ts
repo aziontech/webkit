@@ -1,3 +1,5 @@
+import type { PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
+
 import type {
   OnboardingFormAddress,
   OnboardingFormBillingPeriod
@@ -89,13 +91,14 @@ export const blankAddress: OnboardingFormAddress = {
   line1: '',
   line2: ''
 }
-export const blankCard = {
-  holder: '',
-  country: undefined as string | undefined,
+
+export const blankCard = (): PaymentCardFormValue => ({
   number: '',
   expiry: '',
-  code: ''
-}
+  code: '',
+  holder: '',
+  country: ''
+})
 
 export const usageOptionsOf = (copy: OnboardingFormCopy) => [
   { value: 'personal', label: copy.usagePersonal },

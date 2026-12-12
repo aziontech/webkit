@@ -65,11 +65,11 @@ Flush cards for Summary (Due today at checkout, the rows, then Total), Payment m
 
 ### M. Field — `Field` (required)
 
-Each control of the card form (cardholder, country, number, expiry, security code) and of the address (country, postal code, state, city, line 2) sits in a `Field` with its `Field.Label`.
+Each control of the address (country, postal code, state, city, line 2) sits in a `Field` with its `Field.Label`.
 
 ### N. Text value — `Input` (required)
 
-Cardholder, number, expiry, security code and the address lines, with `cc-*` autocomplete, `postal-code`, `address-line1` and `address-line2` on the address, and `inputmode="numeric"` on the card numbers.
+The address lines, with `postal-code`, `address-line1` and `address-line2` autocomplete.
 
 ### O. Choice — `Select` (required)
 
@@ -77,7 +77,7 @@ Country and state.
 
 ### P. Notices — `Alert` (required)
 
-`severity="info"`, `size="small"`, under the card fields: the data goes to a PCI-compliant partner. A declined card adds a `danger` `Alert` at the top of the Payment method card, and the number field takes the invalid state and focus.
+`severity="info"`, `size="small"`, under the card fields: the data goes to a PCI-compliant partner. A declined card adds a `danger` `Alert` at the top of the Payment method card and focus moves to the card number; the decline is about the whole card, so no field turns invalid.
 
 ### Q. Same address — `Checkbox` (required)
 
@@ -89,7 +89,7 @@ Cancel and Upgrade, side by side from `md`, full width below.
 
 ### S. Card brand — `PaymentBrand` (required)
 
-The plate before the card on file in the Payment method section, named after the brand.
+The plate before the card on file in the Payment method section, named after the brand; after Update it shows the brand `PaymentCardForm` detected.
 
 ### T. Included features — `PlanFeatureList` (required)
 
@@ -99,13 +99,17 @@ What's included in the upgrade drawer, under its visible heading: one check per 
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
+### V. New card — `PaymentCardForm` (required)
+
+After Change, the new card in the order people read a card: number; expiration date and security code side by side; name on card; country or region. It owns the fields, the masks, the brand plate in the number field, the `cc-*` autocomplete, the checks and their messages. Update and Upgrade call its `validate()`, Change and a decline call its `focus()`, and the brand it detects becomes the plate of the card on file once Update keeps the card.
+
 ### Toasts — through `toast`
 
 A failure no section owns (the payment service did not answer) is `toast.error` with Retry, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress` and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
+The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress`, `ChangePlanDrawerCard` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code) and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
 | Prop              | Type                                                      | What it does                                                                                                                      |
 | ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -118,7 +122,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | `upgradeOpen`     | `boolean` (`v-model:upgrade-open`)                        | The upgrade drawer.                                                                                                               |
 | `terms`           | `boolean`                                                 | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox.                                        |
 | `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows. |
-| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert, and the number field invalid and focused.                                         |
+| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert over the card form, with focus on the card number.                                 |
 | `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                |
 
 | Event         | Payload           | When                                                                                                                                    |
@@ -173,7 +177,7 @@ Then delete `sample.ts` and its import.
 - **Translate or reword through `labels`:** every string lives in `change-plan-drawer-copy.ts`; pass `labels` with any key (`{ changePlan: 'Alterar plano' }`) to replace it.
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
-- **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
+- **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Address line 2` with `Optional. Apartment, suite or floor.` The card fields' labels, hints and messages come from `PaymentCardForm` and the app's locale catalog.
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
 - **Declined card:** `The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.`
@@ -184,7 +188,7 @@ Then delete `sample.ts` and its import.
 
 - Each drawer is a dialog labelled by its title; focus moves into it on open and returns to the trigger on close, including when the stacked drawer closes. The upgrade drawer puts focus on the top of its body (`data-autofocus`), not on its first field, so it opens at the order summary with the price in view instead of scrolled down to the payment form.
 - Each fieldset has a visually hidden legend (`Payment method`, `Address information`).
-- After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
+- Change moves focus to the card number. After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
 - The billing period toggle is labelled; a price change is visible text, not color only.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade, and does nothing while the upgrade runs; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 

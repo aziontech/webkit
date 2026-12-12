@@ -128,13 +128,13 @@
     })
   }
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const footerEl = ref<HTMLElement | null>(null)
+  const footerEl = ref<{ $el?: HTMLElement } | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
     label: copy.value.importShortcut,
     group: copy.value.shortcutGroup,
-    element: footerEl,
+    element: () => footerEl.value?.$el ?? null,
     when: () => importOpen.value && readyLines.value.length > 0,
     handler: runImport
   })
@@ -273,34 +273,29 @@
           </section>
         </div>
       </PanelBody>
-      <PanelFooter>
-        <div
-          ref="footerEl"
-          class="flex w-full justify-end gap-(--spacing-xs)"
+      <PanelFooter ref="footerEl">
+        <Button
+          :label="copy.cancel"
+          variant="outline"
+          @click="importOpen = false"
+        />
+        <Button
+          variant="primary"
+          :disabled="!readyLines.length"
+          :aria-keyshortcuts="
+            shortcutsEnabled && readyLines.length ? toAriaKeyshortcuts('meta+enter') : undefined
+          "
+          @click="runImport"
         >
-          <Button
-            :label="copy.cancel"
-            variant="outline"
-            @click="importOpen = false"
+          {{ copy.importRecords(readyLines.length) }}
+          <Kbd
+            v-if="readyLines.length"
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
           />
-          <Button
-            variant="primary"
-            :disabled="!readyLines.length"
-            :aria-keyshortcuts="
-              shortcutsEnabled && readyLines.length ? toAriaKeyshortcuts('meta+enter') : undefined
-            "
-            @click="runImport"
-          >
-            {{ copy.importRecords(readyLines.length) }}
-            <Kbd
-              v-if="readyLines.length"
-              meta
-              key-name="enter"
-              size="small"
-              aria-hidden="true"
-            />
-          </Button>
-        </div>
+        </Button>
       </PanelFooter>
     </DrawerContent>
   </Drawer>

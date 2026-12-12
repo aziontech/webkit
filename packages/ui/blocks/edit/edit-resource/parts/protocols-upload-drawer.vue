@@ -144,27 +144,25 @@
           </div>
         </PanelBody>
         <PanelFooter>
-          <div class="flex w-full justify-end gap-(--spacing-xs)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              @click="uploadOpen = false"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            @click="uploadOpen = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ copy.upload }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ copy.upload }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

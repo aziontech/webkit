@@ -6,7 +6,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 - Use detail-resource for the tabbed overview of one resource, service, policy or application.
 - A user opens one resource, service, policy or application from its list or from a deploy flow.
-- The resource has more than one concern (overview, versions, build, deployments) that each deserve a tab.
+- The resource has more than one concern (overview, versions, build, deployments, settings) that each deserve a tab.
 - The user needs the live address, the status and the latest deployment of a resource at a glance, with Visit and the resource actions one click away.
 
 ## When not to use
@@ -22,7 +22,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ### A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a view of the same page, addressed by `?tab=` (never a path segment: a tab switch keeps the page, so the layout leaves focus on the tab instead of moving it to the `h1`): a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its `?tab=` address, so no tab is dead.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a view of the same page, addressed by `?tab=` (never a path segment: a tab switch keeps the page, so the layout leaves focus on the tab instead of moving it to the `h1`): a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its `?tab=` address, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 
@@ -164,7 +164,7 @@ version Settings tab (`detail/detail-version`), not to this summary.
 
 - **Translate or reword through `labels`:** every string lives in `resource-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - **Breadcrumb:** module, then the resource name as created, e.g. "Resources" › "analytics-app".
-- **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments".
+- **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments", "Settings".
 - **Fact labels:** a short noun, sentence case, no colon, e.g. "Deployment", "Domains", "Status", "Created", "Source", "Framework".
 - **Created:** relative time and author, e.g. "2 weeks ago by John Smith".
 - **Actions:** a verb, e.g. "Visit", "Deploy", "Redeploy"; menu options "Copy URL", "Settings".
@@ -215,7 +215,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - Application: a whole application page body, with working tabs. Overview is the summary card; Versions and Deployments are a small `Subheader` over a flush `DataTable`; Topology draws the request path with `FlowDiagram` (domain, workload, firewall, application, function instance). Binding or removing the firewall or the function only stages the change: the node turns dashed with a Staged status, a polite status line names it, and the tab row shows the count as a warning `Tag` beside Deploy. Deploy opens a `Drawer` that lists each staged change as from and to, then runs on its own: a loading toast, then the state-async-submit toast with **Edit** (back to the Topology tab) and **Redeploy**, never View deployments.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
-- ApplicationBuild: an application page body with Overview, Versions, Build and Deployments. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`.
+- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`.
 
 ## Related
 
@@ -227,5 +227,5 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - `create/create-deploy-drawer` — the drawer the Deploy action opens.
 - `state/state-project-intake` — the drop target an application page raises while files hover over it.
 - `detail/detail-invocations` — the page an invocation summary opens, with its request path, trace and logs; it owns the invocation summary card.
-- `edit/edit-resource` — the service Settings tab.
+- `edit/edit-resource` — the Settings tab of a resource (the same five tabs) and of a service.
 - `shell/shell-console` — the `ConsoleLayout` this page body renders in; see `skills/azion-ui-navigation` and `skills/azion-ui-layout`.

@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
@@ -47,15 +48,6 @@
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 128 },
     { accessorKey: 'deployedAt', header: copy.value.columnDeployed, minWidth: 160, narrow: false }
   ])
-  const loadingDeployments: EnvironmentDeployment[] = Array.from({ length: 5 }, (_, index) => ({
-    id: `loading-${index}`,
-    version: '',
-    status: 'pending',
-    current: false,
-    duration: '',
-    author: '',
-    deployedAt: new Date(0)
-  }))
 </script>
 
 <template>
@@ -107,7 +99,7 @@
     >
       <template #default>
         <DataTable
-          :data="loading ? loadingDeployments : deployments"
+          :data="deployments"
           :columns="columns"
           row-key="id"
           :loading="loading"
@@ -115,6 +107,9 @@
           :aria-label="copy.deployments"
           @row-click="(event, row) => emit('row-click', event, row)"
         >
+          <template #loading>
+            <DataTableSkeleton :rows="5" />
+          </template>
           <template #cell-version="{ row }">
             <span class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
               <TableCellLink

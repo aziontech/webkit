@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
   import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -60,19 +61,6 @@
 
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
-  const loadingRows = computed<RuleListRule[]>(() =>
-    Array.from({ length: props.group.total || 3 }, (_, index) => ({
-      id: `loading-${index}`,
-      name: '',
-      description: '',
-      phase: props.group.value,
-      author: '',
-      modified: '',
-      active: false,
-      locked: false
-    }))
-  )
-
   const { pinned, canMove, lockReason, position, step, reorderRows, reorderable } = props.reorder
   const { positionValue, onPositionInput, commitPosition, cancelPosition, onMoveSelect } =
     props.positioning
@@ -80,7 +68,7 @@
 
 <template>
   <DataTable
-    :data="loading ? loadingRows : group.items"
+    :data="loading ? [] : group.items"
     :columns="columns"
     row-key="id"
     :bordered="false"
@@ -90,6 +78,9 @@
     :aria-label="copy.tableAriaLabel(group.label)"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
   >
+    <template #loading>
+      <DataTableSkeleton :rows="group.total || 3" />
+    </template>
     <template #cell-move="{ row }">
       <RuleMoveCell
         :row="row"

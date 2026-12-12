@@ -143,27 +143,19 @@
       </PanelBody>
 
       <PanelFooter>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              :label="copy.cancel"
-              variant="ghost"
-              size="medium"
-              @click="open = false"
-            />
-          </div>
-          <div class="w-full md:w-fit">
-            <Button
-              class="w-full"
-              :label="copy.deployToProduction"
-              variant="primary"
-              size="medium"
-              icon="az az-cloud-upload"
-              @click="emit('deploy')"
-            />
-          </div>
-        </div>
+        <Button
+          :label="copy.cancel"
+          variant="ghost"
+          size="medium"
+          @click="open = false"
+        />
+        <Button
+          :label="copy.deployToProduction"
+          variant="primary"
+          size="medium"
+          icon="az az-cloud-upload"
+          @click="emit('deploy')"
+        />
       </PanelFooter>
     </DialogContent>
   </Dialog>

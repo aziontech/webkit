@@ -4,7 +4,10 @@ import { defineComponent, h, ref } from 'vue'
 
 import DetailEnvironment from '../../../../blocks/detail/detail-environment/detail-environment.vue'
 import { isAllowlistEntry } from '../../../../blocks/detail/detail-environment/lib/environment-vocabulary'
-import { sampleEnvironment } from '../../../../blocks/detail/detail-environment/sample'
+import {
+  sampleDomains,
+  sampleEnvironment
+} from '../../../../blocks/detail/detail-environment/sample'
 import Loading from '../../../../blocks/detail/detail-environment/variants/loading.vue'
 import NoDeployments from '../../../../blocks/detail/detail-environment/variants/no-deployments.vue'
 import NotFound from '../../../../blocks/detail/detail-environment/variants/not-found.vue'
@@ -203,7 +206,24 @@ describe('detail/detail-environment block', () => {
   it('renders loading, error and not found', async () => {
     const loading = render(Loading)
     expect(loading.container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    const skeletonRows = (name: string) =>
+      loading
+        .getByRole('table', { name })
+        .querySelectorAll('[data-testid="data-table-skeleton"] [data-testid="table-row"]').length
+    await waitFor(() => expect(skeletonRows('Deployments')).toBe(5))
+    expect(skeletonRows('Domains')).toBe(3)
     loading.unmount()
+    const reloading = render(DetailEnvironment, {
+      props: { loading: true, domains: sampleDomains.slice(0, 1) }
+    })
+    await waitFor(() =>
+      expect(
+        reloading
+          .getByRole('table', { name: 'Domains' })
+          .querySelectorAll('[data-testid="data-table-skeleton"] [data-testid="table-row"]').length
+      ).toBe(1)
+    )
+    reloading.unmount()
     const failed = render(DetailEnvironment, { props: { error: 'The API answered 503.' } })
     await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
     expect(failed.emitted('retry')).toHaveLength(1)

@@ -287,8 +287,8 @@ describe('view/view-rule-list block', () => {
       return found
     })
     for (const table of tables) {
-      const rows = table.querySelectorAll('[data-testid="table-body"] [data-testid="table-row"]')
-      expect(rows.length).toBe(3)
+      const skeleton = within(table).getByTestId('data-table-skeleton')
+      expect(skeleton.querySelectorAll('[data-testid="table-row"]').length).toBe(3)
     }
   })
 

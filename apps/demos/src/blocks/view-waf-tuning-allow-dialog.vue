@@ -152,36 +152,29 @@
             </div>
           </div>
         </PanelBody>
-        <PanelFooter
-          ><div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                :label="copy.cancel"
-                variant="outline"
-                :disabled="allowing"
-                @click="open = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="submit"
-                variant="primary"
-                :loading="allowing"
-                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-              >
-                {{ allowLabel }}
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div></div
-        ></PanelFooter>
+        <PanelFooter>
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            :disabled="allowing"
+            @click="open = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            :loading="allowing"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ allowLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
+        </PanelFooter>
       </form>
     </DialogContent>
   </Dialog>

@@ -117,21 +117,19 @@
         <slot name="alert" />
 
         <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              size="medium"
-              :disabled="busy"
-              @click="emit('update:open', false)"
-            />
-            <SubmitButton
-              :loading="busy"
-              :disabled-reason="submitDisabledReason"
-              >{{ submitLabel || title }}</SubmitButton
-            >
-          </div>
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            :disabled="busy"
+            @click="emit('update:open', false)"
+          />
+          <SubmitButton
+            :loading="busy"
+            :disabled-reason="submitDisabledReason"
+            >{{ submitLabel || title }}</SubmitButton
+          >
         </PanelFooter>
       </form>
     </DrawerContent>

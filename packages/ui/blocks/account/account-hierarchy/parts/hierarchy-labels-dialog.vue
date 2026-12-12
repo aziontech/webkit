@@ -122,34 +122,32 @@
         </form>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
-          <Button
-            :label="copy.cancel"
-            variant="outline"
-            size="medium"
-            @click="labelsOpen = false"
+        <Button
+          :label="copy.cancel"
+          variant="outline"
+          size="medium"
+          @click="labelsOpen = false"
+        />
+        <Button
+          variant="primary"
+          size="medium"
+          :disabled="!addLabels.length && !removeLabels.length"
+          :aria-keyshortcuts="
+            shortcutsEnabled && (addLabels.length || removeLabels.length)
+              ? toAriaKeyshortcuts('meta+enter')
+              : undefined
+          "
+          @click="confirmLabels"
+        >
+          {{ copy.saveLabels }}
+          <Kbd
+            v-if="addLabels.length || removeLabels.length"
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
           />
-          <Button
-            variant="primary"
-            size="medium"
-            :disabled="!addLabels.length && !removeLabels.length"
-            :aria-keyshortcuts="
-              shortcutsEnabled && (addLabels.length || removeLabels.length)
-                ? toAriaKeyshortcuts('meta+enter')
-                : undefined
-            "
-            @click="confirmLabels"
-          >
-            {{ copy.saveLabels }}
-            <Kbd
-              v-if="addLabels.length || removeLabels.length"
-              meta
-              key-name="enter"
-              size="small"
-              aria-hidden="true"
-            />
-          </Button>
-        </div>
+        </Button>
       </PanelFooter>
     </DialogContent>
   </Dialog>

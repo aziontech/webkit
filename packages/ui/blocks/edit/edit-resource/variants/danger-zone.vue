@@ -59,6 +59,7 @@
                 title="Delete this project"
                 description="Once deleted, the project, its domains and its deployments cannot be recovered."
                 variant="compact"
+                stackable
               >
                 <Button
                   type="button"

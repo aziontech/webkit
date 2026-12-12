@@ -19,17 +19,6 @@ export const sampleProject: EditResourceProject = {
   }
 }
 
-export const sampleProjectTabs = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'build', label: 'Build' },
-  { value: 'deployments', label: 'Deployments' },
-  { value: 'variables', label: 'Variables' },
-  { value: 'caching', label: 'Caching' },
-  { value: 'integrations', label: 'Integrations' },
-  { value: 'rules', label: 'Rules' },
-  { value: 'main-settings', label: 'Settings' }
-]
-
 export const sampleProjectModules = [
   {
     key: 'compression',

@@ -4,30 +4,20 @@ import type {
   ChangePlanDrawerCard
 } from './account-change-plan-drawer.vue'
 
-/** A field of the card form. */
-export type CardField = 'holder' | 'number' | 'expiry' | 'code'
-
-/** The ids of the card form, the card-on-file button and the terms checkbox. */
-export type CardFormIds = Record<CardField | 'country' | 'change' | 'terms', string>
-
-export const cardFields: CardField[] = ['holder', 'number', 'expiry', 'code']
+/** The ids of the card-on-file button and the terms checkbox. */
+export type CardFormIds = Record<'change' | 'terms', string>
 
 export const cardFormIdsOf = (prefix: string): CardFormIds => ({
-  holder: `${prefix}-card-holder`,
-  number: `${prefix}-card-number`,
-  expiry: `${prefix}-card-expiry`,
-  code: `${prefix}-card-code`,
-  country: `${prefix}-card-country`,
   change: `${prefix}-card-change`,
   terms: `${prefix}-terms`
 })
 
 export const blankCard = (): ChangePlanDrawerCard => ({
-  holder: '',
-  country: undefined,
   number: '',
   expiry: '',
-  code: ''
+  code: '',
+  holder: '',
+  country: ''
 })
 
 export const blankAddress = (): ChangePlanDrawerAddress => ({
@@ -37,33 +27,6 @@ export const blankAddress = (): ChangePlanDrawerAddress => ({
   city: undefined,
   line1: '',
   line2: ''
-})
-
-const numberError = (number: string, copy: ChangePlanDrawerCopy): string => {
-  const digits = number.replace(/\D/g, '')
-  if (!digits) return copy.required
-  return digits.length >= 12 && digits.length <= 19 ? '' : copy.numberInvalid
-}
-
-const expiryError = (expiry: string, copy: ChangePlanDrawerCopy): string => {
-  if (!expiry.trim()) return copy.required
-  return /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(expiry.trim()) ? '' : copy.expiryInvalid
-}
-
-const codeError = (value: string, copy: ChangePlanDrawerCopy): string => {
-  const code = value.trim()
-  if (!code) return copy.required
-  return /^\d{3,4}$/.test(code) ? '' : copy.codeInvalid
-}
-
-export const cardErrorsOf = (
-  card: ChangePlanDrawerCard,
-  copy: ChangePlanDrawerCopy
-): Record<CardField, string> => ({
-  holder: card.holder.trim() ? '' : copy.required,
-  number: numberError(card.number, copy),
-  expiry: expiryError(card.expiry, copy),
-  code: codeError(card.code, copy)
 })
 
 export const billingPeriodsOf = (copy: ChangePlanDrawerCopy) => [

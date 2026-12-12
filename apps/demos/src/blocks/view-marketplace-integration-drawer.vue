@@ -259,33 +259,31 @@
         </PanelBody>
 
         <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              v-if="integration.installedOn.length && integration.configurable !== false"
-              :label="copy.configure"
-              icon="az az-settings"
-              variant="outline"
-              size="medium"
-              :href="`/marketplace/${integration.id}/configure`"
+          <Button
+            v-if="integration.installedOn.length && integration.configurable !== false"
+            :label="copy.configure"
+            icon="az az-settings"
+            variant="outline"
+            size="medium"
+            :href="`/marketplace/${integration.id}/configure`"
+          />
+          <Button
+            key="button-2"
+            v-if="available.length"
+            variant="primary"
+            size="medium"
+            type="submit"
+            :loading="installing"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ submitLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              key="button-2"
-              v-if="available.length"
-              variant="primary"
-              size="medium"
-              type="submit"
-              :loading="installing"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ submitLabel }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

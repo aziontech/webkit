@@ -65,6 +65,7 @@
             <SettingsRow
               :title="copy.connectedRepository"
               variant="compact"
+              stackable
             >
               <template #description>
                 <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">

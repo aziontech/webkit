@@ -15,7 +15,7 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useTemplateRef } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { pricingLinksOf } from './onboarding-form.onboarding-form-data'
@@ -57,6 +57,12 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
+  const paymentCardEl = useTemplateRef<InstanceType<typeof UpgradePaymentCard>>('paymentCardEl')
+
+  const onSubmit = () => {
+    if (paymentCardEl.value && !paymentCardEl.value.validate()) return
+    emit('confirm')
+  }
 
   useShortcuts({
     keys: 'meta+enter',
@@ -81,7 +87,7 @@
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="upgrade ? copy.upgradeTo(upgrade.name) : copy.upgrade"
         novalidate
-        @submit.prevent="emit('confirm')"
+        @submit.prevent="onSubmit"
       >
         <PanelHeader class="w-full">
           <DrawerTitle>{{ copy.upgradeTo(upgrade?.name ?? '') }}</DrawerTitle>
@@ -133,6 +139,7 @@
               />
 
               <UpgradePaymentCard
+                ref="paymentCardEl"
                 v-model:card="card"
                 v-model:editing="editing"
                 :labels="labels"
@@ -147,37 +154,27 @@
         </PanelBody>
 
         <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            @click="emit('update:open', false)"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            type="submit"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                :label="copy.cancel"
-                variant="outline"
-                size="medium"
-                @click="emit('update:open', false)"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-              >
-                {{ copy.upgrade }}
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
+            {{ copy.upgrade }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

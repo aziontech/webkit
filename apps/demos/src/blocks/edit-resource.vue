@@ -18,7 +18,7 @@
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import { sampleProject, sampleProjectModules, sampleProjectTabs } from './edit-resource.sample'
+  import { sampleProject, sampleProjectModules } from './edit-resource.sample'
   import ProjectSubscriptionGroup from './edit-resource-project-subscription-group.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
 
@@ -31,6 +31,9 @@
     /** Which modules are on, by module key. */
     modules: Record<string, boolean>
   }
+
+  /** A tab of the resource page; the page is the Settings tab. */
+  export type EditResourceTab = 'overview' | 'versions' | 'build' | 'deployments' | 'settings'
 
   export interface EditResourceProps {
     /** The saved settings; the form opens on them and Discard returns to them. Left out, the sample renders. */
@@ -64,7 +67,7 @@
     discard: [event: MouseEvent]
   }>()
 
-  const activeTab = defineModel<string>('tab', { default: 'main-settings' })
+  const activeTab = defineModel<EditResourceTab>('tab', { default: 'settings' })
 
   defineSlots<{
     /** Sections after Subscription modules, inside the form, such as the Danger zone. */
@@ -72,6 +75,14 @@
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const resourceTabs = computed<{ value: EditResourceTab; label: string }[]>(() => [
+    { value: 'overview', label: copy.value.tabOverview },
+    { value: 'versions', label: copy.value.tabVersions },
+    { value: 'build', label: copy.value.tabBuild },
+    { value: 'deployments', label: copy.value.tabDeployments },
+    { value: 'settings', label: copy.value.tabSettings }
+  ])
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -219,7 +230,7 @@
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
-          v-for="tab in sampleProjectTabs"
+          v-for="tab in resourceTabs"
           :key="tab.value"
           :value="tab.value"
           :label="tab.label"

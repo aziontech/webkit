@@ -19,6 +19,7 @@
   import DeployDrawer from './deploy-drawer.vue'
   import ProjectDropTarget from './project-drop-target.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
+  import TabRouteEmpty from './tab-route-empty.vue'
 
   /** The build settings the Build tab edits. */
   export interface ApplicationBuildSettings {
@@ -236,6 +237,13 @@
         @discard="guard.discard()"
         :labels="labels"
         @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+      />
+
+      <TabRouteEmpty
+        v-else-if="activeTab === 'settings'"
+        :label="copy.tabSettings"
+        :href="`/applications/${APP.name}?tab=settings`"
+        :labels="labels"
       />
 
       <div

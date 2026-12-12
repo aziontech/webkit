@@ -3,7 +3,7 @@ import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
 
 import type { TopologyTarget } from './resource-detail.use-topology-staging'
-import type { ResourceDetailResource, ResourceDetailTab } from './resource-detail.vue'
+import type { ResourceDetailResource } from './resource-detail.vue'
 import type { ApplicationDeploymentRow } from './resource-detail-application-deployments-tab.vue'
 import type { ApplicationVersionRow } from './resource-detail-application-versions-tab.vue'
 import type { ProductionStep } from './resource-detail-production-progress-tag.vue'
@@ -53,13 +53,6 @@ export const neverDeployedResource: ResourceDetailResource = {
 }
 
 export const buildToken = 'azn_build_example_k3p9qa7f2m8x4w1c6v5b'
-
-export const resourceTabs: { value: ResourceDetailTab; label: string }[] = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'versions', label: 'Versions' },
-  { value: 'build', label: 'Build' },
-  { value: 'deployments', label: 'Deployments' }
-]
 
 export const policyModules = [
   'Rate limiting',

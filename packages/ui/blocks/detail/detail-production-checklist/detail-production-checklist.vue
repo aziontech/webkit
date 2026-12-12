@@ -300,14 +300,12 @@
       </PanelBody>
 
       <PanelFooter>
-        <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
-          <Button
-            :label="copy.done"
-            variant="primary"
-            size="medium"
-            @click="onDone"
-          />
-        </div>
+        <Button
+          :label="copy.done"
+          variant="primary"
+          size="medium"
+          @click="onDone"
+        />
       </PanelFooter>
     </DrawerContent>
   </Drawer>

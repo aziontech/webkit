@@ -2,25 +2,25 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
-  import Input from '@aziontech/ui/input'
-  import PaymentBrand from '@aziontech/ui/payment-brand'
-  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
-  import { computed } from 'vue'
+  import PaymentBrand, { type PaymentBrandId } from '@aziontech/ui/payment-brand'
+  import PaymentCardForm, {
+    type PaymentCardFormSummary,
+    type PaymentCardFormValue
+  } from '@aziontech/ui/payment-card-form'
+  import { computed, useTemplateRef } from 'vue'
 
-  import type { CardField, CardFormIds } from './account-change-plan-drawer.change-plan-card'
+  import type { CardFormIds } from './account-change-plan-drawer.change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './account-change-plan-drawer.change-plan-drawer-copy'
-  import type { ChangePlanDrawerCard } from './account-change-plan-drawer.vue'
 
   export interface UpgradePaymentCardProps {
-    /** The ids of the form fields and the change button, unique per drawer. */
+    /** The ids of the change button and the terms checkbox, unique per drawer. */
     ids: CardFormIds
-    /** The country choices. */
-    countryOptions: SelectOptionItem[]
     /** A new card is being typed. */
     editing: boolean
     /** Last four digits of the card on file. */
     cardOnFile: string
+    /** Brand of the card on file. */
+    cardBrand: PaymentBrandId
     /** The card was declined. */
     declined: boolean
     /** The upgrade request is in flight. */
@@ -33,13 +33,13 @@
     labels: () => ({})
   })
 
-  const cardForm = defineModel<ChangePlanDrawerCard>('form', { required: true })
-  const cardErrors = defineModel<Record<CardField, string>>('errors', { required: true })
+  const card = defineModel<PaymentCardFormValue>('form', { required: true })
 
   const emit = defineEmits<{
     start: []
     cancel: []
     update: []
+    'card-change': [summary: PaymentCardFormSummary]
   }>()
 
   const copy = computed<ChangePlanDrawerCopy>(() => ({
@@ -47,9 +47,15 @@
     ...props.labels
   }))
 
-  const fieldState = (field: CardField) => ({
-    required: true,
-    invalid: !!cardErrors.value[field]
+  const cardFormEl = useTemplateRef<InstanceType<typeof PaymentCardForm>>('cardFormEl')
+
+  defineExpose({
+    /** Checks the card fields, shows each message and focuses the first invalid field. */
+    validate: (): boolean => cardFormEl.value?.validate() ?? false,
+    /** Clears the messages of the card fields. */
+    reset: (): void => cardFormEl.value?.reset(),
+    /** Moves focus to the card number. */
+    focus: (): void => cardFormEl.value?.focus()
   })
 </script>
 
@@ -64,7 +70,7 @@
           v-if="!editing"
           class="flex min-h-14 flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs)"
         >
-          <PaymentBrand brand="visa" />
+          <PaymentBrand :brand="cardBrand" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
             {{ copy.endingIn(cardOnFile) }}
           </p>
@@ -84,90 +90,19 @@
             size="small"
             :label="copy.declinedAlert"
           />
-          <fieldset
-            class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
+          <PaymentCardForm
+            ref="cardFormEl"
+            v-model="card"
+            :legend="copy.paymentMethod"
             :disabled="submitting"
-          >
-            <legend class="sr-only">{{ copy.paymentMethod }}</legend>
-            <Field v-bind="fieldState('holder')">
-              <Field.Label :for="ids.holder">{{ copy.holder }}</Field.Label>
-              <Input
-                :id="ids.holder"
-                v-model="cardForm.holder"
-                name="cardholderName"
-                size="large"
-                :placeholder="copy.holderPlaceholder"
-                autocomplete="cc-name"
-                @update:model-value="cardErrors.holder = ''"
-              />
-              <Field.Description v-if="cardErrors.holder">{{
-                cardErrors.holder
-              }}</Field.Description>
-            </Field>
-            <Field>
-              <Field.Label :for="ids.country">{{ copy.cardCountry }}</Field.Label>
-              <Select
-                :options="countryOptions"
-                v-model="cardForm.country"
-                :placeholder="copy.selectPlaceholder"
-                size="large"
-              >
-                <Select.Trigger :id="ids.country" />
-                <Select.Content />
-              </Select>
-            </Field>
-            <Field v-bind="fieldState('number')">
-              <Field.Label :for="ids.number">{{ copy.number }}</Field.Label>
-              <Input
-                :id="ids.number"
-                v-model="cardForm.number"
-                name="cardNumber"
-                size="large"
-                placeholder="1234 5678 9012 3456"
-                autocomplete="cc-number"
-                inputmode="numeric"
-                @update:model-value="cardErrors.number = ''"
-              />
-              <Field.Description v-if="cardErrors.number">{{
-                cardErrors.number
-              }}</Field.Description>
-            </Field>
-            <div class="grid grid-cols-1 gap-(--spacing-lg) @md:grid-cols-2">
-              <Field v-bind="fieldState('expiry')">
-                <Field.Label :for="ids.expiry">{{ copy.expiry }}</Field.Label>
-                <Input
-                  :id="ids.expiry"
-                  v-model="cardForm.expiry"
-                  name="cardExpiry"
-                  size="large"
-                  :placeholder="copy.expiryPlaceholder"
-                  autocomplete="cc-exp"
-                  inputmode="numeric"
-                  @update:model-value="cardErrors.expiry = ''"
-                />
-                <Field.Description>{{ cardErrors.expiry || copy.expiryHint }}</Field.Description>
-              </Field>
-              <Field v-bind="fieldState('code')">
-                <Field.Label :for="ids.code">{{ copy.code }}</Field.Label>
-                <Input
-                  :id="ids.code"
-                  v-model="cardForm.code"
-                  name="cardSecurityCode"
-                  size="large"
-                  placeholder="123"
-                  autocomplete="cc-csc"
-                  inputmode="numeric"
-                  @update:model-value="cardErrors.code = ''"
-                />
-                <Field.Description>{{ cardErrors.code || copy.codeHint }}</Field.Description>
-              </Field>
-            </div>
-            <Alert
-              severity="info"
-              size="small"
-              :label="copy.pciNotice"
-            />
-          </fieldset>
+            size="large"
+            @card-change="(summary: PaymentCardFormSummary) => emit('card-change', summary)"
+          />
+          <Alert
+            severity="info"
+            size="small"
+            :label="copy.pciNotice"
+          />
           <div class="flex flex-col gap-(--spacing-sm) @md:flex-row @md:justify-end">
             <div class="w-full @md:w-fit">
               <Button

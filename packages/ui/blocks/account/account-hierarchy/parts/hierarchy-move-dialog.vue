@@ -111,28 +111,26 @@
         </form>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
-          <Button
-            :label="copy.cancel"
-            variant="outline"
-            size="medium"
-            @click="moveOpen = false"
+        <Button
+          :label="copy.cancel"
+          variant="outline"
+          size="medium"
+          @click="moveOpen = false"
+        />
+        <Button
+          variant="primary"
+          size="medium"
+          :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          @click="confirmMove"
+        >
+          {{ copy.move }}
+          <Kbd
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
           />
-          <Button
-            variant="primary"
-            size="medium"
-            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            @click="confirmMove"
-          >
-            {{ copy.move }}
-            <Kbd
-              meta
-              key-name="enter"
-              size="small"
-              aria-hidden="true"
-            />
-          </Button>
-        </div>
+        </Button>
       </PanelFooter>
     </DialogContent>
   </Dialog>

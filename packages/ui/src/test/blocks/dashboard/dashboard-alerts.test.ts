@@ -105,7 +105,12 @@ describe('dashboard/dashboard-alerts', () => {
     })
     loaded.unmount()
     const loading = render(DashboardAlerts, { props: { loading: true } })
-    await waitFor(() => expect(bodyRows(tableOf(loading.container as HTMLElement))).toBe(shown))
+    const skeletonRows = () =>
+      within(tableOf(loading.container as HTMLElement))
+        .getByTestId('data-table-skeleton')
+        .querySelectorAll('[data-testid="table-row"]').length
+    await waitFor(() => expect(skeletonRows()).toBe(shown))
+    expect(shown).toBe(6)
     const tile = loading.container.querySelector('[data-testid="stat-tile"]')!
     expect(tile.querySelectorAll('[data-testid="skeleton"]').length).toBe(1)
   })

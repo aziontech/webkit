@@ -64,6 +64,7 @@
             :title="copy.profilePicture"
             :description="copy.profilePictureDescription"
             variant="compact"
+            stackable
           >
             <div class="flex items-center gap-(--spacing-xs)">
               <Avatar

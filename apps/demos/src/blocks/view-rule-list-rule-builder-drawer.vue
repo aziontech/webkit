@@ -274,31 +274,29 @@
         </PanelBody>
 
         <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              size="medium"
-              :disabled="submitting"
-              @click="open = false"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            :disabled="submitting"
+            @click="open = false"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="submitting"
+            type="submit"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ copy.save }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              variant="primary"
-              size="medium"
-              :loading="submitting"
-              type="submit"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ copy.save }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

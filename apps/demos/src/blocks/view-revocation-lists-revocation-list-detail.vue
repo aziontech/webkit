@@ -206,6 +206,7 @@
                       :title="copy.deleteRowTitle"
                       :description="copy.deleteRowDescription"
                       variant="compact"
+                      stackable
                     >
                       <Button
                         type="button"

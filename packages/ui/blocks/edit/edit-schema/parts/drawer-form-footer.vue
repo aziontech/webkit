@@ -28,47 +28,42 @@
   const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const footerEl = ref<HTMLElement | null>(null)
+  const footerEl = ref<{ $el?: HTMLElement } | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.submitLabel,
     group: 'Drawer',
-    element: footerEl,
+    element: () => footerEl.value?.$el ?? null,
     when: () => !props.submitting,
-    handler: () => footerEl.value?.closest('form')?.requestSubmit()
+    handler: () => footerEl.value?.$el?.closest('form')?.requestSubmit()
   })
 </script>
 
 <template>
-  <PanelFooter>
-    <div
-      ref="footerEl"
-      class="flex w-full justify-end gap-(--spacing-xs)"
+  <PanelFooter ref="footerEl">
+    <Button
+      type="button"
+      :label="copy.cancel"
+      variant="outline"
+      size="medium"
+      :disabled="submitting"
+      @click="emit('cancel')"
+    />
+    <Button
+      type="submit"
+      variant="primary"
+      size="medium"
+      :loading="submitting"
+      :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
     >
-      <Button
-        type="button"
-        :label="copy.cancel"
-        variant="outline"
-        size="medium"
-        :disabled="submitting"
-        @click="emit('cancel')"
+      {{ submitLabel }}
+      <Kbd
+        meta
+        key-name="enter"
+        size="small"
+        aria-hidden="true"
       />
-      <Button
-        type="submit"
-        variant="primary"
-        size="medium"
-        :loading="submitting"
-        :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-      >
-        {{ submitLabel }}
-        <Kbd
-          meta
-          key-name="enter"
-          size="small"
-          aria-hidden="true"
-        />
-      </Button>
-    </div>
+    </Button>
   </PanelFooter>
 </template>

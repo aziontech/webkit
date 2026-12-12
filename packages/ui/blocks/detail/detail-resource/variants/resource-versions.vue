@@ -8,13 +8,8 @@
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
   import ResourceVersionsTable from '../parts/resource-versions-table.vue'
   import TabRouteEmpty from '../parts/tab-route-empty.vue'
-  import {
-    resourceTabs as tabs,
-    type ResourceVersionRow,
-    resourceVersions,
-    sampleNow,
-    sampleResource
-  } from '../sample'
+  import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'
+  import { type ResourceVersionRow, resourceVersions, sampleNow, sampleResource } from '../sample'
 
   const emit = defineEmits<{
     /** Add version was pressed. */
@@ -30,6 +25,7 @@
     ]
   }>()
 
+  const tabs = resourceTabsOf(RESOURCE_COPY)
   const activeTab = ref('versions')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 

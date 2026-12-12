@@ -32,36 +32,28 @@
 
 <template>
   <PanelFooter>
-    <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end">
-      <div class="w-full md:w-fit">
-        <Button
-          class="w-full"
-          type="button"
-          :label="copy.cancel"
-          variant="outline"
-          size="medium"
-          :disabled="submitting"
-          @click="(event: MouseEvent) => emit('cancel', event)"
-        />
-      </div>
-      <div class="w-full md:w-fit">
-        <Button
-          class="w-full"
-          variant="primary"
-          size="medium"
-          :loading="submitting"
-          type="submit"
-          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-        >
-          {{ copy.upgrade }}
-          <Kbd
-            meta
-            key-name="enter"
-            size="small"
-            aria-hidden="true"
-          />
-        </Button>
-      </div>
-    </div>
+    <Button
+      type="button"
+      :label="copy.cancel"
+      variant="outline"
+      size="medium"
+      :disabled="submitting"
+      @click="(event: MouseEvent) => emit('cancel', event)"
+    />
+    <Button
+      variant="primary"
+      size="medium"
+      :loading="submitting"
+      type="submit"
+      :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
+    >
+      {{ copy.upgrade }}
+      <Kbd
+        meta
+        key-name="enter"
+        size="small"
+        aria-hidden="true"
+      />
+    </Button>
   </PanelFooter>
 </template>

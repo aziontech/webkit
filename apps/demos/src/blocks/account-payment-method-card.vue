@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import { computed } from 'vue'
+  import type { PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
+  import { computed, useTemplateRef } from 'vue'
 
   import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from './account-payment-method-card.payment-method-card-copy'
   import { sampleCard } from './account-payment-method-card.sample'
@@ -16,19 +17,8 @@
     last4: string
   }
 
-  /** What Update sends: the new card as the person typed it. */
-  export interface PaymentMethodCardValues {
-    /** Cardholder name. */
-    holder: string
-    /** Country or region; undefined until the person picks one. */
-    country: string | undefined
-    /** Card number, digits only. */
-    number: string
-    /** Expiration date as MM/YY. */
-    expiry: string
-    /** Security code. */
-    code: string
-  }
+  /** What Update sends: number and code in digits, expiry as MM/YY, country as an ISO code or empty. */
+  export type PaymentMethodCardValues = PaymentCardFormValue
 
   /** The card's own copy; any key replaces the English default. */
   export type PaymentMethodCardLabels = Partial<PaymentMethodCardCopy>
@@ -67,14 +57,15 @@
 
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
 
+  const formEl = useTemplateRef<InstanceType<typeof PaymentMethodForm>>('formEl')
+
   const {
     form: cardForm,
-    errors: cardErrors,
     ids,
     startEditing,
     cancelEditing,
     submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading, copy)
+  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading, formEl)
 
   const updateCard = (event: Event) => {
     const values = submitValues()
@@ -101,9 +92,8 @@
         />
         <PaymentMethodForm
           v-else
-          :ids="ids"
+          ref="formEl"
           :form="cardForm"
-          :errors="cardErrors"
           :disabled="disabled"
           :loading="loading"
           :error="error"

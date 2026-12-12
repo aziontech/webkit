@@ -227,6 +227,7 @@
                           :title="copy.multiFactor"
                           :description="copy.multiFactorDescription"
                           variant="compact"
+                          stackable
                         >
                           <Button
                             :label="copy.manageMfa"
@@ -253,6 +254,7 @@
                           :title="copy.deletePersonalAccount"
                           :description="copy.deletePersonalAccountDescription"
                           variant="compact"
+                          stackable
                         >
                           <Button
                             type="button"

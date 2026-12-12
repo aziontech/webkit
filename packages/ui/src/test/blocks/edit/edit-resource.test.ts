@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import DetailResource from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
 import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
 import DeployableSettingsPage from '../../../../blocks/edit/edit-resource/parts/deployable-settings-page.vue'
@@ -598,5 +599,27 @@ describe('edit-resource settings pages data contract', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeNull()
     await view.rerender({ deleting: false })
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
+  })
+})
+
+describe('edit-resource tab set (A6-W7-4)', () => {
+  const tabNames = (container: HTMLElement) =>
+    Array.from(
+      container.querySelector('[role="tablist"]')!.querySelectorAll<HTMLElement>('[role="tab"]')
+    ).map((tab) => tab.textContent?.trim())
+
+  it('draws the five tabs of the resource overview, on Settings, and hands any other tab back', async () => {
+    const view = render(EditResource)
+    const detail = render(DetailResource)
+    const shared = ['Overview', 'Versions', 'Build', 'Deployments', 'Settings']
+    expect(tabNames(view.container)).toEqual(shared)
+    expect(tabNames(detail.container)).toEqual(shared)
+    expect(
+      within(view.container).getByRole('tab', { name: 'Settings' }).getAttribute('aria-selected')
+    ).toBe('true')
+    await fireEvent.click(within(view.container).getByRole('tab', { name: 'Versions' }))
+    expect(view.emitted('update:tab')).toEqual([['versions']])
+    await fireEvent.click(within(detail.container).getByRole('tab', { name: 'Settings' }))
+    expect(detail.emitted('update:tab')).toEqual([['settings']])
   })
 })

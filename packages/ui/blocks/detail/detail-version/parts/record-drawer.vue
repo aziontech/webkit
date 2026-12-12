@@ -85,29 +85,27 @@
           </fieldset>
         </PanelBody>
         <PanelFooter>
-          <div class="flex w-full justify-end gap-(--spacing-xs)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              size="medium"
-              @click="drawerOpen = false"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            @click="drawerOpen = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="medium"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ submitLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              size="medium"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ submitLabel }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

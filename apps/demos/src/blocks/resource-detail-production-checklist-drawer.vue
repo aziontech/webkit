@@ -109,14 +109,12 @@
       </PanelBody>
 
       <PanelFooter>
-        <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
-          <Button
-            :label="copy.closeChecklist"
-            variant="primary"
-            size="medium"
-            @click="open = false"
-          />
-        </div>
+        <Button
+          :label="copy.closeChecklist"
+          variant="primary"
+          size="medium"
+          @click="open = false"
+        />
       </PanelFooter>
     </DrawerContent>
   </Drawer>

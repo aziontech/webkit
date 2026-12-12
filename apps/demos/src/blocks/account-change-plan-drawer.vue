@@ -5,17 +5,20 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import type { PaymentBrandId } from '@aziontech/ui/payment-brand'
+  import type {
+    PaymentCardFormSummary,
+    PaymentCardFormValue
+  } from '@aziontech/ui/payment-card-form'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 
   import {
     addressOptionsOf,
     billingPeriodsOf,
     blankAddress,
     blankCard,
-    cardErrorsOf,
-    cardFields,
     cardFormIdsOf
   } from './account-change-plan-drawer.change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './account-change-plan-drawer.change-plan-drawer-copy'
@@ -120,19 +123,8 @@
     line2: string
   }
 
-  /** A new card typed in the upgrade drawer. */
-  export interface ChangePlanDrawerCard {
-    /** Name on the card. */
-    holder: string
-    /** Country of the card. */
-    country: string | undefined
-    /** Card number as typed. */
-    number: string
-    /** Expiration as MM/YY. */
-    expiry: string
-    /** Security code. */
-    code: string
-  }
+  /** A new card typed in the upgrade drawer: number and code in digits, expiry as MM/YY, country as an ISO code. */
+  export type ChangePlanDrawerCard = PaymentCardFormValue
 
   /** What Upgrade submits. */
   export interface ChangePlanDrawerUpgrade {
@@ -162,7 +154,7 @@
     terms?: boolean
     /** The upgrade request is in flight; when it ends with no error or decline, both drawers close. */
     loading?: boolean
-    /** The card was declined; the card fields open with the number invalid. */
+    /** The card was declined; the card fields open under the declined alert, with focus on the number. */
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
@@ -232,50 +224,43 @@
     },
     { immediate: true }
   )
-  const cardForm = reactive(blankCard())
-  const cardErrors = reactive({ holder: '', number: '', expiry: '', code: '' })
+  const cardBrand = ref<PaymentBrandId>('visa')
+  const cardForm = ref<ChangePlanDrawerCard>(blankCard())
+  const cardSummary = ref<PaymentCardFormSummary | null>(null)
   const cardDeclined = ref(false)
+  const paymentCardEl = useTemplateRef<InstanceType<typeof UpgradePaymentCard>>('paymentCardEl')
 
   const ids = cardFormIdsOf(useId())
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
+  const focusCard = () => nextTick(() => paymentCardEl.value?.focus())
 
-  const clearCardErrors = () => {
-    Object.assign(cardErrors, { holder: '', number: '', expiry: '', code: '' })
-    cardDeclined.value = false
-  }
+  const validateCard = () => paymentCardEl.value?.validate() ?? false
 
-  const validateCard = () => {
-    Object.assign(cardErrors, cardErrorsOf(cardForm, copy.value))
-    const first = cardFields.find((field) => cardErrors[field])
-    if (first) focusById(ids[first])
-    return !first
+  const keepNewCard = () => {
+    cardOnFile.value = cardForm.value.number.slice(-4)
+    if (cardSummary.value) cardBrand.value = cardSummary.value.brand
+    editingCard.value = false
   }
 
   const startEditingCard = () => {
-    Object.assign(cardForm, blankCard())
-    clearCardErrors()
+    cardForm.value = blankCard()
+    cardDeclined.value = false
     editingCard.value = true
-    focusById(ids.holder)
+    focusCard()
   }
 
   const cancelEditingCard = () => {
-    clearCardErrors()
+    cardForm.value = blankCard()
+    paymentCardEl.value?.reset()
+    cardDeclined.value = false
     editingCard.value = false
     focusById(ids.change)
-  }
-
-  const declineCard = () => {
-    cardDeclined.value = true
-    cardErrors.number = copy.value.cardDeclined
-    focusById(ids.number)
   }
 
   const updateCard = () => {
     cardDeclined.value = false
     if (!validateCard()) return
-    const digits = cardForm.number.replace(/\D/g, '')
-    cardOnFile.value = digits.slice(-4)
-    editingCard.value = false
+    keepNewCard()
     focusById(ids.change)
   }
 
@@ -292,7 +277,7 @@
     termsAccepted.value = false
     termsError.value = ''
     editingCard.value = false
-    clearCardErrors()
+    cardDeclined.value = false
   })
 
   const submitUpgrade = (event: Event) => {
@@ -307,7 +292,7 @@
     toast.dismiss('upgrade-result')
     emit('upgrade', event, {
       period: upgradePeriod.value,
-      card: editingCard.value ? { ...cardForm } : null,
+      card: editingCard.value ? { ...cardForm.value } : null,
       address: {
         country: address.country,
         postalCode: address.postalCode,
@@ -324,10 +309,11 @@
     (declined) => {
       if (!declined) return
       if (!editingCard.value) {
-        Object.assign(cardForm, blankCard())
+        cardForm.value = blankCard()
         editingCard.value = true
       }
-      declineCard()
+      cardDeclined.value = true
+      focusCard()
     }
   )
 
@@ -350,10 +336,7 @@
     () => props.loading,
     (now, before) => {
       if (now || !before || props.error || props.declined) return
-      if (editingCard.value) {
-        cardOnFile.value = cardForm.number.replace(/\D/g, '').slice(-4)
-        editingCard.value = false
-      }
+      if (editingCard.value) keepNewCard()
       upgradeOpen.value = false
       changePlanOpen.value = false
       toast.success(copy.value.upgraded, { id: 'upgrade-result' })
@@ -425,18 +408,19 @@
                   :labels="labels"
                 />
                 <UpgradePaymentCard
+                  ref="paymentCardEl"
+                  v-model:form="cardForm"
                   :ids="ids"
-                  :country-options="addressOptions.countries"
                   :labels="labels"
-                  :form="cardForm"
-                  :errors="cardErrors"
                   :editing="editingCard"
                   :card-on-file="cardOnFile"
+                  :card-brand="cardBrand"
                   :declined="cardDeclined"
                   :submitting="submitting"
                   @start="startEditingCard"
                   @cancel="cancelEditingCard"
                   @update="updateCard"
+                  @card-change="(summary: PaymentCardFormSummary) => (cardSummary = summary)"
                 />
                 <UpgradeAddressCard
                   :country-options="addressOptions.countries"

@@ -378,31 +378,29 @@
         </PanelBody>
 
         <PanelFooter>
-          <div class="flex w-full justify-end gap-(--spacing-xs)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              size="medium"
-              :disabled="importing"
-              @click="importOpen = false"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            :disabled="importing"
+            @click="importOpen = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="medium"
+            :loading="importing"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ insertLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              size="medium"
-              :loading="importing"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ insertLabel }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

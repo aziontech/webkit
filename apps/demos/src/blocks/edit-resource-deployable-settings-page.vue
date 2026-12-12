@@ -238,6 +238,7 @@
                         :title="copy.deleteResourceRowTitle"
                         :description="copy.deleteResourceRowDescription"
                         variant="compact"
+                        stackable
                       >
                         <ConfirmDialog
                           v-model:open="deleteOpen"

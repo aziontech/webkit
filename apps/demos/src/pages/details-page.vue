@@ -21,18 +21,12 @@
       findResource(route.params.id) ??
       (route.name === 'workload-detail' ? findWorkload(route.params.id) : undefined)
   )
-  const TABS: ResourceDetailTab[] = ['overview', 'versions', 'build', 'deployments']
+  const TABS: ResourceDetailTab[] = ['overview', 'versions', 'build', 'deployments', 'settings']
   const tabOf = (value: unknown): ResourceDetailTab => {
     const asked = String(value ?? '') as ResourceDetailTab
-    return TABS.includes(asked) ? asked : 'overview'
+    return TABS.includes(asked) && asked !== 'settings' ? asked : 'overview'
   }
-  const tab = ref<ResourceDetailTab>(tabOf(route.query.tab ?? globalThis.history?.state?.tab))
-  watch(
-    () => route.query.tab,
-    (next) => {
-      if (next) tab.value = tabOf(next)
-    }
-  )
+  const shownTab = ref<ResourceDetailTab>(tabOf(route.query.tab ?? globalThis.history?.state?.tab))
 
   const resource = computed<ResourceDetailResource | undefined>(() => {
     const found = record.value
@@ -59,11 +53,32 @@
     { label: resource.value?.name ?? 'Not found' }
   ])
 
-  const onResourceAction = async (_event: Event, value: unknown) => {
-    if (value === 'settings' && record.value) {
-      const { id } = ensureResource(record.value)
-      router.push(`/app/resources/${id}/edit`)
+  const openSettings = (replace = false) => {
+    if (!record.value) return
+    const { id } = ensureResource(record.value)
+    const to = `/app/resources/${id}/edit`
+    void (replace ? router.replace(to) : router.push(to))
+  }
+
+  watch(
+    () => route.query.tab,
+    (next) => {
+      if (next === 'settings') openSettings(true)
+      else if (next) shownTab.value = tabOf(next)
+    },
+    { immediate: true }
+  )
+
+  const tab = computed<ResourceDetailTab>({
+    get: () => shownTab.value,
+    set: (value) => {
+      if (value === 'settings') openSettings()
+      else shownTab.value = value
     }
+  })
+
+  const onResourceAction = async (_event: Event, value: unknown) => {
+    if (value === 'settings') openSettings()
     if (value === 'copy-url' && resource.value) {
       if (await copyText(`https://${resource.value.domain}`))
         toast.success('URL copied.', { closable: true })

@@ -175,28 +175,26 @@
           </fieldset>
         </PanelBody>
         <PanelFooter>
-          <div class="flex w-full justify-end gap-(--spacing-xs)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              @click="open = false"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            @click="open = false"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            icon="az az-send"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ copy.sendInvitation }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              type="submit"
-              variant="primary"
-              icon="az az-send"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ copy.sendInvitation }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

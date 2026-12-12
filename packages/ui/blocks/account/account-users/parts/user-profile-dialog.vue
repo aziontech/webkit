@@ -86,21 +86,19 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
-          <Button
-            :label="copy.close"
-            variant="outline"
-            size="medium"
-            @click="open = false"
-          />
-          <Button
-            v-if="pending && !pending.owner"
-            :label="copy.editRole"
-            variant="primary"
-            size="medium"
-            @click="emit('edit-role', pending)"
-          />
-        </div>
+        <Button
+          :label="copy.close"
+          variant="outline"
+          size="medium"
+          @click="open = false"
+        />
+        <Button
+          v-if="pending && !pending.owner"
+          :label="copy.editRole"
+          variant="primary"
+          size="medium"
+          @click="emit('edit-role', pending)"
+        />
       </PanelFooter>
     </DialogContent>
   </Dialog>

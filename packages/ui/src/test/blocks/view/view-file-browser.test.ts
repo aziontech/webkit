@@ -5,7 +5,10 @@ import {
   type AzionStorageObjectsResponse,
   toFileBrowserEntries
 } from '../../../../blocks/view/view-file-browser/azion-storage'
+import BucketList from '../../../../blocks/view/view-file-browser/parts/bucket-list.vue'
 import SelectionBar from '../../../../blocks/view/view-file-browser/parts/selection-bar.vue'
+import { sampleBuckets } from '../../../../blocks/view/view-file-browser/sample'
+import Buckets from '../../../../blocks/view/view-file-browser/variants/buckets.vue'
 import EmptyFolder from '../../../../blocks/view/view-file-browser/variants/empty.vue'
 import InsideAFolder from '../../../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
 import ViewFileBrowser from '../../../../blocks/view/view-file-browser/view-file-browser.vue'
@@ -255,5 +258,136 @@ describe('view/view-file-browser selection bar (A8-B04-9)', () => {
     const move = view.getByRole('button', { name: /Move/ })
     expect(move.getAttribute('aria-disabled')).toBe('true')
     expect(move.getAttribute('title')).toBe("Folders can't be moved. Select one or more files.")
+  })
+})
+
+describe('view/view-file-browser bucket list (decision 21)', () => {
+  const bucketNames = () =>
+    Array.from(document.body.querySelectorAll('tbody tr')).map((row) =>
+      nameOf(row.querySelector('[role=rowheader], td'))
+    )
+
+  const openDelete = async (name: string) => {
+    const actions = await waitFor(() => {
+      const button = document.body.querySelector<HTMLElement>(
+        `button[aria-label="Actions for ${name}"]`
+      )
+      expect(button).not.toBeNull()
+      return button!
+    })
+    await fireEvent.click(actions)
+    const item = await waitFor(() => {
+      const el = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+        (node) => node.textContent?.trim() === 'Delete'
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    await fireEvent.click(item)
+    const dialog = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    await fireEvent.update(dialog.querySelector<HTMLInputElement>('input')!, name)
+    const confirm = Array.from(dialog.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Delete bucket'
+    )!
+    await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
+    return confirm
+  }
+
+  it('lists every bucket with its size, region and created date, the name linking to its files', async () => {
+    const view = render(Buckets)
+    await waitFor(() => expect(bucketNames()).toHaveLength(sampleBuckets.length))
+    const headers = Array.from(view.container.querySelectorAll('th')).map(
+      (th) => th.textContent?.replace('Sort by', '').trim() ?? ''
+    )
+    expect(headers).toEqual(expect.arrayContaining(['Name', 'Size', 'Region', 'Created']))
+    const link = view.getByRole('link', { name: /acme-assets/ })
+    expect(link.getAttribute('href')).toBe('/object-storage/acme-assets')
+    expect(view.container.textContent).toContain('Europe (Frankfurt)')
+    expect(view.getAllByTestId('file-size').length).toBe(sampleBuckets.length)
+  })
+
+  it('sorts Size on bytes, not on the display string', async () => {
+    const view = render(BucketList, { props: { buckets: sampleBuckets } })
+    const head = Array.from(view.container.querySelectorAll('th')).find((th) =>
+      th.textContent?.includes('Size')
+    )
+    await fireEvent.click(head!.querySelector('button')!)
+    const bySize = [...sampleBuckets].sort((a, b) => a.bytes - b.bytes).map((b) => b.name)
+    await waitFor(() => expect([bySize, [...bySize].reverse()]).toContainEqual(bucketNames()))
+  })
+
+  it('emits open from the row menu and create from the heading', async () => {
+    const view = render(BucketList, { props: { buckets: sampleBuckets } })
+    await fireEvent.click(view.getByRole('button', { name: 'Create bucket' }))
+    expect(view.emitted('create')).toHaveLength(1)
+    await fireEvent.click(
+      await waitFor(() => view.getByRole('button', { name: 'Actions for docs-site' }))
+    )
+    const open = await waitFor(() => {
+      const el = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+        (node) => node.textContent?.trim() === 'Open'
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    await fireEvent.click(open)
+    const [event, bucket] = view.emitted('open')!.at(-1) as [Event, { name: string }]
+    expect(event).toBeInstanceOf(Event)
+    expect(bucket.name).toBe('docs-site')
+  })
+
+  it('removes a sample bucket after its typed confirmation', async () => {
+    const view = render(BucketList)
+    await fireEvent.click(await openDelete('staging-uploads'))
+    const [, bucket] = view.emitted('delete')!.at(-1) as [Event, { name: string }]
+    expect(bucket.name).toBe('staging-uploads')
+    await waitFor(() => expect(bucketNames()).not.toContain('staging-uploads'))
+  })
+
+  it('closes the dialog once the app drops the bucket it was asked to delete', async () => {
+    const view = render(BucketList, { props: { buckets: sampleBuckets } })
+    await fireEvent.click(await openDelete('docs-site'))
+    expect(view.emitted('delete')).toHaveLength(1)
+    expect(document.body.querySelector('[role=alertdialog]')).not.toBeNull()
+    await view.rerender({ buckets: sampleBuckets.filter((bucket) => bucket.name !== 'docs-site') })
+    await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+  })
+
+  it('keeps the dialog open on a refused delete and closes it when the next delete ends', async () => {
+    const view = render(BucketList, { props: { buckets: sampleBuckets } })
+    await fireEvent.click(await openDelete('docs-site'))
+    await view.rerender({ buckets: sampleBuckets, deleting: true })
+    await view.rerender({
+      buckets: sampleBuckets,
+      deleting: false,
+      deleteError: 'The bucket is not empty.'
+    })
+    const dialog = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+    expect(dialog).not.toBeNull()
+    expect(dialog!.textContent).toContain('The bucket is not empty.')
+    await view.rerender({ buckets: sampleBuckets, deleting: true, deleteError: '' })
+    await view.rerender({ buckets: sampleBuckets, deleting: false, deleteError: '' })
+    await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+  })
+
+  it('keeps the heading and offers the only Create bucket when the account has none', async () => {
+    const view = render(BucketList, { props: { buckets: [] } })
+    await waitFor(() => expect(view.getByText('No buckets yet')).toBeTruthy())
+    expect(view.getAllByRole('button', { name: 'Create bucket' })).toHaveLength(1)
+    expect(view.container.querySelector('table')).toBeNull()
+  })
+
+  it('shows the error with Retry in place of the table and reads copy from labels', async () => {
+    const view = render(BucketList, {
+      props: { error: "Couldn't load the buckets.", labels: { title: 'Armazenamento' } }
+    })
+    expect(view.getByText('Armazenamento')).toBeTruthy()
+    expect(view.container.querySelector('tr')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
   })
 })

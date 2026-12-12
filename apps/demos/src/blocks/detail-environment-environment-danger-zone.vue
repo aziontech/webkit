@@ -59,6 +59,7 @@
             :title="copy.deleteEnvironment"
             :description="copy.deleteDescription(name)"
             variant="compact"
+            stackable
           >
             <Button
               :label="copy.deleteEnvironment"

@@ -3,7 +3,7 @@
   "name": "AccountChangePlanDrawer",
   "title": "Blocks/Account/AccountChangePlanDrawer",
   "surface": "app",
-  "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.",
+  "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer Change opens a `PaymentCardForm` (card number, expiry and security code, name on card, country), checked before Update and Upgrade; a declined card lands in an `Alert` over it with focus on the number, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList`, `PaymentCardForm` and `Button`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -33,7 +33,9 @@
     "accept terms",
     "checkout de upgrade",
     "change my plan",
-    "upgrade plan drawer"
+    "upgrade plan drawer",
+    "change card at checkout",
+    "payment card form"
   ],
   "skills": [
     "azion-ui-navigation",

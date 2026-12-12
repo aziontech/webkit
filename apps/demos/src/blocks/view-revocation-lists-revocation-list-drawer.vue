@@ -291,31 +291,29 @@
         </div>
 
         <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              type="button"
-              :label="copy.cancel"
-              variant="outline"
-              size="medium"
-              :disabled="loading"
-              @click="onOpenChange(false)"
+          <Button
+            type="button"
+            :label="copy.cancel"
+            variant="outline"
+            size="medium"
+            :disabled="loading"
+            @click="onOpenChange(false)"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            type="submit"
+            :loading="loading"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ replacing ? copy.replaceList : copy.createRevocationList }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
             />
-            <Button
-              variant="primary"
-              size="medium"
-              type="submit"
-              :loading="loading"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            >
-              {{ replacing ? copy.replaceList : copy.createRevocationList }}
-              <Kbd
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          </Button>
         </PanelFooter>
       </form>
     </DrawerContent>

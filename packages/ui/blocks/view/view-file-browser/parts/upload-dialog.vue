@@ -122,22 +122,20 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
-          <Button
-            :label="copy.cancel"
-            variant="outline"
-            size="medium"
-            @click="open = false"
-          />
-          <Button
-            :label="copy.uploadCount(pickable.length)"
-            variant="primary"
-            size="medium"
-            icon="az az-upload"
-            :disabled="!pickable.length"
-            @click="startUpload"
-          />
-        </div>
+        <Button
+          :label="copy.cancel"
+          variant="outline"
+          size="medium"
+          @click="open = false"
+        />
+        <Button
+          :label="copy.uploadCount(pickable.length)"
+          variant="primary"
+          size="medium"
+          icon="az az-upload"
+          :disabled="!pickable.length"
+          @click="startUpload"
+        />
       </PanelFooter>
     </DialogContent>
   </Dialog>

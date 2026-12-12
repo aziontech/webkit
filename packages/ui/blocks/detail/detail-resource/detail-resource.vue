@@ -14,7 +14,7 @@
   import { sampleResource } from './sample'
 
   /** A tab of the resource page. */
-  export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments'
+  export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments' | 'settings'
 
   /** The resource the page shows. */
   export interface ResourceDetailResource {

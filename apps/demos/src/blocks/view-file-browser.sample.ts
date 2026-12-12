@@ -1,3 +1,4 @@
+import type { StorageBucket } from './view-file-browser.buckets'
 import type { FileBrowserEntry, FileBrowserTransfer } from './view-file-browser.vue'
 
 const KB = 1024
@@ -70,4 +71,39 @@ export const sampleTransfers: FileBrowserTransfer[] = [
   { id: 'u-3', name: 'styles.css', size: 52_100, status: 'running', progress: 12, target: '' },
   { id: 'u-4', name: 'intro.mp4', size: 96_400_000, status: 'pending', target: '' },
   { id: 'u-5', name: 'hero.webp', size: 1_482_000, status: 'pending', target: '' }
+]
+
+const GB = 1024 * MB
+
+export const sampleBuckets: StorageBucket[] = [
+  {
+    name: 'acme-assets',
+    bytes: Math.round(1.84 * GB),
+    region: 'US East (Washington)',
+    createdAt: '2026-03-14T15:02:41Z'
+  },
+  {
+    name: 'acme-store-media',
+    bytes: Math.round(12.6 * GB),
+    region: 'US East (Washington)',
+    createdAt: '2026-01-08T10:45:00Z'
+  },
+  {
+    name: 'docs-site',
+    bytes: Math.round(214.3 * MB),
+    region: 'Europe (Frankfurt)',
+    createdAt: '2026-05-02T08:30:12Z'
+  },
+  {
+    name: 'site-backups',
+    bytes: Math.round(48.2 * GB),
+    region: 'US West (Oregon)',
+    createdAt: '2025-11-20T21:14:09Z'
+  },
+  {
+    name: 'staging-uploads',
+    bytes: Math.round(3.1 * MB),
+    region: 'Europe (Frankfurt)',
+    createdAt: '2026-06-18T13:05:44Z'
+  }
 ]

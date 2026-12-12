@@ -5,7 +5,10 @@
   import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
   import { sampleProject } from '../blocks/edit-resource.sample'
-  import EditResource, { type EditResourceProject } from '../blocks/edit-resource.vue'
+  import EditResource, {
+    type EditResourceProject,
+    type EditResourceTab
+  } from '../blocks/edit-resource.vue'
   import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { findResource, updateResource } from '../lib/store'
 
@@ -24,10 +27,10 @@
     active: record?.status === 'Live'
   })
 
-  const tab = computed({
-    get: () => 'main-settings',
-    set: (value: string) => {
-      if (value === 'main-settings' || !record) return
+  const tab = computed<EditResourceTab>({
+    get: (): EditResourceTab => 'settings',
+    set: (value: EditResourceTab) => {
+      if (value === 'settings' || !record) return
       router.push({ path: `/app/resources/${record.id}`, state: { tab: value } })
     }
   })

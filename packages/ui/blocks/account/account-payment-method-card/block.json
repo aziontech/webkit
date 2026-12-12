@@ -4,7 +4,7 @@
   "title": "Blocks/Account/AccountPaymentMethodCard",
   "surface": "app",
   "kind": "fragment",
-  "summary": "The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update. The drawer disables it while the upgrade is submitting. Built from `Card`, `Field` with `Input` and `Select`, `Alert`, `Button` and `PaymentBrand` (the monochrome card-brand plate in theme tokens).",
+  "summary": "The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update. The drawer disables it while the upgrade is submitting. Built from `Card`, `PaymentCardForm` (number, expiry and security code, name on card, country), `Alert`, `Button` and `PaymentBrand` (the monochrome card-brand plate in theme tokens).",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -21,7 +21,9 @@
     "dados do cartão",
     "payment method card",
     "update card",
-    "alterar cartão"
+    "alterar cartão",
+    "card entry form",
+    "payment card form"
   ],
   "skills": ["azion-ui-form", "azion-ui-errors"],
   "primary": {
@@ -38,7 +40,7 @@
   "variants": [
     {
       "name": "Editing",
-      "summary": "After Change: cardholder, country, number, expiry and security code over the PCI notice, with Cancel and Update stacked below sm.",
+      "summary": "After Change: `PaymentCardForm` (card number, expiry and security code, name on card, country) over the PCI notice, with Cancel and Update stacked below sm.",
       "file": "variants/editing.vue"
     },
     {

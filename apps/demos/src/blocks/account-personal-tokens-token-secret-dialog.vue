@@ -95,14 +95,12 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end">
-          <Button
-            :label="copied ? copy.done : copy.iCopiedToken"
-            variant="primary"
-            size="medium"
-            @click="closeReveal"
-          />
-        </div>
+        <Button
+          :label="copied ? copy.done : copy.iCopiedToken"
+          variant="primary"
+          size="medium"
+          @click="closeReveal"
+        />
       </PanelFooter>
     </DialogContent>
   </Dialog>

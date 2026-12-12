@@ -167,6 +167,25 @@ describe('account/account-onboarding-form', () => {
     ).toBe('Meta+Enter Control+Enter')
   })
 
+  it('checks the new card with PaymentCardForm before Update keeps it', async () => {
+    const view = render(Plan)
+    await userEvent.click(view.getByRole('radio', { name: /Pro plan/ }))
+    const drawer = await view.findByRole('dialog', { name: 'Upgrade to Pro' })
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Change' }))
+    const number = await within(drawer).findByLabelText(/^Card number/)
+    await waitFor(() => expect(document.activeElement).toBe(number))
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Update' }))
+    await waitFor(() =>
+      expect(within(drawer).getAllByText('This field is required.')).toHaveLength(4)
+    )
+    await userEvent.type(number, '4242424242424242')
+    await userEvent.type(within(drawer).getByLabelText(/^Expiration date/), '1230')
+    await userEvent.type(within(drawer).getByLabelText(/^Security code/), '123')
+    await userEvent.type(within(drawer).getByLabelText(/^Name on card/), 'Jane Doe')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Update' }))
+    await waitFor(() => expect(drawer.textContent).toContain('Ending in 4242'))
+  })
+
   it('ends on Create organization, which asks for both answers first', async () => {
     const view = render(Profile)
     const create = await view.findByRole('button', { name: 'Create organization' })

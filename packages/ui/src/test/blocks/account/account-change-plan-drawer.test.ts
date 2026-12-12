@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import AccountChangePlanDrawer from '../../../../blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue'
 import Checkout from '../../../../blocks/account/account-change-plan-drawer/variants/checkout.vue'
@@ -165,6 +166,43 @@ describe('account-change-plan-drawer', () => {
       address: { city: 'San Francisco' }
     })
     expect(document.body.textContent).toContain('Upgrade to Pro')
+  })
+
+  it('changes the card through PaymentCardForm, checking it before Update', async () => {
+    const view = render(AccountChangePlanDrawer, {
+      props: { upgradeOpen: true, cardLast4: '4242' }
+    })
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Ending in 4242')
+      return dialog() as HTMLElement
+    })
+    await fireEvent.click(buttonByText('Change', panel))
+    const number = await waitFor(() => {
+      const input = view.getByLabelText(/^Card number/)
+      expect(document.activeElement).toBe(input)
+      return input as HTMLInputElement
+    })
+    expect(panel.querySelector('[data-slot="payment-card-form"]')).not.toBeNull()
+    await fireEvent.click(buttonByText('Update', panel))
+    await waitFor(() => expect(view.getAllByText('This field is required.')).toHaveLength(4))
+    expect(document.activeElement).toBe(number)
+    await userEvent.type(number, '5555555555554444')
+    await userEvent.type(view.getByLabelText(/^Expiration date/), '1230')
+    await userEvent.type(view.getByLabelText(/^Security code/), '123')
+    await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane Doe')
+    await fireEvent.click(buttonByText('Update', panel))
+    await waitFor(() => expect(panel.textContent).toContain('Ending in 4444'))
+    expect(panel.querySelector('[data-brand="mastercard"]')).not.toBeNull()
+    expect(panel.querySelector('[data-slot="payment-card-form"]')).toBeNull()
+  })
+
+  it('opens the card form under the declined alert, with the number focused', async () => {
+    const view = render(AccountChangePlanDrawer, { props: { upgradeOpen: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await view.rerender({ declined: true })
+    await waitFor(() => expect(dialog()?.textContent).toContain('The card was declined'))
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
+    expect(view.getByLabelText(/^Card number/).getAttribute('aria-invalid')).not.toBe('true')
   })
 })
 

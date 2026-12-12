@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
   import EmptyState from '@aziontech/ui/empty-state'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -38,12 +39,6 @@
     { accessorKey: 'certificate', header: copy.value.columnCertificate, grow: 2, narrow: false },
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 160 }
   ])
-  const loadingDomains: EnvironmentDomain[] = Array.from({ length: 3 }, (_, index) => ({
-    id: `loading-${index}`,
-    name: '',
-    certificate: '',
-    status: 'pending'
-  }))
 </script>
 
 <template>
@@ -99,13 +94,16 @@
     >
       <template #default>
         <DataTable
-          :data="loading ? loadingDomains : domains"
+          :data="domains"
           :columns="columns"
           row-key="id"
           :loading="loading"
           :bordered="false"
           :aria-label="copy.domains"
         >
+          <template #loading>
+            <DataTableSkeleton :rows="3" />
+          </template>
           <template #cell-name="{ value }">
             <TableCellLink
               :label="value"

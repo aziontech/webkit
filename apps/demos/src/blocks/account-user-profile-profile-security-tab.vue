@@ -229,6 +229,7 @@
           <SettingsRow
             :title="copy.personalTokens"
             variant="compact"
+            stackable
           >
             <template #description>
               {{ copy.tokensActive(policy.activeTokensCount) }}

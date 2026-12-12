@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
   import EmptyState from '@aziontech/ui/empty-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
@@ -26,18 +27,7 @@
 
   const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
 
-  const rows = computed<AlertsDashboardEntity[]>(() =>
-    props.loading && !props.entities.length
-      ? Array.from({ length: TOP_ENTITIES }, (_, index) => ({
-          id: `loading-${index}`,
-          name: '',
-          type: '',
-          score: 0,
-          level: 'info',
-          alerts: 0
-        }))
-      : props.entities.slice(0, TOP_ENTITIES)
-  )
+  const rows = computed<AlertsDashboardEntity[]>(() => props.entities.slice(0, TOP_ENTITIES))
 
   const entityColumns = computed<TableColumn[]>(() => [
     {
@@ -83,6 +73,9 @@
     bordered
     :loading="loading"
   >
+    <template #loading>
+      <DataTableSkeleton :rows="TOP_ENTITIES" />
+    </template>
     <template #cell-type="{ row }">
       <TableCellCategory :label="row.type" />
     </template>

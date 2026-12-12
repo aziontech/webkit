@@ -1,22 +1,14 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Field from '@aziontech/ui/field'
-  import Input from '@aziontech/ui/input'
-  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
-  import { computed } from 'vue'
+  import PaymentCardForm from '@aziontech/ui/payment-card-form'
+  import { computed, useTemplateRef } from 'vue'
 
   import type { PaymentMethodCardValues } from '../account-payment-method-card.vue'
   import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
-  import type {
-    PaymentMethodCardErrors,
-    PaymentMethodCardField,
-    PaymentMethodCardIds
-  } from '../use-account-payment-method-card'
+  import type { PaymentMethodFormHandle } from '../use-account-payment-method-card'
 
   export interface PaymentMethodFormProps {
-    /** The ids of the fields, unique per card. */
-    ids: PaymentMethodCardIds
     /** Disables the form and Update. */
     disabled?: boolean
     /** The new card is being saved: Update spins and the form is locked. */
@@ -40,28 +32,23 @@
   }>()
 
   const form = defineModel<PaymentMethodCardValues>('form', { required: true })
-  const errors = defineModel<PaymentMethodCardErrors>('errors', { required: true })
 
   const copy = computed<PaymentMethodCardCopy>(() => ({
     ...PAYMENT_METHOD_CARD_COPY,
     ...props.labels
   }))
 
-  const countryOptions = computed<SelectOptionItem[]>(() => [
-    { value: 'Brazil', label: copy.value.countryBrazil },
-    { value: 'Canada', label: copy.value.countryCanada },
-    { value: 'Germany', label: copy.value.countryGermany },
-    { value: 'Japan', label: copy.value.countryJapan },
-    { value: 'United Kingdom', label: copy.value.countryUnitedKingdom },
-    { value: 'United States', label: copy.value.countryUnitedStates }
-  ])
-
   const locked = computed(() => props.disabled || props.loading)
 
-  const fieldState = (field: PaymentMethodCardField) => ({
-    required: true,
-    invalid: !!errors.value[field]
-  })
+  const cardFormEl = useTemplateRef<InstanceType<typeof PaymentCardForm>>('cardFormEl')
+
+  const handle: PaymentMethodFormHandle = {
+    validate: () => cardFormEl.value?.validate() ?? false,
+    reset: () => cardFormEl.value?.reset(),
+    focus: () => cardFormEl.value?.focus()
+  }
+
+  defineExpose(handle)
 </script>
 
 <template>
@@ -77,86 +64,19 @@
       size="small"
       :label="error"
     />
-    <fieldset
-      class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
+    <PaymentCardForm
+      ref="cardFormEl"
+      :model-value="form"
+      @update:model-value="(next: PaymentMethodCardValues) => Object.assign(form, next)"
+      :legend="copy.legend"
       :disabled="locked"
-    >
-      <legend class="sr-only">{{ copy.legend }}</legend>
-      <Field v-bind="fieldState('holder')">
-        <Field.Label :for="ids.holder">{{ copy.holder }}</Field.Label>
-        <Input
-          :id="ids.holder"
-          v-model="form.holder"
-          name="cardholderName"
-          size="large"
-          :placeholder="copy.holderPlaceholder"
-          autocomplete="cc-name"
-          @update:model-value="errors.holder = ''"
-        />
-        <Field.Description v-if="errors.holder">{{ errors.holder }}</Field.Description>
-      </Field>
-      <Field>
-        <Field.Label :for="ids.country">{{ copy.country }}</Field.Label>
-        <Select
-          :options="countryOptions"
-          v-model="form.country"
-          :placeholder="copy.countryPlaceholder"
-          size="large"
-        >
-          <Select.Trigger :id="ids.country" />
-          <Select.Content />
-        </Select>
-      </Field>
-      <Field v-bind="fieldState('number')">
-        <Field.Label :for="ids.number">{{ copy.number }}</Field.Label>
-        <Input
-          :id="ids.number"
-          v-model="form.number"
-          name="cardNumber"
-          size="large"
-          placeholder="1234 5678 9012 3456"
-          autocomplete="cc-number"
-          inputmode="numeric"
-          @update:model-value="errors.number = ''"
-        />
-        <Field.Description v-if="errors.number">{{ errors.number }}</Field.Description>
-      </Field>
-      <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
-        <Field v-bind="fieldState('expiry')">
-          <Field.Label :for="ids.expiry">{{ copy.expiry }}</Field.Label>
-          <Input
-            :id="ids.expiry"
-            v-model="form.expiry"
-            name="cardExpiry"
-            size="large"
-            :placeholder="copy.expiryPlaceholder"
-            autocomplete="cc-exp"
-            inputmode="numeric"
-            @update:model-value="errors.expiry = ''"
-          />
-          <Field.Description>{{ errors.expiry || copy.expiryHint }}</Field.Description>
-        </Field>
-        <Field v-bind="fieldState('code')">
-          <Field.Label :for="ids.code">{{ copy.code }}</Field.Label>
-          <Input
-            :id="ids.code"
-            v-model="form.code"
-            name="cardSecurityCode"
-            size="large"
-            placeholder="123"
-            autocomplete="cc-csc"
-            inputmode="numeric"
-            @update:model-value="errors.code = ''"
-          />
-          <Field.Description>{{ errors.code || copy.codeHint }}</Field.Description>
-        </Field>
-      </div>
-      <Alert
-        severity="info"
-        size="small"
-        :label="copy.pciNotice"
-      />
-    </fieldset>
+      size="large"
+    />
+    <Alert
+      severity="info"
+      size="small"
+      :label="copy.pciNotice"
+    />
     <div class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:justify-end">
       <div class="w-full sm:w-fit">
         <Button

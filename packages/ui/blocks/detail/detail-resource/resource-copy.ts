@@ -6,6 +6,7 @@ export const RESOURCE_COPY = {
   tabVersions: 'Versions',
   tabBuild: 'Build',
   tabDeployments: 'Deployments',
+  tabSettings: 'Settings',
   tabLoadsOnOpen: (tab: string) => `${tab} loads when you open its tab.`,
   openTab: (tab: string) => `Open ${tab}`,
   retry: 'Retry',
@@ -249,7 +250,8 @@ export const resourceTabsOf = (
   { value: 'overview', label: copy.tabOverview },
   { value: 'versions', label: copy.tabVersions },
   { value: 'build', label: copy.tabBuild },
-  { value: 'deployments', label: copy.tabDeployments }
+  { value: 'deployments', label: copy.tabDeployments },
+  { value: 'settings', label: copy.tabSettings }
 ]
 
 /** One run of a hint sentence: plain text, or the slot a placeholder marks. */

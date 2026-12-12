@@ -242,7 +242,7 @@ export const BEHAVIOR_ROW_CLASS =
 
 export const DRAG_HANDLE_CLASS =
   'inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-(--shape-button) text-(--text-muted) outline-none transition-colors ' +
-  'hover:bg-(--bg-hover) hover:text-(--text-default) focus-visible:ring-2 focus-visible:ring-(--ring-color) active:cursor-grabbing motion-reduce:transition-none'
+  'hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring active:cursor-grabbing motion-reduce:transition-none'
 
 export const ruleFormFactory = () => {
   let nextId = 0

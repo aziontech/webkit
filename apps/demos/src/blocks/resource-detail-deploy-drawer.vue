@@ -53,19 +53,17 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
-          <Button
-            :label="copy.cancel"
-            variant="outline"
-            @click="open = false"
-          />
-          <Button
-            :label="copy.deploy"
-            variant="primary"
-            icon="az az-cloud-upload"
-            @click="(event: MouseEvent) => emit('deploy', event)"
-          />
-        </div>
+        <Button
+          :label="copy.cancel"
+          variant="outline"
+          @click="open = false"
+        />
+        <Button
+          :label="copy.deploy"
+          variant="primary"
+          icon="az az-cloud-upload"
+          @click="(event: MouseEvent) => emit('deploy', event)"
+        />
       </PanelFooter>
     </DrawerContent>
   </Drawer>

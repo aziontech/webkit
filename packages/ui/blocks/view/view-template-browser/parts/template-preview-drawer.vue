@@ -106,25 +106,23 @@ npm run dev</code></pre>
       </PanelBody>
 
       <PanelFooter>
-        <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-          <Button
-            :label="copy.viewRepository"
-            :aria-label="copy.viewRepositoryAriaLabel"
-            icon="az az-external-link"
-            icon-position="trailing"
-            variant="outline"
-            size="medium"
-            :href="`https://example.com/${template.repository}`"
-            target="_blank"
-          />
-          <Button
-            :label="copy.deploy"
-            icon="az az-cloud-upload"
-            variant="primary"
-            size="medium"
-            :href="`/create/deploy?template=${template.id}`"
-          />
-        </div>
+        <Button
+          :label="copy.viewRepository"
+          :aria-label="copy.viewRepositoryAriaLabel"
+          icon="az az-external-link"
+          icon-position="trailing"
+          variant="outline"
+          size="medium"
+          :href="`https://example.com/${template.repository}`"
+          target="_blank"
+        />
+        <Button
+          :label="copy.deploy"
+          icon="az az-cloud-upload"
+          variant="primary"
+          size="medium"
+          :href="`/create/deploy?template=${template.id}`"
+        />
       </PanelFooter>
     </DrawerContent>
   </Drawer>

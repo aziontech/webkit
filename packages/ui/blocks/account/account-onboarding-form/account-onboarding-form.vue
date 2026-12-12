@@ -18,6 +18,7 @@
   import OrganizationStep from './parts/organization-step.vue'
   import ProfileStep from './parts/profile-step.vue'
   import UpgradeDrawer from './parts/upgrade-drawer.vue'
+  import type { OnboardingFormCard } from './parts/upgrade-payment-card.vue'
   import { sampleAccount, samplePlans } from './sample'
 
   /** How often a paid plan is billed. */
@@ -169,7 +170,11 @@
   const planSubmitted = ref(false)
   const period = ref<OnboardingFormBillingPeriod>('yearly')
   const editing = ref(false)
-  const card = reactive({ last4: account.value.cardLast4, ...blankCard })
+  const card = ref<OnboardingFormCard>({
+    last4: account.value.cardLast4,
+    brand: 'visa',
+    value: blankCard()
+  })
   const address = reactive({ useAccountInformation: true, ...account.value.address })
 
   const upgrade = computed(() =>
