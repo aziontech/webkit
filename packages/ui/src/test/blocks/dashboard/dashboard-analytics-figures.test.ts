@@ -64,6 +64,17 @@ describe('dashboard/dashboard-analytics figures', () => {
     expect(colours.get('5xx')).toBe('danger')
   })
 
+  it('names each status-class filter with the noun the copy writes, never a lowercased title', () => {
+    const filtered = products
+      .flatMap((product) => (product.views ?? []).flatMap((view) => view.breakdowns))
+      .filter((breakdown) => breakdown.classes)
+    expect(filtered.length).toBeGreaterThan(0)
+    for (const breakdown of filtered) expect(breakdown.noun, breakdown.id).toBeTruthy()
+    expect(ANALYTICS_COPY.filterByStatusClass(ANALYTICS_COPY.statusUpstreamNoun)).toBe(
+      'Filter status and upstream status by status class'
+    )
+  })
+
   it('stacks every multi-class Status codes chart, so 4xx and 5xx are not flat on the 2xx scale', () => {
     const all = [...products.flatMap((product) => product.panels), ...overviewHighlights]
     const statusCharts = all.filter(

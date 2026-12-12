@@ -12,6 +12,8 @@ import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-cop
 export interface TopologyTarget {
   /** The kind of resource the slot takes, such as Firewall. */
   kind: string
+  /** The kind as it reads inside a sentence, such as firewall. */
+  noun: string
   /** The kind glyph class. */
   icon: string
   /** The resources the slot can bind. */
@@ -78,7 +80,7 @@ export interface UseTopologyStagingReturn {
   deploy: () => Promise<void>
 }
 
-const emptyTarget: TopologyTarget = { kind: '', icon: '', options: [] }
+const emptyTarget: TopologyTarget = { kind: '', noun: '', icon: '', options: [] }
 
 const targetOf = (targets: Record<string, TopologyTarget>, key: string): TopologyTarget =>
   targets[key] ?? emptyTarget
@@ -106,7 +108,7 @@ function topologySlotNode(
       status: removing ? copy.staged : '',
       severity: removing ? 'warning' : 'neutral',
       dashed: true,
-      message: removing ? copy.deployToRemove(target.kind.toLowerCase()) : target.unbound
+      message: removing ? copy.deployToRemove(target.noun) : target.unbound
     }
   }
   return {
@@ -116,8 +118,7 @@ function topologySlotNode(
     status: pick === undefined ? copy.active : copy.staged,
     severity: pick === undefined ? 'success' : 'warning',
     dashed: pick !== undefined,
-    message:
-      pick === undefined ? target.bound || '' : copy.deployToApply(target.kind.toLowerCase()),
+    message: pick === undefined ? target.bound || '' : copy.deployToApply(target.noun),
     fields: pick === undefined ? target.fields : undefined
   }
 }
@@ -187,7 +188,7 @@ function stagingEdits(
   const bind = (key: string, value: string) => {
     if (value === deployed[key]) delete staged[key]
     else staged[key] = value
-    stagedNote.value = copy.stagedOn(value, targetOf(targets, key).kind.toLowerCase())
+    stagedNote.value = copy.stagedOn(value, targetOf(targets, key).noun)
   }
   const unbind = (key: string) => {
     if (staged[key] !== undefined && staged[key] !== '') delete staged[key]
@@ -195,7 +196,7 @@ function stagingEdits(
     stagedNote.value = copy.stagedForRemoval(targetOf(targets, key).kind)
   }
   const createTarget = (key: string) => {
-    stagedNote.value = copy.opensCreateFlow(targetOf(targets, key).kind.toLowerCase())
+    stagedNote.value = copy.opensCreateFlow(targetOf(targets, key).noun)
   }
   return { bind, unbind, createTarget }
 }

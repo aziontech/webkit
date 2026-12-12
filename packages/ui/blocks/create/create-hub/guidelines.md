@@ -22,11 +22,11 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` to Home, the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` alone on the right. No sidebar.
+The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` that emits `back` (the page routes to Home), the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` alone on the right. No sidebar.
 
 ### B. Page heading — `PageHeader` (required)
 
-`PageHeader` at `size="large"`. The description says what the page offers in one sentence and ends with inline file and folder `Button`s at `variant="link"` that open the system picker through `useFilePicker` (one for files, one with `directory` for a folder). Picking hands the files to the Upload a project flow (`create/create-deploy-template` Upload); the block announces it with an info toast. Dropping a folder is the job of `state/state-project-intake`; this page does not claim it. They are link-coloured and underline only on hover, like the rest of the console's text actions.
+`PageHeader` at `size="large"`. The description says what the page offers in one sentence and ends with inline file and folder `Button`s at `variant="link"` that open the system picker through `useFilePicker` (one for files, one with `directory` for a folder). Picking emits `upload` with the event and the picked files, and the block does nothing else: the page that renders it owns the next step, such as the Upload state of `create/create-deploy-template` or an info toast. Dropping a folder is the job of `state/state-project-intake`; this page does not claim it. They are link-coloured and underline only on hover, like the rest of the console's text actions.
 
 ### C. Git connect — `EmptyState`, `Button`, `Alert`, `Link` (required until connected)
 
@@ -65,6 +65,7 @@ The block takes its accounts, repositories and templates through props and emits
 
 | Event          | Payload               | When                                                                       |
 | -------------- | --------------------- | -------------------------------------------------------------------------- |
+| `back`         | `(event)`             | The back `IconButton` in the header; route to Home.                        |
 | `connect`      | `(event)`             | Continue with GitHub, the first time and on a retry after an error.        |
 | `update:scope` | `(value)`             | Another account was selected in the scope `Select`; load its repositories. |
 | `retry`        | `(event)`             | Retry in the repositories error alert.                                     |
@@ -97,6 +98,8 @@ To go live, render the block from a page that owns the GitHub requests and pass 
     @connect="connect"
     @retry="refresh"
     @import="(event, repository) => openImport(repository)"
+    @upload="(event, files) => startUpload(files)"
+    @back="router.push('/home')"
   />
 </template>
 ```

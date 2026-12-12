@@ -66,6 +66,7 @@
   })
 
   const emit = defineEmits<{
+    back: [event: MouseEvent]
     connect: [event: MouseEvent]
     retry: [event: MouseEvent]
     import: [event: MouseEvent, repository: CreateHubRepository]
@@ -125,6 +126,7 @@
             :aria-label="copy.backToHome"
             variant="outline"
             size="small"
+            @click="(event: MouseEvent) => emit('back', event)"
           />
           <AppHeader.Brand
             :href="homeHref"

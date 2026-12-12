@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import CreateHub from '../../../../blocks/create/create-hub/create-hub.vue'
 import { sampleAccounts } from '../../../../blocks/create/create-hub/sample'
@@ -101,6 +101,43 @@ describe('create-hub', () => {
     expect(screen.getByText('GitHub did not answer.')).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }))
     expect(view.emitted<unknown[]>('connect')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('emits back from the header back control', async () => {
+    const view = render(CreateHub)
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to home' }))
+    expect(view.emitted<unknown[]>('back')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it.each([
+    ['file', false],
+    ['folder', true]
+  ])('emits upload with the files picked through the %s button', async (name, directory) => {
+    const inputs: HTMLInputElement[] = []
+    const createElement = document.createElement.bind(document)
+    const spy = vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+      const element = createElement(tag)
+      if (tag === 'input') {
+        vi.spyOn(element as HTMLInputElement, 'click').mockImplementation(() => {})
+        inputs.push(element as HTMLInputElement)
+      }
+      return element
+    }) as typeof document.createElement)
+    const view = render(CreateHub)
+    await fireEvent.click(screen.getByRole('button', { name }))
+    spy.mockRestore()
+    const input = inputs.find((element) => element.type === 'file')
+    if (!input) throw new Error('no file input')
+    expect(input.webkitdirectory).toBe(directory)
+    const file = new File(['<h1>Acme</h1>'], 'index.html', { type: 'text/html' })
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change'))
+    await vi.waitFor(() => expect(view.emitted<unknown[]>('upload')).toHaveLength(1))
+    const [event, files] = view.emitted<unknown[]>('upload')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(files).toEqual([file])
   })
 
   it('renames its headings and import buttons through labels', () => {

@@ -269,7 +269,7 @@
               :search-label="breakdown.search"
               :format-count="formatters.count"
               :filters="breakdown.classes ? classOptions : []"
-              :filter-label="copy.filterByStatusClass(breakdown.title)"
+              :filter-label="copy.filterByStatusClass(breakdown.noun ?? breakdown.title)"
               :labels="labels"
             />
           </MetricCard>

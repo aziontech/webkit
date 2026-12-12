@@ -17,6 +17,10 @@ const vue = new RuleTester({
   }
 })
 
+const ts = new RuleTester({
+  languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: 'module' }
+})
+
 const sfc = (imports, template, script = '') =>
   `<script setup lang="ts">\n${imports.map((i) => `import ${i[0]} from '@aziontech/ui/${i[1]}'`).join('\n')}\n${script}\n</script>\n<template>${template}</template>\n`
 
@@ -81,6 +85,46 @@ test('no-case-in-label', async () => {
       {
         code: sfc([], '<EmptyState :title="plural.toUpperCase()" />'),
         errors: [{ messageId: 'caseCall' }]
+      }
+    ]
+  })
+})
+
+test('no-case-in-label in script sentences', async () => {
+  const rule = await load('no-case-in-label')
+  ts.run('no-case-in-label', rule, {
+    valid: [
+      { code: 'const note = copy.stagedOn(value, target.noun)' },
+      { code: 'const key = `${name.toLowerCase()}-${id}`' },
+      { code: 'const path = `/app/${slug.toLowerCase()}/edit`' },
+      { code: 'const hit = rows.filter((row) => row.name.toLowerCase().includes(query))' },
+      { code: 'const id = slugify(title.toLowerCase())' }
+    ],
+    invalid: [
+      {
+        code: 'const note = copy.opensCreateFlow(target.kind.toLowerCase())',
+        errors: [{ messageId: 'sentenceCall' }]
+      },
+      {
+        code: 'const message = `Deploy to the ${row.environment.toLowerCase()} environment.`',
+        errors: [{ messageId: 'sentenceCall' }]
+      },
+      {
+        code: 'const text = props.labels.filterBy(title.toLocaleLowerCase())',
+        errors: [{ messageId: 'sentenceCall' }]
+      }
+    ]
+  })
+  vue.run('no-case-in-label', rule, {
+    valid: [{ code: sfc([], '<p>{{ note }}</p>', 'const note = copy.stagedOn(v, t.noun)') }],
+    invalid: [
+      {
+        code: sfc(
+          [],
+          '<p>{{ note }}</p>',
+          'const note = `Opens a new ${kind.toLowerCase()} flow.`'
+        ),
+        errors: [{ messageId: 'sentenceCall' }]
       }
     ]
   })

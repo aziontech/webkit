@@ -23,6 +23,14 @@
     router.push(`/app/deployments/${queued.id}`)
   }
 
+  const ENVIRONMENT_NOUN: Record<string, string> = {
+    Production: 'production',
+    Preview: 'preview',
+    Staging: 'staging'
+  }
+
+  const environmentNoun = (row: Deployment) => ENVIRONMENT_NOUN[row.environment] ?? row.environment
+
   const BANNER: Record<
     Deployment['status'],
     {
@@ -35,25 +43,25 @@
       severity: 'success',
       status: 'success',
       message: (row) =>
-        `Published ${row.version} to the ${row.environment.toLowerCase()} environment of ${row.project} in ${row.duration}.`
+        `Published ${row.version} to the ${environmentNoun(row)} environment of ${row.project} in ${row.duration}.`
     },
     Failed: {
       severity: 'danger',
       status: 'danger',
       message: (row) =>
-        `The ${row.version} deployment of ${row.project} failed. Nothing was published, and the ${row.environment.toLowerCase()} environment keeps serving its previous deployment.`
+        `The ${row.version} deployment of ${row.project} failed. Nothing was published, and the ${environmentNoun(row)} environment keeps serving its previous deployment.`
     },
     Building: {
       severity: 'info',
       status: 'info',
       message: (row) =>
-        `Building ${row.version} for the ${row.environment.toLowerCase()} environment of ${row.project}.`
+        `Building ${row.version} for the ${environmentNoun(row)} environment of ${row.project}.`
     },
     Queued: {
       severity: 'info',
       status: 'warning',
       message: (row) =>
-        `Queued for the ${row.environment.toLowerCase()} environment of ${row.project}. The deployment starts as soon as a runner is free.`
+        `Queued for the ${environmentNoun(row)} environment of ${row.project}. The deployment starts as soon as a runner is free.`
     },
     Canceled: {
       severity: 'warning',

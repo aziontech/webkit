@@ -2004,7 +2004,7 @@
             "./sample": "./create-hub.sample",
             "./types": "./create-hub.types"
           },
-          "checksum": "sha256:5d63957c3a3397c70f9a209d77c61c8a6081562c13e06ad826e3aada4340c53a"
+          "checksum": "sha256:9d30c6179bda781ffb16a057e826ac786a63b6c1e28d461aa0787c283ec98b59"
         }
       ]
     },
@@ -2298,7 +2298,7 @@
           "path": "src/blocks/dashboard-analytics.analytics-copy.ts",
           "source": "blocks/dashboard/dashboard-analytics/analytics-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:a1733520a8f825b9dd2f80caaea6c5e20b995b50b9742b52d51abcd68b0f4340"
+          "checksum": "sha256:d4e9386bcedf16e8607ebb024325afe18c7bca77f87ce28b0773c1524571897a"
         },
         {
           "path": "src/blocks/dashboard-analytics.analytics-report.ts",
@@ -3169,7 +3169,7 @@
           "imports": {
             "./detail-resource.vue": "./resource-detail.vue"
           },
-          "checksum": "sha256:ef0d401daa11220f8d60b64669a7d227846c0f95d7f333ccae31f550e5902cf5"
+          "checksum": "sha256:681d6ca4db7a96bbe99c07199890dfa3a403b52a1db51c422d631fb6fc79459a"
         },
         {
           "path": "src/blocks/resource-detail.sample.ts",
@@ -3183,7 +3183,7 @@
             "./parts/service-summary-card.vue": "./resource-detail-service-summary-card.vue",
             "./use-topology-staging": "./resource-detail.use-topology-staging"
           },
-          "checksum": "sha256:16c9a25d30a67f57d194400fa46de1a9d42fa8af090b90d7125710f34f6e64d6"
+          "checksum": "sha256:a1344fad6eef5119746968ed888468a3bb83b4c3491d2d73983b53cb051169d3"
         },
         {
           "path": "src/blocks/resource-detail.use-topology-staging.ts",
@@ -3192,7 +3192,7 @@
           "imports": {
             "./resource-copy": "./resource-detail.resource-copy"
           },
-          "checksum": "sha256:fdfaeec5ba3cfccea63580f72cc30eaeb45e6a9a4e87cfc07ad7b7ed8516a33e"
+          "checksum": "sha256:9fc082f8c50e24a81b5f55f3c805b3caa350ab1e196b4db5709da02a2d79c24a"
         },
         {
           "path": "src/blocks/resource-detail.vue",

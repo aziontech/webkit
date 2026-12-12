@@ -50,6 +50,7 @@ export type BreakdownRow = Record<string, string | number>
 export interface Breakdown {
   id: string
   title: string
+  noun?: string
   hint: string
   search: string
   columns: TableColumn[]
@@ -154,6 +155,7 @@ const sourceRows: BreakdownRow[] = [
 const statusBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'status-upstream',
   title: copy.statusUpstream,
+  noun: copy.statusUpstreamNoun,
   hint: copy.statusUpstreamHint,
   search: copy.searchStatusCodes,
   classes: true,

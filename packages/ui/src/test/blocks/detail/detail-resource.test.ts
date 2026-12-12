@@ -492,7 +492,14 @@ describe('useTopologyStaging deploy', () => {
     const scope = effectScope()
     const staging = scope.run(() =>
       useTopologyStaging({
-        targets: { firewall: { kind: 'Firewall', icon: 'az az-shield', options: [] } },
+        targets: {
+          firewall: {
+            kind: 'Firewall',
+            noun: 'web application firewall',
+            icon: 'az az-shield',
+            options: []
+          }
+        },
         bound: {},
         name: 'acme-store',
         toastId: 'staging-test',
@@ -504,6 +511,21 @@ describe('useTopologyStaging deploy', () => {
     if (!staging) throw new Error('no staging')
     return { scope, staging }
   }
+
+  it('writes the noun of the slot into its sentences as the catalog spells it', () => {
+    const { scope, staging } = stage(() => Promise.resolve())
+    staging.createTarget('firewall')
+    expect(staging.stagedNote.value).toBe(
+      'Opens the create flow for a new web application firewall.'
+    )
+    staging.bind('firewall', 'edge-waf')
+    expect(staging.stagedNote.value).toBe('edge-waf staged on web application firewall.')
+    expect(staging.slotNode('firewall').message).toBe(
+      'Deploy to apply this web application firewall.'
+    )
+    expect(staging.slotNode('firewall').eyebrow).toBe('Firewall')
+    scope.stop()
+  })
 
   it('applies the staged bindings only once the request resolves', async () => {
     let resolve: () => void = () => undefined

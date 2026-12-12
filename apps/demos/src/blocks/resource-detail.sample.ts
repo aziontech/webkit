@@ -160,6 +160,7 @@ export const productionSteps: ProductionStep[] = [
 export const serviceTargets: Record<string, TopologyTarget> = {
   policy: {
     kind: 'Policy',
+    noun: 'policy',
     icon: 'az az-shield',
     options: [
       { value: 'payments-api', label: 'payments-api' },
@@ -172,6 +173,7 @@ export const serviceTargets: Record<string, TopologyTarget> = {
   },
   errorPage: {
     kind: 'Error Page',
+    noun: 'error page',
     icon: 'az az-file',
     options: [
       { value: 'Branded 404', label: 'Branded 404' },
@@ -184,6 +186,7 @@ export const serviceTargets: Record<string, TopologyTarget> = {
   },
   origin: {
     kind: 'Origin',
+    noun: 'origin',
     icon: 'az az-link',
     options: [
       { value: 'web-app-storage', label: 'web-app-storage' },
@@ -351,6 +354,7 @@ export const applicationDeploymentSeverity: Record<string, StatusIndicatorSeveri
 export const applicationTargets: Record<string, TopologyTarget> = {
   firewall: {
     kind: 'Firewall',
+    noun: 'firewall',
     icon: 'az az-shield',
     options: [
       { value: 'edge-guard', label: 'edge-guard' },
@@ -360,6 +364,7 @@ export const applicationTargets: Record<string, TopologyTarget> = {
   },
   function: {
     kind: 'Function instance',
+    noun: 'function instance',
     icon: 'az az-code',
     options: [
       { value: 'geo-redirect', label: 'geo-redirect' },

@@ -76,7 +76,7 @@ export const ANALYTICS_COPY = {
   productEmptyDescription: 'Metrics appear here once this product serves requests.',
   overviewEmptyDescription: 'Metrics appear here once a product serves requests.',
   openDashboard: (product: string) => `Open ${product} dashboard`,
-  filterByStatusClass: (title: string) => `Filter ${title.toLowerCase()} by status class`,
+  filterByStatusClass: (noun: string) => `Filter ${noun} by status class`,
   allClasses: 'All',
   classShort: (digit: string) => `${digit}xx`,
   overview: 'Overview',
@@ -84,6 +84,7 @@ export const ANALYTICS_COPY = {
   status: 'Status',
   upstreamStatus: 'Upstream status',
   statusUpstream: 'Status and upstream status',
+  statusUpstreamNoun: 'status and upstream status',
   statusUpstreamHint:
     'Requests per status code returned to the user and the status the origin answered with.',
   searchStatusCodes: 'Search status codes',
