@@ -10,6 +10,12 @@
 @import './azion-ui.sources.css';
 @source './';
 
+/* The AI guidance files are full of example classes that are not your UI: keep them out of the scan. */
+@source not '../.agents';
+@source not '../AGENTS.md';
+@source not '../.claude';
+@source not '../CLAUDE.md';
+
 /* Text rendering. The type ladder is drawn at these settings, so they are the design
    system's default — and they live here, in your file, so you can change them. */
 @layer base {

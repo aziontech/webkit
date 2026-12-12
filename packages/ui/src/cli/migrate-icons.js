@@ -1,12 +1,16 @@
 const ICON_PAIR = /(?<![\w-])pi(\s+)(pi-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g
 
-const ICON_TOKEN = /(?<![\w-])pi-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g
+const ICON_TOKEN = /(?<![\w/-])pi-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g
 
 const AZION_PAIR = /(?<![\w-])(ai-color|ai-cor|ai)(\s+|\.)(ai-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g
 
-const AZION_TOKEN = /(?<![\w-])ai-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g
+const AZION_TOKEN = /(?<![\w/-])ai-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g
 
 const COLOR_BASE = /(?<![\w-])(ai-color|ai-cor)(?![\w-])/g
+
+const URL_START = /[a-z][a-z0-9+.-]*:\/\/[^\s'"`<>()]*$/i
+
+const insideUrl = (text, index) => URL_START.test(text.slice(Math.max(0, index - 2048), index))
 
 const nextName = (name) => `az-${name.slice(3)}`
 
@@ -41,7 +45,8 @@ function migrateAzionIcons(source, icons, { fromMajor, declaredMajor }) {
     changes.push(`${from} → ${base[from]}`)
     return base[from]
   })
-  for (const [name] of out.matchAll(AZION_TOKEN)) {
+  for (const { 0: name, index } of out.matchAll(AZION_TOKEN)) {
+    if (insideUrl(out, index)) continue
     const rule = name in azionicons ? azionicons[name] : color[name]
     if (typeof rule !== 'string') continue
     warnings.push(
@@ -69,7 +74,8 @@ export function migrateIcons(source, icons = {}, { fromMajor = null, declaredMaj
     changes.push(`pi ${name} → az ${rule}`)
     return `az${space}${rule}`
   })
-  for (const [name] of out.matchAll(ICON_TOKEN)) {
+  for (const { 0: name, index } of out.matchAll(ICON_TOKEN)) {
+    if (insideUrl(out, index)) continue
     const rule = primeicons[name]
     if (!rule) continue
     warnings.push(

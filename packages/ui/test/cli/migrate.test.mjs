@@ -357,6 +357,24 @@ test('migrateIcons moves v5 Azion icons to the az classes, product names and bra
   ])
 })
 
+test('migrateIcons leaves an icon-like word inside a URL or a path alone', () => {
+  const { icons } = loadMigration(6)
+  const sfc = [
+    "const links = [{ href: 'https://www.azion.com/en/products/ai-gateway/' }]",
+    '<a href="https://example.com/docs?topic=ai-gateway&ref=pi-cog">Docs</a>',
+    "import Gateway from './ai-gateway.vue'",
+    "const route = '/pi-cog/settings'"
+  ].join('\n')
+  const { source, changes, warnings } = migrateIcons(sfc, icons, { declaredMajor: 6 })
+  assert.equal(source, sfc)
+  assert.deepEqual(changes, [])
+  assert.deepEqual(warnings, [])
+  assert.deepEqual(
+    migrateIcons("const mark = 'ai-gateway' // https://example.com/", icons).warnings,
+    ['Azion icon class ai-gateway outside an "ai ai-gateway" pair: rewrite it to az-route by hand']
+  )
+})
+
 test('migrateIcons moves the v5 X mark to az-x-brand only for a v5 project', () => {
   const { icons } = loadMigration(6)
   const sfc = '<i class="ai ai-x" />'
