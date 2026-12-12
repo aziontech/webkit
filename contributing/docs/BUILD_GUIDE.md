@@ -96,7 +96,7 @@ A second agent, [`spec-reviewer`](../agents/spec-reviewer.md), runs its fixed ch
 spec, the issue and the research notes, never on the author's conversation (block mode for a
 brief). On `approve`, [`spec-validate`](../skills/spec-validate/SKILL.md) writes the checksum and
 moves the spec to `approved`; a brief has no checksum, so `spec-validate` does not run on it. Do not
-reformat a spec after its checksum (Prettier on `.specs/` realigns its tables, and neither the
+reformat a spec after its checksum (running Oxfmt on `.specs/` by hand realigns its tables, and neither the
 `format` gate nor the commit hook touches the folder): any byte of the body changed fails
 `spec-integrity`. A change to an approved
 spec (a review finding, a measured budget) bumps `spec_version`, goes back to a fresh reviewer when it

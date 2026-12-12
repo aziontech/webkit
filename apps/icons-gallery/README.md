@@ -174,7 +174,7 @@ pnpm build:azion
 | `pnpm test:unit`       | Run Vitest unit tests once                                     |
 | `pnpm test:unit:watch` | Run Vitest in watch mode                                       |
 | `pnpm lint`            | Run ESLint with autofix                                        |
-| `pnpm format`          | Format `src/` with Prettier                                    |
+| `pnpm format`          | Format `src/` with Oxfmt                                       |
 | `pnpm publish`         | Deploy to Azion Edge Platform (`azion deploy --local --debug`) |
 
 ---
@@ -334,7 +334,7 @@ Tests sit next to the source as `<name>.test.ts` and run on **Vitest** with the 
 
 - Vue 3 Composition API with `<script setup>`
 - Tailwind CSS utility classes for styling
-- ESLint + Prettier for code formatting
+- ESLint for linting, Oxfmt for code formatting
 
 ---
 

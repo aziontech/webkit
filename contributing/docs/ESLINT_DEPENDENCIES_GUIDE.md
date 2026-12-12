@@ -25,7 +25,6 @@ This document provides a comprehensive breakdown of each ESLint-related dependen
 | **eslint-plugin-simple-import-sort**  | ^13.0.0  | Imports       | Import sorting               | Automatically sorts imports alphabetically: `import/exports` rules. Groups: built-ins → externals → internals → relative. Prevents merge conflicts, improves readability.                                         |
 | **eslint-plugin-unused-imports**      | ^4.4.1   | Imports       | Remove unused imports        | Detects and auto-removes imports that are declared but never used. Rule: `unused-imports/no-unused-imports`. Keeps code clean during refactoring.                                                                 |
 | **eslint-plugin-vuejs-accessibility** | ^2.6.3   | Accessibility | Vue a11y rules               | Vue-specific accessibility linting (not React's jsx-a11y). Rules: `alt-text`, `aria-props`, `aria-role`, `click-events-have-key-events`. Enforces WCAG compliance in Vue components.                              |
-| **@vue/eslint-config-prettier**       | ^7.1.0   | Integration   | Prettier compatibility       | Disables ESLint rules that conflict with Prettier formatting. Prevents "double linting" where ESLint and Prettier fight over code style. Use with Prettier, not instead of it.                                    |
 | **lint-staged**                       | ^16.4.0  | Tooling       | Staged file linting          | Runs linters only on Git staged files (changed files in commit), not entire codebase. Makes pre-commit hooks fast. Configured in `package.json` under `"lint-staged"` key.                                        |
 
 ---
@@ -52,7 +51,6 @@ eslint (Core Engine)
 │   └── eslint-plugin-vuejs-accessibility (Accessibility)
 │
 └── Integration
-    ├── @vue/eslint-config-prettier (Prettier compatibility)
     └── lint-staged (Git hooks integration)
 ```
 
@@ -331,7 +329,7 @@ lint-staged (filters to staged files only)
     ↓
 eslint --fix (runs with all plugins)
     ↓
-prettier --write (formats code)
+oxfmt (formats code)
     ↓
 Commit proceeds or fails
 ```
@@ -376,7 +374,7 @@ Commit proceeds or fails
 | ------------------------ | ------------------------------------- |
 | **eslint** + all plugins | `/packages/ui/eslint.config.js`       |
 | **lint-staged**          | `/package.json` → `"lint-staged"` key |
-| **Prettier integration** | Handled in ESLint config              |
+| **Oxfmt** (formatting)   | `/.oxfmtrc.json`                      |
 
 ---
 
@@ -426,20 +424,20 @@ parserOptions: {
 }
 ```
 
-### Issue 3: Prettier Conflicts
+### Issue 3: Formatter Conflicts
 
 **Symptom:**
 
 ```
 ESLint: Expected indentation of 2 spaces but found 4
-Prettier: Formatting with 2 spaces
+Oxfmt: Formatting with 2 spaces
 ```
 
 **Solution:**
 
-- Install `@vue/eslint-config-prettier`
-- Add to ESLint extends: `'@vue/eslint-config-prettier/skip'`
-- This disables conflicting ESLint rules
+- Oxfmt owns formatting; the ESLint config turns on no stylistic rule, so no compatibility shim is installed
+- Remove the stylistic rule that fights Oxfmt from the ESLint config
+- Run `pnpm format` (or `pnpm format:ui`) to rewrite the file the way Oxfmt writes it
 
 ---
 

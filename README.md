@@ -300,7 +300,7 @@ pnpm lint:ui            # ESLint (max-warnings 0)
 pnpm lint:ui:style      # Stylelint
 pnpm typecheck:ui      # vue-tsc --noEmit
 pnpm check:ui:type-coverage   # type-coverage >= 95%
-pnpm check:ui:format    # Prettier check
+pnpm check:format       # Oxfmt check, every workspace
 
 # Aggregate
 pnpm gates             # Lint + type-check + format + audit

@@ -220,7 +220,7 @@ flowchart LR
 
 ### 4.3 Where the other gates sit
 
-Static quality (ESLint, Stylelint, Prettier, `vue-tsc`, type-coverage, security scans, docs and demos build) runs in `governance.yml` — covered in [`OVERVIEW_LINT.md`](./OVERVIEW_LINT.md). One governance job matters here: **publish safety** (§5).
+Static quality (ESLint, Stylelint, Oxfmt, `vue-tsc`, type-coverage, security scans, docs and demos build) runs in `governance.yml` — covered in [`OVERVIEW_LINT.md`](./OVERVIEW_LINT.md). One governance job matters here: **publish safety** (§5).
 
 ---
 

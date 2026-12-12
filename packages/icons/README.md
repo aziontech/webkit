@@ -356,7 +356,7 @@ npm run publish
 | ------------------------------------------------------ | -------------------------------- |
 | [fantasticon](https://github.com/tancredi/fantasticon) | SVG → woff2 icon font generation |
 | [ESLint](https://eslint.org/)                          | Linting                          |
-| [Prettier](https://prettier.io/)                       | Code formatting                  |
+| [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)     | Code formatting                  |
 
 ---
 

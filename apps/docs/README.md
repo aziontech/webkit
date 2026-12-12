@@ -179,9 +179,9 @@ no comment above it.
 drops every HTML comment (`<!-- … -->`) outside code: a paragraph that is only comments, a comment
 inside a sentence and one that runs over several lines (`dropHtmlComments` in
 `plugins/content.ts`). A comment inside a code span or a fenced block stays, because it is the
-sample. Do not add tool comments above code fences: Prettier leaves code inside Markdown fences
-alone (`embeddedLanguageFormatting: "off"` for `*.md` in `.prettierrc.json`), so no
-`prettier-ignore` is needed.
+sample. Do not add tool comments above code fences: Oxfmt leaves code inside Markdown fences
+alone (`embeddedLanguageFormatting: "off"` for `*.md` in
+[`.oxfmtrc.json`](../../.oxfmtrc.json)), so no `prettier-ignore` is needed.
 
 **No task lists.** The docs are read, not ticked: a page the site renders has no `- [ ]` list. A
 checklist is a plain list or numbered steps under a heading such as `## How to check it works`. If

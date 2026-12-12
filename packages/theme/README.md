@@ -343,7 +343,7 @@ The full reference — supported `tokenRef` prefixes, the build pipeline, how to
 ```bash
 pnpm build:tokens # node scripts/build-tokens.mjs → dist/globals.{css,scss}
 pnpm build:types    # vue-tsc --declaration (emit .d.ts next to sources)
-pnpm format       # prettier over scripts/ and src/
+pnpm format       # oxfmt over scripts/, src/ and test/
 pnpm pack:dry     # inspect the tarball contents
 ```
 

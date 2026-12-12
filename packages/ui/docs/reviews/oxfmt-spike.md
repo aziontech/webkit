@@ -74,3 +74,26 @@ Compatible enough to switch later: 1% of files change, none in meaning, and the 
 stable. Not switched, per the owner. A switch would land as one PR: add `oxfmt`, commit
 `.oxfmtrc.json`, reformat the 58 files in one commit, point `check:format`, `format` and
 lint-staged at Oxfmt, and rewrite the Prettier canaries for it.
+
+## Switched, 2026-12-12 (F12-LT-7)
+
+The owner superseded the verdict above and F12-OC-6: the repo switched to Oxfmt 0.82.0 without
+waiting for 1.0, by this plan, and over every workspace instead of `packages/ui` alone.
+
+- `.oxfmtrc.json` is the migrated config above, plus the entries of the three `.prettierignore`
+  files and the generated files the gates compare byte for byte (`packages/theme/dist/`, the demos
+  block copies, the docs deploy config, the visual baselines). `.prettierrc.json` and the
+  `.prettierignore` files are gone.
+- One commit, `style: reformat with oxfmt`, changed 95 files: the 58 of this report (now fewer,
+  the tree moved on) plus `packages/theme` (which Prettier only formatted on demand, with
+  semicolons), `apps/docs`, `apps/visual`, `apps/demos` and `packages/icons`. A second
+  `oxfmt --check` is clean. Every changed script and template compiles to the same AST or render
+  code as before; the one difference is a quoted object key that lost its quotes.
+- The canonical block files that changed made 17 demos copies stale; they were copied again with
+  `azion-ui add --force`. `build:tokens` rewrote `packages/theme/dist/fonts.css`.
+- `check:format`, `format`, lint-staged, the `format` gate, a `Format` CI job and the canaries
+  (`lint-canaries/oxfmt`) run Oxfmt. The locale catalog generator formats with the Oxfmt API.
+- Not changed: `azion-ui init` still writes a Prettier config for apps, matching the style the
+  copied blocks had; an app that formats with Prettier restyles the few blocks Oxfmt formats
+  differently (mostly string unions). Whether init should write `.oxfmtrc.json` instead is an
+  owner call.

@@ -7,14 +7,14 @@
 
 Code quality is enforced in **four layers of defense**, from the moment code is written to the moment a PR merges. The same tools run at every layer — what changes is _when_ they fire and _how much_ they check:
 
-| Layer                    | When                                   | What runs                                                                                                   |
-| ------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **0 — Write time**       | as files are written (AI-assisted dev) | 6 Claude Code guardrail hooks (tokens, imports, specs, test existence)                                      |
-| **1 — Scripts / editor** | on demand                              | ESLint (zero warnings) · Stylelint · Prettier · `vue-tsc` · type-coverage ≥95%                              |
-| **2 — Git hooks**        | `git commit`                           | husky → lint-staged (auto-fix staged files) + commitlint (message contract)                                 |
-| **3 — CI**               | PR / push to `main`, `dev`             | `governance.yml`: lint + types + security + build + docs/demos build + styled visual tests, behind one gate |
+| Layer                    | When                                   | What runs                                                                                                            |
+| ------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **0 — Write time**       | as files are written (AI-assisted dev) | 6 Claude Code guardrail hooks (tokens, imports, specs, test existence)                                               |
+| **1 — Scripts / editor** | on demand                              | ESLint (zero warnings) · Stylelint · Oxfmt · `vue-tsc` · type-coverage ≥95%                                          |
+| **2 — Git hooks**        | `git commit`                           | husky → lint-staged (auto-fix staged files) + commitlint (message contract)                                          |
+| **3 — CI**               | PR / push to `main`, `dev`             | `governance.yml`: lint + format + types + security + build + docs/demos build + styled visual tests, behind one gate |
 
-Philosophy: **ESLint owns correctness, Prettier owns formatting, Stylelint owns CSS, vue-tsc owns types, commitlint owns release semantics** — no tool overlaps another's job, and warnings don't exist (`--max-warnings 0`: an issue is either an error or not a rule).
+Philosophy: **ESLint owns correctness, Oxfmt owns formatting, Stylelint owns CSS, vue-tsc owns types, commitlint owns release semantics** — no tool overlaps another's job, and warnings don't exist (`--max-warnings 0`: an issue is either an error or not a rule).
 
 ---
 
@@ -29,17 +29,17 @@ flowchart TB
 
     subgraph L1["Layer 1 — Scripts / editor (on demand)"]
         direction LR
-        E1["ESLint<br/>--max-warnings 0"] --- E2["Stylelint"] --- E3["Prettier"] --- E4["vue-tsc"] --- E5["type-coverage ≥95%"]
+        E1["ESLint<br/>--max-warnings 0"] --- E2["Stylelint"] --- E3["Oxfmt"] --- E4["vue-tsc"] --- E5["type-coverage ≥95%"]
     end
 
     subgraph L2["Layer 2 — Git hooks (husky)"]
         direction LR
-        G1["pre-commit → lint-staged<br/>(eslint --fix · stylelint --fix · prettier --write)"] --- G2["commit-msg → commitlint"]
+        G1["pre-commit → lint-staged<br/>(eslint --fix · stylelint --fix · oxfmt)"] --- G2["commit-msg → commitlint"]
     end
 
     subgraph L3["Layer 3 — CI (governance.yml)"]
         direction LR
-        C1["lint"] --- C2["types"] --- C3["security"] --- C4["build"] --- C5["site"]
+        C1["lint"] --- CF["format"] --- C2["types"] --- C3["security"] --- C4["build"] --- C5["site"]
     end
 
     L0 --> L1 --> L2 --> L3 --> GATE["Governance Gate → PR mergeable"]
@@ -124,9 +124,9 @@ Every ESLint invocation — script, lint-staged, CI — runs with **`--max-warni
 
 ---
 
-## 3. Prettier — formatting
+## 3. Oxfmt — formatting
 
-**Config:** [`.prettierrc.json`](../../.prettierrc.json). Formatting is Prettier's job alone — ESLint has no stylistic rules to fight it, so no `eslint-config-prettier` shim is wired into the flat config.
+**Config:** [`.oxfmtrc.json`](../../.oxfmtrc.json), made from the old Prettier config with `oxfmt --migrate=prettier`. Formatting is Oxfmt's job alone — ESLint has no stylistic rules to fight it, so no compatibility shim is wired into the flat config. Oxfmt honours `prettier-ignore` comments.
 
 | Option                    | Value    | Meaning                                                                                                                  |
 | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -137,8 +137,9 @@ Every ESLint invocation — script, lint-staged, CI — runs with **`--max-warni
 | `trailingComma`           | `"none"` | no trailing commas                                                                                                       |
 | `singleAttributePerLine`  | `true`   | one attribute per line in templates — long `data-[variant=…]` class/attribute stacks stay readable and diff line-by-line |
 | `vueIndentScriptAndStyle` | `true`   | `<script>`/`<style>` content indented inside SFC blocks                                                                  |
+| `sortPackageJson`         | `false`  | `package.json` keys keep their order                                                                                     |
 
-`packages/ui/.prettierignore` skips generated output: `dist`, `*.min.css`, `*.d.ts`, `coverage`, `node_modules`.
+In `*.md`, `embeddedLanguageFormatting` is `"off"`: Oxfmt formats the prose and leaves the code inside fences as written. The `ignorePatterns` in the same file skip generated output and files that must stay byte-for-byte: `catalog.json`, `catalog/`, `llms/`, the API snapshot, `CHANGELOG.md`, `*.d.ts`, `*.min.css`, `packages/theme/dist/`, the demos block copies, the visual baselines and `lint-canaries/`.
 
 ---
 
@@ -219,21 +220,23 @@ flowchart LR
     A --> CM["husky: commit-msg"]
 
     PC --> LS["lint-staged<br/>(staged files only)"]
-    LS --> M1["packages/ui/**/*.{js,ts,vue}<br/>eslint --fix --max-warnings=0 → prettier --write"]
-    LS --> M2["packages/ui/**/*.{css,scss}<br/>stylelint --fix → prettier --write"]
-    LS --> M3["packages/ui/**/*.{json,md}<br/>prettier --write"]
+    LS --> M1["packages/ui/**/*.{js,ts,vue}<br/>eslint --fix --max-warnings=0 → oxfmt"]
+    LS --> M2["packages/ui/**/*.{css,scss}<br/>stylelint --fix → oxfmt"]
+    LS --> M3["packages/ui/**/*.{mjs,json,md}<br/>oxfmt"]
+    LS --> M4["apps, theme, icons, ui-mcp, contributing, scripts, .github, .claude<br/>oxfmt"]
 
     CM --> CL["commitlint --edit<br/>(header contract, §6)"]
 
     M1 --> OK["commit lands formatted,<br/>lint-clean, release-parseable"]
     M2 --> OK
     M3 --> OK
+    M4 --> OK
     CL --> OK
 ```
 
 - `.husky/pre-commit` → `pnpm lint-staged`; `.husky/commit-msg` → `pnpm exec commitlint --edit "$1"` (config lives in the root `package.json` → `lint-staged`).
-- Only **staged** files are processed, and fixers run first (`--fix`, `--write`) — the hook heals what it can and blocks only on what it can't.
-- Scope is `packages/ui/**` — the published library is what pre-commit protects.
+- Only **staged** files are processed, and fixers run first (`--fix`, then Oxfmt writes in place) — the hook heals what it can and blocks only on what it can't. Oxfmt runs with `--no-error-on-unmatched-pattern`, so a staged file its `ignorePatterns` skip passes through.
+- ESLint and Stylelint run on `packages/ui/**`, the published library; Oxfmt formats staged code in every workspace and in `contributing/`, `scripts/`, `.github/` and `.claude/`.
 - Never bypassed: the git-workflow rule forbids `--no-verify`.
 
 ---
@@ -246,7 +249,8 @@ flowchart LR
 flowchart TB
     T["PR / push → main, dev"] --> CH["changes<br/>dorny/paths-filter: packages/ui/**"]
 
-    CH --> LINT["lint<br/>• eslint --ext .js,.ts,.vue --max-warnings 0<br/>• stylelint '**/*.{css,scss,vue}'<br/>• prettier --check"]
+    CH --> LINT["lint<br/>• eslint --ext .js,.ts,.vue --max-warnings 0<br/>• stylelint '**/*.{css,scss,vue}'"]
+    CH --> FMT["format (own path filter: apps, packages, contributing, …)<br/>• oxfmt --check, every workspace"]
     CH --> TY["types<br/>• vue-tsc --noEmit<br/>• type-coverage ≥ 95%"]
     CH --> SEC["security<br/>• pnpm audit --audit-level=high<br/>• TruffleHog (verified secrets)<br/>• depcheck (advisory)"]
 
@@ -255,6 +259,7 @@ flowchart TB
     LINT --> SB["site<br/>build:docs + build:demos"]
     TY --> SB
 
+    FMT --> GATE
     SEC --> GATE["gates<br/>every job success or cleanly skipped"]
     B --> GATE
     SB --> GATE
@@ -264,7 +269,8 @@ What each job contributes:
 
 | Job          | Checks                                                                                  | Why it's here                                                                                  |
 | ------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **lint**     | ESLint (0 warnings) · Stylelint · `prettier --check`                                    | re-runs Layer 1/2 from a clean checkout — local bypasses can't merge                           |
+| **lint**     | ESLint (0 warnings) · Stylelint                                                         | re-runs Layer 1/2 from a clean checkout — local bypasses can't merge                           |
+| **format**   | `pnpm check:format` (`oxfmt --check` over every workspace)                              | formatting drift anywhere in the repo fails the PR, not only in `packages/ui`                  |
 | **types**    | `vue-tsc` · type-coverage ≥95%                                                          | the type gates of §5, enforced on every PR                                                     |
 | **security** | `pnpm audit` (high+) · TruffleHog verified-secret scan · `depcheck` (continue-on-error) | vulnerable deps and committed secrets block; unused deps are advisory                          |
 | **build**    | `check:pack`                                                                            | publish safety — the npm tarball is valid and ships zero test files                            |
@@ -298,7 +304,7 @@ Honest footnotes worth a slide (all low-risk, none affect CI):
 
 1. **`packages/ui` `lint` script has a typo** — `eslint src --ext .js,.js,.vue` (`.js` twice, `.ts` missing). Plain `.ts` files are skipped by the _local convenience script only_; they **are** linted by lint-staged (explicit file paths) and by CI (`--ext .js,.ts,.vue`). One-character fix.
 2. **`eslint-plugin-unused-imports` is registered but no rule of it is enabled** — unused _imports_ are currently caught indirectly via `@typescript-eslint/no-unused-vars`. Either enable `unused-imports/no-unused-imports` (auto-fixable) or drop the plugin.
-3. **Legacy devDependencies not wired into the flat config** — `@vue/eslint-config-prettier`, `@vue/eslint-config-typescript`, `@rushstack/eslint-patch` are installed but unreferenced (left over from the pre-flat-config era). Removable.
+3. **Legacy devDependencies** — `@vue/eslint-config-prettier`, `@vue/eslint-config-typescript` and `@rushstack/eslint-patch`, left over from the pre-flat-config era, have been removed.
 
 ---
 
@@ -312,7 +318,7 @@ Honest footnotes worth a slide (all low-risk, none affect CI):
 | vue-eslint-parser                                            | ^10.5.1                    | SFC/template parsing       |
 | eslint-plugin-vuejs-accessibility                            | ^2.6.3                     | static a11y                |
 | eslint-plugin-import-x / simple-import-sort / unused-imports | ^4.19.0 / ^13.0.0 / ^4.4.1 | import hygiene             |
-| prettier                                                     | ^3.8.1                     | formatting                 |
+| oxfmt                                                        | 0.82.0                     | formatting                 |
 | stylelint (+ standard-scss, recommended-vue, order)          | ^17.7.0                    | CSS/SCSS linting           |
 | @commitlint/cli                                              | ^21.0.2                    | commit contract            |
 | husky / lint-staged                                          | ^9.1.7 / ^16.4.0           | git-hook orchestration     |
@@ -327,7 +333,8 @@ Honest footnotes worth a slide (all low-risk, none affect CI):
 | ------------------------------------------ | ----------------------------------------------------------------------- |
 | `pnpm lint:ui` / `lint:ui:fix`             | ESLint over Azion UI source (zero warnings) / with auto-fix             |
 | `pnpm lint:ui:style` / `lint:ui:style:fix` | Stylelint / with auto-fix                                               |
-| `pnpm format:ui` / `check:ui:format`       | Prettier write / check                                                  |
+| `pnpm format` / `check:format`             | Oxfmt write / check, every workspace                                    |
+| `pnpm format:ui` / `check:ui:format`       | Oxfmt write / check, `packages/ui` only                                 |
 | `pnpm typecheck:ui`                        | `vue-tsc --noEmit`                                                      |
 | `pnpm check:ui:type-coverage`              | type-coverage, fails < 95%                                              |
 | `pnpm audit`                               | `pnpm audit --audit-level=high`                                         |

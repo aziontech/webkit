@@ -206,7 +206,7 @@ and toolkit tests (`test:toolkit` also builds the icon font and fails when an of
 or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). From the
 repository root, with the same commands as CI, it also runs the MCP, theme and icons package tests and
 the icons manifest, `test:docs`, Stylelint, the lint canaries, the tests TypeScript check
-(`typecheck:ui:tests`), the Prettier check (`check:ui:format`), knip (`check:unused`),
+(`typecheck:ui:tests`), the Oxfmt check over every workspace (`check:format`), knip (`check:unused`),
 `check:versions`, `check:spelling` and the workflow linters. The Husky `pre-push` hook runs the gates
 with `--bail`, so a push cannot skip them; set `AZION_UI_GATES_DONE=1` for one push when you have just
 run them yourself. The `toolkit` job of
@@ -330,7 +330,7 @@ pnpm lint:ui            # ESLint, max-warnings 0
 pnpm lint:ui:style      # Stylelint
 pnpm typecheck:ui      # vue-tsc --noEmit
 pnpm check:ui:type-coverage   # type-coverage >= 95%
-pnpm check:ui:format    # Prettier
+pnpm check:format       # Oxfmt, every workspace
 pnpm --filter @aziontech/ui test:ssr   # renders every block and example (SFC compile errors invisible to vue-tsc)
 pnpm build:docs             # the docs site, every route prerendered
 ```

@@ -15,7 +15,7 @@ All examples follow the repo's own conventions (PascalCase components, `<script 
 5. [ESLint — Import hygiene](#5-eslint--import-hygiene)
 6. [ESLint — Clean code](#6-eslint--clean-code)
 7. [Stylelint](#7-stylelint--cssscss) · [`.stylelintrc.json`](../../.stylelintrc.json)
-8. [Prettier](#8-prettier--formatting) · [`.prettierrc.json`](../../.prettierrc.json)
+8. [Oxfmt](#8-oxfmt--formatting) · [`.oxfmtrc.json`](../../.oxfmtrc.json)
 9. [Type gates — vue-tsc + type-coverage](#9-type-gates--vue-tsc--type-coverage)
 10. [commitlint](#10-commitlint--commit-messages) · [`commitlint.config.js`](../../commitlint.config.js)
 11. [Write-time guardrail hooks (Layer 0)](#11-write-time-guardrail-hooks-layer-0)
@@ -29,12 +29,13 @@ All examples follow the repo's own conventions (PascalCase components, `<script 
 | ------------------------------------------ | ------------------------------------------------------------ |
 | `pnpm lint:ui` / `lint:ui:fix`             | ESLint (§2–§6), zero warnings / with auto-fix                |
 | `pnpm lint:ui:style` / `lint:ui:style:fix` | Stylelint (§7) / with auto-fix                               |
-| `pnpm check:ui:format` / `format:ui`       | Prettier (§8) check / write                                  |
+| `pnpm check:ui:format` / `format:ui`       | Oxfmt (§8) check / write, `packages/ui` only                 |
+| `pnpm check:format` / `format`             | Oxfmt (§8) check / write, every workspace                    |
 | `pnpm typecheck:ui`                        | `vue-tsc --noEmit` (§9)                                      |
 | `pnpm check:ui:type-coverage`              | type-coverage ≥ 95% (§9)                                     |
 | `pnpm gates`                               | lint + typecheck + format check + audit — local mirror of CI |
 
-On `git commit`, husky runs lint-staged (ESLint/Stylelint/Prettier with auto-fix on staged files) and commitlint (§10). Never bypass with `--no-verify` — forbidden by [`git-workflow.md`](../rules/git-workflow.md).
+On `git commit`, husky runs lint-staged (ESLint/Stylelint/Oxfmt with auto-fix on staged files) and commitlint (§10). Never bypass with `--no-verify` — forbidden by [`git-workflow.md`](../rules/git-workflow.md).
 
 ---
 
@@ -1259,9 +1260,9 @@ Tailwind's at-rules are valid input here; do not "fix" them away.
 
 ---
 
-## 8. Prettier — formatting
+## 8. Oxfmt — formatting
 
-Formatting is Prettier's job alone — never hand-fight it; run `pnpm format:ui`. The options and what they produce:
+Formatting is Oxfmt's job alone — never hand-fight it; run `pnpm format` (every workspace) or `pnpm format:ui` (`packages/ui` only). Oxfmt honours a `prettier-ignore` comment. The options in [`.oxfmtrc.json`](../../.oxfmtrc.json) and what they produce:
 
 | Option                    | Value                   |
 | ------------------------- | ----------------------- |
@@ -1272,20 +1273,23 @@ Formatting is Prettier's job alone — never hand-fight it; run `pnpm format:ui`
 | `trailingComma`           | `"none"`                |
 | `singleAttributePerLine`  | `true`                  |
 | `vueIndentScriptAndStyle` | `true`                  |
+| `sortPackageJson`         | `false`                 |
+
+In Markdown, Oxfmt formats the prose and leaves the code inside fences as written (`embeddedLanguageFormatting: "off"` for `*.md`).
 
 **❌ Wrong (script)**
 
 ```ts
-import { computed } from 'vue'
+import { computed } from "vue";
 
-const SIZES = ['small', 'medium', 'large']
+const SIZES = ["small", "medium", "large",];
 
 const label = computed(() => {
-  return props.label ?? 'Deploy'
-})
+    return props.label ?? "Deploy";
+});
 ```
 
-**✅ Correct (what Prettier writes)**
+**✅ Correct (what Oxfmt writes)**
 
 ```ts
 import { computed } from 'vue'
@@ -1301,12 +1305,7 @@ const label = computed(() => {
 
 ```vue
 <template>
-  <Button
-    label="Deploy"
-    variant="primary"
-    size="large"
-    :loading="loading"
-  />
+  <Button label="Deploy" variant="primary" size="large" :loading="loading" />
 </template>
 ```
 
