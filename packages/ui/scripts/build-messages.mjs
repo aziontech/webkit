@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import prettier from 'prettier'
+import { format } from 'oxfmt'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG = resolve(SCRIPT_DIR, '..')
@@ -12,6 +12,8 @@ export const MESSAGES_DIR = join(PKG, 'messages')
 export const SOURCE_LOCALE = 'en'
 export const LOCALES = ['en', 'pt-BR', 'es']
 const OUT_DIR = join(PKG, 'src/locales')
+const FORMAT_CONFIG = join(PKG, '../../.oxfmtrc.json')
+const FILE_ONLY_KEYS = new Set(['$schema', 'ignorePatterns', 'overrides'])
 
 const exportName = (catalog, locale) =>
   `${catalog.replace(/-(\w)/g, (_, c) => c.toUpperCase())}${locale.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}`
@@ -56,13 +58,19 @@ function moduleSource(catalog, locale, groups) {
 }
 
 export async function renderModules() {
-  const config = (await prettier.resolveConfig(join(OUT_DIR, 'en.ts'))) ?? {}
+  const config = Object.fromEntries(
+    Object.entries(JSON.parse(readFileSync(FORMAT_CONFIG, 'utf8'))).filter(
+      ([key]) => !FILE_ONLY_KEYS.has(key)
+    )
+  )
   const files = []
   for (const catalog of catalogNames()) {
     for (const locale of LOCALES) {
       const path = join(OUT_DIR, catalog, `${locale}.ts`)
       const source = moduleSource(catalog, locale, groupMessages(readCatalog(catalog, locale)))
-      files.push({ path, content: await prettier.format(source, { ...config, filepath: path }) })
+      const { code, errors } = await format(path, source, config)
+      if (errors.length) throw new Error(`oxfmt could not format ${path}: ${errors[0].message}`)
+      files.push({ path, content: code })
     }
   }
   return files

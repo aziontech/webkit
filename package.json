@@ -59,6 +59,8 @@
     "test:ui:ui": "pnpm --filter @aziontech/ui run test:ui",
     "format:ui": "pnpm --filter @aziontech/ui run format",
     "check:ui:format": "pnpm --filter @aziontech/ui run check:format",
+    "format": "oxfmt --write \"**/*.{js,mjs,ts,vue,css,json}\" \"apps/**/*.md\" \"packages/**/*.md\"",
+    "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json}\" \"apps/**/*.md\" \"packages/**/*.md\"",
     "check:audit": "pnpm audit",
     "generate:sbom": "pnpm sbom --sbom-format cyclonedx --prod --lockfile-only --filter './packages/*' --sbom-supplier 'Azion Technologies' --out 'sbom/%s.cdx.json'",
     "check:workflows": "if command -v actionlint >/dev/null; then actionlint -no-color; else echo \"check:workflows: actionlint is not on PATH, skipped\"; fi && if command -v zizmor >/dev/null; then zizmor --offline --no-progress --color never .github/workflows; else echo \"check:workflows: zizmor is not on PATH, skipped\"; fi",
@@ -66,7 +68,7 @@
     "check:unused": "npx --yes knip@5.88.1 --no-progress",
     "check:playwright": "node --test packages/ui/test/standards/playwright-version.test.mjs",
     "check:versions": "npx --yes syncpack@13.0.4 list-mismatches && pnpm dedupe --check --prefer-offline",
-    "gates": "pnpm run lint:ui && pnpm run lint:ui:style && pnpm run check:ui:format && pnpm run typecheck:ui && pnpm run typecheck:ui:tests && pnpm run typecheck:docs && pnpm run check:ui:type-coverage && pnpm run check:audit"
+    "gates": "pnpm run lint:ui && pnpm run lint:ui:style && pnpm run check:format && pnpm run typecheck:ui && pnpm run typecheck:ui:tests && pnpm run typecheck:docs && pnpm run check:ui:type-coverage && pnpm run check:audit"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
@@ -83,8 +85,8 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
+    "oxfmt": "0.82.0",
     "postcss": "^8.5.10",
-    "prettier": "^3.10.2",
     "stylelint": "^18.2.0",
     "stylelint-config-recommended-vue": "^1.6.1",
     "stylelint-config-standard-scss": "^18.0.0",
@@ -95,14 +97,20 @@
   "lint-staged": {
     "packages/ui/**/*.{js,ts,vue}": [
       "eslint --fix --max-warnings=0 --no-warn-ignored",
-      "prettier --write"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
     "packages/ui/**/*.{css,scss}": [
       "stylelint --fix",
-      "prettier --write"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
-    "packages/ui/**/*.{json,md}": [
-      "prettier --write"
+    "packages/ui/**/*.{mjs,json,md}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "{apps,packages/theme,packages/icons,packages/ui-mcp}/**/*.{js,mjs,ts,vue,css,json,md}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "{contributing,scripts,.github,.claude}/**/*.{js,mjs,ts,json}": [
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   }
 }

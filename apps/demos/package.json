@@ -11,7 +11,7 @@
     "build:docs": "DEMOS_BASE=/demos/ vite build --outDir dist-docs",
     "preview": "node ../docs/scripts/serve.mjs --root dist --spa --port 4174",
     "lint": "eslint . --max-warnings 0",
-    "check:format": "prettier --check \"**/*.{js,mjs,ts,vue,css,json,md}\""
+    "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json,md}\""
   },
   "dependencies": {
     "@aziontech/icons": "workspace:*",

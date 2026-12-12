@@ -21,8 +21,8 @@
     "test:shell": "node scripts/test-shell.mjs",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "vue-tsc --noEmit",
-    "format": "prettier --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",
-    "check:format": "prettier --check \"**/*.{js,mjs,ts,vue,css,json,md}\"",
+    "format": "oxfmt --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",
+    "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json,md}\"",
     "deploy": "azion deploy --local --auto --no-prompt --timeout 10m"
   },
   "dependencies": {
