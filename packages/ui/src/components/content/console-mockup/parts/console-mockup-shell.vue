@@ -34,13 +34,7 @@
   /** Edge the mockup fades out along; y fades top and bottom. */
   export type ConsoleMockupShellFade = 'none' | 'bottom' | 'top' | 'left' | 'right' | 'y'
   /** Duration tokens the gap between entrance beats can be set to. */
-  export type ConsoleMockupShellDuration =
-    | 'fast-01'
-    | 'fast-02'
-    | 'moderate-01'
-    | 'moderate-02'
-    | 'slow-01'
-    | 'slow-02'
+  export type ConsoleMockupShellDuration = `${'fast' | 'moderate' | 'slow'}-0${1 | 2}`
 
   interface Props {
     /** How the mockup is plated: a bordered console window, or bare parts floating on the host's surface. */
