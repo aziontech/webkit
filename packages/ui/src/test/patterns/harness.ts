@@ -151,7 +151,21 @@ function host(dir: 'ltr' | 'rtl'): HTMLElement {
   container.setAttribute('lang', dir === 'rtl' ? 'ar' : 'en')
   container.setAttribute('data-pattern-host', '')
   document.body.appendChild(container)
+  const after = document.createElement('button')
+  after.type = 'button'
+  after.textContent = 'After the fixture'
+  after.setAttribute('data-pattern-after', '')
+  after.style.cssText =
+    'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'
+  container.after(after)
   return container
+}
+
+function removeHost(container: HTMLElement): void {
+  if (container.nextElementSibling?.hasAttribute('data-pattern-after')) {
+    container.nextElementSibling.remove()
+  }
+  container.remove()
 }
 
 async function mountClient(fixture: Component, dir: 'ltr' | 'rtl'): Promise<Mounted> {
@@ -162,7 +176,7 @@ async function mountClient(fixture: Component, dir: 'ltr' | 'rtl'): Promise<Moun
     container,
     unmount: () => {
       view.unmount()
-      container.remove()
+      removeHost(container)
     }
   }
 }
@@ -190,7 +204,7 @@ async function mountHydrated(fixture: Component): Promise<Mounted> {
     container,
     unmount: () => {
       app.unmount()
-      container.remove()
+      removeHost(container)
       for (const node of teleported) node.parentNode?.removeChild(node)
     }
   }
