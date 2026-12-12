@@ -9,9 +9,12 @@
     "test": "playwright test",
     "update": "playwright test --update-snapshots=all",
     "serve:report": "playwright show-report",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.1.2",
+    "typescript": "6.0.3"
   }
 }

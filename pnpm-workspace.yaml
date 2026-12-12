@@ -52,6 +52,7 @@ overrides:
   tar: ">=8.0.2 <9"
   terser: ">=5.51.3 <6"
   "ws@8": ">=8.23.0 <9"
+  "eslint-import-resolver-typescript>eslint-plugin-import": "-"
 
 auditConfig:
   # Each ignored advisory names its package, why it is ignored and the date to review it by;
