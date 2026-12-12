@@ -44,6 +44,7 @@ degraded state.
 | A resource kind with no create endpoint, or no form in the app yet                       | every create route                                          | `state/state-create-unavailable` keeps the route's heading and says what cannot be done, why, and what is still possible; NoEndpoint drops the CLI row.                                                                                                                                                                              | Implemented (F12-RS-5)                                                                                                                           |
 | No CRL path: no revoked entries, no list of the workloads that use a CRL                 | `view/view-revocation-lists`                                | Issuer, last and next update, CRL number, revoked count and the revoked entries are read from the stored PEM with `parsePemRevocationList` (`@aziontech/ui/utils/pem`); Used by is computed from the workloads whose mutual TLS names the list. No column, check or band is dropped.                                                 | Section in the block (F12-BC-3); request 19 below                                                                                                |
 | No environment path, no environment filter on deployments and domains                    | `detail/detail-environment`                                 | The app reads the deployments and domains lists and keeps the rows of this environment (or of the workload routes to it); the Deployments and Domains bands stay.                                                                                                                                                                    | Section in the block (F12-BC-3); request 20 below                                                                                                |
+| No purge history: no list of the purge requests an account sent                          | the demos Real-time Purge page                              | The page sends a purge and shows its own result; it draws no history screen until the API lists them (F12-OD-12).                                                                                                                                                                                                                    |
 
 ## (b) Requests for the API roadmap
 
@@ -127,6 +128,12 @@ they land.
     settings) and an `environment` filter on the deployments and domains lists. Use: the page, the
     Deployments and Domains bands and View all of `detail/detail-environment`. Until then the app
     reads the whole lists and keeps this environment's rows (F12-BC-3).
+21. **Purge history.** Problem: a purge request is fire-and-forget; nothing lists the purges an
+    account sent, so a console cannot show what was purged, when, by whom and whether it finished.
+    Request: a list endpoint of purge requests (type, the URLs, cache keys or wildcard it named,
+    layer, who sent it, when, and its status), paged and filterable by date and status. Use: a
+    purge history table on the Real-time Purge page. Until then the page shows no history: it
+    sends a purge and reports that request only (F12-OD-12).
 
 ## Recommendations left open
 
