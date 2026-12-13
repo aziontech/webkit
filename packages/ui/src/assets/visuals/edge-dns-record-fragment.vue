@@ -31,36 +31,40 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const RECORD_TYPES = [
-    { label: 'A - IPv4 Address', placeholder: '192.0.2.1', helper: 'Accepts an IPv4 address.' },
+  const RECORD_TYPES = computed(() => [
     {
-      label: 'AAAA - IPv6 Address',
+      label: t('consoleMockup.recordA'),
+      placeholder: '192.0.2.1',
+      helper: t('consoleMockup.acceptsIpv4')
+    },
+    {
+      label: t('consoleMockup.recordAaaa'),
       placeholder: '2001:db8::1',
-      helper: 'Accepts an IPv6 address.'
+      helper: t('consoleMockup.acceptsIpv6')
     },
     {
-      label: 'CNAME - Canonical Name',
+      label: t('consoleMockup.recordCname'),
       placeholder: 'example.com',
-      helper: 'Accepts a single hostname.'
+      helper: t('consoleMockup.acceptsHostname')
     },
     {
-      label: 'MX - Mail Exchange',
+      label: t('consoleMockup.recordMx'),
       placeholder: '10 mail.example.com',
-      helper: 'Accepts a priority and a mail server, e.g. 10 mail.example.com.'
+      helper: t('consoleMockup.acceptsMailServer')
     },
     {
-      label: 'TXT - Text',
+      label: t('consoleMockup.recordTxt'),
       placeholder: 'v=spf1 include:example.com ~all',
-      helper: 'Accepts free-form text.'
+      helper: t('consoleMockup.acceptsFreeText')
     },
     {
-      label: 'NS - Nameserver',
+      label: t('consoleMockup.recordNs'),
       placeholder: 'ns1.example.com',
-      helper: 'Accepts a nameserver hostname.'
+      helper: t('consoleMockup.acceptsNameserver')
     }
-  ]
+  ])
 
-  const TYPE_LABELS = RECORD_TYPES.map((type) => type.label)
+  const TYPE_LABELS = computed(() => RECORD_TYPES.value.map((type) => type.label))
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -107,7 +111,7 @@
     hovered: () => props.hovered
   })
 
-  const selected = computed(() => RECORD_TYPES[frame.value.type])
+  const selected = computed(() => RECORD_TYPES.value[frame.value.type])
 </script>
 
 <template>
@@ -121,7 +125,7 @@
     <div class="flex flex-col gap-(--spacing-lg) py-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
         <div class="flex flex-col gap-(--spacing-xs)">
-          <FieldLabel for="edge-dns-record-name">Name</FieldLabel>
+          <FieldLabel for="edge-dns-record-name">{{ t('consoleMockup.name') }}</FieldLabel>
           <InputGroupRoot>
             <Input
               id="edge-dns-record-name"
@@ -143,7 +147,7 @@
         class="relative data-[state=open]:z-1"
       >
         <div class="flex flex-col gap-(--spacing-xs)">
-          <FieldLabel for="edge-dns-record-type">Record type</FieldLabel>
+          <FieldLabel for="edge-dns-record-type">{{ t('consoleMockup.recordType') }}</FieldLabel>
           <MockupSelect
             :value="selected.label"
             :options="TYPE_LABELS"
@@ -176,15 +180,13 @@
             size="medium"
             :aria-label="t('consoleMockup.ttlSeconds')"
           />
-          <FieldDescription
-            >Time-to-live a response can be cached for on a resolver server.</FieldDescription
-          >
+          <FieldDescription>{{ t('consoleMockup.ttlHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="3">
         <div class="flex flex-col gap-(--spacing-xs)">
-          <FieldLabel for="edge-dns-record-value">Value</FieldLabel>
+          <FieldLabel for="edge-dns-record-value">{{ t('consoleMockup.value') }}</FieldLabel>
           <Textarea
             id="edge-dns-record-value"
             class="w-full"

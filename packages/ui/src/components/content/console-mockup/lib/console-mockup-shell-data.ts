@@ -1,35 +1,43 @@
-export const CONSOLE_MOCKUP_SHELL_RAIL = [
+import type { MessageKey } from '../../../../i18n/types'
+
+export interface ConsoleMockupShellRailGroup {
+  key: string
+  label: MessageKey | null
+  entries: { key: string; icon: string; label: MessageKey }[]
+}
+
+export const CONSOLE_MOCKUP_SHELL_RAIL: ConsoleMockupShellRailGroup[] = [
   {
     key: 'start',
-    label: '',
+    label: null,
     entries: [
-      { key: 'overview', icon: 'az az-home', label: 'Overview' },
-      { key: 'workloads', icon: 'az az-workloads', label: 'Workloads' },
-      { key: 'deployments', icon: 'az az-deploy-pillar', label: 'Deployments' }
+      { key: 'overview', icon: 'az az-home', label: 'consoleMockupShell.overview' },
+      { key: 'workloads', icon: 'az az-workloads', label: 'consoleMockupShell.workloads' },
+      { key: 'deployments', icon: 'az az-deploy-pillar', label: 'consoleMockupShell.deployments' }
     ]
   },
   {
     key: 'build',
-    label: 'Build',
+    label: 'consoleMockupShell.build',
     entries: [
-      { key: 'applications', icon: 'az az-applications', label: 'Applications' },
-      { key: 'functions', icon: 'az az-functions', label: 'Functions' },
-      { key: 'variables', icon: 'az az-variables', label: 'Variables' },
-      { key: 'connectors', icon: 'az az-connectors', label: 'Connectors' },
-      { key: 'custom-pages', icon: 'az az-custom-pages', label: 'Custom Pages' }
+      { key: 'applications', icon: 'az az-applications', label: 'consoleMockupShell.applications' },
+      { key: 'functions', icon: 'az az-functions', label: 'consoleMockupShell.functions' },
+      { key: 'variables', icon: 'az az-variables', label: 'consoleMockupShell.variables' },
+      { key: 'connectors', icon: 'az az-connectors', label: 'consoleMockupShell.connectors' },
+      { key: 'custom-pages', icon: 'az az-custom-pages', label: 'consoleMockupShell.customPages' }
     ]
   },
   {
     key: 'secure',
-    label: 'Secure',
+    label: 'consoleMockupShell.secure',
     entries: [
-      { key: 'firewall', icon: 'az az-firewall', label: 'Firewall' },
-      { key: 'edge-dns', icon: 'az az-edge-dns', label: 'Edge DNS' },
-      { key: 'waf-rules', icon: 'az az-waf', label: 'WAF Rules' },
+      { key: 'firewall', icon: 'az az-firewall', label: 'consoleMockupShell.firewall' },
+      { key: 'edge-dns', icon: 'az az-edge-dns', label: 'consoleMockupShell.edgeDns' },
+      { key: 'waf-rules', icon: 'az az-waf', label: 'consoleMockupShell.wafRules' },
       {
         key: 'certificate-manager',
         icon: 'az az-certificate-manager',
-        label: 'Certificate Manager'
+        label: 'consoleMockupShell.certificateManager'
       }
     ]
   }

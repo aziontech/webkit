@@ -3,11 +3,11 @@ name: console-mockup
 category: content
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 6b0531bc3eaeec532af08f41b092b8e4f65075a043d381652207c12fefc7e3d1
+checksum: ed8aae6736614e108e926cbf89937af2bbe24870911d7dfbb0d7be549ae643e9
 created: 2026-10-23
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # ConsoleMockup — Component Spec
@@ -166,10 +166,10 @@ The root's own tokens are the padding and fade color of the window it draws arou
 ## Internationalization
 
 - No built-in strings in the root. The pause control of the looping widgets (`workload-deploy-logs`, `workload-create-template`, `cli-terminal-start`, `cli-terminal-deploy`, `cli-terminal-staging`, and `functions-start` on its `agents` and `cli` tabs) reads `common.pauseAnimation` / `common.playAnimation` from the locale catalogs. Widget text is console UI copy drawn as part of the picture (hidden from assistive technology), and the collaborator names on the cursors are mock data.
-- The console copy the widgets and parts pass to Azion UI components as labels, placeholders, titles and accessible names reads two catalog groups: `consoleMockupShell` (the `ConsoleMockupShell` frame) and `consoleMockup` (every widget and the other parts). English is built into the widgets; the pt-BR and es groups are opt-in, from `@aziontech/ui/locales/pt-BR/console-mockup` and `@aziontech/ui/locales/es/console-mockup`, merged into the locale's catalog given to `ConfigProvider` (`{ 'pt-BR': { ...ptBR, ...consoleMockupPtBR } }`); a locale without them falls back to English. The source of the three groups is the ICU JSON in `packages/ui/messages/<locale>/console-mockup.json`.
-- Sample values in the picture (an e-mail address, a model, repository and workload name, a device regex, cache key names, `column_name`, `NULL`, `TLS 1.3`) are mock data, the same in every language, and come from `lib/sample-values.ts`.
-- `DeploymentLogs`' `label` defaults to empty and falls back to `consoleMockup.deploymentLogs`.
-- Formatting: none.
+- All console copy reads two catalog groups: `consoleMockupShell` (the `ConsoleMockupShell` frame) and `consoleMockup` (every widget and the other parts): the text between the tags, the labels, placeholders, titles, values and accessible names passed to Azion UI components, and the labels and rows of the `lib/` data modules, which take `t` as an argument (`deploymentSteps(t)`, `agentTranscript(t)`, `firewallModules(t)`) or hold a catalog key that the template reads. English is built into the widgets; the pt-BR and es groups are opt-in, from `@aziontech/ui/locales/pt-BR/console-mockup` and `@aziontech/ui/locales/es/console-mockup`, merged into the locale's catalog given to `ConfigProvider` (`{ 'pt-BR': { ...ptBR, ...consoleMockupPtBR } }`); a locale without them falls back to English. The source of the three groups is the ICU JSON in `packages/ui/messages/<locale>/console-mockup.json`. Product and feature names (Functions, Firewall, Bot Manager, Tiered Cache) keep their English names in every catalog.
+- Sample values in the picture are mock data, the same in every language, and come from the `lib/sample-*.ts` modules: names of people, workloads, templates, frameworks, connectors and certificate issuers, an e-mail address, a model, repository and device regex, cache key names, `column_name`, `NULL`, `TLS 1.3` (`sample-values.ts`); the build, deploy and terminal output (`sample-deployment-logs.ts`, `sample-functions-start.ts`). Log lines and terminal output stay in English, as a real console prints them.
+- `DeploymentLogs`' `label` defaults to empty and falls back to `consoleMockup.deploymentLogs`; its `steps` default to empty and fall back to the default build steps read from the catalog.
+- Formatting: dates, times, weekdays and relative times in the picture are fixed instants (`Date.UTC`) formatted with `Intl` for the current locale in UTC (`lib/sample-time.ts`); in English they read as before (`Oct 16, 14:21:07`, `4 minutes ago`).
 
 ## Responsive
 

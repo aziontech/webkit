@@ -40,7 +40,29 @@ export function groupMessages(flat) {
   return groups
 }
 
-const literal = (value) => JSON.stringify(value, null, 2)
+const LONG_STRING = 150
+
+const stringLiteral = (text) => {
+  if (JSON.stringify(text).length <= LONG_STRING) return JSON.stringify(text)
+  const parts = []
+  let part = ''
+  for (const word of text.split(/(?<= )/)) {
+    if (part && JSON.stringify(part + word).length > LONG_STRING / 2) {
+      parts.push(part)
+      part = ''
+    }
+    part += word
+  }
+  parts.push(part)
+  return parts.map((piece) => JSON.stringify(piece)).join(' +\n')
+}
+
+const literal = (value) =>
+  typeof value === 'string'
+    ? stringLiteral(value)
+    : `{\n${Object.entries(value)
+        .map(([key, entry]) => `${JSON.stringify(key)}: ${literal(entry)}`)
+        .join(',\n')}\n}`
 
 function moduleSource(catalog, locale, groups) {
   if (locale === SOURCE_LOCALE) {

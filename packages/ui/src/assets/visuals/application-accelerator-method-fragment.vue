@@ -9,8 +9,12 @@
   import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Checkbox from '../../components/input/checkbox/checkbox.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ApplicationAcceleratorMethodFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -21,20 +25,18 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const METHODS = [
+  const METHODS = computed(() => [
     {
       key: 'post',
       title: 'POST',
-      description:
-        'Enable caching for POST requests, allowing specific POST responses to be stored and reused.'
+      description: t('consoleMockup.cachePostDescription')
     },
     {
       key: 'options',
       title: 'OPTIONS',
-      description:
-        'Enable caching for OPTIONS requests, allowing specific OPTIONS responses to be stored and reused.'
+      description: t('consoleMockup.cacheOptionsDescription')
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -71,9 +73,10 @@
 
   const summary = computed(
     () =>
-      METHODS.filter((method) => checked(method.key))
+      METHODS.value
+        .filter((method) => checked(method.key))
         .map((method) => method.title)
-        .join(', ') || 'None'
+        .join(', ') || t('consoleMockup.none')
   )
 </script>
 
@@ -96,8 +99,8 @@
         <MockupAccordionCard value="open">
           <template #title>
             <MockupCardHeading
-              title="Cache vary by Method"
-              :pairs="[{ label: 'Method:', value: summary }]"
+              :title="t('consoleMockup.cacheVaryByMethod')"
+              :pairs="[{ label: t('consoleMockup.methodColon'), value: summary }]"
             />
           </template>
 
@@ -136,8 +139,10 @@
         <MockupAccordionCard value="closed">
           <template #title>
             <MockupCardHeading
-              title="Cache vary by Query String"
-              :pairs="[{ label: 'Behavior:', value: 'Allowlist' }]"
+              :title="t('consoleMockup.cacheVaryByQueryString')"
+              :pairs="[
+                { label: t('consoleMockup.behaviorColon'), value: t('consoleMockup.allowlist') }
+              ]"
             />
           </template>
         </MockupAccordionCard>

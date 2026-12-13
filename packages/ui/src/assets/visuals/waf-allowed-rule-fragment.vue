@@ -6,6 +6,7 @@
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import { option, pickOption } from '../../components/content/console-mockup/lib/pick-frames'
+  import { SAMPLE_WAF_RULE } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupAccordionCard from '../../components/content/console-mockup/parts/mockup-accordion-card.vue'
   import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
@@ -15,6 +16,7 @@
   import Input from '../../components/input/input/input.vue'
   import Select from '../../components/input/select/index'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WafAllowedRuleFragment' })
@@ -30,15 +32,14 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const RULE =
-    '1000 - Possible SQL Injection attack: SQL keywords found in Body, Path, Query String or Cookies'
-
-  const CONDITIONS = [
-    'Any HTTP Header Value',
-    'Any HTTP Header Name',
-    'Specific HTTP Header Value',
-    'Specific HTTP Header Name'
+  const CONDITION_KEYS: MessageKey[] = [
+    'consoleMockup.anyHttpHeaderValue',
+    'consoleMockup.anyHttpHeaderName',
+    'consoleMockup.specificHttpHeaderValue',
+    'consoleMockup.specificHttpHeaderName'
   ]
+
+  const CONDITIONS = computed(() => CONDITION_KEYS.map((key) => t(key)))
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -49,7 +50,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    condition: string
+    condition: MessageKey
     forward: number
     back: number
   }
@@ -67,12 +68,12 @@
     focused: false,
     open: false,
     highlight: -1,
-    condition: CONDITIONS[0]
+    condition: CONDITION_KEYS[0]
   }
 
   const LIFTED = { ...REST, cursor: TRIGGER, added: true, lifted: true }
   const PICKING = { ...LIFTED, focused: true, open: true }
-  const PICKED = { ...LIFTED, condition: CONDITIONS[1] }
+  const PICKED = { ...LIFTED, condition: CONDITION_KEYS[1] }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -88,7 +89,7 @@
         [0, 160, 300],
         [1, 460, 420]
       ],
-      { condition: CONDITIONS[1] }
+      { condition: CONDITION_KEYS[1] }
     ),
     { ...PICKED, cursor: option(1), focused: true, forward: 200, back: 260 },
     { ...PICKED, forward: 260, back: 160 }
@@ -127,10 +128,10 @@
         <FieldLabel
           for="waf-allowed-rule-id"
           required
-          >Rule ID</FieldLabel
+          >{{ t('consoleMockup.ruleId') }}</FieldLabel
         >
         <Select
-          :model-value="RULE"
+          :model-value="SAMPLE_WAF_RULE"
           size="medium"
           :display-value="shown"
         >
@@ -144,7 +145,7 @@
 
     <ConsoleMockupShellItem :order="1">
       <div class="flex flex-col gap-(--spacing-xs)">
-        <FieldLabel for="waf-allowed-path">Path</FieldLabel>
+        <FieldLabel for="waf-allowed-path">{{ t('consoleMockup.path') }}</FieldLabel>
         <Input
           id="waf-allowed-path"
           model-value="/search"
@@ -170,8 +171,8 @@
           >
             <template #title>
               <MockupCardHeading
-                title="Match Specific Query String Value"
-                :pairs="[{ label: 'Value:', value: 'q' }]"
+                :title="t('consoleMockup.matchSpecificQueryStringValue')"
+                :pairs="[{ label: t('consoleMockup.valueColon'), value: 'q' }]"
               />
             </template>
           </MockupAccordionCard>
@@ -193,17 +194,19 @@
               :remove-label="t('consoleMockup.removeCondition')"
             >
               <template #title>
-                <MockupCardHeading :title="`Match ${frame.condition}`" />
+                <MockupCardHeading
+                  :title="t('consoleMockup.matchCondition', { condition: t(frame.condition) })"
+                />
               </template>
 
               <span class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
                 <FieldLabel
                   for="waf-allowed-condition"
                   required
-                  >Condition</FieldLabel
+                  >{{ t('consoleMockup.condition') }}</FieldLabel
                 >
                 <MockupSelect
-                  :value="frame.condition"
+                  :value="t(frame.condition)"
                   :options="CONDITIONS"
                   :open="frame.open"
                   :highlighted-index="frame.highlight"

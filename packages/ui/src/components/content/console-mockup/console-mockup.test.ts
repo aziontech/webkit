@@ -19,17 +19,24 @@ import Default from '../../../../examples/console-mockup/default.vue'
 import Types from '../../../../examples/console-mockup/variants.vue'
 import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser-fragment.vue'
 import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
+import { createMessageHelpers } from '../../../composables/use-translate'
+import { consoleMockup } from '../../../locales/console-mockup/en'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useHydrationHost } from '../../../test/hydration-shared'
 import ConsoleMockup, { type ConsoleMockupName } from './console-mockup.vue'
 import { ConsoleMockupInjectionKey } from './injection-key'
-import { APPLICATION_VERSION_TABS } from './lib/application-version-data'
+import { applicationVersionTabs } from './lib/application-version-data'
 import DeploymentLogs from './parts/deployment-logs.vue'
 import MockupCursor from './parts/mockup-cursor.vue'
 import WorkloadDeployDrawer from './parts/workload-deploy-drawer.vue'
 import { productWidgets } from './registry'
 
 const TESTID = 'console-mockup'
+const { t: englishT } = createMessageHelpers(
+  () => 'en',
+  () => ({ consoleMockup })
+)
+const APPLICATION_VERSION_TABS = applicationVersionTabs(englishT)
 const FRAME_TESTID = 'console-mockup-shell'
 const WINDOW_TESTID = `${TESTID}__frame`
 const BODY_TESTID = `${TESTID}__frame-body`

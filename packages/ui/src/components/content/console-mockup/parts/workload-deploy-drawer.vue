@@ -8,6 +8,7 @@
   import RadioGroup from '../../../input/radio-group/radio-group.vue'
   import RadioGroupItem from '../../../input/radio-group/radio-group-item/radio-group-item.vue'
   import Tag from '../../tag/tag.vue'
+  import { SAMPLE_WORKLOAD } from '../lib/sample-values'
   import {
     WORKLOAD_OVERVIEW_ENVIRONMENTS,
     WORKLOAD_OVERVIEW_SELECTED_ENVIRONMENT
@@ -32,9 +33,9 @@
       class="flex shrink-0 items-start gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-lg) py-(--spacing-md)"
     >
       <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-        <h2 class="m-0 text-heading-xs text-(--text-default)">Deploy</h2>
+        <h2 class="m-0 text-heading-xs text-(--text-default)">{{ t('consoleMockup.deploy') }}</h2>
         <p class="m-0 text-body-sm text-(--text-muted)">
-          Publish storefront-prod. Review what this release carries and where it lands.
+          {{ t('consoleMockup.publishWorkloadHint', { workload: SAMPLE_WORKLOAD }) }}
         </p>
       </div>
       <IconButton
@@ -51,7 +52,7 @@
     >
       <div class="flex flex-col gap-(--spacing-sm)">
         <h3 class="m-0 flex items-center gap-(--spacing-xs) text-label-md text-(--text-default)">
-          Resources
+          {{ t('consoleMockup.resources') }}
           <i
             class="az az-circle-info text-body-xs text-(--text-muted)"
             aria-hidden="true"
@@ -71,7 +72,7 @@
             </span>
             <span class="flex min-w-0 flex-col">
               <span class="flex items-center gap-(--spacing-xs) text-body-sm">
-                <span class="text-(--text-muted)">Application</span>
+                <span class="text-(--text-muted)">{{ t('consoleMockup.application') }}</span>
                 <span class="text-(--text-default)">storefront-prod</span>
                 <Tag
                   :label="t('consoleMockup.ready')"
@@ -93,7 +94,7 @@
           <div
             class="flex items-center border-y border-(--border-default) bg-(--bg-canvas) px-(--spacing-sm) py-(--spacing-xs) text-label-sm text-(--text-default)"
           >
-            Dependencies
+            {{ t('consoleMockup.dependencies') }}
             <i
               class="az az-chevron-down ms-auto text-(--text-muted)"
               aria-hidden="true"
@@ -110,10 +111,12 @@
             </span>
             <span class="flex min-w-0 flex-col">
               <span class="flex items-center gap-(--spacing-xs) text-body-sm">
-                <span class="text-(--text-muted)">Object Storage</span>
+                <span class="text-(--text-muted)">{{ t('consoleMockup.objectStorage') }}</span>
                 <span class="text-(--text-default)">storefront-prod-storage</span>
               </span>
-              <span class="text-body-sm text-(--text-muted)">Not versioned</span>
+              <span class="text-body-sm text-(--text-muted)">{{
+                t('consoleMockup.notVersioned')
+              }}</span>
             </span>
           </div>
         </div>
@@ -124,7 +127,7 @@
           :id="environmentHeadingId"
           class="m-0 flex items-center gap-(--spacing-xs) text-label-md text-(--text-default)"
         >
-          Environment
+          {{ t('consoleMockup.environment') }}
           <i
             class="az az-circle-info text-body-xs text-(--text-muted)"
             aria-hidden="true"
@@ -137,17 +140,17 @@
         >
           <RadioGroupItem
             v-for="environment in WORKLOAD_OVERVIEW_ENVIRONMENTS"
-            :key="environment.name"
-            :value="environment.name"
-            :description="environment.description"
+            :key="environment.value"
+            :value="environment.value"
+            :description="t(environment.description)"
           >
-            {{ environment.name }}
+            {{ t(environment.name) }}
             <template
               v-if="environment.tag"
               #tag
             >
               <Tag
-                :label="environment.tag"
+                :label="environment.tag ? t(environment.tag) : ''"
                 severity="info"
                 size="small"
               />

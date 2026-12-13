@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
@@ -23,7 +25,7 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const PLACEHOLDER = 'Select a Function'
+  const PLACEHOLDER = computed(() => t('consoleMockup.selectAFunction'))
   const INSTANCES = ['bot-manager-lite', 'secure-token', 'massive-redirect']
 
   interface Frame {
@@ -48,7 +50,7 @@
     focused: false,
     open: false,
     highlight: -1,
-    instance: PLACEHOLDER
+    instance: ''
   }
 
   const LIFTED = { ...REST, lifted: true }
@@ -95,12 +97,12 @@
     <ConsoleMockupShellItem :order="0">
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default)">If</span>
+          <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.if') }}</span>
           <span class="h-0 flex-1 border-t border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-[5fr_4fr_3fr] gap-(--spacing-xs)">
           <MockupSelect
-            value="Request Uri"
+            :value="t('consoleMockup.requestUri')"
             :aria-label="t('consoleMockup.variable')"
           >
             <template #leading>
@@ -108,7 +110,7 @@
             </template>
           </MockupSelect>
           <MockupSelect
-            value="starts with"
+            :value="t('consoleMockup.startsWith')"
             :aria-label="t('consoleMockup.operator')"
           />
           <Input
@@ -145,16 +147,16 @@
     >
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default)">Then</span>
+          <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.then') }}</span>
           <span class="h-0 flex-1 border-t border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
           <MockupSelect
-            value="Run Function"
+            :value="t('consoleMockup.runFunctionBehavior')"
             :aria-label="t('consoleMockup.behavior')"
           />
           <MockupSelect
-            :value="frame.instance"
+            :value="frame.instance || PLACEHOLDER"
             :options="INSTANCES"
             :open="frame.open"
             :highlighted-index="frame.highlight"

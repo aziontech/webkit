@@ -17,11 +17,8 @@
   import KeyValueList from '../../key-value-list/index'
   import { useMockupMotion } from '../composables/use-mockup-motion'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
-  import {
-    AGENT_CLIENTS,
-    AGENT_TRANSCRIPT,
-    type AgentTranscriptEntry
-  } from '../lib/functions-start'
+  import { agentTranscript, type AgentTranscriptEntry } from '../lib/functions-start'
+  import { AGENT_CLIENTS } from '../lib/sample-functions-start'
 
   defineOptions({ name: 'FunctionsAgent' })
 
@@ -95,7 +92,7 @@
     shown.value = [...shown.value.slice(0, -1), entry]
   }
 
-  const [prompt, ...replies] = AGENT_TRANSCRIPT
+  const transcript = computed(() => agentTranscript(t))
 
   useSceneScript(rootEl, {
     active: () => props.active,
@@ -103,14 +100,16 @@
     reset: () => {
       glide.value = false
       shown.value = []
-      draft.value = prompt.text ?? ''
+      draft.value = transcript.value[0]?.text ?? ''
     },
     settle: () => {
       glide.value = false
-      shown.value = AGENT_TRANSCRIPT
+      shown.value = transcript.value
       draft.value = ''
     },
     play: async (wait) => {
+      const [prompt, ...replies] = transcript.value
+      if (!prompt) return
       draft.value = ''
       push(prompt)
       await wait(900)
@@ -133,8 +132,7 @@
     }
   })
 
-  const toolName = (entry: AgentTranscriptEntry) =>
-    (entry.action ?? '').toLowerCase().replaceAll(' ', '_')
+  const toolName = (entry: AgentTranscriptEntry) => entry.tool ?? ''
 
   const toolTitle = (entry: AgentTranscriptEntry) =>
     entry.status === 'preview'

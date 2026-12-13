@@ -1,16 +1,17 @@
 import type { UseTranslateReturn } from '../../../../composables/use-translate'
+import type { MessageKey } from '../../../../i18n/types'
 import type { FlowDiagramEdgeData, FlowDiagramNodeData } from '../../../data/flow-diagram/types'
 
-export const WORKLOAD_OVERVIEW_TABS = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'deployments', label: 'Deployments' },
-  { value: 'settings', label: 'Settings' }
+export const WORKLOAD_OVERVIEW_TABS: { value: string; label: MessageKey }[] = [
+  { value: 'overview', label: 'consoleMockup.overview' },
+  { value: 'deployments', label: 'consoleMockup.deployments' },
+  { value: 'settings', label: 'consoleMockup.settings' }
 ]
 
 export const WORKLOAD_OVERVIEW_FACTS = {
   domain: 'w1082318.azion.run',
   id: '1082318',
-  created: 'Jul 13 by Jordan Avery',
+  createdAt: Date.UTC(2026, 6, 13),
   owner: 'JA'
 }
 
@@ -67,20 +68,24 @@ export function workloadOverviewTopology(t: UseTranslateReturn['t']): {
   return { nodes, edges }
 }
 
-export const WORKLOAD_OVERVIEW_SELECTED_ENVIRONMENT = 'Production'
+export const WORKLOAD_OVERVIEW_SELECTED_ENVIRONMENT = 'production'
 
-export const WORKLOAD_OVERVIEW_ENVIRONMENTS = [
+export const WORKLOAD_OVERVIEW_ENVIRONMENTS: {
+  value: string
+  name: MessageKey
+  tag: MessageKey | null
+  description: MessageKey
+}[] = [
   {
-    name: 'Production',
-    tag: 'Last used',
-    selected: true,
-    description: 'Live traffic. One version serves the domain, and deploying replaces it.'
+    value: 'production',
+    name: 'consoleMockup.production',
+    tag: 'consoleMockup.lastUsed',
+    description: 'consoleMockup.productionEnvironmentDescription'
   },
   {
-    name: 'Preview',
-    tag: '',
-    selected: false,
-    description:
-      'Every other branch. Each version keeps its own URL, so a build can be read before it is live.'
+    value: 'preview',
+    name: 'consoleMockup.preview',
+    tag: null,
+    description: 'consoleMockup.previewEnvironmentDescription'
   }
 ]

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
@@ -22,32 +24,32 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const MODULES = [
+  const MODULES = computed(() => [
     {
       key: 'application-accelerator',
-      title: 'Application Accelerator',
-      subtitle: 'Optimize protocols and manage dynamic content delivery.',
+      title: t('consoleMockup.applicationAccelerator'),
+      subtitle: t('consoleMockup.acceleratorModuleDescription'),
       locked: false
     },
     {
       key: 'cache',
-      title: 'Cache',
-      subtitle: 'Customize advanced cache settings.',
+      title: t('consoleMockup.cache'),
+      subtitle: t('consoleMockup.cacheModuleDescription'),
       locked: true
     },
     {
       key: 'functions',
-      title: 'Functions',
-      subtitle: 'Build low-latency functions that run close to users.',
+      title: t('consoleMockup.functions'),
+      subtitle: t('consoleMockup.functionsModuleDescription'),
       locked: false
     },
     {
       key: 'image-processor',
-      title: 'Image Processor',
-      subtitle: 'Enable dynamic image editing options.',
+      title: t('consoleMockup.imageProcessor'),
+      subtitle: t('consoleMockup.imageProcessorModuleDescription'),
       locked: false
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -99,7 +101,7 @@
       data-anchor
       class="text-label-md text-(--text-default)"
     >
-      Default Modules
+      {{ t('consoleMockup.appVersionDefaultModules') }}
     </span>
 
     <ConsoleMockupShellItem
@@ -130,7 +132,9 @@
     </ConsoleMockupShellItem>
 
     <div class="flex flex-col gap-(--spacing-xs) pt-(--spacing-md)">
-      <span class="text-label-md text-(--text-default)">Subscription modules</span>
+      <span class="text-label-md text-(--text-default)">{{
+        t('consoleMockup.appVersionSubscriptionModules')
+      }}</span>
       <span class="flex">
         <Button
           :label="t('consoleMockup.contactSales')"

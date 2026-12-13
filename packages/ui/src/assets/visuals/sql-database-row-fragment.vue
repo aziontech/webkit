@@ -5,6 +5,7 @@
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import ToggleGroup from '../../components/action/toggle-group/toggle-group.vue'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { SAMPLE_PEOPLE } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import DataGrid from '../../components/data/data-grid/data-grid.vue'
@@ -25,10 +26,10 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const VIEWS = [
-    { label: 'Data', value: 'data' },
-    { label: 'Definition', value: 'definition' }
-  ]
+  const VIEWS = computed(() => [
+    { label: t('consoleMockup.data'), value: 'data' },
+    { label: t('consoleMockup.definition'), value: 'definition' }
+  ])
 
   const COLUMNS = ['id', 'name', 'email', 'created_at'].map((id) => ({
     id,
@@ -37,15 +38,30 @@
   }))
 
   const ROWS = [
-    { id: '1', name: 'Ada Lovelace', email: 'ada@example.com', created_at: '2026-07-21 08:15:00' },
-    { id: '2', name: 'Alan Turing', email: 'alan@example.com', created_at: '2026-07-21 08:15:01' },
-    { id: '3', name: 'Grace Hopper', email: 'grace@example.com', created_at: '2026-07-21 08:15:02' }
+    {
+      id: '1',
+      name: SAMPLE_PEOPLE.jane,
+      email: 'jane.doe@example.com',
+      created_at: '2026-07-21 08:15:00'
+    },
+    {
+      id: '2',
+      name: SAMPLE_PEOPLE.john,
+      email: 'john.smith@example.com',
+      created_at: '2026-07-21 08:15:01'
+    },
+    {
+      id: '3',
+      name: SAMPLE_PEOPLE.alex,
+      email: 'alex.morgan@example.com',
+      created_at: '2026-07-21 08:15:02'
+    }
   ]
 
   const INSERTED = {
     id: '4',
-    name: 'Katherine Johnson',
-    email: 'katherine@example.com',
+    name: SAMPLE_PEOPLE.sam,
+    email: 'sam.lee@example.com',
     created_at: '2026-07-21 08:15:03'
   }
 

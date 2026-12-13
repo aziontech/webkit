@@ -5,7 +5,7 @@
 
   import Card from '../../components/content/card/card.vue'
   import { useMockupPause } from '../../components/content/console-mockup/composables/use-mockup-pause'
-  import { DEFAULT_DEPLOYMENT_STEPS } from '../../components/content/console-mockup/lib/deployment-steps'
+  import { deploymentSteps } from '../../components/content/console-mockup/lib/deployment-steps'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade,
     type ConsoleMockupShellVariant
@@ -48,20 +48,35 @@
   })
 
   const STEP_KEYS = ['build', 'upload', 'application', 'rules', 'deploy']
-  const STEPS = DEFAULT_DEPLOYMENT_STEPS.filter((step) => STEP_KEYS.includes(step.key))
+  const STEPS = computed(() => deploymentSteps(t).filter((step) => STEP_KEYS.includes(step.key)))
   const SUMMARY_HOLD_MS = 4800
 
-  const DEPLOYED = [
-    { key: 'workload', icon: 'az az-workloads', eyebrow: 'Workload', name: 'storefront-prod' },
+  const DEPLOYED = computed(() => [
+    {
+      key: 'workload',
+      icon: 'az az-workloads',
+      eyebrow: t('consoleMockup.workload'),
+      name: 'storefront-prod'
+    },
     {
       key: 'application',
       icon: 'az az-applications',
-      eyebrow: 'Application',
+      eyebrow: t('consoleMockup.application'),
       name: 'storefront'
     },
-    { key: 'firewall', icon: 'az az-firewall', eyebrow: 'Firewall', name: 'edge-rules' },
-    { key: 'domains', icon: 'az az-domains', eyebrow: 'Domains', name: 'shop.example.com +2' }
-  ]
+    {
+      key: 'firewall',
+      icon: 'az az-firewall',
+      eyebrow: t('consoleMockup.firewall'),
+      name: 'edge-rules'
+    },
+    {
+      key: 'domains',
+      icon: 'az az-domains',
+      eyebrow: t('consoleMockup.domains'),
+      name: 'shop.example.com +2'
+    }
+  ])
 
   const rowDelay = (index: number) => ({
     transitionDelay: `${Math.round(globalThis.parseFloat(duration['fast-02']) * index)}ms`
@@ -126,11 +141,13 @@
             class="w-full"
           >
             <template #header>
-              <p class="truncate text-heading-xs text-(--text-default)">Deployment</p>
+              <p class="truncate text-heading-xs text-(--text-default)">
+                {{ t('consoleMockup.deployment') }}
+              </p>
               <StatusIndicator
                 :loading="!deployed"
                 :severity="deployed ? 'success' : 'info'"
-                :label="deployed ? 'Deployed' : 'Building'"
+                :label="deployed ? t('consoleMockup.deployed') : t('consoleMockup.building')"
               />
             </template>
 

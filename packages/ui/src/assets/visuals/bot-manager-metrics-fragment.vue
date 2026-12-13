@@ -27,33 +27,33 @@
   const { hoverable: canHover } = useMockupMotion()
   const { formatNumber } = useLocale()
 
-  const DASHBOARDS = [
-    { label: 'Overview', value: 'overview' },
-    { label: 'Breakdown', value: 'breakdown' }
-  ]
+  const DASHBOARDS = computed(() => [
+    { label: t('consoleMockup.overview'), value: 'overview' },
+    { label: t('consoleMockup.breakdown'), value: 'breakdown' }
+  ])
 
-  const BIG_NUMBERS = [
+  const BIG_NUMBERS = computed(() => [
     {
-      label: 'Bad Bot Hits',
+      label: t('consoleMockup.badBotHits'),
       value: '256,081',
-      description: 'Number of requests identified as bad bots.'
+      description: t('consoleMockup.badBotHitsDescription')
     },
     {
-      label: 'Good Bot Hits',
+      label: t('consoleMockup.goodBotHits'),
       value: '222,919',
-      description: 'Number of requests identified as good bots.'
+      description: t('consoleMockup.goodBotHitsDescription')
     },
     {
-      label: 'Bot Hits',
+      label: t('consoleMockup.botHits'),
       value: '479,000',
-      description: 'Number of requests identified as bots.'
+      description: t('consoleMockup.botHitsDescription')
     },
     {
-      label: 'Transactions',
+      label: t('consoleMockup.transactions'),
       value: '1,842,310',
-      description: 'Number of requests evaluated by Azion Bot Manager.'
+      description: t('consoleMockup.transactionsDescription')
     }
-  ]
+  ])
 
   const IMPACTED_URLS: BarListItem[] = [
     { name: '/login', value: 118204 },
@@ -129,10 +129,12 @@
             <Card>
               <template #default>
                 <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-sm text-(--text-default)">Impacted URLs</span>
+                  <span class="text-label-sm text-(--text-default)">{{
+                    t('consoleMockup.impactedUrls')
+                  }}</span>
                   <span class="text-heading-sm text-(--text-default)">38</span>
                   <span class="text-body-xs text-(--text-muted)">
-                    Sum of the detected bot actions, broken down by the affected URLs.
+                    {{ t('consoleMockup.impactedUrlsHint') }}
                   </span>
                 </div>
               </template>
@@ -140,7 +142,9 @@
             <Card>
               <template #default>
                 <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-                  <span class="text-label-sm text-(--text-default)">Top Impacted URLs</span>
+                  <span class="text-label-sm text-(--text-default)">{{
+                    t('consoleMockup.topImpactedUrls')
+                  }}</span>
                   <BarList
                     :key="dashboard"
                     :items="IMPACTED_URLS"

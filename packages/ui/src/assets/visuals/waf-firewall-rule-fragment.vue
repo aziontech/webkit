@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
@@ -8,6 +10,7 @@
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
   import Input from '../../components/input/input/input.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WafFirewallRuleFragment' })
@@ -23,7 +26,7 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const MODES = ['Logging', 'Blocking']
+  const MODES = computed(() => [t('consoleMockup.logging'), t('consoleMockup.blocking')])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -32,7 +35,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    mode: string
+    mode: MessageKey
     forward: number
     back: number
   }
@@ -47,7 +50,7 @@
     focused: false,
     open: false,
     highlight: -1,
-    mode: 'Logging'
+    mode: 'consoleMockup.logging' as MessageKey
   }
 
   const LIFTED = { ...REST, lifted: true }
@@ -61,14 +64,27 @@
         [0, 160, 300],
         [1, 460, 420]
       ],
-      { mode: 'Blocking' },
+      { mode: 'consoleMockup.blocking' as MessageKey },
       [
         [120, 440],
         [560, 160]
       ]
     ),
-    { ...LIFTED, cursor: option(1), focused: true, mode: 'Blocking', forward: 200, back: 260 },
-    { ...LIFTED, cursor: TRIGGER, mode: 'Blocking', forward: 260, back: 160 }
+    {
+      ...LIFTED,
+      cursor: option(1),
+      focused: true,
+      mode: 'consoleMockup.blocking' as MessageKey,
+      forward: 200,
+      back: 260
+    },
+    {
+      ...LIFTED,
+      cursor: TRIGGER,
+      mode: 'consoleMockup.blocking' as MessageKey,
+      forward: 260,
+      back: 160
+    }
   ]
 
   const { frame, bindColumn } = useMockupScrollFrames(FRAMES, {
@@ -93,12 +109,12 @@
     <ConsoleMockupShellItem :order="0">
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default)">If</span>
+          <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.if') }}</span>
           <span class="h-0 flex-1 border-t border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-[5fr_4fr_2fr] gap-(--spacing-xs)">
           <MockupSelect
-            value="Request Uri"
+            :value="t('consoleMockup.requestUri')"
             :aria-label="t('consoleMockup.variable')"
           >
             <template #leading>
@@ -106,7 +122,7 @@
             </template>
           </MockupSelect>
           <MockupSelect
-            value="starts with"
+            :value="t('consoleMockup.startsWith')"
             :aria-label="t('consoleMockup.operator')"
           />
           <Input
@@ -143,12 +159,12 @@
     >
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default)">Then</span>
+          <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.then') }}</span>
           <span class="h-0 flex-1 border-t border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-2 gap-x-(--spacing-xs) gap-y-(--spacing-md)">
           <MockupSelect
-            value="Set WAF"
+            :value="t('consoleMockup.setWaf')"
             :aria-label="t('consoleMockup.behavior')"
           />
           <MockupSelect
@@ -157,7 +173,7 @@
           />
           <span class="col-start-2 flex">
             <MockupSelect
-              :value="frame.mode"
+              :value="t(frame.mode)"
               :options="MODES"
               :open="frame.open"
               :highlighted-index="frame.highlight"
@@ -167,7 +183,7 @@
             />
           </span>
           <MockupSelect
-            value="Set Rate Limit"
+            :value="t('consoleMockup.setRateLimit')"
             :aria-label="t('consoleMockup.behavior')"
           />
           <Input
@@ -183,7 +199,7 @@
             />
           </span>
           <MockupSelect
-            value="Tag Event"
+            :value="t('consoleMockup.tagEvent')"
             :aria-label="t('consoleMockup.behavior')"
           />
           <Input

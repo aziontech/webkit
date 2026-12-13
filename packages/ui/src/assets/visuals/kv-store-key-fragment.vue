@@ -71,7 +71,7 @@
           <FieldLabel
             for="kv-key"
             required
-            >Key</FieldLabel
+            >{{ t('consoleMockup.key') }}</FieldLabel
           >
           <Input
             id="kv-key"
@@ -79,15 +79,15 @@
             size="medium"
             :aria-label="t('consoleMockup.key')"
           />
-          <FieldDescription>Unique key in the namespace, up to 512 bytes.</FieldDescription>
+          <FieldDescription>{{ t('consoleMockup.kvKeyHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="1">
         <div class="flex flex-col">
           <MockupSwitchField
-            title="Expiration"
-            description="Expire the key automatically after a set time."
+            :title="t('consoleMockup.expiration')"
+            :description="t('consoleMockup.expirationDescription')"
             :checked="frame.expiring"
             cursor-key="expiration"
           />
@@ -104,7 +104,7 @@
             >
               <div class="grid grid-cols-2 gap-(--spacing-sm) pt-(--spacing-md)">
                 <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-                  <FieldLabel for="kv-expiration-type">Type</FieldLabel>
+                  <FieldLabel for="kv-expiration-type">{{ t('consoleMockup.type') }}</FieldLabel>
                   <MockupSelect
                     value="EX"
                     control-id="kv-expiration-type"
@@ -112,7 +112,9 @@
                   />
                 </div>
                 <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-                  <FieldLabel for="kv-expiration-value">Seconds</FieldLabel>
+                  <FieldLabel for="kv-expiration-value">{{
+                    t('consoleMockup.seconds')
+                  }}</FieldLabel>
                   <NumberInput
                     id="kv-expiration-value"
                     :model-value="3600"
@@ -131,7 +133,7 @@
           <FieldLabel
             for="kv-value"
             required
-            >Value</FieldLabel
+            >{{ t('consoleMockup.value') }}</FieldLabel
           >
           <Textarea
             id="kv-value"
@@ -140,12 +142,12 @@
             data-cursor="value"
             :aria-label="t('consoleMockup.value')"
           />
-          <FieldDescription>String, JSON, Buffer or Stream, up to 25 MB.</FieldDescription>
+          <FieldDescription>{{ t('consoleMockup.kvValueHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 
       <div class="flex flex-col gap-(--spacing-xs)">
-        <FieldLabel for="kv-metadata">Metadata</FieldLabel>
+        <FieldLabel for="kv-metadata">{{ t('consoleMockup.metadata') }}</FieldLabel>
         <Textarea
           id="kv-metadata"
           model-value='{ "source": "login" }'

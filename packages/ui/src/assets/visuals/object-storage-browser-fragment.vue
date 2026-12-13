@@ -6,6 +6,7 @@
   import Card from '../../components/content/card/card.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { formatSampleAgo } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import DataTable from '../../components/data/data-table/data-table.vue'
@@ -16,7 +17,7 @@
 
   defineOptions({ name: 'ObjectStorageBrowserFragment' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -28,19 +29,19 @@
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
   const BUCKET = 'site-assets'
-  const MODIFIED = '4 months ago'
+  const MODIFIED = computed(() => formatSampleAgo(locale.value, 4, 'month'))
   const AUTHORS = ['JD', 'JS', 'AM', 'SL']
 
-  const COLUMNS = [
-    { accessorKey: 'name', header: 'Name', principal: true, grow: 3 as const },
-    { accessorKey: 'size', header: 'Size' },
-    { accessorKey: 'lastModified', header: 'Last modified' }
-  ]
+  const COLUMNS = computed(() => [
+    { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, grow: 3 as const },
+    { accessorKey: 'size', header: t('consoleMockup.size') },
+    { accessorKey: 'lastModified', header: t('consoleMockup.lastModified') }
+  ])
 
-  const ADD_TO_FILES = [
-    { label: 'Upload file', value: 'upload', icon: 'az az-upload' },
-    { label: 'Add folder', value: 'folder', icon: 'az az-folder-plus' }
-  ]
+  const ADD_TO_FILES = computed(() => [
+    { label: t('consoleMockup.uploadFile'), value: 'upload', icon: 'az az-upload' },
+    { label: t('consoleMockup.addFolder'), value: 'folder', icon: 'az az-folder-plus' }
+  ])
 
   type Kind = 'parent' | 'folder' | 'file'
 
@@ -88,7 +89,7 @@
       return {
         ...entry,
         id: entry.name,
-        lastModified: author ? MODIFIED : '',
+        lastModified: author ? MODIFIED.value : '',
         author
       }
     })

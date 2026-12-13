@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '../../components/action/button/button.vue'
   import IconButton from '../../components/action/icon-button/icon-button.vue'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupElevator from '../../components/content/console-mockup/parts/mockup-elevator.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
@@ -12,7 +13,7 @@
 
   defineOptions({ name: 'DdosHttpEventsFragment' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -25,7 +26,7 @@
 
   const EVENTS = [
     {
-      time: 'Oct 16, 2026, 02:14:09 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 9),
       requestUri: '/checkout',
       requestMethod: 'GET',
       status: '403',
@@ -33,7 +34,7 @@
       remoteAddress: '203.0.113.34'
     },
     {
-      time: 'Oct 16, 2026, 02:14:09 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 9),
       requestUri: '/products/sneakers',
       requestMethod: 'GET',
       status: '200',
@@ -41,7 +42,7 @@
       remoteAddress: '198.51.100.18'
     },
     {
-      time: 'Oct 16, 2026, 02:14:08 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 8),
       requestUri: '/api/cart',
       requestMethod: 'POST',
       status: '403',
@@ -49,7 +50,7 @@
       remoteAddress: '203.0.113.61'
     },
     {
-      time: 'Oct 16, 2026, 02:14:08 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 8),
       requestUri: '/checkout',
       requestMethod: 'GET',
       status: '403',
@@ -57,7 +58,7 @@
       remoteAddress: '203.0.113.47'
     },
     {
-      time: 'Oct 16, 2026, 02:14:07 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 7),
       requestUri: '/',
       requestMethod: 'GET',
       status: '200',
@@ -65,7 +66,7 @@
       remoteAddress: '198.51.100.205'
     },
     {
-      time: 'Oct 16, 2026, 02:14:07 PM',
+      at: Date.UTC(2026, 9, 16, 14, 14, 7),
       requestUri: '/checkout',
       requestMethod: 'GET',
       status: '403',
@@ -160,7 +161,7 @@
             <template #default="{ index, row }">
               <Table.Row v-bind="row">
                 <Table.Cell class="items-start text-body-xs text-(--text-muted)">
-                  {{ EVENTS[index].time }}
+                  {{ formatSampleDate(locale, EVENTS[index].at, 'stamp') }}
                 </Table.Cell>
                 <Table.Cell
                   :grow="3"

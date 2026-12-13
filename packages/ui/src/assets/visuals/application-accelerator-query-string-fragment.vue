@@ -16,6 +16,7 @@
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import Textarea from '../../components/input/textarea/textarea.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ApplicationAcceleratorQueryStringFragment' })
@@ -31,7 +32,12 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const BEHAVIORS = ['Allowlist', 'Denylist', 'Ignore', 'All']
+  const BEHAVIORS = computed(() => [
+    t('consoleMockup.allowlist'),
+    t('consoleMockup.denylist'),
+    t('consoleMockup.ignore'),
+    t('consoleMockup.all')
+  ])
   const FIELDS = 'page\nlang'
 
   interface Frame {
@@ -40,7 +46,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    behavior: string
+    behavior: MessageKey
     added: boolean
     typing: boolean
     fields: number
@@ -58,13 +64,13 @@
     focused: false,
     open: false,
     highlight: -1,
-    behavior: 'Ignore',
+    behavior: 'consoleMockup.ignore' as MessageKey,
     added: false,
     typing: false,
     fields: 0
   }
 
-  const PICKED = { ...REST, behavior: 'Allowlist', added: true }
+  const PICKED = { ...REST, behavior: 'consoleMockup.allowlist' as MessageKey, added: true }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -76,13 +82,20 @@
         [1, 380, 260],
         [0, 260, 300]
       ],
-      { behavior: 'Allowlist' },
+      { behavior: 'consoleMockup.allowlist' as MessageKey },
       [
         [160, 420],
         [480, 160]
       ]
     ),
-    { ...REST, cursor: option(0), focused: true, behavior: 'Allowlist', forward: 200, back: 120 },
+    {
+      ...REST,
+      cursor: option(0),
+      focused: true,
+      behavior: 'consoleMockup.allowlist' as MessageKey,
+      forward: 200,
+      back: 120
+    },
     { ...PICKED, cursor: FIELDS_AREA, forward: 260, back: 420 },
     { ...PICKED, cursor: FIELDS_AREA, press: true, typing: true, forward: 480, back: 120 },
     ...Array.from(FIELDS, (_, index) => ({
@@ -127,8 +140,8 @@
         <MockupAccordionCard value="open">
           <template #title>
             <MockupCardHeading
-              title="Cache vary by Query String"
-              :pairs="[{ label: 'Behavior:', value: frame.behavior }]"
+              :title="t('consoleMockup.cacheVaryByQueryString')"
+              :pairs="[{ label: t('consoleMockup.behaviorColon'), value: t(frame.behavior) }]"
             />
           </template>
 
@@ -139,9 +152,11 @@
               class="relative data-[state=open]:z-1"
             >
               <div class="flex flex-col gap-(--spacing-xs)">
-                <FieldLabel for="accelerator-query-string-behavior">Behavior</FieldLabel>
+                <FieldLabel for="accelerator-query-string-behavior">{{
+                  t('consoleMockup.behavior')
+                }}</FieldLabel>
                 <MockupSelect
-                  :value="frame.behavior"
+                  :value="t(frame.behavior)"
                   :options="BEHAVIORS"
                   :open="frame.open"
                   :highlighted-index="frame.highlight"
@@ -150,9 +165,7 @@
                   data-cursor="behavior"
                   :aria-label="t('consoleMockup.behavior')"
                 />
-                <FieldDescription
-                  >Specify how the cache should handle query string parameters.</FieldDescription
-                >
+                <FieldDescription>{{ t('consoleMockup.queryStringCacheHint') }}</FieldDescription>
               </div>
             </ConsoleMockupShellItem>
 
@@ -170,7 +183,7 @@
                   <FieldLabel
                     for="accelerator-query-string-fields"
                     required
-                    >Fields</FieldLabel
+                    >{{ t('consoleMockup.fields') }}</FieldLabel
                   >
                   <span
                     :data-focused="frame.typing || null"
@@ -186,10 +199,9 @@
                       :aria-label="t('consoleMockup.fields')"
                     />
                   </span>
-                  <FieldDescription
-                    >Enter the query string parameters to be considered for cache variation. Use
-                    line breaks to add multiple entries.</FieldDescription
-                  >
+                  <FieldDescription>{{
+                    t('consoleMockup.queryStringParametersHint')
+                  }}</FieldDescription>
                 </div>
               </div>
             </Transition>
@@ -197,8 +209,8 @@
             <ConsoleMockupShellItem :order="2">
               <MockupSwitchField
                 class="pt-(--spacing-lg)"
-                title="Sort"
-                description="Enable sorting of query string parameters to ensure consistent cache behavior regardless of parameter order."
+                :title="t('consoleMockup.sort')"
+                :description="t('consoleMockup.sortQueryStringDescription')"
                 checked
               />
             </ConsoleMockupShellItem>

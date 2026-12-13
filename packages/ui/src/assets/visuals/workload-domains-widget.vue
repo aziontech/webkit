@@ -1,7 +1,10 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import Card from '../../components/content/card/card.vue'
   import {
+    SAMPLE_ISSUER,
     SAMPLE_WORKLOAD,
     TLS_VERSION
   } from '../../components/content/console-mockup/lib/sample-values'
@@ -29,26 +32,26 @@
     environment: string
   }
 
-  const ROWS: DomainRow[] = [
+  const ROWS = computed<DomainRow[]>(() => [
     {
       domain: 'storefront.azion.app',
-      kind: 'Azion domain',
-      certificate: 'Azion certificate',
-      environment: 'Production'
+      kind: t('consoleMockup.azionDomain'),
+      certificate: t('consoleMockup.azionCertificate'),
+      environment: t('consoleMockup.production')
     },
     {
       domain: 'shop.example.com',
-      kind: 'Custom domain',
-      certificate: 'Let’s Encrypt',
-      environment: 'Production'
+      kind: t('consoleMockup.customDomain'),
+      certificate: SAMPLE_ISSUER,
+      environment: t('consoleMockup.production')
     },
     {
       domain: 'staging.shop.example.com',
-      kind: 'Custom domain',
-      certificate: 'Let’s Encrypt',
-      environment: 'Staging'
+      kind: t('consoleMockup.customDomain'),
+      certificate: SAMPLE_ISSUER,
+      environment: t('consoleMockup.staging')
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -67,7 +70,9 @@
           class="w-full overflow-hidden"
         >
           <template #header>
-            <h3 class="m-0 truncate text-heading-xs text-(--text-default)">Domains</h3>
+            <h3 class="m-0 truncate text-heading-xs text-(--text-default)">
+              {{ t('consoleMockup.domains') }}
+            </h3>
             <span class="ms-auto inline-flex shrink-0">
               <Button
                 :label="t('consoleMockup.addDomain')"
@@ -119,10 +124,10 @@
               <div class="flex items-center gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-sm)">
                 <span class="flex min-w-0 flex-col">
                   <span class="truncate text-body-sm text-(--text-default)">
-                    Mutual authentication
+                    {{ t('consoleMockup.mutualAuthentication') }}
                   </span>
                   <span class="truncate text-label-sm text-(--text-muted)">
-                    Require a client certificate verified against a Trusted CA.
+                    {{ t('consoleMockup.mutualAuthenticationHint') }}
                   </span>
                 </span>
                 <span class="ms-auto inline-flex shrink-0">

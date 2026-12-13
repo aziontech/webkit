@@ -1,15 +1,22 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Chart from '../../components/chart/chart/index'
   import ChartCard from '../../components/chart/chart-card/index'
   import { type ChartLabel, type ChartSeries, type ChartSlot } from '../../components/chart/lib'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import StatusCode from '../../components/content/status-code/status-code.vue'
   import DataTable from '../../components/data/data-table/data-table.vue'
   import { useLocale } from '../../composables/use-locale'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'RealTimeMetricsStatusCodesFragment' })
+
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -22,11 +29,19 @@
 
   const { formatNumber } = useLocale()
 
-  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+  const DAYS = computed(() =>
+    [12, 13, 14, 15, 16].map((day) =>
+      formatSampleDate(locale.value, Date.UTC(2026, 9, day), 'weekday')
+    )
+  )
   const HOURS = ['00:00', '06:00', '12:00', '18:00']
 
-  const LABELS = DAYS.flatMap((day, index) =>
-    index === DAYS.length - 1 ? [`${day} ${HOURS[0]}`] : HOURS.map((hour) => `${day} ${hour}`)
+  const LABELS = computed(() =>
+    DAYS.value.flatMap((day, index) =>
+      index === DAYS.value.length - 1
+        ? [`${day} ${HOURS[0]}`]
+        : HOURS.map((hour) => `${day} ${hour}`)
+    )
   )
 
   const ROUTES: { id: string; host: string; path: string; slot: ChartSlot; values: number[] }[] = [
@@ -74,11 +89,11 @@
     requests: route.values.reduce((sum, value) => sum + value, 0)
   }))
 
-  const COLUMNS = [
-    { accessorKey: 'host', header: 'Host', principal: true },
-    { accessorKey: 'path', header: 'Path' },
-    { accessorKey: 'requests', header: 'Requests', align: 'end' as const }
-  ]
+  const COLUMNS = computed(() => [
+    { accessorKey: 'host', header: t('consoleMockup.host'), principal: true },
+    { accessorKey: 'path', header: t('consoleMockup.path') },
+    { accessorKey: 'requests', header: t('consoleMockup.requests'), align: 'end' as const }
+  ])
 
   interface Frame {
     index: number | null
@@ -120,7 +135,7 @@
               code="429"
               size="small"
             />
-            <ChartCard.Title>Status codes by host, path</ChartCard.Title>
+            <ChartCard.Title>{{ t('consoleMockup.statusCodesByHostPath') }}</ChartCard.Title>
           </ChartCard.Header>
 
           <ChartCard.Content>

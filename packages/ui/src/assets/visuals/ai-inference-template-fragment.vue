@@ -10,6 +10,7 @@
     useMockupCursor
   } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { TEMPLATE_NAMES } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShell from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupCursor from '../../components/content/console-mockup/parts/mockup-cursor.vue'
@@ -33,60 +34,60 @@
 
   const DARK_INK = '[[data-theme=dark]_&]:invert'
 
-  const RECOMMENDED = [
+  const RECOMMENDED = computed(() => [
     {
-      title: 'Next.js Boilerplate',
-      description: 'Deploy a full-stack Next.js application in a few steps.',
+      title: TEMPLATE_NAMES.nextjs,
+      description: t('consoleMockup.nextjsBoilerplateDescription'),
       icon: 'az-color az-nextjs',
       markClass: DARK_INK
     },
     {
-      title: 'React Boilerplate',
-      description: 'Automate your React.js deployments.',
+      title: TEMPLATE_NAMES.react,
+      description: t('consoleMockup.reactBoilerplateDescription'),
       icon: 'az-color az-react',
       markClass: ''
     },
     {
-      title: 'Preact Starter',
-      description: 'Deploy a Preact app — the React API in a fraction of the bundle.',
+      title: TEMPLATE_NAMES.preact,
+      description: t('consoleMockup.preactStarterDescription'),
       icon: 'az az-preact',
       markClass: ''
     }
-  ]
+  ])
 
-  const AZION_TEMPLATES = [
+  const AZION_TEMPLATES = computed(() => [
     {
       key: 'ai-inference-starter',
-      title: 'AI Inference Starter Kit',
-      description: 'Create an application that runs AI models close to users.'
+      title: TEMPLATE_NAMES.aiInference,
+      description: t('consoleMockup.aiInferenceDescription')
     },
     {
       key: 'nextjs-ai-chatbot',
-      title: 'Next.js AI Chatbot',
-      description: 'A high-performance, server-rendered Next.js App Router AI Chatbot.'
+      title: TEMPLATE_NAMES.aiChatbot,
+      description: t('consoleMockup.aiChatbotDescription')
     }
-  ]
+  ])
 
-  const ALL_FRAMEWORKS = [
+  const ALL_FRAMEWORKS = computed(() => [
     {
-      title: 'OpenNext Starter',
-      description: 'Deploy Next.js through the OpenNext adapter, server routes included.',
+      title: TEMPLATE_NAMES.openNext,
+      description: t('consoleMockup.openNextStarterDescription'),
       icon: 'az-color az-nextjs',
       markClass: DARK_INK
     },
     {
-      title: 'JavaScript Starter',
-      description: 'Run plain JavaScript close to users — no framework, just a handler.',
+      title: TEMPLATE_NAMES.javascript,
+      description: t('consoleMockup.javascriptStarterDescription'),
       icon: 'az-color az-javascript',
       markClass: ''
     },
     {
-      title: 'TypeScript Starter',
-      description: 'Run a TypeScript handler close to users, compiled on build.',
+      title: TEMPLATE_NAMES.typescript,
+      description: t('consoleMockup.typescriptStarterDescription'),
       icon: 'az-color az-typescript',
       markClass: ''
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -138,7 +139,7 @@
         <div class="flex flex-col gap-(--spacing-sm)">
           <div class="flex min-h-(--size-8) items-center justify-between gap-(--spacing-md)">
             <p class="px-(--spacing-xs) text-heading-2xs text-(--text-default)">
-              Start from Template
+              {{ t('consoleMockup.startFromTemplate') }}
             </p>
             <span class="relative flex shrink-0">
               <Button
@@ -164,7 +165,7 @@
               removable
             >
               <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <span class="truncate text-(--text-muted)">Use Case</span>
+                <span class="truncate text-(--text-muted)">{{ t('consoleMockup.useCase') }}</span>
                 <span class="truncate">AI/Agent</span>
               </span>
             </Chip>
@@ -189,7 +190,9 @@
               data-anchor
               class="flex flex-col gap-(--layout-group-gap)"
             >
-              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">Recommended</p>
+              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">
+                {{ t('consoleMockup.recommended') }}
+              </p>
               <div class="grid grid-cols-3 gap-(--spacing-md)">
                 <Card
                   v-for="card in RECOMMENDED"
@@ -223,7 +226,9 @@
               data-anchor
               class="flex flex-col gap-(--layout-group-gap)"
             >
-              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">Azion Templates</p>
+              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">
+                {{ t('consoleMockup.azionTemplates') }}
+              </p>
               <div class="grid grid-cols-1 gap-(--spacing-md)">
                 <Card
                   v-for="template in AZION_TEMPLATES"
@@ -245,7 +250,9 @@
                       <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
                         <div class="flex flex-wrap items-baseline gap-x-(--spacing-xs)">
                           <h3 class="text-label-md text-(--text-default)">{{ template.title }}</h3>
-                          <span class="text-body-xs text-(--text-muted)">by Azion</span>
+                          <span class="text-body-xs text-(--text-muted)">{{
+                            t('consoleMockup.byAuthor', { author: 'Azion' })
+                          }}</span>
                         </div>
                         <p class="text-pretty text-body-sm text-(--text-muted)">
                           {{ template.description }}
@@ -258,7 +265,9 @@
             </section>
 
             <section class="flex flex-col gap-(--layout-group-gap)">
-              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">All Frameworks</p>
+              <p class="px-(--spacing-xs) text-label-sm text-(--text-muted)">
+                {{ t('consoleMockup.allFrameworks') }}
+              </p>
               <div class="grid grid-cols-1 gap-(--spacing-md)">
                 <Card
                   v-for="framework in ALL_FRAMEWORKS"

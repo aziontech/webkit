@@ -1,3 +1,5 @@
+import type { UseTranslateReturn } from '../../../../composables/use-translate'
+
 export interface FirewallModule {
   key: string
   title: string
@@ -5,31 +7,29 @@ export interface FirewallModule {
   locked: boolean
 }
 
-export const FIREWALL_MODULES: FirewallModule[] = [
+export const firewallModules = (t: UseTranslateReturn['t']): FirewallModule[] => [
   {
     key: 'ddos',
-    title: 'DDoS Protection Unmetered',
-    description:
-      'Mitigate large and complex network, transport, presentation, and application-layer DDoS attacks.',
+    title: t('consoleMockup.ddosProtectionUnmetered'),
+    description: t('consoleMockup.ddosModuleDescription'),
     locked: true
   },
   {
     key: 'functions',
-    title: 'Functions',
-    description: 'Build low-latency functions that run close to users.',
+    title: t('consoleMockup.functions'),
+    description: t('consoleMockup.functionsModuleDescription'),
     locked: false
   },
   {
     key: 'network-shield',
-    title: 'Network Shield',
-    description:
-      'Create lists to configure a programmable security perimeter for inbound and outbound traffic.',
+    title: t('consoleMockup.networkShield'),
+    description: t('consoleMockup.networkShieldModuleDescription'),
     locked: false
   },
   {
     key: 'waf',
-    title: 'Web Application Firewall',
-    description: 'Protect applications against threats and attacks.',
+    title: t('consoleMockup.webApplicationFirewall'),
+    description: t('consoleMockup.wafModuleDescription'),
     locked: false
   }
 ]

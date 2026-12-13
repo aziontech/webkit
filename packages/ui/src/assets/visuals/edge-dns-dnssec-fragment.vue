@@ -1,7 +1,10 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import CopyButton from '../../components/action/copy-button/copy-button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { SAMPLE_DNSSEC_ALGORITHM } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Item from '../../components/content/item/index'
@@ -24,30 +27,28 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const DNSSEC_KEYS = [
+  const DNSSEC_KEYS = computed(() => [
     {
-      label: 'Key tag',
+      label: t('consoleMockup.keyTag'),
       value: '34505',
-      description:
-        'Unique identifier for the DNSSEC key used to sign your zone. Use this value with your domain provider.'
+      description: t('consoleMockup.keyTagDescription')
     },
     {
-      label: 'Algorithm',
-      value: '13 (ECDSA Curve P-256 with SHA-256)',
-      description: 'Specifies the algorithm used to generate the DNSSEC key.'
+      label: t('consoleMockup.algorithm'),
+      value: SAMPLE_DNSSEC_ALGORITHM,
+      description: t('consoleMockup.algorithmDescription')
     },
     {
-      label: 'Digest Type',
+      label: t('consoleMockup.digestType'),
       value: '2 (SHA-256)',
-      description: 'Indicates the hash function used for the DNSSEC digest.'
+      description: t('consoleMockup.digestTypeDescription')
     },
     {
-      label: 'Digest',
+      label: t('consoleMockup.digest'),
       value: '8A9E1F2C3B4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D3E4F5A6B7C8D9E0F',
-      description:
-        'Cryptographic hash of the public key for DNSSEC validation. Provide this to your provider.'
+      description: t('consoleMockup.digestDescription')
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -97,10 +98,9 @@
           size="small"
         >
           <Item.Content>
-            <Item.Title>Enable DNSSEC</Item.Title>
+            <Item.Title>{{ t('consoleMockup.enableDnssec') }}</Item.Title>
             <Item.Description>
-              Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing attacks.
-              Configure the Key Tag and Digest values in your domain provider to complete the setup.
+              {{ t('consoleMockup.dnssecHint') }}
             </Item.Description>
           </Item.Content>
           <Item.Actions>
@@ -155,7 +155,7 @@
                     <CopyButton
                       variant="ghost"
                       :value="key.value"
-                      :aria-label="`Copy ${key.label}`"
+                      :aria-label="t('consoleMockup.copyName', { name: key.label })"
                       size="small"
                     />
                   </InputGroupRoot>
@@ -175,9 +175,9 @@
           size="small"
         >
           <Item.Content>
-            <Item.Title>Active</Item.Title>
+            <Item.Title>{{ t('consoleMockup.active') }}</Item.Title>
             <Item.Description>
-              When active, the zone answers authoritative DNS queries for the domain.
+              {{ t('consoleMockup.zoneActiveHint') }}
             </Item.Description>
           </Item.Content>
           <Item.Actions>

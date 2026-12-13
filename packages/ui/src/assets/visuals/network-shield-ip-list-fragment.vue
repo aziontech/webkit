@@ -26,26 +26,23 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const TYPES = [
+  const TYPES = computed(() => [
     {
       value: 'asn',
       label: 'ASN',
-      description:
-        'Identify networks using Autonomous System Numbers (ASNs). Ideal for traffic grouping.'
+      description: t('consoleMockup.asnListDescription')
     },
     {
       value: 'ip_cidr',
       label: 'IP/CIDR',
-      description:
-        'Define specific IP addresses or ranges using CIDR notation. Ideal for precise traffic segmentation.'
+      description: t('consoleMockup.ipListDescription')
     },
     {
       value: 'countries',
-      label: 'Countries',
-      description:
-        'Group traffic based on geographic regions or countries. Simplifies location-based configurations.'
+      label: t('consoleMockup.countries'),
+      description: t('consoleMockup.countriesListDescription')
     }
-  ]
+  ])
 
   const ITEMS = ['192.0.2.1', '192.0.2.3', '192.0.2.4', '2001:db8::/32']
   const ENTRY = '198.51.100.25 #comment'
@@ -105,7 +102,7 @@
         <FieldLabel
           for="network-list-name"
           required
-          >Name</FieldLabel
+          >{{ t('consoleMockup.name') }}</FieldLabel
         >
         <Input
           id="network-list-name"
@@ -113,9 +110,7 @@
           size="medium"
           :aria-label="t('consoleMockup.name')"
         />
-        <FieldDescription
-          >Give a unique and descriptive name to identify the network list.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.networkListNameHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 
@@ -146,7 +141,7 @@
         <FieldLabel
           for="network-list-items"
           required
-          >List</FieldLabel
+          >{{ t('consoleMockup.list') }}</FieldLabel
         >
         <span
           :data-focused="typing || null"
@@ -160,13 +155,7 @@
             :aria-label="t('consoleMockup.list')"
           />
         </span>
-        <FieldDescription
-          >Enter one IP address or CIDR per line. Optionally, add an expiration date in UTC with
-          --LT (format YYYY-MM-DDTHH:MM:SSZ), followed by a comment with #. The comment must always
-          be the last item on the line, e.g., 192.0.2.1 --LT2027-01-01T00:00:00Z #comment. --LT is
-          reserved and can't be used in comments. Duplicated entries are automatically
-          removed.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.ipListHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
   </MockupScrollColumn>

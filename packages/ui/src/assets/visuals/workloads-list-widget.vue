@@ -4,6 +4,8 @@
   import Button from '../../components/action/button/button.vue'
   import Avatar from '../../components/content/avatar/avatar.vue'
   import Card from '../../components/content/card/card.vue'
+  import { formatSampleAgo } from '../../components/content/console-mockup/lib/sample-time'
+  import { SAMPLE_PEOPLE } from '../../components/content/console-mockup/lib/sample-values'
   import {
     WINDOW_WIDGET_DEFAULTS,
     type WindowWidgetProps
@@ -16,11 +18,12 @@
   } from '../../components/feedback/status-indicator/status-indicator.vue'
   import Input from '../../components/input/input/input.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WorkloadsListWidget' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   withDefaults(defineProps<WindowWidgetProps>(), WINDOW_WIDGET_DEFAULTS)
 
@@ -34,80 +37,51 @@
     time: string
   }
 
-  const ROWS: WorkloadRow[] = [
-    {
-      name: 'storefront-prod',
-      domain: 'shop.example.com',
-      status: 'Live',
-      severity: 'success',
-      loading: false,
-      owner: 'Jane Doe',
-      time: '2 minutes ago'
-    },
-    {
-      name: 'api-gateway',
-      domain: 'api.example.com',
-      status: 'Live',
-      severity: 'success',
-      loading: false,
-      owner: 'John Smith',
-      time: '1 hour ago'
-    },
-    {
-      name: 'checkout-service',
-      domain: 'checkout.example.com',
-      status: 'Building',
-      severity: 'info',
-      loading: true,
-      owner: 'Alex Morgan',
-      time: 'Just now'
-    },
-    {
-      name: 'assets-cdn',
-      domain: 'cdn.example.com',
-      status: 'Live',
-      severity: 'success',
-      loading: false,
-      owner: 'Alex Morgan',
-      time: 'Yesterday'
-    },
-    {
-      name: 'checkout-canary',
-      domain: 'canary.example.com',
-      status: 'Queued',
-      severity: 'neutral',
-      loading: false,
-      owner: 'Jane Doe',
-      time: 'Just now'
-    },
-    {
-      name: 'search-api',
-      domain: 'search.example.com',
-      status: 'Building',
-      severity: 'info',
-      loading: true,
-      owner: 'Jane Doe',
-      time: '12 minutes ago'
-    },
-    {
-      name: 'auth-edge',
-      domain: 'auth.example.com',
-      status: 'Live',
-      severity: 'success',
-      loading: false,
-      owner: 'John Smith',
-      time: 'Yesterday'
-    },
-    {
-      name: 'docs-site',
-      domain: 'docs.example.com',
-      status: 'Live',
-      severity: 'success',
-      loading: false,
-      owner: 'Priya Patel',
-      time: '2 days ago'
-    }
+  type WorkloadState = 'live' | 'building' | 'queued'
+  type WorkloadTime = MessageKey | [number, Intl.RelativeTimeFormatUnit]
+
+  const STATES: Record<
+    WorkloadState,
+    { status: MessageKey; severity: StatusIndicatorSeverity; loading: boolean }
+  > = {
+    live: { status: 'consoleMockup.live', severity: 'success', loading: false },
+    building: { status: 'consoleMockup.building', severity: 'info', loading: true },
+    queued: { status: 'consoleMockup.queued', severity: 'neutral', loading: false }
+  }
+
+  const SAMPLE_ROWS: [string, string, WorkloadState, string, WorkloadTime][] = [
+    ['storefront-prod', 'shop.example.com', 'live', SAMPLE_PEOPLE.jane, [2, 'minute']],
+    ['api-gateway', 'api.example.com', 'live', SAMPLE_PEOPLE.john, [1, 'hour']],
+    [
+      'checkout-service',
+      'checkout.example.com',
+      'building',
+      SAMPLE_PEOPLE.alex,
+      'consoleMockup.justNow'
+    ],
+    ['assets-cdn', 'cdn.example.com', 'live', SAMPLE_PEOPLE.alex, 'consoleMockup.yesterday'],
+    [
+      'checkout-canary',
+      'canary.example.com',
+      'queued',
+      SAMPLE_PEOPLE.jane,
+      'consoleMockup.justNow'
+    ],
+    ['search-api', 'search.example.com', 'building', SAMPLE_PEOPLE.jane, [12, 'minute']],
+    ['auth-edge', 'auth.example.com', 'live', SAMPLE_PEOPLE.john, 'consoleMockup.yesterday'],
+    ['docs-site', 'docs.example.com', 'live', SAMPLE_PEOPLE.priya, [2, 'day']]
   ]
+
+  const ROWS = computed<WorkloadRow[]>(() =>
+    SAMPLE_ROWS.map(([name, domain, state, owner, time]) => ({
+      name,
+      domain,
+      ...STATES[state],
+      status: t(STATES[state].status),
+      owner,
+      time: Array.isArray(time) ? formatSampleAgo(locale.value, ...time) : t(time)
+    }))
+  )
 
   const COLUMNS = computed(() => [
     { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, resizable: false },

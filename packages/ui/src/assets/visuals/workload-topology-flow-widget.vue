@@ -1,12 +1,18 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import ConsoleMockupShell from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import Tag, { type TagSeverity } from '../../components/content/tag/tag.vue'
   import FlowDiagramRoot from '../../components/data/flow-diagram/flow-diagram.vue'
   import FlowDiagramAnchor from '../../components/data/flow-diagram/flow-diagram-anchor/flow-diagram-anchor.vue'
   import FlowDiagramGroup from '../../components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue'
   import FlowDiagramNode from '../../components/data/flow-diagram/flow-diagram-node/flow-diagram-node.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WorkloadTopologyFlowWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this widget is the one showing. */
@@ -24,24 +30,24 @@
     severity: TagSeverity
   }
 
-  const LEVELS: { key: string; nodes: FlowDiagramNodeEntry[] }[] = [
+  const LEVELS = computed<{ key: string; nodes: FlowDiagramNodeEntry[] }[]>(() => [
     {
       key: 'domains',
       nodes: [
         {
           key: 'domain-shop',
-          eyebrow: 'Domain',
+          eyebrow: t('consoleMockup.domain'),
           icon: 'az az-domains',
           title: 'shop.example.com',
-          label: 'Public',
+          label: t('consoleMockup.public'),
           severity: 'info'
         },
         {
           key: 'domain-api',
-          eyebrow: 'Domain',
+          eyebrow: t('consoleMockup.domain'),
           icon: 'az az-domains',
           title: 'api.example.com',
-          label: 'Public',
+          label: t('consoleMockup.public'),
           severity: 'info'
         }
       ]
@@ -51,10 +57,10 @@
       nodes: [
         {
           key: 'workload',
-          eyebrow: 'Workload',
+          eyebrow: t('consoleMockup.workload'),
           icon: 'az az-workloads',
           title: 'shop-prod',
-          label: 'Live',
+          label: t('consoleMockup.live'),
           severity: 'success'
         }
       ]
@@ -64,23 +70,23 @@
       nodes: [
         {
           key: 'application',
-          eyebrow: 'Application',
+          eyebrow: t('consoleMockup.application'),
           icon: 'az az-applications',
           title: 'storefront',
-          label: 'Active',
+          label: t('consoleMockup.active'),
           severity: 'success'
         },
         {
           key: 'firewall',
-          eyebrow: 'Firewall',
+          eyebrow: t('consoleMockup.firewall'),
           icon: 'az az-firewall',
           title: 'shop-rules',
-          label: 'Active',
+          label: t('consoleMockup.active'),
           severity: 'success'
         }
       ]
     }
-  ]
+  ])
 
   const NODE_CLASS =
     'relative flex w-full min-w-0 flex-col rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) shadow-(--shadow-xs) ' +

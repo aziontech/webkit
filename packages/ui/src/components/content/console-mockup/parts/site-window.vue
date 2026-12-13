@@ -1,7 +1,11 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Tag from '../../tag/tag.vue'
 
   defineOptions({ name: 'SiteWindow' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Address shown in the window's address bar. */
@@ -50,7 +54,7 @@
       <Tag
         severity="success"
         size="small"
-        >Secure</Tag
+        >{{ t('consoleMockup.secure') }}</Tag
       >
     </div>
     <div class="min-h-0 flex-1 bg-(--bg-canvas)">

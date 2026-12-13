@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import CodeScrollFragment from '../../components/content/console-mockup/parts/code-scroll-fragment.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -49,15 +51,15 @@ addEventListener("fetch", (event) => {
 
   const CACHE_LINE = 6
 
-  const FILE = {
-    label: 'Code',
+  const FILE = computed(() => ({
+    label: t('consoleMockup.code'),
     value: 'code',
     language: 'javascript',
     fileName: 'JavaScript',
     fileIcon: 'az-color az-javascript',
     code: CODE,
     highlightedLine: CACHE_LINE
-  }
+  }))
 </script>
 
 <template>

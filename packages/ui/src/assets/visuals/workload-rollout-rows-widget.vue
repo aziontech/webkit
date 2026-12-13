@@ -1,6 +1,9 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import Card from '../../components/content/card/card.vue'
+  import { SAMPLE_FRAMEWORKS } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade,
     type ConsoleMockupShellVariant
@@ -45,13 +48,13 @@
     actionIcon?: string
   }
 
-  const ROWS: RolloutRow[] = [
+  const ROWS = computed<RolloutRow[]>(() => [
     {
       version: 'v43',
       application: 'storefront',
       framework: 'Next.js',
       frameworkIcon: 'az-color az-nextjs',
-      environment: 'Preview',
+      environment: t('consoleMockup.preview'),
       action: ''
     },
     {
@@ -59,51 +62,51 @@
       application: 'storefront',
       framework: 'Next.js',
       frameworkIcon: 'az-color az-nextjs',
-      environment: 'Preview',
-      action: 'Promote'
+      environment: t('consoleMockup.preview'),
+      action: t('consoleMockup.promote')
     },
     {
       version: 'v41',
       application: 'storefront',
       framework: 'Next.js',
       frameworkIcon: 'az-color az-nextjs',
-      environment: 'Production',
+      environment: t('consoleMockup.production'),
       action: ''
     },
     {
       version: 'v18',
       application: 'marketing-site',
-      framework: 'Astro',
+      framework: SAMPLE_FRAMEWORKS.astro,
       frameworkIcon: 'az-color az-astro',
-      environment: 'Production',
+      environment: t('consoleMockup.production'),
       action: ''
     },
     {
       version: 'v12',
       application: 'docs',
-      framework: 'Nuxt',
+      framework: SAMPLE_FRAMEWORKS.nuxt,
       frameworkIcon: 'az-color az-nuxt',
-      environment: 'Preview',
-      action: 'Promote'
+      environment: t('consoleMockup.preview'),
+      action: t('consoleMockup.promote')
     },
     {
       version: 'v31',
       application: 'dashboard',
-      framework: 'React',
+      framework: SAMPLE_FRAMEWORKS.react,
       frameworkIcon: 'az-color az-react',
-      environment: 'Production',
+      environment: t('consoleMockup.production'),
       action: ''
     },
     {
       version: 'v30',
       application: 'dashboard',
-      framework: 'React',
+      framework: SAMPLE_FRAMEWORKS.react,
       frameworkIcon: 'az-color az-react',
-      environment: 'Production',
-      action: 'Rollback',
+      environment: t('consoleMockup.production'),
+      action: t('consoleMockup.rollback'),
       actionIcon: 'az az-undo'
     }
-  ]
+  ])
 
   const ROW_GRID =
     'grid grid-cols-[2.5rem_6.5rem_1fr] items-center gap-(--spacing-sm) md:grid-cols-[2.5rem_1fr_6.5rem_5.5rem]'
@@ -124,7 +127,9 @@
           class="w-full overflow-hidden"
         >
           <template #header>
-            <h3 class="m-0 truncate text-heading-xs text-(--text-default)">Versions</h3>
+            <h3 class="m-0 truncate text-heading-xs text-(--text-default)">
+              {{ t('consoleMockup.versions') }}
+            </h3>
             <span class="ms-auto inline-flex shrink-0">
               <Button
                 :label="t('consoleMockup.newVersion')"

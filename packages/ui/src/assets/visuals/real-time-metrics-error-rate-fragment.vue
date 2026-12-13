@@ -5,13 +5,18 @@
   import ChartCard from '../../components/chart/chart-card/index'
   import { type ChartLabel, type ChartRange, type ChartSeries } from '../../components/chart/lib'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { formatSampleAgo } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
   import Spinner from '../../components/feedback/spinner/spinner.vue'
   import { useLocale } from '../../composables/use-locale'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'RealTimeMetricsErrorRateFragment' })
+
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -29,7 +34,7 @@
   ]
   const HOURS = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
   const ALERT = 20
-  const ALERT_LABEL = 'Alert'
+  const ALERT_LABEL = computed(() => t('consoleMockup.alert'))
   const SPIKE: ChartRange = [9, 12]
 
   interface Frame {
@@ -60,14 +65,17 @@
   const values = computed(() => READINGS.slice(frame.value.shift, frame.value.shift + HOURS.length))
 
   const series = computed<ChartSeries[]>(() => [
-    { id: 'error-rate', name: 'Error rate', values: values.value, color: 'danger' }
+    { id: 'error-rate', name: t('consoleMockup.errorRate'), values: values.value, color: 'danger' }
   ])
 
   const peak = computed(() => Math.round(Math.max(...values.value)))
 
   const percent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`
 
-  const hoursAgo = (label: ChartLabel) => (label === 0 ? 'now' : `${String(label)}h ago`)
+  const hoursAgo = (label: ChartLabel) =>
+    label === 0
+      ? t('consoleMockup.now')
+      : formatSampleAgo(locale.value, Number(label), 'hour', 'narrow')
 
   const PEAK_CLASS =
     'text-heading-xs tabular-nums text-(--text-default) data-alert:text-(--text-danger)'
@@ -96,14 +104,18 @@
             >
             <ChartCard.Title>/api/checkout</ChartCard.Title>
             <ChartCard.Action>
-              <span class="text-body-sm text-(--text-muted)">Last 12 hours</span>
+              <span class="text-body-sm text-(--text-muted)">{{
+                t('consoleMockup.lastTwelveHours')
+              }}</span>
             </ChartCard.Action>
           </ChartCard.Header>
 
           <ChartCard.Content>
             <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
               <p class="flex items-baseline gap-(--spacing-2xs)">
-                <span class="text-body-sm text-(--text-muted)">Error rate up to</span>
+                <span class="text-body-sm text-(--text-muted)">{{
+                  t('consoleMockup.errorRateUpTo')
+                }}</span>
                 <span
                   :data-alert="peak >= ALERT || null"
                   :class="PEAK_CLASS"
@@ -144,7 +156,7 @@
               <span
                 :data-state="frame.investigating ? 'open' : 'closed'"
                 :class="RESTING_CLASS"
-                >Alert above 20% for 5 minutes</span
+                >{{ t('consoleMockup.alertAboveForMinutes') }}</span
               >
               <span
                 :data-state="frame.investigating ? 'open' : 'closed'"
@@ -154,7 +166,7 @@
                   v-if="frame.investigating"
                   class="size-4"
                 />
-                <span class="truncate">Investigating with Real-Time Events…</span>
+                <span class="truncate">{{ t('consoleMockup.investigatingEvents') }}</span>
               </span>
             </div>
           </ChartCard.Footer>

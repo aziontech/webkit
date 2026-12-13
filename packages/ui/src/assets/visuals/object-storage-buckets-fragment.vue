@@ -24,30 +24,36 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const COLUMNS = [
-    { accessorKey: 'name', header: 'Name', principal: true, grow: 3 as const },
-    { accessorKey: 'access', header: 'Access' },
-    { accessorKey: 'objects', header: 'Objects' },
-    { accessorKey: 'size', header: 'Size' }
-  ]
+  const COLUMNS = computed(() => [
+    { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, grow: 3 as const },
+    { accessorKey: 'access', header: t('consoleMockup.access') },
+    { accessorKey: 'objects', header: t('consoleMockup.objects') },
+    { accessorKey: 'size', header: t('consoleMockup.size') }
+  ])
 
-  const BUCKETS = [
+  const BUCKETS = computed(() => [
     {
       id: 'azion-ui-docs-dev',
       name: 'azion-ui-docs-dev',
-      access: 'Public',
+      access: t('consoleMockup.public'),
       objects: 128,
       size: '412.6 MB'
     },
     {
       id: 'azion-assets-prod',
       name: 'azion-assets-prod',
-      access: 'Public',
+      access: t('consoleMockup.public'),
       objects: 4210,
       size: '18.4 GB'
     },
-    { id: 'user-uploads', name: 'user-uploads', access: 'Private', objects: 902, size: '2.1 GB' }
-  ]
+    {
+      id: 'user-uploads',
+      name: 'user-uploads',
+      access: t('consoleMockup.private'),
+      objects: 902,
+      size: '2.1 GB'
+    }
+  ])
 
   const cellValue = (cell?: Record<string, unknown>) => String(cell?.['value'] ?? '')
 
@@ -83,7 +89,7 @@
   })
 
   const rows = computed(() =>
-    BUCKETS.filter((bucket) => bucket.name.includes(frame.value.search.toLowerCase()))
+    BUCKETS.value.filter((bucket) => bucket.name.includes(frame.value.search.toLowerCase()))
   )
 
   const FIELD_RING_CLASS =
@@ -146,7 +152,7 @@
               <template #cell-access="cell">
                 <Tag
                   :label="cellValue(cell)"
-                  :severity="cellValue(cell) === 'Public' ? 'success' : 'neutral'"
+                  :severity="cellValue(cell) === t('consoleMockup.public') ? 'success' : 'neutral'"
                   size="medium"
                 />
               </template>

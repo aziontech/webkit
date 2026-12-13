@@ -1,19 +1,26 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import Button from '../../components/action/button/button.vue'
   import Card from '../../components/content/card/card.vue'
   import { useCreateTemplateWalkthrough } from '../../components/content/console-mockup/composables/use-create-template-walkthrough'
   import { useMockupPause } from '../../components/content/console-mockup/composables/use-mockup-pause'
   import {
+    SAMPLE_APPLICATION_PLACEHOLDER,
+    SAMPLE_FIRST_NAME,
+    SAMPLE_PRESET,
+    TEMPLATE_NAMES,
+    TEMPLATE_OUTPUT
+  } from '../../components/content/console-mockup/lib/sample-values'
+  import {
     CREATE_TEMPLATE_APP_NAME as APP_NAME,
     CREATE_TEMPLATE_DOMAIN as DOMAIN,
     CREATE_TEMPLATE_RAILS as RAILS,
-    CREATE_TEMPLATE_RECENT as RECENT,
-    CREATE_TEMPLATE_STATS as STATS,
-    CREATE_TEMPLATE_STEPS as STEPS,
-    CREATE_TEMPLATE_TEMPLATES as TEMPLATES,
-    CREATE_TEMPLATE_TITLES as TITLES
+    createTemplateRecent,
+    createTemplateStats,
+    createTemplateSteps,
+    createTemplateTemplates,
+    createTemplateTitles
   } from '../../components/content/console-mockup/lib/workload-create-template-data'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade,
@@ -31,7 +38,13 @@
 
   defineOptions({ name: 'WorkloadCreateTemplateWidget' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
+
+  const TITLES = computed(() => createTemplateTitles(t))
+  const STATS = computed(() => createTemplateStats(t))
+  const RECENT = computed(() => createTemplateRecent(locale.value))
+  const TEMPLATES = computed(() => createTemplateTemplates(t))
+  const STEPS = computed(() => createTemplateSteps(t))
 
   interface Props {
     /** How the mockup is plated. */
@@ -112,9 +125,11 @@
             class="flex h-full flex-col gap-(--spacing-lg) p-(--spacing-lg)"
           >
             <div class="flex min-w-0 flex-col">
-              <p class="truncate text-heading-xs text-(--text-default)">Welcome back, Jordan</p>
+              <p class="truncate text-heading-xs text-(--text-default)">
+                {{ t('consoleMockup.welcomeBack', { name: SAMPLE_FIRST_NAME }) }}
+              </p>
               <p class="truncate text-body-sm text-(--text-muted)">
-                Here is what is running on your account.
+                {{ t('consoleMockup.runningOnAccount') }}
               </p>
             </div>
 
@@ -142,7 +157,9 @@
               class="min-h-0 flex-1 overflow-hidden"
             >
               <template #header>
-                <p class="truncate text-label-md text-(--text-default)">Recent workloads</p>
+                <p class="truncate text-label-md text-(--text-default)">
+                  {{ t('consoleMockup.recentWorkloads') }}
+                </p>
               </template>
               <div
                 v-for="row in RECENT"
@@ -156,7 +173,7 @@
                 <span class="truncate text-body-sm text-(--text-default)">{{ row.name }}</span>
                 <StatusIndicator
                   class="ms-auto"
-                  label="Live"
+                  :label="t('consoleMockup.live')"
                   severity="success"
                 />
                 <span class="w-28 shrink-0 text-end text-body-sm text-(--text-muted)">
@@ -172,9 +189,11 @@
             class="flex h-full flex-col gap-(--spacing-md) p-(--spacing-lg)"
           >
             <div class="flex flex-col">
-              <p class="text-heading-xs text-(--text-default)">Start from Template</p>
+              <p class="text-heading-xs text-(--text-default)">
+                {{ t('consoleMockup.startFromTemplate') }}
+              </p>
               <p class="text-body-sm text-(--text-muted)">
-                Pick a starter; Azion builds and deploys it for you.
+                {{ t('consoleMockup.pickStarter') }}
               </p>
             </div>
             <div class="grid grid-cols-3 gap-(--spacing-sm)">
@@ -222,13 +241,17 @@
                   </span>
                   <div class="flex min-w-0 flex-col">
                     <p class="truncate text-heading-2xs text-(--text-default)">
-                      JavaScript Starter
+                      {{ TEMPLATE_NAMES.javascript }}
                     </p>
-                    <p class="truncate text-body-sm text-(--text-muted)">by Azion</p>
+                    <p class="truncate text-body-sm text-(--text-muted)">
+                      {{ t('consoleMockup.byAuthor', { author: 'Azion' }) }}
+                    </p>
                   </div>
                 </div>
                 <div class="flex flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-sm text-(--text-default)">Application name</span>
+                  <span class="text-label-sm text-(--text-default)">{{
+                    t('consoleMockup.applicationName')
+                  }}</span>
                   <span
                     data-cursor="name"
                     class="flex"
@@ -236,21 +259,25 @@
                     <Input
                       :model-value="name"
                       size="medium"
-                      placeholder="my-application"
-                      aria-label="Application name"
+                      :placeholder="SAMPLE_APPLICATION_PLACEHOLDER"
+                      :aria-label="t('consoleMockup.applicationName')"
                       class="w-full"
                     />
                   </span>
                 </div>
                 <div class="flex items-center gap-(--spacing-sm)">
-                  <span class="text-label-sm text-(--text-muted)">Preset</span>
+                  <span class="text-label-sm text-(--text-muted)">{{
+                    t('consoleMockup.preset')
+                  }}</span>
                   <Tag
-                    label="JavaScript"
+                    :label="SAMPLE_PRESET"
                     size="small"
                   />
-                  <span class="text-label-sm text-(--text-muted)">Environment</span>
+                  <span class="text-label-sm text-(--text-muted)">{{
+                    t('consoleMockup.environment')
+                  }}</span>
                   <Tag
-                    label="Production"
+                    :label="t('consoleMockup.production')"
                     size="small"
                   />
                 </div>
@@ -261,7 +288,7 @@
                 >
                   <Button
                     tabindex="-1"
-                    label="Deploy"
+                    :label="t('consoleMockup.deploy')"
                     variant="primary"
                     size="medium"
                     icon="az az-deploy-pillar"
@@ -285,7 +312,7 @@
                 <StatusIndicator
                   :loading="!deployed"
                   :severity="deployed ? 'success' : 'info'"
-                  :label="deployed ? t('consoleMockup.deployed') : 'Deploying'"
+                  :label="deployed ? t('consoleMockup.deployed') : t('consoleMockup.deploying')"
                 />
               </template>
               <DeploymentLogs
@@ -318,13 +345,15 @@
                   <span class="truncate text-label-md text-(--text-default)">{{ APP_NAME }}</span>
                   <Tag
                     class="ms-auto"
-                    label="Live"
+                    :label="t('consoleMockup.live')"
                     severity="success"
                     size="small"
                   />
                 </div>
                 <div class="flex flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-sm text-(--text-muted)">Domain</span>
+                  <span class="text-label-sm text-(--text-muted)">{{
+                    t('consoleMockup.domain')
+                  }}</span>
                   <span
                     data-cursor="domain"
                     class="flex min-w-0 items-center gap-(--spacing-2xs) text-body-sm text-(--text-link) underline underline-offset-2"
@@ -341,12 +370,20 @@
                   </span>
                 </div>
                 <div class="flex flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-sm text-(--text-muted)">Template</span>
-                  <span class="text-body-sm text-(--text-default)">JavaScript Starter</span>
+                  <span class="text-label-sm text-(--text-muted)">{{
+                    t('consoleMockup.template')
+                  }}</span>
+                  <span class="text-body-sm text-(--text-default)">{{
+                    TEMPLATE_NAMES.javascript
+                  }}</span>
                 </div>
                 <div class="flex flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-sm text-(--text-muted)">Deployed</span>
-                  <span class="text-body-sm text-(--text-default)">Just now, in 38s</span>
+                  <span class="text-label-sm text-(--text-muted)">{{
+                    t('consoleMockup.deployed')
+                  }}</span>
+                  <span class="text-body-sm text-(--text-default)">{{
+                    t('consoleMockup.justNowIn', { duration: '38s' })
+                  }}</span>
                 </div>
               </div>
             </Card>
@@ -359,7 +396,7 @@
                 :data-loaded="loaded || null"
                 class="flex h-full flex-col items-start p-(--spacing-lg) opacity-0 transition-opacity duration-slow-01 ease-productive-entrance data-loaded:opacity-100 motion-reduce:transition-none"
               >
-                <p class="text-heading-lg text-(--text-default)">Hello World</p>
+                <p class="text-heading-lg text-(--text-default)">{{ TEMPLATE_OUTPUT }}</p>
               </div>
             </SiteWindow>
           </div>

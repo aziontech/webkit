@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import ToggleGroup from '../../components/action/toggle-group/toggle-group.vue'
   import CodeBlock from '../../components/code/code-block/code-block.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
@@ -32,20 +34,20 @@
 
   const MODEL_LINE = 6
 
-  const DOCUMENTS = [
-    { label: 'Code', value: 'code' },
-    { label: 'Arguments', value: 'arguments' }
-  ]
+  const DOCUMENTS = computed(() => [
+    { label: t('consoleMockup.code'), value: 'code' },
+    { label: t('consoleMockup.arguments'), value: 'arguments' }
+  ])
 
-  const FILES = [
+  const FILES = computed(() => [
     {
-      label: 'Code',
+      label: t('consoleMockup.code'),
       value: 'code',
       language: 'javascript',
       code: CODE,
       highlightedLine: MODEL_LINE
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -69,7 +71,7 @@
               :aria-label="t('consoleMockup.editorDocument')"
             />
             <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
-              JavaScript, running on request
+              {{ t('consoleMockup.javascriptOnRequest') }}
             </p>
           </div>
         </ConsoleMockupShellItem>

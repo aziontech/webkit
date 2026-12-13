@@ -1,11 +1,17 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupElevator from '../../components/content/console-mockup/parts/mockup-elevator.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Item from '../../components/content/item/index'
   import Spinner from '../../components/feedback/spinner/spinner.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WorkloadDeployFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -16,16 +22,36 @@
 
   withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const EVENTS = [
-    { icon: 'az az-settings', label: 'Build started', note: 'vue preset' },
-    { icon: 'az az-box', label: 'Bundle produced', note: '1.4 MB' },
-    { icon: 'az az-cloud-upload', label: 'Assets uploaded', note: '214 objects' },
-    { icon: 'az az-functions', label: 'Functions bundled', note: '2 functions' },
-    { icon: 'az az-globe', label: 'Propagating', note: '100+ locations' },
-    { icon: 'az az-lock', label: 'Certificates verified', note: 'TLS 1.3' },
-    { icon: 'az az-bolt', label: 'Cache warmed', note: 'storefront-prod' },
-    { icon: 'az az-circle-check', label: 'Live everywhere', note: '18s total' }
-  ]
+  const EVENTS = computed(() => [
+    {
+      icon: 'az az-settings',
+      label: t('consoleMockup.buildStarted'),
+      note: t('consoleMockup.presetName', { preset: 'vue' })
+    },
+    { icon: 'az az-box', label: t('consoleMockup.bundleProduced'), note: '1.4 MB' },
+    {
+      icon: 'az az-cloud-upload',
+      label: t('consoleMockup.assetsUploaded'),
+      note: t('consoleMockup.objectCount', { count: 214 })
+    },
+    {
+      icon: 'az az-functions',
+      label: t('consoleMockup.functionsBundled'),
+      note: t('consoleMockup.functionCount', { count: 2 })
+    },
+    {
+      icon: 'az az-globe',
+      label: t('consoleMockup.propagating'),
+      note: t('consoleMockup.locationCount', { count: 100 })
+    },
+    { icon: 'az az-lock', label: t('consoleMockup.certificatesVerified'), note: 'TLS 1.3' },
+    { icon: 'az az-bolt', label: t('consoleMockup.cacheWarmed'), note: 'storefront-prod' },
+    {
+      icon: 'az az-circle-check',
+      label: t('consoleMockup.liveEverywhere'),
+      note: t('consoleMockup.durationTotal', { duration: '18s' })
+    }
+  ])
 </script>
 
 <template>
@@ -49,7 +75,9 @@
           </Item.Media>
           <Item.Content>
             <Item.Title>
-              <span class="truncate">Deploying v42</span>
+              <span class="truncate">{{
+                t('consoleMockup.deployingVersion', { version: 'v42' })
+              }}</span>
             </Item.Title>
             <Item.Description class="truncate">storefront-prod</Item.Description>
           </Item.Content>

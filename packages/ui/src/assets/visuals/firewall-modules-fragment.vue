@@ -1,6 +1,8 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
-  import { FIREWALL_MODULES } from '../../components/content/console-mockup/lib/firewall-modules'
+  import { firewallModules } from '../../components/content/console-mockup/lib/firewall-modules'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
   import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
@@ -12,6 +14,8 @@
   defineOptions({ name: 'FirewallModulesFragment' })
 
   const { t } = useTranslate({ consoleMockup })
+
+  const modules = computed(() => firewallModules(t))
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -61,10 +65,12 @@
     :lead="28"
     observe
   >
-    <span class="text-label-md text-(--text-default)">Modules</span>
+    <span class="text-label-md text-(--text-default)">{{
+      t('consoleMockup.appVersionModules')
+    }}</span>
 
     <ConsoleMockupShellItem
-      v-for="(module, index) in FIREWALL_MODULES"
+      v-for="(module, index) in modules"
       :key="module.key"
       :order="index"
       :data-anchor="module.key === 'network-shield' || undefined"
@@ -89,10 +95,12 @@
       </ModuleSwitchCard>
     </ConsoleMockupShellItem>
 
-    <span class="mt-(--spacing-sm) text-label-md text-(--text-default)">Debug Rules</span>
+    <span class="mt-(--spacing-sm) text-label-md text-(--text-default)">{{
+      t('consoleMockup.debugRules')
+    }}</span>
     <MockupSwitchField
-      title="Active"
-      description="Rules that were successfully executed will be shown under the $traceback field in Data Stream and Real-Time Events or the $stacktrace variable in GraphQL."
+      :title="t('consoleMockup.active')"
+      :description="t('consoleMockup.debugRulesDescription')"
       checked
     />
   </MockupScrollColumn>

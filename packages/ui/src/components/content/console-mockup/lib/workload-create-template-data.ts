@@ -1,17 +1,30 @@
+import type { UseTranslateReturn } from '../../../../composables/use-translate'
 import type { DeploymentStep } from './deployment-steps'
+import {
+  CREATE_TEMPLATE_APP_NAME,
+  CREATE_TEMPLATE_DOMAIN,
+  CREATE_TEMPLATE_LOGS
+} from './sample-deployment-logs'
+import { formatSampleAgo } from './sample-time'
+import { TEMPLATE_NAMES } from './sample-values'
+
+export { CREATE_TEMPLATE_APP_NAME, CREATE_TEMPLATE_DOMAIN }
+
+type Translate = UseTranslateReturn['t']
 
 export type WorkloadCreateTemplateStage = 'home' | 'templates' | 'configure' | 'deploying' | 'live'
 
-export const CREATE_TEMPLATE_APP_NAME = 'hello-world'
-export const CREATE_TEMPLATE_DOMAIN = 'h3llo9wq2x.map.azionedge.net'
+const TRAIL = ' › '
 
-export const CREATE_TEMPLATE_TITLES: Record<WorkloadCreateTemplateStage, string> = {
-  home: 'Overview',
-  templates: 'Overview › Start from Template',
-  configure: 'Start from Template › JavaScript Starter',
-  deploying: 'Deployments › hello-world',
-  live: 'Workloads › hello-world'
-}
+export const createTemplateTitles = (
+  t: Translate
+): Record<WorkloadCreateTemplateStage, string> => ({
+  home: t('consoleMockup.overview'),
+  templates: [t('consoleMockup.overview'), t('consoleMockup.startFromTemplate')].join(TRAIL),
+  configure: [t('consoleMockup.startFromTemplate'), TEMPLATE_NAMES.javascript].join(TRAIL),
+  deploying: [t('consoleMockup.deployments'), CREATE_TEMPLATE_APP_NAME].join(TRAIL),
+  live: t('consoleMockup.workloadTitle', { workload: CREATE_TEMPLATE_APP_NAME })
+})
 
 export const CREATE_TEMPLATE_RAILS: Record<WorkloadCreateTemplateStage, string> = {
   home: 'overview',
@@ -23,105 +36,90 @@ export const CREATE_TEMPLATE_RAILS: Record<WorkloadCreateTemplateStage, string> 
 
 const DARK_INK = '[[data-theme=dark]_&]:invert'
 
-export const CREATE_TEMPLATE_TEMPLATES = [
+export const createTemplateTemplates = (t: Translate) => [
   {
     key: 'javascript',
-    title: 'JavaScript Starter',
-    description: 'A plain handler that answers Hello World.',
+    title: TEMPLATE_NAMES.javascript,
+    description: t('consoleMockup.templateJavascriptDescription'),
     icon: 'az-color az-javascript',
     markClass: ''
   },
   {
     key: 'nextjs',
-    title: 'Next.js Boilerplate',
-    description: 'A full-stack Next.js application.',
+    title: TEMPLATE_NAMES.nextjs,
+    description: t('consoleMockup.templateNextjsDescription'),
     icon: 'az-color az-nextjs',
     markClass: DARK_INK
   },
   {
     key: 'astro',
-    title: 'Astro Static',
-    description: 'A static site built with Astro.',
+    title: TEMPLATE_NAMES.astro,
+    description: t('consoleMockup.templateAstroDescription'),
     icon: 'az-color az-astro',
     markClass: ''
   },
   {
     key: 'hono',
-    title: 'Hono API',
-    description: 'A small API on the Hono router.',
+    title: TEMPLATE_NAMES.hono,
+    description: t('consoleMockup.templateHonoDescription'),
     icon: 'az-color az-hono',
     markClass: ''
   },
   {
     key: 'react',
-    title: 'React Boilerplate',
-    description: 'A single-page React application.',
+    title: TEMPLATE_NAMES.react,
+    description: t('consoleMockup.templateReactDescription'),
     icon: 'az-color az-react',
     markClass: ''
   },
   {
     key: 'vite',
-    title: 'Vite Starter',
-    description: 'A Vite project, built on deploy.',
+    title: TEMPLATE_NAMES.vite,
+    description: t('consoleMockup.templateViteDescription'),
     icon: 'az-color az-vite',
     markClass: ''
   }
 ]
 
-export const CREATE_TEMPLATE_STATS = [
-  { label: 'Workloads', value: '8', icon: 'az az-workloads' },
-  { label: 'Requests', value: '1.2M', icon: 'az az-chart-line' },
-  { label: 'Deployments', value: '23', icon: 'az az-deploy-pillar' }
+export const createTemplateStats = (t: Translate) => [
+  { label: t('consoleMockup.workloads'), value: '8', icon: 'az az-workloads' },
+  { label: t('consoleMockup.requests'), value: '1.2M', icon: 'az az-chart-line' },
+  { label: t('consoleMockup.deployments'), value: '23', icon: 'az az-deploy-pillar' }
 ]
 
-export const CREATE_TEMPLATE_RECENT = [
-  { name: 'storefront-prod', when: '2 minutes ago' },
-  { name: 'api-gateway', when: '1 hour ago' },
-  { name: 'docs-site', when: '2 days ago' }
+export const createTemplateRecent = (locale: string) => [
+  { name: 'storefront-prod', when: formatSampleAgo(locale, 2, 'minute') },
+  { name: 'api-gateway', when: formatSampleAgo(locale, 1, 'hour') },
+  { name: 'docs-site', when: formatSampleAgo(locale, 2, 'day') }
 ]
 
-export const CREATE_TEMPLATE_STEPS: DeploymentStep[] = [
+export const createTemplateSteps = (t: Translate): DeploymentStep[] => [
   {
     key: 'clone',
-    title: 'Clone template',
-    description: 'JavaScript Starter cloned',
+    title: t('consoleMockup.cloneTemplate'),
+    description: t('consoleMockup.templateCloned', { template: TEMPLATE_NAMES.javascript }),
     duration: 3,
-    logs: [
-      ['10:02:11', '[TASK] - #. Cloning template javascript-starter'],
-      ['10:02:12', 'Receiving objects: 100% (14/14), 6.2 KiB'],
-      ['10:02:13', '[TASK] - #. Template cloned successfully!', 'success']
-    ]
+    logs: CREATE_TEMPLATE_LOGS.clone
   },
   {
     key: 'build',
-    title: 'Build',
-    description: 'Function bundled for the Azion Runtime',
+    title: t('consoleMockup.build'),
+    description: t('consoleMockup.functionBundled'),
     duration: 4,
-    logs: [
-      ['10:02:14', '[TASK] - # Building with preset javascript'],
-      ['10:02:16', 'Bundled main.js into .edge/worker.js (3.1 KB)'],
-      ['10:02:17', '[TASK] - # Build completed successfully', 'success']
-    ]
+    logs: CREATE_TEMPLATE_LOGS.build
   },
   {
     key: 'upload',
-    title: 'Upload',
-    description: 'Source files uploaded',
+    title: t('consoleMockup.upload'),
+    description: t('consoleMockup.sourceFilesUploaded'),
     duration: 3,
-    logs: [
-      ['10:02:18', '[TASK] - # Uploading source files'],
-      ['10:02:20', '[TASK] - # Upload completed successfully!', 'success']
-    ]
+    logs: CREATE_TEMPLATE_LOGS.upload
   },
   {
     key: 'deploy',
-    title: 'Publish',
-    description: 'Workload, application and domain created',
+    title: t('consoleMockup.publish'),
+    description: t('consoleMockup.workloadApplicationDomainCreated'),
     duration: 4,
-    logs: [
-      ['10:02:21', `[TASK] - # Workload ${CREATE_TEMPLATE_APP_NAME} created`],
-      ['10:02:23', `Domain: https://${CREATE_TEMPLATE_DOMAIN}`],
-      ['10:02:24', '[TASK] - #. Your Application was deployed successfully', 'success']
-    ]
+    logs: CREATE_TEMPLATE_LOGS.deploy
   }
 ]

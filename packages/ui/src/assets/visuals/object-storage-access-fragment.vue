@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
@@ -7,8 +9,12 @@
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import RadioGroup from '../../components/input/radio-group/radio-group.vue'
   import RadioGroupItem from '../../components/input/radio-group/radio-group-item/radio-group-item.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ObjectStorageAccessFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -19,24 +25,23 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const OPTIONS = [
+  const OPTIONS = computed(() => [
     {
       value: 'read_write',
-      label: 'Read and write',
-      description:
-        'Workloads can serve objects and write new ones, such as uploads from a function.'
+      label: t('consoleMockup.readAndWrite'),
+      description: t('consoleMockup.readWriteBucketDescription')
     },
     {
       value: 'read_only',
-      label: 'Read only',
-      description: 'Workloads can serve objects and cannot change them.'
+      label: t('consoleMockup.readOnlyAccess'),
+      description: t('consoleMockup.readOnlyBucketDescription')
     },
     {
       value: 'restricted',
-      label: 'Restricted',
-      description: 'No workload reaches the bucket. Access is through the API only.'
+      label: t('consoleMockup.restricted'),
+      description: t('consoleMockup.privateBucketDescription')
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -76,10 +81,8 @@
     <div class="flex flex-col gap-(--spacing-sm) py-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
         <div class="flex flex-col gap-(--spacing-2xs)">
-          <FieldLabel>Workloads access</FieldLabel>
-          <FieldDescription
-            >The access level workloads have to the objects in this bucket.</FieldDescription
-          >
+          <FieldLabel>{{ t('consoleMockup.workloadsAccess') }}</FieldLabel>
+          <FieldDescription>{{ t('consoleMockup.workloadsAccessHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 

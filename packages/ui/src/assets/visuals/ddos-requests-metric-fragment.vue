@@ -32,9 +32,9 @@
 
   const PEAK = VALUES.indexOf(Math.max(...VALUES))
 
-  const SERIES: ChartSeries[] = [
-    { id: 'requests', name: 'Edge Requests Total Per Second', values: VALUES, color: 1 }
-  ]
+  const SERIES = computed<ChartSeries[]>(() => [
+    { id: 'requests', name: t('consoleMockup.edgeRequestsPerSecond'), values: VALUES, color: 1 }
+  ])
 
   const WINDOW_START = Date.UTC(2026, 9, 16, 14, 0)
 
@@ -102,14 +102,13 @@
             size="small"
           />
           <span class="truncate text-label-md text-(--text-default)">
-            Total Requests per Second
+            {{ t('consoleMockup.totalRequestsPerSecond') }}
           </span>
         </span>
 
         <span class="flex flex-col gap-(--spacing-sm)">
           <span class="text-body-xs text-(--text-muted)">
-            Average of requests per second made from customers to your domain. Displays the average
-            number of requests per second.
+            {{ t('consoleMockup.requestsPerSecondHint') }}
           </span>
           <span class="flex">
             <Tag

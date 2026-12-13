@@ -25,28 +25,28 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
-  const FIELDS: FilterMenuField[] = [
-    { id: 'period', label: 'Period', type: 'date' },
+  const FIELDS = computed<FilterMenuField[]>(() => [
+    { id: 'period', label: t('consoleMockup.period'), type: 'date' },
     {
       id: 'source',
-      label: 'Source',
+      label: t('consoleMockup.source'),
       options: [
-        { value: 'http', label: 'HTTP Requests' },
-        { value: 'waf', label: 'WAF' },
-        { value: 'functions', label: 'Functions' },
-        { value: 'firewall', label: 'Firewall' }
+        { value: 'http', label: t('consoleMockup.httpRequests') },
+        { value: 'waf', label: t('consoleMockup.waf') },
+        { value: 'functions', label: t('consoleMockup.functions') },
+        { value: 'firewall', label: t('consoleMockup.firewall') }
       ]
     },
     {
       id: 'level',
-      label: 'Level',
+      label: t('consoleMockup.level'),
       options: [
-        { value: 'error', label: 'Error' },
-        { value: 'warning', label: 'Warning' },
-        { value: 'info', label: 'Info' }
+        { value: 'error', label: t('consoleMockup.error') },
+        { value: 'warning', label: t('consoleMockup.warning') },
+        { value: 'info', label: t('consoleMockup.info') }
       ]
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget

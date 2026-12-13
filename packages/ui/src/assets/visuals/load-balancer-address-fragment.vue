@@ -28,6 +28,8 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
+  const ORIGIN_HOST = 'origin-aws.example.com'
+
   interface Frame {
     anchor: number
     weight: number
@@ -52,10 +54,10 @@
   })
 
   const meta = computed(() => [
-    { label: 'HTTP Port:', value: '80' },
-    { label: 'HTTPS Port:', value: '443' },
-    { label: 'Server Role:', value: 'primary' },
-    { label: 'Weight:', value: String(frame.value.weight) }
+    { label: t('consoleMockup.httpPortColon'), value: '80' },
+    { label: t('consoleMockup.httpsPortColon'), value: '443' },
+    { label: t('consoleMockup.serverRoleColon'), value: 'primary' },
+    { label: t('consoleMockup.weightColon'), value: String(frame.value.weight) }
   ])
 
   const shown = (value: unknown) => String(value)
@@ -92,7 +94,7 @@
         >
           <template #title>
             <MockupCardHeading
-              title="origin-aws.example.com"
+              :title="ORIGIN_HOST"
               :pairs="meta"
             />
           </template>
@@ -100,7 +102,9 @@
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
             <ConsoleMockupShellItem :order="1">
               <span class="flex items-center gap-(--spacing-sm)">
-                <span class="text-label-sm text-(--text-default)">Load Balancer Settings</span>
+                <span class="text-label-sm text-(--text-default)">{{
+                  t('consoleMockup.loadBalancerSettings')
+                }}</span>
                 <span class="h-0 flex-1 border-t border-(--border-default)" />
               </span>
             </ConsoleMockupShellItem>
@@ -110,9 +114,11 @@
               data-anchor
             >
               <div class="flex flex-col gap-(--spacing-xs)">
-                <FieldLabel for="address-server-role">Server Role</FieldLabel>
+                <FieldLabel for="address-server-role">{{
+                  t('consoleMockup.serverRole')
+                }}</FieldLabel>
                 <Select
-                  model-value="Primary"
+                  :model-value="t('consoleMockup.primary')"
                   size="medium"
                   :display-value="shown"
                 >
@@ -121,15 +127,13 @@
                     :aria-label="t('consoleMockup.serverRole')"
                   />
                 </Select>
-                <FieldDescription
-                  >Define the role of the server in the load balancing setup.</FieldDescription
-                >
+                <FieldDescription>{{ t('consoleMockup.serverRoleHint') }}</FieldDescription>
               </div>
             </ConsoleMockupShellItem>
 
             <ConsoleMockupShellItem :order="3">
               <div class="flex flex-col gap-(--spacing-xs)">
-                <FieldLabel for="address-weight">Weight</FieldLabel>
+                <FieldLabel for="address-weight">{{ t('consoleMockup.weight') }}</FieldLabel>
                 <span
                   :data-focused="frame.focused || null"
                   :class="FIELD_RING_CLASS"
@@ -142,14 +146,12 @@
                     :aria-label="t('consoleMockup.weight')"
                   />
                 </span>
-                <FieldDescription
-                  >Higher weights allocate more traffic to this address.</FieldDescription
-                >
+                <FieldDescription>{{ t('consoleMockup.weightHint') }}</FieldDescription>
               </div>
             </ConsoleMockupShellItem>
 
             <MockupSwitchField
-              title="Active"
+              :title="t('consoleMockup.active')"
               checked
             />
           </div>

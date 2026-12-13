@@ -36,9 +36,9 @@
           class="flex-col items-stretch gap-(--spacing-sm)"
         >
           <Item.Content>
-            <Item.Title>Domain Name</Item.Title>
+            <Item.Title>{{ t('consoleMockup.domainName') }}</Item.Title>
             <Item.Description>
-              Provide the domain name you want to host. Example: example.com.
+              {{ t('consoleMockup.domainNameHint') }}
             </Item.Description>
           </Item.Content>
           <Item.Actions class="w-full justify-start">
@@ -59,10 +59,9 @@
           class="flex-col items-stretch gap-(--spacing-sm)"
         >
           <Item.Content>
-            <Item.Title>Nameservers</Item.Title>
+            <Item.Title>{{ t('consoleMockup.nameservers') }}</Item.Title>
             <Item.Description>
-              Set Azion Edge DNS as the authoritative DNS server for a domain by copying the
-              nameservers values.
+              {{ t('consoleMockup.nameserversHint') }}
             </Item.Description>
           </Item.Content>
           <Item.Actions class="w-full justify-start">
@@ -76,17 +75,17 @@
                   size="medium"
                   monospace
                   class="flex-1"
-                  :aria-label="`Nameserver ${index + 1}`"
+                  :aria-label="t('consoleMockup.nameserverNumber', { count: index + 1 })"
                   readonly
                 />
                 <CopyButton
                   variant="ghost"
                   :value="nameserver"
-                  :aria-label="`Copy nameserver ${index + 1}`"
+                  :aria-label="t('consoleMockup.copyNameserver', { count: index + 1 })"
                   size="small"
                 />
               </InputGroupRoot>
-              <FieldDescription>Add the nameservers in your domain provider.</FieldDescription>
+              <FieldDescription>{{ t('consoleMockup.addNameserversHint') }}</FieldDescription>
             </div>
           </Item.Actions>
         </Item>

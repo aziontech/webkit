@@ -11,8 +11,12 @@
   import FilterMenu from '../../components/data/filter-menu/filter-menu.vue'
   import FilterMenuChipGroup from '../../components/data/filter-menu/filter-menu-chip-group/filter-menu-chip-group.vue'
   import type { FilterMenuField } from '../../components/data/filter-menu/types'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'RealTimeMetricsFilterFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -23,14 +27,16 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
-  const FIELDS: FilterMenuField[] = [{ id: 'period', label: 'Period', type: 'date' }]
+  const FIELDS = computed<FilterMenuField[]>(() => [
+    { id: 'period', label: t('consoleMockup.period'), type: 'date' }
+  ])
 
-  const STRIP = [
-    { label: 'Requests', value: '48.2', unit: 'M' },
-    { label: 'Data Transferred', value: '6.4', unit: 'TB' },
-    { label: 'Bandwidth Saved', value: '71', unit: '%' },
-    { label: 'Status 5xx', value: '0.03', unit: '%' }
-  ]
+  const STRIP = computed(() => [
+    { label: t('consoleMockup.requests'), value: '48.2', unit: 'M' },
+    { label: t('consoleMockup.dataTransferredTitle'), value: '6.4', unit: 'TB' },
+    { label: t('consoleMockup.bandwidthSaved'), value: '71', unit: '%' },
+    { label: t('consoleMockup.status5xx'), value: '0.03', unit: '%' }
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget

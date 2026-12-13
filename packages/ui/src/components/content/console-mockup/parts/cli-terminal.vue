@@ -6,11 +6,8 @@
   import CodeBlock, { type CodeBlockTab } from '../../../code/code-block/code-block.vue'
   import Texture from '../../../content/texture/texture.vue'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
-  import {
-    TERMINAL_SCRIPTS,
-    type TerminalScriptLine,
-    type TerminalScriptName
-  } from '../lib/functions-start'
+  import { type TerminalScriptLine, type TerminalScriptName } from '../lib/functions-start'
+  import { TERMINAL_SCRIPTS, TERMINAL_TITLE } from '../lib/sample-functions-start'
 
   defineOptions({ name: 'CliTerminal' })
 
@@ -83,11 +80,11 @@
   })
 
   const tab = computed<CodeBlockTab>(() => ({
-    label: 'Azion CLI',
+    label: TERMINAL_TITLE,
     value: 'terminal',
     language: 'bash',
     code: visibleText.value,
-    fileName: 'Azion CLI',
+    fileName: TERMINAL_TITLE,
     fileIcon: 'az az-azion text-(--primary)'
   }))
 

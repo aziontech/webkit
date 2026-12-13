@@ -92,21 +92,25 @@
         <MockupAccordionCard value="open">
           <template #title>
             <MockupCardHeading
-              title="Cache vary by Cookies"
-              :pairs="[{ label: 'Behavior:', value: 'Allowlist' }]"
+              :title="t('consoleMockup.cacheVaryByCookies')"
+              :pairs="[
+                { label: t('consoleMockup.behaviorColon'), value: t('consoleMockup.allowlist') }
+              ]"
             />
           </template>
 
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
             <ConsoleMockupShellItem :order="1">
               <div class="flex flex-col gap-(--spacing-xs)">
-                <FieldLabel for="accelerator-cookies-behavior">Behavior</FieldLabel>
+                <FieldLabel for="accelerator-cookies-behavior">{{
+                  t('consoleMockup.behavior')
+                }}</FieldLabel>
                 <MockupSelect
-                  value="Allowlist"
+                  :value="t('consoleMockup.allowlist')"
                   control-id="accelerator-cookies-behavior"
                   :aria-label="t('consoleMockup.behavior')"
                 />
-                <FieldDescription>Define how the cache should handle cookies.</FieldDescription>
+                <FieldDescription>{{ t('consoleMockup.cookiesCacheHint') }}</FieldDescription>
               </div>
             </ConsoleMockupShellItem>
 
@@ -115,7 +119,7 @@
                 <FieldLabel
                   for="accelerator-cookies-fields"
                   required
-                  >Fields</FieldLabel
+                  >{{ t('consoleMockup.fields') }}</FieldLabel
                 >
                 <span
                   :data-focused="frame.typing || null"
@@ -131,10 +135,7 @@
                     :aria-label="t('consoleMockup.fields')"
                   />
                 </span>
-                <FieldDescription
-                  >Enter the cookie names to be considered for cache variation. Use line breaks to
-                  add multiple entries.</FieldDescription
-                >
+                <FieldDescription>{{ t('consoleMockup.cookieNamesHint') }}</FieldDescription>
               </div>
             </ConsoleMockupShellItem>
           </div>
@@ -145,8 +146,10 @@
         <MockupAccordionCard value="closed">
           <template #title>
             <MockupCardHeading
-              title="Cache vary by Devices"
-              :pairs="[{ label: 'Behavior:', value: 'Allowlist' }]"
+              :title="t('consoleMockup.cacheVaryByDevices')"
+              :pairs="[
+                { label: t('consoleMockup.behaviorColon'), value: t('consoleMockup.allowlist') }
+              ]"
             />
           </template>
         </MockupAccordionCard>

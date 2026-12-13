@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import GaugeChart from '../../components/chart/gauge-chart/gauge-chart.vue'
   import { type ChartThreshold } from '../../components/chart/lib'
   import Card from '../../components/content/card/card.vue'
@@ -8,8 +10,12 @@
   import SiteWindow from '../../components/content/console-mockup/parts/site-window.vue'
   import Skeleton from '../../components/feedback/skeleton/skeleton.vue'
   import { useLocale } from '../../composables/use-locale'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'RealTimeMetricsPerformanceScoreFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -24,11 +30,11 @@
 
   const ADDRESS = 'www.example.com'
 
-  const BANDS: ChartThreshold[] = [
-    { value: 0, severity: 'danger', label: 'Poor' },
-    { value: 50, severity: 'warning', label: 'Fair' },
-    { value: 90, severity: 'success', label: 'Good' }
-  ]
+  const BANDS = computed<ChartThreshold[]>(() => [
+    { value: 0, severity: 'danger', label: t('consoleMockup.poor') },
+    { value: 50, severity: 'warning', label: t('consoleMockup.fair') },
+    { value: 90, severity: 'success', label: t('consoleMockup.good') }
+  ])
 
   interface Frame {
     score: number
@@ -123,7 +129,9 @@
         <Card class="shadow-(--shadow-md)">
           <template #default>
             <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-              <span class="text-label-md text-(--text-default)">Performance score</span>
+              <span class="text-label-md text-(--text-default)">{{
+                t('consoleMockup.performanceScore')
+              }}</span>
 
               <GaugeChart
                 :value="frame.score"

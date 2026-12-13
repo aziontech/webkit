@@ -91,12 +91,12 @@
       >
         <div class="flex flex-col gap-(--spacing-sm)">
           <span class="flex items-center gap-(--spacing-sm)">
-            <span class="text-body-sm text-(--text-default)">If</span>
+            <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.if') }}</span>
             <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
           </span>
           <span class="grid min-w-0 grid-cols-[4fr_4fr_5fr] gap-(--spacing-xs)">
             <MockupSelect
-              value="Network"
+              :value="t('consoleMockup.network')"
               :aria-label="t('consoleMockup.variable')"
             >
               <template #leading>
@@ -104,7 +104,7 @@
               </template>
             </MockupSelect>
             <MockupSelect
-              value="matches"
+              :value="t('consoleMockup.matches')"
               :aria-label="t('consoleMockup.operator')"
             />
             <MockupSelect
@@ -140,12 +140,12 @@
       <ConsoleMockupShellItem :order="2">
         <div class="flex flex-col gap-(--spacing-sm)">
           <span class="flex items-center gap-(--spacing-sm)">
-            <span class="text-body-sm text-(--text-default)">Then</span>
+            <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.then') }}</span>
             <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
           </span>
           <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
             <MockupSelect
-              value="Deny (403 Forbidden)"
+              :value="t('consoleMockup.denyForbidden')"
               :aria-label="t('consoleMockup.behavior')"
             />
           </span>

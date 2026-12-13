@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { openAndPick, option } from '../../components/content/console-mockup/lib/pick-frames'
@@ -8,6 +10,7 @@
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'DataStreamSourceFragment' })
@@ -23,7 +26,12 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const SOURCES = ['Applications', 'Functions', 'WAF Events', 'Activity History']
+  const SOURCES = computed(() => [
+    t('consoleMockup.applications'),
+    t('consoleMockup.functions'),
+    t('consoleMockup.wafEvents'),
+    t('consoleMockup.activityHistory')
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -31,7 +39,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    source: string
+    source: MessageKey
     forward: number
     back: number
   }
@@ -45,10 +53,10 @@
     focused: false,
     open: false,
     highlight: -1,
-    source: 'Applications'
+    source: 'consoleMockup.applications' as MessageKey
   }
 
-  const PICKED = { ...REST, source: 'WAF Events' }
+  const PICKED = { ...REST, source: 'consoleMockup.wafEvents' as MessageKey }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -60,7 +68,7 @@
         [1, 320, 260],
         [2, 300, 420]
       ],
-      { source: 'WAF Events' }
+      { source: 'consoleMockup.wafEvents' as MessageKey }
     ),
     { ...PICKED, cursor: option(2), focused: true, forward: 200, back: 260 },
     { ...PICKED, cursor: IDLE, forward: 420, back: 0 }
@@ -91,11 +99,11 @@
         <FieldLabel
           for="data-stream-source"
           required
-          >Data Source</FieldLabel
+          >{{ t('consoleMockup.dataSource') }}</FieldLabel
         >
         <MockupSelect
           control-id="data-stream-source"
-          :value="frame.source"
+          :value="t(frame.source)"
           :options="SOURCES"
           :open="frame.open"
           :highlighted-index="frame.highlight"
@@ -103,33 +111,26 @@
           data-cursor="source"
           :aria-label="t('consoleMockup.dataSource')"
         />
-        <FieldDescription
-          >Represents the data source the data will be collected from.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.dataSourceHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 
     <ConsoleMockupShellItem :order="1">
       <div class="flex flex-col gap-(--spacing-xs)">
-        <FieldLabel for="data-stream-template">Template</FieldLabel>
+        <FieldLabel for="data-stream-template">{{ t('consoleMockup.template') }}</FieldLabel>
         <MockupSelect
           control-id="data-stream-template"
           value="siem-security-fields"
           :aria-label="t('consoleMockup.template')"
         />
-        <FieldDescription
-          >Represents a preset of variables for specific sources or an open template to choose
-          variables.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.dataStreamTemplateHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 
     <ConsoleMockupShellItem :order="2">
       <div class="flex flex-col gap-(--spacing-xs)">
-        <span class="text-label-md text-(--text-default)">Data Set</span>
-        <FieldDescription
-          >Exhibits variables that'll be sent to the connector in a JSON format.</FieldDescription
-        >
+        <span class="text-label-md text-(--text-default)">{{ t('consoleMockup.dataSet') }}</span>
+        <FieldDescription>{{ t('consoleMockup.dataSetHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
   </MockupFragment>

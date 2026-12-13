@@ -111,10 +111,14 @@
                   class="size-8"
                   aria-hidden="true"
                 />
-                <span class="text-label-sm text-(--text-muted)">Name</span>
-                <span class="text-label-sm text-(--text-muted)">Type</span>
-                <span class="text-label-sm text-(--text-muted)">Default Value</span>
-                <span class="text-label-sm text-(--text-muted)">Primary</span>
+                <span class="text-label-sm text-(--text-muted)">{{ t('consoleMockup.name') }}</span>
+                <span class="text-label-sm text-(--text-muted)">{{ t('consoleMockup.type') }}</span>
+                <span class="text-label-sm text-(--text-muted)">{{
+                  t('consoleMockup.defaultValueTitle')
+                }}</span>
+                <span class="text-label-sm text-(--text-muted)">{{
+                  t('consoleMockup.primary')
+                }}</span>
                 <span
                   class="size-10"
                   aria-hidden="true"

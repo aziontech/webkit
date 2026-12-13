@@ -25,17 +25,17 @@
 
   const { hoverable: canHover } = useMockupMotion()
 
-  const SERIES: ChartSeries[] = [
-    { id: 'legitimate', name: 'Legitimate', values: [1315410], color: 'other' },
-    { id: 'bad-bot', name: 'Bad Bot', values: [256081], color: 1 },
-    { id: 'good-bot', name: 'Good Bot', values: [222919], color: 2 },
-    { id: 'under-evaluation', name: 'Under Evaluation', values: [47900], color: 3 }
-  ]
+  const SERIES = computed<ChartSeries[]>(() => [
+    { id: 'legitimate', name: t('consoleMockup.legitimate'), values: [1315410], color: 'other' },
+    { id: 'bad-bot', name: t('consoleMockup.badBot'), values: [256081], color: 1 },
+    { id: 'good-bot', name: t('consoleMockup.goodBot'), values: [222919], color: 2 },
+    { id: 'under-evaluation', name: t('consoleMockup.underEvaluation'), values: [47900], color: 3 }
+  ])
 
-  const FOCUS = SERIES.findIndex((entry) => entry.id === 'bad-bot')
+  const FOCUS = computed(() => SERIES.value.findIndex((entry) => entry.id === 'bad-bot'))
 
   const activeIndex = computed(() =>
-    props.active && (props.hovered || !canHover.value) ? FOCUS : null
+    props.active && (props.hovered || !canHover.value) ? FOCUS.value : null
   )
 </script>
 
@@ -52,15 +52,16 @@
             <div class="flex flex-col gap-(--spacing-md)">
               <div class="flex flex-col gap-(--spacing-2xs)">
                 <span class="flex items-center gap-(--spacing-xs)">
-                  <span class="text-label-md text-(--text-default)">Top Bot Traffic</span>
+                  <span class="text-label-md text-(--text-default)">{{
+                    t('consoleMockup.topBotTraffic')
+                  }}</span>
                   <i
                     class="az az-circle-info text-body-sm leading-none text-(--text-muted)"
                     aria-hidden="true"
                   />
                 </span>
                 <span class="text-body-xs text-(--text-muted)">
-                  Sum of requests grouped by identifying traffic as Legitimate, Bad Bot, Good Bot,
-                  and Under Evaluation.
+                  {{ t('consoleMockup.botTrafficHint') }}
                 </span>
               </div>
 

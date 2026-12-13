@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
@@ -9,6 +11,7 @@
   import Input from '../../components/input/input/input.vue'
   import Select from '../../components/input/select/index'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ImageProcessorRuleFragment' })
@@ -24,12 +27,12 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const BEHAVIORS = [
-    'Forward Cookies',
-    'No Content (204)',
-    'Optimize Images',
-    'Redirect HTTP to HTTPS'
-  ]
+  const BEHAVIORS = computed(() => [
+    t('consoleMockup.forwardCookies'),
+    t('consoleMockup.noContent204'),
+    t('consoleMockup.optimizeImages'),
+    t('consoleMockup.redirectHttpToHttps')
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -37,7 +40,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    behavior: string
+    behavior: MessageKey
     forward: number
     back: number
   }
@@ -51,7 +54,7 @@
     focused: false,
     open: false,
     highlight: -1,
-    behavior: 'Deliver'
+    behavior: 'consoleMockup.deliver' as MessageKey
   }
 
   const FRAMES: Frame[] = [
@@ -64,13 +67,13 @@
         [1, 300, 260],
         [2, 380, 260]
       ],
-      { behavior: 'Optimize Images' }
+      { behavior: 'consoleMockup.optimizeImages' as MessageKey }
     ),
     {
       ...REST,
       cursor: option(2),
       focused: true,
-      behavior: 'Optimize Images',
+      behavior: 'consoleMockup.optimizeImages' as MessageKey,
       forward: 200,
       back: 260
     }
@@ -146,12 +149,14 @@
     >
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default) capitalize">Then</span>
+          <span class="text-body-sm text-(--text-default) capitalize">{{
+            t('consoleMockup.then')
+          }}</span>
           <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
           <MockupSelect
-            :value="frame.behavior"
+            :value="t(frame.behavior)"
             :options="BEHAVIORS"
             :open="frame.open"
             :highlighted-index="frame.highlight"

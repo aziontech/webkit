@@ -1,10 +1,14 @@
 <script setup lang="ts">
   import { type Component, computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import type { ConsoleMockupPlating } from '../plates'
   import ConsoleMockupShell, { type ConsoleMockupShellVariant } from './console-mockup-shell.vue'
 
   defineOptions({ name: 'WidgetPlate' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Testid of the ConsoleMockup root the widget is drawn in. */
@@ -50,7 +54,7 @@
     :data-testid="`${testId}__frame`"
     variant="window"
     fade="bottom"
-    :title="plate?.title"
+    :title="plate ? t(plate.title) : ''"
     :chrome="values['chrome'] !== false"
     :active="values['active'] !== false"
     :width="468"

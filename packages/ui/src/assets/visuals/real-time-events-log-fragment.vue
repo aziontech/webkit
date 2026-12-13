@@ -4,17 +4,19 @@
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import EventsSearchBar from '../../components/content/console-mockup/parts/events-search-bar.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
   import DataTable from '../../components/data/data-table/data-table.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'RealTimeEventsLogFragment' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -25,63 +27,80 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const LEVEL_SEVERITY: Record<string, 'danger' | 'warning' | 'info' | 'neutral'> = {
-    Error: 'danger',
-    Warning: 'warning',
-    Info: 'info',
-    Debug: 'neutral'
+  type EventLevel = 'error' | 'warning' | 'info' | 'debug'
+
+  const LEVEL_SEVERITY: Record<EventLevel, 'danger' | 'warning' | 'info' | 'neutral'> = {
+    error: 'danger',
+    warning: 'warning',
+    info: 'info',
+    debug: 'neutral'
   }
 
-  const EVENTS = [
+  type SampleEvent = { at: number; level: EventLevel; source: MessageKey } & (
+    | { message: MessageKey }
+    | { text: string }
+  )
+
+  const SAMPLE_EVENTS: SampleEvent[] = [
     {
-      time: 'Oct 16, 14:21:07',
-      level: 'Error',
-      source: 'WAF',
-      message: 'Blocked SQL injection attempt on /api/session'
+      at: Date.UTC(2026, 9, 16, 14, 21, 7),
+      level: 'error',
+      source: 'consoleMockup.waf',
+      message: 'consoleMockup.blockedSqlInjection'
     },
     {
-      time: 'Oct 16, 14:20:52',
-      level: 'Warning',
-      source: 'HTTP Requests',
-      message: 'Origin responded 502 after 3 retries'
+      at: Date.UTC(2026, 9, 16, 14, 20, 52),
+      level: 'warning',
+      source: 'consoleMockup.httpRequests',
+      message: 'consoleMockup.originResponded502'
     },
     {
-      time: 'Oct 16, 14:20:41',
-      level: 'Info',
-      source: 'Functions',
-      message: 'auth-handler completed in 12ms'
+      at: Date.UTC(2026, 9, 16, 14, 20, 41),
+      level: 'info',
+      source: 'consoleMockup.functions',
+      text: 'auth-handler completed in 12ms'
     },
     {
-      time: 'Oct 16, 14:20:33',
-      level: 'Warning',
-      source: 'Firewall',
-      message: 'Rate limit reached for a single address'
+      at: Date.UTC(2026, 9, 16, 14, 20, 33),
+      level: 'warning',
+      source: 'consoleMockup.firewall',
+      message: 'consoleMockup.rateLimitReached'
     },
     {
-      time: 'Oct 16, 14:20:19',
-      level: 'Error',
-      source: 'WAF',
-      message: 'Blocked cross-site scripting attempt on /search'
+      at: Date.UTC(2026, 9, 16, 14, 20, 19),
+      level: 'error',
+      source: 'consoleMockup.waf',
+      message: 'consoleMockup.blockedXss'
     },
     {
-      time: 'Oct 16, 14:20:06',
-      level: 'Debug',
-      source: 'Functions',
-      message: 'geo-router resolved region sa-east-1'
+      at: Date.UTC(2026, 9, 16, 14, 20, 6),
+      level: 'debug',
+      source: 'consoleMockup.functions',
+      text: 'geo-router resolved region sa-east-1'
     },
     {
-      time: 'Oct 16, 14:19:58',
-      level: 'Info',
-      source: 'HTTP Requests',
-      message: 'Delivered from cache'
+      at: Date.UTC(2026, 9, 16, 14, 19, 58),
+      level: 'info',
+      source: 'consoleMockup.httpRequests',
+      message: 'consoleMockup.deliveredFromCache'
     },
     {
-      time: 'Oct 16, 14:19:44',
-      level: 'Error',
-      source: 'Firewall',
-      message: 'Network list “Known scrapers” denied the request'
+      at: Date.UTC(2026, 9, 16, 14, 19, 44),
+      level: 'error',
+      source: 'consoleMockup.firewall',
+      message: 'consoleMockup.networkListDenied'
     }
   ]
+
+  const EVENTS = computed(() =>
+    SAMPLE_EVENTS.map((event) => ({
+      time: formatSampleDate(locale.value, event.at, 'clock'),
+      level: t(`consoleMockup.${event.level}`),
+      severity: LEVEL_SEVERITY[event.level],
+      source: t(event.source),
+      message: 'text' in event ? event.text : t(event.message)
+    }))
+  )
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -124,7 +143,7 @@
     { accessorKey: 'message', header: t('consoleMockup.event'), principal: true, resizable: false }
   ])
 
-  const selectedKeys = computed(() => (frame.value.selected ? [EVENTS[0].time] : []))
+  const selectedKeys = computed(() => (frame.value.selected ? [EVENTS.value[0].time] : []))
 
   const BUTTON_RING_CLASS =
     'inline-flex shrink-0 rounded-(--shape-button) ring-(--ring-color) ring-offset-(--bg-surface) transition-shadow duration-fast-02 ease-productive-entrance ' +
@@ -200,10 +219,10 @@
         <template #cell-time="{ value }">
           <span class="text-label-code-sm tabular-nums text-(--text-muted)">{{ value }}</span>
         </template>
-        <template #cell-level="{ value }">
+        <template #cell-level="{ row }">
           <Tag
-            :label="String(value)"
-            :severity="LEVEL_SEVERITY[String(value)]"
+            :label="row.level"
+            :severity="row.severity"
             size="medium"
           />
         </template>

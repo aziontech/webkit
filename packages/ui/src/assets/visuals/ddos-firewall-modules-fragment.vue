@@ -1,7 +1,9 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
-  import { FIREWALL_MODULES } from '../../components/content/console-mockup/lib/firewall-modules'
+  import { firewallModules } from '../../components/content/console-mockup/lib/firewall-modules'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
   import ModuleSwitchCard from '../../components/content/console-mockup/parts/module-switch-card.vue'
@@ -12,6 +14,8 @@
   defineOptions({ name: 'DdosFirewallModulesFragment' })
 
   const { t } = useTranslate({ consoleMockup })
+
+  const modules = computed(() => firewallModules(t))
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -70,10 +74,12 @@
     cursor-name="Alex"
     :pressed="frame.press"
   >
-    <span class="text-label-md text-(--text-default)">Modules</span>
+    <span class="text-label-md text-(--text-default)">{{
+      t('consoleMockup.appVersionModules')
+    }}</span>
 
     <ConsoleMockupShellItem
-      v-for="(module, index) in FIREWALL_MODULES"
+      v-for="(module, index) in modules"
       :key="module.key"
       :order="index"
       data-anchor

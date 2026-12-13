@@ -6,7 +6,11 @@
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import Avatar from '../../components/content/avatar/avatar.vue'
   import Card from '../../components/content/card/card.vue'
-  import { SAMPLE_WORKLOAD } from '../../components/content/console-mockup/lib/sample-values'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
+  import {
+    SAMPLE_PERSON,
+    SAMPLE_WORKLOAD
+  } from '../../components/content/console-mockup/lib/sample-values'
   import {
     WORKLOAD_OVERVIEW_FACTS,
     WORKLOAD_OVERVIEW_TABS,
@@ -27,7 +31,7 @@
 
   defineOptions({ name: 'WorkloadOverviewWidget' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   export type ConsoleMockupWorkloadOverviewTab = 'overview' | 'topology' | 'deploy'
 
@@ -97,7 +101,7 @@
                 v-for="tab in WORKLOAD_OVERVIEW_TABS"
                 :key="tab.value"
                 :value="tab.value"
-                :label="tab.label"
+                :label="t(tab.label)"
               />
             </Tabs.List>
           </Tabs>
@@ -145,7 +149,7 @@
                     />
                     <span class="flex w-40">
                       <Select
-                        model-value="Production"
+                        :model-value="t('consoleMockup.production')"
                         size="medium"
                         :display-value="shown"
                       >
@@ -175,18 +179,22 @@
                     <span
                       class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted)"
                     >
-                      Custom domains
+                      {{ t('consoleMockup.customDomains') }}
                       <i
                         class="az az-circle-plus text-body-sm leading-none"
                         aria-hidden="true"
                       />
                     </span>
                     <div class="flex min-h-7 items-center">
-                      <span class="text-body-sm text-(--text-disabled)">None</span>
+                      <span class="text-body-sm text-(--text-disabled)">{{
+                        t('consoleMockup.none')
+                      }}</span>
                     </div>
                   </div>
                   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                    <span class="text-label-sm text-(--text-muted)">Status</span>
+                    <span class="text-label-sm text-(--text-muted)">{{
+                      t('consoleMockup.status')
+                    }}</span>
                     <div class="flex min-h-7 items-center">
                       <StatusIndicator
                         severity="success"
@@ -195,7 +203,9 @@
                     </div>
                   </div>
                   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                    <span class="text-label-sm text-(--text-muted)">Workload ID</span>
+                    <span class="text-label-sm text-(--text-muted)">{{
+                      t('consoleMockup.workloadId')
+                    }}</span>
                     <div class="flex min-h-7 items-center gap-(--spacing-xs)">
                       <span class="text-body-sm tabular-nums text-(--text-default)">{{
                         WORKLOAD_OVERVIEW_FACTS.id
@@ -209,10 +219,15 @@
                     </div>
                   </div>
                   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                    <span class="text-label-sm text-(--text-muted)">Created</span>
+                    <span class="text-label-sm text-(--text-muted)">{{
+                      t('consoleMockup.created')
+                    }}</span>
                     <div class="flex min-h-7 items-center gap-(--spacing-xs)">
                       <span class="truncate text-body-sm text-(--text-default)">{{
-                        WORKLOAD_OVERVIEW_FACTS.created
+                        t('consoleMockup.dateByName', {
+                          date: formatSampleDate(locale, WORKLOAD_OVERVIEW_FACTS.createdAt, 'day'),
+                          name: SAMPLE_PERSON
+                        })
                       }}</span>
                       <Avatar
                         :label="WORKLOAD_OVERVIEW_FACTS.owner"
@@ -230,11 +245,13 @@
                     class="az az-chevron-down text-(--text-muted)"
                     aria-hidden="true"
                   />
-                  <span class="text-label-md text-(--text-default)">Deployment Settings</span>
+                  <span class="text-label-md text-(--text-default)">{{
+                    t('consoleMockup.deploymentSettings')
+                  }}</span>
                   <span
                     class="ms-auto inline-flex items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
                   >
-                    Azion Default
+                    {{ t('consoleMockup.azionDefault') }}
                     <i
                       class="az az-external-link text-body-xs leading-none"
                       aria-hidden="true"

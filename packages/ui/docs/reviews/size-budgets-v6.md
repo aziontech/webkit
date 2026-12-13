@@ -6774,3 +6774,14 @@ Budget-raise: site-header-section 64.9 KB → 64.95 KB (measured 64.94 KB): `Sid
 Budget-raise: sidebar-menu 22.65 KB → 22.7 KB (measured 22.69 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
 
 Budget-raise: sidebar-menu-back 12.2 KB → 12.25 KB (measured 12.22 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
+## Run phase 1-2, lane mockup-i18n (2026-12-13)
+
+The console mock-up copy the i18n check did not see (element text, script constants, `lib/` labels and rows) moved into the `consoleMockup` and `consoleMockupShell` catalogs (R4-I18N-7). The Portuguese and Spanish groups carry every string the widgets draw, about 630 messages instead of 90; they are opt-in modules an app merges only when it serves those languages.
+
+Budget-raise: locales-console-mockup-pt-BR 2.75 KB → 11.1 KB (measured 11.03 KB): the Portuguese consoleMockup and consoleMockupShell groups now translate the widgets' element text, script constants and lib data (R4-I18N-7), not only the labels passed to Azion UI components.
+
+Budget-raise: locales-console-mockup-es 2.75 KB → 11.15 KB (measured 11.10 KB): the Spanish consoleMockup and consoleMockupShell groups now translate the widgets' element text, script constants and lib data (R4-I18N-7), not only the labels passed to Azion UI components.
+
+Budget-raise: console-application-scene 128.8 KB → 128.95 KB (measured 128.93 KB): the ConsoleMockupShell rail labels and its search placeholder are read from the consoleMockupShell catalog (R4-I18N-7), so the shell carries the catalog group and its keys.
+
+Budget-raise: console-trace-scene 79.15 KB → 79.3 KB (measured 79.28 KB): the ConsoleMockupShell rail labels and its search placeholder are read from the consoleMockupShell catalog (R4-I18N-7), so the shell carries the catalog group and its keys.

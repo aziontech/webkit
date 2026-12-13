@@ -5,6 +5,7 @@
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import ToggleGroup from '../../components/action/toggle-group/toggle-group.vue'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { SAMPLE_PEOPLE } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import DataTable from '../../components/data/data-table/data-table.vue'
@@ -29,10 +30,10 @@
 
   const SQL = 'SELECT id, name, email\nFROM users\nLIMIT 3;'
 
-  const VIEWS = [
-    { label: 'Table', value: 'table' },
-    { label: 'Json', value: 'json' }
-  ]
+  const VIEWS = computed(() => [
+    { label: t('consoleMockup.table'), value: 'table' },
+    { label: t('consoleMockup.json'), value: 'json' }
+  ])
 
   const COLUMNS = [
     { accessorKey: 'id', header: 'id', principal: true },
@@ -41,9 +42,9 @@
   ]
 
   const ROWS = [
-    { id: 1, name: 'Ada Lovelace', email: 'ada@example.com' },
-    { id: 2, name: 'Alan Turing', email: 'alan@example.com' },
-    { id: 3, name: 'Grace Hopper', email: 'grace@example.com' }
+    { id: 1, name: SAMPLE_PEOPLE.jane, email: 'jane.doe@example.com' },
+    { id: 2, name: SAMPLE_PEOPLE.john, email: 'john.smith@example.com' },
+    { id: 3, name: SAMPLE_PEOPLE.alex, email: 'alex.morgan@example.com' }
   ]
 
   interface Frame {
@@ -140,7 +141,9 @@
             <div
               class="flex items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
             >
-              <span class="shrink-0 text-heading-2xs text-(--text-default)">Results</span>
+              <span class="shrink-0 text-heading-2xs text-(--text-default)">{{
+                t('consoleMockup.results')
+              }}</span>
               <span class="ms-(--spacing-sm) flex min-w-0 flex-1">
                 <Input
                   model-value=""

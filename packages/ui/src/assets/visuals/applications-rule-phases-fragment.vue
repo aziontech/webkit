@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import Accordion from '../../components/content/accordion/index'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
@@ -8,8 +10,12 @@
   import Tag from '../../components/content/tag/tag.vue'
   import Table from '../../components/data/table/index'
   import Input from '../../components/input/input/input.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ApplicationsRulePhasesFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -20,28 +26,28 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const PHASES = [
+  const PHASES = computed(() => [
     {
       value: 'request',
-      label: 'Request',
+      label: t('consoleMockup.request'),
       rules: [
-        { name: 'Maintenance page', status: 'Inactive' },
-        { name: 'Redirect www', status: 'Active' },
-        { name: 'API gateway', status: 'Active' },
-        { name: 'Docs rewrite', status: 'Active' },
-        { name: 'Add remote port header', status: 'Active' }
+        { name: t('consoleMockup.maintenancePage'), status: t('consoleMockup.inactive') },
+        { name: t('consoleMockup.redirectWww'), status: t('consoleMockup.active') },
+        { name: t('consoleMockup.apiGateway'), status: t('consoleMockup.active') },
+        { name: t('consoleMockup.docsRewrite'), status: t('consoleMockup.active') },
+        { name: t('consoleMockup.addRemotePortHeader'), status: t('consoleMockup.active') }
       ]
     },
     {
       value: 'response',
-      label: 'Response',
+      label: t('consoleMockup.response'),
       rules: [
-        { name: 'Cache bypass', status: 'Active' },
-        { name: 'Security headers', status: 'Active' },
-        { name: 'Compress assets', status: 'Inactive' }
+        { name: t('consoleMockup.cacheBypass'), status: t('consoleMockup.active') },
+        { name: t('consoleMockup.securityHeaders'), status: t('consoleMockup.active') },
+        { name: t('consoleMockup.compressAssets'), status: t('consoleMockup.inactive') }
       ]
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -87,10 +93,12 @@
           <Table.Header>
             <Table.Row>
               <Table.HeadCell class="w-24 flex-none!">
-                <span class="sr-only">Order</span>
+                <span class="sr-only">{{ t('consoleMockup.order') }}</span>
               </Table.HeadCell>
-              <Table.HeadCell principal>Name</Table.HeadCell>
-              <Table.HeadCell class="w-24 flex-none!">Status</Table.HeadCell>
+              <Table.HeadCell principal>{{ t('consoleMockup.name') }}</Table.HeadCell>
+              <Table.HeadCell class="w-24 flex-none!">{{
+                t('consoleMockup.status')
+              }}</Table.HeadCell>
             </Table.Row>
           </Table.Header>
         </Table>
@@ -124,7 +132,7 @@
 
             <Accordion.Content :padded="false">
               <table
-                :aria-label="`${phase.label} rules`"
+                :aria-label="t('consoleMockup.phaseRules', { phase: phase.label })"
                 class="flex w-full flex-col"
               >
                 <Table.Body>
@@ -139,7 +147,12 @@
                           size="small"
                           :disabled="index === 0"
                           class="[&_input]:text-center [&_input]:tabular-nums"
-                          :aria-label="`Position of ${rule.name} in the ${phase.label} phase`"
+                          :aria-label="
+                            t('consoleMockup.rulePositionInPhase', {
+                              rule: rule.name,
+                              phase: phase.label
+                            })
+                          "
                         />
                       </span>
                       <IconButton
@@ -147,7 +160,7 @@
                         variant="outline"
                         size="small"
                         :disabled="index === 0"
-                        :ariaLabel="`Reorder ${rule.name}`"
+                        :aria-label="t('consoleMockup.reorderRule', { rule: rule.name })"
                       />
                     </Table.Cell>
                     <Table.Cell
@@ -159,7 +172,9 @@
                     <Table.Cell class="w-24 flex-none!">
                       <Tag
                         :label="rule.status"
-                        :severity="rule.status === 'Active' ? 'success' : 'neutral'"
+                        :severity="
+                          rule.status === t('consoleMockup.active') ? 'success' : 'neutral'
+                        "
                         size="medium"
                       />
                     </Table.Cell>

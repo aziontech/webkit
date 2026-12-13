@@ -97,7 +97,7 @@
             <FieldLabel
               required
               for="ai-inference-scope"
-              >Scope</FieldLabel
+              >{{ t('consoleMockup.scope') }}</FieldLabel
             >
             <Select
               model-value="gab-az"
@@ -113,7 +113,7 @@
             <FieldLabel
               required
               for="ai-inference-repo"
-              >Public Repository Name</FieldLabel
+              >{{ t('consoleMockup.publicRepositoryName') }}</FieldLabel
             >
             <InputGroupRoot size="large">
               <Input
@@ -136,7 +136,9 @@
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="1">
-        <h3 class="text-heading-2xs text-(--text-default)">Template Settings</h3>
+        <h3 class="text-heading-2xs text-(--text-default)">
+          {{ t('consoleMockup.templateSettings') }}
+        </h3>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="2">
@@ -144,7 +146,7 @@
           <FieldLabel
             required
             for="ai-inference-model"
-            >Model</FieldLabel
+            >{{ t('consoleMockup.model') }}</FieldLabel
           >
           <span
             :data-focused="frame.focused || null"
@@ -160,9 +162,9 @@
               aria-describedby="ai-inference-model-helper"
             />
           </span>
-          <FieldDescription id="ai-inference-model-helper"
-            >The model the application loads on the first request.</FieldDescription
-          >
+          <FieldDescription id="ai-inference-model-helper">{{
+            t('consoleMockup.modelHint')
+          }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 

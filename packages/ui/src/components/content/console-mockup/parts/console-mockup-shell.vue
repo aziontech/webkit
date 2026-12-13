@@ -347,7 +347,7 @@
               <span
                 v-if="group.label"
                 class="px-(--spacing-sm) pb-(--spacing-2xs) text-label-sm text-(--text-muted)"
-                >{{ group.label }}</span
+                >{{ t(group.label) }}</span
               >
               <span
                 v-for="entry in group.entries"
@@ -360,7 +360,7 @@
                   class="shrink-0 text-body-md leading-none text-(--text-muted)"
                   aria-hidden="true"
                 />
-                <span class="truncate">{{ entry.label }}</span>
+                <span class="truncate">{{ t(entry.label) }}</span>
               </span>
             </div>
           </div>
@@ -399,9 +399,9 @@
                   class="az az-search text-(--text-muted)"
                   aria-hidden="true"
                 />
-                <span class="min-w-0 flex-1 truncate text-label-sm text-(--text-muted)"
-                  >Search</span
-                >
+                <span class="min-w-0 flex-1 truncate text-label-sm text-(--text-muted)">{{
+                  t('consoleMockupShell.search')
+                }}</span>
                 <Kbd
                   meta
                   size="small"

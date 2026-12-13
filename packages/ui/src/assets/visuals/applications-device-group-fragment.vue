@@ -70,13 +70,15 @@
       <ConsoleMockupShellItem :order="0">
         <div class="flex flex-col gap-(--spacing-md)">
           <div class="flex items-center gap-(--spacing-2xs)">
-            <span class="text-heading-2xs text-(--text-default)">General</span>
+            <span class="text-heading-2xs text-(--text-default)">{{
+              t('consoleMockup.appVersionGeneral')
+            }}</span>
             <Hint
               content="Names the group in the rules that reference it, so renaming it later means revisiting every rule that uses it."
             />
           </div>
           <div class="flex flex-col gap-(--spacing-xs)">
-            <FieldLabel for="device-group-name">Name</FieldLabel>
+            <FieldLabel for="device-group-name">{{ t('consoleMockup.name') }}</FieldLabel>
             <Input
               id="device-group-name"
               model-value="mobiledevices"
@@ -86,10 +88,7 @@
               :placeholder="SAMPLE_DEVICE_GROUP"
               :aria-label="t('consoleMockup.name')"
             />
-            <FieldDescription
-              >Lowercase letters and numbers only. Spaces, uppercase and special characters are
-              rejected.</FieldDescription
-            >
+            <FieldDescription>{{ t('consoleMockup.lowercaseNameHint') }}</FieldDescription>
           </div>
         </div>
       </ConsoleMockupShellItem>
@@ -97,13 +96,17 @@
       <ConsoleMockupShellItem :order="1">
         <div class="flex flex-col gap-(--spacing-md)">
           <div class="flex items-center gap-(--spacing-2xs)">
-            <span class="text-heading-2xs text-(--text-default)">Match to User-Agent</span>
+            <span class="text-heading-2xs text-(--text-default)">{{
+              t('consoleMockup.matchUserAgent')
+            }}</span>
             <Hint
               content="Every request whose User-Agent header matches this expression belongs to the group."
             />
           </div>
           <div class="flex flex-col gap-(--spacing-xs)">
-            <FieldLabel for="device-group-expression">Regular expression</FieldLabel>
+            <FieldLabel for="device-group-expression">{{
+              t('consoleMockup.regularExpression')
+            }}</FieldLabel>
             <span
               :data-focused="frame.focused || null"
               class="flex rounded-(--shape-control) ring-offset-2 ring-offset-(--bg-surface) data-focused:ring-2 data-focused:ring-(--ring-color)"
@@ -117,10 +120,7 @@
                 :aria-label="t('consoleMockup.regularExpression')"
               />
             </span>
-            <FieldDescription
-              >Matched against the header's full value, so anchor the pattern if you need
-              one.</FieldDescription
-            >
+            <FieldDescription>{{ t('consoleMockup.userAgentPatternHint') }}</FieldDescription>
           </div>
         </div>
       </ConsoleMockupShellItem>

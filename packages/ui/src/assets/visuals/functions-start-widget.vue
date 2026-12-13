@@ -3,7 +3,7 @@
 
   import ToggleGroup from '../../components/action/toggle-group/toggle-group.vue'
   import { useMockupPause } from '../../components/content/console-mockup/composables/use-mockup-pause'
-  import { AGENT_CLIENTS } from '../../components/content/console-mockup/lib/functions-start'
+  import { AGENT_CLIENTS } from '../../components/content/console-mockup/lib/sample-functions-start'
   import CliTerminal from '../../components/content/console-mockup/parts/cli-terminal.vue'
   import ConsoleMockupShell from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import FunctionsAgent from '../../components/content/console-mockup/parts/functions-agent.vue'

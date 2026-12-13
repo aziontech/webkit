@@ -2,6 +2,7 @@
   import { computed } from 'vue'
 
   import Button from '../../components/action/button/button.vue'
+  import { formatSampleAgo } from '../../components/content/console-mockup/lib/sample-time'
   import { SAMPLE_WORKLOAD } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade
@@ -14,7 +15,7 @@
 
   defineOptions({ name: 'WorkloadDeploymentsWidget' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Design width of the frame from `md` up. */
@@ -36,32 +37,32 @@
     action: string
   }
 
-  const ROWS: DeploymentRow[] = [
+  const ROWS = computed<DeploymentRow[]>(() => [
     {
       version: 'v42',
       application: 'storefront',
-      status: 'Canary',
+      status: t('consoleMockup.canary'),
       severity: 'info',
-      time: '4 minutes ago',
-      action: 'Promote'
+      time: formatSampleAgo(locale.value, 4, 'minute'),
+      action: t('consoleMockup.promote')
     },
     {
       version: 'v41',
       application: 'storefront',
-      status: 'Current',
+      status: t('consoleMockup.current'),
       severity: 'success',
-      time: '2 days ago',
+      time: formatSampleAgo(locale.value, 2, 'day'),
       action: ''
     },
     {
       version: 'v40',
       application: 'storefront',
-      status: 'Previous',
+      status: t('consoleMockup.previous'),
       severity: 'neutral',
-      time: '6 days ago',
-      action: 'Rollback'
+      time: formatSampleAgo(locale.value, 6, 'day'),
+      action: t('consoleMockup.rollback')
     }
-  ]
+  ])
 
   const COLUMNS = computed(() => [
     { accessorKey: 'version', header: t('consoleMockup.version'), resizable: false },

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
@@ -24,19 +26,18 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const BEHAVIORS = [
+  const BEHAVIORS = computed(() => [
     {
       value: 'honor',
-      label: 'Honor cache policies',
-      description:
-        "Honor cache policies from the origin or define a new maximum cache TTL in Azion's data centers. If a TTL isn't received from the origin, cache will be maintained at a default TTL."
+      label: t('consoleMockup.honorCachePolicies'),
+      description: t('consoleMockup.edgeCacheDescription')
     },
     {
       value: 'override',
-      label: 'Override cache behavior',
-      description: "Customize the cache behavior by overriding the origin server's cache policies."
+      label: t('consoleMockup.overrideCacheBehavior'),
+      description: t('consoleMockup.overrideCacheDescription')
     }
-  ]
+  ])
 
   interface Frame {
     behavior: string
@@ -77,7 +78,7 @@
       <FieldLabel
         for="browser-max-age"
         required
-        >Max Age</FieldLabel
+        >{{ t('consoleMockup.maxAge') }}</FieldLabel
       >
       <NumberInput
         id="browser-max-age"
@@ -86,9 +87,7 @@
         show-buttons
         :aria-label="t('consoleMockup.browserMaxAge')"
       />
-      <FieldDescription
-        >Maximum time (in seconds) content can be cached by the browser.</FieldDescription
-      >
+      <FieldDescription>{{ t('consoleMockup.browserMaxAgeHint') }}</FieldDescription>
     </div>
 
     <ConsoleMockupShellItem
@@ -96,7 +95,9 @@
       data-anchor
     >
       <div class="flex flex-col gap-(--spacing-md)">
-        <span class="text-label-sm text-(--text-default)">Cache Behavior</span>
+        <span class="text-label-sm text-(--text-default)">{{
+          t('consoleMockup.cacheBehavior')
+        }}</span>
         <RadioGroup
           :model-value="frame.behavior"
           name="cache-behavior"
@@ -121,7 +122,7 @@
         <FieldLabel
           for="cache-max-age"
           required
-          >Max Age</FieldLabel
+          >{{ t('consoleMockup.maxAge') }}</FieldLabel
         >
         <NumberInput
           id="cache-max-age"
@@ -130,10 +131,7 @@
           show-buttons
           :aria-label="t('consoleMockup.maxAge')"
         />
-        <FieldDescription
-          >Maximum time (in seconds) content is cached in Azion's data centers. Minimum of 3
-          seconds.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.maxAgeHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 
@@ -142,8 +140,8 @@
       data-anchor
     >
       <MockupSwitchField
-        title="Stale cache"
-        description="Enable stale cache to serve expired content temporarily while fetching updated content from the origin."
+        :title="t('consoleMockup.staleCache')"
+        :description="t('consoleMockup.staleCacheDescription')"
         :checked="frame.stale"
       />
     </ConsoleMockupShellItem>
@@ -153,22 +151,19 @@
       class="flex flex-col gap-(--spacing-lg)"
     >
       <MockupSwitchField
-        title="Large file optimization"
-        description="Optimize caching for large files by splitting them into smaller fragments for efficient delivery."
+        :title="t('consoleMockup.largeFileOptimization')"
+        :description="t('consoleMockup.largeFileOptimizationDescription')"
         checked
       />
       <div class="flex flex-col gap-(--spacing-xs)">
-        <FieldLabel for="cache-offset">Offset (KB)</FieldLabel>
+        <FieldLabel for="cache-offset">{{ t('consoleMockup.offset') }}</FieldLabel>
         <NumberInput
           id="cache-offset"
           :model-value="1024"
           size="medium"
           :aria-label="t('consoleMockup.offset')"
         />
-        <FieldDescription
-          >Specifies the fragment size (in KB) for large file optimization. Fixed at 1024
-          KB.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.offsetHint') }}</FieldDescription>
       </div>
     </div>
   </MockupScrollColumn>

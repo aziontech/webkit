@@ -47,12 +47,32 @@
 
   const LABELS = BUCKETS.map((_, index) => new Date(WINDOW_START + index * BUCKET_MS))
 
-  const SERIES: ChartSeries[] = [
-    { id: 'error', name: 'Error', values: BUCKETS.map((b) => b.error), color: 'danger' },
-    { id: 'warning', name: 'Warning', values: BUCKETS.map((b) => b.warning), color: 'warning' },
-    { id: 'info', name: 'Info', values: BUCKETS.map((b) => b.info), color: 'info' },
-    { id: 'debug', name: 'Debug', values: BUCKETS.map((b) => b.debug), color: 'other' }
-  ]
+  const SERIES = computed<ChartSeries[]>(() => [
+    {
+      id: 'error',
+      name: t('consoleMockup.error'),
+      values: BUCKETS.map((b) => b.error),
+      color: 'danger'
+    },
+    {
+      id: 'warning',
+      name: t('consoleMockup.warning'),
+      values: BUCKETS.map((b) => b.warning),
+      color: 'warning'
+    },
+    {
+      id: 'info',
+      name: t('consoleMockup.info'),
+      values: BUCKETS.map((b) => b.info),
+      color: 'info'
+    },
+    {
+      id: 'debug',
+      name: t('consoleMockup.debug'),
+      values: BUCKETS.map((b) => b.debug),
+      color: 'other'
+    }
+  ])
 
   const TOTAL = BUCKETS.reduce((sum, bucket) => sum + bucket.total, 0)
   const ERRORS = BUCKETS.reduce((sum, bucket) => sum + bucket.error, 0)

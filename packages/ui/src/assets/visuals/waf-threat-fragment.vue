@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import { openAndPick, option } from '../../components/content/console-mockup/lib/pick-frames'
@@ -6,8 +8,12 @@
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
   import ModuleSwitchCard from '../../components/content/console-mockup/parts/module-switch-card.vue'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'WafThreatFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -18,49 +24,46 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const THREATS = [
+  const THREATS = computed(() => [
     {
       key: 'sql-injection',
-      title: 'SQL Injection',
-      description:
-        'Detect attempts to insert a SQL query via the input data from the client to the application.'
+      title: t('consoleMockup.sqlInjection'),
+      description: t('consoleMockup.sqlInjectionDescription')
     },
     {
       key: 'remote-file-inclusion',
-      title: 'Remote File Inclusions (RFI)',
-      description:
-        'Detect attempts to include a remote file, usually through a script on the web server.'
+      title: t('consoleMockup.remoteFileInclusions'),
+      description: t('consoleMockup.remoteFileInclusionsDescription')
     },
     {
       key: 'directory-traversal',
-      title: 'Directory Traversal',
-      description:
-        'Prevent exploiting insufficient security sanitizing of user-supplied input file names, so that characters representing "traverse to parent directory" are passed through to the file APIs.'
+      title: t('consoleMockup.directoryTraversal'),
+      description: t('consoleMockup.directoryTraversalDescription')
     },
     {
       key: 'cross-site-scripting',
-      title: 'Cross-Site Scripting (XSS)',
-      description: 'Prevents the injection of client-side scripts into pages viewed by visitors.'
+      title: t('consoleMockup.crossSiteScripting'),
+      description: t('consoleMockup.xssDescription')
     },
     {
       key: 'file-upload',
-      title: 'File Upload',
-      description: 'Detect attempts to upload files.'
+      title: t('consoleMockup.fileUpload'),
+      description: t('consoleMockup.fileUploadDescription')
     },
     {
       key: 'evading-tricks',
-      title: 'Evading Tricks',
-      description: 'Prevent the use of encoding tricks to evade protection mechanisms.'
+      title: t('consoleMockup.evadingTricks'),
+      description: t('consoleMockup.evadingTricksDescription')
     }
-  ]
+  ])
 
-  const SENSITIVITIES = [
-    'Sensitivity Highest',
-    'Sensitivity High',
-    'Sensitivity Medium',
-    'Sensitivity Low',
-    'Sensitivity Lowest'
-  ]
+  const SENSITIVITIES = computed(() => [
+    t('consoleMockup.sensitivityHighest'),
+    t('consoleMockup.sensitivityHigh'),
+    t('consoleMockup.sensitivityMedium'),
+    t('consoleMockup.sensitivityLow'),
+    t('consoleMockup.sensitivityLowest')
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -121,7 +124,9 @@
   const enabled = (key: string) => key !== 'file-upload' || frame.value.upload
 
   const sensitivity = (key: string) =>
-    key === 'sql-injection' && frame.value.raised ? 'Sensitivity High' : 'Sensitivity Medium'
+    key === 'sql-injection' && frame.value.raised
+      ? t('consoleMockup.sensitivityHigh')
+      : t('consoleMockup.sensitivityMedium')
 
   const picking = (key: string) => key === 'sql-injection'
 </script>
@@ -140,7 +145,9 @@
     cursor-name="Alex"
     :pressed="frame.press"
   >
-    <span class="text-label-md text-(--text-default)">Threat Type Configuration</span>
+    <span class="text-label-md text-(--text-default)">{{
+      t('consoleMockup.threatTypeConfiguration')
+    }}</span>
 
     <ConsoleMockupShellItem
       v-for="(threat, index) in THREATS"
@@ -164,7 +171,7 @@
             :highlighted-index="picking(threat.key) ? frame.highlight : -1"
             :focused="picking(threat.key) && frame.focused"
             :data-cursor="picking(threat.key) ? 'sensitivity' : undefined"
-            :aria-label="`${threat.title} sensitivity`"
+            :aria-label="t('consoleMockup.threatSensitivity', { threat: threat.title })"
           />
         </span>
       </ModuleSwitchCard>

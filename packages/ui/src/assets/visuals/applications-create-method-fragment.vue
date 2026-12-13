@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Card from '../../components/content/card/card.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
@@ -17,26 +19,23 @@
 
   withDefaults(defineProps<Props>(), { active: true })
 
-  const METHODS = [
+  const METHODS = computed(() => [
     {
       icon: 'az az-github',
-      title: 'Import from Git',
-      description:
-        'Deploy from a repository you already have. Connect the Git account that owns it and select the repository to import.'
+      title: t('consoleMockup.importFromGit'),
+      description: t('consoleMockup.importFromGitDescription')
     },
     {
       icon: 'az az-azion-cli',
-      title: 'Sync with Azion CLI',
-      description:
-        'Create the application now and push to it from your own terminal. Azion links the local project, builds it with your framework preset, and keeps azion.json in sync. No repository required.'
+      title: t('consoleMockup.syncWithAzionCli'),
+      description: t('consoleMockup.syncWithAzionCliDescription')
     },
     {
       icon: 'az az-layout-grid',
-      title: 'Start from a template',
-      description:
-        'Clone a framework starter already wired to build and deploy on Azion. Next, Astro, Vue, Nuxt, and more.'
+      title: t('consoleMockup.startFromATemplate'),
+      description: t('consoleMockup.startFromATemplateDescription')
     }
-  ]
+  ])
 </script>
 
 <template>

@@ -53,10 +53,10 @@
   const pressed = computed(() => frame.value.pressed && !goingBack.value)
 
   const meta = (row: { role: string; weight: number }) => [
-    { label: 'HTTP Port:', value: '80' },
-    { label: 'HTTPS Port:', value: '443' },
-    { label: 'Server Role:', value: row.role },
-    { label: 'Weight:', value: String(row.weight) }
+    { label: t('consoleMockup.httpPortColon'), value: '80' },
+    { label: t('consoleMockup.httpsPortColon'), value: '443' },
+    { label: t('consoleMockup.serverRoleColon'), value: row.role },
+    { label: t('consoleMockup.weightColon'), value: String(row.weight) }
   ]
 
   const BUTTON_RING_CLASS =

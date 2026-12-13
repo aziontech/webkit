@@ -4,6 +4,7 @@
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { openAndPick, option } from '../../components/content/console-mockup/lib/pick-frames'
+  import { DATA_STREAM_CONNECTORS } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
@@ -27,32 +28,24 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const CONNECTORS = [
-    'Google BigQuery',
-    'Elasticsearch',
-    'Splunk',
-    'AWS Kinesis Data Firehose',
-    'Datadog',
-    'IBM QRadar'
-  ]
+  const CONNECTORS = Object.values(DATA_STREAM_CONNECTORS)
 
-  const FIELDS = {
-    Datadog: {
+  const FIELDS = computed(() => ({
+    datadog: {
       url: 'https://logs.example.com/v1/input',
-      urlHelp: 'URL or URI of the Datadog endpoint.',
+      urlHelp: t('consoleMockup.datadogUrlDescription'),
       key: 'ij9076f1ujik17a81f938yhru5g713422',
-      keyHelp: 'API key generated through the Datadog dashboard.'
+      keyHelp: t('consoleMockup.datadogApiKeyDescription')
     },
-    Splunk: {
+    splunk: {
       url: 'https://splunk.example.com:8088/services/collector',
-      urlHelp:
-        "URL that'll receive the collected data. If you have an alternative index to point, add it at the end of the URL.",
+      urlHelp: t('consoleMockup.splunkUrlDescription'),
       key: 'crfe25d2-23j8-48gf-a9ks-6b75w3ska674',
-      keyHelp: 'HTTP Event Collector Token provided during the Splunk installation.'
+      keyHelp: t('consoleMockup.splunkTokenDescription')
     }
-  }
+  }))
 
-  type Connector = keyof typeof FIELDS
+  type Connector = keyof typeof FIELDS.value
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -74,10 +67,10 @@
     focused: false,
     open: false,
     highlight: -1,
-    connector: 'Datadog' as Connector
+    connector: 'datadog' as Connector
   }
 
-  const PICKED = { ...REST, connector: 'Splunk' as Connector }
+  const PICKED = { ...REST, connector: 'splunk' as Connector }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -89,7 +82,7 @@
         [3, 300, 260],
         [2, 300, 420]
       ],
-      { connector: 'Splunk' as Connector }
+      { connector: 'splunk' as Connector }
     ),
     { ...PICKED, cursor: option(2), focused: true, forward: 200, back: 260 },
     { ...PICKED, cursor: IDLE, forward: 420, back: 0 }
@@ -100,7 +93,7 @@
     hovered: () => props.hovered
   })
 
-  const fields = computed(() => FIELDS[frame.value.connector])
+  const fields = computed(() => FIELDS.value[frame.value.connector])
 </script>
 
 <template>
@@ -122,11 +115,11 @@
         <FieldLabel
           for="data-stream-connector"
           required
-          >Connector</FieldLabel
+          >{{ t('consoleMockup.connector') }}</FieldLabel
         >
         <MockupSelect
           control-id="data-stream-connector"
-          :value="frame.connector"
+          :value="DATA_STREAM_CONNECTORS[frame.connector]"
           :options="CONNECTORS"
           :open="frame.open"
           :highlighted-index="frame.highlight"
@@ -134,10 +127,7 @@
           data-cursor="connector"
           :aria-label="t('consoleMockup.connector')"
         />
-        <FieldDescription
-          >Each option represents a different platform and requires different
-          values.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.connectorHint') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 
@@ -164,7 +154,7 @@
         <FieldLabel
           for="data-stream-api-key"
           required
-          >API Key</FieldLabel
+          >{{ t('consoleMockup.apiKey') }}</FieldLabel
         >
         <Textarea
           id="data-stream-api-key"

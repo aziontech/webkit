@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
@@ -20,28 +22,31 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const GROUPS = [
-    { label: '', items: [{ id: 'overview', label: 'Overview' }] },
+  const GROUPS = computed(() => [
+    { label: '', items: [{ id: 'overview', label: t('consoleMockup.overview') }] },
     {
-      label: 'Build',
+      label: t('consoleMockup.build'),
       items: [
-        { id: 'applications', label: 'Applications' },
-        { id: 'tiered-cache', label: 'Tiered Cache' },
-        { id: 'functions', label: 'Functions' },
-        { id: 'image-processor', label: 'Image Processor' }
+        { id: 'applications', label: t('consoleMockup.applications') },
+        { id: 'tiered-cache', label: t('consoleMockup.tieredCache') },
+        { id: 'functions', label: t('consoleMockup.functions') },
+        { id: 'image-processor', label: t('consoleMockup.imageProcessor') }
       ]
     },
     {
-      label: 'Secure',
+      label: t('consoleMockup.secure'),
       items: [
-        { id: 'waf', label: 'WAF' },
-        { id: 'firewall', label: 'Firewall' },
+        { id: 'waf', label: t('consoleMockup.waf') },
+        { id: 'firewall', label: t('consoleMockup.firewall') },
         { id: 'dns', label: 'DNS' },
-        { id: 'bot-manager', label: 'Bot Manager' }
+        { id: 'bot-manager', label: t('consoleMockup.botManager') }
       ]
     },
-    { label: 'Observe', items: [{ id: 'data-stream', label: 'Data Stream' }] }
-  ]
+    {
+      label: t('consoleMockup.observe'),
+      items: [{ id: 'data-stream', label: t('consoleMockup.dataStream') }]
+    }
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -107,7 +112,7 @@
         v-for="(group, index) in GROUPS"
         :key="group.label || 'overview'"
         :order="index"
-        :data-anchor="group.label === 'Secure' || undefined"
+        :data-anchor="group.label === t('consoleMockup.secure') || undefined"
       >
         <SidebarMenu.Group :label="group.label">
           <SidebarMenu.Item

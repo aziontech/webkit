@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import CodeBlock from '../../components/code/code-block/code-block.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
@@ -27,14 +29,14 @@
 
   const FUNCTIONS = ['qa-fn-fw', 'qa-fw02-inline-pr3882', 'qa-p-fw-fn', 'qa-qc-fwfn']
 
-  const ARGUMENTS = [
+  const ARGUMENTS = computed(() => [
     {
-      label: 'Arguments',
+      label: t('consoleMockup.arguments'),
       value: 'arguments',
       language: 'json',
       code: '{}'
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -95,7 +97,7 @@
           <FieldLabel
             for="firewall-function-name"
             required
-            >Name</FieldLabel
+            >{{ t('consoleMockup.name') }}</FieldLabel
           >
           <Input
             id="firewall-function-name"
@@ -103,10 +105,7 @@
             size="medium"
             :placeholder="t('consoleMockup.firewallFunctionPlaceholder')"
           />
-          <FieldDescription
-            >Give a unique and descriptive name to identify the Firewall function
-            instance.</FieldDescription
-          >
+          <FieldDescription>{{ t('consoleMockup.firewallFunctionNameHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 
@@ -119,7 +118,7 @@
           <FieldLabel
             for="firewall-function-select"
             required
-            >Function</FieldLabel
+            >{{ t('consoleMockup.function') }}</FieldLabel
           >
           <MockupSelect
             :value="frame.picked"
@@ -137,9 +136,11 @@
       <ConsoleMockupShellItem :order="2">
         <div class="flex flex-col gap-(--spacing-sm)">
           <span class="flex flex-col gap-(--spacing-2xs)">
-            <span class="text-label-md text-(--text-default)">Arguments</span>
+            <span class="text-label-md text-(--text-default)">{{
+              t('consoleMockup.arguments')
+            }}</span>
             <span class="text-body-xs text-(--text-muted)">
-              Configure the function arguments to customize its behavior.
+              {{ t('consoleMockup.functionArgumentsHint') }}
             </span>
           </span>
           <CodeBlock
@@ -147,10 +148,7 @@
             show-line-numbers
             :copy-aria-label="t('consoleMockup.copyFunctionArguments')"
           />
-          <FieldDescription
-            >Customize the arguments in JSON format. Once set, they can be called in code using
-            event.args('arg_name').</FieldDescription
-          >
+          <FieldDescription>{{ t('consoleMockup.argumentsHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
     </div>

@@ -12,15 +12,16 @@
   import Accordion from '../../accordion/index'
   import Tag from '../../tag/tag.vue'
   import {
-    DEFAULT_DEPLOYMENT_STEPS,
     type DeploymentLogView,
     type DeploymentPhase,
     type DeploymentStep,
+    deploymentSteps,
     flatLines,
     formatDuration,
     indexOfKey,
-    LOG_VIEWS,
+    logViews,
     outcomeOf,
+    progressOf,
     STEP_GAP_MS,
     STEP_TAGS,
     stepDurationLabel,
@@ -34,7 +35,7 @@
   const { t } = useTranslate({ consoleMockup })
 
   interface Props {
-    /** Steps of the deployment, each with its log lines. */
+    /** Steps of the deployment, each with its log lines; empty draws the default template deployment. */
     steps?: DeploymentStep[]
     /** Streams through the steps instead of drawing a settled deployment. */
     live?: boolean
@@ -61,7 +62,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    steps: () => DEFAULT_DEPLOYMENT_STEPS,
+    steps: () => [],
     live: false,
     autoplayInterval: 200,
     failAt: '',
@@ -84,12 +85,13 @@
 
   const view = defineModel<DeploymentLogView>('view', { default: 'phased' })
 
+  const sourceSteps = computed(() => (props.steps.length ? props.steps : deploymentSteps(t)))
   const stepList = computed(() =>
-    props.steps.map((step) => ({ ...step, logs: tuplesFor(step, props.failAt) }))
+    sourceSteps.value.map((step) => ({ ...step, logs: tuplesFor(step, props.failAt) }))
   )
   const lastIndex = computed(() => stepList.value.length - 1)
   const failIndex = computed(() => indexOfKey(stepList.value, props.failAt))
-  const activeAtIndex = indexOfKey(props.steps, props.activeAt)
+  const activeAtIndex = indexOfKey(sourceSteps.value, props.activeAt)
 
   const settledIndex = failIndex.value !== -1 ? failIndex.value : activeAtIndex
   const staticStep = settledIndex !== -1 ? settledIndex : lastIndex.value
@@ -145,18 +147,14 @@
   const allLines = computed(() => flatLines(linesByStep.value))
 
   const totalLines = computed(() => stepList.value.reduce((n, step) => n + step.logs.length, 0))
-  const progress = computed(() => {
-    if (phase.value === 'success') return 100
-    const done = revealed.value.reduce((sum, n) => sum + n, 0)
-    return Math.round((done / totalLines.value) * 100)
-  })
+  const progress = computed(() => progressOf(phase.value, revealed.value, totalLines.value))
 
   const failedTitle = computed(() => stepList.value[failIndex.value]?.title ?? '')
   const activeTitle = computed(() => stepList.value[activeStep.value]?.title ?? '')
 
   const progressLabel = computed(() => {
     const done = stepList.value.filter((_step, i) => stepStatus(i) === 'success').length
-    return `${done}/${stepList.value.length} steps`
+    return t('consoleMockup.stepsDone', { done, total: stepList.value.length })
   })
 
   const timeLabel = computed(() => {
@@ -164,7 +162,8 @@
     return props.live || totalDuration > 0 ? formatDuration(elapsed.value) : ''
   })
 
-  const outcomeLabel = computed(() => outcomeOf(phase.value, timeLabel.value))
+  const outcomeLabel = computed(() => outcomeOf(t, phase.value, timeLabel.value))
+  const viewOptions = computed(() => logViews(t))
 
   const failOn = (i: number) => {
     measured.value[i] = Math.max(1, elapsed.value - stepStartedAt.value)
@@ -284,7 +283,11 @@
         <Tag
           v-else
           key="error"
-          :label="failedTitle ? `Failed: ${failedTitle}` : 'Failed'"
+          :label="
+            failedTitle
+              ? t('consoleMockup.failedStep', { step: failedTitle })
+              : t('consoleMockup.failed')
+          "
           severity="danger"
         />
 
@@ -292,7 +295,7 @@
           <span class="text-label-sm text-(--text-muted)">{{ outcomeLabel }}</span>
           <ToggleGroup
             v-model="view"
-            :options="LOG_VIEWS"
+            :options="viewOptions"
             size="medium"
             :aria-label="t('consoleMockup.logView')"
           />
@@ -348,7 +351,7 @@
               </span>
               <Tag
                 v-if="STEP_TAGS[stepStatus(i)]"
-                :label="STEP_TAGS[stepStatus(i)]?.label"
+                :label="t(STEP_TAGS[stepStatus(i)]?.label ?? 'consoleMockup.failed')"
                 :severity="STEP_TAGS[stepStatus(i)]?.severity"
                 size="small"
               />
@@ -381,10 +384,13 @@
             <LogViewerContent>
               <template #empty>
                 <template v-if="stepStatus(i) === 'skipped'">
-                  Never ran — the deployment stopped at
-                  {{ failedTitle || 'an earlier step' }}.
+                  {{
+                    failedTitle
+                      ? t('consoleMockup.neverRanAt', { step: failedTitle })
+                      : t('consoleMockup.neverRan')
+                  }}
                 </template>
-                <template v-else>No log lines yet.</template>
+                <template v-else>{{ t('consoleMockup.noLogLines') }}</template>
               </template>
             </LogViewerContent>
           </LogViewer>
@@ -401,7 +407,7 @@
       :loading-label="t('consoleMockup.waitingToStart')"
     >
       <LogViewerContent>
-        <template #empty>No log lines yet.</template>
+        <template #empty>{{ t('consoleMockup.noLogLines') }}</template>
       </LogViewerContent>
     </LogViewer>
 

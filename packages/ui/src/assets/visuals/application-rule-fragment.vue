@@ -12,6 +12,7 @@
   import Input from '../../components/input/input/input.vue'
   import Select from '../../components/input/select/index'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'ApplicationRuleFragment' })
@@ -30,7 +31,12 @@
   const VARIABLE = '${request_method}'
   const ARGUMENT = 'GET'
 
-  const OPERATORS = ['is equal', 'is not equal', 'starts with', 'does not start with']
+  const OPERATORS = computed(() => [
+    t('consoleMockup.isEqual'),
+    t('consoleMockup.isNotEqual'),
+    t('consoleMockup.startsWith'),
+    t('consoleMockup.doesNotStartWith')
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -41,7 +47,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    operator: string
+    operator: MessageKey
     argument: number
     forward: number
     back: number
@@ -62,12 +68,12 @@
     focused: false,
     open: false,
     highlight: -1,
-    operator: 'starts with',
+    operator: 'consoleMockup.startsWith' as MessageKey,
     argument: 0
   }
 
   const TYPED = { ...REST, added: true, variable: VARIABLE.length }
-  const PICKED = { ...TYPED, operator: 'is equal' }
+  const PICKED = { ...TYPED, operator: 'consoleMockup.isEqual' as MessageKey }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -92,7 +98,7 @@
         [1, 380, 260],
         [0, 260, 300]
       ],
-      { operator: 'is equal' },
+      { operator: 'consoleMockup.isEqual' as MessageKey },
       [
         [200, 420],
         [480, 160]
@@ -151,7 +157,7 @@
               :aria-label="t('consoleMockup.variable')"
             />
             <Select
-              model-value="starts with"
+              :model-value="t('consoleMockup.startsWith')"
               size="medium"
               :display-value="shown"
             >
@@ -196,7 +202,7 @@
                 :aria-label="t('consoleMockup.variable')"
               />
               <MockupSelect
-                :value="frame.operator"
+                :value="t(frame.operator)"
                 :options="OPERATORS"
                 :open="frame.open"
                 :highlighted-index="frame.highlight"
@@ -242,12 +248,14 @@
     <ConsoleMockupShellItem :order="2">
       <div class="flex flex-col gap-(--spacing-sm)">
         <span class="flex items-center gap-(--spacing-sm)">
-          <span class="text-body-sm text-(--text-default) capitalize">Then</span>
+          <span class="text-body-sm text-(--text-default) capitalize">{{
+            t('consoleMockup.then')
+          }}</span>
           <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
         </span>
         <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
           <Select
-            model-value="Set Cache Policy"
+            :model-value="t('consoleMockup.setCachePolicy')"
             size="medium"
             :display-value="shown"
           >
@@ -270,7 +278,7 @@
     >
       <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
         <Select
-          model-value="Deliver"
+          :model-value="t('consoleMockup.deliver')"
           size="medium"
           :display-value="shown"
         >

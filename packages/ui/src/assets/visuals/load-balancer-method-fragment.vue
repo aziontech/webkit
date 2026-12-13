@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { openAndPick, option } from '../../components/content/console-mockup/lib/pick-frames'
@@ -9,6 +11,7 @@
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import NumberInput from '../../components/input/number-input/number-input.vue'
   import { useTranslate } from '../../composables/use-translate'
+  import type { MessageKey } from '../../i18n/types'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
   defineOptions({ name: 'LoadBalancerMethodFragment' })
@@ -24,31 +27,32 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const METHODS = ['Round Robin', 'Least Connections', 'IP Hash']
+  const METHODS = computed(() => [
+    t('consoleMockup.roundRobin'),
+    t('consoleMockup.leastConnections'),
+    t('consoleMockup.ipHash')
+  ])
 
-  const TIMEOUTS = [
+  const TIMEOUTS = computed(() => [
     {
       id: 'load-balancer-max-retries',
-      label: 'Max Retries',
+      label: t('consoleMockup.maxRetries'),
       value: 3,
-      description:
-        'Maximum number of retry attempts for failed connections. Value 0 for no retries. Valid range: 0-20.'
+      description: t('consoleMockup.maxRetriesDescription')
     },
     {
       id: 'load-balancer-connection-timeout',
-      label: 'Connection Timeout',
+      label: t('consoleMockup.connectionTimeout'),
       value: 30,
-      description:
-        'Maximum time (in seconds) the Connector will wait to establish a connection with the origin. Valid range: 1-300.'
+      description: t('consoleMockup.connectionTimeoutDescription')
     },
     {
       id: 'load-balancer-read-write-timeout',
-      label: 'Read/Write Timeout',
+      label: t('consoleMockup.readWriteTimeout'),
       value: 60,
-      description:
-        'Maximum time (in seconds) the Connector will wait for data to be read from or written to the origin. Valid range: 1-600.'
+      description: t('consoleMockup.readWriteTimeoutDescription')
     }
-  ]
+  ])
 
   interface Frame {
     cursor: MockupCursorTarget
@@ -56,7 +60,7 @@
     focused: boolean
     open: boolean
     highlight: number
-    method: string
+    method: MessageKey
     forward: number
     back: number
   }
@@ -70,7 +74,7 @@
     focused: false,
     open: false,
     highlight: -1,
-    method: 'Round Robin'
+    method: 'consoleMockup.roundRobin' as MessageKey
   }
 
   const FRAMES: Frame[] = [
@@ -83,10 +87,17 @@
         [1, 380, 300],
         [2, 380, 420]
       ],
-      { method: 'IP Hash' }
+      { method: 'consoleMockup.ipHash' as MessageKey }
     ),
-    { ...REST, cursor: option(2), focused: true, method: 'IP Hash', forward: 200, back: 260 },
-    { ...REST, method: 'IP Hash', forward: 520, back: 420 }
+    {
+      ...REST,
+      cursor: option(2),
+      focused: true,
+      method: 'consoleMockup.ipHash' as MessageKey,
+      forward: 200,
+      back: 260
+    },
+    { ...REST, method: 'consoleMockup.ipHash' as MessageKey, forward: 520, back: 420 }
   ]
 
   const { frame } = useMockupFrames(FRAMES, {
@@ -112,9 +123,9 @@
       class="relative data-[state=open]:z-1"
     >
       <div class="flex flex-col gap-(--spacing-xs)">
-        <FieldLabel for="load-balancer-method">Method</FieldLabel>
+        <FieldLabel for="load-balancer-method">{{ t('consoleMockup.method') }}</FieldLabel>
         <MockupSelect
-          :value="frame.method"
+          :value="t(frame.method)"
           :options="METHODS"
           :open="frame.open"
           :highlighted-index="frame.highlight"
@@ -123,10 +134,7 @@
           data-cursor="method"
           :aria-label="t('consoleMockup.method')"
         />
-        <FieldDescription
-          >Select the load balancing method to define how traffic is distributed across multiple
-          origins.</FieldDescription
-        >
+        <FieldDescription>{{ t('consoleMockup.loadBalancingMethodDescription') }}</FieldDescription>
       </div>
     </ConsoleMockupShellItem>
 

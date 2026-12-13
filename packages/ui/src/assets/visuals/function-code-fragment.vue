@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import CodeBlock from '../../components/code/code-block/code-block.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
@@ -55,10 +55,16 @@ addEventListener("fetch", (event) =>
   ]
 }`
 
-  const FILES = [
-    { label: 'Code', value: 'code', language: 'javascript', code: CODE, highlightedLine: 7 },
-    { label: 'Args', value: 'args', language: 'javascript', code: ARGS }
-  ]
+  const FILES = computed(() => [
+    {
+      label: t('consoleMockup.code'),
+      value: 'code',
+      language: 'javascript',
+      code: CODE,
+      highlightedLine: 7
+    },
+    { label: t('consoleMockup.args'), value: 'args', language: 'javascript', code: ARGS }
+  ])
 
   const tab = ref('code')
 

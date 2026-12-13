@@ -4,12 +4,14 @@
   import Button from '../../components/action/button/button.vue'
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import {
+    APPLICATION_VERSION_CREATED_AT,
     APPLICATION_VERSION_EDITOR,
-    APPLICATION_VERSION_MODULES,
-    APPLICATION_VERSION_TABLES,
-    APPLICATION_VERSION_TABS,
-    type ApplicationVersionRow
+    applicationVersionModules,
+    type ApplicationVersionRow,
+    applicationVersionTables,
+    applicationVersionTabs
   } from '../../components/content/console-mockup/lib/application-version-data'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade
   } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
@@ -30,7 +32,7 @@
 
   defineOptions({ name: 'ApplicationVersionWidget' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   export type ConsoleMockupApplicationVersionTab =
     | 'main-settings'
@@ -63,7 +65,15 @@
     { label: 'A7TEE0XR' }
   ])
 
-  const table = computed(() => APPLICATION_VERSION_TABLES[props.tab])
+  const tabs = computed(() => applicationVersionTabs(t))
+  const modules = computed(() => applicationVersionModules(t))
+  const table = computed(() => applicationVersionTables(t, locale.value)[props.tab])
+  const createdLabel = computed(() =>
+    t('consoleMockup.createdOnBy', {
+      date: formatSampleDate(locale.value, APPLICATION_VERSION_CREATED_AT, 'date'),
+      name: APPLICATION_VERSION_EDITOR
+    })
+  )
 
   const columns = computed(() =>
     (table.value?.columns ?? []).map((column) => ({
@@ -118,7 +128,7 @@
           />
           <div class="flex shrink-0 items-center gap-(--spacing-sm)">
             <span class="whitespace-nowrap text-body-xs text-(--text-muted)">
-              Created Sep 24, 2026 · by {{ APPLICATION_VERSION_EDITOR }}
+              {{ createdLabel }}
             </span>
             <Tag
               :label="t('consoleMockup.ready')"
@@ -138,7 +148,7 @@
           <Tabs :model-value="tab">
             <Tabs.List>
               <Tabs.Trigger
-                v-for="item in APPLICATION_VERSION_TABS"
+                v-for="item in tabs"
                 :key="item.value"
                 :value="item.value"
                 :label="item.label"
@@ -198,7 +208,7 @@
                     t('consoleMockup.appVersionDefaultModules')
                   }}</span>
                   <div
-                    v-for="module in APPLICATION_VERSION_MODULES"
+                    v-for="module in modules"
                     :key="module.key"
                     class="flex items-start gap-(--spacing-sm) rounded-(--shape-control) border border-[color-mix(in_srgb,var(--primary)_32%,transparent)] bg-(--bg-surface-raised) p-(--spacing-md)"
                   >

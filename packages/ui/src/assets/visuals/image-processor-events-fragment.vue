@@ -4,6 +4,7 @@
   import Button from '../../components/action/button/button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
@@ -13,7 +14,7 @@
 
   defineOptions({ name: 'ImageProcessorEventsFragment' })
 
-  const { t } = useTranslate({ consoleMockup })
+  const { t, locale } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -27,8 +28,8 @@
   const AGENT =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15'
 
-  const event = (time: string, requestUri: string, bytesSent: string) => ({
-    time,
+  const event = (at: number, requestUri: string, bytesSent: string) => ({
+    at,
     body: [
       { key: 'configurationId', value: '1790219143' },
       { key: 'host', value: 'shop.example.com' },
@@ -41,20 +42,20 @@
   })
 
   const ARRIVAL = event(
-    'October 16, 2026 at 02:14:31 PM',
+    Date.UTC(2026, 9, 16, 14, 14, 31),
     '/img/sneaker.jpg?ims=fit-in/400x300/filters:format(avif)',
     '18406'
   )
 
   const EVENTS = [
     event(
-      'October 16, 2026 at 02:14:07 PM',
+      Date.UTC(2026, 9, 16, 14, 14, 7),
       '/img/sneaker.jpg?ims=fit-in/800x600/filters:format(webp):quality(80)',
       '48213'
     ),
-    event('October 16, 2026 at 02:13:52 PM', '/img/banner.png?ims=1280x', '96734'),
-    event('October 16, 2026 at 02:13:40 PM', '/img/bag.jpg?ims=800x600:quality=85:webp', '37108'),
-    event('October 16, 2026 at 02:13:18 PM', '/img/cover.jpg?ims=x600', '52990')
+    event(Date.UTC(2026, 9, 16, 14, 13, 52), '/img/banner.png?ims=1280x', '96734'),
+    event(Date.UTC(2026, 9, 16, 14, 13, 40), '/img/bag.jpg?ims=800x600:quality=85:webp', '37108'),
+    event(Date.UTC(2026, 9, 16, 14, 13, 18), '/img/cover.jpg?ims=x600', '52990')
   ]
 
   const formatValue = (text: string) => (text.length > 100 ? `${text.slice(0, 100)}...` : text)
@@ -148,9 +149,11 @@
           >
             <Table.Row
               v-for="row in rows"
-              :key="row.time"
+              :key="row.at"
             >
-              <Table.Cell class="text-body-xs">{{ row.time }}</Table.Cell>
+              <Table.Cell class="text-body-xs">{{
+                formatSampleDate(locale, row.at, 'long-stamp')
+              }}</Table.Cell>
               <Table.Cell :grow="3">
                 <span class="line-clamp-4 text-body-code-sm wrap-anywhere">
                   <span

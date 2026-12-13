@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import CodeScrollFragment from '../../components/content/console-mockup/parts/code-scroll-fragment.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -41,15 +43,15 @@ await client.incr('api:calls:today', 1);`
 
   const SET_LINE = 11
 
-  const FILE = {
-    label: 'Code',
+  const FILE = computed(() => ({
+    label: t('consoleMockup.code'),
     value: 'code',
     language: 'typescript',
     fileName: 'kv-store.ts',
     fileIcon: 'az-color az-typescript',
     code: CODE,
     highlightedLine: SET_LINE
-  }
+  }))
 </script>
 
 <template>

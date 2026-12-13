@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
@@ -24,19 +26,18 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const OPTIONS = [
+  const OPTIONS = computed(() => [
     {
       value: 'all',
-      label: 'All Current and Future Workloads',
-      description:
-        'By selecting the All Current and Future Workloads option, you can activate the Sampling option.'
+      label: t('consoleMockup.allCurrentAndFutureWorkloads'),
+      description: t('consoleMockup.allWorkloadsSamplingHint')
     },
     {
       value: 'filtered',
-      label: 'Filter Workloads',
-      description: 'Select specific Workloads to filter the data collected by this stream.'
+      label: t('consoleMockup.filterWorkloads'),
+      description: t('consoleMockup.selectWorkloadsToFilter')
     }
-  ]
+  ])
 
   interface Frame {
     anchor: number
@@ -76,7 +77,7 @@
       data-anchor
     >
       <div class="flex flex-col gap-(--spacing-sm)">
-        <span class="text-label-sm text-(--text-default)">Option</span>
+        <span class="text-label-sm text-(--text-default)">{{ t('consoleMockup.option') }}</span>
         <RadioGroup
           model-value="all"
           variant="card"
@@ -100,8 +101,8 @@
     >
       <div class="flex flex-col">
         <MockupSwitchField
-          title="Sampling"
-          description="Enable sampling to collect a percentage of the data instead of the entire dataset, optimizing resource usage."
+          :title="t('consoleMockup.sampling')"
+          :description="t('consoleMockup.samplingDescription')"
           :checked="frame.sampling"
         />
 
@@ -116,7 +117,9 @@
             class="overflow-hidden [interpolate-size:allow-keywords]"
           >
             <div class="flex flex-col gap-(--spacing-xs) pt-(--spacing-lg)">
-              <FieldLabel for="data-stream-sampling-rate">Sampling Rate (%)</FieldLabel>
+              <FieldLabel for="data-stream-sampling-rate">{{
+                t('consoleMockup.samplingRate')
+              }}</FieldLabel>
               <NumberInput
                 id="data-stream-sampling-rate"
                 :model-value="frame.rate"
@@ -125,10 +128,7 @@
                 size="medium"
                 :aria-label="t('consoleMockup.samplingRate')"
               />
-              <FieldDescription
-                >Percentage of data to be collected. A value of 100% collects all data, while lower
-                values collect a proportional sample.</FieldDescription
-              >
+              <FieldDescription>{{ t('consoleMockup.samplingRateHint') }}</FieldDescription>
             </div>
           </div>
         </Transition>
