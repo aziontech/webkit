@@ -3,22 +3,19 @@
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTags from '@aziontech/ui/table-cell-tags'
   import type { TagSeverity } from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
@@ -129,7 +126,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters
   } = useCollection({
     items: rows,
@@ -209,50 +205,16 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <header
+        <CollectionControls
           v-if="!loadFailed && (loading || status !== 'empty')"
-          class="flex flex-wrap items-start gap-(--layout-group-gap)"
-        >
-          <div class="flex min-w-0 grow basis-(--container-2xs)">
-            <PropertyFilter
-              v-bind="propertyFilterProps"
-              :placeholder="copy.filterPlaceholder"
-              :aria-label="copy.filterLabel"
-            />
-          </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-            <Tooltip
-              :content="copy.refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="refreshing"
-                :aria-label="copy.refresh"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-            <Tooltip
-              :content="copy.downloadCsv"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-download"
-                variant="outline"
-                size="medium"
-                :disabled="!matchingItems.length"
-                :aria-label="copy.downloadCsv"
-                @click="exportCsv"
-              />
-            </Tooltip>
-            <CollectionPreferences
-              v-bind="preferencesProps"
-              :title="copy.tablePreferences"
-            />
-          </div>
-        </header>
+          :property-filter-props="propertyFilterProps"
+          :preferences-props="preferencesProps"
+          :label="copy.filterLabel"
+          :loading="refreshing"
+          :show-clear="false"
+          @refresh="(event: MouseEvent) => emit('refresh', event)"
+          @download="exportCsv"
+        />
 
         <Alert
           v-if="loadFailed"

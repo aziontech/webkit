@@ -6,10 +6,7 @@ export const TICKET_INBOX_COPY = {
   view: 'View',
   viewOption: (label: string, count: number) => `${label} (${count})`,
   viewOptionUrgent: (label: string, count: number) => `${label} (${count}, needs action)`,
-  filterPlaceholder: 'Filter tickets',
   filterAriaLabel: 'Filter tickets',
-  refresh: 'Refresh',
-  preferencesTitle: 'Table preferences',
 
   propertyStatus: 'Status',
   propertyPriority: 'Priority',

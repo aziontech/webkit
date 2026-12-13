@@ -2,21 +2,18 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import type { DropdownMenuItemValue, TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tooltip from '@aziontech/ui/tooltip'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
@@ -68,7 +65,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = props.collection
@@ -122,49 +118,16 @@
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
         <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-          <header class="flex items-start gap-(--layout-group-gap)">
-            <div class="flex min-w-0 grow">
-              <PropertyFilter
-                v-bind="propertyFilterProps"
-                :placeholder="copy.filterRecords"
-                :aria-label="copy.filterRecords"
-                :disabled="blocked"
-              />
-            </div>
-            <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-              <Tooltip
-                :content="copy.refresh"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-refresh"
-                  variant="outline"
-                  size="medium"
-                  :loading="loading"
-                  :aria-label="copy.refresh"
-                  @click="(event: MouseEvent) => emit('refresh', event)"
-                />
-              </Tooltip>
-              <Tooltip
-                :content="copy.downloadCsv"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-download"
-                  variant="outline"
-                  size="medium"
-                  :disabled="blocked || !matchingItems.length"
-                  :aria-label="copy.downloadCsv"
-                  @click="tableEl?.exportCsv({ filename: 'records.csv' })"
-                />
-              </Tooltip>
-              <CollectionPreferences
-                v-bind="preferencesProps"
-                :title="copy.tablePreferences"
-                :disabled="blocked"
-              />
-            </div>
-          </header>
+          <CollectionControls
+            :property-filter-props="propertyFilterProps"
+            :preferences-props="preferencesProps"
+            :label="copy.filterRecords"
+            :loading="loading"
+            :disabled="blocked"
+            :show-clear="false"
+            @refresh="(event: MouseEvent) => emit('refresh', event)"
+            @download="tableEl?.exportCsv({ filename: 'records.csv' })"
+          />
           <Alert
             v-if="error"
             severity="danger"

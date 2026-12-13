@@ -198,7 +198,7 @@ describe('account/account-billing', () => {
   it('emits refresh instead of faking a reload', async () => {
     const view = render(AccountBilling)
     await fireEvent.click(view.getByRole('button', { name: 'Refresh billing data' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Refresh invoices' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(2)
     expect(view.container.textContent).toContain('INV-A12401')
   })

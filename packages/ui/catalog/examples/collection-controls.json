@@ -7,7 +7,7 @@
   },
   {
    "name": "Server",
-   "summary": "`useCollection` in server mode: `download-scope=\"page\"` labels Download \"Download this page as CSV\", and `filterable-keys` keeps Owner out of the suggestions and names it in a note under the row.",
+   "summary": "`useCollection` in server mode: `download-scope=\"page\"` labels Download \"Download this page as CSV\", and the same `filterableKeys` go to `useCollection`, which removes and announces an Owner token, and to the row, which keeps Owner out of the suggestions and names it in a note.",
    "file": "examples/collection-controls/server.vue"
   },
   {

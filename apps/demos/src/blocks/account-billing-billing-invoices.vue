@@ -1,14 +1,13 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import CurrencyAmount from '@aziontech/ui/currency-amount'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PaymentBrand from '@aziontech/ui/payment-brand'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import Subheader from '@aziontech/ui/subheader'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -149,48 +148,15 @@
       :description="copy.invoicesDescription"
       size="small"
     />
-    <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
-      <div class="flex min-w-0 grow basis-(--container-2xs)">
-        <PropertyFilter
-          v-bind="propertyFilterProps"
-          :show-clear="loading || propertyFilterProps.totalCount > 0"
-          :placeholder="copy.filterPlaceholder"
-          :aria-label="copy.filterAriaLabel"
-        />
-      </div>
-      <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-        <Tooltip
-          :content="copy.refresh"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-refresh"
-            variant="outline"
-            size="medium"
-            :loading="loading"
-            :aria-label="copy.refreshInvoices"
-            @click="emit('refresh', $event)"
-          />
-        </Tooltip>
-        <Tooltip
-          :content="copy.downloadCsv"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-download"
-            variant="outline"
-            size="medium"
-            :disabled="!matchingItems.length"
-            :aria-label="copy.downloadCsv"
-            @click="exportCsv"
-          />
-        </Tooltip>
-        <CollectionPreferences
-          v-bind="preferencesProps"
-          :title="copy.tablePreferences"
-        />
-      </div>
-    </header>
+    <CollectionControls
+      :property-filter-props="propertyFilterProps"
+      :preferences-props="preferencesProps"
+      :label="copy.filterAriaLabel"
+      :loading="loading"
+      :show-clear="false"
+      @refresh="(event: MouseEvent) => emit('refresh', event)"
+      @download="exportCsv"
+    />
 
     <Card
       v-if="!loading && status === 'empty'"

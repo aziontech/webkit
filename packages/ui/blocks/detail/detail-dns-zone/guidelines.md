@@ -43,9 +43,9 @@ The Records `PageHeader` is the tab's heading, an `h2` (`heading-level="2"`) und
 
 The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add record. Inside a resource no action is primary and the create verb is Add.
 
-### G. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+### G. Controls row — `CollectionControls` (required)
 
-One row above the table: a `PropertyFilter` ("Filter records") that takes free text or a property token (Name, Type, Policy, Value), then outlined `IconButton`s for Refresh and Download CSV, each named by a `Tooltip`, and `CollectionPreferences` for page size and visible columns. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
+One `CollectionControls` above the table, bound with `:property-filter-props` and `:preferences-props`: its `PropertyFilter` ("Filter records") takes free text or a property token (Name, Type, Policy, Value), then Refresh, Download CSV (the table's `exportCsv`, `records.csv`) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
 
 ### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions`, `Tag` (required)
 

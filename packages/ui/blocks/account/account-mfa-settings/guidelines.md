@@ -27,9 +27,9 @@ One compact `SettingsRow` in an `Item.List` in a flush `Card`. Turning the `Swit
 
 While MFA is optional and someone has no factor, a warning `Alert` counts them (`2 of 5 people sign in with a password only.`) and points at the two remedies.
 
-### D. Controls row — `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences` (required)
+### D. Controls row — `CollectionControls` (required)
 
-The `view/view-table` controls row, as on every account list: a `PropertyFilter` over Name, Email, MFA status and Method (`v-bind="propertyFilterProps"`), then Refresh and Download CSV as outlined `IconButton`s in a `Tooltip`, and `CollectionPreferences` for page size and columns. Download CSV is disabled when no row matches.
+The `view/view-table` controls row, as on every account list: one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over Name, Email, MFA status and Method, then Refresh, Download CSV and the Preferences cog for page size and columns. Download CSV is disabled with its reason when no row matches. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters.
 
 ### E. People table — `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `EmptyState`, `useCollection` (required)
 

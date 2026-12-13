@@ -1,16 +1,14 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
@@ -140,21 +138,15 @@
     usersPropertiesOf(copy.value, source.value)
   )
 
-  const {
-    paginationProps,
-    tableProps,
-    propertyFilterProps,
-    preferencesProps,
-    matchingItems,
-    clearFilters
-  } = useCollection({
-    items,
-    columns,
-    filtering: { fields: ['name', 'email', 'role', 'status'] },
-    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
-    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-    preferences: { storageKey: 'account-users' }
-  })
+  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
+    useCollection({
+      items,
+      columns,
+      filtering: { fields: ['name', 'email', 'role', 'status'] },
+      propertyFiltering: { properties, defaultQuery: props.defaultQuery },
+      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+      preferences: { storageKey: 'account-users' }
+    })
 
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
   const exportCsv = () => usersTableEl.value?.exportCsv()
@@ -313,50 +305,16 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <header
+        <CollectionControls
           v-if="!error"
-          class="flex flex-wrap items-start gap-(--layout-group-gap)"
-        >
-          <div class="flex min-w-0 grow basis-(--container-2xs)">
-            <PropertyFilter
-              v-bind="propertyFilterProps"
-              :placeholder="copy.filterPlaceholder"
-              :aria-label="copy.filterAriaLabel"
-            />
-          </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-            <Tooltip
-              :content="copy.refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="refreshing"
-                :aria-label="copy.refresh"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-            <Tooltip
-              :content="copy.downloadCsv"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-download"
-                variant="outline"
-                size="medium"
-                :disabled="!matchingItems.length"
-                :aria-label="copy.downloadCsv"
-                @click="exportCsv"
-              />
-            </Tooltip>
-            <CollectionPreferences
-              v-bind="preferencesProps"
-              :title="copy.tablePreferences"
-            />
-          </div>
-        </header>
+          :property-filter-props="propertyFilterProps"
+          :preferences-props="preferencesProps"
+          :label="copy.filterAriaLabel"
+          :loading="refreshing"
+          :show-clear="false"
+          @refresh="(event: MouseEvent) => emit('refresh', event)"
+          @download="exportCsv"
+        />
 
         <Alert
           v-if="error"

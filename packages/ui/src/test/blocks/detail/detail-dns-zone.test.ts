@@ -121,7 +121,7 @@ describe('detail/detail-dns-zone', () => {
 
   it('offers table preferences instead of a hand-made columns popover', () => {
     const view = render(Records)
-    expect(view.getByRole('button', { name: 'Table preferences' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Preferences' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Columns' })).toBeNull()
   })
 })

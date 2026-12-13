@@ -1,6 +1,6 @@
 # Collection Controls
 
-> The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`). It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope="page"` labels Download "Download this page as CSV" (no `exportAll`, so only the loaded page is written), `downloadScope="none"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. It never edits the query: a token already on such a property (from the URL or a default query) stays visible, so nothing the person set disappears without a word. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.
+> The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`). It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope="page"` labels Download "Download this page as CSV" (no `exportAll`, so only the loaded page is written), `downloadScope="none"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. The row never edits the query: `useCollection` does, when it gets the same keys as `propertyFiltering.filterableKeys`, by removing a token on such a property (from the URL or a default query) and announcing it, so nothing the person set disappears without a word. A list may lead the row with its own control (a saved-view `Select`) in the `leading` slot, and a list with no export at all sets `showDownload` to `false`; a list whose server cannot export keeps the button with `downloadScope="none"`. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.
 
 - Import: `import CollectionControls from '@aziontech/ui/collection-controls'`
 - Category: data · Surface: app · Structure: monolithic
@@ -16,7 +16,8 @@
 ## Do
 
 - Name the filter after the list (`label="Filter connectors"`): it is the placeholder and the accessible name.
-- In server mode, pass `downloadScope="page"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters; never let a control promise what the server does not do.
+- In server mode, pass `downloadScope="page"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters (the same list as `useCollection`'s `propertyFiltering.filterableKeys`); never let a control promise what the server does not do.
+- Set `showClear` to `false` only when the page draws its own no-match state with Clear filters, so the page offers one Clear filters, not two.
 - Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again.
 
 ## Don’t
@@ -28,7 +29,7 @@
 
 ## Related
 
-- `use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export).
+- `use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.
 - [property-filter](property-filter.md) — the filter field this row places first.
 - [collection-preferences](collection-preferences.md) — the cog this row places last.
 - `table-export-button` — the export control for inside a `DataTable` toolbar.
@@ -45,6 +46,8 @@
 | `disabled` | `boolean` | `false` | false | The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled. |
 | `downloadScope` | `'filtered' \| 'page' \| 'none'` | `'filtered'` | false | What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export). |
 | `filterableKeys` | `string[]` | `undefined` | false | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
+| `showClear` | `boolean` | `true` | false | Keeps Clear filters and the match count beside the tokens when nothing matches; false when the page draws its own no-match state with Clear filters. |
+| `showDownload` | `boolean` | `true` | false | Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`. |
 
 ## Events
 
@@ -53,20 +56,28 @@
 | `refresh` | `(event: MouseEvent)` | Refresh was activated; the host calls `refresh()` (server mode) or reloads its items. |
 | `download` | `(event: MouseEvent)` | Download was activated while enabled; the host writes the CSV (`exportCsv`, `exportItems`). |
 
+## Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `leading` |  | A control that leads the row, before the filter (a saved-view `Select`); it sizes itself and takes its own line when the row is narrow. |
+
 ## States
 
-- Visual states: `default`, `loading` (Refresh spins), `disabled` (filter, Download and preferences disabled), reduced download (`page`, `none`), reduced filter (the note under the row)
+- Visual states: `default`, `loading` (Refresh spins), `disabled` (filter, Download and preferences disabled), reduced download (`page`, `none`), reduced filter (the note under the row), no match (Clear filters and the `0` count stay beside the tokens unless `showClear` is false)
 - `data-disabled` on the root mirrors `disabled`
 - `data-loading` on the root mirrors `loading`
 - `data-download-scope` on the root mirrors `downloadScope`
-- Download is disabled with a reason when `disabled`, when `downloadScope` is `none`, or when `propertyFilterProps.totalCount` is `0`; it stays focusable (`aria-disabled`) and carries the reason in `title`
+- Download is disabled with a reason when `disabled`, when `downloadScope` is `none`, or when `propertyFilterProps.totalCount` is `0`; it stays focusable (`aria-disabled`), carries the reason in `title`, and its tooltip reads the reason instead of the label, so hover and keyboard focus both say why
+- Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
+- `showDownload` false renders no Download and no reason
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
 
 ## Accessibility
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
-- Keyboard map: `Tab` moves filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
+- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
 - ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
@@ -90,12 +101,14 @@
 | `collectionControls.downloadDisabled`    | Available once the list loads.                            | —             |
 | `collectionControls.filterUnavailable`   | Filtering by {properties} is not available for this list. | —             |
 
+- Wording: Download CSV is the one name of the action in every locale (en `Download CSV`, pt-BR `Baixar CSV`, es `Descargar CSV`); `TableExportButton` reads the same words.
+
 - Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (conjunction, the locale from `useTranslate`) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
 
 ## Responsive
 
 - Container queries: none: the row is a flex line where the filter takes the free width (`min-w-0 grow`) and the buttons keep their size.
-- Narrow (≤ 640 px or a narrow container): the filter shrinks first and its tokens wrap under the field (owned by `property-filter`); the three buttons stay on the row; the note wraps.
+- Narrow (≤ 640 px or a narrow container): the filter shrinks first and its tokens wrap under the field (owned by `property-filter`); the three buttons stay on the row; the note wraps. A `leading` control takes its own line once the filter and buttons would get less than `--container-3xs`.
 - Touch: the buttons are 32 px with a 44 px hit area on `pointer: coarse` (`icon-button`); the tooltips repeat the accessible name and nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 

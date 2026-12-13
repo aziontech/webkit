@@ -1,13 +1,11 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
@@ -107,25 +105,19 @@
     { key: 'status', label: copy.value.columnStatus, options: statusOptions(copy.value) }
   ])
 
-  const {
-    paginationProps,
-    tableProps,
-    propertyFilterProps,
-    preferencesProps,
-    matchingItems,
-    clearFilters
-  } = useCollection({
-    items: rows,
-    columns,
-    filtering: { fields: ['name', 'description', 'reach', 'status'] },
-    propertyFiltering: { properties },
-    sorting: { defaultState: [{ desc: true, id: 'updatedAt' }] },
-    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-    preferences: {
-      storageKey: 'deployment-settings',
-      defaults: { columns: [{ id: 'type', visible: false }] }
-    }
-  })
+  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
+    useCollection({
+      items: rows,
+      columns,
+      filtering: { fields: ['name', 'description', 'reach', 'status'] },
+      propertyFiltering: { properties },
+      sorting: { defaultState: [{ desc: true, id: 'updatedAt' }] },
+      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+      preferences: {
+        storageKey: 'deployment-settings',
+        defaults: { columns: [{ id: 'type', visible: false }] }
+      }
+    })
 
   const settingsTableEl = ref<TableExposed<SettingsRowData> | null>(null)
   const exportCsv = () => settingsTableEl.value?.exportCsv({ filename: 'deployment-settings.csv' })
@@ -141,47 +133,15 @@
     :hint="copy.tableHint"
   >
     <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-      <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
-        <div class="flex min-w-0 grow basis-(--container-2xs)">
-          <PropertyFilter
-            v-bind="propertyFilterProps"
-            :placeholder="copy.filterPlaceholder"
-            :aria-label="copy.filterPlaceholder"
-          />
-        </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-          <Tooltip
-            :content="copy.refresh"
-            class="shrink-0"
-          >
-            <IconButton
-              icon="az az-refresh"
-              variant="outline"
-              size="medium"
-              :loading="loading && !firstLoad"
-              :aria-label="copy.refresh"
-              @click="emit('refresh', $event)"
-            />
-          </Tooltip>
-          <Tooltip
-            :content="copy.downloadCsv"
-            class="shrink-0"
-          >
-            <IconButton
-              icon="az az-download"
-              variant="outline"
-              size="medium"
-              :disabled="!matchingItems.length"
-              :aria-label="copy.downloadCsv"
-              @click="exportCsv"
-            />
-          </Tooltip>
-          <CollectionPreferences
-            v-bind="preferencesProps"
-            :title="copy.tablePreferences"
-          />
-        </div>
-      </header>
+      <CollectionControls
+        :property-filter-props="propertyFilterProps"
+        :preferences-props="preferencesProps"
+        :label="copy.filterPlaceholder"
+        :loading="loading && !firstLoad"
+        :show-clear="false"
+        @refresh="(event: MouseEvent) => emit('refresh', event)"
+        @download="exportCsv"
+      />
 
       <Card :padded="false">
         <template #default>
