@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { stylelintRangeFor } from '../src/cli/toolchain.js'
+import { appNode, stylelintRangeFor } from '../src/cli/toolchain.js'
 import { buildWorkspace, packWorkspace } from './lib/consumer-app.mjs'
 import {
   editJson,
@@ -131,9 +131,10 @@ function scaffoldVite(work) {
 async function viteScenario(work, tarballs) {
   const app = scaffoldVite(work)
   installAzionUi(app, tarballs)
+  const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
+  const stylelint = stylelintRangeFor(appNode(app, pkg).node)
   const init = initAndAdd(app)
   expect(/devDependencies\.eslint@\^10/.test(init), 'init did not add ESLint 10 to a fresh app')
-  const stylelint = stylelintRangeFor(process.versions.node)
   expect(init.includes(`stylelint@${stylelint}`), `init did not add stylelint@${stylelint}`)
   step('install', 'npm', ['install', '--no-audit', '--no-fund', 'vue-router@^5'], app)
   rmSync(join(app, 'src/components'), { recursive: true, force: true })
