@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
@@ -465,6 +465,44 @@ describe('Command', () => {
         const list = byTestId('command-list')!
         expect(last.textContent).toContain('row-39')
         expect(list.scrollTop).toBeGreaterThan(0)
+      })
+
+      it('keeps the End row active when the list scrolls under a resting pointer, and follows a moving one', async () => {
+        render(
+          defineComponent({
+            components: { Command, CommandInput, CommandList, CommandItem },
+            setup: () => ({
+              open: ref(true),
+              rows: Array.from({ length: 40 }, (_, i) => `row-${i}`)
+            }),
+            template: `
+            <Command v-model:open="open">
+              <CommandInput placeholder="Search" />
+              <CommandList style="max-height: 120px; overflow-y: auto">
+                <CommandItem v-for="row in rows" :key="row" :value="row">{{ row }}</CommandItem>
+              </CommandList>
+            </Command>
+          `
+          })
+        )
+        await settle()
+        const list = byTestId('command-list')!
+        const options = () => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'))
+        await userEvent.hover(options()[2]!)
+        const input = byTestId('command-input')!.querySelector('input')!
+        await waitFor(() =>
+          expect(input.getAttribute('aria-activedescendant')).toBe(options()[2]!.id)
+        )
+        await fireEvent.keyDown(input, { key: 'End' })
+        await waitFor(() => expect(list.scrollTop).toBeGreaterThan(0))
+        for (let i = 0; i < 4; i++) await new Promise((resolve) => requestAnimationFrame(resolve))
+        expect(document.getElementById(input.getAttribute('aria-activedescendant')!)).toBe(
+          options()[39]
+        )
+        await userEvent.hover(options()[38]!)
+        await waitFor(() =>
+          expect(input.getAttribute('aria-activedescendant')).toBe(options()[38]!.id)
+        )
       })
     })
 

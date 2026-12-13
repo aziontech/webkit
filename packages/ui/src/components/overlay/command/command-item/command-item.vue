@@ -196,7 +196,7 @@
     @click="!disabled && activate($event)"
     @keydown.enter.prevent="!disabled && activate($event)"
     @keydown.space.prevent="!disabled && activate($event)"
-    @mouseenter="!skipped && ctx.setActive(value)"
+    @pointermove="!skipped && !active && ctx.setActive(value)"
     @focus="!skipped && ctx.setActive(value)"
   >
     <span
