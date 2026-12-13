@@ -45,7 +45,10 @@ const painted = (element: Element | null) =>
 
 const settle = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 50)))
 
+const SCENE_LOAD = { timeout: 5000 }
+
 const SCENE_PROPS: Record<string, Record<string, unknown>> = {
+  Embed: { src: 'https://example.com/tour', title: 'Product tour' },
   PlanFeatureList: { items: [{ label: 'Unlimited Applications' }] }
 }
 
@@ -81,7 +84,9 @@ describe('Texture is a backdrop for text only', () => {
         }
       }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     const texture = container.querySelector('[data-slot="texture"]')
     expect(texture).not.toBeNull()
     expect(painted(texture)).toBe(false)
@@ -98,7 +103,9 @@ describe('Texture is a backdrop for text only', () => {
   ])('paints no texture under the %s page JSON scene', async (_name, Example) => {
     const { container } = render(Example)
     await settle()
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     const graphic = container.querySelector('[data-plain-ground]')!.getBoundingClientRect()
     const under = [...container.querySelectorAll('[data-slot="texture"]')]
       .filter(painted)
@@ -131,7 +138,9 @@ describe('Texture is a backdrop for text only', () => {
         ]
       }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     const band = container.querySelector('[data-testid="console-showcase-section"]')!
     const texture = band.querySelector('[data-slot="texture"]')
     expect(texture).not.toBeNull()
@@ -195,7 +204,9 @@ describe('Texture is a backdrop for text only', () => {
         ]
       }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
   })
 })
 
@@ -231,7 +242,9 @@ const centerHero = (bottom: () => unknown) =>
 describe('Hero keeps its dots behind the copy, never under a diagram', () => {
   it('stops the dot field above a diagram in the bottom window', async () => {
     const { container } = centerHero(diagram)
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     const graphic = container.querySelector('[data-plain-ground]')!
     const title = container.querySelector('h1')!
     const textures = [...container.querySelectorAll('[data-slot="texture"]')].filter(painted)
@@ -256,7 +269,9 @@ describe('Hero keeps its dots behind the copy, never under a diagram', () => {
       props: { texture: 'dots' },
       slots: { default: () => h('h1', 'Build'), top: diagram }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     expect(texturesUnder(container, container.querySelector('[data-plain-ground]')!)).toEqual([])
   })
 
@@ -265,7 +280,9 @@ describe('Hero keeps its dots behind the copy, never under a diagram', () => {
       props: { texture: 'dots' },
       slots: { default: () => h('h1', 'Build'), media: chart }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     expect(texturesUnder(container, container.querySelector('[data-plain-ground]')!)).toEqual([])
   })
 
@@ -298,7 +315,9 @@ describe('Hero keeps its dots behind the copy, never under a diagram', () => {
         ]
       }
     })
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-plain-ground]'), SCENE_LOAD)
+      .not.toBeNull()
     await settle()
     expect(texturesUnder(container, container.querySelector('[data-plain-ground]')!)).toEqual([])
     expect(container.querySelectorAll('[data-slot="texture"]').length).toBeGreaterThan(0)

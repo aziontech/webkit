@@ -576,6 +576,7 @@ describe('ChatMessage', () => {
     it('copies the text of the message when given no copy text', async () => {
       const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
       const { getByRole } = renderBuiltIn(800)
+      await vi.waitFor(() => expect(getByRole('button', { name: 'Copy' })).not.toBeDisabled())
       await userEvent.click(getByRole('button', { name: 'Copy' }))
       expect(write).toHaveBeenCalledWith('Open Real-Time Purge.')
     })

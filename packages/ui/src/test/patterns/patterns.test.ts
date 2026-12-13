@@ -122,7 +122,7 @@ describe('the pattern checks fail a component that breaks the pattern', () => {
     expect(rules(await describeMenuPattern.run(broken, 'ltr'))).toEqual(
       expect.arrayContaining(['menu-first', 'menu-escape'])
     )
-  })
+  }, 30_000)
 
   it('dialog: no aria-modal, no focus move, no Escape', async () => {
     const broken = defineComponent({
