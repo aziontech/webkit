@@ -41,3 +41,65 @@ test('passes catalog reads, bound props, empty defaults, brand names and non-tex
   )
   assert.deepEqual(found, [])
 })
+
+const MOCKUP = 'packages/ui/src/components/content/console-mockup'
+const VISUAL = 'packages/ui/src/assets/visuals/x-fragment.vue'
+
+test('the console mock-up check covers its SFCs, its lib modules and the visuals, never sample files or tests', () => {
+  assert.equal(appliesToBuiltInStrings(VISUAL), true)
+  assert.equal(appliesToBuiltInStrings(`${MOCKUP}/lib/deployment-steps.ts`), true)
+  assert.equal(appliesToBuiltInStrings(`${MOCKUP}/lib/sample-values.ts`), false)
+  assert.equal(appliesToBuiltInStrings(`${MOCKUP}/console-mockup.test.ts`), false)
+  assert.equal(appliesToBuiltInStrings('packages/ui/src/components/data/x/lib/rows.ts'), false)
+})
+
+test('flags console mock-up element text, value attributes and script strings', () => {
+  const found = scanBuiltInStrings(
+    sfc(
+      "  const ROWS = [{ name: 'storefront-prod', status: 'Deployed' }]\n  const hint = `Copy ${name}`",
+      '  <h3>Recent workloads</h3>\n  <MockupSelect value="Run Function" />\n  <Tag :label="frame.open ? \'Live\' : \'Paused\'" />'
+    ),
+    VISUAL
+  )
+  assert.deepEqual(found.sort(), [
+    'hardcoded-element-text',
+    'hardcoded-element-text',
+    'hardcoded-script-string',
+    'hardcoded-script-string',
+    'hardcoded-script-string',
+    'hardcoded-script-string'
+  ])
+  assert.deepEqual(
+    scanBuiltInStrings(
+      "export const LABELS = { build: 'Build started' }\n",
+      `${MOCKUP}/lib/steps.ts`
+    ),
+    ['hardcoded-script-string']
+  )
+})
+
+test('passes catalog reads, code, translate="no", class strings, data values and developer messages', () => {
+  const found = scanBuiltInStrings(
+    sfc(
+      [
+        "  import Tag from '../tag/tag.vue'",
+        "  const ROWS = computed(() => [{ name: 'storefront-prod', status: t('consoleMockup.deployed') }])",
+        "  const RING = 'inline-flex rounded-(--shape-button) ring-(--ring-color) data-pressed:ring-2'",
+        "  const ICON = 'az az-chevron-right'",
+        "  const HOST = 'https://shop.example.com/checkout'",
+        "  if (!ROWS) throw new Error('Rows are missing from the fragment')",
+        "  console.warn('The fragment has no rows yet')"
+      ].join('\n'),
+      [
+        "  <h3>{{ t('consoleMockup.recentWorkloads') }}</h3>",
+        '  <code>npm run build</code>',
+        '  <pre>Build finished in 18s</pre>',
+        '  <span translate="no">Hello World</span>',
+        '  <Select model-value="storefront-prod" />',
+        '  <span>Azion</span>'
+      ].join('\n')
+    ),
+    VISUAL
+  )
+  assert.deepEqual(found, [])
+})

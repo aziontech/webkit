@@ -259,7 +259,7 @@ function currentViolations() {
       for (const id of scanTokens(content)) keys.push(`${rel}::token:${id}`)
     }
     if (appliesToBuiltInStrings(rel)) {
-      for (const id of scanBuiltInStrings(content)) keys.push(`${rel}::i18n:${id}`)
+      for (const id of scanBuiltInStrings(content, rel)) keys.push(`${rel}::i18n:${id}`)
     }
     if (rel.endsWith('.vue')) {
       const result = collectSpecViolations(abs, ROOT, { requireSpec: true })

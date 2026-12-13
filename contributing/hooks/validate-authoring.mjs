@@ -119,8 +119,8 @@ async function main() {
   }
 
   if (appliesToBuiltInStrings(relPath)) {
-    const before = scanBuiltInStrings(baseline)
-    const after = scanBuiltInStrings(result)
+    const before = scanBuiltInStrings(baseline, relPath)
+    const after = scanBuiltInStrings(result, relPath)
     for (const id of Object.keys(STRING_MESSAGES)) {
       const added =
         after.filter((found) => found === id).length - before.filter((found) => found === id).length
