@@ -1,6 +1,7 @@
 import { readonly, type Ref } from 'vue'
 
 import { useCollectionBindings } from './composables/use-collection-bindings'
+import { useCollectionFilterable } from './composables/use-collection-filterable'
 import { useCollectionFilters } from './composables/use-collection-filters'
 import { useCollectionItems } from './composables/use-collection-items'
 import { useCollectionPreferences } from './composables/use-collection-preferences'
@@ -25,6 +26,7 @@ export function useCollection<T extends object, C extends CollectionColumn = Col
   const view = useCollectionItems(options, s, prefs.pageSize)
   const { pageKeys, applyPageSelection, ...selection } = useCollectionSelection(s, view)
   const filters = useCollectionFilters(options, s, view)
+  useCollectionFilterable(options, s)
   useCollectionUrl(options, s, prefs.pageSize, loadStored)
   const refresh = useCollectionServer(options, s, prefs.pageSize)
 

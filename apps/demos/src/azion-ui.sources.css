@@ -1315,6 +1315,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-chart-labelling/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-chart-labelling/use-chart-labelling.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/composables/use-collection-bindings.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-collection/composables/use-collection-filterable.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/composables/use-collection-filters.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/composables/use-collection-items.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/composables/use-collection-preferences.ts";

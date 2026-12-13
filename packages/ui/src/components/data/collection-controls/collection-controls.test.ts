@@ -7,6 +7,7 @@ import Default from '../../../../examples/collection-controls/default.vue'
 import Disabled from '../../../../examples/collection-controls/disabled.vue'
 import Loading from '../../../../examples/collection-controls/loading.vue'
 import Server from '../../../../examples/collection-controls/server.vue'
+import WithLeading from '../../../../examples/collection-controls/with-leading.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
@@ -139,6 +140,67 @@ describe('CollectionControls', () => {
     expect(view.emitted('download')).toBeUndefined()
   })
 
+  it('reads the reason in the tooltip of a disabled Download, and the label once it is enabled', async () => {
+    const user = userEvent.setup()
+    const off = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(0), preferencesProps }
+    })
+    await user.hover(off.getByRole('button', { name: 'Download CSV' }))
+    await waitFor(() =>
+      expect(document.body.querySelector('[role="tooltip"]')?.textContent).toContain(
+        'Nothing to download.'
+      )
+    )
+    off.unmount()
+
+    const on = mount()
+    await user.hover(on.getByRole('button', { name: 'Download CSV' }))
+    await waitFor(() =>
+      expect(document.body.querySelector('[role="tooltip"]')?.textContent).toContain('Download CSV')
+    )
+  })
+
+  it('keeps Clear filters at zero matches unless the page draws its own no-match state', () => {
+    const shown = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(0), preferencesProps }
+    })
+    expect(shown.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+    shown.unmount()
+
+    const hidden = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(0), preferencesProps, showClear: false }
+    })
+    expect(hidden.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+    hidden.unmount()
+
+    const matching = mount({ showClear: false })
+    expect(matching.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+  })
+
+  it('leaves Download out when showDownload is false', () => {
+    const view = mount({ showDownload: false })
+    expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
+    expect(view.queryByTestId('collection-controls__download')).toBeNull()
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+  })
+
+  it('renders the leading slot before the filter', () => {
+    const view = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(), preferencesProps },
+      slots: { leading: '<button type="button">Saved view</button>' }
+    })
+    const lead = view.getByRole('button', { name: 'Saved view' })
+    const filter = view.getByRole('combobox')
+    expect(lead.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('leads the row with a saved-view Select in the example', async () => {
+    const view = render(WithLeading)
+    await waitFor(() => expect(view.getAllByRole('row').length).toBeGreaterThan(1))
+    expect(view.getByRole('combobox', { name: 'View' })).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
+  })
+
   it('shows the reduced download of server mode: the page only, or none', async () => {
     const page = mount({ downloadScope: 'page' })
     expect(page.getByTestId('collection-controls').getAttribute('data-download-scope')).toBe('page')
@@ -219,7 +281,7 @@ describe('CollectionControls', () => {
   })
 
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, Server, Loading, Disabled]) {
+    for (const example of [Default, Server, Loading, Disabled, WithLeading]) {
       const view = render(example)
       await nextTick()
       await expectNoA11yViolations(view.container)

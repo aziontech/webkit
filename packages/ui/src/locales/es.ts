@@ -413,6 +413,12 @@ export const es: Messages = {
     loadFailed: 'El editor completo no se pudo cargar. Puedes seguir editando aquí.',
     tabHint: 'Pulsa Escape y luego Tab para salir del editor.'
   },
+  collection: {
+    filterRemoved: {
+      one: 'Filtro eliminado: esta lista no se puede filtrar por {properties}.',
+      other: 'Filtros eliminados: esta lista no se puede filtrar por {properties}.'
+    }
+  },
   collectionControls: {
     download: 'Descargar CSV',
     downloadPage: 'Descargar esta página como CSV',

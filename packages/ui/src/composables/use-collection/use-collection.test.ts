@@ -604,4 +604,63 @@ describe('useCollection — server mode', () => {
     await flush()
     expect(c.status.value).toBe('no-match')
   })
+
+  const announced = () => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
+
+  it('removes and announces the tokens on a property the server cannot filter', async () => {
+    const { fetch, calls } = server()
+    const c = setup({
+      fetch,
+      propertyFiltering: {
+        properties,
+        filterableKeys: ['status'],
+        defaultQuery: {
+          tokens: [
+            { propertyKey: 'status', operator: '=', value: 'Active' },
+            { propertyKey: 'requests', operator: '>', value: '10' }
+          ],
+          operation: 'and'
+        }
+      }
+    })
+    await flush()
+    expect(c.query.value.tokens).toEqual([
+      { propertyKey: 'status', operator: '=', value: 'Active' }
+    ])
+    expect(calls.every((call) => call.filter.tokens.every((t) => t.propertyKey === 'status'))).toBe(
+      true
+    )
+    expect(announced()).toBe('Filter removed: this list cannot be filtered by Requests.')
+    c.setQuery({
+      tokens: [{ value: 'edge', operator: ':' }],
+      operation: 'and',
+      groups: [
+        {
+          tokens: [
+            { propertyKey: 'requests', operator: '<', value: '5' },
+            { propertyKey: 'requests', operator: '>', value: '90' }
+          ],
+          operation: 'or'
+        }
+      ]
+    })
+    await flush()
+    expect(c.query.value).toEqual({ tokens: [{ value: 'edge', operator: ':' }], operation: 'and' })
+    expect(calls.at(-1)?.filter).toEqual({
+      tokens: [{ value: 'edge', operator: ':' }],
+      operation: 'and'
+    })
+    expect(announced()).toBe('Filters removed: this list cannot be filtered by Requests.')
+  })
+
+  it('keeps every token when filterableKeys is unset', async () => {
+    const { fetch } = server()
+    const query = {
+      tokens: [{ propertyKey: 'requests', operator: '>' as const, value: '10' }],
+      operation: 'and' as const
+    }
+    const c = setup({ fetch, propertyFiltering: { properties, defaultQuery: query } })
+    await flush()
+    expect(c.query.value).toEqual(query)
+  })
 })

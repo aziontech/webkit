@@ -33,6 +33,10 @@
     downloadScope?: CollectionControlsDownloadScope
     /** Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. */
     filterableKeys?: string[]
+    /** Keeps Clear filters and the match count beside the tokens when nothing matches; false when the page draws its own no-match state with Clear filters. */
+    showClear?: boolean
+    /** Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`. */
+    showDownload?: boolean
   }
 
   const props = withDefaults(defineProps<CollectionControlsProps>(), {
@@ -40,12 +44,19 @@
     loading: false,
     disabled: false,
     downloadScope: 'filtered',
-    filterableKeys: undefined
+    filterableKeys: undefined,
+    showClear: true,
+    showDownload: true
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
+  }>()
+
+  defineSlots<{
+    /** A control that leads the row, before the filter; it sizes itself and takes its own line when the row is narrow. */
+    leading(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -98,6 +109,10 @@
     return ''
   })
 
+  const clearShown = computed<boolean>(
+    () => props.showClear || props.loading || props.propertyFilterProps.totalCount > 0
+  )
+
   const onRefresh = (event: MouseEvent): void => emit('refresh', event)
 
   const onDownload = (event: MouseEvent): void => {
@@ -115,47 +130,53 @@
     :data-download-scope="downloadScope"
     :class="cn('flex min-w-0 flex-col gap-(--spacing-2xs)', normalizeClass(attrs.class))"
   >
-    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
-      <div class="flex min-w-0 grow">
-        <PropertyFilter
-          v-bind="filterBinding"
-          :data-testid="`${testId}__filter`"
-          :show-clear="loading || propertyFilterProps.totalCount > 0"
-          :placeholder="label"
-          :aria-label="label"
-          :aria-describedby="unavailable ? noteId : undefined"
-          :disabled="disabled"
-        />
-      </div>
-      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-        <LazyTooltip :content="t('tableRefreshButton.label')">
-          <IconButton
-            :data-testid="`${testId}__refresh`"
-            icon="az az-refresh"
-            variant="outline"
-            size="medium"
-            :loading="loading"
-            :aria-label="t('tableRefreshButton.label')"
-            @click="onRefresh"
+    <div class="flex min-w-0 flex-wrap items-start gap-(--spacing-xs)">
+      <slot name="leading" />
+      <div class="flex min-w-0 flex-1 basis-(--container-3xs) items-start gap-(--layout-group-gap)">
+        <div class="flex min-w-0 grow">
+          <PropertyFilter
+            v-bind="filterBinding"
+            :data-testid="`${testId}__filter`"
+            :show-clear="clearShown"
+            :placeholder="label"
+            :aria-label="label"
+            :aria-describedby="unavailable ? noteId : undefined"
+            :disabled="disabled"
           />
-        </LazyTooltip>
-        <LazyTooltip :content="downloadLabel">
-          <IconButton
-            :data-testid="`${testId}__download`"
-            icon="az az-download"
-            variant="outline"
-            size="medium"
-            :disabled="downloadReason !== ''"
-            :disabled-reason="downloadReason"
-            :aria-label="downloadLabel"
-            @click="onDownload"
+        </div>
+        <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+          <LazyTooltip :content="t('tableRefreshButton.label')">
+            <IconButton
+              :data-testid="`${testId}__refresh`"
+              icon="az az-refresh"
+              variant="outline"
+              size="medium"
+              :loading="loading"
+              :aria-label="t('tableRefreshButton.label')"
+              @click="onRefresh"
+            />
+          </LazyTooltip>
+          <LazyTooltip
+            v-if="showDownload"
+            :content="downloadReason || downloadLabel"
+          >
+            <IconButton
+              :data-testid="`${testId}__download`"
+              icon="az az-download"
+              variant="outline"
+              size="medium"
+              :disabled="downloadReason !== ''"
+              :disabled-reason="downloadReason"
+              :aria-label="downloadLabel"
+              @click="onDownload"
+            />
+          </LazyTooltip>
+          <CollectionPreferences
+            v-bind="preferencesProps"
+            :data-testid="`${testId}__preferences`"
+            :disabled="disabled"
           />
-        </LazyTooltip>
-        <CollectionPreferences
-          v-bind="preferencesProps"
-          :data-testid="`${testId}__preferences`"
-          :disabled="disabled"
-        />
+        </div>
       </div>
     </div>
     <p

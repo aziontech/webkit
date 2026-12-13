@@ -82,6 +82,8 @@ export interface UseCollectionOptions<
     showOperations?: boolean
     /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */
     freeText?: boolean
+    /** Property keys the data source can filter (server mode). A token on another property is removed from the query and the removal is announced. Unset, every property filters. */
+    filterableKeys?: MaybeRefOrGetter<readonly string[]>
   }
   /** Sorting: initial state, several columns at once, custom comparators by column id. */
   sorting?: {

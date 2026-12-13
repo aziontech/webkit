@@ -6723,3 +6723,11 @@ Budget-raise: plan-comparison-section 44.15 KB → 44.2 KB (measured 44.15 KB): 
 Budget-raise: chart 27.6 KB → 27.65 KB (measured 27.60 KB): the category-axis stride search steps through the labels it keeps instead of filtering every label on each try (chart-10k mount 2049 → 210 ms), and the empty and failed placeholder ghost grows from a zero basis so GaugeChart keeps one height across its load states.
 
 Budget-raise: bar-list 9.7 KB → 9.75 KB (measured 9.70 KB): the shared chart placeholder ghost grows from a zero basis (`grow basis-0`), so a chart keeps one height across its loading, empty and failed states, through the ChartPlaceholder it renders.
+
+## Collection controls follow-ups (2026-12-13)
+
+Budget-raise: use-collection 6.75 KB → 8.25 KB (measured 8.22 KB): `propertyFiltering.filterableKeys` removes a token on a property the server cannot filter and announces the removal in the active locale, so the composable now loads `useTranslate`, `useAnnouncer` and the `collection.filterRemoved` message (F12-CO-2 follow-up).
+
+Budget-raise: collection-controls 54 KB → 54.1 KB (measured 54.04 KB): the `leading` slot, `showClear` (Clear filters stays at zero matches) and `showDownload`, and the disabled Download's tooltip that reads its reason (F12-CO-7 follow-ups).
+
+Budget-raise: config-provider 17 KB → 17.05 KB (measured 17.03 KB), locales-pt-BR 15.4 KB → 15.45 KB (measured 15.42 KB), locales-es 15.55 KB → 15.6 KB (measured 15.55 KB): the catalogs gain the `collection.filterRemoved` plural message that announces a removed filter (F12-CO-2 follow-up).

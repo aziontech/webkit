@@ -413,6 +413,12 @@ export const ptBR: Messages = {
     loadFailed: 'O editor completo não carregou. Você pode continuar editando aqui.',
     tabHint: 'Pressione Escape e depois Tab para sair do editor.'
   },
+  collection: {
+    filterRemoved: {
+      one: 'Filtro removido: esta lista não pode ser filtrada por {properties}.',
+      other: 'Filtros removidos: esta lista não pode ser filtrada por {properties}.'
+    }
+  },
   collectionControls: {
     download: 'Baixar CSV',
     downloadPage: 'Baixar esta página como CSV',

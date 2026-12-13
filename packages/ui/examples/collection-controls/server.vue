@@ -27,15 +27,13 @@
     { accessorKey: 'owner', header: 'Owner' }
   ]
 
+  const filterableKeys = ['type']
+
   const fetchConnectors = async (
     params: CollectionFetchParams
   ): Promise<CollectionFetchResult<Connector>> => {
-    const supported = {
-      ...params.filter,
-      tokens: params.filter.tokens.filter((token) => token.propertyKey !== 'owner')
-    }
     const matching = records.filter((record) =>
-      matchesQuery(record, supported, [{ key: 'type', label: 'Type' }], ['name'])
+      matchesQuery(record, params.filter, [{ key: 'type', label: 'Type' }], ['name'])
     )
     const start = (params.page - 1) * params.pageSize
     return { items: matching.slice(start, start + params.pageSize), total: matching.length }
@@ -48,7 +46,8 @@
       properties: [
         { key: 'type', label: 'Type', options: [{ value: 'HTTP' }, { value: 'Object Storage' }] },
         { key: 'owner', label: 'Owner' }
-      ]
+      ],
+      filterableKeys
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] }
   })
@@ -64,7 +63,7 @@
       label="Filter connectors"
       :loading="loading"
       download-scope="page"
-      :filterable-keys="['type']"
+      :filterable-keys="filterableKeys"
       @refresh="refresh()"
       @download="tableEl?.exportCsv({ filename: 'connectors.csv' })"
     />
