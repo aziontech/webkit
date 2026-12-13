@@ -31,20 +31,20 @@
       value: 'request',
       label: t('consoleMockup.request'),
       rules: [
-        { name: t('consoleMockup.maintenancePage'), status: t('consoleMockup.inactive') },
-        { name: t('consoleMockup.redirectWww'), status: t('consoleMockup.active') },
-        { name: t('consoleMockup.apiGateway'), status: t('consoleMockup.active') },
-        { name: t('consoleMockup.docsRewrite'), status: t('consoleMockup.active') },
-        { name: t('consoleMockup.addRemotePortHeader'), status: t('consoleMockup.active') }
+        { name: t('consoleMockup.maintenancePage'), active: false },
+        { name: t('consoleMockup.redirectWww'), active: true },
+        { name: t('consoleMockup.apiGateway'), active: true },
+        { name: t('consoleMockup.docsRewrite'), active: true },
+        { name: t('consoleMockup.addRemotePortHeader'), active: true }
       ]
     },
     {
       value: 'response',
       label: t('consoleMockup.response'),
       rules: [
-        { name: t('consoleMockup.cacheBypass'), status: t('consoleMockup.active') },
-        { name: t('consoleMockup.securityHeaders'), status: t('consoleMockup.active') },
-        { name: t('consoleMockup.compressAssets'), status: t('consoleMockup.inactive') }
+        { name: t('consoleMockup.cacheBypass'), active: true },
+        { name: t('consoleMockup.securityHeaders'), active: true },
+        { name: t('consoleMockup.compressAssets'), active: false }
       ]
     }
   ])
@@ -171,10 +171,10 @@
                     </Table.Cell>
                     <Table.Cell class="w-24 flex-none!">
                       <Tag
-                        :label="rule.status"
-                        :severity="
-                          rule.status === t('consoleMockup.active') ? 'success' : 'neutral'
+                        :label="
+                          rule.active ? t('consoleMockup.active') : t('consoleMockup.inactive')
                         "
+                        :severity="rule.active ? 'success' : 'neutral'"
                         size="medium"
                       />
                     </Table.Cell>
