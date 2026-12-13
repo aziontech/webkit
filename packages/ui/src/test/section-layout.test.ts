@@ -1,7 +1,7 @@
 import './reflow.css'
 
-import { render } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { render, waitFor } from '@testing-library/vue'
+import { afterEach, describe, expect, it } from 'vitest'
 import { commands, page } from 'vitest/browser'
 import type { Component } from 'vue'
 
@@ -19,7 +19,7 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve
 
 async function mountAt(component: Component, width: number) {
   await page.viewport(width, 900)
-  await vi.waitFor(() => expect(window.matchMedia(`(width: ${width}px)`).matches).toBe(true))
+  await waitFor(() => expect(window.matchMedia(`(width: ${width}px)`).matches).toBe(true))
   const view = render(component)
   await frame()
   await frame()
@@ -82,7 +82,7 @@ describe('page section layouts (styled)', () => {
 
   it('MediaSplitSection insets an illustration inside its media cell', async () => {
     const root = await mountAt(MediaSplitProductMedia, 390)
-    const art = await vi.waitFor(() => {
+    const art = await waitFor(() => {
       const found = root.querySelector('svg[data-testid="illustration"]')
       expect(found).not.toBeNull()
       return found!
@@ -95,7 +95,7 @@ describe('page section layouts (styled)', () => {
 
   it('MediaSplitSection keeps the whole vertical console scene inside its frame on desktop', async () => {
     const root = await mountAt(MediaSplitVertical, 1280)
-    const cards = await vi.waitFor(() => {
+    const cards = await waitFor(() => {
       const found = Array.from(root.querySelectorAll('[class*="rounded-(--shape-card)"]')).filter(
         visible
       )
@@ -103,7 +103,7 @@ describe('page section layouts (styled)', () => {
       return found
     })
     const cell = cards[0]!.closest<HTMLElement>('[class*="group/media"]')!
-    await vi.waitFor(() => {
+    await waitFor(() => {
       for (const card of cards) {
         expect(box(card).bottom, card.textContent ?? '').toBeLessThanOrEqual(box(cell).bottom)
       }
@@ -132,7 +132,7 @@ describe('page section layouts (styled)', () => {
 
   it('HeroSection draws its topology inside the screen on a phone', async () => {
     const root = await mountAt(HeroTopology, 390)
-    const cards = await vi.waitFor(() => {
+    const cards = await waitFor(() => {
       const found = Array.from(root.querySelectorAll('[data-testid="flow-diagram-node"]')).filter(
         visible
       )
