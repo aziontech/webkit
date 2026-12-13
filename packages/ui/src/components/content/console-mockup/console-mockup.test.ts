@@ -3,6 +3,7 @@ import { render, within } from '@testing-library/vue'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import {
+  type Component,
   computed,
   createSSRApp,
   defineComponent,
@@ -20,6 +21,7 @@ import Types from '../../../../examples/console-mockup/variants.vue'
 import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser-fragment.vue'
 import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
 import { createMessageHelpers } from '../../../composables/use-translate'
+import type { Messages } from '../../../i18n/types'
 import { consoleMockup } from '../../../locales/console-mockup/en'
 import { consoleMockupEs } from '../../../locales/console-mockup/es'
 import { consoleMockupPtBR } from '../../../locales/console-mockup/pt-BR'
@@ -797,7 +799,7 @@ describe('ConsoleMockup', () => {
   })
 
   describe('internationalization', () => {
-    const localized = (locale: string, catalog: object, child: object, props = {}) =>
+    const localized = (locale: string, catalog: Messages, child: Component, props = {}) =>
       defineComponent({
         components: { ConfigProvider },
         setup: () => () =>

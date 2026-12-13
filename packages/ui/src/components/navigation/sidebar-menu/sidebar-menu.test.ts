@@ -142,12 +142,12 @@ const NESTED: SidebarMenuGroupNode[] = [
   }
 ]
 
-const nested = (backProps = '') =>
+const nested = (backProps = '', props: Record<string, unknown> = {}) =>
   defineComponent({
     components: COMPONENTS,
-    setup: () => ({ groups: NESTED }),
+    setup: () => ({ groups: NESTED, props }),
     template: `
-      <SidebarMenu :groups="groups" aria-label="Console navigation">
+      <SidebarMenu v-bind="props" :groups="groups" aria-label="Console navigation">
         <SidebarMenuBack ${backProps} />
       </SidebarMenu>
     `
@@ -735,9 +735,11 @@ describe('SidebarMenu', () => {
 
     it('a link Back moves into a drilled level and follows its link instead of popping', async () => {
       const paths: string[][] = []
-      const view = render(nested('href="/docs" label="Documentation"'), {
-        props: { 'onUpdate:path': (value: string[]) => paths.push(value) }
-      })
+      const view = render(
+        nested('href="/docs" label="Documentation"', {
+          'onUpdate:path': (value: string[]) => paths.push(value)
+        })
+      )
 
       expect(view.getByRole('link', { name: 'Back to Documentation' })).toBeTruthy()
 
