@@ -185,7 +185,9 @@
         >
           <div class="flex flex-col gap-(--spacing-sm) pt-(--spacing-md)">
             <span class="flex items-center gap-(--spacing-sm)">
-              <span class="text-body-sm text-(--text-default) capitalize">and</span>
+              <span class="text-body-sm text-(--text-default) capitalize">{{
+                t('consoleMockup.and')
+              }}</span>
               <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
               <IconButton
                 icon="az az-trash"

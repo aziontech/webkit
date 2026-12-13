@@ -106,8 +106,8 @@
             <span class="flex-1 bg-(--bg-selected)" />
           </div>
           <div class="flex items-center justify-between text-label-sm text-(--text-muted)">
-            <span>v41 live · 85%</span>
-            <span>v42 canary · 15%</span>
+            <span>{{ t('consoleMockup.trafficLiveShare', { version: 'v41', share: 85 }) }}</span>
+            <span>{{ t('consoleMockup.trafficCanaryShare', { version: 'v42', share: 15 }) }}</span>
           </div>
         </div>
       </ConsoleMockupShellItem>

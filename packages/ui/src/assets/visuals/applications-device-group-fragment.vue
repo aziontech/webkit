@@ -73,9 +73,7 @@
             <span class="text-heading-2xs text-(--text-default)">{{
               t('consoleMockup.appVersionGeneral')
             }}</span>
-            <Hint
-              content="Names the group in the rules that reference it, so renaming it later means revisiting every rule that uses it."
-            />
+            <Hint :content="t('consoleMockup.deviceGroupNameHint')" />
           </div>
           <div class="flex flex-col gap-(--spacing-xs)">
             <FieldLabel for="device-group-name">{{ t('consoleMockup.name') }}</FieldLabel>
@@ -99,9 +97,7 @@
             <span class="text-heading-2xs text-(--text-default)">{{
               t('consoleMockup.matchUserAgent')
             }}</span>
-            <Hint
-              content="Every request whose User-Agent header matches this expression belongs to the group."
-            />
+            <Hint :content="t('consoleMockup.deviceGroupExpressionHint')" />
           </div>
           <div class="flex flex-col gap-(--spacing-xs)">
             <FieldLabel for="device-group-expression">{{

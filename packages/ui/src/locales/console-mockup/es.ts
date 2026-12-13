@@ -718,6 +718,14 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     networkShieldModuleDescription:
       'Crea listas para configurar un perímetro de seguridad programable para el tráfico entrante y saliente.',
     webApplicationFirewall: 'Web Application Firewall',
-    wafModuleDescription: 'Proteja las aplicaciones contra amenazas y ataques.'
+    wafModuleDescription: 'Proteja las aplicaciones contra amenazas y ataques.',
+    deviceGroupNameHint:
+      'Identifica el grupo en las reglas que lo referencian, así que renombrarlo después implica revisar todas las reglas que lo usan.',
+    deviceGroupExpressionHint:
+      'Toda solicitud cuyo encabezado User-Agent coincide con esta expresión pertenece al grupo.',
+    rootRecordHint: 'Usa @ para crear un registro para el dominio raíz.',
+    ttlSecondsLabel: 'TTL (segundos)',
+    trafficLiveShare: '{version} en vivo · {share}%',
+    trafficCanaryShare: '{version} canary · {share}%'
   }
 }

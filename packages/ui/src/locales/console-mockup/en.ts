@@ -698,5 +698,13 @@ export const consoleMockup = {
   networkShieldModuleDescription:
     'Create lists to configure a programmable security perimeter for inbound and outbound traffic.',
   webApplicationFirewall: 'Web Application Firewall',
-  wafModuleDescription: 'Protect applications against threats and attacks.'
+  wafModuleDescription: 'Protect applications against threats and attacks.',
+  deviceGroupNameHint:
+    'Names the group in the rules that reference it, so renaming it later means revisiting every rule that uses it.',
+  deviceGroupExpressionHint:
+    'Every request whose User-Agent header matches this expression belongs to the group.',
+  rootRecordHint: 'Use @ to create a record for the root domain.',
+  ttlSecondsLabel: 'TTL (seconds)',
+  trafficLiveShare: '{version} live · {share}%',
+  trafficCanaryShare: '{version} canary · {share}%'
 } as const

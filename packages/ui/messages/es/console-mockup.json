@@ -630,5 +630,11 @@
   "consoleMockup.ddosModuleDescription": "Mitigue ataques DDoS grandes y complejos en las capas de red, transporte, presentación y aplicación.",
   "consoleMockup.networkShieldModuleDescription": "Crea listas para configurar un perímetro de seguridad programable para el tráfico entrante y saliente.",
   "consoleMockup.webApplicationFirewall": "Web Application Firewall",
-  "consoleMockup.wafModuleDescription": "Proteja las aplicaciones contra amenazas y ataques."
+  "consoleMockup.wafModuleDescription": "Proteja las aplicaciones contra amenazas y ataques.",
+  "consoleMockup.deviceGroupNameHint": "Identifica el grupo en las reglas que lo referencian, así que renombrarlo después implica revisar todas las reglas que lo usan.",
+  "consoleMockup.deviceGroupExpressionHint": "Toda solicitud cuyo encabezado User-Agent coincide con esta expresión pertenece al grupo.",
+  "consoleMockup.rootRecordHint": "Usa @ para crear un registro para el dominio raíz.",
+  "consoleMockup.ttlSecondsLabel": "TTL (segundos)",
+  "consoleMockup.trafficLiveShare": "{version} en vivo · {share}%",
+  "consoleMockup.trafficCanaryShare": "{version} canary · {share}%"
 }

@@ -137,7 +137,7 @@
             />
             <InputGroupAddon>.example.com</InputGroupAddon>
           </InputGroupRoot>
-          <FieldDescription>Use @ to create a record for the root domain.</FieldDescription>
+          <FieldDescription>{{ t('consoleMockup.rootRecordHint') }}</FieldDescription>
         </div>
       </ConsoleMockupShellItem>
 
@@ -173,7 +173,9 @@
 
       <ConsoleMockupShellItem :order="2">
         <div class="flex flex-col gap-(--spacing-xs)">
-          <FieldLabel for="edge-dns-record-ttl">TTL (seconds)</FieldLabel>
+          <FieldLabel for="edge-dns-record-ttl">{{
+            t('consoleMockup.ttlSecondsLabel')
+          }}</FieldLabel>
           <NumberInput
             id="edge-dns-record-ttl"
             :model-value="3600"
