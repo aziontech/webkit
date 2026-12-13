@@ -9,6 +9,7 @@
   } from '@aziontech/ui/console-layout-root'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
+  import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { computed } from 'vue'
 
@@ -57,6 +58,14 @@
     selected?: boolean
   }
 
+  /** The status page's summary at the foot of the account menu. */
+  export interface ShellConsoleSystemStatus {
+    /** Colour meaning of the summary: success while every system is up. */
+    severity: StatusIndicatorSeverity
+    /** The summary, a short state such as All systems operational. */
+    label: string
+  }
+
   export type ShellConsoleLabels = Partial<ConsoleCopy>
 
   export interface ShellConsoleProps {
@@ -70,7 +79,7 @@
     breadcrumbs?: BreadcrumbItemData[]
     /** Where Create links when it has no menu. */
     createHref?: string
-    /** Where Agent links. */
+    /** Where Agent links; empty leaves Agent out, for a console with no assistant. */
     agentHref?: string
     /** Entries of the Create menu; empty keeps Create a single link to createHref. */
     createItems?: ShellConsoleCreateItem[]
@@ -82,6 +91,8 @@
     account?: ConsoleLayoutAccount
     /** The pages the search palette lists under Recents. Left out, the sample renders. */
     recents?: ShellConsoleRecent[]
+    /** The system status at the account menu's foot. Left out, All systems operational renders; null leaves the foot out. */
+    systemStatus?: ShellConsoleSystemStatus | null
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellConsoleLabels
   }
@@ -98,6 +109,7 @@
     docsHref: '',
     account: () => sampleAccount,
     recents: () => sampleRecents,
+    systemStatus: undefined,
     labels: () => ({})
   })
 
@@ -133,6 +145,12 @@
 
   const currentId = computed(
     () => props.activeKey || (props.navigation === sampleNavigation ? 'applications' : '')
+  )
+
+  const status = computed<ShellConsoleSystemStatus | null>(() =>
+    props.systemStatus === undefined
+      ? { severity: 'success', label: copy.value.systemsOperational }
+      : props.systemStatus
   )
 
   const accountMenuItems = computed<ShellConsoleAccountItem[]>(
@@ -256,6 +274,7 @@
         :account="account"
         :items="accountMenuItems"
         :docs-href="docsHref"
+        :system-status="status"
         :labels="labels"
       />
     </template>

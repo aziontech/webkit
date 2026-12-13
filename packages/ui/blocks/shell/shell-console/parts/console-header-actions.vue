@@ -15,7 +15,7 @@
       compact?: boolean
       /** Where Create links when it has no menu. */
       createHref?: string
-      /** Where Agent links. */
+      /** Where Agent links; empty leaves Agent out. */
       agentHref?: string
       /** Entries of the Create menu; empty keeps Create a single link. */
       createItems?: ShellConsoleCreateItem[]
@@ -101,24 +101,26 @@
     :href="createHref"
   />
 
-  <Tooltip
-    v-if="compact"
-    :content="copy.agent"
-    side="bottom"
-  >
-    <IconButton
-      icon="az az-ask-azion"
-      variant="outline"
+  <template v-if="agentHref">
+    <Tooltip
+      v-if="compact"
+      :content="copy.agent"
+      side="bottom"
+    >
+      <IconButton
+        icon="az az-ask-azion"
+        variant="outline"
+        size="medium"
+        :aria-label="copy.agent"
+        :href="agentHref"
+      />
+    </Tooltip>
+    <HighlightButton
+      v-else
+      :label="copy.agent"
       size="medium"
-      :aria-label="copy.agent"
+      icon="az az-ask-azion"
       :href="agentHref"
     />
-  </Tooltip>
-  <HighlightButton
-    v-else
-    :label="copy.agent"
-    size="medium"
-    icon="az az-ask-azion"
-    :href="agentHref"
-  />
+  </template>
 </template>

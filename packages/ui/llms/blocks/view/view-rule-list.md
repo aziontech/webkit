@@ -84,6 +84,7 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `saveError`         | `string`                      | Why the save failed, shown at the top of the review dialog; Save reads Save again.                           |
 | `readonly`          | `boolean`                     | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add. |
 | `readonlyReason`    | `string`                      | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line.                       |
+| `showStatus`        | `boolean`                     | Whether the rules carry a status the user can switch (default `true`); `false` drops the Status column.      |
 | `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                              |
 | `defaultSearch`     | `string`                      | The search the list opens with.                                                                              |
 | `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                             |
@@ -163,10 +164,13 @@ keeps the draft: pass `saveError` and the review dialog stays open on Save again
 
 Reduced states the page handles:
 
-- **No `active` on the response.** Without it the list cannot turn a rule off: drop the Status
-  column and the switch from the copied page instead of showing switches that save nothing.
-- **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
-  the request phase because its `order` is lowest.
+- **No `active` on the response.** Without it the list cannot turn a rule off: pass
+  `show-status` as `false`, which drops the Status column and the switch, the sentence about
+  turning a rule off and every status line of the review, instead of showing switches that save
+  nothing (NoStatus).
+- **A locked rule.** v6 names no lock, so pass every rule with `locked: false`: nothing is pinned
+  first and every rule moves; the Default rule still leads the request phase because its `order`
+  is lowest (NoStatus).
 - **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names
   the version and what to do instead (Readonly). Which versions cannot change is the app's
   call: the v6 version states have no single "locked" flag (`API_V6_GAPS.md` in the Azion UI
@@ -226,6 +230,7 @@ Reduced states the page handles:
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
+- NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -248,6 +253,7 @@ Reduced states the page handles:
 - `LoadError` — The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.
 - `EditRule` — The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.
 - `Readonly` — The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.
+- `NoStatus` — An API with no `active` field and no locked rule: `show-status` is false and every rule is unlocked, so the tables have no Status column or switch, the description drops the sentence about turning a rule off, no rule carries the Default tag, and every rule moves, the first one included. Moves still raise the SaveBar and the review lists only moves.
 
 Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.
 

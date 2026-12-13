@@ -91,6 +91,8 @@
     readonly?: boolean
     /** Why the rules cannot change, shown in the read-only notice. Empty uses a generic line. */
     readonlyReason?: string
+    /** Whether the rules carry a status the user can switch; off drops the Status column, for an API with no active field. */
+    showStatus?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: RuleListLabels
   }
@@ -107,6 +109,7 @@
     saveError: '',
     readonly: false,
     readonlyReason: '',
+    showStatus: true,
     labels: () => ({})
   })
 
@@ -144,7 +147,12 @@
     draft,
     source,
     PHASES,
-    () => (props.readonly ? [] : props.defaultEdits),
+    () =>
+      props.readonly
+        ? []
+        : props.defaultEdits.map((edit) =>
+            props.showStatus ? edit : { ...edit, active: undefined }
+          ),
     copy
   )
 
@@ -194,10 +202,12 @@
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useMediaQuery('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value, copy.value, props.readonly))
+  const columns = computed(() =>
+    ruleColumns(narrow.value, copy.value, props.readonly, props.showStatus)
+  )
 
   const setActive = (item: RuleListRule, value: boolean) => {
-    if (!props.readonly) item.active = value
+    if (!props.readonly && props.showStatus) item.active = value
   }
 
   const discard = () => {
@@ -258,7 +268,7 @@
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         :title="copy.title"
-        :description="pageDescription(subject, copy, readonly)"
+        :description="pageDescription(subject, copy, readonly || !showStatus)"
         size="small"
       >
         <template

@@ -89,6 +89,10 @@ export const sampleApplicationRules: RuleListRule[] = [
   }
 ]
 
+export const sampleUnlockedApplicationRules: RuleListRule[] = sampleApplicationRules.filter(
+  (rule) => !rule.locked
+)
+
 export const sampleFirewallRules: RuleListRule[] = [
   {
     id: 'fw-office',

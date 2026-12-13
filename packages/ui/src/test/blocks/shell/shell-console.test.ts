@@ -10,6 +10,7 @@ import AccountSwitch from '../../../../blocks/shell/shell-console/variants/accou
 import AccountSwitchError from '../../../../blocks/shell/shell-console/variants/account-switch-error.vue'
 import AgentHistory from '../../../../blocks/shell/shell-console/variants/agent-history.vue'
 import DetailPage from '../../../../blocks/shell/shell-console/variants/detail-page.vue'
+import NoAgent from '../../../../blocks/shell/shell-console/variants/no-agent.vue'
 import Notifications from '../../../../blocks/shell/shell-console/variants/notifications.vue'
 import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.vue'
 import type { ConversationHistoryItem } from '../../../components/ai/conversation-history/conversation-history.vue'
@@ -250,6 +251,39 @@ describe('shell/shell-console sign-out', () => {
     const calls = view.emitted('sign-out') as [Event][]
     expect(calls).toHaveLength(1)
     expect(calls[0][0]).toBeInstanceOf(MouseEvent)
+  })
+})
+
+describe('shell/shell-console#NoAgent', () => {
+  const openAccountMenu = async (component: object, props: Record<string, unknown> = {}) => {
+    const host = document.body.appendChild(document.createElement('div'))
+    host.style.width = '1280px'
+    const view = render(component, { container: host, props })
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    const menu = await waitFor(() => within(document.body).getByRole('menu'))
+    return { view, menu }
+  }
+
+  it('leaves Agent and the system status out, and keeps Create and the account menu', async () => {
+    const { view, menu } = await openAccountMenu(NoAgent)
+    expect(view.queryByRole('link', { name: 'Agent' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Agent' })).toBeNull()
+    expect(view.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/create')
+    expect(within(menu).getByRole('menuitem', { name: 'Upgrade to Pro' })).toBeTruthy()
+    expect(menu.textContent).not.toContain('All systems operational')
+    expect(document.querySelector('[data-testid="status-indicator"]')).toBeNull()
+  })
+
+  it('shows the status page summary it is given at the menu foot', async () => {
+    const { menu } = await openAccountMenu(ConsoleShell, {
+      systemStatus: { severity: 'warning', label: 'Degraded performance' }
+    })
+    expect(menu.textContent).toContain('Degraded performance')
+    expect(menu.textContent).not.toContain('All systems operational')
+    expect(
+      menu.querySelector('[data-testid="status-indicator"]')?.getAttribute('data-severity')
+    ).toBe('warning')
   })
 })
 

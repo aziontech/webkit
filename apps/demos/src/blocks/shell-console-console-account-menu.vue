@@ -6,7 +6,7 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
-  import type { ShellConsoleAccountItem } from './shell-console.vue'
+  import type { ShellConsoleAccountItem, ShellConsoleSystemStatus } from './shell-console.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -16,10 +16,12 @@
       items: ShellConsoleAccountItem[]
       /** Where the Docs item links; empty keeps it a plain item. */
       docsHref?: string
+      /** The status summary at the foot; null leaves the foot out. */
+      systemStatus?: ShellConsoleSystemStatus | null
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ConsoleCopy>
     }>(),
-    { docsHref: '', labels: () => ({}) }
+    { docsHref: '', systemStatus: null, labels: () => ({}) }
   )
 
   const { mode: theme } = useColorMode()
@@ -115,10 +117,13 @@
         />
       </template>
     </DropdownMenu.Item>
-    <div class="flex justify-center px-(--spacing-xs) py-(--spacing-2xs)">
+    <div
+      v-if="systemStatus"
+      class="flex justify-center px-(--spacing-xs) py-(--spacing-2xs)"
+    >
       <StatusIndicator
-        severity="success"
-        :label="copy.systemsOperational"
+        :severity="systemStatus.severity"
+        :label="systemStatus.label"
       />
     </div>
   </DropdownMenu.Group>

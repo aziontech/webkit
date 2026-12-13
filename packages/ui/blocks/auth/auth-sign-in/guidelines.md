@@ -51,7 +51,7 @@ The one place for every outcome no field can fix. It sits under the card heading
 - **503** (`ServiceUnavailable`) and **no response** (`Timeout`): `warning`, with **Retry** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
 - **429** (`RateLimited`): `warning`, with **Retry**: the credentials are kept and the same request works after a minute.
 - **Locked account** (`Locked`): `danger`, no Retry, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
-- **Expired reset link** (`link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
+- **Expired reset link** (`LinkExpired`, `link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
 - **500** (`ServerError`): `danger`, with **Retry**. Tied to no field, so where the console would toast, the card keeps it.
 - **409** (`EmailAlreadyRegistered`): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
 - **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Account created. We sent a verification link to jane.doe@example.com.`
@@ -391,6 +391,7 @@ To go live, render the block from the route that owns the session and pass what 
 - RejectedToken: `error="rejected"`, the card after a 401: no notice; the cleared field is `invalid` with the reason in its `Field.Error` and focused (section R).
 - Locked: `error="locked"`, the password step after the account was locked: a danger notice that says how to unlock it, no Retry, the credentials kept.
 - RateLimited: `error="rate-limited"`, a 429 on Sign in: a warning notice with Retry, the credentials kept.
+- LinkExpired: `step="reset"` and `notice="link-expired"`, a reset link that expired or was already used: the reset step with a warning notice under the heading that asks for the email so a new link goes out; the field starts empty, and Send reset link emits `reset-request` `(event, email)`.
 - Invite: the invite screen (section S) on `sampleInvitation`: the heading names the account, the lead the inviter, address and role; the read-only address, Full name and a new password with its requirements; Accept invitation emits `accept`. With `loading` the fieldset locks and the button spins; with `error` a danger notice with Retry shows over the kept entries.
 - InviteExpired: `expiredInvitation`, no form: the warning notice names who to ask and Return to sign in is the one action; no footer prompt.
 - NoAccessToken: `error="no-access"`, the card after a 403: no notice; the cleared field is `invalid`, its `Field.Error` asks for a token with access, and it is focused (section R).

@@ -190,13 +190,20 @@ const readonlyColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => 
     : [nameColumn, descriptionColumn, statusColumn, modifiedColumn]
 }
 
-export const ruleColumns = (narrow: boolean, copy: RuleListCopy, readonly = false) =>
-  readonly ? readonlyColumns(narrow, copy) : editableColumns(narrow, copy)
+export const ruleColumns = (
+  narrow: boolean,
+  copy: RuleListCopy,
+  readonly = false,
+  showStatus = true
+) => {
+  const columns = readonly ? readonlyColumns(narrow, copy) : editableColumns(narrow, copy)
+  return showStatus ? columns : columns.filter((column) => column.id !== 'status')
+}
 
-export const pageDescription = (subject: string, copy: RuleListCopy, readonly = false) => {
+export const pageDescription = (subject: string, copy: RuleListCopy, fixedStatus = false) => {
   if (subject === 'firewall')
-    return readonly ? copy.descriptionFirewallReadonly : copy.descriptionFirewall
-  return readonly ? copy.descriptionApplicationReadonly : copy.descriptionApplication
+    return fixedStatus ? copy.descriptionFirewallReadonly : copy.descriptionFirewall
+  return fixedStatus ? copy.descriptionApplicationReadonly : copy.descriptionApplication
 }
 
 export const phaseCount = (

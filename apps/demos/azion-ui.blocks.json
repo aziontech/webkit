@@ -4464,7 +4464,7 @@
             "../console-copy": "./shell-console.console-copy",
             "../shell-console.vue": "./shell-console.vue"
           },
-          "checksum": "sha256:f27813a46297a352ffca0cfe43abbb6906f09910b35c68346b0ba8ae5fc357f1"
+          "checksum": "sha256:3d8ec4a33716c73ee3b54ce21f694293943625b8230b6f7867625c5f5533ac28"
         },
         {
           "path": "src/blocks/shell-console-console-header-actions.vue",
@@ -4474,7 +4474,7 @@
             "../console-copy": "./shell-console.console-copy",
             "../shell-console.vue": "./shell-console.vue"
           },
-          "checksum": "sha256:6154f304f4c49aa078f05f65d9334acb9b8df12b100c1e9b6fe928ddb86911ae"
+          "checksum": "sha256:8b2b0cfb6012df3fba605ddb7bdebc8b6a004f0b03a00e0598fc0176777751b6"
         },
         {
           "path": "src/blocks/shell-console-parts-agent-history.vue",
@@ -4508,7 +4508,7 @@
             "./parts/console-header-actions.vue": "./shell-console-console-header-actions.vue",
             "./sample": "./shell-console.sample"
           },
-          "checksum": "sha256:b89b2563a35bf1eeb834ac9b00372cc217512d8df6027467b3929c3dbf0d93cc"
+          "checksum": "sha256:10156cc721d568c3066dd2257f12ac048441e3e79c8059fb96fd178e13d2234b"
         }
       ]
     },
@@ -6238,7 +6238,7 @@
             "../view-rule-list.vue": "./view-rule-list.vue",
             "./rule-list-copy": "./view-rule-list.rule-list-copy"
           },
-          "checksum": "sha256:d6dc7a9de8fe1264ef348efdaab312fce1b13e00ec48c16d0385d715bbf1e921"
+          "checksum": "sha256:2fd04a14b24b70f24fb26baacb88ff68a56cafe2a1a3a33f70cf083a7c4f4e41"
         },
         {
           "path": "src/blocks/view-rule-list.sample.ts",
@@ -6247,7 +6247,7 @@
           "imports": {
             "./lib/rule-builder": "./view-rule-list.rule-builder"
           },
-          "checksum": "sha256:d9e0984946ac485d8eb5cb545fd6affd7838688df49e5576e81073efff64fe8b"
+          "checksum": "sha256:e8dfdfbc77a8f8b39d23863c9ea5ad2e8525cd28e824e9a0ef607dbc1d7908bb"
         },
         {
           "path": "src/blocks/view-rule-list.use-behavior-drag.ts",
@@ -6344,7 +6344,7 @@
             "./parts/rule-review-dialog.vue": "./view-rule-list-rule-review-dialog.vue",
             "./sample": "./view-rule-list.sample"
           },
-          "checksum": "sha256:483e331831212325808341d86093833a9f5bcb11153e6669acc155c6dfd907b8"
+          "checksum": "sha256:bfca75a2ad0a26356c129334b36d225f459c9e8d2745b4d7070aafe3488fb070"
         }
       ]
     },

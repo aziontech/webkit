@@ -90,12 +90,19 @@
     {
       "name": "AccountSwitchError",
       "summary": "The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Retry replaces the account `Table` under the search; Retry loads the tree.",
-      "file": "variants/account-switch-error.vue"
+      "file": "variants/account-switch-error.vue",
+      "visual": true
     },
     {
       "name": "AgentHistory",
       "summary": "The ListPage rendered through `ConsoleLayout` for the agent: the navigation is emptied (`:navigation=\"[]\"`) and the `sidebar-header` slot holds the `AgentHistory` part, a `ConversationHistory` grouped by status with projects, a toolbar, times, New chat, New project and remove; pin, lock, archive, rename, move and remove update its `v-model:items` and `v-model:projects`, its search opens the layout's palette, New chat (and a project's new chat) emit `create` so the app routes to an empty chat, and New project, Share and a project's Settings emit `project-create`, `item-share` and `project-settings-open` for the app's own dialogs.",
       "file": "variants/agent-history.vue"
+    },
+    {
+      "name": "NoAgent",
+      "summary": "The ListPage of a console with no assistant and no status source: `agent-href` is empty, so the header holds Create alone (no Agent, compact or not), and `system-status` is null, so the account menu ends on Upgrade to Pro with no status foot. Nothing else moves.",
+      "file": "variants/no-agent.vue",
+      "visual": true
     }
   ]
 }

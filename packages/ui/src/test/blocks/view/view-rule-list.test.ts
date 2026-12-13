@@ -12,6 +12,7 @@ import {
 } from '../../../../blocks/view/view-rule-list/sample'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
+import NoStatus from '../../../../blocks/view/view-rule-list/variants/no-status.vue'
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
@@ -549,6 +550,37 @@ describe('view/view-rule-list block', () => {
     expect(within(request).getAllByText('Inactive').length).toBeGreaterThan(0)
     expect(view.container.textContent).not.toContain('Turn a rule off')
     await expectNoA11yViolations(view.container)
+  })
+
+  it('NoStatus: an API with no active field and no lock shows no Status column and moves every rule', async () => {
+    const view = render(NoStatus)
+    expect(view.queryByRole('switch')).toBeNull()
+    expect(view.queryByText('Default')).toBeNull()
+    expect(requestNames(view.container as HTMLElement)).not.toContain('Default rule')
+    for (const table of view.getAllByRole('table')) {
+      const headers = within(table)
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent?.trim())
+      expect(headers).toContain('Name')
+      expect(headers).not.toContain('Status')
+    }
+    expect(view.container.textContent).not.toContain('Turn a rule off')
+    const [first] = requestNames(view.container as HTMLElement)
+    const grip = view.getByRole('button', { name: new RegExp(`^Reorder ${first}, position 1 of`) })
+    expect(grip.hasAttribute('disabled') || grip.getAttribute('aria-disabled') === 'true').toBe(
+      false
+    )
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('drops the status edits it opens with when the rules carry no status', () => {
+    const view = render(RulesList, {
+      props: {
+        showStatus: false,
+        defaultEdits: [{ phase: 'request', id: 're-www', active: false }]
+      }
+    })
+    expect(view.queryByRole('button', { name: 'Review changes' })).toBeNull()
   })
 
   it('ignores unsaved edits and keeps an empty phase without Add rule when read-only', () => {

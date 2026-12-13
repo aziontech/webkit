@@ -164,12 +164,14 @@
     {
       "name": "SessionExpired",
       "summary": "The /login screen after a session expires: it opens on the password step for the same email, with an info Alert that clears on the next action.",
-      "file": "variants/session-expired.vue"
+      "file": "variants/session-expired.vue",
+      "visual": true
     },
     {
       "name": "ProvidersLoading",
       "summary": "The /login screen while the identity providers load: two `Skeleton` bars in a `role=\"status\"` region named Preparing sign-in providers take the place of the Google and GitHub buttons; email sign-in works meanwhile.",
-      "file": "variants/providers-loading.vue"
+      "file": "variants/providers-loading.vue",
+      "visual": true
     },
     {
       "name": "Submitting",
@@ -184,32 +186,44 @@
     {
       "name": "IncorrectCredentials",
       "summary": "401 on Sign in, on the password step of the same two-step card: the message on the password field (`invalid`, `Field.Error`, neutral words that never say which half was wrong), the password cleared and focused, and no notice.",
-      "file": "variants/incorrect-credentials.vue"
+      "file": "variants/incorrect-credentials.vue",
+      "visual": true
     },
     {
       "name": "ServiceUnavailable",
       "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Retry, the only move left.",
-      "file": "variants/service-unavailable.vue"
+      "file": "variants/service-unavailable.vue",
+      "visual": true
     },
     {
       "name": "ServerError",
       "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Retry.",
-      "file": "variants/server-error.vue"
+      "file": "variants/server-error.vue",
+      "visual": true
     },
     {
       "name": "Timeout",
       "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Retry.",
-      "file": "variants/timeout.vue"
+      "file": "variants/timeout.vue",
+      "visual": true
     },
     {
       "name": "Locked",
       "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.",
-      "file": "variants/locked.vue"
+      "file": "variants/locked.vue",
+      "visual": true
     },
     {
       "name": "RateLimited",
       "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.",
-      "file": "variants/rate-limited.vue"
+      "file": "variants/rate-limited.vue",
+      "visual": true
+    },
+    {
+      "name": "LinkExpired",
+      "summary": "A password reset link that expired or was already used (`notice=\"link-expired\"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.",
+      "file": "variants/link-expired.vue",
+      "visual": true
     },
     {
       "name": "EmailAlreadyRegistered",
@@ -250,7 +264,8 @@
     {
       "name": "NoAccessToken",
       "summary": "`error=\"no-access\"` (a 403: the token is valid but lacks the permissions the app reads): the reason on the token field says to create a token with access, the field cleared and focused, and no notice.",
-      "file": "variants/no-access-token.vue"
+      "file": "variants/no-access-token.vue",
+      "visual": true
     },
     {
       "name": "Invite",

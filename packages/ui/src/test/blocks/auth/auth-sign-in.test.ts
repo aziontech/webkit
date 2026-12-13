@@ -16,6 +16,7 @@ import EmailAlreadyRegistered from '../../../../blocks/auth/auth-sign-in/variant
 import IncorrectCredentials from '../../../../blocks/auth/auth-sign-in/variants/incorrect-credentials.vue'
 import Invite from '../../../../blocks/auth/auth-sign-in/variants/invite.vue'
 import InviteExpired from '../../../../blocks/auth/auth-sign-in/variants/invite-expired.vue'
+import LinkExpired from '../../../../blocks/auth/auth-sign-in/variants/link-expired.vue'
 import Locked from '../../../../blocks/auth/auth-sign-in/variants/locked.vue'
 import MfaCode from '../../../../blocks/auth/auth-sign-in/variants/mfa-code.vue'
 import MfaSetup from '../../../../blocks/auth/auth-sign-in/variants/mfa-setup.vue'
@@ -756,6 +757,19 @@ describe('auth/auth-sign-in failures with their own copy', () => {
   it('shows the expired reset link notice', () => {
     const view = render(Login, { props: { step: 'reset', notice: 'link-expired' } })
     expect(view.getByText(/This reset link expired or was already used/)).toBeTruthy()
+  })
+
+  it('LinkExpired: the reset step with a warning notice and an empty email field', async () => {
+    const view = render(LinkExpired)
+    expect(view.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeTruthy()
+    const notice = view
+      .getAllByRole('alert')
+      .find((alert) => alert.textContent?.includes('This reset link expired or was already used'))
+    expect(notice?.getAttribute('data-severity')).toBe('warning')
+    expect(within(notice as HTMLElement).queryByRole('button', { name: 'Retry' })).toBeNull()
+    const email = view.getByLabelText(/^Email\b/) as HTMLInputElement
+    expect(email.value).toBe('')
+    await expectNoA11yViolations(view.container)
   })
 })
 

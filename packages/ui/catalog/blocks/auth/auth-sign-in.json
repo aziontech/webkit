@@ -56,6 +56,11 @@
    "file": "blocks/auth/auth-sign-in/variants/rate-limited.vue"
   },
   {
+   "name": "LinkExpired",
+   "summary": "A password reset link that expired or was already used (`notice=\"link-expired\"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.",
+   "file": "blocks/auth/auth-sign-in/variants/link-expired.vue"
+  },
+  {
    "name": "EmailAlreadyRegistered",
    "summary": "409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.",
    "file": "blocks/auth/auth-sign-in/variants/email-already-registered.vue"
