@@ -329,6 +329,7 @@ describe('generative ready · the harness', () => {
     const tree: GenerativeNode[] = [{ component: 'Unsafe', props: { label: HOSTILE[0] } }]
     const { container } = await mount(catalog, tree, new Map([['Unsafe', markRaw(Unsafe)]]))
     expect(container.querySelectorAll(MARKUP).length).toBeGreaterThan(0)
+    await vi.waitFor(() => expect(alert).toHaveBeenCalled(), { timeout: 10_000 })
   })
 
   it('collects Vue warnings for a prop of the wrong type', async () => {
