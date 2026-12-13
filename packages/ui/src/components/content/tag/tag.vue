@@ -67,7 +67,8 @@
     'data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground) ' +
     'data-[severity=neutral]:bg-(--bg-selected) ' +
     'data-[severity=neutral]:text-(--text-default) ' +
-    'data-[severity=neutral]:in-[[aria-selected=true]:not([role=tab]),[aria-current=page][data-active]]:bg-(--bg-surface) data-[severity=neutral]:in-[[aria-selected=true]:not([role=tab]),[aria-current=page][data-active]]:border-(--border-default) ' +
+    'data-[severity=neutral]:in-[[aria-selected=true]:not([role=tab]),[aria-current=page][data-active]]:bg-(--bg-surface) ' +
+    'data-[severity=neutral]:in-[[aria-selected=true]:not([role=tab]),[aria-current=page][data-active]]:border-(--border-default) ' +
     'data-[variant=accent]:bg-(--accent) data-[variant=accent]:text-(--accent-foreground) data-[variant=contrast]:bg-(--bg-contrast) data-[variant=contrast]:text-(--text-contrast) ' +
     'data-[severity=success]:bg-(--success) data-[severity=success]:text-(--success-foreground) data-[severity=info]:bg-(--info) data-[severity=info]:text-(--info-foreground) ' +
     'data-[severity=warning]:bg-(--warning) data-[severity=warning]:text-(--warning-foreground) data-[severity=danger]:bg-(--danger) data-[severity=danger]:text-(--danger-foreground)'

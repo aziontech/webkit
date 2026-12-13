@@ -21,6 +21,18 @@ export const INPUT_TERMS = {
     'api key field',
     'reveal password'
   ],
+  'payment-card-form': [
+    'credit card',
+    'card number',
+    'payment method',
+    'card details',
+    'cartão de crédito',
+    'tarjeta de crédito',
+    'cvc',
+    'card expiry',
+    'cardholder name',
+    'billing card'
+  ],
   'phone-input': [
     'phone',
     'phone number',

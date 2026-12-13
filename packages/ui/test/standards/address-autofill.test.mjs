@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url'
 import { copyCatalog, copyText } from './lib/block-copy.mjs'
 
 const BLOCKS = join(dirname(fileURLToPath(import.meta.url)), '../../blocks/account')
+const PAYMENT_CARD_FORM = join(
+  BLOCKS,
+  '../../src/components/input/payment-card-form/payment-card-form.vue'
+)
 
 const TOKENS = {
   'Postal code': 'postal-code',
@@ -41,10 +45,20 @@ const fieldTokens = (source, catalog = new Map()) => {
   return found
 }
 
+const cardFormTokens = () => {
+  const source = readFileSync(PAYMENT_CARD_FORM, 'utf8')
+  const holder = source.match(
+    /<FieldLabel>\{\{ t\('paymentCardForm\.holder'\) \}\}<\/FieldLabel>\s*<Input\b[^>]*>/
+  )?.[0]
+  return { 'Cardholder name': holder?.match(/autocomplete="([^"]*)"/)?.[1] }
+}
+
 for (const form of FORMS) {
   test(`${form} names every address and cardholder field for autofill`, () => {
     const dir = join(BLOCKS, form)
-    const found = fieldTokens(blockSource(dir), copyCatalog(dir))
+    const source = blockSource(dir)
+    const found = fieldTokens(source, copyCatalog(dir))
+    if (/<PaymentCardForm\b/.test(source)) Object.assign(found, cardFormTokens())
     for (const [label, token] of Object.entries(TOKENS)) {
       assert.equal(found[label], token, `${label} in ${form}`)
     }

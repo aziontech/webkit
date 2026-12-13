@@ -26,7 +26,10 @@
     variant?: SettingsRowVariant
     /** Indent depth under a rule, for a setting that only applies when its parent is on. */
     depth?: SettingsRowDepth
-    /** Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure; on a compact row whose control is a button, stack the button under the copy below the md container (a phone). */
+    /**
+     * Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure;
+     * on a compact row whose control is a button, stack the button under the copy below the md container (a phone).
+     */
     stackable?: boolean
     /** Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph. */
     hint?: string

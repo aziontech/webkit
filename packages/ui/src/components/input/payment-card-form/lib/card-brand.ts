@@ -11,7 +11,7 @@ export interface CardBrandRule {
 
 const FOUR = [4, 8, 12, 16]
 
-export const CARD_BRANDS: CardBrandRule[] = [
+const CARD_BRANDS: CardBrandRule[] = [
   {
     id: 'elo',
     name: 'Elo',
@@ -87,7 +87,7 @@ export const CARD_BRANDS: CardBrandRule[] = [
   }
 ]
 
-export const MAX_NUMBER_LENGTH = 19
+const MAX_NUMBER_LENGTH = 19
 export const MAX_CODE_LENGTH = 4
 
 export function detectBrand(digits: string): CardBrandRule | undefined {
