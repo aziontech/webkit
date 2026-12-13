@@ -24,6 +24,7 @@ import {
   buildTokens,
   highlight,
   highlighter,
+  MARKDOWN_PAGES,
   navIndex,
   renderGuidelinesFile,
   renderMarkdownFile
@@ -33,8 +34,10 @@ import {
   AZION_UI,
   CATALOG,
   CONTENT_GROUPS,
+  contentFile,
   DOCS_CONTENT,
   LLMS,
+  packageContent,
   readCatalog,
   SKILLS,
   TEAM_CONTENT_GROUPS,
@@ -55,8 +58,11 @@ const EXAMPLE_LOADERS = 'virtual:docs-example-loaders'
 const EXAMPLES = 'virtual:docs-examples:'
 const BLOCK_LOADERS = 'virtual:docs-block-loaders'
 const BLOCK = 'virtual:docs-block-files:'
-const EXAMPLES_DIR = join(AZION_UI, 'examples')
-const BLOCKS_DIR = join(AZION_UI, 'blocks')
+const MARKDOWN_LOADERS = 'virtual:docs-markdown-loaders'
+const CLIENT_LOGOS = 'virtual:docs-client-logos'
+const CLIENT_LOGO_TARGET = /^\.\/src\/assets\/logos\/clients\/([^/]+\.(?:svg|png|webp))$/
+const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
+const BLOCKS_DIR = packageContent(AZION_UI, 'blocks')
 const HIGHLIGHT = '\0docs-highlight:'
 const MARKDOWN = '\0docs-markdown:'
 const GUIDELINES = '\0docs-guidelines:'
@@ -86,19 +92,19 @@ const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
 const PROPOSALS: { route: string; file: string }[] = [
   {
     route: '/proposal/error-pages.html',
-    file: join(AZION_UI, 'docs/reviews/error-page-alternatives.html')
+    file: packageContent(AZION_UI, 'docs/reviews/error-page-alternatives.html')
   },
   {
     route: '/proposal/date-picker.html',
-    file: join(AZION_UI, 'docs/reviews/date-picker-proposal.html')
+    file: packageContent(AZION_UI, 'docs/reviews/date-picker-proposal.html')
   },
   {
     route: '/proposal/diagram.html',
-    file: join(AZION_UI, 'docs/reviews/diagram-proposal.html')
+    file: packageContent(AZION_UI, 'docs/reviews/diagram-proposal.html')
   },
   {
     route: '/proposal/date-picker-compact.html',
-    file: join(AZION_UI, 'docs/reviews/date-picker-compact-proposal.html')
+    file: packageContent(AZION_UI, 'docs/reviews/date-picker-compact-proposal.html')
   }
 ]
 
@@ -245,6 +251,39 @@ function blockModule(dir: string): string {
   ].join('\n')
 }
 
+export function markdownLoaders(): string {
+  const entries = MARKDOWN_PAGES.map((key): [string, string] => [
+    key,
+    importDefault(`${contentFile(key)}?markdown`)
+  ])
+  return `export default ${loaderMap(entries)}`
+}
+
+export function clientLogoExports(): [file: string, specifier: string][] {
+  const { exports } = JSON.parse(
+    readFileSync(packageContent(AZION_UI, 'package.json'), 'utf8')
+  ) as {
+    exports: Record<string, unknown>
+  }
+  return Object.entries(exports)
+    .flatMap(([key, target]): [string, string][] => {
+      const file = typeof target === 'string' ? CLIENT_LOGO_TARGET.exec(target)?.[1] : undefined
+      return file ? [[file, `@aziontech/ui/${key.slice(2)}`]] : []
+    })
+    .sort(([a], [b]) => a.localeCompare(b))
+}
+
+function clientLogos(): string {
+  const logos = clientLogoExports()
+  return [
+    ...logos.map(
+      ([, specifier], index) =>
+        `import logo${index} from ${JSON.stringify(`${specifier}?no-inline`)}`
+    ),
+    `export default ${loaderMap(logos.map(([file], index) => [file, `logo${index}`]))}`
+  ].join('\n')
+}
+
 function languageOf(file: string): string {
   const ext = extname(file).slice(1)
   return ext === 'mjs' ? 'js' : ext
@@ -269,6 +308,8 @@ export function docsPlugin(): Plugin {
         id === LOADERS ||
         id === EXAMPLE_LOADERS ||
         id === BLOCK_LOADERS ||
+        id === MARKDOWN_LOADERS ||
+        id === CLIENT_LOGOS ||
         id.startsWith(COMPONENT) ||
         id.startsWith(EXAMPLES) ||
         id.startsWith(BLOCK)
@@ -308,11 +349,11 @@ export function docsPlugin(): Plugin {
         return `export default ${JSON.stringify(logoFiles())}`
       }
       if (id === `\0${TOKENS}`) {
-        this.addWatchFile(join(THEME, 'dist/globals.css'))
+        this.addWatchFile(packageContent(THEME, 'dist/globals.css'))
         return `export default ${JSON.stringify(buildTokens())}`
       }
       if (id === `\0${ASSETS}`) {
-        this.addWatchFile(join(AZION_UI, 'catalog/assets/icons.json'))
+        this.addWatchFile(packageContent(AZION_UI, 'catalog/assets/icons.json'))
         return `export default ${JSON.stringify(buildAssets())}`
       }
       if (id === `\0${LOADERS}`) {
@@ -338,6 +379,8 @@ export function docsPlugin(): Plugin {
         const dirs = buildIndex().blocks.map((block) => block.dir)
         return `export default ${loaderMap(dirs.map((dir) => [dir, `() => import(${JSON.stringify(BLOCK + dir)})`]))}`
       }
+      if (id === `\0${MARKDOWN_LOADERS}`) return markdownLoaders()
+      if (id === `\0${CLIENT_LOGOS}`) return clientLogos()
       if (id.startsWith(`\0${BLOCK}`)) {
         const dir = id.slice(BLOCK.length + 1)
         this.addWatchFile(join(BLOCKS_DIR, dir, 'block.json'))

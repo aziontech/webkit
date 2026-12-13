@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { buildLlms } from '../../../packages/ui/scripts/build-llms.mjs'
 import { inlineLlmsPages } from '../plugins/llms-pages.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -16,4 +17,13 @@ test('the site serves block and component pages with their code inlined, the pac
   const plugin = read('../plugins/docs-plugin.ts')
   assert.match(plugin, /writeFileSync\(join\(out, 'llms', file\), text\)/)
   assert.match(plugin, /inlineLlmsPages\(\)\[url\.slice\('\/llms\/'\.length\)\]/)
+})
+
+test('the inlined pages the site builds from the shipped llms files match the library build byte for byte', () => {
+  const pages = inlineLlmsPages()
+  const reference = Object.entries(buildLlms(undefined, { inline: true })).filter(([file]) =>
+    /^(blocks\/.+|components\/[a-z0-9-]+)\.md$/.test(file)
+  )
+  assert.equal(Object.keys(pages).length, reference.length)
+  for (const [file, text] of reference) assert.equal(pages[file], text, file)
 })

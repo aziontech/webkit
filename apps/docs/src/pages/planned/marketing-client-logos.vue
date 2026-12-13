@@ -1,15 +1,9 @@
 <script setup lang="ts">
   import Link from '@aziontech/ui/link'
+  import FILES from 'virtual:docs-client-logos'
   import { computed } from 'vue'
 
   import { usePageMessages } from '../../lib/i18n'
-
-  // Every client logo in the kit, one `<brand>-<type>-<colormode>` file each (see the
-  // README next to them). Former clients (`former/`) and photos stay out.
-  const FILES = import.meta.glob<string>(
-    '../../../../../packages/ui/src/assets/logos/clients/*.{svg,png,webp}',
-    { eager: true, import: 'default', query: '?no-inline' }
-  )
 
   type Mode = 'color' | 'mono' | 'reversed'
   type Variant = { type: 'extended' | 'symbol'; mode: Mode; file: string; url: string }

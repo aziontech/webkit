@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 import { animate } from '../../../packages/theme/src/tokens/primitives/animations/animate.js'
 import {
+  CATALOG_SOURCES,
+  CONTENT_SOURCES,
   DOCS_SOURCES,
   frameGroups,
   sourceClosure,
@@ -50,6 +52,7 @@ test('the docs utility sheet scans only the docs app and the Azion UI files it i
   const files = sources(DOCS_SOURCES)
   assert.ok(files.some((file) => file.endsWith('/components/action/button/button.vue')))
   assert.ok(files.every((file) => !file.includes('/packages/ui/examples/')))
+  assert.deepEqual(sources(CONTENT_SOURCES), [join(AZION_UI, 'blocks'), join(AZION_UI, 'examples')])
 })
 
 test('a frame compiles its own example folder, the frame page and what they import (and an example the docs chrome)', () => {
@@ -89,7 +92,8 @@ test('an example sheet also covers the docs chrome, so on a component page it ne
   const files = sources(sheet)
   const docs = styles('docs-utilities.css')
   assert.match(docs, /^@source '\.\.\/';$/m)
-  assert.match(docs, /^@source '[./]+packages\/ui\/catalog\.json';$/m)
+  assert.match(docs, /^@import '[./]+\.build\/css\/catalog\.css';$/m)
+  assert.deepEqual(sources(CATALOG_SOURCES), [join(AZION_UI, 'catalog.json')])
   assert.match(docs, /^@import '[./]+\.build\/css\/docs\.css';$/m)
   assert.ok(files.includes(resolve(HERE, '../src')), 'the example sheet scans the docs app')
   assert.ok(files.includes(join(AZION_UI, 'catalog.json')))

@@ -1,16 +1,82 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const REPO = resolve(APP, '../..')
-export const AZION_UI = join(REPO, 'packages/ui')
-export const THEME = join(REPO, 'packages/theme')
-export const CATALOG = join(AZION_UI, 'catalog.json')
-export const SPECS = join(REPO, '.specs')
-export const LLMS = join(AZION_UI, 'llms')
-export const SKILLS = join(REPO, 'skills')
+const require = createRequire(import.meta.url)
+
+type Manifest = { files?: string[]; repository?: { directory?: string } }
+
+const packageRoot = (name: string) => dirname(require.resolve(`${name}/package.json`))
+
+export const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+export const REPO = dirname(dirname(APP))
+export const AZION_UI = packageRoot('@aziontech/ui')
+export const THEME = packageRoot('@aziontech/theme')
 export const DOCS_CONTENT = join(APP, 'content')
+
+export const REPO_CONTENT = [
+  '.specs/',
+  'skills/',
+  'rules/',
+  'contributing/docs/BUILD_GUIDE.md',
+  'assets/fonts/proto-mono/',
+  'apps/demos/dist-docs/'
+] as const
+
+export const UNSHIPPED_PACKAGE_CONTENT = ['docs/reviews/'] as const
+
+export function repoContent(path: string): string {
+  if (!REPO_CONTENT.some((entry) => path === entry || path.startsWith(entry)))
+    throw new Error(`${path} is not repository content the docs site may read (REPO_CONTENT)`)
+  return join(REPO, path).replace(/\/$/, '')
+}
+
+function manifest(root: string): Manifest {
+  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Manifest
+}
+
+function shipped(root: string, path: string): boolean {
+  const files = manifest(root).files ?? []
+  const listed = (entry: string) => {
+    const clean = entry.replace(/^!/, '').replace(/\/$/, '')
+    return path === clean || path.startsWith(`${clean}/`)
+  }
+  const included =
+    ['package.json', 'README.md'].includes(path) ||
+    files.some((entry) => !entry.startsWith('!') && listed(entry))
+  return (
+    included &&
+    !files.some((entry) => entry.startsWith('!') && !entry.includes('*') && listed(entry))
+  )
+}
+
+export function packageContent(root: string, path: string): string {
+  const unshipped =
+    root === AZION_UI && UNSHIPPED_PACKAGE_CONTENT.some((entry) => path.startsWith(entry))
+  if (!unshipped && !shipped(root, path))
+    throw new Error(`${path} is not in the files ${root}/package.json ships`)
+  return join(root, path)
+}
+
+export const CATALOG = packageContent(AZION_UI, 'catalog.json')
+export const LLMS = packageContent(AZION_UI, 'llms')
+export const SPECS = repoContent('.specs/')
+export const SKILLS = repoContent('skills/')
+
+const PACKAGE_DIRS: [string, string][] = [AZION_UI, THEME].map((root) => [
+  `${manifest(root).repository?.directory ?? ''}/`,
+  root
+])
+
+export function contentFile(key: string): string {
+  const app = `${relative(REPO, APP).split('\\').join('/')}/`
+  if (key.startsWith(app)) return join(APP, key.slice(app.length))
+  const owner = PACKAGE_DIRS.find(([dir]) => dir !== '/' && key.startsWith(dir))
+  if (owner) return packageContent(owner[1], key.slice(owner[0].length))
+  return repoContent(key)
+}
+
 export const CONTENT_GROUPS = ['brand', 'content', 'templates']
 
 export const TEAM_CONTENT_GROUPS = ['templates']
@@ -49,9 +115,9 @@ function slugify(value: string): string {
 }
 
 export function readBlocks(): (BlockManifest & { dir: string; states: BlockVariant[] })[] {
-  return walk(join(AZION_UI, 'blocks'), (name) => name === 'block.json').map((file) => {
+  return walk(packageContent(AZION_UI, 'blocks'), (name) => name === 'block.json').map((file) => {
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as BlockManifest
-    const dir = relative(join(AZION_UI, 'blocks'), dirname(file))
+    const dir = relative(packageContent(AZION_UI, 'blocks'), dirname(file))
     const states = [manifest.primary, ...(manifest.variants ?? [])].map((state) => ({
       ...state,
       slug: slugify(state.name)

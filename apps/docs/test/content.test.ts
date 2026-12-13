@@ -19,6 +19,7 @@ import {
   stripReviewerNotes,
   waysIn
 } from '../plugins/content.ts'
+import { markdownLoaders } from '../plugins/docs-plugin.ts'
 import { readBlocks, readCatalog } from '../plugins/paths.ts'
 import { usageKey, usageSections } from '../src/lib/token-usage.ts'
 
@@ -401,8 +402,10 @@ test('every reference file of a rendered skill is listed, rendered and linked (F
       )
     }
   }
-  const loaders = readFileSync(new URL('../src/lib/markdown-loaders.ts', import.meta.url), 'utf8')
-  assert.ok(loaders.includes("'../../../../skills/*/references/*.md'"))
+  const loaders = markdownLoaders()
+  for (const page of PATTERNS)
+    for (const reference of page.references)
+      assert.ok(loaders.includes(JSON.stringify(reference.markdown)), reference.markdown)
 })
 
 test('a reference page renders through the markdown pipeline with its links resolved', async () => {

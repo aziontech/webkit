@@ -4,15 +4,22 @@
   import { es } from '@aziontech/ui/locales/es'
   import { ptBR } from '@aziontech/ui/locales/pt-BR'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import blockLoaders from 'virtual:docs-block-loaders'
   import tokens from 'virtual:docs-tokens'
-  import { ref } from 'vue'
+  import { defineAsyncComponent, ref } from 'vue'
 
-  import AuthSignIn from '../../../../packages/ui/blocks/auth/auth-sign-in/auth-sign-in.vue'
   import { messages as t } from '../lib/i18n'
   import KeyboardShortcuts from './keyboard-shortcuts.vue'
   import TokenTable from './tokens/token-table.vue'
 
   defineProps<{ kind: 'locale' | 'direction' | 'devices' | 'keyboard' }>()
+
+  const AuthSignIn = defineAsyncComponent(async () => {
+    const files = await blockLoaders['auth/auth-sign-in']?.()
+    const load = files?.components['auth-sign-in.vue']
+    if (!load) throw new Error('The auth/auth-sign-in block is missing from the catalog')
+    return load()
+  })
 
   const catalogs = { 'pt-BR': ptBR, es }
   const locale = ref('pt-BR')

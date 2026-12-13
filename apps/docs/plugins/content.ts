@@ -1,11 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
+import { previewPair } from '@aziontech/theme/contrast-pairs'
+import { tokenPurpose } from '@aziontech/theme/token-purpose'
 import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
 
-import { previewPair } from '../../../packages/theme/src/tokens/contrast-pairs.js'
-import { tokenPurpose } from '../../../packages/theme/src/tokens/token-purpose.js'
+import { AI_DOC } from '../src/lib/ai-doc.ts'
 import { AREA_PAGES, PAGE_SOURCES } from '../src/lib/areas.ts'
 import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERN_REFERENCES, PATTERNS } from '../src/lib/patterns.ts'
@@ -16,9 +17,11 @@ import {
   type CatalogEntry,
   componentNames,
   LLMS,
+  packageContent,
   readBlocks,
   readCatalog,
   REPO,
+  repoContent,
   SPECS,
   THEME,
   walk
@@ -61,8 +64,10 @@ const PAGE_OF_FILE = new Map([
   ...PATTERN_REFERENCES.map((page) => [page.markdown, page.path] as [string, string]),
   ...AREA_PAGES.map((page) => [page.markdown, page.path] as [string, string]),
   ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as [string, string]),
-  ['packages/ui/docs/AI.md', '/ai']
+  [AI_DOC, '/ai']
 ])
+
+export const MARKDOWN_PAGES = [...PAGE_OF_FILE.keys()].sort()
 
 function repositoryHref(href: string): string {
   const link = REPOSITORY_LINK.exec(href)
@@ -466,10 +471,12 @@ type ExampleMeta = { name: string; summary?: string; file: string; json?: string
 type ExamplesFile = { component: string; title?: string; examples: ExampleMeta[] }
 
 function readExampleDirs(): { dir: string; data: ExamplesFile }[] {
-  return walk(join(AZION_UI, 'examples'), (name) => name === 'examples.json').map((file) => ({
-    dir: relative(join(AZION_UI, 'examples'), dirname(file)),
-    data: JSON.parse(readFileSync(file, 'utf8')) as ExamplesFile
-  }))
+  return walk(packageContent(AZION_UI, 'examples'), (name) => name === 'examples.json').map(
+    (file) => ({
+      dir: relative(packageContent(AZION_UI, 'examples'), dirname(file)),
+      data: JSON.parse(readFileSync(file, 'utf8')) as ExamplesFile
+    })
+  )
 }
 
 export function exampleFrameRoutes(): string[] {
@@ -615,7 +622,7 @@ export function splitLead(text: string): { lead: string; rest: string } {
 type DemoIndex = { routes: { url: string | null; blocks: { id: string }[] }[] }
 
 function demoRoutes(): Map<string, string> {
-  const file = join(AZION_UI, 'catalog/demos.json')
+  const file = packageContent(AZION_UI, 'catalog/demos.json')
   const byBlock = new Map<string, string>()
   if (!existsSync(file)) return byBlock
   const { routes } = JSON.parse(readFileSync(file, 'utf8')) as DemoIndex
@@ -774,7 +781,10 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
   const practices = (entry.bestPractices as string[]) ?? []
   const found = readExampleDirs().find(({ data }) => data.component === name)
   const examplesDir = found
-    ? { file: join(AZION_UI, 'examples', found.dir, 'examples.json'), data: found.data }
+    ? {
+        file: join(packageContent(AZION_UI, 'examples'), found.dir, 'examples.json'),
+        data: found.data
+      }
     : undefined
   return {
     name,
@@ -803,7 +813,7 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
       ...(example.json ? { json: example.json } : {})
     })),
     exampleDir: examplesDir
-      ? relative(join(AZION_UI, 'examples'), dirname(examplesDir.file))
+      ? relative(packageContent(AZION_UI, 'examples'), dirname(examplesDir.file))
       : null,
     spec: Object.fromEntries(
       Object.entries(sections).map(([heading, body]) => [heading, md.render(body)])
@@ -851,7 +861,7 @@ type TokenGroup = {
 }
 
 function tokenUsage(): { match: (name: string) => boolean; usage: TokenUsage }[] {
-  const file = join(REPO, 'rules/azion-ui-tokens.md')
+  const file = repoContent('rules/azion-ui-tokens.md')
   if (!existsSync(file)) return []
   const source = readFileSync(file, 'utf8')
   const start = source.indexOf('## Which color token does which job')
@@ -888,7 +898,7 @@ function tokenUsage(): { match: (name: string) => boolean; usage: TokenUsage }[]
 }
 
 function responsiveSpacing(): Record<string, Record<string, string>> {
-  const file = join(THEME, 'src/tokens/semantic/spacing.js')
+  const file = packageContent(THEME, 'src/tokens/semantic/spacing.js')
   if (!existsSync(file)) return {}
   const out: Record<string, Record<string, string>> = {}
   for (const match of readFileSync(file, 'utf8').matchAll(/'(spacing-[\w-]+)':\s*\{([^}]*)\}/g)) {
@@ -981,7 +991,7 @@ function typeStyles(
 }
 
 export function buildTokens(catalog: Catalog = readCatalog()) {
-  const css = readFileSync(join(THEME, 'dist/globals.css'), 'utf8')
+  const css = readFileSync(packageContent(THEME, 'dist/globals.css'), 'utf8')
   const theme = new Map<string, string>()
   for (const block of cssBlocks(css, '@theme'))
     for (const [k, v] of declarations(block)) theme.set(k, v)
@@ -1091,7 +1101,7 @@ export function buildTokens(catalog: Catalog = readCatalog()) {
 }
 
 function assetItems<T>(name: string): T[] {
-  const file = join(AZION_UI, 'catalog/assets', `${name}.json`)
+  const file = packageContent(AZION_UI, `catalog/assets/${name}.json`)
   if (!existsSync(file)) return []
   return (JSON.parse(readFileSync(file, 'utf8')) as { items: T[] }).items
 }

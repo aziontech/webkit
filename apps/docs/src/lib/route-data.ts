@@ -7,9 +7,7 @@ import type { RouteLocationNormalized } from 'vue-router'
 
 import type { ComponentDoc } from './types'
 
-const REPO = '../../../../'
-
-const markdownLoaders = () => import('./markdown-loaders')
+const markdownLoaders = () => import('virtual:docs-markdown-loaders')
 
 const cache = shallowReactive(new Map<string, unknown>())
 
@@ -97,12 +95,9 @@ async function preloadBlock(id: string, withCode = true) {
   ])
 }
 
-const APP_ROOT = 'apps/docs/'
-
 async function preloadMarkdown(path: string) {
-  const { foundationDocs } = await markdownLoaders()
-  const key = path.startsWith(APP_ROOT) ? `../../${path.slice(APP_ROOT.length)}` : REPO + path
-  await remember(keys.markdown(path), foundationDocs[key])
+  const { default: loaders } = await markdownLoaders()
+  await remember(keys.markdown(path), loaders[path])
 }
 
 export async function preloadRoute(route: RouteLocationNormalized) {

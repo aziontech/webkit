@@ -5,15 +5,17 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
 import { routeSheetMarker } from '../src/lib/route-sheet.ts'
-import { AZION_UI, readBlocks, REPO, walk } from './paths.ts'
+import { AZION_UI, CATALOG, packageContent, readBlocks, REPO, walk } from './paths.ts'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CSS_DIR = join(APP, '.build/css')
 export const DOCS_SOURCES = join(CSS_DIR, 'docs.css')
+export const CATALOG_SOURCES = join(CSS_DIR, 'catalog.css')
+export const CONTENT_SOURCES = join(CSS_DIR, 'content.css')
 const SRC = join(APP, 'src')
 const ROUTE_SHEET = join(SRC, 'composables/use-route-sheet.ts')
-const EXAMPLES_DIR = join(AZION_UI, 'examples')
-const BLOCKS_DIR = join(AZION_UI, 'blocks')
+const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
+const BLOCKS_DIR = packageContent(AZION_UI, 'blocks')
 const FRAME_PAGES = {
   examples: join(SRC, 'pages/example-frame-page.vue'),
   blocks: join(SRC, 'pages/block-frame-page.vue')
@@ -39,7 +41,7 @@ let exportsCache: Record<string, ExportEntry> | null = null
 
 function azionUiExports(): Record<string, ExportEntry> {
   exportsCache ??= (
-    JSON.parse(readFileSync(join(AZION_UI, 'package.json'), 'utf8')) as {
+    JSON.parse(readFileSync(packageContent(AZION_UI, 'package.json'), 'utf8')) as {
       exports: Record<string, ExportEntry>
     }
   ).exports
@@ -180,12 +182,17 @@ export function writeDocsSources(): void {
     (path) => !path.startsWith(SRC + sep)
   )
   write(DOCS_SOURCES, [...sourceLines(DOCS_SOURCES, files), ''].join('\n'))
+  write(CATALOG_SOURCES, [...sourceLines(CATALOG_SOURCES, [CATALOG]), ''].join('\n'))
+  write(
+    CONTENT_SOURCES,
+    [...sourceLines(CONTENT_SOURCES, [BLOCKS_DIR, EXAMPLES_DIR]), ''].join('\n')
+  )
 }
 
 const frameStylesheet = (kind: FrameKind, dir: string) =>
   join(CSS_DIR, 'frames', kind, `${dir}.css`)
 
-const DOCS_PAGE_SOURCES = [SRC, join(AZION_UI, 'catalog.json')]
+const DOCS_PAGE_SOURCES = [SRC, CATALOG]
 
 export function writeFrameStyles(kind: FrameKind, dir: string): string {
   const root = join(kind === 'examples' ? EXAMPLES_DIR : BLOCKS_DIR, dir)

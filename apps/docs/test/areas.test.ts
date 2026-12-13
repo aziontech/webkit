@@ -3,7 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
-import { brandContentLlms, redirectPage, redirectPages } from '../plugins/docs-plugin.ts'
+import {
+  brandContentLlms,
+  clientLogoExports,
+  markdownLoaders,
+  redirectPage,
+  redirectPages
+} from '../plugins/docs-plugin.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
@@ -269,8 +275,12 @@ test('a page still being written has its own body file with a Coming soon state'
   }
   assert.match(
     read('src/pages/planned/marketing-client-logos.vue'),
-    /logos\/clients\/\*\.\{svg,png,webp\}/
+    /from 'virtual:docs-client-logos'/
   )
+  const logos = clientLogoExports()
+  assert.ok(logos.length > 200, 'every client logo the package exports')
+  for (const [file, specifier] of logos)
+    assert.equal(specifier, `@aziontech/ui/assets/${file}`, file)
   assert.match(
     read('src/pages/planned/marketing-recognitions.vue'),
     /from '@aziontech\/ui\/assets\/recognition-registry'/
@@ -358,9 +368,9 @@ test('every Brand Book source is wired into the page its front matter names', ()
       `${page} is no longer a placeholder`
     )
   }
-  const loaders = read('src/lib/markdown-loaders.ts')
-  assert.match(loaders, /'\.\.\/\.\.\/content\/brand\/\*\.md'/)
-  assert.match(loaders, /'\.\.\/\.\.\/content\/content\/\*\.md'/)
+  const loaders = markdownLoaders()
+  for (const source of SOURCES)
+    assert.ok(loaders.includes(JSON.stringify(source.markdown)), source.markdown)
   for (const page of ['brand', 'brand-voice'])
     assert.match(read(`src/pages/planned/${page}.vue`), new RegExp(`<SourceDoc route="${page}"`))
   assert.match(read('src/pages/brand-logo-page.vue'), /<SourceDoc route="brand-logo"/)
