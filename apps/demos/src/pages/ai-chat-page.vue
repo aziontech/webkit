@@ -106,7 +106,11 @@
   )
 
   watch(
-    () => Boolean(adopted.value) && !isLoading.value && !chatIdOf(route.params.chatId),
+    () =>
+      Boolean(adopted.value) &&
+      !isLoading.value &&
+      !interrupts.value.length &&
+      !chatIdOf(route.params.chatId),
     (ready) => {
       if (ready) void router.replace(`/app/assistant/c/${adopted.value}`)
     }
