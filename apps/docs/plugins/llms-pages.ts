@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { relative } from 'node:path'
 
-import { AZION_UI, CATALOG, LLMS, walk } from './paths.ts'
+import { AZION_UI, CATALOG, LLMS, packageContent, walk } from './paths.ts'
 
 const INLINE_PAGE = /^(blocks\/.+|components\/[a-z0-9-]+)\.md$/
 const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
@@ -16,7 +16,7 @@ function code(text: string, lang = 'vue'): string {
   return `${fence}${lang}\n${body}\n${fence}`
 }
 
-const read = (path: string) => readFileSync(join(AZION_UI, path), 'utf8')
+const read = (path: string) => readFileSync(packageContent(AZION_UI, path), 'utf8')
 
 function listAfter(lines: string[], start: number): { items: string[]; end: number } {
   let index = start
