@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { DEMOS, prepare } from './lib'
+import { DEMOS, label, type Mode, prepare, query, settle, shot, skipPendingBaseline } from './lib'
 
 const SIGN_IN = `${DEMOS}/app/auth/sign-in`
 
@@ -156,3 +156,58 @@ test.describe('demo sign-in flow', () => {
     ).toBeVisible()
   })
 })
+
+const AUTH_SCREENS = [
+  { name: 'sign-in', path: '/app/auth/sign-in' },
+  { name: 'forgot-password', path: '/app/auth/forgot-password' },
+  { name: 'reset-password', path: '/app/auth/reset-password' },
+  { name: 'reset-link-expired', path: '/app/auth/reset-password?token=expired' },
+  { name: 'sign-up', path: '/app/auth/sign-up' },
+  { name: 'verify', path: '/app/auth/verify?email=sam.lee@example.com' },
+  { name: 'two-step', path: '/app/auth/two-step?email=jane.doe@example.com' },
+  { name: 'invite', path: '/app/auth/invite/acme-developer' },
+  { name: 'invite-expired', path: '/app/auth/invite/expired' }
+]
+
+const AUTH_MODES: Mode[] = [
+  { theme: 'light', width: 1280 },
+  { theme: 'dark', width: 390 }
+]
+
+const withQuery = (path: string, mode: Mode) => {
+  const extra = query(mode)
+  return extra && path.includes('?') ? `${path}&${extra.slice(1)}` : `${path}${extra}`
+}
+
+for (const screen of AUTH_SCREENS) {
+  for (const mode of AUTH_MODES) {
+    test(`demo auth ${screen.name} ${label(mode)}`, async ({ page }) => {
+      const path = `demos/auth/${screen.name}--${label(mode)}.png`
+      skipPendingBaseline(path)
+      await prepare(page, mode)
+      await page.goto(`${DEMOS}${withQuery(screen.path, mode)}`)
+      await settle(page)
+      await expect(page).toHaveScreenshot(shot(path))
+    })
+  }
+}
+
+const SIGN_IN_OUTCOMES = [
+  { name: 'incorrect-credentials', email: 'jane.doe@example.com', password: 'wrong-password' },
+  { name: 'locked', email: 'locked@example.com', password: 'correct-horse' },
+  { name: 'rate-limited', email: 'limited@example.com', password: 'correct-horse' },
+  { name: 'server-error', email: 'error@example.com', password: 'correct-horse' }
+]
+
+for (const outcome of SIGN_IN_OUTCOMES) {
+  const mode: Mode = { theme: 'light', width: 1280 }
+  test(`demo auth sign-in ${outcome.name} ${label(mode)}`, async ({ page }) => {
+    const path = `demos/auth/sign-in-${outcome.name}--${label(mode)}.png`
+    skipPendingBaseline(path)
+    await prepare(page, mode)
+    await signIn(page, outcome.email, outcome.password)
+    await expect(page.getByRole('textbox', { name: 'Password' })).toBeVisible()
+    await settle(page)
+    await expect(page).toHaveScreenshot(shot(path))
+  })
+}

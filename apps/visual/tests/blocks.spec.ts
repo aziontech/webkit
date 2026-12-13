@@ -1,11 +1,17 @@
-import { existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-
 import { expect, test } from '@playwright/test'
 
-import { advance, blocks, DOCS, label, type Mode, prepare, query, settle, shot } from './lib'
-
-const BASELINES = fileURLToPath(new URL('../baselines/', import.meta.url))
+import {
+  advance,
+  blocks,
+  DOCS,
+  label,
+  type Mode,
+  pendingBaseline,
+  prepare,
+  query,
+  settle,
+  shot
+} from './lib'
 
 const PRIMARY: Mode[] = [
   { theme: 'light', width: 1280 },
@@ -45,9 +51,6 @@ const STATE_MODES: Mode[] = [
 ]
 
 const TIMED = new Set(['streaming'])
-
-const pendingBaseline = (path: string) =>
-  !existsSync(`${BASELINES}${path}`) && test.info().config.updateSnapshots !== 'all'
 
 for (const block of blocks()) {
   const docsPages = DOCS_PAGES.test(block.id)

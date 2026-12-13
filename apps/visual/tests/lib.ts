@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { Page } from '@playwright/test'
+import { type Page, test } from '@playwright/test'
 
 export const DOCS = process.env.VISUAL_DOCS_URL ?? 'http://localhost:4173'
 export const DEMOS = process.env.VISUAL_DEMOS_URL ?? 'http://localhost:4174'
@@ -194,3 +194,16 @@ export function probedBlocks(): Block[] {
 export const stem = (file: string) => file.replace(/\.vue$/, '')
 
 export const shot = (path: string) => path.split('/')
+
+const BASELINES = join(ROOT, 'apps/visual/baselines')
+
+/** Whether a new shot has no recorded baseline yet, outside a run that records every baseline. */
+export const pendingBaseline = (path: string) =>
+  !existsSync(join(BASELINES, path)) && test.info().config.updateSnapshots !== 'all'
+
+/** Marks a new shot pending, not failed, until /baselines-regenerate records its baseline. */
+export const skipPendingBaseline = (path: string) =>
+  test.fixme(
+    pendingBaseline(path),
+    `baseline pending: run /baselines-regenerate on a pushed branch to record ${path}`
+  )

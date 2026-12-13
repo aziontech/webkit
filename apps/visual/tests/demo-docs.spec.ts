@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { DEMOS, prepare } from './lib'
+import { DEMOS, label, type Mode, prepare, query, settle, shot, skipPendingBaseline } from './lib'
 
 const outline = (page: import('@playwright/test').Page) =>
   page.getByRole('navigation', { name: 'On this page' })
@@ -72,3 +72,31 @@ test.describe('demo docs area', () => {
     await expect(page.getByRole('button', { name: 'Search docs' })).toBeVisible()
   })
 })
+
+const DOCS_SCREENS = [
+  { name: 'home', path: '/docs' },
+  { name: 'guide', path: '/docs/get-started/first-deploy' },
+  { name: 'reference', path: '/docs/applications' },
+  { name: 'release-notes', path: '/docs/release-notes' },
+  { name: 'not-found', path: '/docs/no-such-page' }
+]
+
+const DOCS_MODES: Mode[] = [
+  { theme: 'light', width: 1440 },
+  { theme: 'dark', width: 1440 },
+  { theme: 'light', width: 390 },
+  { theme: 'dark', width: 390 }
+]
+
+for (const screen of DOCS_SCREENS) {
+  for (const mode of DOCS_MODES) {
+    test(`demo docs ${screen.name} ${label(mode)}`, async ({ page }) => {
+      const path = `demos/docs/${screen.name}--${label(mode)}.png`
+      skipPendingBaseline(path)
+      await prepare(page, mode)
+      await page.goto(`${DEMOS}${screen.path}${query(mode)}`)
+      await settle(page)
+      await expect(page).toHaveScreenshot(shot(path))
+    })
+  }
+}
