@@ -256,6 +256,7 @@
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
+          :show-clear="false"
           :label="copy.filterCustomPages"
           :loading="loading || fetching"
           :disabled="blocked"

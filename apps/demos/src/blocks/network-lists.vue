@@ -205,6 +205,7 @@
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
+          :show-clear="false"
           :label="copy.filterNetworkLists"
           :loading="loading"
           :disabled="blocked"

@@ -65,6 +65,13 @@ describe('the no-match state of the account blocks', () => {
           (button) => button.textContent?.trim() === 'Clear filters'
         )
       ).toBe(true)
+      expect(
+        Array.from(view.container.querySelectorAll('button')).filter(
+          (button) =>
+            button.textContent?.trim() === 'Clear filters' ||
+            button.getAttribute('aria-label') === 'Clear filters'
+        )
+      ).toHaveLength(1)
     }
   )
 })

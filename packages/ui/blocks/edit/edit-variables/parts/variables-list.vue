@@ -114,6 +114,7 @@
       <CollectionControls
         :property-filter-props="propertyFilterProps"
         :preferences-props="preferencesProps"
+        :show-clear="false"
         :label="copy.filterPlaceholder"
         :loading="loading || fetching"
         @refresh="(event: MouseEvent) => emit('refresh', event)"

@@ -153,6 +153,7 @@
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
+            :show-clear="false"
             :label="copy.filterBuckets"
             :loading="loading || fetching"
             :disabled="blocked"
