@@ -168,7 +168,7 @@ describe('dashboard/dashboard-analytics Copy query', () => {
     return query
   }
 
-  it('copies a query the Real-Time Metrics API accepts', async () => {
+  it('copies a Top hosts query the Real-Time Metrics API accepts', async () => {
     const hosts = await copied(Analytics, 'More options for Top hosts', {
       range: { begin: '2026-11-13T11:00:00.000Z', end: '2026-11-14T10:59:59.000Z' }
     })
@@ -177,22 +177,28 @@ describe('dashboard/dashboard-analytics Copy query', () => {
     expect(hosts).toContain('orderBy: [sum_DESC]')
     expect(hosts).toContain('begin: "2026-11-13T11:00:00", end: "2026-11-14T10:59:59"')
     expect(hosts).not.toMatch(/httpMetrics|requests_DESC|\bservice\b|Z"/)
-    cleanup()
+  })
+
+  it('copies a Requests by country query grouped by the country name', async () => {
     const countries = await copied(Analytics, 'More options for Requests by country')
     expect(countries).toContain('groupBy: [geolocCountryName]')
     expect(countries).not.toMatch(/\bcountry\b/)
-    cleanup()
+  })
+
+  it('copies a Requests over time query grouped and ordered by time', async () => {
     const series = await copied(Analytics, 'More options for Requests over time')
     expect(series).toContain('groupBy: [ts]')
     expect(series).toContain('orderBy: [ts_ASC]')
   })
 
-  it('groups every variant query and orders by the sum', async () => {
+  it('groups the usage variant query and orders it by the sum', async () => {
     const usage = await copied(AnalyticsUsage, 'More options for Usage by project')
     expect(usage).toContain('workloadMetrics(')
     expect(usage).toContain('orderBy: [sum_DESC]')
     expect(usage).toContain('groupBy: [configurationId]')
-    cleanup()
+  })
+
+  it('groups the metrics variant query by time', async () => {
     const metrics = await copied(AnalyticsMetrics, 'More options for Requests')
     expect(metrics).toContain('workloadMetrics(')
     expect(metrics).toContain('groupBy: [ts]')
