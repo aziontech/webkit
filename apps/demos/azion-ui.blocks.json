@@ -6146,7 +6146,7 @@
             "./rule-behaviors-card.vue": "./view-rule-list-rule-behaviors-card.vue",
             "./rule-criteria-editor.vue": "./view-rule-list-rule-criteria-editor.vue"
           },
-          "checksum": "sha256:5d62e9004d36e770ce78c7b22067efdd009143972b3da1f6c09faac6241e0043"
+          "checksum": "sha256:c3d1c333637773e00e771b1e194a61478772449ba79f81b1ea1659ebe96ae7fa"
         },
         {
           "path": "src/blocks/view-rule-list-rule-criteria-editor.vue",

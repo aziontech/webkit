@@ -124,7 +124,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
+The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and `showStatus` (default `true`; `false` drops the Status group with its switch, to pass with the list's own `show-status`), and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
 
 Once every prop above comes from the app, `sample.ts` only feeds the defaults of the props left out.
 
@@ -167,7 +167,8 @@ Reduced states the page handles:
 - **No `active` on the response.** Without it the list cannot turn a rule off: pass
   `show-status` as `false`, which drops the Status column and the switch, the sentence about
   turning a rule off and every status line of the review, instead of showing switches that save
-  nothing (NoStatus).
+  nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its
+  Status group.
 - **A locked rule.** v6 names no lock, so pass every rule with `locked: false`: nothing is pinned
   first and every rule moves; the Default rule still leads the request phase because its `order`
   is lowest (NoStatus).

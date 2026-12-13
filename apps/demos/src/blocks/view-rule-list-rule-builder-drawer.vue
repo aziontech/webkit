@@ -52,6 +52,8 @@
     saveError?: string
     /** The behaviors, variables, policies, cache settings and services the form offers. Left out, the sample renders. */
     catalog?: RuleBuilderCatalog
+    /** Whether the rule carries a status the user can switch; off drops the Status group, for an API with no active field. */
+    showStatus?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RuleListCopy>
   }
@@ -62,6 +64,7 @@
     saving: false,
     saveError: '',
     catalog: undefined,
+    showStatus: true,
     labels: () => ({})
   })
 
@@ -249,6 +252,7 @@
             </SettingsGroup>
 
             <SettingsGroup
+              v-if="showStatus"
               :label="copy.status"
               :hint="copy.statusHint"
             >

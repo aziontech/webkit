@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -621,6 +621,17 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
     expect(event).toBeInstanceOf(Event)
     expect(form.name).toBe('Docs rewrite')
     expect(view.emitted<[boolean]>('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('drops the Status group and its switch when the rules carry no status', async () => {
+    render(RuleBuilderDrawer, { props: { open: true, seed } })
+    const drawer = await waitFor(() => dialog()!)
+    expect(within(drawer).getByRole('switch', { name: 'Active' })).toBeTruthy()
+    cleanup()
+    render(RuleBuilderDrawer, { props: { open: true, seed, showStatus: false } })
+    const reduced = await waitFor(() => dialog()!)
+    expect(within(reduced).queryByRole('switch', { name: 'Active' })).toBeNull()
+    expect(reduced.textContent).not.toContain('Status')
   })
 
   it('stays open while the app saves, shows the refusal, and closes when saving ends', async () => {
