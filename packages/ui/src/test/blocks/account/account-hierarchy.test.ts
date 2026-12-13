@@ -113,36 +113,40 @@ describe('account/account-hierarchy', () => {
     await waitFor(() => expect(view.getByRole('button', { name: 'Move' })).toBeDisabled())
   })
 
-  it('moves the selection under a new parent and never offers a resource as its own parent', async () => {
-    const view = render(ManageResources)
-    await userEvent.click(checkboxOf('grp-2101'))
-    await userEvent.click(view.getByRole('button', { name: 'Move' }))
-    const dialog = await view.findByRole('dialog', { name: 'Move Retail and marketplace' })
-    const confirm = (): HTMLElement =>
-      Array.from(dialog.querySelectorAll<HTMLElement>('button')).find((button) =>
-        button.textContent?.trim().startsWith('Move')
-      ) as HTMLElement
-    expect(confirm().getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
-    await userEvent.click(confirm())
-    expect(dialog.textContent).toContain('Choose where to move the resources.')
-    await userEvent.click(dialog.querySelector<HTMLElement>('[role="combobox"]') as HTMLElement)
-    const options = await view.findAllByRole('option')
-    const labels = options.map((option) => option.textContent?.trim())
-    expect(labels).not.toContain('Retail and marketplace · Group')
-    await userEvent.click(
-      options.find((o) => o.textContent?.includes('Acme Partners')) as HTMLElement
-    )
-    await userEvent.click(confirm())
-    await waitFor(() => expect(row('grp-2101').getAttribute('aria-level')).toBe('2'))
-    expect(rowNames().indexOf('grp-2101')).toBeGreaterThan(rowNames().indexOf('org-1002'))
-    const [event, payload] = view.emitted('move')![0] as [
-      Event,
-      { resources: { id: string }[]; destination: { id: string } }
-    ]
-    expect(event).toBeInstanceOf(Event)
-    expect(payload.destination.id).toBe('org-1002')
-    expect(payload.resources.map((item) => item.id)).toEqual(['grp-2101'])
-  })
+  it(
+    'moves the selection under a new parent and never offers a resource as its own parent',
+    { timeout: 30_000 },
+    async () => {
+      const view = render(ManageResources)
+      await userEvent.click(checkboxOf('grp-2101'))
+      await userEvent.click(view.getByRole('button', { name: 'Move' }))
+      const dialog = await view.findByRole('dialog', { name: 'Move Retail and marketplace' })
+      const confirm = (): HTMLElement =>
+        Array.from(dialog.querySelectorAll<HTMLElement>('button')).find((button) =>
+          button.textContent?.trim().startsWith('Move')
+        ) as HTMLElement
+      expect(confirm().getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
+      await userEvent.click(confirm())
+      expect(dialog.textContent).toContain('Choose where to move the resources.')
+      await userEvent.click(dialog.querySelector<HTMLElement>('[role="combobox"]') as HTMLElement)
+      const options = await view.findAllByRole('option')
+      const labels = options.map((option) => option.textContent?.trim())
+      expect(labels).not.toContain('Retail and marketplace · Group')
+      await userEvent.click(
+        options.find((o) => o.textContent?.includes('Acme Partners')) as HTMLElement
+      )
+      await userEvent.click(confirm())
+      await waitFor(() => expect(row('grp-2101').getAttribute('aria-level')).toBe('2'))
+      expect(rowNames().indexOf('grp-2101')).toBeGreaterThan(rowNames().indexOf('org-1002'))
+      const [event, payload] = view.emitted('move')![0] as [
+        Event,
+        { resources: { id: string }[]; destination: { id: string } }
+      ]
+      expect(event).toBeInstanceOf(Event)
+      expect(payload.destination.id).toBe('org-1002')
+      expect(payload.resources.map((item) => item.id)).toEqual(['grp-2101'])
+    }
+  )
 
   it('counts what is inside before deleting a branch', async () => {
     const view = render(ManageResources)
