@@ -127,6 +127,7 @@ describe('a navigation menu panel on a phone (A6-074)', () => {
     'keeps every link of the Solutions panel inside the panel at %ipx',
     async (width) => {
       await page.viewport(width, 844)
+      await waitFor(() => expect(window.innerWidth).toBe(width))
       const view = render(NavigationMenuDefault)
       view.getByRole('button', { name: 'Solutions' }).focus()
       await userEvent.keyboard('{Enter}')
@@ -134,8 +135,14 @@ describe('a navigation menu panel on a phone (A6-074)', () => {
         Array.from(
           document.body.querySelectorAll<HTMLElement>('[data-testid="navigation-menu-viewport"]')
         ).find((el) => el.querySelectorAll('a').length > 3)
-      await waitFor(() => expect(popover()?.textContent).toContain('Media and entertainment'))
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await waitFor(() => {
+        const panel = popover()
+        expect(panel?.textContent).toContain('Media and entertainment')
+        expect(panel).not.toHaveAttribute('data-starting-style')
+        expect(panel!.getAnimations().filter((motion) => motion.playState === 'running')).toEqual(
+          []
+        )
+      })
       const box = popover()!.getBoundingClientRect()
       expect(box.right).toBeLessThanOrEqual(width)
       const links = Array.from(popover()!.querySelectorAll<HTMLElement>('a'))
