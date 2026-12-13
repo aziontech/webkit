@@ -453,11 +453,11 @@ outside the monorepo. It builds the theme, the icons and the catalog, packs `@az
 apps from their own scaffolders, installing the tarballs and every other package from the npm
 registry:
 
-| Scenario  | Scaffolder                                                   | What it adds                                                                               |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `vite`    | `create-vite@9.3.4 --template vue-ts`                        | `init` adds ESLint 10 and Stylelint 17; `vue-tsc -b` with the template's options           |
-| `nuxt`    | `create-nuxt@4.1.1 --template minimal`                       | `init` edits `nuxt.config`; blocks land in `app/views`; the pages render on the server     |
-| `eslint9` | `create-vue@3.22.3 --typescript --router --eslint`, ESLint 9 | `init` keeps ESLint 9 and prints the merge snippet; `noUncheckedIndexedAccess` type-checks |
+| Scenario  | Scaffolder                                                   | What it adds                                                                                                                         |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `vite`    | `create-vite@9.3.4 --template vue-ts`                        | `init` adds ESLint 10 and the Stylelint the running Node takes (18 on Node 24.15 or later); `vue-tsc -b` with the template's options |
+| `nuxt`    | `create-nuxt@4.1.1 --template minimal`                       | `init` edits `nuxt.config`; blocks land in `app/views`; the pages render on the server                                               |
+| `eslint9` | `create-vue@3.22.3 --typescript --router --eslint`, ESLint 9 | `init` keeps ESLint 9 and prints the merge snippet; `noUncheckedIndexedAccess` type-checks                                           |
 
 In each app it runs `init --yes`, the install, `add` for `view/view-table`,
 `detail/detail-resource` and `create/create-drawer`, `diff`, then wires the routes the way the
