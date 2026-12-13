@@ -190,13 +190,15 @@ test('the prerendered sidebar shows the open level, headed by a way back to the 
   })
 })
 
-test('the prerendered way back is SidebarMenu.Back in link mode, so nothing moves on hydration', () => {
+test('the prerendered way back is SidebarMenu.Back in link mode with the live text, so nothing moves on hydration', () => {
   const sideNav = readFileSync(new URL('../src/components/side-nav.vue', import.meta.url), 'utf8')
-  const backs = [...sideNav.matchAll(/<SidebarMenuBack\b([^>]*)\/>/g)].map(
-    (match) => match[1] ?? ''
-  )
+  const backs = [
+    ...sideNav.matchAll(/<SidebarMenuBack\b([^>]*)>\s*([^<]*?)\s*<\/SidebarMenuBack>/g)
+  ].map((match) => ({ attrs: match[1] ?? '', text: match[2] ?? '' }))
   assert.equal(backs.length, 2)
-  const link = backs.find((attrs) => attrs.includes(':href='))
+  assert.ok(backs.every((back) => back.text === '{{ backLabel }}'))
+  assert.match(sideNav, /format\(words\.value\.backTo, \{ label: tree\.value\.label \}\)/)
+  const link = backs.find((back) => back.attrs.includes(':href='))?.attrs
   assert.ok(link)
   assert.match(link, /:href="still\.home"/)
   assert.match(link, /:label="tree\.label"/)

@@ -7,7 +7,7 @@
 
   import { activeArea } from '../lib/active-area'
   import { englishOnlyLang, isEnglishOnly } from '../lib/areas'
-  import { pageMessages } from '../lib/i18n'
+  import { format, pageMessages } from '../lib/i18n'
   import { nav } from '../lib/nav'
   import { settings } from '../lib/settings'
   import { openLevel, sidebarTree } from '../lib/sidebar-tree'
@@ -30,6 +30,7 @@
   const live = ref(!props.prerendered || import.meta.env.DEV)
 
   const still = computed(() => openLevel(tree.value))
+  const backLabel = computed(() => format(words.value.backTo, { label: tree.value.label }))
 
   const path = ref<string[]>([...tree.value.path])
   const openKeys = ref<string[]>([])
@@ -88,7 +89,7 @@
     role="presentation"
     @navigate="onNavigate"
   >
-    <SidebarMenuBack :label="tree.label" />
+    <SidebarMenuBack :label="tree.label">{{ backLabel }}</SidebarMenuBack>
   </SidebarMenuRoot>
   <SidebarMenuRoot
     v-else
@@ -103,6 +104,8 @@
       :href="still.home"
       :label="tree.label"
       data-docs-sidebar-back
-    />
+    >
+      {{ backLabel }}
+    </SidebarMenuBack>
   </SidebarMenuRoot>
 </template>
