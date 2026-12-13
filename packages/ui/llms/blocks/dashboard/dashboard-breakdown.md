@@ -43,11 +43,11 @@ Title `Cost breakdown` with one sentence on what it shows. Its actions hold the 
 
 The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
 
-`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Export CSV with no gap.
+`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Download CSV with no gap.
 
 ### C. Export — `Button` (optional)
 
-`Export CSV` in the page heading downloads the whole breakdown (spend per category per month, `spend-by-category-last-12-months.csv`). Per-card exports live in each card's menu. Each export confirms with a success toast naming the file, or an error toast when it fails, and is disabled while loading and when the period failed or has no data.
+`Download CSV` in the page heading downloads the whole breakdown (spend per category per month, `spend-by-category-last-12-months.csv`). Per-card exports live in each card's menu. Each export confirms with a success toast naming the file, or an error toast when it fails, and is disabled while loading and when the period failed or has no data.
 
 ### D. Total and top categories — `StatTile` (required)
 
@@ -68,7 +68,7 @@ Switches the stacked trend between Area and Bar. Labelled `Chart form for Spend 
 
 ### H. More options — `DropdownMenu` (optional)
 
-Per-card secondary actions such as `Export CSV`, behind the more-options button; it downloads that card's rows.
+Per-card secondary actions such as `Download CSV`, behind the more-options button; it downloads that card's rows.
 
 ### I. More options trigger — `IconButton` (optional)
 
@@ -130,11 +130,11 @@ The block takes its figures and records through props and emits every action; it
 | `labels`         | `BreakdownDashboardLabels`        | Copy that replaces the English defaults, key by key.                                                                                   |
 | `v-model:period` | `string`                          | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes.                                                      |
 
-| Event           | Payload         | When                                                                                                             |
-| --------------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `retry`         | `(event)`       | Retry in the page's error alert.                                                                                 |
-| `export`        | `(event, card)` | Export CSV in the header (`spend-by-category`) or a card menu; the block downloads the CSV of the data it shows. |
-| `update:period` | `(value)`       | The reader picked another period.                                                                                |
+| Event           | Payload         | When                                                                                                               |
+| --------------- | --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `retry`         | `(event)`       | Retry in the page's error alert.                                                                                   |
+| `export`        | `(event, card)` | Download CSV in the header (`spend-by-category`) or a card menu; the block downloads the CSV of the data it shows. |
+| `update:period` | `(value)`       | The reader picked another period.                                                                                  |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
