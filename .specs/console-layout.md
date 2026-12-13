@@ -3,11 +3,11 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
-checksum: 9a7187a697d6ae147525dab381a0dd904a871af4ff773d1a87f246fb9bdb1aba
+checksum: befe35258bceb3f4ad86ea63904b8edc76e51a7cd75c81ec1e7060794604e4bf
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # ConsoleLayout — Component Spec
@@ -208,7 +208,7 @@ packages/ui/src/components/layout/console-layout/
 | `default`        | —                                               | The page body, rendered inside the layout's `<main>`; a body whose root carries `data-layout-fill` fills a fixed-height, non-scrolling main.                                                                                                                                                                                   |
 | `actions`        | `{ compact: boolean, toggleTools: () => void }` | The app's header actions, between the search trigger and the avatar; render them icon-only while `compact`; `toggleTools` opens and closes the tools region (a notifications bell).                                                                                                                                            |
 | `header-leading` | `{ compact: boolean }`                          | Content at the start of the header, before the breadcrumbs (an account or organization switcher).                                                                                                                                                                                                                              |
-| `sidebar-header` | `{ compact: boolean }`                          | Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is hidden. |
+| `sidebar-header` | `{ compact: boolean }`                          | Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is a spacer of the page boundary. |
 | `breadcrumbs`    | —                                               | An app-wide composed trail that replaces the one built from `breadcrumbs`; a page's `ConsoleLayout.Breadcrumb` replaces both; while compact, hidden below a 28rem header.                                                                                                                                                      |
 | `notifications`  | —                                               | Flash messages (`Alert`) above the page, kept in view while the page scrolls.                                                                                                                                                                                                                                                  |
 | `tools`          | —                                               | The tools region's body (a `HelpPanel` or the notifications list), opened with `v-model:tools-open`.                                                                                                                                                                                                                           |
@@ -226,7 +226,7 @@ packages/ui/src/components/layout/console-layout/
 - Page trail: registered on mount, so the server render shows the layout's trail and the page trail replaces it after hydration (no mismatch); use `breadcrumbs` when the first server paint must show it.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigate` still fires, so the handler decides.
 - Active navigation row: `SidebarMenu`'s `activeKey`; a row inside a drill level opens that level, a row inside an inline row expands it. On mount, when the rail (or the compact drawer) is rendered and whenever the active row changes, the rail's own scroller brings the row clear of the `ScrollArea` fade: a row already clear of the fade band (a sixth of the rail, at most 64 px, or the scroller's `scroll-padding` when larger) stays where it is; any other row is centred in the rail, with an instant jump (no smooth scroll), the same in left-to-right and right-to-left; the page never scrolls.
-- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding on its top and sides, and the navigation follows it at `--layout-group-gap` (not the page boundary the menu keeps under the wordmark rule when there is no switcher); the switcher is never overlapped by the navigation, so its whole box takes a click. When the slot renders only a false `v-if`, the region turns with CSS (`:empty`) into a spacer that restores the page boundary under the wordmark rule, so the server render and the client agree.
+- Rail header: the `sidebar-header` region sits under the wordmark with `--spacing-md` padding on its top and sides, and the navigation follows it at `--layout-group-gap` (not the page boundary the menu keeps under the wordmark rule when there is no switcher); the switcher is never overlapped by the navigation, so its whole box takes a click. When the slot renders only a false `v-if`, the region stays a spacer that restores the page boundary under the wordmark rule: the region keeps that spacer as its own top padding and its first child adds the rest of the `--spacing-md`, so the server render and the client agree, and content that arrives later (an async component) never renders a frame without its padding and then shifts (no `:empty`, whose restyle lags one frame on that insertion).
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the page body owns its states).
 
 ## Motion & Animations

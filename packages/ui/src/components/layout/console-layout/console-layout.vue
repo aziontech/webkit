@@ -274,7 +274,7 @@
               <div
                 v-if="$slots['sidebar-header']"
                 :data-testid="`${testId}__sidebar-header`"
-                class="p-(--spacing-md) pb-0 empty:h-[calc(var(--layout-boundary-start)-var(--layout-group-gap))] empty:p-0"
+                class="px-(--spacing-md) pt-[calc(var(--layout-boundary-start)-var(--layout-group-gap))] *:first:mt-[calc(var(--spacing-md)-var(--layout-boundary-start)+var(--layout-group-gap))]"
               >
                 <slot
                   name="sidebar-header"
