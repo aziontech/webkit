@@ -415,8 +415,8 @@ Every browser test in this repo runs on **one Playwright version**, written in o
 
 - **Why the image matters.** A screenshot depends on the browser build, the fonts and the
   rasterizer, so the visual baselines are valid only when taken in that exact image. The CI
-  `visual` job, the baselines workflow and the cross-browser jobs run in it, pinned by digest, so a
-  tag that is pushed again cannot change the pixels. Never commit baselines taken on your own
+  `visual` job, the baselines workflow, the cross-browser jobs and the starter apps job run in it,
+  pinned by digest, so a tag that is pushed again cannot change the pixels. Never commit baselines taken on your own
   machine or in another image.
 - **What the check fails on.** A `package.json` whose `playwright`, `playwright-core` or
   `@playwright/test` is not exactly the pinned version; a lockfile that resolves another version;

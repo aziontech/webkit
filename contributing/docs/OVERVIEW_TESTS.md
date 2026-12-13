@@ -211,6 +211,12 @@ flowchart LR
 - **Page suite** (`apps/visual/tests/engines.spec.ts`, `playwright.engines.config.ts`): every example and every block state of the built docs site on eight projects (Chromium, Edge, Firefox and WebKit at 1280 px; Pixel 7, iPhone 15, Galaxy Tab S9 and iPad with touch). It fails on a script error, a hydration warning, a failed request, an empty example and sideways scrolling, runs the doubled-line and region-gap checks on the first example and the primary block state, and opens and closes Select, Combobox, DropdownMenu, Dialog, Drawer, Popover and DatePicker by tap, types in an Input and swipes a Carousel. No screenshots; known findings live in `apps/visual/engines-baseline.json`, which only shrinks.
 - Runs on every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, every night and by hand. Not a required check yet.
 
+### 4.1c Starter apps end to end — `starter-e2e.yml`
+
+- Runs `pnpm --filter @aziontech/ui test:starter-e2e` ([`CLI.md`](../../packages/ui/docs/toolkit/CLI.md) § End-to-end run against fresh apps): it packs the theme, the icons and Azion UI, scaffolds a create-vite, a create-nuxt and a create-vue app on ESLint 9 from the npm registry, and runs each through `init`, `add`, `diff`, `doctor`, `check`, ESLint, Stylelint, the pre-commit hook, `build` and `check --url`.
+- In the Playwright image, which already holds git and the pinned Chromium that `check --url` opens. On failure it uploads the log and the apps (without `node_modules`, `.nuxt`, `.output` and the tarballs) as the `starter-e2e` artifact.
+- Every night and by hand (`workflow_dispatch`); never on a pull request and not a required check, because it needs the npm registry and about ten minutes.
+
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
 - The `site` job builds the docs site and the demos once and uploads both `dist/` folders.

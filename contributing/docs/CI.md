@@ -172,14 +172,15 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 
 ### 3.8 Compatibility
 
-| Id    | Passes when                                                                                                 | Tool                                 | When           | Today                      |
-| ----- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------ | -------------- | -------------------------- |
-| COMP1 | The browser suite passes on Chromium.                                                                       | Vitest + Playwright                  | PR             | have                       |
-| COMP2 | The browser suite passes on Firefox and WebKit, and on phone and tablet profiles with touch.                | Vitest + Playwright (roadmap 1.8)    | PR             | have (`cross-browser.yml`) |
-| COMP3 | The suite passes on real devices.                                                                           | BrowserStack Automate (1.8, phase B) | night, release | new (1.8)                  |
-| COMP4 | The consumer build passes with the lowest supported and the latest version of Vue, TypeScript and Tailwind. | `check-consumer-types.mjs` matrix    | night, release | new                        |
-| COMP5 | The CLI, the MCP server and server rendering pass on every supported Node version; `engines` declares them. | Node matrix                          | night, release | new                        |
-| COMP6 | The supported browsers are a committed `browserslist`; changing it is a breaking entry (API3).              | `browserslist`, API2                 | PR             | new                        |
+| Id    | Passes when                                                                                                                                                                   | Tool                                 | When           | Today                      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | -------------- | -------------------------- |
+| COMP1 | The browser suite passes on Chromium.                                                                                                                                         | Vitest + Playwright                  | PR             | have                       |
+| COMP2 | The browser suite passes on Firefox and WebKit, and on phone and tablet profiles with touch.                                                                                  | Vitest + Playwright (roadmap 1.8)    | PR             | have (`cross-browser.yml`) |
+| COMP3 | The suite passes on real devices.                                                                                                                                             | BrowserStack Automate (1.8, phase B) | night, release | new (1.8)                  |
+| COMP4 | The consumer build passes with the lowest supported and the latest version of Vue, TypeScript and Tailwind.                                                                   | `check-consumer-types.mjs` matrix    | night, release | new                        |
+| COMP5 | The CLI, the MCP server and server rendering pass on every supported Node version; `engines` declares them.                                                                   | Node matrix                          | night, release | new                        |
+| COMP6 | The supported browsers are a committed `browserslist`; changing it is a breaking entry (API3).                                                                                | `browserslist`, API2                 | PR             | new                        |
+| COMP7 | A create-vite, a create-nuxt and a create-vue app go through `init`, `add`, `doctor`, `check`, lint, the pre-commit hook, `build` and `check --url` with the packed packages. | `test:starter-e2e` (roadmap 116)     | night          | have (`starter-e2e.yml`)   |
 
 ### 3.9 Docs and AI contract
 
@@ -244,13 +245,14 @@ None of the fifteen has a check for look-alike families or hidden copies in its 
 
 ## 4. Workflow layout
 
-| File                | Trigger                                                           | Holds                                                                      |
-| ------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `governance.yml`    | pull request to `main`, `next`, `6.x`; push to those branches     | every **PR** check; path filters fixed (R7); one required check, same name |
-| `nightly.yml`       | every night on `main`                                             | every **night** check                                                      |
-| `publish-*.yml`     | release                                                           | the full gate on the tag, then every **release** check, then `npm publish` |
-| `security.yml`      | called by `governance.yml` (pull request) and `security-main.yml` | SEC3, SEC4, SEC10, SEC11, SEC12 and the SBOM: the Azion security suite     |
-| `security-main.yml` | push to `main`, every Monday, by hand                             | the suite on `main`, SARIF to the Security tab, one issue while it fails   |
+| File                | Trigger                                                           | Holds                                                                                                |
+| ------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `governance.yml`    | pull request to `main`, `next`, `6.x`; push to those branches     | every **PR** check; path filters fixed (R7); one required check, same name                           |
+| `nightly.yml`       | every night on `main`                                             | every **night** check                                                                                |
+| `publish-*.yml`     | release                                                           | the full gate on the tag, then every **release** check, then `npm publish`                           |
+| `security.yml`      | called by `governance.yml` (pull request) and `security-main.yml` | SEC3, SEC4, SEC10, SEC11, SEC12 and the SBOM: the Azion security suite                               |
+| `security-main.yml` | push to `main`, every Monday, by hand                             | the suite on `main`, SARIF to the Security tab, one issue while it fails                             |
+| `starter-e2e.yml`   | every night, by hand                                              | COMP7: the starter apps on Vite, Nuxt and create-vue; the log and the apps as an artifact on failure |
 
 The two required check names, "Governance Gate" and "OSSF Scorecard", do not change.
 

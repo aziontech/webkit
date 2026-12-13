@@ -486,6 +486,11 @@ network access to the npm registry, and Chromium for Playwright (downloaded on t
 A run takes about ten minutes. The scaffolders are pinned in `SCAFFOLDERS` in the script: raise
 a pin when its template changes, and fix what the new template breaks.
 
+CI runs it every night and by hand in the Playwright image
+([`starter-e2e.yml`](../../../../.github/workflows/starter-e2e.yml)), which already holds git and
+the pinned Chromium; a failed run uploads its log and the apps as the `starter-e2e` artifact. It
+is not a pull-request check.
+
 ## License
 
 MIT
