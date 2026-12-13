@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fillRuleIssues } from './lib/svg-fill.mjs'
 import { geometryIssues } from './lib/svg-geometry.mjs'
 
 const SVG_DIRS = ['./src/svg-raw/az/']
@@ -9,6 +10,7 @@ const issues = {
   placeholder: [],
   stroke: [],
   geometry: [],
+  fillRule: [],
   filenameSpace: [],
   noPath: [],
   clipPath: [],
@@ -51,6 +53,10 @@ for (const dir of SVG_DIRS) {
         file: filePath,
         detail: `fill="${fillBlackMatches[0][1]}" — should use "currentColor"`
       })
+    }
+
+    for (const detail of fillRuleIssues(content)) {
+      issues.fillRule.push({ file: filePath, detail })
     }
 
     if (content.includes('<clipPath') || content.includes('clip-path=')) {
@@ -98,11 +104,18 @@ printSection(
   'error'
 )
 
+printSection(
+  'HOLES THE FONT FILLS (fill-rule="evenodd" or overlapping paths wound the same way)',
+  issues.fillRule,
+  'error'
+)
+
 const errorCount =
   issues.placeholder.length +
   issues.noPath.length +
   issues.filenameSpace.length +
-  issues.geometry.length
+  issues.geometry.length +
+  issues.fillRule.length
 const warnCount = issues.stroke.length + issues.fillBlack.length + issues.clipPath.length
 
 console.log('────────────────────────────────────────────────────────')

@@ -9,6 +9,7 @@ import {
   geometryIssues,
   pathBounds
 } from '../scripts/lib/svg-geometry.mjs'
+import { fillRuleIssues, fontFillDifference } from '../scripts/lib/svg-fill.mjs'
 
 const RAW = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'svg-raw')
 const SETS = ['az', 'az-color']
@@ -106,4 +107,35 @@ test('drawn bounds follow the transforms of the groups around a path', () => {
     '<svg width="14" height="14"><g transform="matrix(0.5 0 0 0.5 1 2)"><g transform="translate(4 0)"><path d="M0 0H20V20H0Z"/></g></g><path d="M0 0H1V1H0Z"/></svg>'
   const box = drawnBounds(svg)
   assert.deepEqual([box.x, box.y, box.right, box.bottom], [0, 0, 13, 12])
+})
+
+test('every font glyph fills the same area in the font as in its SVG', () => {
+  const offenders = readdirSync(join(RAW, 'az'))
+    .filter((file) => file.endsWith('.svg'))
+    .flatMap((file) =>
+      fillRuleIssues(readFileSync(join(RAW, 'az', file), 'utf8')).map(
+        (issue) => `az/${file}: ${issue}`
+      )
+    )
+  assert.deepEqual(offenders, [])
+})
+
+test('fillRuleIssues flags a hole that only fill-rule="evenodd" cuts', () => {
+  const outline = 'M1 1H13V13H1Z'
+  const sameWinding = 'M3 3H11V11H3Z'
+  const oppositeWinding = 'M3 3V11H11V3Z'
+  assert.match(
+    fillRuleIssues(svg(`<path fill-rule="evenodd" d="${outline}${sameWinding}"/>`))[0],
+    /fills 64\.00 units² differently/
+  )
+  assert.deepEqual(
+    fillRuleIssues(svg(`<path fill-rule="evenodd" d="${outline}${oppositeWinding}"/>`)),
+    []
+  )
+  assert.deepEqual(fillRuleIssues(svg(`<path d="${outline}${oppositeWinding}"/>`)), [])
+  assert.match(
+    fillRuleIssues(svg(`<path d="${outline}"/><path d="${oppositeWinding}"/>`))[0],
+    /differently/
+  )
+  assert.equal(fontFillDifference(svg(`<path d="${outline}"/><path d="${sameWinding}"/>`)), 0)
 })
