@@ -186,7 +186,7 @@
             icon="az az-book"
             variant="outline"
             size="medium"
-            href="https://www.azion.com/en/documentation/products/secure/firewall/network-lists/"
+            href="https://www.azion.com/en/documentation/platform/firewall/network-shield/network-lists/"
             target="_blank"
           />
           <Button

@@ -5770,7 +5770,7 @@
             "./parts/network-lists-empty.vue": "./network-lists-parts-network-lists-empty.vue",
             "./sample": "./network-lists.sample"
           },
-          "checksum": "sha256:f3858c7aed4066e2527f72e64b22ae2553a32a8b0ff39db5daab7a554486a0a9"
+          "checksum": "sha256:f886b72e1d71e76079fd176096f330f8ccfc2fffe04ef2b116a8f84e4da30005"
         }
       ]
     },
