@@ -496,14 +496,14 @@ describe('Tree', () => {
     expect(view.queryAllByRole('treeitem')).toHaveLength(0)
   })
 
-  it('renders the empty state when items is empty, and the empty slot over it', () => {
+  it('renders the empty state when items is empty, and the empty slot over it', async () => {
     const fallback = mount({
       items: [],
       emptyTitle: 'No objects',
       emptyDescription: 'Upload a file.'
     })
     expect(fallback.getByTestId('tree').hasAttribute('data-empty')).toBe(true)
-    expect(fallback.getByText('No objects')).toBeTruthy()
+    expect(await fallback.findByText('No objects')).toBeTruthy()
     expect(fallback.getByText('Upload a file.')).toBeTruthy()
     expect(fallback.queryByRole('tree')).toBeNull()
     fallback.unmount()
@@ -521,7 +521,7 @@ describe('Tree', () => {
 
     it('shows a failed load in place of an empty tree and emits retry from Try again', async () => {
       const view = mount({ items: [], error: 'Could not load the objects.' })
-      expect(view.getByText('Could not load the objects.')).toBeTruthy()
+      expect(await view.findByText('Could not load the objects.')).toBeTruthy()
       expect(view.queryByRole('tree')).toBeNull()
       expect(view.queryByText('No items')).toBeNull()
       await userEvent.click(view.getByTestId('tree__state__retry'))
@@ -539,12 +539,12 @@ describe('Tree', () => {
       expect(tree.compareDocumentPosition(state) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
-    it('shows the no-match text instead of the empty state while noMatch is set', () => {
+    it('shows the no-match text instead of the empty state while noMatch is set', async () => {
       const view = mount(
         { items: [], noMatch: 'No objects match “logo”.' },
         { slots: { empty: () => h('p', 'Nothing here') } }
       )
-      expect(view.getByText('No objects match “logo”.')).toBeTruthy()
+      expect(await view.findByText('No objects match “logo”.')).toBeTruthy()
       expect(view.getByTestId('tree__state').getAttribute('data-type')).toBe('no-match')
       expect(view.queryByText('Nothing here')).toBeNull()
       expect(view.queryByText('No items')).toBeNull()

@@ -6731,3 +6731,33 @@ Budget-raise: use-collection 6.75 KB → 8.25 KB (measured 8.22 KB): `propertyFi
 Budget-raise: collection-controls 54 KB → 54.1 KB (measured 54.04 KB): the `leading` slot, `showClear` (Clear filters stays at zero matches) and `showDownload`, and the disabled Download's tooltip that reads its reason (F12-CO-7 follow-ups).
 
 Budget-raise: config-provider 17 KB → 17.05 KB (measured 17.03 KB), locales-pt-BR 15.4 KB → 15.45 KB (measured 15.42 KB), locales-es 15.55 KB → 15.6 KB (measured 15.55 KB): the catalogs gain the `collection.filterRemoved` plural message that announces a removed filter (F12-CO-2 follow-up).
+## ListState loads EmptyState on demand (2026-12-13, F13 phase 2, lane list-state, R2-E4-1)
+
+ListState draws its `medium` block (a table or tree's loading failure, empty and no-match states)
+with an `EmptyState` it now loads through `defineAsyncComponent`, and starts loading when a
+`medium` ListState mounts. The pickers, which draw only the `small` rows, no longer bundle
+`EmptyState` (1.44 KB, now a lazy chunk), so their entries are measured `entryOnly`. Lowered to
+the measurement plus about 0.05 KB: tree 15.6 → 14.85, select 32.5 → 31.7, combobox 18.85 → 18.1,
+transfer-list 12.1 → 11.35, transfer-list-source 9.3 → 8.55, transfer-list-target 9.3 → 8.55,
+list-state 6.8 → 6, multi-select-content 32.2 → 31.45, select-content 29.35 → 28.6, command
+36.45 → 35.4, command-root 28.85 → 27.7, multi-select 39.25 → 38.45, language-select 37.6 → 36.8,
+phone-input 44.05 → 43.25, date-range-picker 62.95 → 62.2, payment-card-form 51.5 → 49.85,
+schema-form 75.75 → 74.9, plan-comparison-section 44.2 → 43.45, job-posting-section 67.45 →
+66.65, site-footer-section 51.05 → 50.3, doc-layout 86.25 → 85.55, site-layout 97.2 → 96.4 KB.
+
+The hosts that already bundle `EmptyState` statically keep it in their entry and pay the async
+wrapper and the dynamic import's preload code:
+
+Budget-raise: data-table 68.3 KB → 68.4 KB (measured 68.35 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); DataTable already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: data-table-empty 7.4 KB → 7.65 KB (measured 7.58 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); DataTableEmpty already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: console-application-scene 128.8 KB → 128.95 KB (measured 128.91 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the scene already bundles EmptyState statically through the DataTable it renders, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: article-index-section 44.15 KB → 44.3 KB (measured 44.26 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: story-index-section 42.55 KB → 42.75 KB (measured 42.70 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: hero-form-section 60.15 KB → 60.3 KB (measured 60.28 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+Budget-raise: listing-index-section 51.6 KB → 51.65 KB (measured 51.60 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.

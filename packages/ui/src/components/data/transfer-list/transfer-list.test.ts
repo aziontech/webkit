@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
@@ -739,7 +739,7 @@ describe('TransferList', () => {
         within(view.container as HTMLElement).getByRole('button', { name: 'Move all to target' })
       )
       const empty = view.getByTestId('transfer-list-source__state__empty')
-      expect(empty.textContent).toContain('No items')
+      await waitFor(() => expect(empty.textContent).toContain('No items'))
       await expectNoA11yViolations(view.container)
     })
   })
@@ -831,7 +831,7 @@ describe('TransferList', () => {
       const view = render(component)
       const state = view.getByTestId('transfer-list-source__state')
       expect(state.getAttribute('data-type')).toBe('error')
-      expect(state.textContent).toContain('Could not load the services.')
+      await waitFor(() => expect(state.textContent).toContain('Could not load the services.'))
       expect(view.getByTestId('transfer-list-source__list').contains(state)).toBe(false)
       await fireEvent.click(view.getByTestId('transfer-list-source__state__retry'))
       expect(onRetry).toHaveBeenCalledWith(expect.any(MouseEvent))
@@ -857,8 +857,10 @@ describe('TransferList', () => {
       const { component } = StateTree({})
       const view = render(component)
       await fireEvent.click(view.getByTestId('transfer-list-controls__move-all-to-source'))
-      expect(view.getByTestId('transfer-list-target__state').textContent).toContain(
-        'Nothing picked'
+      await waitFor(() =>
+        expect(view.getByTestId('transfer-list-target__state').textContent).toContain(
+          'Nothing picked'
+        )
       )
       const described = render(
         StateTree({ emptyTitle: 'No services', emptyDescription: 'Create a service first.' })
@@ -872,7 +874,7 @@ describe('TransferList', () => {
       const empty = within(described.container as HTMLElement).getByTestId(
         'transfer-list-source__state'
       )
-      expect(empty.textContent).toContain('No services')
+      await waitFor(() => expect(empty.textContent).toContain('No services'))
       expect(empty.textContent).toContain('Create a service first.')
     })
 

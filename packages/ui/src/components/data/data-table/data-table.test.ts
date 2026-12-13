@@ -2181,7 +2181,9 @@ describe('DataTable', () => {
       )!
       expect(noMatch.getAttribute('data-slot')).toBe('list-state')
       expect(noMatch.querySelector('[role="status"]')).toBeNull()
-      expect(noMatch.textContent).toContain('No rows match the search or filters.')
+      await waitFor(() =>
+        expect(noMatch.textContent).toContain('No rows match the search or filters.')
+      )
       expect(noMatch.textContent).toContain('No matching rows')
       expect(view.queryByText('No data yet')).toBeNull()
       await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
@@ -2331,7 +2333,7 @@ describe('DataTable', () => {
       expect(failed.getByTestId('data-table__table').getAttribute('aria-busy')).toBe('true')
       failed.unmount()
       const filtered = render(NoMatchExample)
-      expect(filtered.getByText('No workloads match your search')).toBeTruthy()
+      expect(await filtered.findByText('No workloads match your search')).toBeTruthy()
       await fireEvent.click(filtered.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
       expect(filtered.getByText('acme-store')).toBeTruthy()
@@ -2424,7 +2426,7 @@ describe('DataTable', () => {
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       await nextTick()
       expect(
-        within(view.container as HTMLElement).getByText('No workloads match your search')
+        await within(view.container as HTMLElement).findByText('No workloads match your search')
       ).toBeTruthy()
       expect(announced()).toBe('No workloads match your search')
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, '')

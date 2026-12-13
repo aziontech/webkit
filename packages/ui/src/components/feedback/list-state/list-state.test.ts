@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -62,10 +62,14 @@ describe('ListState', () => {
     const { getByTestId, rerender } = render(ListState, {
       props: { count: 0, emptyTitle: 'No regions yet', emptyDescription: 'Add one.' }
     })
-    expect(getByTestId('list-state__empty').textContent).toContain('No regions yet')
+    await waitFor(() =>
+      expect(getByTestId('list-state__empty').textContent).toContain('No regions yet')
+    )
     expect(getByTestId('list-state__empty').textContent).toContain('Add one.')
     await rerender({ count: 0, filtered: true })
-    expect(getByTestId('list-state__no-match').textContent).toContain('No matches')
+    await waitFor(() =>
+      expect(getByTestId('list-state__no-match').textContent).toContain('No matches')
+    )
     await rerender({ loading: true, loadingLabel: 'Loading regions' })
     expect(getByTestId('list-state__loading').textContent).toContain('Loading regions')
   })
@@ -79,7 +83,7 @@ describe('ListState', () => {
       slots
     })
     const block = medium.getByTestId('list-state__no-match')
-    expect(block.textContent).toContain('Check the spelling.')
+    await waitFor(() => expect(block.textContent).toContain('Check the spelling.'))
     expect(block.querySelector('[data-testid="empty-state__actions"] button')?.textContent).toBe(
       'Clear search'
     )
@@ -96,6 +100,16 @@ describe('ListState', () => {
     expect(small.container.querySelector('[data-testid="empty-state"]')).toBeNull()
   })
 
+  it('loads the EmptyState of the medium block on demand and draws it once it arrives', async () => {
+    const { findByTestId, getByTestId } = render(ListState, {
+      props: { count: 0, emptyTitle: 'No regions yet' }
+    })
+    expect(getByTestId('list-state').dataset['type']).toBe('empty')
+    const block = await findByTestId('empty-state')
+    expect(block.textContent).toContain('No regions yet')
+    expect(block.getAttribute('role')).toBe('none')
+  })
+
   it('renders one line per state at the small size, with no EmptyState block', async () => {
     const { container, getByTestId } = render(ListState, {
       props: { size: 'small', error: 'Could not load.' }
@@ -105,10 +119,10 @@ describe('ListState', () => {
   })
 
   it('emits retry from Try again with the click event, and moves focus to itself while loading', async () => {
-    const { getByTestId, emitted, rerender } = render(ListState, {
+    const { findByTestId, getByTestId, emitted, rerender } = render(ListState, {
       props: { error: 'Could not load.' }
     })
-    const button = getByTestId('list-state__retry')
+    const button = await findByTestId('list-state__retry')
     button.focus()
     await fireEvent.click(button)
     expect(emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
@@ -148,7 +162,7 @@ describe('ListState', () => {
     await nextTick()
     expect(spoken()).toContain('Offline')
     const live = '[role="alert"], [role="status"], [aria-live]'
-    expect(container.querySelector('[data-slot="empty-state"]')).not.toBeNull()
+    await waitFor(() => expect(container.querySelector('[data-slot="empty-state"]')).not.toBeNull())
     expect(container.querySelector(live)).toBeNull()
     await rerender({ size: 'medium', error: '', count: 0 })
     await nextTick()

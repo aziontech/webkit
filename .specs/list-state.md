@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: d0cdfe704364bed90b8334cf59881ea8f8a29d7deea86d2bf4705a26ae22716c
+checksum: 841e4d4a5a17d079dcc5dd46518ab5afaf3f4cf937e7413e689d1270e14ced32
 created: 2026-11-27
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # ListState — Component Spec
@@ -238,12 +238,14 @@ _None._
 
 - Hosts that show a list state only now and then load the part on demand (`defineAsyncComponent`):
   DropdownMenu (3f934aedc, `dropdown-menu-root` 18 KB to 14.1 KB) and Table; Select.Content mounts
-  it only when the options need a state. The pickers that keep it in their bundle already hold
-  `Button`, so they pay `EmptyState` (about 1.2 KB) and the part itself.
-- Bundle budget: `list-state` 6.66 KB gzip (with `Button`,
-  `Spinner`, `EmptyState`, the announcer and the locale runtime). A host that already holds
-  `Button` and the locale runtime (every picker) pays about 2 KB more: `EmptyState` (1.2 KB) and
-  the part itself; the raise lines are written with the hosts.
+  it only when the options need a state.
+- The `medium` block loads `EmptyState` on demand (`defineAsyncComponent`, R2-E4-1), so a picker
+  that only draws the `small` rows no longer bundles it (about 0.8 KB less on Select, MultiSelect,
+  Combobox and Command). A `medium` ListState starts loading it when it mounts, so the block is
+  ready by the time a table or tree turns empty; the server render resolves it, and hydration
+  waits for it. A host that already bundles `EmptyState` pays about 0.2 KB for the async wrapper.
+- Bundle budget: `list-state` 6 KB gzip for the entry (with `Button`, `Spinner`, the announcer
+  and the locale runtime), plus the `EmptyState` chunk (1.44 KB) when a `medium` state shows.
 - Runtime budget: none of its own — one computed state and one watcher.
 - Heavy parts: none.
 

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, watch } from 'vue'
+  import { computed, defineAsyncComponent, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useListState } from '../../../composables/use-list-state'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import EmptyState from '../empty-state/empty-state.vue'
   import Spinner from '../spinner/spinner.vue'
 
   defineOptions({ name: 'ListState', inheritAttrs: false })
@@ -74,6 +73,9 @@
     'no-match-actions'(): unknown
   }>()
 
+  const loadEmptyState = () => import('../empty-state/empty-state.vue')
+  const EmptyState = defineAsyncComponent(loadEmptyState)
+
   const attrs = useAttrs()
   const { t } = useTranslate({ listState: en.listState })
 
@@ -113,6 +115,10 @@
   const loadMore = (event: MouseEvent): void => {
     if (!props.loadingMore) emit('load-more', event)
   }
+
+  onMounted(() => {
+    if (props.size === 'medium') void loadEmptyState()
+  })
 
   watch(shown, async (next) => {
     if (!focusRoot || next === 'error') return
