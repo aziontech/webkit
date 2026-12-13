@@ -21,8 +21,13 @@ import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser
 import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
 import { createMessageHelpers } from '../../../composables/use-translate'
 import { consoleMockup } from '../../../locales/console-mockup/en'
+import { consoleMockupEs } from '../../../locales/console-mockup/es'
+import { consoleMockupPtBR } from '../../../locales/console-mockup/pt-BR'
+import { es } from '../../../locales/es'
+import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useHydrationHost } from '../../../test/hydration-shared'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import ConsoleMockup, { type ConsoleMockupName } from './console-mockup.vue'
 import { ConsoleMockupInjectionKey } from './injection-key'
 import { applicationVersionTabs } from './lib/application-version-data'
@@ -788,6 +793,51 @@ describe('ConsoleMockup', () => {
       const declared = Object.keys((fragment as { props?: object }).props ?? {})
       expect(declared).toContain('hovered')
       expect(declared).not.toContain('hover')
+    })
+  })
+
+  describe('internationalization', () => {
+    const localized = (locale: string, catalog: object, child: object, props = {}) =>
+      defineComponent({
+        components: { ConfigProvider },
+        setup: () => () =>
+          h(ConfigProvider, { locale, catalogs: { [locale]: catalog } }, () => h(child, props))
+      })
+
+    it.each([
+      [
+        'pt-BR',
+        { ...ptBR, ...consoleMockupPtBR },
+        'Build iniciado',
+        '2 funções',
+        'Implantando v42'
+      ],
+      ['es', { ...es, ...consoleMockupEs }, 'Build iniciado', '2 funciones', 'Implementando v42']
+    ])(
+      'draws a fragment element text and lib rows from the %s console catalog',
+      (locale, catalog, started, functions, deploying) => {
+        const view = render(localized(locale, catalog, WorkloadDeployFragment))
+        const text = view.container.textContent ?? ''
+        expect(text).toContain(started)
+        expect(text).toContain(functions)
+        expect(text).toContain(deploying)
+        expect(text).not.toContain('Deploying v42')
+        expect(text).not.toContain('Functions bundled')
+      }
+    )
+
+    it('translates the failed step tag of the deployment logs', () => {
+      const view = render(
+        localized('pt-BR', { ...ptBR, ...consoleMockupPtBR }, DeploymentLogs, { failAt: 'build' })
+      )
+      const text = view.container.textContent ?? ''
+      expect(text).toContain('Falhou: Build')
+      expect(text).not.toMatch(/\bFailed\b/)
+    })
+
+    it('falls back to English when the locale catalog has no console groups', () => {
+      const view = render(localized('pt-BR', ptBR, WorkloadDeployFragment))
+      expect(view.container.textContent).toContain('Deploying v42')
     })
   })
 })
