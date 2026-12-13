@@ -73,7 +73,7 @@ test.describe('demo flows', () => {
 
   test('detail → edit → save', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources/${FIRST}/edit`)
-    const name = page.locator('#resource-name')
+    const name = page.getByRole('textbox', { name: 'Name', exact: true })
     await name.fill('resource-01-renamed')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
@@ -104,7 +104,7 @@ test.describe('demo flows', () => {
 
   test('edit saves with Control+S', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources/${FIRST}/edit`)
-    await page.locator('#resource-name').fill('resource-01-keyboard')
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('resource-01-keyboard')
     await page.keyboard.press('Control+S')
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
     await expect(toastTitle(page, 'resource-01-keyboard was saved.')).toBeVisible()
