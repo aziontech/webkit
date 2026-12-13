@@ -47,10 +47,11 @@ Remove the row and the skip in the commit that fixes it.
 Pass alone, fail now and then in a full or sharded run on a busy host. Re-run the file alone before
 treating one of these as a regression.
 
-| Test                                                                                       | Symptom in the failing run                                                                                                                                             | Status (checked 2026-12-10)                                                                             |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/test/performance-menus.test.ts` › `Command with 1k composed items in 20 groups`       | 1636 ms against 1445 ms in the run R4 integration pass, passes filtered alone; no R4 lane touched Command. The budget already scales by the calibration.               | Open. Load, not code: phase 1-2 lane KF2 found no change to make (F12-KF2-5).                           |
-| `src/test/performance-charts.test.ts` › `Chart bar with 1k categories x 3 series` (update) | Chromium full run: update 187.9 ms against 164.9 ms. Alone on a quiet host the file passes 65/65 (update 150 to 157 ms against 159 to 161 ms), so the margin is small. | Open. Load, not code; the margin is thin and worth its own look if it fails alone (checked 2026-12-13). |
+| Test                                                                                                                                         | Symptom in the failing run                                                                                                                                             | Status (checked 2026-12-10)                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/test/performance-menus.test.ts` › `Command with 1k composed items in 20 groups`                                                         | 1636 ms against 1445 ms in the run R4 integration pass, passes filtered alone; no R4 lane touched Command. The budget already scales by the calibration.               | Open. Load, not code: phase 1-2 lane KF2 found no change to make (F12-KF2-5).                           |
+| `src/test/performance-charts.test.ts` › `Chart bar with 1k categories x 3 series` (update)                                                   | Chromium full run: update 187.9 ms against 164.9 ms. Alone on a quiet host the file passes 65/65 (update 150 to 157 ms against 159 to 161 ms), so the margin is small. | Open. Load, not code; the margin is thin and worth its own look if it fails alone (checked 2026-12-13). |
+| `src/test/blocks/ai/ai-chat-scroll.test.ts` › `glides the sent prompt under the floating header and keeps it there while the answer streams` | Firefox only, once, in shard 8 of an 8-shard run (`maxWorkers` 4) on 2026-12-13: expected 2384.43 to be 2376.43, an 8 px offset. Passes alone on Firefox 3 of 3.       | Open (checked 2026-12-13). Seen once; re-run the file alone before treating it as a regression.         |
 
 Phase 2 lane flaky (2026-12-13) closed ten rows. Nine were tests that waited on a fixed or default
 time instead of the real condition: Sources loads its lazy menu first, the Alert life timer runs on
@@ -63,7 +64,8 @@ group of components (`performance*.test.ts`, harness in `performance-harness.ts`
 render timed once per browser tab), and the fixtures mount with `createApp` instead of Testing
 Library, whose event history kept every unmounted fixture alive; they keep its Transition stubs, so
 each scenario renders the tree it was budgeted on. Firefox runs all 65 scenarios instead of running
-out of memory.
+out of memory. The run's own Firefox pass, made before the split merged, showed the old
+symptom once more: shard 6 stalled on `performance.test.ts`.
 
 Phase 1-2 lane KF2 (2026-12-10) closed three rows: the HoverCard 1,000-trigger budget now asserts on
 Chromium only, like every runtime budget (F12-KF2-5); `hydration-node` › `sources/open` was a real
