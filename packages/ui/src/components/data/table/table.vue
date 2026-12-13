@@ -85,7 +85,10 @@
     props.maxHeight ? { '--table-viewport-height': props.maxHeight } : undefined
   )
 
-  const ListState = defineAsyncComponent(() => import('../../feedback/list-state/list-state.vue'))
+  const ListState = defineAsyncComponent(() => {
+    void import('../../feedback/empty-state/empty-state.vue')
+    return import('../../feedback/list-state/list-state.vue')
+  })
 
   const listState = computed<TableListState | null>(() => {
     const on =
