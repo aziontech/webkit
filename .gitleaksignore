@@ -48,3 +48,10 @@ f7333a451ba2e35ffa2737042e561bfef3242565:apps/azion-ui-sample/src/site/content/b
 
 # Azion origin-key in the removed sample site azion.json (an origin identifier written by the Azion CLI); Security Office to confirm
 a7816c26d02511a063778e5a5d8bb9c538298127:apps/azion-ui-sample/azion/azion.json:generic-api-key:34
+
+# sha256 checksums of block copies in the removed demos exceptions list (file hashes, not secrets)
+1c3af29c7fdc521825e317f27506ca86c27dab64:apps/demos/demos-exceptions-must-reach-zero.json:generic-api-key:62
+1c3af29c7fdc521825e317f27506ca86c27dab64:apps/demos/demos-exceptions-must-reach-zero.json:generic-api-key:66
+1c3af29c7fdc521825e317f27506ca86c27dab64:apps/demos/demos-exceptions-must-reach-zero.json:generic-api-key:122
+1c3af29c7fdc521825e317f27506ca86c27dab64:apps/demos/demos-exceptions-must-reach-zero.json:generic-api-key:123
+1c3af29c7fdc521825e317f27506ca86c27dab64:apps/demos/demos-exceptions-must-reach-zero.json:generic-api-key:124
