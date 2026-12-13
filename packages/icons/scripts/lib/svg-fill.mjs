@@ -85,7 +85,7 @@ const arcPoints = (x1, y1, rx, ry, rotation, large, sweep, x2, y2) => {
   return points
 }
 
-export const flattenPath = (d) => {
+const flattenPath = (d) => {
   const rings = []
   let ring = null
   let x = 0

@@ -44,7 +44,7 @@ const ATTRIBUTE =
 
 const TEXT_PROP = /(label|title|placeholder|text|description|caption|message|heading)$/i
 
-export const appliesToConsoleText = (rel) =>
+const appliesToConsoleText = (rel) =>
   CONSOLE_TEXT.test(rel) &&
   /\.(vue|ts)$/.test(rel) &&
   !/\.(test|spec)\.ts$/.test(rel) &&

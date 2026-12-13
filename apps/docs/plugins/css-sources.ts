@@ -179,7 +179,7 @@ function write(file: string, content: string) {
 
 const BLOCK_LOADER_KEY = /\bblockLoaders\[\s*['"]([\w-]+\/[\w-]+)['"]\s*\]/g
 
-export function loadedBlockDirs(files: string[]): string[] {
+function loadedBlockDirs(files: string[]): string[] {
   const ids = new Set(
     files.flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(BLOCK_LOADER_KEY)].map(([, id]) => id)

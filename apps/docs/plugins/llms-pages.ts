@@ -63,7 +63,7 @@ function inlineBlockFiles(lines: string[]): string[] {
 
 const PRIMARY_NOTE = /^(- `[^`]+` — primary \()the files below\)$/
 
-export function inlineLlmsPage(page: string, text: string): string {
+function inlineLlmsPage(page: string, text: string): string {
   const lines = text.split('\n')
   const inlined = page.startsWith('blocks/')
     ? inlineBlockFiles(lines.map((line) => line.replace(PRIMARY_NOTE, '$1the code below)')))

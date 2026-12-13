@@ -29,7 +29,6 @@ export const PENDING_VISUAL_REVIEW = {
   ],
   'azion-ui/no-unowned-element': [
     'src/components/category-jump.vue',
-    'src/components/side-nav.vue',
     'src/components/table-of-contents.vue'
   ],
   'azion-ui/require-tag-severity': ['src/components/tokens/token-table.vue']
