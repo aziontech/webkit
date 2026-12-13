@@ -21,7 +21,7 @@ describe('dashboard/dashboard-breakdown', () => {
             icon: 'az az-server',
             category: 'Compute',
             amount: 1200,
-            share: 100,
+            share: 42.5,
             change: 0
           }
         ]
@@ -29,6 +29,9 @@ describe('dashboard/dashboard-breakdown', () => {
     })
     await waitFor(() => expect(view.container.textContent).toContain('acme-store'))
     expect(view.container.textContent).not.toContain('worker-pool')
+    const meter = view.getByRole('meter', { name: 'acme-store share of total' })
+    expect(meter.getAttribute('aria-valuenow')).toBe('42.5')
+    expect(meter.getAttribute('aria-valuemax')).toBe('100')
   })
 
   it('rewords the page through labels', () => {

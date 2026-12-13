@@ -92,9 +92,10 @@ table keep their box with an empty state: `No spend in this range` /
 The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads
 as bad in the change tag too.
 
-### O. Share of total — `Progress` (required)
+### O. Share of total — `Meter` (required)
 
-Each contributor's share as a `Progress` beside the percentage, with an `aria-label` naming the
+Each contributor's share as a `Meter` (a reading out of 100, not a task in progress) beside the
+percentage, with the share formatter as `formatValue`, with an `aria-label` naming the
 resource (`web-app share of total`). The bar is a visual aid; the number is the value.
 
 ### P. Load failure — `Alert` (required)
@@ -178,7 +179,7 @@ Then delete `sample.ts` and its import.
 
 - The period `Select` has `aria-label="Period"`; icon-only controls name their card.
 - The donut has an `aria-label` (`Current split`) and its legend lists every category with its value.
-- Each `Progress` names its resource; the percentage is visible text, not only the bar.
+- Each `Meter` names its resource; the percentage is visible text, not only the bar.
 - Amounts and shares use `tabular-nums`.
 
 ## States

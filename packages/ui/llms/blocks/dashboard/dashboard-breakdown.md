@@ -1,11 +1,11 @@
 # DashboardBreakdown (`dashboard/dashboard-breakdown`)
 
-> A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category. Under a page heading with the period Select and an Export button sits a row of four StatTiles, the total first and then its three largest categories, each with the change against the previous month and a 12-month sparkline; a rise reads as bad, so every tile is `inverse`. Below, a 12-column grid of ChartCards: the stacked Chart of spend by category over 12 months (Area or Bar from a ToggleGroup, crosshair, one tooltip for every category, a legend with range totals) beside a DonutChart of the current month’s split with the total in its center, and a ranked contributors DataTable across the full width: rank, the resource name behind its category glyph, the category Tag, the amount, its share of the total as a Progress with the percentage, and the change against last month as a Tag. Built from `PageHeader`, `StatTile`, `Chart`, `DonutChart`, `ChartCard`, `DataTable`, `Tag`, `Progress`, `Hint`, `ToggleGroup`, `Select`, `DropdownMenu`, `IconButton`, `Button` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category. Under a page heading with the period Select and an Export button sits a row of four StatTiles, the total first and then its three largest categories, each with the change against the previous month and a 12-month sparkline; a rise reads as bad, so every tile is `inverse`. Below, a 12-column grid of ChartCards: the stacked Chart of spend by category over 12 months (Area or Bar from a ToggleGroup, crosshair, one tooltip for every category, a legend with range totals) beside a DonutChart of the current month’s split with the total in its center, and a ranked contributors DataTable across the full width: rank, the resource name behind its category glyph, the category Tag, the amount, its share of the total as a Meter with the percentage, and the change against last month as a Tag. Built from `PageHeader`, `StatTile`, `Chart`, `DonutChart`, `ChartCard`, `DataTable`, `Tag`, `Meter`, `Hint`, `ToggleGroup`, `Select`, `DropdownMenu`, `IconButton`, `Button` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-breakdown")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), [DonutChart](../../components/donut-chart.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-media-query`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), [DonutChart](../../components/donut-chart.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Meter](../../components/meter.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-media-query`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -104,9 +104,10 @@ table keep their box with an empty state: `No spend in this range` /
 The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads
 as bad in the change tag too.
 
-### O. Share of total — `Progress` (required)
+### O. Share of total — `Meter` (required)
 
-Each contributor's share as a `Progress` beside the percentage, with an `aria-label` naming the
+Each contributor's share as a `Meter` (a reading out of 100, not a task in progress) beside the
+percentage, with the share formatter as `formatValue`, with an `aria-label` naming the
 resource (`web-app share of total`). The bar is a visual aid; the number is the value.
 
 ### P. Load failure — `Alert` (required)
@@ -190,7 +191,7 @@ Then delete `sample.ts` and its import.
 
 - The period `Select` has `aria-label="Period"`; icon-only controls name their card.
 - The donut has an `aria-label` (`Current split`) and its legend lists every category with its value.
-- Each `Progress` names its resource; the percentage is visible text, not only the bar.
+- Each `Meter` names its resource; the percentage is visible text, not only the bar.
 - Amounts and shares use `tabular-nums`.
 
 ## States

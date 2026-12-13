@@ -71,10 +71,12 @@ The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Comm
 
 Holds goal rows and note rows while the quarter loads.
 
-### K. Goal progress — `Progress` (required)
+### K. Goal progress — `Meter` (required)
 
-Current against target for each goal, with an `aria-label` naming the goal, and both figures printed
-beside it in tabular numbers.
+Current against target for each goal, a reading against a limit and not a task in progress, so a
+`Meter` and not a `Progress`. It takes an `aria-label` naming the goal, the goal's formatter as
+`formatValue`, and one band at zero with the status severity and label, so the fill colour and the
+spoken text carry the status. Both figures are printed beside it in tabular numbers.
 
 ### L. Empty regions — `EmptyState` (required)
 
@@ -173,7 +175,7 @@ Then delete `sample.ts` and its import.
 ## Accessibility
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
-- Each goal `Progress` has an `aria-label` with the goal name; current and target are visible text.
+- Each goal `Meter` has an `aria-label` with the goal name and reads current, target and status; current and target are visible text.
 - Goal status is a word in a `Tag`, never color alone.
 - Figures use `tabular-nums`.
 

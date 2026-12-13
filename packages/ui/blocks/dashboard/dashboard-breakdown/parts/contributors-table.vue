@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Progress from '@aziontech/ui/progress'
+  import Meter from '@aziontech/ui/meter'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -127,9 +127,9 @@
     <template #cell-share="{ row }">
       <div class="flex w-full min-w-0 items-center gap-(--spacing-sm)">
         <div class="w-16 shrink-0">
-          <Progress
+          <Meter
             :value="row.share"
-            size="small"
+            :format-value="formatters.share"
             :aria-label="copy.shareOfTotal(row.name)"
           />
         </div>

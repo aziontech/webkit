@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Progress from '@aziontech/ui/progress'
+  import Meter from '@aziontech/ui/meter'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -84,18 +84,12 @@
               size="small"
             />
           </div>
-          <Progress
+          <Meter
             :value="goal.current"
             :max="goal.target"
-            size="small"
-            :severity="goal.status.severity"
+            :format-value="formatters[goal.format]"
+            :thresholds="[{ value: 0, severity: goal.status.severity, label: goal.status.label }]"
             :aria-label="goal.label"
-            :aria-valuetext="
-              copy.goalProgress(
-                formatters[goal.format](goal.current),
-                formatters[goal.format](goal.target)
-              )
-            "
           />
           <div
             class="flex items-center justify-between gap-(--spacing-sm) text-body-sm text-(--text-muted)"
