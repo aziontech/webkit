@@ -81,7 +81,7 @@
 
   const CARD_GRID_CLASS =
     'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
-    'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
+    'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 ' +
     'xl:data-[columns=2]:grid-cols-2 xl:data-[columns=3]:grid-cols-3 xl:data-[columns=4]:grid-cols-4 ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
@@ -169,7 +169,7 @@
                     />
                   </span>
                   <span
-                    class="min-w-0 text-label-md wrap-break-word text-(--text-default)"
+                    class="min-w-0 truncate text-label-md text-(--text-default)"
                     dir="auto"
                   >
                     {{ resource.name }}

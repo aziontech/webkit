@@ -2432,7 +2432,7 @@
             "../dashboard-home.vue": "./dashboard-home.vue",
             "../home-copy": "./dashboard-home.home-copy"
           },
-          "checksum": "sha256:3bf98e103b3ed731799741f9e1779560075c2fedcf1599b0b8cf7cda3ef738e4"
+          "checksum": "sha256:2286c88ff31d4d8c3562344c98cf94ea31a40cc63d689d166e1a6510c35c47cf"
         },
         {
           "path": "src/blocks/dashboard-home-home-usage-band.vue",
