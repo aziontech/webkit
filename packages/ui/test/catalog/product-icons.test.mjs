@@ -17,9 +17,12 @@ const plateProducts = [
   ...new Set(
     [
       ...read('../../src/components/content/console-mockup/plates.ts').matchAll(
-        /title: 'consoleMockup\.([A-Za-z0-9]+)'/g
+        /title:\s*'([^']+)'/g
       )
-    ].map((m) => consoleMockup[m[1]] ?? `consoleMockup.${m[1]}`)
+    ].map((m) => {
+      const key = m[1].startsWith('consoleMockup.') ? m[1].slice('consoleMockup.'.length) : ''
+      return (key && consoleMockup[key]) || m[1]
+    })
   )
 ]
 
