@@ -190,34 +190,19 @@ test('the prerendered sidebar shows the open level, headed by a way back to the 
   })
 })
 
-test('the prerendered way back draws the live SidebarMenu.Back button, so nothing moves on hydration', () => {
-  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-  const back = read(
-    '../../../packages/ui/src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue'
+test('the prerendered way back is SidebarMenu.Back in link mode, so nothing moves on hydration', () => {
+  const sideNav = readFileSync(new URL('../src/components/side-nav.vue', import.meta.url), 'utf8')
+  const backs = [...sideNav.matchAll(/<SidebarMenuBack\b([^>]*)\/>/g)].map(
+    (match) => match[1] ?? ''
   )
-  const sideNav = read('../src/components/side-nav.vue')
-  const literal = (source: string, name: string) => {
-    const start = source.indexOf(`const ${name} =`)
-    assert.ok(start >= 0, name)
-    const body = source.slice(start, source.indexOf('\n\n', start))
-    return [...body.matchAll(/'([^']*)'|"([^"]*)"/g)]
-      .map((match) => match[1] ?? match[2] ?? '')
-      .join('')
-      .split(/\s+/)
-      .filter(Boolean)
-      .sort()
-  }
-  assert.deepEqual(literal(sideNav, 'BACK_CLASS'), literal(back, 'ROOT_CLASS'))
-  const glyph = (source: string) =>
-    source
-      .match(/class="(az az-chevron-left[^"]*)"/)?.[1]
-      ?.split(/\s+/)
-      .sort()
-  assert.ok(glyph(back))
-  assert.deepEqual(glyph(sideNav), glyph(back))
-  const label = (source: string) => source.match(/<span class="([^"]*text-label-md[^"]*)"/)?.[1]
-  assert.equal(label(sideNav), label(back))
-  assert.match(sideNav, /data-docs-sidebar-back/)
+  assert.equal(backs.length, 2)
+  const link = backs.find((attrs) => attrs.includes(':href='))
+  assert.ok(link)
+  assert.match(link, /:href="still\.home"/)
+  assert.match(link, /:label="tree\.label"/)
+  assert.match(link, /data-docs-sidebar-back/)
+  assert.doesNotMatch(sideNav, /az-chevron-left/)
+  assert.doesNotMatch(sideNav, /BACK_CLASS/)
 })
 
 test('the docs sidebar renders the tree through SidebarMenu data mode', async () => {
