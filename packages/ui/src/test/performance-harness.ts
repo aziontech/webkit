@@ -193,14 +193,26 @@ const factorFor = (referenceMs: number) =>
 // The suite is split in one file per group of components, so Firefox can drop each page's
 // fixtures between files. The reference render is timed once per browser tab, by the first file
 // that runs, and every later file reads it back: a later file runs in a warmer page and would
-// otherwise time a faster reference and tighten every budget it checks.
-const CALIBRATION_KEY = 'azion-ui:perf-calibration-ms'
+// otherwise time a faster reference and tighten every budget it checks. The value lives on the
+// runner's top window, not in sessionStorage, so no test file finds storage it did not write.
+const CALIBRATION_KEY = '__azionUiPerfCalibrationMs'
+
+type CalibrationHost = Window & { [CALIBRATION_KEY]?: number }
+
+function calibrationHost(): CalibrationHost {
+  try {
+    return (window.top ?? window) as CalibrationHost
+  } catch {
+    return window as CalibrationHost
+  }
+}
 
 async function sharedCalibration(): Promise<{ referenceMs: number; reused: boolean }> {
-  const stored = Number(sessionStorage.getItem(CALIBRATION_KEY))
+  const host = calibrationHost()
+  const stored = host[CALIBRATION_KEY] ?? 0
   if (stored > 0) return { referenceMs: stored, reused: true }
   const referenceMs = await calibrate()
-  sessionStorage.setItem(CALIBRATION_KEY, String(referenceMs))
+  host[CALIBRATION_KEY] = referenceMs
   return { referenceMs, reused: false }
 }
 
