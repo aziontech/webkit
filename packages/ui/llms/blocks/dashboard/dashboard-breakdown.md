@@ -107,7 +107,7 @@ as bad in the change tag too.
 ### O. Share of total — `Meter` (required)
 
 Each contributor's share as a `Meter` (a reading out of 100, not a task in progress) beside the
-percentage, with the share formatter as `formatValue`, with an `aria-label` naming the
+percentage. It takes the share formatter as `formatValue` and an `aria-label` naming the
 resource (`web-app share of total`). The bar is a visual aid; the number is the value.
 
 ### P. Load failure — `Alert` (required)
