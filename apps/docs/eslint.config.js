@@ -4,7 +4,7 @@ import eslintConfig from '../../eslint.config.js'
 
 const APP_FILES = ['src/**/*.{js,ts,vue}', 'plugins/**/*.{js,ts}', 'vite.config.ts']
 
-const PENDING_VISUAL_REVIEW = {
+export const PENDING_VISUAL_REVIEW = {
   'azion-ui/no-style-override': [
     'src/app.vue',
     'src/components/component-grid.vue',

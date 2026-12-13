@@ -145,7 +145,9 @@ of the app that is not on the list, a package file read by a path the package do
 `@aziontech/*` import the package does not export. `src/`, `plugins/` and `vite.config.ts` run the
 strict ESLint preset of `@aziontech/ui/eslint-plugin`; `eslint.config.js` lists the files that still
 break a rule that would move pixels (`no-style-override`, `no-unowned-element`,
-`require-tag-severity`), and the list only shrinks.
+`require-tag-severity`). `test/lint-pending.test.ts` holds each listed file to its count of
+findings today: a new file or a new finding fails, and so does a listed file that no longer breaks
+its rule, so the list only shrinks.
 
 `npx @aziontech/ui doctor` in `apps/docs` passes except where the site differs from an app on
 purpose:
@@ -159,6 +161,18 @@ purpose:
 | typescript             | `typescript` comes in as the peer of `vue-tsc`; listing it in `devDependencies` changes the lockfile, so it waits for the next dependency change.                                                                                                          |
 
 `npx @aziontech/ui sync --check` has nothing to sync: the repository holds the agent bundle sources.
+
+`npx @aziontech/ui init --dry-run` still plans writes, each one a deviation above or a fact of the
+monorepo:
+
+- **Lint and hook dependencies** (`eslint`, `stylelint`, their parsers, `husky`): the repository
+  root installs them for every workspace.
+- **`src/azion-ui.css`, `src/azion-ui.sources.css`, the `azionUi()` Vite plugin and the
+  `src/main.ts` style import**: the per-route sheets and `tailwindPerSheet()` (the `azion-ui.css`
+  row above), which keep the build under its heap budget.
+- **The `AGENTS.md` block and the `.agents/` copies**: the repository root holds their sources and
+  its own `AGENTS.md`, the contributors' door.
+- **`typescript`**: the row above.
 
 ## Token table pattern
 
