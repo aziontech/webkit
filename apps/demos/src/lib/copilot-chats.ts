@@ -2,7 +2,7 @@ import type {
   ConversationHistoryItem,
   ConversationHistoryProject
 } from '@aziontech/ui/conversation-history'
-import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatMessage, AiChatSendContent } from '@aziontech/ui/utils/ai-chat'
 import { ref } from 'vue'
 
 import { sampleLongThread } from '../blocks/ai-chat.sample'
@@ -58,6 +58,24 @@ export function chatThread(id: string): AiChatMessage[] {
 
 export function saveChatThread(id: string, messages: readonly AiChatMessage[]) {
   threads.set(id, [...messages])
+}
+
+export interface FirstSend {
+  content: AiChatSendContent
+  modelKey: string
+  toolKeys: string[]
+}
+
+const firstSends = new Map<string, FirstSend>()
+
+export function holdFirstSend(id: string, send: FirstSend) {
+  firstSends.set(id, send)
+}
+
+export function takeFirstSend(id: string): FirstSend | undefined {
+  const send = firstSends.get(id)
+  firstSends.delete(id)
+  return send
 }
 
 let chatCount = 0

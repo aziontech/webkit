@@ -2,10 +2,10 @@
   import GenerativeView from '@aziontech/ui/generative-view'
   import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { toast } from '@aziontech/ui/toast'
-  import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+  import type { AiChatMessage, AiChatSendContent } from '@aziontech/ui/utils/ai-chat'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
-  import { computed, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import {
@@ -26,7 +26,13 @@
     purgeCache,
     renderUiClient
   } from '../lib/assistant-model'
-  import { chatThread, saveChatThread, startChat } from '../lib/copilot-chats'
+  import {
+    chatThread,
+    holdFirstSend,
+    saveChatThread,
+    startChat,
+    takeFirstSend
+  } from '../lib/copilot-chats'
 
   const {
     messages,
@@ -68,6 +74,8 @@
   ]
 
   const loadingOlder = ref(false)
+  const modelKey = ref('auto')
+  const toolKeys = ref<string[]>([])
 
   type ChatMessages = Parameters<typeof setMessages>[0]
 
@@ -81,42 +89,43 @@
   const saveThread = (id: string) => {
     if (id) saveChatThread(id, messages.value as unknown as AiChatMessage[])
   }
-  const adopted = ref('')
+
+  let shownChatId = ''
 
   watch(
     () => chatIdOf(route.params.chatId),
-    (chatId, previous) => {
-      saveThread(previous || adopted.value)
-      if (chatId && chatId === adopted.value) return
-      adopted.value = ''
+    (chatId) => {
+      saveThread(shownChatId)
+      shownChatId = chatId
       setMessages(toChat(chatId ? chatThread(chatId) : []))
     },
     { immediate: true }
   )
 
-  watch(
-    () => messages.value.length,
-    () => {
-      if (chatIdOf(route.params.chatId) || adopted.value) return
-      const first = messages.value.find((message) => message.role === 'user')
-      if (!first) return
-      const title = first.parts.map((part) => (part.type === 'text' ? part.content : '')).join('')
-      adopted.value = startChat(title || LABELS.heading)
-    }
-  )
+  onBeforeUnmount(() => saveThread(shownChatId))
 
-  watch(
-    () =>
-      Boolean(adopted.value) &&
-      !isLoading.value &&
-      !interrupts.value.length &&
-      !chatIdOf(route.params.chatId),
-    (ready) => {
-      if (ready) void router.replace(`/app/assistant/c/${adopted.value}`)
-    }
-  )
+  const titleOf = (content: AiChatSendContent) =>
+    typeof content === 'string'
+      ? content
+      : content.content.map((part) => (part.type === 'text' ? part.content : '')).join('')
 
-  onBeforeUnmount(() => saveThread(chatIdOf(route.params.chatId) || adopted.value))
+  function send(content: AiChatSendContent) {
+    if (shownChatId) {
+      void sendMessage(content, { body: { model: modelKey.value, tools: toolKeys.value } })
+      return
+    }
+    const id = startChat(titleOf(content).trim() || LABELS.heading)
+    holdFirstSend(id, { content, modelKey: modelKey.value, toolKeys: [...toolKeys.value] })
+    void router.replace(`/app/assistant/c/${id}`)
+  }
+
+  onMounted(() => {
+    const held = takeFirstSend(shownChatId)
+    if (!held) return
+    modelKey.value = held.modelKey
+    toolKeys.value = held.toolKeys
+    send(held.content)
+  })
 
   const newChat = () => {
     if (!chatIdOf(route.params.chatId)) {
@@ -125,8 +134,6 @@
     }
     void router.push('/app/assistant')
   }
-  const modelKey = ref('auto')
-  const toolKeys = ref<string[]>([])
 
   async function loadOlder() {
     if (loadingOlder.value) return
@@ -160,7 +167,7 @@
   function edit(message: AiChatMessage, text: string) {
     const at = messages.value.findIndex((entry) => entry.id === message.id)
     setMessages(messages.value.slice(0, at))
-    void sendMessage(text, { body: { model: modelKey.value, tools: toolKeys.value } })
+    send(text)
   }
 
   const followUps = computed(() => {
@@ -175,9 +182,7 @@
       toast.warning(outcome.refused, { closable: true })
       return
     }
-    void whenSettled(isLoading).then(() =>
-      sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
-    )
+    void whenSettled(isLoading).then(() => send(outcome.prompt))
   }
 
   const LABELS = {
@@ -209,9 +214,7 @@
     :voice="false"
     v-model:model-key="modelKey"
     v-model:tool-keys="toolKeys"
-    @send="
-      (_event, content) => sendMessage(content, { body: { model: modelKey, tools: toolKeys } })
-    "
+    @send="(_event, content) => send(content)"
     @answer-tool="(_event, answer) => addToolResult(answer)"
     @retry-interrupts="retryInterrupts()"
     @remove-queued="(_event, item) => cancelQueued(item.id)"
