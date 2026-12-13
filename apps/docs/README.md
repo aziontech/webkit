@@ -124,6 +124,42 @@ when the new WebP decodes to the same pixels (each channel within 12 of the old 
 rewrites only the thumbnails whose picture changed; `--force` writes every file. `packages/ui/llms/` is served at `/llms/` and its `llms.txt` at
 `/llms.txt`; component, block and foundation pages link their `.md` as "View as Markdown".
 
+## The docs site as a consumer
+
+The docs site uses Azion UI the way an app does (decision R4-OD-4, the proposal
+`packages/ui/docs/reviews/docs-as-consumer-proposal.md`). It finds `@aziontech/ui` and
+`@aziontech/theme` from their installed `package.json` (`plugins/paths.ts`), imports only their
+public exports, and reads only the files a package ships (its `files` list). The few files that
+live outside a package are named in one list, `REPO_CONTENT`: `.specs/`, `skills/`, `rules/`,
+`contributing/docs/BUILD_GUIDE.md`, the Proto Mono font and the demos build; the review proposals
+(`docs/reviews/`, never shipped) are the one unshipped package folder it reads.
+
+- `virtual:docs-markdown-loaders` — the lazy loader of every Markdown page, built from the same
+  list as the pages.
+- `virtual:docs-client-logos` — the client logos, from the `./assets/*` exports of
+  `@aziontech/ui`.
+- The `.md` pages at `/llms/` with the code inline are rebuilt from the shipped `llms/` pages.
+
+`test/consumer-boundary.test.ts` (`pnpm test:docs`) fails a `packages/` path, a relative path out
+of the app that is not on the list, a package file read by a path the package does not ship, and an
+`@aziontech/*` import the package does not export. `src/`, `plugins/` and `vite.config.ts` run the
+strict ESLint preset of `@aziontech/ui/eslint-plugin`; `eslint.config.js` lists the files that still
+break a rule that would move pixels (`no-style-override`, `no-unowned-element`,
+`require-tag-severity`), and the list only shrinks.
+
+`npx @aziontech/ui doctor` in `apps/docs` passes except where the site differs from an app on
+purpose:
+
+| Check                  | Why the docs site differs                                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| blocks file            | The site renders every block as it is in the package and copies none, so it has no `azion-ui.blocks.json`.                                                                                                                                                 |
+| `azion-ui.css` @source | The site has no `src/azion-ui.css`. It splits its utilities by route (`src/styles/docs-utilities.css`, `full-utilities.css`, the frame sheets) and registers the package in the generated `.build/css/*.css` sheets, so a page loads only its own classes. |
+| theme import           | `src/main.ts` imports `@aziontech/theme` and its fonts itself, beside `src/styles/main.css`; there is no `src/azion-ui.css` to hold them.                                                                                                                  |
+| styles import          | Same reason: `src/main.ts` imports `src/styles/main.css`, not `./azion-ui.css`.                                                                                                                                                                            |
+| typescript             | `typescript` comes in as the peer of `vue-tsc`; listing it in `devDependencies` changes the lockfile, so it waits for the next dependency change.                                                                                                          |
+
+`npx @aziontech/ui sync --check` has nothing to sync: the repository holds the agent bundle sources.
+
 ## Token table pattern
 
 Every table on a foundation page is `src/components/tokens/token-table.vue`. A new foundation
