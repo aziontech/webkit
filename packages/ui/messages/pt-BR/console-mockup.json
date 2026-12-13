@@ -593,7 +593,7 @@
   "consoleMockup.matchCondition": "Corresponder a {condition}",
   "consoleMockup.threatSensitivity": "Sensibilidade de {threat}",
   "consoleMockup.dateByName": "{date} por {name}",
-  "consoleMockup.functionCount": "{count} functions",
+  "consoleMockup.functionCount": "{count} funções",
   "consoleMockup.objectCount": "{count} objetos",
   "consoleMockup.durationTotal": "{duration} no total",
   "consoleMockup.presetName": "Preset {preset}",

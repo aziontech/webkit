@@ -84,7 +84,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     downloadCsv: 'Descargar CSV',
     dryRunOf: '{action} (simulación)',
     editorDocument: 'Documento del editor',
-    emptyQueryDescription: 'Ejecute una consulta para ver los resultados aquí.',
+    emptyQueryDescription: 'Ejecuta una consulta para ver los resultados aquí.',
     emptyQueryTitle: 'Listo para ejecutar',
     enableDnssec: 'Activar DNSSEC',
     environment: 'Entorno',
@@ -98,9 +98,9 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     filter: 'Filtrar',
     filterBy: 'Filtrar por…',
     filterPeriod: 'Filtrar período…',
-    filterQueryLanguage: 'Filtre con la sintaxis de Azion Query Language...',
+    filterQueryLanguage: 'Filtra con la sintaxis de Azion Query Language...',
     filterRows: 'Filtrar filas',
-    filterRowsPlaceholder: 'Filtre por id, nombre, correo… o pregunte a la IA',
+    filterRowsPlaceholder: 'Filtra por id, nombre, correo… o pregunta a la IA',
     filterSource: 'Filtrar origen…',
     firewall: 'Firewall',
     firewallFunctionPlaceholder: 'Mi instancia de función del Firewall',
@@ -158,7 +158,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     search: 'Buscar',
     searchBuckets: 'Buscar buckets',
     searchEvents: 'Buscar eventos',
-    searchEventsPlaceholder: 'Busque eventos, hosts, rutas o direcciones',
+    searchEventsPlaceholder: 'Busca eventos, hosts, rutas o direcciones',
     searchFilterFields: 'Buscar campos de filtro',
     searchFolder: 'Buscar en la carpeta',
     searchKeywords: 'Buscar palabras clave',
@@ -169,12 +169,12 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     searchWorkloads: 'Buscar workloads',
     selectAllRows: 'Seleccionar todas las filas',
     selectRow: 'Seleccionar fila {row}',
-    selectScope: 'Seleccione un alcance',
+    selectScope: 'Selecciona un alcance',
     send: 'Enviar',
     serverRole: 'Rol del servidor',
     source: 'Origen',
     sqlEditor: 'Editor SQL',
-    sqlQueryPlaceholder: 'Escriba su consulta SQL aquí',
+    sqlQueryPlaceholder: 'Escribe tu consulta SQL aquí',
     startMethod: '¿Cómo quiere empezar?',
     status: 'Estado',
     subdomainPlaceholder: 'subdominio',
@@ -203,16 +203,16 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     workloadTitle: 'Workloads › {workload}',
     workloads: 'Workloads',
     appVersionGeneral: 'General',
-    appVersionGeneralHint: 'Cree una Application para entregar su contenido cerca de los usuarios.',
-    appVersionNameHint: 'Asigne un nombre único y descriptivo para identificar la Application.',
+    appVersionGeneralHint: 'Crea una Application para entregar tu contenido cerca de los usuarios.',
+    appVersionNameHint: 'Asigna un nombre único y descriptivo para identificar la Application.',
     appVersionModules: 'Módulos',
     appVersionModulesHint:
-      'Active módulos para ampliar las posibilidades de configuración de la Application. Algunos módulos requieren suscripción.',
+      'Activa módulos para ampliar las posibilidades de configuración de la Application. Algunos módulos requieren suscripción.',
     appVersionDefaultModules: 'Módulos predeterminados',
     appVersionSubscriptionModules: 'Módulos de suscripción',
     appVersionViewingReady: 'Viendo una versión Ready',
     appVersionReadOnlyHint:
-      'Esta versión es de solo lectura. Cree una nueva versión para hacer cambios o impleméntela para publicarla.',
+      'Esta versión es de solo lectura. Crea una nueva versión para hacer cambios o impleméntala para publicarla.',
     trafficSplit: 'División de tráfico',
     agentPrompt:
       'Crea una función que responda 401 cuando una solicitud no tenga el encabezado Authorization y ejecútala en {application}.',
@@ -491,13 +491,13 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     anyHttpHeaderName: 'Cualquier nombre de encabezado HTTP',
     settings: 'Configuración',
     selectWorkloadsToFilter:
-      'Seleccione workloads específicos para filtrar los datos recopilados por este stream.',
-    selectAFunction: 'Seleccione una function',
+      'Selecciona workloads específicos para filtrar los datos recopilados por este stream.',
+    selectAFunction: 'Selecciona una function',
     securityHeaders: 'Encabezados de seguridad',
     javascriptStarterDescription:
-      'Ejecute JavaScript puro cerca de los usuarios: sin framework, solo un handler.',
+      'Ejecuta JavaScript puro cerca de los usuarios: sin framework, solo un handler.',
     typescriptStarterDescription:
-      'Ejecute un handler de TypeScript cerca de los usuarios, compilado en el build.',
+      'Ejecuta un handler de TypeScript cerca de los usuarios, compilado en el build.',
     restricted: 'Restringido',
     response: 'Respuesta',
     requestsPerSecond: 'Solicitudes por segundo',
@@ -545,7 +545,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     readWriteTimeoutDescription:
       'Tiempo máximo (en segundos) que el connector espera para leer o escribir datos en el origen. Rango válido: 1-600.',
     maxRetriesDescription:
-      'Número máximo de reintentos para conexiones fallidas. Use 0 para no reintentar. Rango válido: 0-20.',
+      'Número máximo de reintentos para conexiones fallidas. Usa 0 para no reintentar. Rango válido: 0-20.',
     productionEnvironmentDescription:
       'Tráfico real. Una versión atiende el dominio y cada implementación la reemplaza.',
     previewEnvironmentDescription:
@@ -560,9 +560,9 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     asnListDescription:
       'Identifique redes por Autonomous System Numbers (ASN). Ideal para agrupar tráfico.',
     countriesListDescription:
-      'Agrupe el tráfico por regiones geográficas o países. Simplifica las configuraciones basadas en la ubicación.',
+      'Agrupa el tráfico por regiones geográficas o países. Simplifica las configuraciones basadas en la ubicación.',
     ipListDescription:
-      'Defina direcciones IP o rangos específicos en notación CIDR. Ideal para segmentar el tráfico con precisión.',
+      'Define direcciones IP o rangos específicos en notación CIDR. Ideal para segmentar el tráfico con precisión.',
     splunkTokenDescription:
       'Token de HTTP Event Collector proporcionado durante la instalación de Splunk.',
     host: 'Host',
@@ -583,9 +583,9 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     evadingTricks: 'Trucos de evasión',
     errorRate: 'Tasa de error',
     cachePostDescription:
-      'Active la caché para solicitudes POST, para almacenar y reutilizar respuestas POST específicas.',
+      'Activa la caché para solicitudes POST, para almacenar y reutilizar respuestas POST específicas.',
     cacheOptionsDescription:
-      'Active la caché para solicitudes OPTIONS, para almacenar y reutilizar respuestas OPTIONS específicas.',
+      'Activa la caché para solicitudes OPTIONS, para almacenar y reutilizar respuestas OPTIONS específicas.',
     edgeRequestsPerSecond: 'Total de solicitudes por segundo',
     directoryTraversal: 'Directory Traversal',
     digestType: 'Tipo de digest',
@@ -596,12 +596,12 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     remoteFileInclusionsDescription:
       'Detecta intentos de incluir un archivo remoto, normalmente mediante un script en el servidor web.',
     openNextStarterDescription:
-      'Implemente Next.js con el adaptador OpenNext, rutas de servidor incluidas.',
+      'Implementa Next.js con el adaptador OpenNext, rutas de servidor incluidas.',
     importFromGitDescription:
-      'Implemente desde un repositorio que ya tiene. Conecte la cuenta de Git propietaria y seleccione el repositorio que va a importar.',
+      'Implementa desde un repositorio que ya tienes. Conecta la cuenta de Git propietaria y selecciona el repositorio que vas a importar.',
     preactStarterDescription:
-      'Implemente una app Preact: la API de React en una fracción del bundle.',
-    nextjsBoilerplateDescription: 'Implemente una aplicación Next.js full-stack en pocos pasos.',
+      'Implementa una app Preact: la API de React en una fracción del bundle.',
+    nextjsBoilerplateDescription: 'Implementa una aplicación Next.js full-stack en pocos pasos.',
     deliver: 'Entregar',
     deliveredFromCache: 'Entregado desde la caché',
     definition: 'Definición',
@@ -609,20 +609,20 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     dataTransferred: 'Datos transferidos',
     data: 'Datos',
     overrideCacheDescription:
-      'Personalice el comportamiento de caché reemplazando las políticas de caché del servidor de origen.',
+      'Personaliza el comportamiento de caché reemplazando las políticas de caché del servidor de origen.',
     current: 'Actual',
     digestDescription:
-      'Hash criptográfico de la clave pública para la validación de DNSSEC. Proporciónelo a su proveedor.',
+      'Hash criptográfico de la clave pública para la validación de DNSSEC. Proporciónalo a tu proveedor.',
     crossSiteScripting: 'Cross-Site Scripting (XSS)',
     syncWithAzionCliDescription:
-      'Cree la aplicación ahora y envíele código desde su terminal. Azion ' +
-      'vincula el proyecto local, lo compila con el preset de su framework y ' +
+      'Crea la aplicación ahora y envíale código desde tu terminal. Azion ' +
+      'vincula el proyecto local, lo compila con el preset de tu framework y ' +
       'mantiene azion.json sincronizado. No se necesita repositorio.',
-    aiInferenceDescription: 'Cree una aplicación que ejecuta modelos de IA cerca de los usuarios.',
+    aiInferenceDescription: 'Crea una aplicación que ejecuta modelos de IA cerca de los usuarios.',
     connectionTimeout: 'Tiempo de espera de conexión',
     compressAssets: 'Comprimir assets',
     startFromATemplateDescription:
-      'Clone un starter de framework ya listo para compilar e implementar en Azion. Next, Astro, Vue, Nuxt y más.',
+      'Clona un starter de framework ya listo para compilar e implementar en Azion. Next, Astro, Vue, Nuxt y más.',
     certificatesVerified: 'Certificados verificados',
     canary: 'Canary',
     cacheWarmed: 'Caché precargada',
@@ -637,7 +637,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     blockedSqlInjection: 'Intento de inyección SQL bloqueado en /api/session',
     blockedXss: 'Intento de cross-site scripting bloqueado en /search',
     bandwidthSaved: 'Ancho de banda ahorrado',
-    reactBoilerplateDescription: 'Automatice las implementaciones de su React.js.',
+    reactBoilerplateDescription: 'Automatiza las implementaciones de tu React.js.',
     assetsUploaded: 'Assets subidos',
     args: 'Args',
     datadogApiKeyDescription: 'Clave de API generada en el panel de Datadog.',
@@ -645,7 +645,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     splunkUrlDescription:
       'URL que recibirá los datos recopilados. Si quiere apuntar a otro índice, agréguelo al final de la URL.',
     keyTagDescription:
-      'Identificador único de la clave DNSSEC usada para firmar su zona. Use este valor con su proveedor de dominio.',
+      'Identificador único de la clave DNSSEC usada para firmar tu zona. Usa este valor con tu proveedor de dominio.',
     algorithmDescription: 'Especifica el algoritmo usado para generar la clave DNSSEC.',
     algorithm: 'Algoritmo',
     apiGateway: 'API gateway',
@@ -673,7 +673,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     matchCondition: 'Coincidir con {condition}',
     threatSensitivity: 'Sensibilidad de {threat}',
     dateByName: '{date} por {name}',
-    functionCount: '{count} functions',
+    functionCount: '{count} funciones',
     objectCount: '{count} objetos',
     durationTotal: '{duration} en total',
     presetName: 'Preset {preset}',
@@ -692,23 +692,23 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     cacheVaryByQueryString: 'Variar la caché por query string',
     sort: 'Ordenar',
     sortQueryStringDescription:
-      'Active el orden de los parámetros de la query string para mantener la caché coherente, sea cual sea el orden de los parámetros.',
+      'Activa el orden de los parámetros de la query string para mantener la caché coherente, sea cual sea el orden de los parámetros.',
     staleCache: 'Caché obsoleta',
     staleCacheDescription:
-      'Active la caché obsoleta para servir contenido vencido temporalmente mientras se obtiene el contenido actualizado del origen.',
+      'Activa la caché obsoleta para servir contenido vencido temporalmente mientras se obtiene el contenido actualizado del origen.',
     largeFileOptimization: 'Optimización de archivos grandes',
     largeFileOptimizationDescription:
-      'Optimice la caché de archivos grandes dividiéndolos en fragmentos más pequeños para una entrega eficiente.',
+      'Optimiza la caché de archivos grandes dividiéndolos en fragmentos más pequeños para una entrega eficiente.',
     sampling: 'Muestreo',
     samplingDescription:
-      'Active el muestreo para recopilar un porcentaje de los datos en lugar del conjunto completo, optimizando el uso de recursos.',
+      'Activa el muestreo para recopilar un porcentaje de los datos en lugar del conjunto completo, optimizando el uso de recursos.',
     debugRulesDescription:
       'Las reglas ejecutadas correctamente aparecen en el campo $traceback de Data Stream y Real-Time Events o en la variable $stacktrace de GraphQL.',
     expiration: 'Vencimiento',
     expirationDescription: 'Vence la clave automáticamente después de un tiempo definido.',
     matchSpecificQueryStringValue: 'Coincidir con un valor específico de query string',
     loadBalancingMethodDescription:
-      'Seleccione el método de balanceo de carga para definir cómo se distribuye el tráfico entre varios orígenes.',
+      'Selecciona el método de balanceo de carga para definir cómo se distribuye el tráfico entre varios orígenes.',
     docsRewrite: 'Reescritura de la documentación',
     now: 'ahora',
     matches: 'coincide con',
@@ -716,7 +716,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     ddosModuleDescription:
       'Mitigue ataques DDoS grandes y complejos en las capas de red, transporte, presentación y aplicación.',
     networkShieldModuleDescription:
-      'Cree listas para configurar un perímetro de seguridad programable para el tráfico entrante y saliente.',
+      'Crea listas para configurar un perímetro de seguridad programable para el tráfico entrante y saliente.',
     webApplicationFirewall: 'Web Application Firewall',
     wafModuleDescription: 'Proteja las aplicaciones contra amenazas y ataques.'
   }

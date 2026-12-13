@@ -666,7 +666,7 @@ export const consoleMockupPtBR: Required<Pick<Messages, 'consoleMockupShell' | '
     matchCondition: 'Corresponder a {condition}',
     threatSensitivity: 'Sensibilidade de {threat}',
     dateByName: '{date} por {name}',
-    functionCount: '{count} functions',
+    functionCount: '{count} funções',
     objectCount: '{count} objetos',
     durationTotal: '{duration} no total',
     presetName: 'Preset {preset}',
