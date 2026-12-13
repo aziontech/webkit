@@ -14,10 +14,13 @@
   export interface SidebarMenuBackProps {
     /** Names the destination Back returns to, overriding the level below it on the stack. Set it to name the menu root, which has no trigger to name itself. */
     label?: string
+    /** The page Back links to. Set, Back renders an anchor that follows it instead of leaving the level, and renders at the root level too. */
+    href?: string
   }
 
   const props = withDefaults(defineProps<SidebarMenuBackProps>(), {
-    label: ''
+    label: '',
+    href: ''
   })
 
   defineSlots<{
@@ -30,7 +33,7 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu-back')
 
-  const isVisible = computed(() => ctx.backHost.value !== null)
+  const isVisible = computed(() => ctx.backHost.value !== null || props.href !== '')
 
   const destination = computed(() => {
     const levels = ctx.levels.value
@@ -66,16 +69,19 @@
 <template>
   <Teleport
     v-if="isVisible"
-    :to="ctx.backHost.value"
+    :to="ctx.backHost.value ?? 'body'"
+    :disabled="ctx.backHost.value === null"
   >
-    <button
+    <component
+      :is="href ? 'a' : 'button'"
       :ref="registerElement"
       data-slot="sidebar-menu-back"
       v-bind="$attrs"
-      type="button"
+      :href="href || undefined"
+      :type="href ? undefined : 'button'"
       :data-testid="testId"
       :class="rootClass"
-      @click="ctx.pop()"
+      @click="href || ctx.pop()"
     >
       <i
         class="az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) rtl:-scale-x-100"
@@ -85,6 +91,6 @@
       <span class="min-w-0 truncate text-label-md">
         <slot>{{ text }}</slot>
       </span>
-    </button>
+    </component>
   </Teleport>
 </template>

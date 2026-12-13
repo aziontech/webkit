@@ -1,13 +1,15 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { createSSRApp, defineComponent, nextTick, ref } from 'vue'
 import { compileTemplate, parse } from 'vue/compiler-sfc'
+import { renderToString } from 'vue/server-renderer'
 
 import ClientRouting from '../../../../examples/sidebar-menu/client-routing.vue'
 import SidebarMenuDefault from '../../../../examples/sidebar-menu/default.vue'
 import DrillExample from '../../../../examples/sidebar-menu/drill.vue'
 import PatternSidebarMenuTypes from '../../../../examples/sidebar-menu/types.vue'
+import WithBackLink from '../../../../examples/sidebar-menu/with-back-link.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
 import SidebarMenu, {
@@ -686,6 +688,85 @@ describe('SidebarMenu', () => {
 
       const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
       expect(back.textContent?.trim()).toBe('Back to app')
+    })
+
+    it('with an href, Back is a link at the root level that names its page', async () => {
+      const view = render(WithBackLink)
+
+      const back = view.getByTestId('sidebar-menu-back')
+      expect(back.tagName).toBe('A')
+      expect(back.getAttribute('href')).toBe('/docs')
+      expect(back.hasAttribute('type')).toBe(false)
+      expect(back.hasAttribute('aria-current')).toBe(false)
+      expect(back.hasAttribute('aria-label')).toBe(false)
+      expect(view.getByRole('link', { name: 'Back to Documentation' })).toBe(back)
+      expect(back.getAttribute('data-slot')).toBe('sidebar-menu-back')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('a link Back is reached by Tab and followed with Enter, without leaving a level', async () => {
+      const clicks = vi.fn()
+      const paths: string[][] = []
+      const view = render(
+        defineComponent({
+          components: COMPONENTS,
+          setup: () => ({ clicks, onPath: (value: string[]) => paths.push(value) }),
+          template: `
+            <SidebarMenu aria-label="Docs navigation" @update:path="onPath">
+              <SidebarMenuBack href="/docs" label="Documentation" data-testid="docs-back" @click="clicks" />
+              <SidebarMenuGroup label="Components">
+                <SidebarMenuItem label="Button" href="/docs/components/button" />
+              </SidebarMenuGroup>
+            </SidebarMenu>
+          `
+        })
+      )
+
+      await userEvent.tab()
+      const back = view.getByTestId('docs-back')
+      expect(document.activeElement).toBe(back)
+      expect(back.getAttribute('data-testid')).toBe('docs-back')
+
+      await userEvent.keyboard('{Enter}')
+      expect(clicks).toHaveBeenCalledTimes(1)
+      expect(clicks.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+      expect(paths).toEqual([])
+    })
+
+    it('a link Back moves into a drilled level and follows its link instead of popping', async () => {
+      const paths: string[][] = []
+      const view = render(nested('href="/docs" label="Documentation"'), {
+        props: { 'onUpdate:path': (value: string[]) => paths.push(value) }
+      })
+
+      expect(view.getByRole('link', { name: 'Back to Documentation' })).toBeTruthy()
+
+      await userEvent.click(arrow(view, 'Settings'))
+      const level = await waitFor(() => view.getByRole('group', { name: 'Settings' }))
+      const back = await waitFor(() => {
+        const el = view.getByTestId('sidebar-menu-back')
+        expect(level.contains(el)).toBe(true)
+        return el
+      })
+      expect(back.tagName).toBe('A')
+      expect(view.getAllByTestId('sidebar-menu-back')).toHaveLength(1)
+      const pushed = paths.length
+
+      await userEvent.click(back)
+      await nextTick()
+      expect(paths).toHaveLength(pushed)
+      expect(view.getByRole('group', { name: 'Settings' })).toBeTruthy()
+    })
+
+    it('a link Back is in the served markup; the button is not', async () => {
+      const link = await renderToString(createSSRApp(WithBackLink))
+      expect(link).toMatch(
+        /<a[^>]*href="\/docs"[^>]*data-slot="sidebar-menu-back"|<a[^>]*data-slot="sidebar-menu-back"[^>]*href="\/docs"/
+      )
+      expect(link).toContain('Back to Documentation')
+
+      const button = await renderToString(createSSRApp(DrillExample))
+      expect(button).not.toContain('data-slot="sidebar-menu-back"')
     })
 
     it('a restored stack arrives in the push motion when enterOnMount is set', async () => {

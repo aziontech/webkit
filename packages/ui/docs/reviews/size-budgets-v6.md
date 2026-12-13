@@ -6731,6 +6731,7 @@ Budget-raise: use-collection 6.75 KB → 8.25 KB (measured 8.22 KB): `propertyFi
 Budget-raise: collection-controls 54 KB → 54.1 KB (measured 54.04 KB): the `leading` slot, `showClear` (Clear filters stays at zero matches) and `showDownload`, and the disabled Download's tooltip that reads its reason (F12-CO-7 follow-ups).
 
 Budget-raise: config-provider 17 KB → 17.05 KB (measured 17.03 KB), locales-pt-BR 15.4 KB → 15.45 KB (measured 15.42 KB), locales-es 15.55 KB → 15.6 KB (measured 15.55 KB): the catalogs gain the `collection.filterRemoved` plural message that announces a removed filter (F12-CO-2 follow-up).
+
 ## ListState loads EmptyState on demand (2026-12-13, F13 phase 2, lane list-state, R2-E4-1)
 
 ListState draws its `medium` block (a table or tree's loading failure, empty and no-match states)
@@ -6761,3 +6762,15 @@ Budget-raise: story-index-section 42.55 KB → 42.75 KB (measured 42.70 KB): Lis
 Budget-raise: hero-form-section 60.15 KB → 60.3 KB (measured 60.28 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
 
 Budget-raise: listing-index-section 51.6 KB → 51.65 KB (measured 51.60 KB): ListState loads EmptyState on demand (`defineAsyncComponent`) so pickers drop it (select 32.44 → 31.64 KB); the section already bundles EmptyState statically, so it pays the async wrapper and the dynamic import's preload code.
+
+## F13 sidebar-back, SidebarMenu.Back link mode (2026-12-13)
+
+Budget-raise: site-layout 97.2 KB → 97.25 KB (measured 97.21 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
+
+Budget-raise: doc-layout 86.25 KB → 86.3 KB (measured 86.25 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
+
+Budget-raise: site-header-section 64.9 KB → 64.95 KB (measured 64.94 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
+
+Budget-raise: sidebar-menu 22.65 KB → 22.7 KB (measured 22.69 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
+
+Budget-raise: sidebar-menu-back 12.2 KB → 12.25 KB (measured 12.22 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
