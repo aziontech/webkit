@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
 import axe from 'axe-core'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -27,6 +27,10 @@ const menuItems = () =>
   Array.from(panel()?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
 
 describe('Sources', () => {
+  beforeAll(async () => {
+    await import('./parts/sources-menu.vue')
+  })
+
   it('renders the fallback data-testid and lets a consumer override it', () => {
     expect(render(Sources, { props: { items } }).getByTestId('sources')).toBeTruthy()
     expect(
