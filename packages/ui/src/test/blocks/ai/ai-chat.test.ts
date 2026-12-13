@@ -593,8 +593,7 @@ describe('ai/ai-chat', () => {
       const [promptRow] = await actionRows(view)
       await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))
       const field = view.getByRole('textbox', { name: 'Edit your message' })
-      await userEvent.clear(field)
-      await userEvent.type(field, 'Which plan is Acme on?')
+      await userEvent.fill(field, 'Which plan is Acme on?')
       await userEvent.click(view.getByRole('button', { name: 'Send' }))
       const [[, edited, text]] = view.emitted('edit') as [[Event, AiChatMessage, string]]
       expect(edited.id).toBe('u1')
