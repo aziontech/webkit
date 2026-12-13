@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -347,65 +347,81 @@ describe('Alert', () => {
       expect(getByTestId('alert')).toBeTruthy()
     })
 
-    it('auto-dismisses once life expires', async () => {
-      const { emitted } = render(Alert, {
-        props: { label: 'Fleeting', life: 60 },
-        ...realTransition
+    describe('life timer', () => {
+      const LIFE_TIMERS = [
+        'setTimeout',
+        'clearTimeout',
+        'Date',
+        'requestAnimationFrame',
+        'cancelAnimationFrame'
+      ] as const
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: [...LIFE_TIMERS] })
       })
 
-      await waitFor(() => {
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
+      it('auto-dismisses once life expires', async () => {
+        const { emitted } = render(Alert, {
+          props: { label: 'Fleeting', life: 60 },
+          ...realTransition
+        })
+
+        await vi.advanceTimersByTimeAsync(59)
+        expect(emitted('close')).toBeUndefined()
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(emitted('close')).toHaveLength(1)
+        const [event] = emitted('close')[0] as Event[]
+        expect(event).toBeInstanceOf(Event)
+        expect(event?.type).toBe('timeout')
+      })
+
+      it('pauses the life timer while hovered and resumes it on leave', async () => {
+        const { getByTestId, emitted } = render(Alert, {
+          props: { label: 'Fleeting', life: 80 },
+          ...realTransition
+        })
+
+        const root = getByTestId('alert')
+        await fireEvent.pointerEnter(root)
+        await vi.advanceTimersByTimeAsync(200)
+        expect(emitted('close')).toBeUndefined()
+
+        await fireEvent.pointerLeave(root)
+        await vi.advanceTimersByTimeAsync(1000)
         expect(emitted('close')).toHaveLength(1)
       })
-      const [event] = emitted('close')[0] as Event[]
-      expect(event).toBeInstanceOf(Event)
-      expect(event?.type).toBe('timeout')
-    })
 
-    it('pauses the life timer while hovered and resumes it on leave', async () => {
-      const { getByTestId, emitted } = render(Alert, {
-        props: { label: 'Fleeting', life: 80 },
-        ...realTransition
-      })
+      it('pauses the life timer while focus is inside', async () => {
+        const { getByTestId, emitted } = render(Alert, {
+          props: { label: 'Fleeting', life: 80, actionLabel: 'Undo' },
+          ...realTransition
+        })
 
-      const root = getByTestId('alert')
-      await fireEvent.pointerEnter(root)
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      expect(emitted('close')).toBeUndefined()
+        getByTestId('alert__action').focus()
+        await vi.advanceTimersByTimeAsync(200)
+        expect(emitted('close')).toBeUndefined()
 
-      await fireEvent.pointerLeave(root)
-      await waitFor(() => {
+        getByTestId('alert__action').blur()
+        await vi.advanceTimersByTimeAsync(1000)
         expect(emitted('close')).toHaveLength(1)
       })
-    })
 
-    it('pauses the life timer while focus is inside', async () => {
-      const { getByTestId, emitted } = render(Alert, {
-        props: { label: 'Fleeting', life: 80, actionLabel: 'Undo' },
-        ...realTransition
-      })
+      it('pauses the life timer while the window is blurred (A7-R3-7)', async () => {
+        const { emitted } = render(Alert, {
+          props: { label: 'Fleeting', life: 80 },
+          ...realTransition
+        })
+        await nextTick()
+        window.dispatchEvent(new Event('blur'))
+        await vi.advanceTimersByTimeAsync(200)
+        expect(emitted('close')).toBeUndefined()
 
-      getByTestId('alert__action').focus()
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      expect(emitted('close')).toBeUndefined()
-
-      getByTestId('alert__action').blur()
-      await waitFor(() => {
-        expect(emitted('close')).toHaveLength(1)
-      })
-    })
-
-    it('pauses the life timer while the window is blurred (A7-R3-7)', async () => {
-      const { emitted } = render(Alert, {
-        props: { label: 'Fleeting', life: 80 },
-        ...realTransition
-      })
-      await nextTick()
-      window.dispatchEvent(new Event('blur'))
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      expect(emitted('close')).toBeUndefined()
-
-      window.dispatchEvent(new Event('focus'))
-      await waitFor(() => {
+        window.dispatchEvent(new Event('focus'))
+        await vi.advanceTimersByTimeAsync(1000)
         expect(emitted('close')).toHaveLength(1)
       })
     })
