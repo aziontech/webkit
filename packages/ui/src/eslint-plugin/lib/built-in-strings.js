@@ -67,14 +67,15 @@ const isDataWord = (word) =>
   /[a-z][A-Z]/.test(word) ||
   /^(px|ms|s|rem|em|deg|fr|vh|vw|translate|scale|rotate)$/.test(word)
 
-const isDataToken = (token) => isDataWord(token.replace(/[.,:;!?…]+$/, '') || token)
+const isDataToken = (token) =>
+  isDataWord(token.replace(/^[("'“]+/, '').replace(/[)"'”.,:;!?…]+$/, '') || token)
 
 const readsAsProse = (value) => {
   const text = value.trim()
   if (!/[A-Za-z]{2,}/.test(text)) return false
   if (PROPER_NOUNS.has(text)) return false
   if (/^(pi|ai|az|az-color) /.test(text)) return false
-  if (/@|:\/\/|[{};=<>]/.test(text)) return false
+  if (/\S@\S|:\/\/|[{};=<>]/.test(text)) return false
   const tokens = text.split(/\s+/)
   if (tokens.every(isDataToken)) return false
   const lower = tokens.every((token) => !/^[A-Z]/.test(token))
@@ -184,7 +185,7 @@ function readTag(src, i) {
 
 const BOUND_ATTRIBUTE = /\s(?::|v-bind:|v-[\w-]+|@|#)[\w.:[\]-]*(?:="([^"]*)"|='([^']*)')/g
 
-const VALUE_ATTRIBUTE = /\s(?:model-value|default-value|value)="([^"]*)"/g
+const VALUE_ATTRIBUTE = /\s(?:model-value|default-value|value|content)="([^"]*)"/g
 
 function nextChunk(src, i) {
   if (src[i] === '{' && src[i + 1] === '{') {

@@ -103,3 +103,37 @@ test('passes catalog reads, code, translate="no", class strings, data values and
   )
   assert.deepEqual(found, [])
 })
+
+test('flags a tooltip content attribute, a sentence with a bare @ and a label with a unit in parentheses', () => {
+  const found = scanBuiltInStrings(
+    sfc(
+      '',
+      [
+        '  <Hint content="Every request whose User-Agent header matches this expression belongs to the group." />',
+        '  <FieldDescription>Use @ to create a record for the root domain.</FieldDescription>',
+        '  <FieldLabel for="ttl">TTL (seconds)</FieldLabel>'
+      ].join('\n')
+    ),
+    VISUAL
+  )
+  assert.deepEqual(found, [
+    'hardcoded-element-text',
+    'hardcoded-element-text',
+    'hardcoded-element-text'
+  ])
+})
+
+test('passes an e-mail address, a hash in parentheses and a bound tooltip', () => {
+  const found = scanBuiltInStrings(
+    sfc(
+      '',
+      [
+        '  <Hint :content="t(\'consoleMockup.rootRecordHint\')" />',
+        '  <span>jane.doe@example.com</span>',
+        '  <span>2 (SHA-256)</span>'
+      ].join('\n')
+    ),
+    VISUAL
+  )
+  assert.deepEqual(found, [])
+})
