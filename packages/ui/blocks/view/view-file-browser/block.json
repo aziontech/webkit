@@ -76,12 +76,14 @@
     {
       "name": "Uploading",
       "summary": "An upload into the storage root is running: the floating `UploadProgress` card counts finished files over one bar, gives each file its bar, Cancel and, when a file fails, Retry, and finished files join the table as they land. Add to files opens the Upload files dialog (`FileDropzone` plus a `FileTokenGroup` that keeps files over 300 MB in the list with the reason and leaves them out of the upload); dragging files anywhere over the page shows the drop overlay for the folder in view. Upload folder opens the same dialog for a folder (`FileDropzone directories` and a Browse folder picker); each file keeps its path and its folders appear in the table as files land. The outcome is reported by a toast whose actions fit the files: Open folder after a clean upload, Retry failed after a partial one.",
-      "file": "variants/uploading.vue"
+      "file": "variants/uploading.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load of the folder: the heading, the search row and the breadcrumb stay, Refresh spins, and the table shows its loading rows with aria-busy.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Empty",
@@ -92,7 +94,8 @@
     {
       "name": "NoMatch",
       "summary": "A search that matches nothing in the folder: the search keeps its text and the table's empty slot says No matching files with Clear search.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Error",

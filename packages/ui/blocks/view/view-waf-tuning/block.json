@@ -39,27 +39,32 @@
     {
       "name": "AllowError",
       "summary": "The same dialog after the allowed rules could not be created: a danger Alert says nothing changed in the rule set, and the submit button reads Try again.",
-      "file": "variants/allow-error.vue"
+      "file": "variants/allow-error.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "A rule set that has not matched any request: no threshold settings, and an EmptyState saying matches appear as traffic arrives.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A search that matches no rule, IP address, country or path: the settings and the search stay, and the table's empty slot says No matching rules with Clear search.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The matched requests could not load: the heading and the settings stay, Export to CSV is disabled, and a danger Alert with Retry takes the table's place.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "While the matches load: the settings and actions are disabled and the table shows skeleton rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     }
   ]
 }

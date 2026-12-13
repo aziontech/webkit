@@ -62,17 +62,20 @@
     {
       "name": "NoTickets",
       "summary": "A customer created today: no phone and no tags, No ratings yet, the Tickets tab showing the No tickets yet empty state with New ticket, and one activity event.",
-      "file": "variants/no-tickets.vue"
+      "file": "variants/no-tickets.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "While the customer loads: the Customer title with skeletons for the avatar and organization, the actions disabled, skeleton values in the details, and skeleton rows in the tickets table.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The customer failed to load: the Customer title with no actions and a danger `Alert` with Retry in place of the details and tabs.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

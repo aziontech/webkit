@@ -33,7 +33,8 @@
     {
       "name": "NoEndpoint",
       "summary": "No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.",
-      "file": "variants/no-endpoint.vue"
+      "file": "variants/no-endpoint.vue",
+      "visual": true
     }
   ]
 }

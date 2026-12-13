@@ -85,22 +85,26 @@
     {
       "name": "Empty",
       "summary": "A workspace with no traffic yet: the summary reads zero, the chart is flat and the log shows its No events yet state.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A search that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match this search.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: Skeletons hold the Events, Errors and Avg request time values and the chart band, and the event table shows its loading rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Retry.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Query",

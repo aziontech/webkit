@@ -60,17 +60,20 @@
     {
       "name": "InstallError",
       "summary": "The install failed on checkout: the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent failure toast with Edit and Reinstall.",
-      "file": "variants/install-error.vue"
+      "file": "variants/install-error.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium EmptyState offers Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",

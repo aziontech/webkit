@@ -161,7 +161,8 @@
       "name": "DestinationError",
       "summary": "The data stream page after the destination refused the test record (`error`): a danger Alert above Destination says the stream was not saved and that the other changes are still here, with Send test record to try again, and the Destination URL turns invalid with the reason. After a Save the URL takes the focus; every other change stays.",
       "file": "variants/destination-error.vue",
-      "products": ["Data Stream"]
+      "products": ["Data Stream"],
+      "visual": true
     },
     {
       "name": "StaleRecord",

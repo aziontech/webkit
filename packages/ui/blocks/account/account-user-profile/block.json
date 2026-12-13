@@ -76,17 +76,20 @@
     {
       "name": "Empty",
       "summary": "A new user with no contributions yet: zero metrics, an empty graph and an EmptyState in place of the history.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: Skeletons in the header, the metrics, the graph and the history.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The profile failed to load: a danger Alert with Retry replaces the page.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

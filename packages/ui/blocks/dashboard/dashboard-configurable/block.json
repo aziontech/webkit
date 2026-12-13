@@ -44,17 +44,20 @@
     {
       "name": "Loading",
       "summary": "While the data loads, every chart renders its own Skeleton inside its card, so the layout holds its shape.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "Nothing recorded yet. One bordered page-level EmptyState, No requests yet with Create application as the next step, replaces the grid and its layout controls instead of repeating the same empty card six times.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The request for the cards failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

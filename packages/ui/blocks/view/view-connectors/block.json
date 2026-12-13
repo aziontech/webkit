@@ -66,22 +66,26 @@
     {
       "name": "Loading",
       "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "An account with no connectors left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create connector.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A search that matches no connector: the token stays in the filter and the table's empty slot says No matching connectors with Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Create",
@@ -103,12 +107,14 @@
     {
       "name": "SettingsLoading",
       "summary": "The connector is still arriving: the settings heading stays and skeleton bands stand in for the form.",
-      "file": "variants/settings-loading.vue"
+      "file": "variants/settings-loading.vue",
+      "visual": true
     },
     {
       "name": "SaveError",
       "summary": "A create that failed: a danger Alert under the title says the connector was not created, with Retry, and every value stays as typed.",
-      "file": "variants/save-error.vue"
+      "file": "variants/save-error.vue",
+      "visual": true
     }
   ]
 }

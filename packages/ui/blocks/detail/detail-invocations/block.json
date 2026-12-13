@@ -43,7 +43,8 @@
     {
       "name": "Error",
       "summary": "A run the origin timed out: the danger status, the outcome in danger color, the function and origin nodes tagged Failed and Timed out, the failing origin-response span selected in the trace with its message, and the warning lines in the logs.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Running",
@@ -53,12 +54,14 @@
     {
       "name": "Loading",
       "summary": "The invocations are loading: under the heading, skeletons hold the summary, the request path and the logs; the sample never shows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Retry, which emits retry.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     }
   ]
 }

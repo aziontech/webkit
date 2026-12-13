@@ -109,7 +109,8 @@
     {
       "name": "NotFound",
       "summary": "A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.",
-      "file": "variants/not-found.vue"
+      "file": "variants/not-found.vue",
+      "visual": true
     },
     {
       "name": "Loading",

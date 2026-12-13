@@ -31,17 +31,20 @@
     {
       "name": "Required",
       "summary": "MFA required for the account: the Switch on, no password-only warning; people without MFA still listed as Not set up until their next sign-in.",
-      "file": "variants/required.vue"
+      "file": "variants/required.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: the Switch disabled and the table's loading rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The MFA status did not load: a danger Alert with Retry replaces the table and the Switch is disabled.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

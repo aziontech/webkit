@@ -40,22 +40,26 @@
     {
       "name": "SessionExpired",
       "summary": "401: the session ended. Your session expired, why (signed out after 12 hours for security), and Sign in, which brings the user back to the same address. Rendered signed out, without the console rail.",
-      "file": "variants/session-expired.vue"
+      "file": "variants/session-expired.vue",
+      "visual": true
     },
     {
       "name": "Forbidden",
       "summary": "403: the address exists but the user's role does not include it. You don't have access to this page, who can grant it, and Request access with Switch account.",
-      "file": "variants/forbidden.vue"
+      "file": "variants/forbidden.vue",
+      "visual": true
     },
     {
       "name": "RateLimited",
       "summary": "429: the account sent more requests than the limit allows. Too many requests, nothing was lost, and Try again with About rate limits.",
-      "file": "variants/rate-limited.vue"
+      "file": "variants/rate-limited.vue",
+      "visual": true
     },
     {
       "name": "ServerError",
       "summary": "500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Try again (which shows its loading state while the page reloads) and System status in a new tab.",
-      "file": "variants/server-error.vue"
+      "file": "variants/server-error.vue",
+      "visual": true
     },
     {
       "name": "Maintenance",

@@ -69,7 +69,8 @@
     {
       "name": "NoArguments",
       "summary": "The Arguments document of auth-handler, a service with no form: the empty schema on the left and the This form has no fields empty state on the right.",
-      "file": "variants/no-arguments.vue"
+      "file": "variants/no-arguments.vue",
+      "visual": true
     },
     {
       "name": "Settings",

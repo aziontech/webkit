@@ -64,7 +64,8 @@
     {
       "name": "SettingsLoading",
       "summary": "The template settings are still loading: scope and repository name are ready, three `Skeleton` field bands stand in for the settings in an `aria-busy` region with a status line, and Deploy is disabled.",
-      "file": "variants/settings-loading.vue"
+      "file": "variants/settings-loading.vue",
+      "visual": true
     },
     {
       "name": "ImportFromGit",

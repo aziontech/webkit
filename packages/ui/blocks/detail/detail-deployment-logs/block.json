@@ -51,7 +51,8 @@
     {
       "name": "Error",
       "summary": "A run whose routing rules were rejected: that step is open on its error output with a Failed Tag and the reason in full, the steps behind it read Skipped, and the Logs row names the failed step beside the view switch.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "ContinuousLog",
@@ -61,7 +62,8 @@
     {
       "name": "ContinuousLogError",
       "summary": "The Complete view of the failed run: the lines up to the error, as one LogViewer, nothing from the steps that never ran.",
-      "file": "variants/continuous-log-error.vue"
+      "file": "variants/continuous-log-error.vue",
+      "visual": true
     },
     {
       "name": "InCreateFlow",
@@ -71,7 +73,8 @@
     {
       "name": "InCreateFlowError",
       "summary": "The create-flow card after the routing rules were rejected: the Deployment header swaps the status for the Phased or Complete switch, the Logs row names the failed step, that step is open on its error output with a Failed Tag, the steps behind it read Skipped, and the card footer offers Edit (back to the form, values kept) and Redeploy.",
-      "file": "variants/in-create-flow-error.vue"
+      "file": "variants/in-create-flow-error.vue",
+      "visual": true
     },
     {
       "name": "DeploymentDetail",
@@ -89,7 +92,8 @@
       "preview": {
         "layout": "fullscreen",
         "background": "dark"
-      }
+      },
+      "visual": true
     },
     {
       "name": "DeploymentQueued",
@@ -103,12 +107,14 @@
     {
       "name": "Loading",
       "summary": "The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     }
   ]
 }

@@ -30,12 +30,14 @@
     {
       "name": "Loading",
       "summary": "The gates are loading: the card keeps its title and holds skeleton rows; the progress tag, the expand button and the sample never show.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The gates could not load: a danger Alert with Retry takes the place of the rows and emits retry.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Success",

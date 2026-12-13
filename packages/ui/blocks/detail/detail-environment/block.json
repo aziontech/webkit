@@ -61,27 +61,32 @@
     {
       "name": "SaveError",
       "summary": "A save that failed: the edits (a new policy, with its warning, and a new allowlist range) stay, the SaveBar stays up and a danger Alert says why at the top of the form.",
-      "file": "variants/save-error.vue"
+      "file": "variants/save-error.vue",
+      "visual": true
     },
     {
       "name": "NoDeployments",
       "summary": "A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.",
-      "file": "variants/no-deployments.vue"
+      "file": "variants/no-deployments.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The tab bar stays; the summary list, the deployments and the domains show skeletons.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The environment could not load: a danger Alert with Retry under the tab bar.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "NotFound",
       "summary": "No environment has the ID: an Environment not found page with the ID and Back to workloads.",
-      "file": "variants/not-found.vue"
+      "file": "variants/not-found.vue",
+      "visual": true
     },
     {
       "name": "Delete",

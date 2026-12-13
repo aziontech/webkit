@@ -48,7 +48,8 @@
     {
       "name": "ValidationErrors",
       "summary": "Create pressed with gaps. The empty Value and Environment and the malformed key take the invalid state, each shows its own Field.Error under the kept description, and focus moves to Key.",
-      "file": "variants/validation-errors.vue"
+      "file": "variants/validation-errors.vue",
+      "visual": true
     },
     {
       "name": "Submitting",
@@ -58,7 +59,8 @@
     {
       "name": "ServerError",
       "summary": "The request failed and no field owns the failure. An error Toast says what failed and carries Retry, the lock is released, and every entry stays as typed.",
-      "file": "variants/server-error.vue"
+      "file": "variants/server-error.vue",
+      "visual": true
     },
     {
       "name": "Conflict",
@@ -73,7 +75,8 @@
     {
       "name": "Loading",
       "summary": "The form while its data loads, such as the environments it offers or the record an edit form opens with. Skeleton rows hold the layout, and Create stays disabled until the fields arrive.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "SectionRejected",

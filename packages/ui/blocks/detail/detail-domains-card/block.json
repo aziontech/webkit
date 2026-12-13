@@ -34,17 +34,20 @@
     {
       "name": "Loading",
       "summary": "The domains are loading: the card keeps its footer and the table shows its loading rows with aria-busy.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add domain.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The domains could not load: the table's failed state shows the message with Retry inside the card, and the footer keeps Add domain at its end.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

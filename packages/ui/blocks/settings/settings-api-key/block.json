@@ -41,7 +41,8 @@
     {
       "name": "Empty",
       "summary": "No key saved: only Save key shows.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Saving",
@@ -61,12 +62,14 @@
     {
       "name": "Error",
       "summary": "The test failed: the status reads Connection failed and an Alert gives the reason with Enter a new key.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "SaveError",
       "summary": "The save failed: an Alert gives the reason with no action; Replace key retries.",
-      "file": "variants/save-error.vue"
+      "file": "variants/save-error.vue",
+      "visual": true
     }
   ]
 }

@@ -48,17 +48,20 @@
     {
       "name": "Loading",
       "summary": "The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The records could not load: the heading stays, the controls disable, and a danger Alert with Retry takes the table's place.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "ImportZoneFile",

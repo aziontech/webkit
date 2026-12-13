@@ -74,7 +74,8 @@
     {
       "name": "Loading",
       "summary": "While the first response loads, every tile, chart and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Refetching",
@@ -84,17 +85,20 @@
     {
       "name": "Empty",
       "summary": "No traffic in the period. The tiles show a dash with no delta or trend, and each card keeps its box with an EmptyState that says nothing was recorded.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "HostsNoMatch",
       "summary": "A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.",
-      "file": "variants/hosts-no-match.vue"
+      "file": "variants/hosts-no-match.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Metrics",

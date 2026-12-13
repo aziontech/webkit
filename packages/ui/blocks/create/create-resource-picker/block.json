@@ -43,17 +43,20 @@
     {
       "name": "Loading",
       "summary": "Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the Load more button spins.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Required",
       "summary": "Next pressed with no project selected: the required message sits under the search, above the list.",
-      "file": "variants/required.vue"
+      "file": "variants/required.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "Nothing exists to bind: the ToggleGroup is not rendered, one line says a new project is created with the service, and the card opens on the Name field.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "OptionalBinding",

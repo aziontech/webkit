@@ -52,17 +52,20 @@
     {
       "name": "NoMatch",
       "summary": "A search that matches no template: the filter keeps the token and a medium EmptyState offers Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The catalog is loading: the filter is disabled and two sections of skeleton tiles hold the layout.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The catalog failed to load: a danger Alert with Retry, and an EmptyState that points to Import from Git.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

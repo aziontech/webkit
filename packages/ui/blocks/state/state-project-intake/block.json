@@ -34,7 +34,8 @@
     {
       "name": "UploadError",
       "summary": "A file fails mid-upload: its `UploadProgress` row shows the reason and Retry, a danger `Alert` above the card says one file could not be uploaded with Retry, and the rest keep going.",
-      "file": "variants/upload-error.vue"
+      "file": "variants/upload-error.vue",
+      "visual": true
     }
   ]
 }

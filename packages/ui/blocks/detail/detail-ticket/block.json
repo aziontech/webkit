@@ -61,12 +61,14 @@
     {
       "name": "Loading",
       "summary": "The ticket is loading: the header shows Ticket with a placeholder line, the thread, the properties, the requester and the activity show their skeletons and the composer is disabled.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The ticket could not load: the header stays and a danger Alert with Retry takes the page body's place.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Sending",
@@ -76,7 +78,8 @@
     {
       "name": "SendError",
       "summary": "The reply was not sent: the composer keeps the draft and shows a danger Alert with Retry above the editor.",
-      "file": "variants/send-error.vue"
+      "file": "variants/send-error.vue",
+      "visual": true
     },
     {
       "name": "Solved",

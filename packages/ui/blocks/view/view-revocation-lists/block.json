@@ -62,22 +62,26 @@
     {
       "name": "Empty",
       "summary": "No revocation list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create revocation list.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A search that matches no list: the filter keeps its token and the table says No matching revocation lists with Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Create",
@@ -87,7 +91,8 @@
     {
       "name": "CreateError",
       "summary": "The save failed: the drawer keeps the name and the PEM, and a danger Alert above the footer says why.",
-      "file": "variants/create-error.vue"
+      "file": "variants/create-error.vue",
+      "visual": true
     },
     {
       "name": "Replace",
@@ -107,12 +112,14 @@
     {
       "name": "DetailLoading",
       "summary": "The detail page while the list loads: the heading actions are disabled and the facts and table show their skeletons.",
-      "file": "variants/detail-loading.vue"
+      "file": "variants/detail-loading.vue",
+      "visual": true
     },
     {
       "name": "DetailError",
       "summary": "The list could not load: a danger Alert with Retry takes the page body.",
-      "file": "variants/detail-error.vue"
+      "file": "variants/detail-error.vue",
+      "visual": true
     },
     {
       "name": "DetailDelete",

@@ -69,17 +69,20 @@
     {
       "name": "NoMatch",
       "summary": "A search that matches no user: the filter keeps the token, Invite users stays, and the table says No matching users with Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: the controls row and the table's loading rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The users did not load: a danger Alert with Retry replaces the table; Retry loads them.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

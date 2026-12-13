@@ -42,7 +42,8 @@
     {
       "name": "ApplicationError",
       "summary": "500: the application answered with an error while building the page. The Application hop reads Error; Try again and Go back.",
-      "file": "variants/application-error.vue"
+      "file": "variants/application-error.vue",
+      "visual": true
     },
     {
       "name": "ApplicationUnavailable",
@@ -57,12 +58,14 @@
     {
       "name": "RateLimited",
       "summary": "429: the visitor's connection sent more requests than the site allows. The Azion hop reads Rate limited and the Application Not reached; wait a minute, then Try again.",
-      "file": "variants/rate-limited.vue"
+      "file": "variants/rate-limited.vue",
+      "visual": true
     },
     {
       "name": "NotFound",
       "summary": "404: the application has no page at the address. Every hop worked and the Application reads Not found; Go to home page and Go back.",
-      "file": "variants/not-found.vue"
+      "file": "variants/not-found.vue",
+      "visual": true
     }
   ]
 }

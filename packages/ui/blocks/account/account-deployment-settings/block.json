@@ -50,17 +50,20 @@
     {
       "name": "UnsavedChanges",
       "summary": "The binding policy default changed from Strict to Flexible: the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.",
-      "file": "variants/unsaved-changes.vue"
+      "file": "variants/unsaved-changes.vue",
+      "visual": true
     },
     {
       "name": "Empty",
       "summary": "An account with no service yet: All services shows a small EmptyState and the Deployment Settings table holds only Default.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",

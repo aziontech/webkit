@@ -51,17 +51,20 @@
     {
       "name": "Empty",
       "summary": "My open tickets holds no ticket: the heading and controls stay, and a flush EmptyState says You're all caught up, with Show all open tickets.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: the filter and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The tickets could not load: the disabled controls stay and a danger Alert with Retry takes the table's place.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Filtered",
@@ -71,7 +74,8 @@
     {
       "name": "Selected",
       "summary": "Three tickets selected: the bulk bar in the controls band counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).",
-      "file": "variants/selected.vue"
+      "file": "variants/selected.vue",
+      "visual": true
     }
   ]
 }

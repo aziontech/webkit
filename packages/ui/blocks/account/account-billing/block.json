@@ -50,22 +50,26 @@
     {
       "name": "Loading",
       "summary": "The first load: the plan name and every value as skeletons, Change plan and Contact sales disabled, and the invoices table's loading rows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The billing data did not load: a danger Alert with Retry replaces the tab's content; Retry loads it.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "NoInvoices",
       "summary": "A new account before its first billing cycle closes: the plan cards, then a flush EmptyState that says when the first invoice appears.",
-      "file": "variants/no-invoices.vue"
+      "file": "variants/no-invoices.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "PaymentMethods",

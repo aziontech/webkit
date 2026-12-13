@@ -71,7 +71,8 @@
     {
       "name": "NoTables",
       "summary": "A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.",
-      "file": "variants/no-tables.vue"
+      "file": "variants/no-tables.vue",
+      "visual": true
     },
     {
       "name": "TablesUnavailable",
@@ -82,12 +83,14 @@
     {
       "name": "NoMatch",
       "summary": "A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "RowNoMatch",
       "summary": "A row filter that matches no row of the events table: the Data toolbar keeps the filter, and the rows table says No rows match with Clear filter, which brings the 137 rows back.",
-      "file": "variants/row-no-match.vue"
+      "file": "variants/row-no-match.vue",
+      "visual": true
     },
     {
       "name": "Query",
