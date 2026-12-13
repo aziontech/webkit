@@ -86,7 +86,7 @@
   watch(
     () => chatIdOf(route.params.chatId),
     (chatId, previous) => {
-      if (previous) saveThread(previous)
+      saveThread(previous || adopted.value)
       if (chatId && chatId === adopted.value) return
       adopted.value = ''
       setMessages(toChat(chatId ? chatThread(chatId) : []))
@@ -116,7 +116,7 @@
     }
   )
 
-  onBeforeUnmount(() => saveThread(chatIdOf(route.params.chatId)))
+  onBeforeUnmount(() => saveThread(chatIdOf(route.params.chatId) || adopted.value))
 
   const newChat = () => {
     if (!chatIdOf(route.params.chatId)) {
