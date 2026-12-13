@@ -488,6 +488,9 @@
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/firewall-modules.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/functions-start.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/pick-frames.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-deployment-logs.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-functions-start.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-time.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-values.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/window-widget.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-create-template-data.ts";
