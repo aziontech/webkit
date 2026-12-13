@@ -101,16 +101,19 @@ rebrands them too.
 
 The entire public surface, from `package.json#exports`:
 
-| Path                             | What it is                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `@aziontech/theme`               | the compiled stylesheet (`dist/globals.css`)                                                           |
-| `@aziontech/theme/fonts.css`     | the `@font-face` declarations (`dist/fonts.css`), optional                                             |
-| `@aziontech/theme/colors`        | color primitives: `primitives`, `brandPrimitives`                                                      |
-| `@aziontech/theme/animations`    | motion primitives: `animate`, `curve`, `duration`, `useWhen`                                           |
-| `@aziontech/theme/brand-palette` | brand data for slides and print: `brandColors`, `brandCombinations`, `brandLogoInks`, `brandLogoRules` |
-| `@aziontech/theme/typography`    | `typography` — font-size/line-height/weight bundles per text style                                     |
-| `@aziontech/theme/layout`        | `layout`, `layoutUtilities` — the page layout tokens and utilities                                     |
-| `@aziontech/theme/theme-colors`  | semantic compiler: `compileThemeVars`, `compileThemeCss`, `injectThemeCss`                             |
+| Path                              | What it is                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `@aziontech/theme`                | the compiled stylesheet (`dist/globals.css`)                                                            |
+| `@aziontech/theme/fonts.css`      | the `@font-face` declarations (`dist/fonts.css`), optional                                              |
+| `@aziontech/theme/colors`         | color primitives: `primitives`, `brandPrimitives`                                                       |
+| `@aziontech/theme/animations`     | motion primitives: `animate`, `curve`, `duration`, `useWhen`                                            |
+| `@aziontech/theme/brand-palette`  | brand data for slides and print: `brandColors`, `brandCombinations`, `brandLogoInks`, `brandLogoRules`  |
+| `@aziontech/theme/typography`     | `typography` — font-size/line-height/weight bundles per text style                                      |
+| `@aziontech/theme/layout`         | `layout`, `layoutUtilities` — the page layout tokens and utilities                                      |
+| `@aziontech/theme/theme-colors`   | semantic compiler: `compileThemeVars`, `compileThemeCss`, `injectThemeCss`                              |
+| `@aziontech/theme/contrast-pairs` | the documented colour pairs and their APCA targets: `CONTRAST_PAIRS`, `CONTRAST_TARGETS`, `previewPair` |
+| `@aziontech/theme/token-purpose`  | `tokenPurpose` — one sentence per semantic token on what it is for                                      |
+| `@aziontech/theme/package.json`   | the package manifest, so a tool can find the package root                                               |
 
 ## JavaScript token access
 
