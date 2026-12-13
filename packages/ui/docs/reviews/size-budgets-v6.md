@@ -6765,15 +6765,16 @@ Budget-raise: listing-index-section 51.6 KB → 51.65 KB (measured 51.60 KB): Li
 
 ## F13 sidebar-back, SidebarMenu.Back link mode (2026-12-13)
 
-Budget-raise: site-layout 97.2 KB → 97.25 KB (measured 97.21 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
+Budget-raise: site-layout 96.4 KB → 96.45 KB (measured 96.41 KB; the lane measured 97.21 KB before ListState dropped EmptyState from its entry): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
 
-Budget-raise: doc-layout 86.25 KB → 86.3 KB (measured 86.25 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
+Budget-raise: doc-layout 85.55 KB → 85.6 KB (measured 85.56 KB; the lane measured 86.25 KB before ListState dropped EmptyState from its entry): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
 
 Budget-raise: site-header-section 64.9 KB → 64.95 KB (measured 64.94 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4), through the SidebarMenu it renders.
 
 Budget-raise: sidebar-menu 22.65 KB → 22.7 KB (measured 22.69 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
 
 Budget-raise: sidebar-menu-back 12.2 KB → 12.25 KB (measured 12.22 KB): `SidebarMenu.Back` takes an `href` and renders an anchor in place at the root level when one is set (link mode, a Teleport that stays disabled without a level to host it), so a server-rendered menu draws its way back with the library part instead of a copy of its classes (R1-HDOCS-4).
+
 ## Run phase 1-2, lane mockup-i18n (2026-12-13)
 
 The console mock-up copy the i18n check did not see (element text, script constants, `lib/` labels and rows) moved into the `consoleMockup` and `consoleMockupShell` catalogs (R4-I18N-7). The Portuguese and Spanish groups carry every string the widgets draw, about 630 messages instead of 90; they are opt-in modules an app merges only when it serves those languages.
@@ -6785,3 +6786,21 @@ Budget-raise: locales-console-mockup-es 2.75 KB → 11.15 KB (measured 11.10 KB)
 Budget-raise: console-application-scene 128.8 KB → 128.95 KB (measured 128.93 KB): the ConsoleMockupShell rail labels and its search placeholder are read from the consoleMockupShell catalog (R4-I18N-7), so the shell carries the catalog group and its keys.
 
 Budget-raise: console-trace-scene 79.15 KB → 79.3 KB (measured 79.28 KB): the ConsoleMockupShell rail labels and its search placeholder are read from the consoleMockupShell catalog (R4-I18N-7), so the shell carries the catalog group and its keys.
+
+## Run F13, lane ci-autonomous, integration (2026-12-13)
+
+Each entry below grew in a commit of this run whose lane did not measure it: the lane ran its own size check before the commit that added the bytes, or did not run it. Each line names that commit's feature.
+
+Budget-raise: hover-card-root 5 KB → 5.05 KB (measured 5.01 KB): the HoverCard trigger and root render inline when the trigger is an inline `Link` (`has-[>[data-inline]]:inline`), so a hover card on a link keeps the link inside its sentence and in the WCAG 2.5.8 sentence exception (TT01, the audit-probe tap-target finding on `hover-card/default`).
+
+Budget-raise: doc-markdown 39.6 KB → 39.65 KB (measured 39.62 KB): the same inline HoverCard trigger, which DocMarkdown bundles, and the 24px hit area `TableCellLink` now keeps on a fine pointer (WCAG 2.5.8, the audit-probe tap-target finding on `detail/detail-customer`).
+
+Budget-raise: console-layout-root 98.35 KB → 98.45 KB (measured 98.39 KB): `SidebarMenu.Back` link mode (R1-HDOCS-4), through the SidebarMenu the layout renders, on top of Table starting the EmptyState chunk with its lazy ListState (R2-E4-1, 98.29 → 98.34 KB).
+
+Budget-raise: console-layout 98.95 KB → 99.05 KB (measured 98.98 KB): `SidebarMenu.Back` link mode (R1-HDOCS-4), through the SidebarMenu the layout renders, on top of Table starting the EmptyState chunk with its lazy ListState (R2-E4-1, 98.87 → 98.93 KB).
+
+Budget-raise: console-application-scene 128.95 KB → 129.15 KB (measured 129.11 KB): the review of R4-I18N-7 moved six more mock-up strings into the consoleMockup catalog (the device group hints, the Edge DNS root record hint and TTL label, the rule joiner and the traffic split shares).
+
+Budget-raise: locales-console-mockup-pt-BR 11.1 KB → 11.25 KB (measured 11.20 KB): the same six strings in the Portuguese consoleMockup group (R4-I18N-7).
+
+Budget-raise: locales-console-mockup-es 11.15 KB → 11.3 KB (measured 11.26 KB): the same six strings in the Spanish consoleMockup group (R4-I18N-7).
