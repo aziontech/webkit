@@ -1387,7 +1387,7 @@ export const ptBR: Messages = {
     selectedCount: { one: '{count} linha selecionada', other: '{count} linhas selecionadas' }
   },
   tableExportButton: {
-    label: 'Exportar CSV'
+    label: 'Baixar CSV'
   },
   tableHeadCell: {
     sortBy: 'Ordenar por',

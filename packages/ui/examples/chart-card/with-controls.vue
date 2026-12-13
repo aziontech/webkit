@@ -92,7 +92,7 @@
             />
             <DropdownMenuItem
               value="export-csv"
-              label="Export CSV"
+              label="Download CSV"
             />
             <DropdownMenuItem
               value="mean-line"

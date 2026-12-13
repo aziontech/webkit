@@ -440,7 +440,7 @@ describe('ChartCard', () => {
     await waitFor(() => expect(view.container.textContent).toContain('Mean 65'))
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await userEvent.keyboard('{Escape}')
-    await userEvent.click(await menu('menuitem', /Export CSV/))
+    await userEvent.click(await menu('menuitem', /Download CSV/))
     await waitFor(() =>
       expect(view.getByTestId('with-controls-status').textContent).toBe('Exported xss.csv')
     )

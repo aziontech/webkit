@@ -3,12 +3,12 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 34
+spec_version: 35
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 6370f0e5a43ea37603f5fb16f21cda268cd980f049945445eac07fdd580d80a2
+checksum: 4c401065d85831a116ca19d927f222c2b69866a516a5c1b8b900bddc9815d79a
 created: 2026-06-16
 last_updated: 2026-12-13
 ---
@@ -303,7 +303,7 @@ The root itself is static. `TableFilter` animates through the `FilterMenu` or `P
 | `listState.loadMore`, `listState.count`                                         | `Load more` · `{count} result` / `{count} results` (spoken)                                     | —                           |
 | `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column`                            | —                           |
 | `tableSearch.placeholder` / `label` / `focusShortcut`                           | `Search` · `Search the table` · `Focus search`                                                  | `placeholder`, `aria-label` |
-| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`  | `Export CSV` · `Refresh` · `Live`                                                               | —                           |
+| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`  | `Download CSV` · `Refresh` · `Live`                                                             | —                           |
 | `tableCellLink.open` / `openIn` / `openInNewTab` / `copy`                       | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | —                           |
 | `tableCellId.copy` / `copyResource`                                             | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank)                                   | —                           |
 | `tableCellTags.noun`                                                            | `tag` / `tags` (plural)                                                                         | `noun`                      |

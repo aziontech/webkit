@@ -1385,7 +1385,7 @@ export const es: Messages = {
     selectedCount: { one: '{count} fila seleccionada', other: '{count} filas seleccionadas' }
   },
   tableExportButton: {
-    label: 'Exportar CSV'
+    label: 'Descargar CSV'
   },
   tableHeadCell: {
     sortBy: 'Ordenar por',

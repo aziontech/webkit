@@ -40,13 +40,13 @@ describe('dashboard/dashboard-breakdown', () => {
         labels: {
           title: 'Detalhamento de custos',
           topContributors: 'Maiores contribuintes',
-          exportCsv: 'Exportar CSV'
+          exportCsv: 'Baixar CSV'
         }
       }
     })
     expect(view.container.textContent).toContain('Detalhamento de custos')
     expect(view.container.textContent).toContain('Maiores contribuintes')
-    expect(view.getByRole('button', { name: 'Exportar CSV' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Baixar CSV' })).toBeTruthy()
     expect(view.container.textContent).toContain('Spend by category')
   })
 
@@ -57,7 +57,7 @@ describe('dashboard/dashboard-breakdown', () => {
 
   it('emits export with the card and still downloads the CSV', async () => {
     const view = render(DashboardBreakdown)
-    await fireEvent.click(view.getByRole('button', { name: 'Export CSV' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
     expect(view.emitted<unknown[]>('export')?.[0]?.[1]).toBe('spend-by-category')
     await waitFor(() => expect(document.body.textContent).toContain('CSV exported.'))
   })
@@ -68,7 +68,7 @@ describe('dashboard/dashboard-breakdown', () => {
       "Couldn't load the cost breakdown. The API answered 503."
     )
     expect(view.container.textContent).not.toContain('worker-pool')
-    expect((view.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(
+    expect((view.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement).disabled).toBe(
       true
     )
     await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
@@ -105,7 +105,7 @@ describe('dashboard/dashboard-breakdown', () => {
   it('hides the sample while loading', () => {
     const view = render(DashboardBreakdown, { props: { loading: true } })
     expect(view.container.textContent).not.toContain('worker-pool')
-    expect((view.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(
+    expect((view.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement).disabled).toBe(
       true
     )
   })

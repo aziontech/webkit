@@ -35,7 +35,7 @@ export const SECURITY_COPY = {
   moreOptions: (title: string) => `More options for ${title}`,
   chartForm: (title: string) => `Chart form for ${title}`,
   copyQuery: 'Copy query',
-  exportCsv: 'Export CSV',
+  exportCsv: 'Download CSV',
   csvExported: 'CSV exported.',
   queryCopied: 'Query copied.',
   queryCopiedDescription: 'Paste it into any GraphQL client that sends your token.',

@@ -31,7 +31,7 @@ export interface MetricQuery {
 export interface CardExport {
   /** The query Copy query writes to the clipboard. */
   query: string
-  /** The file name Export CSV downloads. */
+  /** The file name Download CSV downloads. */
   filename: string
   /** The CSV columns. */
   columns: CsvColumn[]

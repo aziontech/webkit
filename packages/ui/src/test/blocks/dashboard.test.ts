@@ -82,14 +82,14 @@ describe('dashboard exports', () => {
     '%s exports a card as CSV from its menu',
     async (_name, Block, trigger) => {
       const view = render(Block)
-      await pickMenuOption(view.getByRole('button', { name: trigger }), 'Export CSV')
+      await pickMenuOption(view.getByRole('button', { name: trigger }), 'Download CSV')
       await waitFor(() => expect(document.body.textContent).toContain('CSV exported.'))
     }
   )
 
   it('exports from the page header buttons', async () => {
     const composition = render(Composition)
-    await fireEvent.click(composition.getByRole('button', { name: 'Export CSV' }))
+    await fireEvent.click(composition.getByRole('button', { name: 'Download CSV' }))
     await waitFor(() =>
       expect(document.body.textContent).toContain('spend-by-category-last-12-months.csv')
     )
@@ -103,7 +103,7 @@ describe('dashboard exports', () => {
 
   it('disables the exports when the period has no data', () => {
     const view = render(CompositionEmpty)
-    expect((view.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(
+    expect((view.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement).disabled).toBe(
       true
     )
   })
@@ -122,7 +122,7 @@ describe('dashboard/dashboard-analytics data', () => {
     expect(view.container.textContent).toContain('Acme Store')
   })
 
-  it('disables Export CSV on a card with no data and keeps the sample out while loading', async () => {
+  it('disables Download CSV on a card with no data and keeps the sample out while loading', async () => {
     const empty = render(Analytics, { props: { hosts: [] } })
     expect(empty.container.textContent).toContain('No traffic yet')
     empty.unmount()

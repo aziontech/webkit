@@ -45,7 +45,7 @@
     expandable?: boolean
     /** Disables the Expand button. */
     blank?: boolean
-    /** Disables Export CSV. */
+    /** Disables Download CSV. */
     exportDisabled?: boolean
     /** Why the card could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error?: string

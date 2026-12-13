@@ -18,7 +18,7 @@
     hint: string
     /** The chart forms of the header toggle; empty hides it. */
     forms?: ToggleGroupOption[]
-    /** Export CSV can run. */
+    /** Download CSV can run. */
     exportable: boolean
     /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error: string

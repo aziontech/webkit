@@ -487,7 +487,7 @@ describe('Table', () => {
     })
 
     it.each([
-      ['Export CSV', TableExportButton],
+      ['Download CSV', TableExportButton],
       ['Refresh', TableRefreshButton],
       ['Live', TableLiveButton]
     ] as const)('%s button disabled with a reason stays focusable and carries it', (name, part) => {

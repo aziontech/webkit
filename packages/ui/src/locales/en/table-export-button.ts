@@ -1,3 +1,3 @@
 export const tableExportButton = {
-  label: 'Export CSV'
+  label: 'Download CSV'
 } as const

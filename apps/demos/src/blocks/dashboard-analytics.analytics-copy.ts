@@ -56,7 +56,7 @@ export const ANALYTICS_COPY = {
   expandCard: (title: string) => `Expand ${title}`,
   moreOptionsFor: (title: string) => `More options for ${title}`,
   copyQuery: 'Copy query',
-  exportCsv: 'Export CSV',
+  exportCsv: 'Download CSV',
   queryCopyFailed: 'The query could not be copied.',
   queryCopied: 'Query copied.',
   queryCopiedHint: 'Paste it into any GraphQL client that sends your token.',

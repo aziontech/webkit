@@ -3,10 +3,10 @@ name: chart-card
 category: chart
 structure: composition
 status: implemented
-checksum: 898b5deee10d5ec2122681416b21d55bd50213cf585e3726ef6544c01a3e0772
-spec_version: 6
+checksum: 409a585085d726d10a5105c77537b1e6ced55fc1bfc0db73cfee04c9782e61a7
+spec_version: 7
 created: 2026-10-20
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # ChartCard — Component Spec
@@ -33,7 +33,7 @@ The box a dashboard chart lives in: a header with the title, the description and
 
 - `chart`, `donut-chart`, `map-chart`, `gauge-chart`, `tracker` — what goes inside the content area; a chart inside a card takes its accessible name from the card title when it has no `ariaLabel`.
 - `card` — the general-purpose card; ChartCard shares its surface tokens.
-- `dropdown-menu` — the "More options" menu (Copy query, Export CSV) composed into the controls zone.
+- `dropdown-menu` — the "More options" menu (Copy query, Download CSV) composed into the controls zone.
 
 ## Best practices
 
@@ -233,7 +233,7 @@ A pointer resize follows the pointer 1:1 with no transition; it is direct manipu
 
 - Default — a padded card around a chart, with title, description and footer.
 - Content — composite: padded and unpadded (`:padded="false"`) content side by side.
-- WithControls — aggregation and variation tags plus the options menu (Copy query, Export CSV) in `ChartCard.Action`.
+- WithControls — aggregation and variation tags plus the options menu (Copy query, Download CSV) in `ChartCard.Action`.
 - Resizable — `resizable` in a 12-column grid, span and height bound with `v-model`; the description reports the span.
 - Draggable — three cards in a 12-column grid, reordered by drag and by keyboard.
 

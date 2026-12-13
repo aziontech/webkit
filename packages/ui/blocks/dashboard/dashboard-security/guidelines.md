@@ -71,7 +71,7 @@ after a failure.
 ### I. More options — `DropdownMenu`, `toast` (optional)
 
 `Copy query` copies the card's GraphQL query (`securityMetrics`, the period as `tsRange`) and
-confirms with `Query copied.`; `Export CSV` saves the card's rows with `toCsv` and `downloadCsv`
+confirms with `Query copied.`; `Download CSV` saves the card's rows with `toCsv` and `downloadCsv`
 from `@aziontech/ui/utils/csv` and confirms with `CSV exported.` and the file name. Export is
 disabled while loading and after a failure; the app mounts the toast region.
 
@@ -128,7 +128,7 @@ destination, method and the rule that decided it; outcome and severity are two d
 
 ### R. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Export CSV disable.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
 
 ### S. Loading placeholders — `Skeleton` (required)
 
@@ -140,7 +140,7 @@ The primary action of the empty state, linking to the rules page.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Export CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
+The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Download CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
 
 | Prop / model      | Type                       | What it does                                                                                                                    |
 | ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

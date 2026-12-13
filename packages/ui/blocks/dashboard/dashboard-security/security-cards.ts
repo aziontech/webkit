@@ -24,7 +24,7 @@ export interface SecurityCardSpec {
 export interface SecurityOption {
   /** The query Copy query writes. */
   query: string
-  /** The file Export CSV downloads. */
+  /** The file Download CSV downloads. */
   filename: string
   /** The CSV columns. */
   columns: CsvColumn[]
