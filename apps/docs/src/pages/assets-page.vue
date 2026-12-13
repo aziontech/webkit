@@ -116,7 +116,6 @@
     count: assets.productVisuals.filter((visual) => visual.category === item.id).length
   }))
 
-  /** The shown category's product visuals grouped by product, products in alphabetical order. */
   const visualGroups = computed(() => {
     const groups = new Map<string, DocsNamedAsset[]>()
     for (const item of assets.productVisuals) {
@@ -178,7 +177,6 @@
     'brand-globe-scene': { component: BrandGlobeScene }
   }
 
-  /** Scenes with a component page of their own (examples, props). */
   const SCENE_PAGES = new Set([
     'console-application-scene',
     'console-trace-scene',
@@ -214,7 +212,6 @@
       :breadcrumbs="breadcrumbs"
     />
 
-    <!-- Library overview -->
     <template v-if="kind === null">
       <section
         class="flex max-w-3xl flex-col gap-(--spacing-sm)"
@@ -232,9 +229,12 @@
           output differs: a product visual or a scene is a component, a diagram is data, a backdrop
           is a pattern. Illustrations are deprecated: no new page takes one. The rules they share
           are in
-          <Link href="/foundations/visual-language">Foundations › Visual language</Link>; how they
-          are added is the <code class="text-code-sm">asset-create</code> skill. Pages take an asset
-          only by its registered name.
+          <Link
+            inline
+            href="/foundations/visual-language"
+            >Foundations › Visual language</Link
+          >; how they are added is the <code class="text-code-sm">asset-create</code> skill. Pages
+          take an asset only by its registered name.
         </p>
       </section>
       <ul class="grid grid-cols-1 gap-(--spacing-sm) sm:grid-cols-2 xl:grid-cols-3">
@@ -294,13 +294,13 @@
         }}
         · {{ t.assetsBuiltTo }}
         <Link
+          inline
           :href="VISUAL_LANGUAGE"
           :lang="pathLang(VISUAL_LANGUAGE, settings.locale)"
           >Visual language</Link
         >
       </p>
 
-      <!-- Illustrations -->
       <Alert
         v-if="kind === 'illustrations'"
         severity="warning"
@@ -308,9 +308,18 @@
       >
         <span :lang="bodyLang(settings.locale)"
           >Do not add illustrations or put them on new pages. Show a screen with a
-          <Link :href="assetKindPath('product-visuals')">product visual</Link> and a concept with a
-          <Link :href="assetKindPath('diagrams')">diagram</Link>. These names still render so live
-          pages keep working, and each one moves to a product visual as it is built.</span
+          <Link
+            inline
+            :href="assetKindPath('product-visuals')"
+            >product visual</Link
+          >
+          and a concept with a
+          <Link
+            inline
+            :href="assetKindPath('diagrams')"
+            >diagram</Link
+          >. These names still render so live pages keep working, and each one moves to a product
+          visual as it is built.</span
         >
       </Alert>
       <ul
@@ -355,7 +364,6 @@
         </li>
       </ul>
 
-      <!-- Product visual categories -->
       <ul
         v-else-if="kind === 'product-visuals' && !shownCategory"
         class="grid grid-cols-1 gap-(--spacing-sm) sm:grid-cols-2 xl:grid-cols-3"
@@ -383,7 +391,6 @@
         </li>
       </ul>
 
-      <!-- Product visuals of one category -->
       <template v-else-if="kind === 'product-visuals'">
         <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
           <p
@@ -474,7 +481,6 @@
         </section>
       </template>
 
-      <!-- Scenes -->
       <ul
         v-else-if="kind === 'scenes'"
         class="grid grid-cols-1 gap-(--spacing-md) xl:grid-cols-2"
@@ -515,7 +521,6 @@
         </li>
       </ul>
 
-      <!-- Diagrams -->
       <ul
         v-else-if="kind === 'diagrams'"
         class="grid grid-cols-1 gap-(--spacing-sm) lg:grid-cols-2"
@@ -547,7 +552,6 @@
         </li>
       </ul>
 
-      <!-- Backdrops -->
       <ul
         v-else-if="kind === 'backdrops'"
         class="grid grid-cols-1 gap-(--spacing-sm) sm:grid-cols-2 xl:grid-cols-3"
@@ -594,7 +598,6 @@
         </li>
       </ul>
 
-      <!-- Brand marks -->
       <template v-else-if="kind === 'brand-marks'">
         <DeferredRender>
           <Marquee :marks="marqueeMarks" />

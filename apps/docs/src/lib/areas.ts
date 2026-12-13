@@ -408,7 +408,6 @@ export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
 
 export type MenuSection = { label?: 'areaContent' | 'marketingTemplates'; paths: string[] }
 
-/** The asset library: one tab per kind, in the order the docs list them. */
 export const ASSET_KINDS = [
   'product-visuals',
   'scenes',
@@ -488,7 +487,6 @@ const ASSET_PATHS = [
 export const ASSET_LIBRARY_LEAD =
   'Every product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
 
-/** Title, lead and catalog kind of each tab of the asset library. */
 export const ASSET_KIND_COPY: Record<
   AssetKind,
   { title: string; summary: string; catalog: string; renderer: string; deprecated?: true }

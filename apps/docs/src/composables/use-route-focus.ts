@@ -1,4 +1,4 @@
-import { nextTick, readonly, type Ref, ref, watch } from 'vue'
+import { nextTick, onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 function decodeHash(value: string): string {
@@ -21,6 +21,7 @@ export function useRouteFocus(): Readonly<Ref<string>> {
   const router = useRouter()
   const announcement = ref('')
   let ready = false
+  let frame = 0
   if (!import.meta.env.SSR) void router.isReady().then(() => (ready = true))
 
   watch(
@@ -29,7 +30,8 @@ export function useRouteFocus(): Readonly<Ref<string>> {
       if (import.meta.env.SSR || !ready) return
       announcement.value = ''
       await nextTick()
-      requestAnimationFrame(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
         const target = focusTarget(route.hash)
         if (target) {
           if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
@@ -41,6 +43,8 @@ export function useRouteFocus(): Readonly<Ref<string>> {
       })
     }
   )
+
+  onScopeDispose(() => cancelAnimationFrame(frame))
 
   return readonly(announcement)
 }

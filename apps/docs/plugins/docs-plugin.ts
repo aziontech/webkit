@@ -129,7 +129,6 @@ const frontMatter = (text: string, key: string) =>
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
-/** The static page an old address serves: it forwards to `to`, or to the address its hash names in `byHash`, keeping the query and the hash. */
 export function redirectPage(to: string, byHash: Record<string, string> = {}): string {
   const href = escapeHtml(to)
   const target = Object.keys(byHash).length
@@ -158,7 +157,6 @@ export type RedirectPage = [from: string, to: string, byHash?: Record<string, st
 const localeHashes = (byHash: Record<string, string>, locale: string) =>
   Object.fromEntries(Object.entries(byHash).map(([hash, to]) => [hash, localePath(to, locale)]))
 
-/** Every old address with the address it forwards to, in English and under each language prefix. */
 export function redirectPages(
   moved: Record<string, string> = {
     ...MOVED,

@@ -85,7 +85,6 @@ function websiteLevel(
   ])
 }
 
-/** The asset library: one row per kind, the product visual categories, then the scene components with their own pages. */
 function assetLevel(t: Messages, nav: Nav): SidebarMenuGroupNode[] {
   const scenes = nav.componentGroups().find((group) => group.id === 'scenes')?.items ?? []
   const kinds = ASSET_KINDS.map((kind) => {

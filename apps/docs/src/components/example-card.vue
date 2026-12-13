@@ -46,8 +46,6 @@
         if (!entries.some((entry) => entry.isIntersecting) || cancel) return
         observer?.disconnect()
         observer = null
-        // The example and its code mount in separate idle slots, never in the
-        // scroll frame that brought them near nor in one frame together (A6-278).
         const cancelExample = scheduleMount(() => {
           shown.value = true
           return nextTick()

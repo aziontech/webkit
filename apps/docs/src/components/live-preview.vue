@@ -13,9 +13,6 @@
   let cancel: (() => void) | null = null
   let disposed = false
 
-  // Loading the module and mounting it take separate idle slots: the import
-  // resolves outside the queue, so mounting on resolve would skip its scroll
-  // and idle checks (A6-278).
   async function load() {
     const component = (await loadExample(props.dir, props.file)) ?? null
     if (disposed) return

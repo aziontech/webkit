@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import Command from '@aziontech/ui/command'
   import CommandEmpty from '@aziontech/ui/command-empty'
   import CommandGroup from '@aziontech/ui/command-group'
   import CommandInput from '@aziontech/ui/command-input'
   import CommandItem from '@aziontech/ui/command-item'
   import CommandList from '@aziontech/ui/command-list'
+  import Command from '@aziontech/ui/command-root'
   import { computed, shallowRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 

@@ -64,6 +64,7 @@
             {{ item.kindLabel }} · <code>{{ item.name }}</code>
             <Link
               v-if="item.logo"
+              inline
               :href="item.logo"
               >{{ FILE }}</Link
             >
@@ -84,10 +85,12 @@
   }
 
   .recognition-tile--light {
+    /* stylelint-disable-next-line color-no-hex -- a fixed review ground, the same in both themes */
     background: #f5f5f5;
   }
 
   .recognition-tile--dark {
+    /* stylelint-disable-next-line color-no-hex -- a fixed review ground, the same in both themes */
     background: #000;
   }
 

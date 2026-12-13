@@ -27,6 +27,8 @@
     }[]
   }>()
 
+  defineSlots<{ description(): unknown }>()
+
   const t = messages
   const query = ref('')
 

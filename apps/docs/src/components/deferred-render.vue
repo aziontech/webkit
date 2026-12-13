@@ -15,6 +15,8 @@
     { eager: false, rootMargin: '600px 0px' }
   )
 
+  defineSlots<{ default(): unknown; placeholder(): unknown }>()
+
   const placeholderEl = ref<HTMLElement | null>(null)
   const shown = ref(props.eager)
   let observer: IntersectionObserver | null = null

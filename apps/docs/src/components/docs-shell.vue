@@ -40,6 +40,8 @@
 
   const emit = defineEmits<{ hydrated: [] }>()
 
+  defineSlots<{ default(): unknown }>()
+
   const loadSidebar = afterIdle(() => import('./docs-sidebar.vue'))
   const loadHeaderNav = afterIdle(() => import('./header-nav.vue'))
   const loadHeaderSettings = afterIdle(() => import('./header-settings.vue'))

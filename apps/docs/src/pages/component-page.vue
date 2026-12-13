@@ -111,7 +111,8 @@
       for (const example of moreExamples.value)
         items.push({ id: anchor(example.name), text: spacedTitle(example.name), depth: 3 })
     }
-    if (doc.value.props.length || doc.value.events.length || doc.value.slots.length)
+    const { props: apiProps, events: apiEvents, slots: apiSlots } = doc.value
+    if (apiProps.length || apiEvents.length || apiSlots.length)
       items.push({ id: 'api', text: t.value.api, depth: 2 })
     if (doc.value.bestPractices.length || doc.value.avoidPractices.length)
       items.push({
