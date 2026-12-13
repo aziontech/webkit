@@ -21,7 +21,7 @@ item's active, selected, hovered or open state, and count the components that re
 (`beforeUpdate`). The count does not depend on the machine, so the budget is the measured count
 plus 2. The new scenarios live in `src/test/render-updates-lists.fixture.vue` and
 `src/test/render-updates-lists-cases.ts`; the 19 older ones stay in the first fixture. Timings for
-the fixed component are in `src/test/performance.test.ts`.
+the fixed component are in `src/test/performance*.test.ts`.
 
 ## Pattern 1: slot forwarding
 
@@ -147,7 +147,7 @@ changed rows patch.
 ### Timings for the count scenarios
 
 Every count scenario the perf-slots lane added without a timing now has one in
-`performance.test.ts` (cases in `src/test/performance-lists-cases.ts`, mounted from the same
+`performance-menus.test.ts` (cases in `src/test/performance-lists-cases.ts`, mounted from the same
 fixtures). Medians of three runs on the shared host while it was loaded (calibration 114 to 117 ms
 against `hostMs` 65, so ×1.78); budgets are three times the median scaled back to the host, with
 the 25 ms floor.
