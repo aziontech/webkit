@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 6ce765ee5afe5b21ecfbedf63c17a3d7261830ff0abf2d25a79a6811ab4fde14
+checksum: 6370f0e5a43ea37603f5fb16f21cda268cd980f049945445eac07fdd580d80a2
 created: 2026-06-16
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # Table — Component Spec
@@ -290,7 +290,7 @@ The root itself is static. `TableFilter` animates through the `FilterMenu` or `P
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
-- Touch target: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer. Nothing covers the sort button's hit area: on a coarse pointer a compact header cell grows to 44 px (36 px on a fine pointer), and a sortable resizable column pads its trailing edge to `--spacing-md`, so the 8 px resize handle sits beside the hit area instead of over it and stays reachable. A `TableCellLink` link keeps its text height; on a coarse pointer a hidden `data-slot="touch-target"` span inside the anchor makes its hit area 44 px tall without moving the text (TT01). A blocked or plain label has no hit area.
+- Touch target: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer. Nothing covers the sort button's hit area: on a coarse pointer a compact header cell grows to 44 px (36 px on a fine pointer), and a sortable resizable column pads its trailing edge to `--spacing-md`, so the 8 px resize handle sits beside the hit area instead of over it and stays reachable. A `TableCellLink` link keeps its text height; a hidden `data-slot="touch-target"` span inside the anchor makes its hit area at least 24 px tall (WCAG 2.5.8), and 44 px tall on a coarse pointer, without moving the text (TT01). A blocked or plain label has no hit area.
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Internationalization

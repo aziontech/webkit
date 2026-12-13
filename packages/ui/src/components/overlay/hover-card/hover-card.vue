@@ -185,7 +185,7 @@
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"
     :data-disabled="disabled || null"
-    class="inline-block"
+    class="inline-block has-[>[data-slot=hover-card-trigger]>[data-inline]]:inline"
   >
     <slot />
   </span>

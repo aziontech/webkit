@@ -85,7 +85,7 @@
     :ref="setHostEl"
     :data-testid="testId"
     :data-state="isOpen ? 'open' : 'closed'"
-    class="inline-flex w-fit"
+    class="inline-flex w-fit has-[>[data-inline]]:inline"
   >
     <slot :is-open="isOpen" />
   </span>

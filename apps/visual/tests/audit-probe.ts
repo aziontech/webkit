@@ -229,7 +229,9 @@ export function probeAudit(rules: string[]): AuditHit[] {
 
   const inlineLink = (el: Element) => {
     if (el.tagName !== 'A' || !getComputedStyle(el).display.startsWith('inline')) return false
-    const block = el.parentElement
+    let block = el.parentElement
+    while (block && block !== document.body && getComputedStyle(block).display === 'inline')
+      block = block.parentElement
     return (
       !!block && (block.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 8
     )

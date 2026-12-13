@@ -92,6 +92,7 @@ const BROKEN = `
   <div style="width: 600px; height: 8px; background: gray"></div>
   <a id="far" href="/far" style="position: absolute; left: 700px; top: 0">Far</a>
   <p style="font-size: 10px">Fine print</p>
+  <p>Deployed by <span style="display: inline-flex"><a href="/people/john">John</a></span> two hours ago.</p>
   <input id="field" aria-label="Name" style="font-size: 14px">
   <button style="height: 48px">Search <kbd>Ctrl K</kbd></button>
   <h2 style="width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">A heading far too long to fit</h2>
@@ -109,6 +110,7 @@ const SOUND = `
 <main style="font: 16px/1.5 sans-serif; margin: 0; width: 360px">
   <button style="width: 48px; height: 48px">Go</button>
   <p>Read the <a href="/guide">guide</a> first.</p>
+  <p>Deployed by <span><a href="/people/jane">Jane</a></span> two hours ago.</p>
   <input aria-label="Name" style="font-size: 16px; height: 48px">
   <h2 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Short</h2>
   <a href="https://example.com" target="_blank" style="display: inline-block; height: 48px">Docs <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">(opens in a new tab)</span> <i class="az-external-link" style="display: inline-block; width: 12px; height: 12px"></i></a>
@@ -145,6 +147,7 @@ test('audit probe fires on a page broken in every way it checks', async ({ brows
   const clippedKeys = hits.filter((hit) => hit.rule === 'clipped-text').map((hit) => hit.key)
   expect(clippedKeys).toContain('clipped-text|span "john.smith@example.com"')
   expect(clippedKeys).toContain('clipped-text|p "Region two"')
+  expect(hits.map((hit) => hit.key)).toContain('tap-target-touch|a "John"')
   const desktop = await page.evaluate(probeAudit, ['tap-target'])
   const keys = desktop.map((hit) => hit.key)
   expect(keys).toContain('tap-target|button "x"')

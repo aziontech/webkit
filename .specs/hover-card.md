@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: 82360b1e9cecc0730a94c4ea72a5e59a63b1b15a72c7570572f19c8121a13779
+checksum: 6e332270d0c27f6d84be0c8039616100144473ed6597782c60966eb1b3ab934e
 created: 2026-11-14
-last_updated: 2026-12-11
+last_updated: 2026-12-13
 ---
 
 # HoverCard — Component Spec
@@ -74,7 +74,7 @@ Tree-shaking alternative — the same sub-components as standalone imports:
 
 ## Sub-components
 
-- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
+- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span (a plain inline span, with the root, when it holds an `inline` `Link`, so the link stays in the line and wraps with the sentence around it) that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` with scope `{ isOpen: boolean }` — the previewed element.

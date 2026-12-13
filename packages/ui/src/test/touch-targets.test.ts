@@ -29,6 +29,7 @@ import DropdownMenuStates from '../../examples/dropdown-menu/states.vue'
 import FileDropzoneDefault from '../../examples/file-dropzone/default.vue'
 import FooterDefault from '../../examples/footer/default.vue'
 import HighlightButtonSizes from '../../examples/highlight-button/sizes.vue'
+import HoverCardDefault from '../../examples/hover-card/default.vue'
 import InputDefault from '../../examples/input/default.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import NumberInputDefault from '../../examples/number-input/default.vue'
@@ -48,6 +49,7 @@ import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
+import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -93,6 +95,25 @@ describe('tap targets on a coarse pointer (styled)', () => {
     const view = await mount(InputDefault)
     const field = view.container.querySelector<HTMLElement>('[data-slot="input"]')!
     expect(hitSpan(field, 'y')).toBe(Math.round(field.getBoundingClientRect().height))
+  })
+
+  it('a TableCellLink link answers across 24px on a fine pointer without growing', async () => {
+    const view = await mount({
+      render: () => h(TableCellLink, { label: 'Invoice shows the wrong address', to: '/tickets/1' })
+    })
+    const link = view.container.querySelector<HTMLElement>('[data-testid="table-cell-link__link"]')!
+    expect(link.getBoundingClientRect().height).toBeLessThan(24)
+    expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(24)
+  })
+
+  it('an inline Link in a HoverCard trigger stays in the line of its sentence', async () => {
+    const view = await mount(HoverCardDefault)
+    const link = view.container.querySelector<HTMLElement>('[data-testid="link"]')!
+    const trigger = view.container.querySelector<HTMLElement>('[data-slot="hover-card-trigger"]')!
+    const root = view.container.querySelector<HTMLElement>('[data-slot="hover-card"]')!
+    expect(getComputedStyle(link).display).toBe('inline')
+    expect(getComputedStyle(trigger).display).toBe('inline')
+    expect(getComputedStyle(root).display).toBe('inline')
   })
 
   describe.skipIf(server.browser !== 'chromium')('with touch', () => {

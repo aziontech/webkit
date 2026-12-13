@@ -36627,7 +36627,7 @@ packages/ui/src/components/overlay/command/
 
 ## Sub-components
 
-- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor.
+- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span (a plain inline span, with the root, when it holds an `inline` `Link`, so the link stays in the line and wraps with th…
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` with scope `{ isOpen: boolean }` — the previewed element.
