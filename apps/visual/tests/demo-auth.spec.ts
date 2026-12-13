@@ -193,10 +193,30 @@ for (const screen of AUTH_SCREENS) {
 }
 
 const SIGN_IN_OUTCOMES = [
-  { name: 'incorrect-credentials', email: 'jane.doe@example.com', password: 'wrong-password' },
-  { name: 'locked', email: 'locked@example.com', password: 'correct-horse' },
-  { name: 'rate-limited', email: 'limited@example.com', password: 'correct-horse' },
-  { name: 'server-error', email: 'error@example.com', password: 'correct-horse' }
+  {
+    name: 'incorrect-credentials',
+    email: 'jane.doe@example.com',
+    password: 'wrong-password',
+    text: 'Incorrect email or password.'
+  },
+  {
+    name: 'locked',
+    email: 'locked@example.com',
+    password: 'correct-horse',
+    text: 'This account is locked'
+  },
+  {
+    name: 'rate-limited',
+    email: 'limited@example.com',
+    password: 'correct-horse',
+    text: 'Too many sign-in attempts'
+  },
+  {
+    name: 'server-error',
+    email: 'error@example.com',
+    password: 'correct-horse',
+    text: 'Error 500.'
+  }
 ]
 
 for (const outcome of SIGN_IN_OUTCOMES) {
@@ -206,7 +226,7 @@ for (const outcome of SIGN_IN_OUTCOMES) {
     skipPendingBaseline(path)
     await prepare(page, mode)
     await signIn(page, outcome.email, outcome.password)
-    await expect(page.getByRole('textbox', { name: 'Password' })).toBeVisible()
+    await expect(page.getByText(outcome.text).first()).toBeVisible()
     await settle(page)
     await expect(page).toHaveScreenshot(shot(path))
   })
