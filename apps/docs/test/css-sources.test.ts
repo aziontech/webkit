@@ -55,6 +55,15 @@ test('the docs utility sheet scans only the docs app and the Azion UI files it i
   assert.deepEqual(sources(CONTENT_SOURCES), [join(AZION_UI, 'blocks'), join(AZION_UI, 'examples')])
 })
 
+test('the docs utility sheet scans a block a docs page loads through the block loaders', () => {
+  writeDocsSources()
+  const files = sources(DOCS_SOURCES)
+  assert.match(vue('components/foundation-demo.vue'), /blockLoaders\['auth\/auth-sign-in'\]/)
+  assert.ok(files.includes(join(AZION_UI, 'blocks/auth/auth-sign-in')))
+  assert.ok(files.some((file) => file.endsWith('/components/content/card/card.vue')))
+  assert.ok(files.every((file) => !file.includes('/packages/ui/blocks/view/')))
+})
+
 test('a frame compiles its own example folder, the frame page and what they import (and an example the docs chrome)', () => {
   const files = sources(writeFrameStyles('examples', 'button').replace(/\.vue$/, '.css'))
   assert.equal(files[0], join(AZION_UI, 'examples/button'))

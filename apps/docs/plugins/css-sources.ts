@@ -177,11 +177,28 @@ function write(file: string, content: string) {
   writeFileSync(file, content)
 }
 
-export function writeDocsSources(): void {
-  const files = sourceClosure(walk(SRC, (name) => CODE.test(name))).filter(
-    (path) => !path.startsWith(SRC + sep)
+const BLOCK_LOADER_KEY = /\bblockLoaders\[\s*['"]([\w-]+\/[\w-]+)['"]\s*\]/g
+
+export function loadedBlockDirs(files: string[]): string[] {
+  const ids = new Set(
+    files.flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(BLOCK_LOADER_KEY)].map(([, id]) => id)
+    )
   )
-  write(DOCS_SOURCES, [...sourceLines(DOCS_SOURCES, files), ''].join('\n'))
+  return [...ids]
+    .sort()
+    .map((id) => join(BLOCKS_DIR, id))
+    .filter((dir) => existsSync(dir))
+}
+
+export function writeDocsSources(): void {
+  const srcFiles = walk(SRC, (name) => CODE.test(name))
+  const blockDirs = loadedBlockDirs(srcFiles)
+  const blockFiles = blockDirs.flatMap((dir) => walk(dir, (name) => CODE.test(name)))
+  const files = sourceClosure([...srcFiles, ...blockFiles]).filter(
+    (path) => !path.startsWith(SRC + sep) && !blockDirs.some((dir) => path.startsWith(dir + sep))
+  )
+  write(DOCS_SOURCES, [...sourceLines(DOCS_SOURCES, [...blockDirs, ...files]), ''].join('\n'))
   write(CATALOG_SOURCES, [...sourceLines(CATALOG_SOURCES, [CATALOG]), ''].join('\n'))
   write(
     CONTENT_SOURCES,
