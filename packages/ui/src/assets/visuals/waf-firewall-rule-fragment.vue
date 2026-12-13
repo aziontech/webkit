@@ -40,20 +40,22 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'mode', x: -0.35, y: -0.9 }
   const TRIGGER: MockupCursorTarget = { key: 'mode', x: 0.35, y: 0.6 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     lifted: false,
     focused: false,
     open: false,
     highlight: -1,
-    mode: 'consoleMockup.logging' as MessageKey
+    mode: 'consoleMockup.logging'
   }
 
-  const LIFTED = { ...REST, lifted: true }
+  const LIFTED: FrameState = { ...REST, lifted: true }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -64,7 +66,7 @@
         [0, 160, 300],
         [1, 460, 420]
       ],
-      { mode: 'consoleMockup.blocking' as MessageKey },
+      { mode: 'consoleMockup.blocking' },
       [
         [120, 440],
         [560, 160]
@@ -74,14 +76,14 @@
       ...LIFTED,
       cursor: option(1),
       focused: true,
-      mode: 'consoleMockup.blocking' as MessageKey,
+      mode: 'consoleMockup.blocking',
       forward: 200,
       back: 260
     },
     {
       ...LIFTED,
       cursor: TRIGGER,
-      mode: 'consoleMockup.blocking' as MessageKey,
+      mode: 'consoleMockup.blocking',
       forward: 260,
       back: 160
     }

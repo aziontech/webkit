@@ -45,16 +45,18 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'behavior', x: 1.5, y: 2.2 }
   const TRIGGER: MockupCursorTarget = { key: 'behavior', x: 0.4, y: 0.6 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     focused: false,
     open: false,
     highlight: -1,
-    behavior: 'consoleMockup.deliver' as MessageKey
+    behavior: 'consoleMockup.deliver'
   }
 
   const FRAMES: Frame[] = [
@@ -67,13 +69,13 @@
         [1, 300, 260],
         [2, 380, 260]
       ],
-      { behavior: 'consoleMockup.optimizeImages' as MessageKey }
+      { behavior: 'consoleMockup.optimizeImages' }
     ),
     {
       ...REST,
       cursor: option(2),
       focused: true,
-      behavior: 'consoleMockup.optimizeImages' as MessageKey,
+      behavior: 'consoleMockup.optimizeImages',
       forward: 200,
       back: 260
     }

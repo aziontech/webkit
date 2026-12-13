@@ -53,13 +53,15 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'and', x: 2.6, y: 1.4 }
   const AND: MockupCursorTarget = { key: 'and', x: 0.55, y: 0.6 }
   const VARIABLE_FIELD: MockupCursorTarget = { key: 'variable', x: 0.8, y: 0.6 }
   const OPERATOR: MockupCursorTarget = { key: 'operator', x: 0.4, y: 0.6 }
   const ARGUMENT_FIELD: MockupCursorTarget = { key: 'argument', x: 0.6, y: 0.6 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     pressed: false,
@@ -68,12 +70,12 @@
     focused: false,
     open: false,
     highlight: -1,
-    operator: 'consoleMockup.startsWith' as MessageKey,
+    operator: 'consoleMockup.startsWith',
     argument: 0
   }
 
-  const TYPED = { ...REST, added: true, variable: VARIABLE.length }
-  const PICKED = { ...TYPED, operator: 'consoleMockup.isEqual' as MessageKey }
+  const TYPED: FrameState = { ...REST, added: true, variable: VARIABLE.length }
+  const PICKED: FrameState = { ...TYPED, operator: 'consoleMockup.isEqual' }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -98,7 +100,7 @@
         [1, 380, 260],
         [0, 260, 300]
       ],
-      { operator: 'consoleMockup.isEqual' as MessageKey },
+      { operator: 'consoleMockup.isEqual' },
       [
         [200, 420],
         [480, 160]

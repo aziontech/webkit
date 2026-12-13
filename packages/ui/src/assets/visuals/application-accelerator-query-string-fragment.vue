@@ -54,23 +54,25 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'behavior', x: 0.82, y: 1.9 }
   const BEHAVIOR: MockupCursorTarget = { key: 'behavior', x: 0.5, y: 0.6 }
   const FIELDS_AREA: MockupCursorTarget = { key: 'fields', x: 0.5, y: 0.5 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     focused: false,
     open: false,
     highlight: -1,
-    behavior: 'consoleMockup.ignore' as MessageKey,
+    behavior: 'consoleMockup.ignore',
     added: false,
     typing: false,
     fields: 0
   }
 
-  const PICKED = { ...REST, behavior: 'consoleMockup.allowlist' as MessageKey, added: true }
+  const PICKED: FrameState = { ...REST, behavior: 'consoleMockup.allowlist', added: true }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -82,7 +84,7 @@
         [1, 380, 260],
         [0, 260, 300]
       ],
-      { behavior: 'consoleMockup.allowlist' as MessageKey },
+      { behavior: 'consoleMockup.allowlist' },
       [
         [160, 420],
         [480, 160]
@@ -92,7 +94,7 @@
       ...REST,
       cursor: option(0),
       focused: true,
-      behavior: 'consoleMockup.allowlist' as MessageKey,
+      behavior: 'consoleMockup.allowlist',
       forward: 200,
       back: 120
     },

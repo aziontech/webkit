@@ -65,16 +65,18 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'method', x: 0.86, y: 2.6 }
   const TRIGGER: MockupCursorTarget = { key: 'method', x: 0.4, y: 0.6 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     focused: false,
     open: false,
     highlight: -1,
-    method: 'consoleMockup.roundRobin' as MessageKey
+    method: 'consoleMockup.roundRobin'
   }
 
   const FRAMES: Frame[] = [
@@ -87,17 +89,17 @@
         [1, 380, 300],
         [2, 380, 420]
       ],
-      { method: 'consoleMockup.ipHash' as MessageKey }
+      { method: 'consoleMockup.ipHash' }
     ),
     {
       ...REST,
       cursor: option(2),
       focused: true,
-      method: 'consoleMockup.ipHash' as MessageKey,
+      method: 'consoleMockup.ipHash',
       forward: 200,
       back: 260
     },
-    { ...REST, method: 'consoleMockup.ipHash' as MessageKey, forward: 520, back: 420 }
+    { ...REST, method: 'consoleMockup.ipHash', forward: 520, back: 420 }
   ]
 
   const { frame } = useMockupFrames(FRAMES, {

@@ -44,19 +44,21 @@
     back: number
   }
 
+  type FrameState = Omit<Frame, 'forward' | 'back'>
+
   const IDLE: MockupCursorTarget = { key: 'source', x: 0.66, y: -0.9 }
   const TRIGGER: MockupCursorTarget = { key: 'source', x: 0.4, y: 0.6 }
 
-  const REST = {
+  const REST: FrameState = {
     cursor: IDLE,
     press: false,
     focused: false,
     open: false,
     highlight: -1,
-    source: 'consoleMockup.applications' as MessageKey
+    source: 'consoleMockup.applications'
   }
 
-  const PICKED = { ...REST, source: 'consoleMockup.wafEvents' as MessageKey }
+  const PICKED: FrameState = { ...REST, source: 'consoleMockup.wafEvents' }
 
   const FRAMES: Frame[] = [
     { ...REST, forward: 0, back: 0 },
@@ -68,7 +70,7 @@
         [1, 320, 260],
         [2, 300, 420]
       ],
-      { source: 'consoleMockup.wafEvents' as MessageKey }
+      { source: 'consoleMockup.wafEvents' }
     ),
     { ...PICKED, cursor: option(2), focused: true, forward: 200, back: 260 },
     { ...PICKED, cursor: IDLE, forward: 420, back: 0 }
