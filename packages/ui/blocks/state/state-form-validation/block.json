@@ -65,7 +65,8 @@
     {
       "name": "Conflict",
       "summary": "The server rejected a value one field owns: the key is already in use. A danger Alert above the fields says so and that the entries are kept, Key takes the invalid state with its reason and the focus, and nothing toasts.",
-      "file": "variants/conflict.vue"
+      "file": "variants/conflict.vue",
+      "visual": true
     },
     {
       "name": "Saved",
@@ -81,7 +82,8 @@
     {
       "name": "SectionRejected",
       "summary": "A long Create service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.",
-      "file": "variants/section-rejected.vue"
+      "file": "variants/section-rejected.vue",
+      "visual": true
     },
     {
       "name": "SectionReloading",

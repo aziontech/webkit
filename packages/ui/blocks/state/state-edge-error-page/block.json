@@ -37,7 +37,8 @@
     {
       "name": "ApplicationTimeout",
       "summary": "504: Azion reached the application, but it did not answer in time. The Application hop reads Timed out; Try again and Go back.",
-      "file": "variants/application-timeout.vue"
+      "file": "variants/application-timeout.vue",
+      "visual": true
     },
     {
       "name": "ApplicationError",
@@ -48,12 +49,14 @@
     {
       "name": "ApplicationUnavailable",
       "summary": "503: the application is down for maintenance or too busy. The Application hop reads Unavailable; the copy says the site usually comes back on its own.",
-      "file": "variants/application-unavailable.vue"
+      "file": "variants/application-unavailable.vue",
+      "visual": true
     },
     {
       "name": "Blocked",
       "summary": "403: a firewall or WAF rule the site owner set on Azion matched the request, so it never reached the application. The Azion hop reads Blocked and the Application Not reached; Go to home page and Go back, and the advice is to contact the site owner with the request ID.",
-      "file": "variants/blocked.vue"
+      "file": "variants/blocked.vue",
+      "visual": true
     },
     {
       "name": "RateLimited",

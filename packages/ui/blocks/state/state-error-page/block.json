@@ -64,12 +64,14 @@
     {
       "name": "Maintenance",
       "summary": "503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Try again with Status page.",
-      "file": "variants/maintenance.vue"
+      "file": "variants/maintenance.vue",
+      "visual": true
     },
     {
       "name": "ResourceNotFound",
       "summary": "Inside the console: the route is valid but the record is not (deleted, or a stale link). The 404 names the resource and its ID and offers Back to services.",
-      "file": "variants/resource-not-found.vue"
+      "file": "variants/resource-not-found.vue",
+      "visual": true
     }
   ]
 }
