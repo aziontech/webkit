@@ -203,7 +203,12 @@ test('the hook replay clears the scratch a killed run left, and only that', () =
   }
 })
 
-test('the hook replay refuses a --timeout that is not a number of seconds', async () => {
+test('the hook replay refuses a --timeout that is not a number of seconds', async (t) => {
+  const errors = t.mock.method(console, 'error', () => {})
   assert.equal(await hooksOnDiff(['--timeout', 'soon']), 1)
   assert.equal(await hooksOnDiff(['--timeout', '-5']), 1)
+  assert.deepEqual(
+    errors.mock.calls.map((call) => call.arguments[0]),
+    ['✖ --timeout takes a number of seconds.', '✖ --timeout takes a number of seconds.']
+  )
 })

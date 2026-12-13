@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { consoleMockup } from '../../src/locales/console-mockup/en.ts'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -15,8 +16,10 @@ const iconNames = new Set(azion.map((icon) => icon.name))
 const plateProducts = [
   ...new Set(
     [
-      ...read('../../src/components/content/console-mockup/plates.ts').matchAll(/title: '([^']+)'/g)
-    ].map((m) => m[1])
+      ...read('../../src/components/content/console-mockup/plates.ts').matchAll(
+        /title: 'consoleMockup\.([A-Za-z0-9]+)'/g
+      )
+    ].map((m) => consoleMockup[m[1]] ?? `consoleMockup.${m[1]}`)
   )
 ]
 
@@ -73,6 +76,7 @@ test('no icon names a deprecated product name', () => {
 })
 
 test('every product the console mock-ups show has a product icon', () => {
+  assert.ok(plateProducts.length > 0, 'no plate titles found in console-mockup/plates.ts')
   const missing = plateProducts.filter((product) => !productIcons.has(product))
   assert.deepEqual(missing, [], `no az-* product icon for: ${missing.join(', ')}`)
 })
