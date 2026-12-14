@@ -1463,7 +1463,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "49.75 KB",
+    "limit": "49.8 KB",
     "entryOnly": true
   },
   {
@@ -2171,7 +2171,7 @@
   {
     "name": "radio-group",
     "path": "src/components/input/radio-group/index.ts",
-    "limit": "3.8 KB"
+    "limit": "3.85 KB"
   },
   {
     "name": "rating",

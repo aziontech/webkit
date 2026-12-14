@@ -1,7 +1,7 @@
 import { computed, type ComputedRef } from 'vue'
 
 import { columnIdOf } from '../lib/config'
-import type { CollectionColumnPreference, CollectionPreferencesValue } from '../lib/preferences'
+import type { CollectionColumnPreference } from '../lib/preferences'
 import type { CollectionState, CollectionView } from '../lib/state'
 import type { CollectionColumn, CollectionTableProps } from '../lib/types'
 import type { UseCollectionFiltersReturn } from './use-collection-filters'
@@ -19,43 +19,11 @@ function orderColumns<C extends CollectionColumn>(
   return [...listed, ...rest]
 }
 
-function reorderPreferences(
-  saved: CollectionColumnPreference[],
-  order: string[]
-): CollectionColumnPreference[] {
-  const byId = new Map(saved.map((column) => [column.id, column]))
-  const listed = order
-    .map((id) => byId.get(id))
-    .filter((column): column is CollectionColumnPreference => column !== undefined)
-  return [...listed, ...saved.filter((column) => !order.includes(column.id))]
-}
-
 function withWidths<C extends CollectionColumn>(columns: C[], widths: Record<string, number>): C[] {
   return columns.map((column) => {
     const width = widths[columnIdOf(column)]
-    const usable =
-      typeof width === 'number' &&
-      Number.isFinite(width) &&
-      width > 0 &&
-      width >= (column.minWidth ?? 0)
-    return usable ? { ...column, width } : column
+    return width === undefined ? column : { ...column, width }
   })
-}
-
-function withSettings<C extends CollectionColumn>(
-  columns: C[],
-  settings: Required<CollectionPreferencesValue>
-): C[] {
-  return columns.map((column) =>
-    column.type === 'action'
-      ? column
-      : {
-          ...column,
-          resizable: settings.resizableColumns ? column.resizable : false,
-          movable: settings.movableColumns ? (column.movable ?? true) : false,
-          divided: settings.columnLines || column.divided
-        }
-  )
 }
 
 export function useCollectionTableProps<T extends object, C extends CollectionColumn>(
@@ -69,12 +37,9 @@ export function useCollectionTableProps<T extends object, C extends CollectionCo
   const { preferences, setPreferences } = prefs
 
   const orderedColumns = computed<C[]>(() =>
-    withSettings(
-      withWidths(
-        orderColumns(columns.value, preferences.value.columns),
-        preferences.value.columnWidths
-      ),
-      preferences.value
+    withWidths(
+      orderColumns(columns.value, preferences.value.columns),
+      preferences.value.columnWidths
     )
   )
 
@@ -114,8 +79,6 @@ export function useCollectionTableProps<T extends object, C extends CollectionCo
         }))
       }),
     onColumnResize: (_event, { id, width }) =>
-      setPreferences({ columnWidths: { ...preferences.value.columnWidths, [id]: width } }),
-    onColumnMove: (_event, { order }) =>
-      setPreferences({ columns: reorderPreferences(preferences.value.columns, order) })
+      setPreferences({ columnWidths: { ...preferences.value.columnWidths, [id]: width } })
   }))
 }

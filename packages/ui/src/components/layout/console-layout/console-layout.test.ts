@@ -3,7 +3,16 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import { createSSRApp, defineComponent, h, KeepAlive, nextTick, onMounted, ref } from 'vue'
+import {
+  type App,
+  createSSRApp,
+  defineComponent,
+  h,
+  KeepAlive,
+  nextTick,
+  onMounted,
+  ref
+} from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 
 import FillPageExample from '../../../../examples/console-layout/fill-page.vue'
@@ -60,6 +69,14 @@ const fakeRouter = (path: string) => ({
   currentRoute: ref({ path })
 })
 
+const withFakeRouter = (router: object) => ({
+  global: {
+    plugins: [
+      { install: (app: App) => Object.assign(app.config.globalProperties, { $router: router }) }
+    ]
+  }
+})
+
 const mount = (
   props: Record<string, unknown> = {},
   options: { router?: ReturnType<typeof fakeRouter>; width?: number; dir?: string } = {},
@@ -77,7 +94,7 @@ const mount = (
           )
         ])
     }),
-    router ? { global: { config: { globalProperties: { $router: router as never } } } } : {}
+    router ? withFakeRouter(router) : {}
   )
 }
 
@@ -923,7 +940,7 @@ describe('ConsoleLayout', () => {
               )
             ])
         }),
-        { global: { config: { globalProperties: { $router: router as never } } } }
+        withFakeRouter(router)
       )
     const workloadsHeading = () =>
       within(document.body).getByRole('heading', { level: 1, name: 'Workloads' })

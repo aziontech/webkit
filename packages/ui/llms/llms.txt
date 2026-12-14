@@ -352,7 +352,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Combobox](components/combobox.md): A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed.
 - [DatePicker](components/date-picker.md): DatePicker picks **one date**, optionally with a time, in a form field.
 - [DateRangePicker](components/date-range-picker.md): A time range for queries over time: logs, events, traces and metrics.
-- [Field](components/field.md): One composable form field that wraps **any** control (`Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`,…
+- [Field](components/field.md): One composable form field that wraps **any** control — `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`,…
 - [FileDropzone](components/file-dropzone.md): A FileDropzone is the target a user drags files from the operating system onto.
 - [FileTokenGroup](components/file-token-group.md): Use FileTokenGroup for the files picked in a form field, before and during upload; a transfer that runs in the background while the person keeps working is an UploadProgress.
 - [Hint](components/hint.md): Click-open note (a "toggletip") on a small muted `az az-circle-info` glyph.
@@ -510,7 +510,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useAnnouncer](composables/use-announcer.md): `useAnnouncer` and 1 more exports (options, return, helpers and types).
 - [useAsyncRun](composables/use-async-run.md): `useAsyncRun` and 9 more exports (options, return, helpers and types).
 - [useBottomBarInset](composables/use-bottom-bar-inset.md): `useBottomBarInset` and 1 more exports (options, return, helpers and types).
-- [useCollection](composables/use-collection.md): `useCollection` and 37 more exports (options, return, helpers and types).
+- [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
 - [useControllable](composables/use-controllable.md): `useControllable` and 2 more exports (options, return, helpers and types).

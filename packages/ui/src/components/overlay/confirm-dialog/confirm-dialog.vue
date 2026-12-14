@@ -4,7 +4,6 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import CopyText from '../../content/copy-text/copy-text.vue'
   import Input from '../../input/input/input.vue'
   import Dialog from '../dialog/dialog.vue'
   import DialogContent from '../dialog/dialog-content.vue'
@@ -93,9 +92,6 @@
   const confirmEl = ref<{ $el: HTMLElement } | null>(null)
 
   const phraseLabel = computed(() => t('confirmDialog.typeToConfirm').split('{phrase}'))
-  const phraseSentence = computed(() =>
-    t('confirmDialog.typeToConfirm').replace('{phrase}', props.confirmationPhrase)
-  )
 
   const mismatchMessage = computed(() =>
     t('confirmDialog.phraseMismatch').replace('{phrase}', props.confirmationPhrase)
@@ -181,20 +177,20 @@
           class="mt-(--spacing-md) flex flex-col gap-(--spacing-xs) first:mt-0"
         >
           <p
-            class="m-0 flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-default)"
+            :id="phraseId"
+            class="m-0 text-body-sm text-(--text-default)"
           >
-            <span v-if="phraseLabel[0]?.trim()">{{ phraseLabel[0].trim() }}</span>
-            <CopyText
+            {{ phraseLabel[0]
+            }}<code
               :data-testid="`${testId}__phrase-text`"
-              :value="confirmationPhrase"
-              size="small"
-            />
-            <span v-if="phraseLabel[1]?.trim()">{{ phraseLabel[1].trim() }}</span>
+              class="text-label-code-sm"
+              >{{ confirmationPhrase }}</code
+            >{{ phraseLabel[1] }}
           </p>
           <Input
             v-model="typed"
             :data-testid="`${testId}__phrase`"
-            :aria-label="phraseSentence"
+            :aria-labelledby="phraseId"
             :aria-describedby="mismatch ? mismatchId : undefined"
             :invalid="mismatch"
             :disabled="loading"

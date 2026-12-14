@@ -108,7 +108,8 @@
     'data-[orientation=horizontal]:gap-x-(--spacing-md) data-[orientation=horizontal]:gap-y-(--spacing-sm) ' +
     'data-[variant=card]:data-[orientation=vertical]:gap-(--spacing-xs) data-[variant=card]:data-[orientation=horizontal]:gap-x-(--spacing-xs) ' +
     'data-[variant=card]:data-[orientation=horizontal]:gap-y-(--spacing-xs) data-[variant=card]:data-[orientation=horizontal]:items-stretch ' +
-    'data-[variant=card]:data-[orientation=horizontal]:grid data-[variant=card]:data-[orientation=horizontal]:grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]'
+    'data-[variant=card]:data-[orientation=horizontal]:has-[>[data-slot=radio-group-item]]:grid ' +
+    'data-[variant=card]:data-[orientation=horizontal]:has-[>[data-slot=radio-group-item]]:grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]'
 </script>
 
 <script lang="ts">

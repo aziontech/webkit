@@ -69,7 +69,7 @@
 - ARIA: the root is the RadioGroup `role="radiogroup"`, named by the `Field.Label` through `aria-labelledby` or by the consumer's `aria-label` (there is no built-in name: a colour group always has a context, such as "Accent color"), described by the Field's description and error through `aria-describedby`, with `aria-required`, `aria-invalid` and `aria-readonly`. Each swatch is a native `input type="radio"` with `aria-label` from the option's `label`, `required` and `aria-invalid`; the fill is `aria-hidden`. No tooltip: it would repeat the name the radio already announces.
 - Contrast: the chosen ring is `--text-default` on `--bg-canvas` and `--bg-surface` (well over 3:1); the shape change marks the choice without colour (WCAG 1.4.1). The swatch fills are consumer data; Best practices ask for 3:1 against the canvas. A disabled swatch is an inactive component, exempt from the contrast minimum (WCAG 1.4.3).
 - `motion-reduce:transition-none` on every transition.
-- Touch target: each swatch is 36 px; on a coarse pointer the invisible radio covers 44 × 44 px, and the `--spacing-xs` gap makes a 44 px pitch, so neighbouring hit areas meet but never overlap.
+- Touch target: each swatch is 36 px; on a coarse pointer it grows to 44 px (`pointer-coarse:size-11`) and the invisible radio covers it, so every hit area is 44 × 44 px and neighbours never overlap.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -89,7 +89,7 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 
 - Container queries: none: the RadioGroup root wraps its row.
 - Narrow (≤ 640 px or a narrow container): the row wraps onto a second line; the swatch size does not change.
-- Touch: the swatch is 36 px on a fine pointer and its hit area 44 px on `pointer: coarse`, on a 44 px pitch; no hover-only affordance (hover only draws a ring).
+- Touch: the swatch is 36 px on a fine pointer and 44 px on `pointer: coarse`; no hover-only affordance (hover only draws a ring).
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples

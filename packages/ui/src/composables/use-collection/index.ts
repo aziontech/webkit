@@ -2,7 +2,6 @@ export type {
   CollectionColumnPreference,
   CollectionDensity,
   CollectionPreferencesValue,
-  CollectionView,
   PreferencesStorage
 } from './lib/preferences'
 export type {

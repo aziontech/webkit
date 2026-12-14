@@ -228,7 +228,8 @@ export function probeAudit(rules: string[]): AuditHit[] {
   )
 
   const inlineLink = (el: Element) => {
-    if (el.tagName !== 'A' || !getComputedStyle(el).display.startsWith('inline')) return false
+    if (!(el.tagName === 'A' || el.matches('button[data-inline]'))) return false
+    if (!getComputedStyle(el).display.startsWith('inline')) return false
     let block = el.parentElement
     while (block && block !== document.body && getComputedStyle(block).display === 'inline')
       block = block.parentElement

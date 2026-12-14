@@ -239,7 +239,7 @@ describe('ConfirmDialog', () => {
       )
       const field = byTestId('confirm-dialog__phrase') as HTMLInputElement
       expect(field).toHaveAccessibleName('Type acme-store to confirm.')
-      expect(byTestId('confirm-dialog__phrase-text')).toHaveAttribute('data-slot', 'copy-text')
+      expect(byTestId('confirm-dialog__phrase-text')?.tagName).toBe('CODE')
       expect(field.getAttribute('autocapitalize')).toBe('off')
       expect(field.getAttribute('autocorrect')).toBe('off')
       expect(field.getAttribute('spellcheck')).toBe('false')

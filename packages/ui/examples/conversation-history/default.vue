@@ -9,7 +9,7 @@
   const items = ref([
     { id: 'c1', title: 'Purge the cache after a deploy', updatedAt: '2026-11-11T14:20:00Z' },
     { id: 'c2', title: 'Why is my function returning 502?', updatedAt: '2026-11-11T09:05:00Z' },
-    { id: 'c3', title: 'Set up a WAF rule for login attempts', updatedAt: '2026-11-10T18:40:00Z' },
+    { id: 'c3', title: 'WAF rule for login attempts', updatedAt: '2026-11-10T18:40:00Z' },
     { id: 'c4', title: 'Image optimization query parameters', updatedAt: '2026-11-07T11:00:00Z' },
     {
       id: 'c5',

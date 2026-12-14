@@ -8,7 +8,8 @@ export const BOX_CLASS =
   'data-[disabled]:bg-(--bg-disabled) max-md:contents'
 
 export const FRAME_CLASS =
-  'relative flex flex-col gap-(--spacing-xs) max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-(--spacing-2xs) max-md:gap-y-0 ' +
+  'relative flex flex-col gap-(--spacing-xs) max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-(--spacing-2xs) max-md:pointer-coarse:gap-x-(--spacing-md) ' +
+  'max-md:gap-y-0 ' +
   'max-md:rounded-(--shape-card) max-md:border max-md:border-(--border-input) max-md:bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)] max-md:p-(--spacing-xs) ' +
   'max-md:shadow-(--shadow-lg) max-md:backdrop-blur-md max-md:focus-within:ring-2 max-md:focus-within:ring-(--ring-color) max-md:focus-within:ring-offset-2 ' +
   'max-md:focus-within:ring-offset-(--bg-canvas) max-md:has-[>[data-invalid]]:border-(--danger-border) max-md:has-[>[data-disabled]]:bg-(--bg-disabled)'
@@ -25,7 +26,7 @@ export const TEXTAREA_CLASS =
   'max-md:col-span-3 max-md:row-start-3 max-md:mb-(--spacing-2xs) max-md:min-w-0'
 
 export const FOOTER_CLASS =
-  'm-0 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) border-0 p-0 max-md:col-start-2 max-md:row-start-4 max-md:-mx-(--spacing-2xs) ' +
+  'm-0 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) border-0 p-0 max-md:col-start-2 max-md:row-start-4 max-md:-mx-(--spacing-2xs) ' +
   'max-md:-my-(--spacing-xs) max-md:flex-nowrap max-md:overflow-x-auto max-md:overflow-y-hidden max-md:px-(--spacing-2xs) max-md:py-(--spacing-xs) ' +
   'max-md:[scrollbar-width:none] max-md:[&>*]:shrink-0 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-lg)),transparent)] ' +
   'rtl:max-md:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-lg)),transparent)]'

@@ -112,7 +112,7 @@
   >()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ attributeEditor: en.attributeEditor, field: en.field })
+  const { t } = useTranslate({ attributeEditor: en.attributeEditor })
   const baseId = useId()
   const rootEl = ref<HTMLElement | null>(null)
   const addEl = ref<{ $el?: HTMLElement } | null>(null)

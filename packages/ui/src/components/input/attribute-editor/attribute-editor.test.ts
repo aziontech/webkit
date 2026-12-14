@@ -57,9 +57,8 @@ describe('AttributeEditor', () => {
       const header = view.getByTestId('attribute-editor__header')
       const marks = header.querySelectorAll('[data-testid="attribute-editor__header-required"]')
       expect(marks).toHaveLength(1)
-      expect(marks[0]!.getAttribute('data-slot')).toBe('tag')
-      expect(marks[0]!.textContent?.trim()).toBe('Required')
-      expect(marks[0]!.parentElement!.textContent?.replace(/\s+/g, ' ').trim()).toBe('KeyRequired')
+      expect(marks[0]!.textContent).toBe('*')
+      expect(marks[0]!.parentElement!.textContent).toBe('Key*')
     })
 
     it('renders one row per item with a labelled control per cell', () => {

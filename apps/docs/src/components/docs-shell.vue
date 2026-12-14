@@ -200,7 +200,7 @@
     </div>
 
     <div class="relative flex min-h-0 flex-1">
-      <div class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-(--container-2xs) shrink-0 lg:flex">
+      <div class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 lg:flex">
         <DocsSidebar
           :label="sidebarLabel"
           :lang="englishOnlyLang(activeArea(route.path), settings.locale)"

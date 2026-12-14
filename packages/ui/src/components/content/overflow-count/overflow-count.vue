@@ -159,7 +159,7 @@
       <PopoverTrigger
         :aria-label="triggerLabel"
         :data-testid="`${testId}__trigger`"
-        class="relative rounded-(--shape-control)"
+        class="relative inline-flex min-h-6 items-center rounded-(--shape-control)"
         @click.stop
         @pointerdown="onTriggerPointerdown"
       >

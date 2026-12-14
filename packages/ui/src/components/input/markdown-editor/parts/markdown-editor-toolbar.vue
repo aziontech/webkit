@@ -97,7 +97,7 @@
     :aria-controls="controls"
     :data-testid="`${testId}__toolbar`"
     data-slot="toolbar"
-    class="flex flex-wrap items-center gap-(--spacing-2xs)"
+    class="flex flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-sm) pointer-coarse:pb-(--spacing-xs)"
   >
     <LazyTooltip
       v-for="(tool, index) in tools"

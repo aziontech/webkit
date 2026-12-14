@@ -7341,3 +7341,7 @@ Budget-raise: css-icons 16.15 KB → 16.45 KB (measured 16.42 KB): the refinemen
 Budget-raise: package unpacked 36,750,000 → 36,900,000 bytes (measured 36,785,312): the three refinements components (`ColorSwatchPicker`, `SelectionBar`, `ThemePicker`) with their specs, examples, catalog entries and llms pages, and the refinements spec and source changes to the merged components.
 
 Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523): the same files, packed.
+
+Budget-raise: radio-group 3.8 KB → 3.85 KB (measured 3.80 KB): the card grid of `RadioGroup` now applies only when its direct children are radio group items (`has-[>[data-slot=radio-group-item]]`), so a `ColorSwatchPicker` built on it keeps its swatch row instead of a 12rem card grid.
+
+Budget-raise: agent-setup-card 49.75 KB → 49.8 KB (measured 49.77 KB): it renders `RadioGroup`, so it carries the same scoped card grid selector.

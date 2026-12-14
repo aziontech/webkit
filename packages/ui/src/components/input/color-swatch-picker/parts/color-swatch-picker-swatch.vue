@@ -41,7 +41,7 @@
   }
 
   const SWATCH_CLASS =
-    'relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-transparent p-(--spacing-2xs) ' +
+    'relative inline-flex size-9 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-transparent p-(--spacing-2xs) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     '[&:not([data-checked],[data-invalid],[data-disabled],[data-readonly])]:hover:border-(--border-default) has-[:focus-visible]:ring-2 ' +
     'has-[:focus-visible]:ring-(--ring-color) data-[invalid]:not-data-[checked]:border-(--danger-border) data-[checked]:border-(--text-default) ' +

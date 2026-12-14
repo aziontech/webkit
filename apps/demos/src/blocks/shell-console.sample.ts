@@ -313,7 +313,7 @@ export const sampleAgentChats: ConversationHistoryItem[] = [
   },
   {
     id: 'h4',
-    title: 'Top orders query for acme-store',
+    title: 'Top orders query',
     updatedAt: '2026-11-16T10:20:00Z',
     projectId: 'storefront',
     description: 'acme-store',

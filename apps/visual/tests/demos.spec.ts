@@ -14,12 +14,10 @@ const ROUTES = [
   { name: 'resource-delete', path: `/app/resources/${FIRST}/delete` },
   { name: 'resource-deploy', path: `/app/resources/${FIRST}/deploy` },
   { name: 'settings', path: '/app/settings' },
-  { name: 'settings-general', path: '/app/settings/general' },
   { name: 'onboarding', path: '/app/onboarding' },
   { name: 'onboarding-plan', path: '/app/onboarding/plan' },
   { name: 'onboarding-profile', path: '/app/onboarding/profile' },
   { name: 'assistant', path: '/app/assistant' },
-  { name: 'workloads', path: '/app/workloads' },
   { name: 'workload', path: '/app/workloads/storefront' },
   { name: 'api-keys', path: '/app/settings/api-keys' },
   { name: 'support', path: '/app/support' },
@@ -93,7 +91,7 @@ test.describe('demo flows', () => {
     await dialog.getByRole('textbox').fill('resource-01')
     await dialog.getByRole('button', { name: 'Delete resource' }).click()
     await expect(page).toHaveURL(/\/resources$/)
-    await expect(toastTitle(page, 'resource-01 deleted.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01 was deleted.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toHaveCount(0)
   })
 

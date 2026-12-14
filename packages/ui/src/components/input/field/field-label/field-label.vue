@@ -12,7 +12,6 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import Tag from '../../../content/tag/tag.vue'
   import { FieldInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -95,14 +94,13 @@
       :class="ROOT_CLASS"
     >
       <slot />
-      <Tag
+      <span
         v-if="required"
-        :label="t('field.required')"
-        severity="neutral"
-        size="small"
-        aria-hidden="true"
         :data-testid="`${testId}__required`"
-      />
+        aria-hidden="true"
+        class="text-label-sm text-(--text-default)"
+        >*</span
+      >
       <span
         v-if="field?.required.value"
         :id="field.requiredId"

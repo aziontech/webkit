@@ -423,7 +423,7 @@ export const sampleThreads: AiChatThread[] = [
   },
   {
     id: 'h4',
-    title: 'Top orders query for acme-store',
+    title: 'Top orders query',
     projectId: 'functions',
     updatedAt: '2026-11-16T10:20:00Z',
     age: '3d',

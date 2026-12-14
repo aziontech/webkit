@@ -1034,8 +1034,8 @@ The theme that ships with Azion UI 6 changes three things your app can see:
   is gone (the codemod rewrites it to `--text-default`) and there is no orange text token. Brand
   parts mark their text instead: the `Eyebrow` and `Quote` name carry an orange bar, `LinkDirectory`
   column titles and a hovered linked `FeatureItem` an orange underline, the `HeroTitle` highlight
-  and `Tag variant="highlight"` an orange fill with black text, and the `Stats`
-  prefixes use the text colour; a required `FieldLabel` shows a neutral Required `Tag`. Every part passes WCAG AA in light and dark with no
+  and `Tag variant="highlight"` an orange fill with black text, and the `FieldLabel` asterisk and
+  `Stats` prefixes use the text colour. Every part passes WCAG AA in light and dark with no
   exception. The default `Avatar` pattern `colors` are now
   `['var(--primary)', 'var(--warning)', 'var(--brand-blue)']`, and the dark code syntax function
   colour is the logo orange.

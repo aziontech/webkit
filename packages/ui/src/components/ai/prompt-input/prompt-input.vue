@@ -369,7 +369,7 @@
           />
           <div
             ref="controlEl"
-            class="ms-auto flex min-h-8 min-w-0 shrink-0 items-center gap-(--spacing-2xs) max-md:col-start-3 max-md:row-start-4"
+            class="ms-auto flex min-h-8 min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) max-md:col-start-3 max-md:row-start-4"
           >
             <fieldset
               v-if="slots.end"

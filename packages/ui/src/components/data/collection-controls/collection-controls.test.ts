@@ -37,12 +37,8 @@ const preferencesProps = {
     columns: [],
     wrapLines: false,
     striped: false,
-    columnLines: false,
     density: 'comfortable' as const,
-    columnWidths: {},
-    resizableColumns: false,
-    movableColumns: false,
-    view: 'list' as const
+    columnWidths: {}
   },
   columns: [{ id: 'name', label: 'Name', locked: true }],
   pageSizeOptions: [10, 25],

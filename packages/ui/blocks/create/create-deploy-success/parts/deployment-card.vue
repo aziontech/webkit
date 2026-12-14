@@ -71,7 +71,6 @@
                       :label="deployment.domain"
                       :href="deployment.url"
                       target="_blank"
-                      inline
                     />
                   </span>
                 </Tooltip>
@@ -104,7 +103,6 @@
                       :label="source.repository"
                       :href="source.href"
                       target="_blank"
-                      inline
                     />
                   </span>
                 </Tooltip>

@@ -1312,7 +1312,7 @@
             "./parts/ai-chat-metrics-view.vue": "./ai-chat-metrics-view.vue",
             "./parts/ai-chat-structured-fields.vue": "./ai-chat-structured-fields.vue"
           },
-          "checksum": "sha256:706da7896ffe536019f536c20b984ee8894cfde9c89f058bdf82caf08665d762"
+          "checksum": "sha256:95e16a899851177633c32f2e13bfe68058408e5a9812b5adbc56952c10fb989c"
         },
         {
           "path": "src/blocks/ai-chat.use-composer-focus.ts",
@@ -4496,7 +4496,7 @@
           "path": "src/blocks/shell-console.sample.ts",
           "source": "blocks/shell/shell-console/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:88cf32d8ab2ee38022bc89e29b0a967ee9095c2e7b622d141afff4fd02afc230"
+          "checksum": "sha256:ee905d9db50bb95009d22f274c930560a981ba7817e9c129cfa15d68e8ccdcd3"
         },
         {
           "path": "src/blocks/shell-console.vue",
