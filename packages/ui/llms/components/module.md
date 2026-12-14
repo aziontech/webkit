@@ -16,23 +16,23 @@
 ## Do
 
 - Pass `divided` as `false` on the first module in a column: its top edge is already the hero's bottom rule, and drawing its own would put two hairlines on one pixel.
-- Pass `padded` as `false` when the body is an edge-to-edge `card-grid` or `doc-card-group`, so the grid's rules meet the frame with no gutter. The unpadded body's top and side edges are drawn for it, by the header's bottom rule and the column's two side rules, so a framed part placed directly in it (a `registration-frame`, and the `doc-card-group` built on one) drops its own top and side rules and its top corner marks instead of drawing a second hairline beside them. Its bottom rule stays and closes the body, so pass `divided` as `false` on the module that follows — two modules never stack two rules on one seam.
+- Pass `padded` as `false` when the body is an edge-to-edge `card-grid` or `doc-card-group`, so the grid's rules meet the frame with no gutter. The unpadded body's top and side edges are drawn for it, by the header's bottom rule and the column's two side rules, so a framed part placed directly in it (a `registration-frame`, and the `doc-card-group` built on one) drops its own top and side rules and its top corner marks instead of drawing a second hairline beside them. Its bottom rule stays and closes the body, so pass `divided` as `false` on the module that follows: two modules never stack two rules on one seam.
 - Use `title` and `eyebrow` for the ordinary header, and reach for the `header` slot only when the row needs markup the default header cannot express.
 
 ## Don’t
 
-- For the full-bleed band at the top of a page → use `hero`.
-- For the column the modules stack inside → use `container`.
-- For the header alone, with no body → use `module-header`, which this module composes.
-- For a hairline grid of cells → use `card-grid` inside this module's body.
+- For the full-bleed band at the top of a page: use `hero`.
+- For the column the modules stack inside: use `container`.
+- For the header alone, with no body: use `module-header`, which this module composes.
+- For a hairline grid of cells: use `card-grid` inside this module's body.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
 
-- [container](container.md) — the framed column this module stacks inside.
-- [module-header](module-header.md) — the header row this module renders by default.
-- [card-grid](card-grid.md) — the edge-to-edge cell grid a module's body commonly holds.
-- [registration-frame](registration-frame.md) — the registration frame a body wraps itself in.
+- [container](container.md): the framed column this module stacks inside.
+- [module-header](module-header.md): the header row this module renders by default.
+- [card-grid](card-grid.md): the edge-to-edge cell grid a module's body commonly holds.
+- [registration-frame](registration-frame.md): the registration frame a body wraps itself in.
 
 ## Props
 
@@ -63,12 +63,12 @@
 
 ## Accessibility
 
-- Visible focus: not applicable — the module is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
-- Keyboard map: none — the module is not focusable; `Tab` order is decided entirely by the slotted content.
+- Visible focus: not applicable: the module is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
+- Keyboard map: none: the module is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the header's heading level comes from `module-header`, so a page's headings stay in order.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration and the header and body own their own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
-- Touch target ≥40×40 px — not applicable, no interactive control of its own.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration and the header and body own their own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
+- Touch target ≥40×40 px, not applicable, no interactive control of its own.
 
 ## Examples
 

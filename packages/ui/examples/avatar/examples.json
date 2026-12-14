@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default circle avatar with initials.",
+      "summary": "Default square avatar with initials.",
       "file": "default.vue"
     },
     {
       "name": "Variants",
-      "summary": "Both shape variants side by side: circle and square at medium size.",
+      "summary": "Both shape variants side by side: square (the default) and circle at medium size.",
       "file": "variants.vue"
     },
     {

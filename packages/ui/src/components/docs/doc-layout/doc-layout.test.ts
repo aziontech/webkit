@@ -2,8 +2,10 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import type { Router } from 'vue-router'
 
 import { expectNoA11yViolations } from '../../../test/axe'
+import { testRouter, withRouter } from '../../../test/test-router'
 import DocChangelogEntry from '../doc-changelog-entry/doc-changelog-entry.vue'
 import DocHeading from '../doc-heading/doc-heading.vue'
 import DocLayout, { type DocLayoutNavGroup } from './doc-layout.vue'
@@ -25,11 +27,6 @@ const navigation: DocLayoutNavGroup[] = [
   }
 ]
 
-const fakeRouter = (path: string) => ({
-  push: vi.fn(),
-  currentRoute: ref({ path })
-})
-
 const article = () =>
   h('article', [
     h('h1', 'First deploy'),
@@ -42,7 +39,7 @@ const article = () =>
 const mount = (
   props: Record<string, unknown> = {},
   slots: Record<string, unknown> = {},
-  router?: ReturnType<typeof fakeRouter>,
+  router?: Router,
   dir = 'ltr'
 ) =>
   render(
@@ -60,7 +57,7 @@ const mount = (
           )
         ])
     }),
-    router ? { global: { config: { globalProperties: { $router: router } } } } : {}
+    router ? withRouter(router) : {}
   )
 
 describe('DocLayout', () => {
@@ -174,24 +171,24 @@ describe('DocLayout', () => {
     ).toBeTruthy()
   })
 
-  it('expands the row that holds the current page and marks it', () => {
-    const router = fakeRouter('/docs/first-deploy')
+  it('expands the row that holds the current page and marks it', async () => {
+    const router = await testRouter('/docs/first-deploy')
     const { getByRole } = mount({}, {}, router)
     expect(getByRole('link', { name: 'First deploy' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('plays the page entrance after a route change, never on the first load', async () => {
-    const router = fakeRouter('/docs')
+    const router = await testRouter('/docs')
     const { getByTestId } = mount({}, {}, router)
     expect(getByTestId('doc-layout__main').hasAttribute('data-navigated')).toBe(false)
-    router.currentRoute.value = { path: '/docs/guides' }
+    await router.replace('/docs/guides')
     await nextTick()
     await nextTick()
     expect(getByTestId('doc-layout__main').hasAttribute('data-navigated')).toBe(true)
   })
 
   it('follows a row with the router and emits navigate', async () => {
-    const router = fakeRouter('/docs')
+    const router = await testRouter('/docs')
     const onNavigate = vi.fn()
     const { getByRole } = mount({ onNavigate }, {}, router)
     await userEvent.click(getByRole('link', { name: 'Overview' }))
@@ -200,7 +197,7 @@ describe('DocLayout', () => {
   })
 
   it('follows a section link with the router', async () => {
-    const router = fakeRouter('/docs')
+    const router = await testRouter('/docs')
     const { getByRole } = mount({}, {}, router)
     await fireEvent.click(
       within(getByRole('navigation', { name: 'Documentation sections' })).getByRole('link', {
@@ -270,7 +267,7 @@ describe('DocLayout', () => {
     const { getByRole } = mount(
       { 'onSearch-select': onSearchSelect, searchOpen: true },
       {},
-      fakeRouter('/docs')
+      await testRouter('/docs')
     )
     expect(getByRole('main')).toBeTruthy()
     const dialog = await waitFor(() => within(document.body).getByRole('dialog'))
@@ -306,7 +303,7 @@ describe('DocLayout', () => {
   })
 
   it('lists the sections in the navigation drawer and follows one from there', async () => {
-    const router = fakeRouter('/docs')
+    const router = await testRouter('/docs')
     const { getByRole } = mount({}, {}, router)
     await userEvent.click(
       within(getByRole('banner')).getByRole('button', { name: 'Open documentation navigation' })

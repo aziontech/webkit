@@ -1,7 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 
 export type DrawerSize = 'small' | 'medium' | 'large'
-export type DrawerSide = 'start' | 'end'
+export type DrawerSide = 'start' | 'end' | 'bottom'
 
 export interface DrawerContext {
   testId: string

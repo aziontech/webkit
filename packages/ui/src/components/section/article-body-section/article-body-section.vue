@@ -298,7 +298,6 @@
                   <Avatar
                     v-for="person in authors"
                     :key="person.name"
-                    variant="circle"
                     size="large"
                     :src="person.avatar || undefined"
                     :label="person.avatar ? undefined : person.name"

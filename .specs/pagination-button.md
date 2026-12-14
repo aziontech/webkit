@@ -4,16 +4,16 @@ category: data
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: a0e551dc8ae0cba95f9160f2296b2f4d4402974d988af161ccf962aff9d77c58
+checksum: 4d3882ed8a71afc52392269900ef35a4c51fe15a6d4f412a138701df129f8b05
 created: 2026-11-10
-last_updated: 2026-11-17
+last_updated: 2026-12-03
 ---
 
 # PaginationButton — Component Spec
 
 ## Purpose
 
-PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or — for `type="more"` — an inert, decorative overflow ellipsis (`span`, `aria-hidden`), chosen by `type`. It is the part `pagination` renders in data-driven mode and the one consumers compose by hand in composition mode, where it is reached as `Pagination.Button` (or imported standalone from `@aziontech/ui/pagination-button`). It owns the segment's surface, current-page (`active`) and `disabled` treatment, but not the strip's frame, border or the page state, which belong to the `pagination` root and the consumer.
+PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or (for `type="more"`) an inert, decorative overflow ellipsis (`span`, `aria-hidden`), chosen by `type`. It is the part `pagination` renders in data-driven mode and the one consumers compose by hand in composition mode, where it is reached as `Pagination.Button` (or imported standalone from `@aziontech/ui/pagination-button`). It owns the segment's surface, current-page (`active`) and `disabled` treatment, but not the strip's frame, border or the page state, which belong to the `pagination` root and the consumer.
 
 ## When to use
 
@@ -22,18 +22,18 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 
 ## When NOT to use
 
-- You know the item count → pass `total` to `pagination` and bind `v-model:page`; it renders and wires every PaginationButton itself.
-- The rows live in a data-driven `table` → set `paginated` on the table instead.
-- The control is a previous / next link between documentation pages → use `doc-previous-next`.
-- It is a standalone action outside a pagination strip → use `button` or `icon-button`; this button has no radius or frame of its own except at the strip's ends.
-- It is a "Load more" control at the end of a list → use `button`.
+- You know the item count: pass `total` to `pagination` and bind `v-model:page`; it renders and wires every PaginationButton itself.
+- The rows live in a data-driven `table`: set `paginated` on the table instead.
+- The control is a previous / next link between documentation pages: use `doc-previous-next`.
+- It is a standalone action outside a pagination strip: use `button` or `icon-button`; this button has no radius or frame of its own except at the strip's ends.
+- It is a "Load more" control at the end of a list: use `button`.
 
 ## Related
 
-- `pagination` — the root that frames the strip and, in data-driven mode, renders these buttons; re-exports this component as `Pagination.Button`.
-- `pagination-description` — the page-info text that sits beside the strip.
-- `pagination-page-size` — the rows-per-page selector placed in the pagination's `controls` slot.
-- `icon-button` — a standalone icon-only action with its own frame and radius.
+- `pagination`: the root that frames the strip and, in data-driven mode, renders these buttons; re-exports this component as `Pagination.Button`.
+- `pagination-description`: the page-info text that sits beside the strip.
+- `pagination-page-size`: the rows-per-page selector placed in the pagination's `controls` slot.
+- `icon-button`: a standalone icon-only action with its own frame and radius.
 
 ## Best practices
 
@@ -137,7 +137,7 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: native button — `Tab` focuses; `Enter` / `Space` activates; a `disabled` button is skipped by `Tab`; the `more` ellipsis is a `span` and never receives focus.
+- Keyboard map: native button: `Tab` focuses; `Enter` / `Space` activates; a `disabled` button is skipped by `Tab`; the `more` ellipsis is a `span` and never receives focus.
 - ARIA: `aria-current="page"` when `active`; `disabled` attribute and `aria-disabled="true"` when `disabled`; the chevron icons are `aria-hidden="true"`, so `previous` and `next` take their accessible name from a consumer `aria-label` (data-driven `pagination` sets one on both); the `more` ellipsis root is `aria-hidden="true"` and decorative, so it needs no name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons): `var(--text-default)` on `var(--bg-surface)` / `var(--bg-selected)`; disabled uses `var(--text-disabled)`.
 - `motion-reduce:transition-none`, `motion-reduce:before:transition-none` and `motion-reduce:after:transition-none` on the state transitions.
@@ -152,7 +152,7 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 
 ## Examples
 
-- Covered by the `pagination` examples (`packages/ui/examples/pagination/`), which render it inside the full strip. No standalone example — the button is only meaningful inside the pagination's strip, whose frame it does not draw itself.
+- Covered by the `pagination` examples (`packages/ui/examples/pagination/`), which render it inside the full strip. No standalone example: the button is only meaningful inside the pagination's strip, whose frame it does not draw itself.
 
 ## Constraints — DO NOT
 

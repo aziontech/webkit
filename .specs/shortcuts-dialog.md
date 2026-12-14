@@ -7,7 +7,7 @@ spec_version: 2
 template: 2
 created: 2026-11-20
 last_updated: 2026-12-04
-checksum: 19d1d3732b7652422915c372048c72df042b8a64175e894515ca6d16cb7e9ebd
+checksum: 221475c9ed96ace513e1b176fae43a1bb58e197eded00e84226b4065f5d78d2e
 ---
 
 # ShortcutsDialog — Component Spec
@@ -23,16 +23,16 @@ The list of every keyboard shortcut the current screen offers, opened with `?` (
 
 ## When NOT to use
 
-- A shortcut hint beside one action → use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
-- Searching commands and pages → use `Command` (`⌘K` / `Ctrl K`).
-- Help content that is not keyboard shortcuts → use `HelpPanel` or a `Dialog` with your own body.
+- A shortcut hint beside one action: use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
+- Searching commands and pages: use `Command` (`⌘K` / `Ctrl K`).
+- Help content that is not keyboard shortcuts: use `HelpPanel` or a `Dialog` with your own body.
 
 ## Related
 
-- `use-shortcuts` — the composable screens register shortcuts with; this dialog only lists them.
-- `kbd` — draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.
-- `command` — the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.
-- `dialog` — the overlay it composes.
+- `use-shortcuts`: the composable screens register shortcuts with; this dialog only lists them.
+- `kbd`: draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.
+- `command`: the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.
+- `dialog`: the overlay it composes.
 
 ## Best practices
 
@@ -74,11 +74,11 @@ The list of every keyboard shortcut the current screen offers, opened with `?` (
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. The `shortcut` key, the trigger, `Esc`, the overlay and the close button update it.
+- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. The `shortcut` key, the trigger, `Esc`, the overlay and the close button update it.
 
 ## Events
 
-_none_ — `update:open` is the `v-model:open` signal.
+_none_: `update:open` is the `v-model:open` signal.
 
 ## Slots
 
@@ -97,7 +97,7 @@ _none_ — `update:open` is the `v-model:open` signal.
 
 ## Motion & Animations
 
-_none_ — the open and close motion is owned by `dialog`.
+_none_: the open and close motion is owned by `dialog`.
 
 ## Tokens
 
@@ -158,7 +158,7 @@ _none_
 
 ## Examples
 
-- Default — a page registers three shortcuts in two groups; `?` or the trigger opens the list.
+- Default: a page registers three shortcuts in two groups; `?` or the trigger opens the list.
 
 ## Constraints — DO NOT
 

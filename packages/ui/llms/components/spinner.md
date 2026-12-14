@@ -20,17 +20,17 @@
 
 ## Don’t
 
-- A button waiting on its action → set `loading` on `button`, `icon-button` or `highlight-button`.
-- Content that is still loading → use `skeleton`.
-- Progress you can measure → use `progress`.
-- A status with a color and a label → use `status-indicator`.
+- A button waiting on its action: set `loading` on `button`, `icon-button` or `highlight-button`.
+- Content that is still loading: use `skeleton`.
+- Progress you can measure: use `progress`.
+- A status with a color and a label: use `status-indicator`.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
 
-- [skeleton](skeleton.md) — reserves the shape of content while it loads.
-- [progress](progress.md) — determinate progress.
-- [button](button.md) — renders a Spinner itself when `loading` is set.
+- [skeleton](skeleton.md): reserves the shape of content while it loads.
+- [progress](progress.md): determinate progress.
+- [button](button.md): renders a Spinner itself when `loading` is set.
 
 ## Props
 

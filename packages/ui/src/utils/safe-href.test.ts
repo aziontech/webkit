@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { safeHref, safeWebUrl } from './safe-href'
+import { inAppPath, safeHref, safeWebUrl } from './safe-href'
 
 const BLOCKED = [
   'javascript:alert(1)',
@@ -92,5 +92,31 @@ describe('safeHref for a download', () => {
     '&#106;avascript:alert(1)'
   ])('blocks %j', (href) => {
     expect(safeHref(href, true)).toBeNull()
+  })
+})
+
+describe('inAppPath', () => {
+  it('keeps a path on this origin', () => {
+    for (const path of ['/', '/home', '/edge/applications/12?tab=rules#top', '/search?q=a b']) {
+      expect(inAppPath(path)).toBe(path)
+    }
+  })
+
+  it('refuses another origin, a backslash and a control character', () => {
+    for (const path of [
+      '',
+      null,
+      undefined,
+      'home',
+      'https://evil.example',
+      '//evil.example',
+      '/\\evil.example',
+      '/home\\..\\x',
+      '/\tevil',
+      '/home\n',
+      ' /home'
+    ]) {
+      expect(inAppPath(path)).toBeNull()
+    }
   })
 })

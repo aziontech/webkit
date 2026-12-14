@@ -34,7 +34,7 @@
 
   const COLUMNS = computed(() => [
     { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, grow: 3 as const },
-    { accessorKey: 'size', header: t('consoleMockup.size') },
+    { accessorKey: 'size', header: t('consoleMockup.size'), align: 'end' as const },
     { accessorKey: 'lastModified', header: t('consoleMockup.lastModified') }
   ])
 

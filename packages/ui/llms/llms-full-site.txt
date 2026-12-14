@@ -247,7 +247,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Texture
 
-> The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container — it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.
+> The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container: it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.
 
 - Import: `import Texture from '@aziontech/ui/texture'`
 - Category: content · Surface: site · Structure: monolithic
@@ -262,15 +262,15 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Give the layer a positioned ancestor (`relative`) that also clips it; it fills that box and nothing else.
 - Keep the texture behind copy, never over it. `dots` is the quiet default; `lines` is quieter still and reads as ruled paper; `dither` and `pixelate` are loud enough to need their ink dropped or their dense end steered away from the words.
-- Do not stack two layers at different pitches — that reads as a moiré, not as a texture.
+- Do not stack two layers at different pitches: that reads as a moiré, not as a texture.
 - Quiet a texture with `--texture-ink` rather than with `opacity`, so the ground keeps showing through at full strength.
 - Leave it out when the band already sits inside a `registration-frame`; rules plus texture is usually one layer too many.
 
 ## Don’t
 
-- To draw the rules between real content cells → use `registration-frame`, whose rules are structural.
-- For the ruled divider between sections → use `spacer`, which composes this layer's `lines` variant and owns that treatment.
-- For a meaningful image or diagram → use `illustration`.
+- To draw the rules between real content cells: use `registration-frame`, whose rules are structural.
+- For the ruled divider between sections: use `spacer`, which composes this layer's `lines` variant and owns that treatment.
+- For a meaningful image or diagram: use `illustration`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it, inside the positioned ancestor.
 
 ## Related
@@ -294,7 +294,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Visual states: `default`
 - `data-variant`, `data-size` and `data-fade` mirror their props and drive which texture paints, at what pitch, and how it fades out
 - `variant="none"` paints nothing, so a band can switch its texture off without unmounting the layer
-- `fade="none"` leaves the layer unmasked; every other value masks it so the ink reaches zero before the layer's own edge; `top` and `bottom` are a single fade — full ink at the leading edge, zero at `--texture-fade-end…
+- `fade="none"` leaves the layer unmasked; every other value masks it so the ink reaches zero before the layer's own edge; `top` and `bottom` are a single fade: full ink at the leading edge, zero at `--texture-fade-end`…
 - Custom properties tune a texture in place, set from the consumer's class: `--texture-ink` (every variant), `--texture-fade-start` / `--texture-fade-end` (where the fade holds full ink and where it reaches zero), `--texture-fade-lead` (the ink at the leading edge of `top` / `bottom`; `black` by default, `transparent` for the double fade), `--texture-from` / `--texture-to` / `--texture-direction` (the `dither` ramp's density span and axis), `--texture-pool-x` (where both `pixelate` light pools sit on the x axis), `--texture-pool-a` / `--texture-pool-b` (each pool's own `x y` position, so the two can sit on opposite edges; either falls back to `--texture-pool-x`), `--texture-wave-gain` (multiplies the ink of both `pixelate` waves, 1 by default, capped at full ink, so a band can make the motion read over the pools), `--texture-wave-pace` (scales how far both waves drift, 1 by default; 2 doubles the distance, and so the speed, without changing the animation's duration token)
 
 - A texture is a backdrop for text only (RV-T2-1).
@@ -348,7 +348,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- Outside a `DocAccordionGroup` — it renders no trigger of its own.
+- Outside a `DocAccordionGroup`: it renders no trigger of its own.
 
 ## Related
 
@@ -424,9 +424,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- For steps the reader must follow in order — use `DocSteps`.
-- For alternative paths through the same instruction — use `Tabs`.
-- Inside an application screen — use `Accordion` directly.
+- For steps the reader must follow in order: use `DocSteps`.
+- For alternative paths through the same instruction: use `Tabs`.
+- Inside an application screen: use `Accordion` directly.
 
 ## Related
 
@@ -510,9 +510,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- To show the prompt text itself → use `DocPrompt`.
-- As a generic two-column banner → use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
-- On an article page → put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
+- To show the prompt text itself: use `DocPrompt`.
+- As a generic two-column banner: use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant="announcement"`).
+- On an article page: put `CopyPromptButton` in `DocPageHeader`'s meta actions instead.
 
 ## Related
 
@@ -604,7 +604,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- In the prose column — use `CallToAction` on marketing pages or a `DocCard` link in docs.
+- In the prose column: use `CallToAction` on marketing pages or a `DocCard` link in docs.
 - More than once per page.
 
 ## Related
@@ -665,7 +665,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Callout
 
-> The admonition a documentation page interrupts itself with — Note, Info, Tip, Check, Warning, Danger — rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill.
+> The admonition a documentation page interrupts itself with (Note, Info, Tip, Check, Warning, Danger) rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill.
 
 - Import: `import DocCallout from '@aziontech/ui/doc-callout'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -679,13 +679,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Do
 
 - Let the glyph and the tint carry the severity; do not restate it in the copy ("Warning: …").
-- Keep the body short — a sentence or two, links and inline code. A list is fine when the aside enumerates actions; the callout lays it out itself, because `DocProse` stops at its edge.
+- Keep the body short: a sentence or two, links and inline code. A list is fine when the aside enumerates actions; the callout lays it out itself, because `DocProse` stops at its edge.
 - Reach for `tip` when the aside claims nothing about stakes. Borrowing `check` for a friendly shortcut paints a shortcut the same green as a confirmed success.
 
 ## Don’t
 
-- For a block that needs its own box — a fenced sample, a table, a card grid. Those belong outside the callout; its body is prose, at most a short list.
-- For an application-screen banner or a form error — use `Alert` directly, which is what this composes.
+- For a block that needs its own box: a fenced sample, a table, a card grid. Those belong outside the callout; its body is prose, at most a short list.
+- For an application-screen banner or a form error: use `Alert` directly, which is what this composes.
 - As a section heading. A callout is an interruption, not structure.
 
 ## Related
@@ -711,8 +711,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - `data-variant` mirrors the `variant` prop, so a test or a consumer can target one flavour
 - `data-neutral` is present only for `info` and `tip`, the two variants drawn without a severity colour; they differ by glyph
 - `data-doc-block` + `data-doc-chrome` are the `DocProse` contract (block rung; prose stops here)
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-…
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-…
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` on…
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` on…
 - Inline code copies like it does in `DocProse` (the shared `useInlineCodeCopy`): clicking a chip copies and selects its whole text with a `Copy` / `Copied` tooltip (`<testid>__copy-tip`, teleported) and a polite announ…
 
 ## Accessibility
@@ -838,26 +838,26 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Card Group
 
-> The framed, responsive grid a `DocCard` set sits in. The group is the frame, not each card: `RegistrationFrame` draws the perimeter and the four corner registration marks once around the whole set, the grid keeps 1px gaps, and every cell paints a 1px ring into them — so two neighbours share one hairline, an incomplete last row stays simply empty, and the set reads as one object the reader scans across rather than as loose tiles.
+> The framed, responsive grid a `DocCard` set sits in. The group is the frame, not each card: `RegistrationFrame` draws the perimeter and the four corner registration marks once around the whole set, the grid keeps 1px gaps, and every cell paints a 1px ring into them, so two neighbours share one hairline, an incomplete last row stays simply empty, and the set reads as one object the reader scans across rather than as loose tiles.
 
 - Import: `import DocCardGroup from '@aziontech/ui/doc-card-group'`
 - Category: docs · Surface: docs · Structure: monolithic
 
 ## When to use
 
-- Around every `DocCard` set — a card outside a group has no frame and no cell ring.
+- Around every `DocCard` set: a card outside a group has no frame and no cell ring.
 - The fan-out at the top of a landing or section-index page: product tiles, a framework grid, a "what you can build" band.
 
 ## Do
 
 - Pick `columns` for the widest screen and let the breakpoints do the rest; do not wrap the group in another grid.
-- Leave `mobileColumns` at 1 unless every cell is a mark plus one word — a card with copy needs the whole phone width.
+- Leave `mobileColumns` at 1 unless every cell is a mark plus one word: a card with copy needs the whole phone width.
 - Let an incomplete last row be empty; do not stretch the last card to fill it.
-- Inside a `module` with `padded` off, place the group directly in the body: the header's bottom rule and the column's side rules become the group's top and sides, the group drops its own top and side rules and top corner marks, and the cells' rings land on those rules. The group's bottom rule closes the module, so the module after it passes `divided` as `false` — every seam stays one hairline.
+- Inside a `module` with `padded` off, place the group directly in the body: the header's bottom rule and the column's side rules become the group's top and sides, the group drops its own top and side rules and top corner marks, and the cells' rings land on those rules. The group's bottom rule closes the module, so the module after it passes `divided` as `false`: every seam stays one hairline.
 
 ## Don’t
 
-- When each entry needs a full-measure sentence to be understood — use `DocItem` rows, one column, instead of cells.
+- When each entry needs a full-measure sentence to be understood: use `DocItem` rows, one column, instead of cells.
 - As a general-purpose layout grid for application screens; it is documentation chrome, tied to the `DocProse` ladder.
 
 ## Related
@@ -885,7 +885,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
-- Keyboard map: none of its own — `Tab` moves through the linked cards in DOM order, which follows the grid's reading order.
+- Keyboard map: none of its own, `Tab` moves through the linked cards in DOM order, which follows the grid's reading order.
 - ARIA: no role is added; the group is pure layout, so assistive tech reads the cards as a plain sequence of links.
 
 ## Examples
@@ -926,7 +926,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Changelog Entry
 
-> One entry in a changelog: what shipped, when, and under which version. The release's identity sits in a left column — the date, the version under it, the tags under that — the notes sit on the right, and a rule runs between them for the length of the entry and bridges the block gap to the next one, so a set of entries reads as one continuous timeline rather than a stack of boxes.
+> One entry in a changelog: what shipped, when, and under which version. The release's identity sits in a left column (the date, the version under it, the tags under that) the notes sit on the right, and a rule runs between them for the length of the entry and bridges the block gap to the next one, so a set of entries reads as one continuous timeline rather than a stack of boxes.
 
 - Import: `import DocChangelogEntry from '@aziontech/ui/doc-changelog-entry'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -934,20 +934,20 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## When to use
 
 - A changelog or release-notes page: one `DocChangelogEntry` per release, newest first, inside `DocProse`.
-- Any dated series a reader scans by its left edge — announcements, incident retrospectives, versioned API changes.
+- Any dated series a reader scans by its left edge: announcements, incident retrospectives, versioned API changes.
 
 ## Do
 
-- Put the date (or release name) in `label` and the version in `description` — the left edge is what a reader scans, so the label carries the identity.
-- Give each release its own entry with a `title` when one date ships several things — one title per entry, the date repeated, rather than several product headings inside one entry.
+- Put the date (or release name) in `label` and the version in `description`: the left edge is what a reader scans, so the label carries the identity.
+- Give each release its own entry with a `title` when one date ships several things: one title per entry, the date repeated, rather than several product headings inside one entry.
 - Keep headings inside an entry one level below the heading: the label (or the `title`, when set) is the entry's `h2`.
 - Set `anchor` only when two entries share a label; otherwise let the id derive from the label so shared links match what readers see.
 
 ## Don’t
 
-- For a single dated aside inside a guide — that is a `DocCallout`, not a timeline entry.
+- For a single dated aside inside a guide: that is a `DocCallout`, not a timeline entry.
 - As a styled row inside another section. The label is an `h2`, so every entry claims a slot in the page outline; nesting one under a deeper heading breaks the outline.
-- To generate a feed. Mintlify's `rss` prop is deliberately absent — this layer renders pages and generates nothing, so the prop would be inert.
+- To generate a feed. Mintlify's `rss` prop is deliberately absent: this layer renders pages and generates nothing, so the prop would be inert.
 
 ## Related
 
@@ -971,9 +971,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## States
 
-- Visual states: `default`, plus `hover` / `focus-visible` on the label anchor — the label underlines and the chain glyph fades in
+- Visual states: `default`, plus `hover` / `focus-visible` on the label anchor, the label underlines and the chain glyph fades in
 - Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, lowercased, kebab-cased), or the `label` and `title` slugified together when a `title` is set, so e…
-- Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op — activation never throws, and native hash naviga…
+- Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op: activation never throws, and native hash navigat…
 - `data-doc-block` + `data-doc-changelog-entry` mark the entry for `DocProse` block rhythm and let an entry that follows another bridge the rule through the block gap; `data-doc-chrome` keeps prose rules off the label c…
 - Below `md` the columns stack and the rule drops; from `md` up the label column sticks (`md:sticky`) while the notes scroll past
 - Titled (`title` set, `data-titled` on the root and notes column): the label renders as a date, not a heading, centred on the title's first line; a decorative node sits on the rule at the same line (`md` up), centred o…
@@ -982,7 +982,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - The label is a real `h2` inside a `section` whose `aria-labelledby` points at it, so every entry is a named region and joins the page outline; inside `DocLayout` it registers itself (through `useHeadingOutline`) as a…
 - The titled node on the rule is decorative (`aria-hidden`).
-- Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it — through the page's provided heading-navigation handler, or native hash navigation without one.
+- Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it: through the page's provided heading-navigation handler, or native hash navigation without one.
 - The chain glyph is decorative (`aria-hidden`) and revealed on `focus-visible` as well as hover, so the self-link affordance is not pointer-only.
 
 ## Examples
@@ -1037,13 +1037,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Do: keep `code` to what the reader runs or pastes; the copy control copies exactly that. A leading `$ ` prompt is drawn but never copied.
 - Do: put what the command prints in the sample's `output` (`{ language: 'bash', code: 'curl -I https://<your-azion-domain>', output: 'HTTP/2 200' }`), or say it in prose.
 - Do: show a standalone printout (a deploy log) with `type="output"`.
-- Don't: write output into `code` — never `curl -I https://example.com\n# HTTP/2 200`, never `$ azion version\nAzion CLI 4.23.0`. The lint `azion-ui/no-output-in-command` warns on it.
+- Don't: write output into `code`, never `curl -I https://example.com\n# HTTP/2 200`, never `$ azion version\nAzion CLI 4.23.0`. The lint `azion-ui/no-output-in-command` warns on it.
 - Don't: turn the label header off on a docs page.
 
 ## Don’t
 
-- For unrelated snippets — use one `CodeBlock` each.
-- For prose that differs per platform — use `Tabs`.
+- For unrelated snippets: use one `CodeBlock` each.
+- For prose that differs per platform: use `Tabs`.
 
 ## Related
 
@@ -1206,12 +1206,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Do
 
 - Give every heading a stable, slug-like `anchor`.
-- Without an `anchor` the heading renders plain text with no anchor — a link to nowhere is never drawn — and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
+- Without an `anchor` the heading renders plain text with no anchor (a link to nowhere is never drawn) and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
 
 ## Don’t
 
-- For the page title — use `DocPageHeader`.
-- On marketing pages — use `ModuleHeader`.
+- For the page title: use `DocPageHeader`.
+- On marketing pages: use `ModuleHeader`.
 
 ## Related
 
@@ -1273,7 +1273,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Hero
 
-> The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs — `--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions — so the front door reads as a front door and not as one more article.
+> The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs (`--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions) so the front door reads as a front door and not as one more article.
 
 - Import: `import DocHero from '@aziontech/ui/doc-hero'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -1291,8 +1291,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- On an article or reference page → use `DocPageHeader` (breadcrumb, last updated, page actions).
-- On the marketing site → use `Hero` or a page section.
+- On an article or reference page: use `DocPageHeader` (breadcrumb, last updated, page actions).
+- On the marketing site: use `Hero` or a page section.
 
 ## Related
 
@@ -1936,7 +1936,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## When to use
 
 - Use DocPreviousNext only at the foot of a documentation page to link the previous and next documents.
-- At the foot of a page that sits in a reading order — a guide, a tutorial, a numbered series.
+- At the foot of a page that sits in a reading order: a guide, a tutorial, a numbered series.
 - Whenever "what do I read next" has a single obvious answer in each direction.
 
 ## Do
@@ -1947,7 +1947,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- To page through a data set — that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
+- To page through a data set: that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
 - On a page with no reading order (a reference index, a landing page): a next link that points somewhere arbitrary is worse than none.
 
 ## Related
@@ -1978,7 +1978,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Accessibility
 
 - Keyboard map: `Tab` reaches each present side; `Enter` follows it.
-- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label` — two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
+- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label`: two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
 
 ## Examples
 
@@ -2006,7 +2006,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Prompt
 
-> DocPrompt renders text the reader is meant to **run, not read** — the block a documentation page uses when the next step is "say this to your agent". It is the one component in this layer whose payload is addressed to a machine, so it is the one that ships an affordance for handing it to one: a copy control wired to the exact string on screen.
+> DocPrompt renders text the reader is meant to **run, not read**: the block a documentation page uses when the next step is "say this to your agent". It is the one component in this layer whose payload is addressed to a machine, so it is the one that ships an affordance for handing it to one: a copy control wired to the exact string on screen.
 
 - Import: `import DocPrompt from '@aziontech/ui/doc-prompt'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -2023,14 +2023,14 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Write the prompt once, in the default slot. It is both the visible text and the copied string, so the two cannot drift.
 - Give `title` only when the surrounding page has not already said what the block is. Three one-line prompts under a "Prompts to try" heading want the bare shape.
 - Use `variant="line"` for a single instruction and `variant="block"` for a priming paragraph. A one-sentence prompt broken across three lines reads as three instructions.
-- Keep the prompt in the imperative and free of placeholders the reader must fill silently — if a value must be substituted, name it in the prose above.
+- Keep the prompt in the imperative and free of placeholders the reader must fill silently: if a value must be substituted, name it in the prose above.
 
 ## Don’t
 
-- The payload is source code, a shell command, or configuration → use a code viewer, which owns languages, gutters, and highlighting; a prompt has none of them.
-- The payload is a short inline token (a key, a flag, a variable name) → use `kbd` or inline code in prose.
-- The block needs to run the prompt itself, or route it to a named vendor → out of scope; this component only puts the text on the clipboard.
-- The "Copy prompt" action of a docs home hero or agent card, where the prompt is copied and not shown → use `CopyPromptButton` (inside `DocHero` or `DocAgentCard`).
+- The payload is source code, a shell command, or configuration: use a code viewer, which owns languages, gutters, and highlighting; a prompt has none of them.
+- The payload is a short inline token (a key, a flag, a variable name): use `kbd` or inline code in prose.
+- The block needs to run the prompt itself, or route it to a named vendor: out of scope; this component only puts the text on the clipboard.
+- The "Copy prompt" action of a docs home hero or agent card, where the prompt is copied and not shown: use `CopyPromptButton` (inside `DocHero` or `DocAgentCard`).
 
 ## Related
 
@@ -2059,18 +2059,18 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Visual states: `default`, `focus-visible` (on the `line` shape, which is a scroll container)
 - `data-variant` mirrors the `variant` prop: `block` | `line`
-- `data-state` — `open` | `closed` on the prompt text of a capped `block`: `open` once the reader has opened it
-- `data-capped` — present on the root when a `block` prompt is taller than its four-line cap; absent when it fits, so a prompt that fits earns no disclosure control
+- `data-state`: `open` | `closed` on the prompt text of a capped `block`: `open` once the reader has opened it
+- `data-capped`: present on the root when a `block` prompt is taller than its four-line cap; absent when it fits, so a prompt that fits earns no disclosure control
 - Narrow container: below the `sm` container width (`@container/doc-prompt`) the `line` shape wraps instead of scrolling, so on a phone the reader sees the whole prompt the Copy button sends; it then has no overflow and…
-- `data-overflow` — on the `line` shape: `start` | `end` | `both`, whichever edge has text scrolled behind it; absent when the line fits
-- `data-single-line` — on the prompt row when the prompt occupies exactly one line (`line` always; a `block` whose sentence fits its column).
+- `data-overflow`: on the `line` shape: `start` | `end` | `both`, whichever edge has text scrolled behind it; absent when the line fits
+- `data-single-line`: on the prompt row when the prompt occupies exactly one line (`line` always; a `block` whose sentence fits its column).
 - `data-doc-block` + `data-doc-chrome` are the `DocProse` contract (block rung; prose stops here)
 - Empty: an empty slot with an empty `label` renders the shell with no prompt text and no copy control
 
 ## Accessibility
 
-- Keyboard map: the `line` shape takes a tab stop because it is a scroll container — a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow k…
-- ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader — the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `S…
+- Keyboard map: the `line` shape takes a tab stop because it is a scroll container, a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow ke…
+- ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader, the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `Sh…
 
 ## Examples
 
@@ -2096,7 +2096,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Doc Prose
 
-> The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML — `h2`, `p`, `ul`, `table`, `a`, `code` — and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class.
+> The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML (`h2`, `p`, `ul`, `table`, `a`, `code`) and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class.
 
 - Import: `import DocProse from '@aziontech/ui/doc-prose'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -2114,9 +2114,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Don’t
 
-- To cap the whole column — `DocProse` caps only running text (see the reading measure under Tokens). The consumer sets the column width with `.layout-column-content` (`--layout-measure-content`, 876px).
+- To cap the whole column: `DocProse` caps only running text (see the reading measure under Tokens). The consumer sets the column width with `.layout-column-content` (`--layout-measure-content`, 876px).
 - To style an Azion UI component's internals. Those are chrome and are excluded by design; restyle nothing from here.
-- For a single run of body copy in an application screen — use the `text-body-*` tokens directly.
+- For a single run of body copy in an application screen: use the `text-body-*` tokens directly.
 
 ## Related
 
@@ -2127,6 +2127,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `size` | `'small' \| 'medium'` | `'medium'` | false |  |
+| `variant` | `'page' \| 'answer'` | `'page'` | false |  |
 
 ## Slots
 
@@ -2138,9 +2139,10 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Visual states: `default`, plus `hover` and `focus-visible` on descendant links, and `hover` on an authored inline `code` chip (a ring, and a tooltip offering the copy)
 - No `data-state`: the container is static and holds no state of its own
+- Variant: `data-variant` mirrors `variant`.
 - Size: `data-size` mirrors `size`.
 - Reflow: an inline `code` chip wraps at any character (`wrap-anywhere`, with `box-decoration-clone` so each line keeps the chip's outline and padding), so a long path or URL never widens the column at 320px or at 200%…
-- Inline code chip: `.text-label-code-sm` with no vertical padding, an inner padding of `var(--spacing-2xs)`, and its outline drawn inside the box (`inset-ring`, a real `border` only under `forced-colors`), so the chip…
+- Inline code chip: `.text-label-code-md` (14px, one step under the 16px paragraph) in a paragraph or list item, `.text-label-code-sm` (12px) in a table cell and at `size="small"`, so the chip always reads one step unde…
 - Clicking an authored inline `code` chip copies its text (a chip inside a link is the link: no copy ring, no tooltip, the click follows the link); the tooltip reads `Copy`, then `Copied`, and falls back to `Press ⌘C to…
 - A chip marked as a command (`<code data-command>`) is also a control: on mount it gets `role="button"`, `tabindex="0"` and the name `Copy {value}` (the `copyText.copy` key), `Enter` or `Space` copies it, focus shows t…
 - Reads two descendant contracts: `data-doc-chrome` (every prose rule stops there) and `data-doc-block` (takes the block rung of the ladder)
@@ -2148,7 +2150,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Accessibility
 
 - Keyboard map: `Tab` moves through descendant links, command chips and prose tables; `Enter` / `Space` on a command chip copies it; arrow keys scroll a focused table that is wider than the page; the container itself is…
-- ARIA: none — the container adds no role.
+- ARIA: none: the container adds no role.
 - A plain chip copy adds **no tab stops**: it is a pointer shortcut over text that stays selectable the ordinary way, so a page of thirty chips does not become thirty stops. A command chip (`data-command`) is the exception, a `role="button"` stop that `Enter` / `Space` copies, because a reader runs a command and should reach it from the keyboard. The tooltip is `role="tooltip"` and `pointer-events-none`; the result is announced in a polite live region.
 - Teleported content: the teleported copy tip binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`.
 
@@ -2387,7 +2389,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 # Bento Grid
 
-> A mosaic of unequal cells on one set of shared rules: each cell claims a number of columns and rows, and the rules between them are drawn once so the whole block reads as a single framed surface. It is the layout a marketing page uses when several claims deserve different amounts of room — the alternative to a row of identical tiles.
+> A mosaic of unequal cells on one set of shared rules: each cell claims a number of columns and rows, and the rules between them are drawn once so the whole block reads as a single framed surface. It is the layout a marketing page uses when several claims deserve different amounts of room: the alternative to a row of identical tiles.
 
 - Import: `import BentoGridRoot from '@aziontech/ui/bento-grid-root'`
 - Compound import (dot notation, not tree-shakeable): `import BentoGrid from '@aziontech/ui/bento-grid'`
@@ -2398,24 +2400,24 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - When a set of claims is genuinely unequal and one or two deserve more room than the rest.
 - As the framed body of a product or platform section, under a `module-header`.
 - For a logo wall, a client-story band, or any set where a few members carry a headline and the rest carry only a mark.
-- Whenever the cells hold composed content — copy, media, a control — rather than one repeated shape.
+- Whenever the cells hold composed content (copy, media, a control) rather than one repeated shape.
 
 ## Do
 
 - Size the mosaic so the cells fill the rectangle: count the tracks (`columns` × rows) and check the spans add up, or the grid ends on a gap of bare canvas.
-- Keep cells in reading order — the grid auto-places in DOM order, so that order is what a screen reader and a keyboard follow, and it is what puts a cell in the track you meant.
+- Keep cells in reading order: the grid auto-places in DOM order, so that order is what a screen reader and a keyboard follow, and it is what puts a cell in the track you meant.
 - Compose real elements inside a cell rather than passing a config array; the cell is a slot, and that is the point of it.
 - Let the grid draw the rules. Do not add borders inside a cell, or the shared edges double.
-- Give a cell `variant="none"` + `padded="false"` when its own content paints the cell — a media layer or a brand fill.
+- Give a cell `variant="none"` + `padded="false"` when its own content paints the cell: a media layer or a brand fill.
 - Set `href` on a cell when the whole tile is one link, instead of composing a hand-made anchor inside it; the cell then owns the link's focus ring.
 - Inside a framed page column, set `flush` so the column's rules stay one hairline each.
 
 ## Don’t
 
-- When every claim carries the same weight → use `card-grid`.
-- For a row of measured figures → use `stats`, which already draws this grid for numbers.
-- For a single copy-and-media pairing → use `media-split`.
-- For a list of questions → use `faq`.
+- When every claim carries the same weight: use `card-grid`.
+- For a row of measured figures: use `stats`, which already draws this grid for numbers.
+- For a single copy-and-media pairing: use `media-split`.
+- For a list of questions: use `faq`.
 
 ## Related
 
@@ -2442,9 +2444,9 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Sub-components
 
-- `bento-grid-cell/bento-grid-cell.vue` — one cell of the mosaic; owns its own frame, and takes the tracks it claims (`span`, `rows`), the fill it carries (`variant`) and whether it pads its content (`padded`).
+- `bento-grid-cell/bento-grid-cell.vue`: one cell of the mosaic; owns its own frame, and takes the tracks it claims (`span`, `rows`), the fill it carries (`variant`) and whether it pads its content (`padded`).
 
-Cell props: `span` (`'1' | '2' | '3' | '4' | 'full'`, default `'1'`) — columns claimed from the medium breakpoint up; `rows` (`'1' | '2'`, default `'1'`) — rows claimed from the medium breakpoint up; `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`) — the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`) — off for a cell whose content reaches its edges; `href` (`string`, default `''`) — when set (a safe URL), the whole tile is one link: the cell's content box renders as an anchor (`data-link`, `${testId}__link`) with the text in `--text-default`, no underline, and an inset `--ring-color` focus ring; empty or unsafe keeps the plain box.
+Cell props: `span` (`'1' | '2' | '3' | '4' | 'full'`, default `'1'`), columns claimed from the medium breakpoint up; `rows` (`'1' | '2'`, default `'1'`): rows claimed from the medium breakpoint up; `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`): the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`): off for a cell whose content reaches its edges; `href` (`string`, default `''`): when set (a safe URL), the whole tile is one link: the cell's content box renders as an anchor (`data-link`, `${testId}__link`) with the text in `--text-default`, no underline, and an inset `--ring-color` focus ring; empty or unsafe keeps the plain box.
 
 The compound `index.ts` annotates the `Object.assign` result with an explicit `typeof BentoGrid & { Cell: typeof BentoGridCell }` type. Without it, declaration emit expands the root's private `Props` interface and `vue-tsc` fails with TS4082 ("default export of the module has or is using private name"). Do not simplify it back to a bare `Object.assign`.
 
@@ -2456,12 +2458,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-span` and `data-rows` on each cell mirror its props and drive the tracks it claims from `md` up
 - `data-variant` and `data-padded` on the cell's content box mirror its fill and its padding
 - `data-link` on the cell's content box when `href` makes it an anchor; `focus-visible` draws the inset ring
-- Below `md` every cell claims one of the mobile columns — only `span="full"` still takes the whole row — and no cell claims a second row
+- Below `md` every cell claims one of the mobile columns (only `span="full"` still takes the whole row) and no cell claims a second row
 - Empty: a grid with no cells renders no rules, so an unfilled grid leaves no empty frame on the page
 
 ## Accessibility
 
-- Keyboard map: none of its own — `Tab` follows DOM order through whatever the cells contain.
+- Keyboard map: none of its own, `Tab` follows DOM order through whatever the cells contain.
 - ARIA: the grid is a plain container named by `ariaLabel` when set; cells add no role, so headings composed inside them keep the document outline the page intends.
 - A linked cell's name is its text, so put the claim first.
 
@@ -2526,29 +2528,29 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - For a row or block of equal cells that should fan out from one column on a phone to several on a wide screen.
-- With `variant` set to `frame` whenever the cells are real content — a `feature-item`, a claim, a figure — and should carry the page's frame language, corner marks included.
+- With `variant` set to `frame` whenever the cells are real content (a `feature-item`, a claim, a figure) and should carry the page's frame language, corner marks included.
 - For the hairline cell grid a `module` body holds, with `variant` set to `divider`.
 - For a row of self-contained cards with gutters between them, with the default `gap`.
 
 ## Do
 
-- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 → one full-width cell, 2 → halves, 3 → thirds, 4 → 2 × 2, 5 → 3 + 2, 6 → 3 + 3, 7 → 3 + 3 + 1; under `columns: 4`, 4 → four across, 5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3; under `columns: 5`, 5 → five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
-- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 → halves, 4 → 2 × 2), and a short last row is never stretched across the empty tracks — a stretched last cell reads as a different, wider card.
-- **Don't** reach for `layout="fixed"` to fix a count: keep it for tiles whose width must not change from row to row — square logo tiles, a cell that spans rows (`customer-use-cases-section`) or columns (`subject-grid-section`'s closing cell), a floor that keeps its track count whatever it holds (`network-section` benefits), a wall that overrides the track count. Anything else that wants unequal cells belongs in `bento-grid`.
+- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 > one full-width cell, 2 > halves, 3 > thirds, 4 > 2 × 2, 5 > 3 + 2, 6 > 3 + 3, 7 > 3 + 3 + 1; under `columns: 4`, 4 > four across, 5 > 3 + 2, 6 > 3 + 3, 7 > 4 + 3; under `columns: 5`, 5 > five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
+- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 > halves, 4 > 2 × 2), and a short last row is never stretched across the empty tracks: a stretched last cell reads as a different, wider card.
+- **Don't** reach for `layout="fixed"` to fix a count: keep it for tiles whose width must not change from row to row, square logo tiles, a cell that spans rows (`customer-use-cases-section`) or columns (`subject-grid-section`'s closing cell), a floor that keeps its track count whatever it holds (`network-section` benefits), a wall that overrides the track count. Anything else that wants unequal cells belongs in `bento-grid`.
 - Prefer `frame` over `divider` for new work. The hairline register depends on every child filling its own background; the framed register draws real rules, so a cell that forgets its fill still reads correctly, and the corner marks come with it.
 - Give every child of a `divider` grid its own background fill, or the gap trick has nothing to show through and the whole band goes the colour of the rule.
 - Leave the perimeter to the container: the `divider` register draws no outer border, and a `frame` grid set to `flush` withholds its own top and left rules so a surrounding `registration-frame` keeps one hairline per edge.
 - Let the grid draw the rules. Do not add borders inside a `frame` cell, or the shared edges double.
-- Give a cell `variant="none"` and `:padded="false"` when its own content paints the cell — a media layer, a brand fill, or a link that must be the whole tile.
+- Give a cell `variant="none"` and `:padded="false"` when its own content paints the cell: a media layer, a brand fill, or a link that must be the whole tile.
 - Reach for `mobileColumns` of `2` only for short, glyph-led cells; a cell carrying a description reads better one-up on a phone.
 
 ## Don’t
 
-- For a mosaic whose cells claim different numbers of columns and rows → use `bento-grid`, which is this grid with spans.
-- For a single framed box → use `registration-frame`.
-- For one card with a header, content and footer → use `card`.
-- For the band that wraps the grid → use `module`.
-- For tabular data a reader scans row by row → use `table`.
+- For a mosaic whose cells claim different numbers of columns and rows: use `bento-grid`, which is this grid with spans.
+- For a single framed box: use `registration-frame`.
+- For one card with a header, content and footer: use `card`.
+- For the band that wraps the grid: use `module`.
+- For tabular data a reader scans row by row: use `table`.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
@@ -2564,7 +2566,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `mobileColumns` | `CardGridMobileColumns` | `1` | false | How many columns the grid holds below the small breakpoint. |
 | `dividerColor` | `CardGridDividerColor` | `'default'` | false | Weight of the hairline rules in the `divider` register. |
 | `flush` | `boolean` | `false` | false | In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
-| `layout` | `CardGridLayout` | `'balanced'` | false | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 → halves, 4 → 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 → 3 + 2, 7 → 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
+| `layout` | `CardGridLayout` | `'balanced'` | false | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 > halves, 4 > 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
 
 ## Slots
 
@@ -2578,9 +2580,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Sub-components
 
-- `card-grid-cell/card-grid-cell.vue` — one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its con…
+- `card-grid-cell/card-grid-cell.vue`: one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its cont…
 
-Cell props: `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`) — the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`) — off for a cell whose content reaches its edges.
+Cell props: `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`), the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`): off for a cell whose content reaches its edges.
 
 The cell's `registration-frame` is set `flush` on its top and left edges, so it draws only its right and bottom rules; the grid root draws the matching top and left ones. That is what gives the block one hairline per edge instead of two at every junction.
 
@@ -2603,7 +2605,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none — the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
+- Keyboard map: none: the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
 - ARIA: the root adds no role, so a list composed into it keeps its own semantics and the cells reach the accessibility tree unchanged; a cell adds no role either, so headings composed inside it keep the document outlin…
 
 ## Examples
@@ -2651,7 +2653,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Container
 
-> The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language — the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides — so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
+> The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language (the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides) so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
 
 - Import: `import Container from '@aziontech/ui/container'`
 - Category: layout · Surface: site · Structure: monolithic
@@ -2671,10 +2673,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For the full-bleed band at the top of a page → use `hero`, which is the hero rule.
-- For one band inside the column → use `module`, the brick this container stacks.
-- For a hairline grid of cells → use `card-grid`, which draws its rules as gaps.
-- For a bordered box around arbitrary content → use `registration-frame`.
+- For the full-bleed band at the top of a page: use `hero`, which is the hero rule.
+- For one band inside the column: use `module`, the brick this container stacks.
+- For a hairline grid of cells: use `card-grid`, which draws its rules as gaps.
+- For a bordered box around arbitrary content: use `registration-frame`.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
@@ -2704,7 +2706,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none — the column is not focusable; `Tab` order is decided entirely by the slotted content.
+- Keyboard map: none: the column is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
 
 ## Examples
@@ -2756,15 +2758,15 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Do
 
 - Pass `divided` as `false` on the first module in a column: its top edge is already the hero's bottom rule, and drawing its own would put two hairlines on one pixel.
-- Pass `padded` as `false` when the body is an edge-to-edge `card-grid` or `doc-card-group`, so the grid's rules meet the frame with no gutter. The unpadded body's top and side edges are drawn for it, by the header's bottom rule and the column's two side rules, so a framed part placed directly in it (a `registration-frame`, and the `doc-card-group` built on one) drops its own top and side rules and its top corner marks instead of drawing a second hairline beside them. Its bottom rule stays and closes the body, so pass `divided` as `false` on the module that follows — two modules never stack two rules on one seam.
+- Pass `padded` as `false` when the body is an edge-to-edge `card-grid` or `doc-card-group`, so the grid's rules meet the frame with no gutter. The unpadded body's top and side edges are drawn for it, by the header's bottom rule and the column's two side rules, so a framed part placed directly in it (a `registration-frame`, and the `doc-card-group` built on one) drops its own top and side rules and its top corner marks instead of drawing a second hairline beside them. Its bottom rule stays and closes the body, so pass `divided` as `false` on the module that follows: two modules never stack two rules on one seam.
 - Use `title` and `eyebrow` for the ordinary header, and reach for the `header` slot only when the row needs markup the default header cannot express.
 
 ## Don’t
 
-- For the full-bleed band at the top of a page → use `hero`.
-- For the column the modules stack inside → use `container`.
-- For the header alone, with no body → use `module-header`, which this module composes.
-- For a hairline grid of cells → use `card-grid` inside this module's body.
+- For the full-bleed band at the top of a page: use `hero`.
+- For the column the modules stack inside: use `container`.
+- For the header alone, with no body: use `module-header`, which this module composes.
+- For a hairline grid of cells: use `card-grid` inside this module's body.
 - Built to be personalized (style seam): any class is accepted on the tag.
 
 ## Related
@@ -2800,7 +2802,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none — the module is not focusable; `Tab` order is decided entirely by the slotted content.
+- Keyboard map: none: the module is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the header's heading level comes from `module-header`, so a page's headings stay in order.
 
 ## Examples
@@ -3202,7 +3204,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Spacer
 
-> The empty registration frame that divides two page sections. On a page with no margins between sections, this frame _is_ the gap: it holds the vertical air, and its own two rules are what separate the sections it sits between — which is why it is a frame and not an empty `div`.
+> The empty registration frame that divides two page sections. On a page with no margins between sections, this frame _is_ the gap: it holds the vertical air, and its own two rules are what separate the sections it sits between, which is why it is a frame and not an empty `div`.
 
 - Import: `import Spacer from '@aziontech/ui/spacer'`
 - Category: layout · Surface: site · Structure: monolithic
@@ -3212,14 +3214,14 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Use Spacer only between marketing page sections inside Container; in product UI use Separator.
 - Between two stacked page sections on a full-bleed, framed layout.
 - Wherever a page needs breathing room that still reads as part of the frame instead of as empty margin.
-- To change the weight of one break without touching its neighbours — a `large` gap before a new part of the page, `small` between two bands that belong together.
+- To change the weight of one break without touching its neighbours: a `large` gap before a new part of the page, `small` between two bands that belong together.
 
 ## Do
 
 - Pick the step by what the break means, not by how the page happens to look: `medium` is the ordinary break between sections, `large` opens a new part of the page, `small` keeps two related bands close.
 - On the Blog, the gap right after the `title-band` hero (`size="medium"`) is `small`, so the article highlight reads as part of the opening.
 - Do not override the height from the call site. The steps are multiples of `--spacing-2xl`, so they already scale with the viewport; a hand-set height freezes one break out of the page rhythm.
-- Keep one step per break — stacking two gaps to reach a bigger one draws an extra pair of rules.
+- Keep one step per break: stacking two gaps to reach a bigger one draws an extra pair of rules.
 - The gap draws its own bottom rule, so the `module` that follows it passes `divided` as `false`: two rules never share one seam.
 - Let it carry the shared rule: it renders `flush`, so its top rule is subtracted and the section above supplies it instead of doubling it. It still ticks every corner (`marks="all"`): the shared rule is given away, the registration mark is not.
 - Reach for `hatch` here rather than on a section header: the gap is the one band with no copy of its own, so the texture gives the break identity without sitting behind a headline.
@@ -3228,9 +3230,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- To space two elements inside a section → use the layout's own `gap-(--spacing-*)` utility.
-- To draw a single separating line with no air → use `separator` instead.
-- When the gap must hold content (a headline, a CTA) → use `module-header`, or a `registration-frame` you fill yourself.
+- To space two elements inside a section: use the layout's own `gap-(--spacing-*)` utility.
+- To draw a single separating line with no air: use `separator` instead.
+- When the gap must hold content (a headline, a CTA): use `module-header`, or a `registration-frame` you fill yourself.
 
 ## Related
 
@@ -3255,7 +3257,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none — the gap is not focusable and is skipped by `Tab`.
+- Keyboard map: none: the gap is not focusable and is skipped by `Tab`.
 - ARIA: no role and no accessible name; the frame's rules and corner marks are decoration inherited from `registration-frame`, which marks them `aria-hidden="true"`.
 
 ## Examples
@@ -3493,7 +3495,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Call To Action
 
-> The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface. It is a panel, not a section header — `module-header` opens a section, `call-to-action` closes one.
+> The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface. It is a panel, not a section header: `module-header` opens a section, `call-to-action` closes one.
 
 - Import: `import CallToAction from '@aziontech/ui/call-to-action'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -3501,39 +3503,39 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - Use CallToAction (primitive) for an ask panel inside a hand-built SFC, mid-page or closing; set `variant="announcement"` for a loud mid-page announcement.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`closing-call-to-action-section`). Building an SFC by hand, needing slots, or nesting inside another band → this primitive.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`closing-call-to-action-section`). Building an SFC by hand, needing slots, or nesting inside another band: this primitive.
 - At the end of a marketing page or section, to carry the reader into signup, docs or sales.
 - Whenever a page needs one visually separated block whose whole job is the action.
 - Between two sections, as a mid-page ask that should not read as a new section header.
-- In `split`, when the ask has two paths of unequal weight — a primary one to start and a secondary one to talk to someone.
+- In `split`, when the ask has two paths of unequal weight: a primary one to start and a secondary one to talk to someone.
 - In `primary`, when the page ends on a single ask and the close should be the most lit band on the page, with benefits or proof running along its floor.
 - In `lead`, when the band's actions are peers and belong in one row, so an aside cell would have nothing of its own to carry.
 - In `announcement`, to announce a launch, programme or offer part-way down a marketing page, with its actions in a wide leading column and a short supporting note on a raised trailing column. Once per page.
 
 ## Do
 
-- `framed` decides who draws the rule. On, the band draws its own registration frame — vertical rules handed back to the column, a tick at its floor. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
+- `framed` decides who draws the rule. On, the band draws its own registration frame: vertical rules handed back to the column, a tick at its floor. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
 - Keep `title` to one line and one ask. A panel that poses two questions gets neither answered.
 - Put the controls in the `actions` slot; the panel lays them out as a row right after the copy from `md` up (a `--spacing-2xl` gap, never pushed to the far edge of a wide band, so the eye goes from the promise to its action); the copy takes a fixed measure (`--layout-measure-content`), so two panels stacked on a page start their actions at the same place whatever their headline length and stacks them full-width below it.
 - Lead with the primary action and keep secondary ones `outline` or `text`, so the panel has one obvious target.
 - Use `eyebrow` only when the panel needs naming out of context; the headline usually carries the ask on its own.
-- In `split`, `title` states the claim and `title-muted` states its consequence — one sentence in two tones, not two headlines. The band renders them as two spans of a single `h2`, so a screen reader reads one heading.
+- In `split`, `title` states the claim and `title-muted` states its consequence: one sentence in two tones, not two headlines. The band renders them as two spans of a single `h2`, so a screen reader reads one heading.
 - In `split`, put the primary control in `actions` and the secondary one in `aside`; each cell floors its own control, which is what gives the two a shared baseline. `actions` stretches its child full-width below `md`; `aside` stretches its child at every width, so a control drawn to size to its own content goes in a wrapper there.
-- In `lead`, every control goes in `actions` — they lay out as one row from `md` up and stack full-width below it. The copy column is capped at `--container-2xl` so the headline keeps a readable measure however wide the band runs.
-- `lead` sets the copy-to-actions gap at `--spacing-xl`, not the `--spacing-2xl` the other two use. In `split` that larger number is the _floor_ of a stretched cell — what pushes the control onto the band's bottom edge — and in `panel` the controls sit beside the copy from `md` up. In `lead` nothing stretches and nothing sits beside, so `--spacing-2xl` stops reading as a floor and starts reading as a hole.
+- In `lead`, every control goes in `actions`: they lay out as one row from `md` up and stack full-width below it. The copy column is capped at `--container-2xl` so the headline keeps a readable measure however wide the band runs.
+- `lead` sets the copy-to-actions gap at `--spacing-xl`, not the `--spacing-2xl` the other two use. In `split` that larger number is the _floor_ of a stretched cell (what pushes the control onto the band's bottom edge) and in `panel` the controls sit beside the copy from `md` up. In `lead` nothing stretches and nothing sits beside, so `--spacing-2xl` stops reading as a floor and starts reading as a hole.
 - In `primary`, the band is centred and carries `title` and `description` only; `eyebrow` and `titleMuted` are not drawn, so the headline stands alone over the texture.
 - `titleMuted` is drawn only in `split` and `lead`; `panel` and `announcement` set their headline through `module-header`, which takes one line, so they ignore it too. In development a `titleMuted` set on one of those three registers logs a console warning.
-- In `primary`, compose one `texture` into `background` — `pixelate` at `small` with `fade="bottom"` — and a `marquee` into `bottom`. The band moves the pixelate's resting pools out of frame and runs its two waves at triple gain and double pace, so the travelling bands carry the light instead of a still glow; keep the headline clear of the densest cells by leaving the band's own padding alone.
+- In `primary`, compose one `texture` into `background` (`pixelate` at `small` with `fade="bottom"`) and a `marquee` into `bottom`. The band moves the pixelate's resting pools out of frame and runs its two waves at triple gain and double pace, so the travelling bands carry the light instead of a still glow; keep the headline clear of the densest cells by leaving the band's own padding alone.
 - In `primary`, give the marquee enough claims that the loop never repeats inside one screen, and let the pass derive itself: an item pass runs three times slower per claim than a mark pass, because a claim is read.
-- Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame` — two frames draw two hairlines on the same edge.
+- Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame`: two frames draw two hairlines on the same edge.
 
 ## Don’t
 
-- To open a section with a headline and optional actions → use `module-header`, which draws a header rule rather than a panel.
-- For the page's leading statement and primary CTAs → use `hero`, whose `Hero.Title` owns the `h1`.
-- For a dismissible or time-bound notice inside the product → use `alert`.
-- For a close that sits quietly in the column → use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
-- For a plan's call to action inside pricing → use `pricing-card`, which owns its own action row.
+- To open a section with a headline and optional actions: use `module-header`, which draws a header rule rather than a panel.
+- For the page's leading statement and primary CTAs: use `hero`, whose `Hero.Title` owns the `h1`.
+- For a dismissible or time-bound notice inside the product: use `alert`.
+- For a close that sits quietly in the column: use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
+- For a plan's call to action inside pricing: use `pricing-card`, which owns its own action row.
 
 ## Related
 
@@ -3568,8 +3570,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none of its own — `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
-- ARIA: the headline is a real `h2` — rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announc…
+- Keyboard map: none of its own, `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
+- ARIA: the headline is a real `h2`, rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announce…
 
 ## Examples
 
@@ -3804,7 +3806,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Feature Item
 
-> One claim stated in three parts: a glyph, a short headline it shares a line with, and a sentence under them that explains it. It is the repeated unit of a marketing claim grid — the content of a cell, not the cell itself, so it carries no surface, no padding and no rules of its own and reads the same dropped into a `card-grid` cell, a `bento-grid` cell, or a column the page lays out by hand.
+> One claim stated in three parts: a glyph, a short headline it shares a line with, and a sentence under them that explains it. It is the repeated unit of a marketing claim grid: the content of a cell, not the cell itself, so it carries no surface, no padding and no rules of its own and reads the same dropped into a `card-grid` cell, a `bento-grid` cell, or a column the page lays out by hand.
 
 - Import: `import FeatureItem from '@aziontech/ui/feature-item'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -3827,12 +3829,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a tile with its own border and surface → keep the topic and put it in a `CardGrid.Cell`, which draws the frame and the fill.
-- For a claim that carries an eyebrow, a media region or a button → use `media-split`.
-- For the headline that opens the whole section → use `module-header`.
-- For a whole band of claims or links placed from page JSON → use `capability-grid-section`, which lays topics out for you.
-- For a measured figure with a unit → use `stats`.
-- For a console list row with media and actions → use `item`.
+- For a tile with its own border and surface: keep the topic and put it in a `CardGrid.Cell`, which draws the frame and the fill.
+- For a claim that carries an eyebrow, a media region or a button: use `media-split`.
+- For the headline that opens the whole section: use `module-header`.
+- For a whole band of claims or links placed from page JSON: use `capability-grid-section`, which lays topics out for you.
+- For a measured figure with a unit: use `stats`.
+- For a console list row with media and actions: use `item`.
 
 ## Related
 
@@ -3864,13 +3866,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-icon` mirrors whether a glyph is rendered, so a band can style the glyph-less case
 - `data-described` mirrors whether a description is rendered, from either the prop or the slot
 - `data-linked` present when the claim carries an `href`
-- The root element switches between `<a>` and `<div>` on the `href` data prop, never on an `as` string — so the whole claim is the target, not a control composed under it
+- The root element switches between `<a>` and `<div>` on the `href` data prop, never on an `as` string, so the whole claim is the target, not a control composed under it
 - A linked root is `relative` and lays an `::after` a `var(--spacing-xs)` beyond its top and bottom edges, so the target is the claim and a little air around it; the inline edges stay on the claim, so a claim that fills…
 - The heading element follows `headingLevel`; its size does not change with it
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the linked claim and `Enter` follows it — the anchor's own behaviour, no handler of our own.
+- Keyboard map: `Tab` reaches the linked claim and `Enter` follows it, the anchor's own behaviour, no handler of our own.
 - ARIA: both glyphs are decorative and carry `aria-hidden="true"` — the leading icon and the trailing arrow — so the link's accessible name is the headline and the sentence, the copy a reader sees.
 
 ## Examples
@@ -3901,7 +3903,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Hero
 
-> The opening band of a page: a full-bleed section spanning the whole viewport width whose copy is centered in a capped column, optionally filling one screen and optionally carrying a decorative backdrop behind it. It is the top layer of the page language and the owner of the page's first rule — the bottom hairline every column below it hangs from.
+> The opening band of a page: a full-bleed section spanning the whole viewport width whose copy is centered in a capped column, optionally filling one screen and optionally carrying a decorative backdrop behind it. It is the top layer of the page language and the owner of the page's first rule: the bottom hairline every column below it hangs from.
 
 - Import: `import HeroRoot from '@aziontech/ui/hero-root'`
 - Compound import (dot notation, not tree-shakeable): `import Hero from '@aziontech/ui/hero'`
@@ -3910,7 +3912,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - Use the Hero primitive only in a hand-built SFC that needs slots HeroSection does not offer.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`hero-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`hero`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`hero-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`hero`).
 - As the opening band of a marketing, hub or documentation page.
 - Whenever a band must span the window while its copy stays on the page's measure.
 - For any band that carries a decorative backdrop behind its content.
@@ -3923,20 +3925,20 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Put the backdrop in the `background` slot rather than on the band's own class: the slot renders beneath the content layer and is already marked decorative.
 - Turn `padded` off when the slotted content owns its block rhythm; the inline inset is not optional, because it is the band inset every band below also applies: the content column is the same box a `Container` of the same `maxWidth` draws (its frame line is the page boundary the bar above the band also reads), and the copy starts `--spacing-xl` inside it, on the same edge as a `Module` title and body below.
 - Set the band's air with `size`, never with a padded wrapper around the copy: `large` is the opening a page leads with, and the rhythm is the same above and below so the copy and the media sit on the band's vertical centre.
-- Keep `titleHighlight` to the opening phrase of the headline — it is the same sentence, only painted differently.
+- Keep `titleHighlight` to the opening phrase of the headline: it is the same sentence, only painted differently.
 - Put the calls to action in `Hero.Title`'s `actions` slot; it stacks them full-width on narrow screens, which is what makes a hero button a comfortable thumb target.
 - Set `mediaAlign="end"` when the media should close on the same vertical line as the frames below the band; leave it `center` when the media is a self-contained object that reads best balanced in its column.
 - Reach for `floorTexture` rather than wiring a texture into the `bottom` slot by hand: the window is a fixed cell, so the band already carries the ink and the horizontal falloff fitted to it, and a hand-fitted copy of that drifts.
-- Leave the `media` slot out entirely rather than filling it with decoration — a band with one column and a strong statement beats one with a stock image.
+- Leave the `media` slot out entirely rather than filling it with decoration: a band with one column and a strong statement beats one with a stock image.
 
 ## Don’t
 
-- For a marketing page opening placed from page JSON → use `hero-section` (or `hero-form-section` for a lead form).
-- For the framed column of bands below the opening → use `container`.
-- For one band inside that column → use `module`.
-- For a section header further down the page → use `module-header`, which renders an `h2`.
-- For a mid-page announcement → use `call-to-action` with `variant="announcement"`; for the closing ask → use `call-to-action`.
-- For a copy-and-media pairing that is not the page opening → use `media-split`.
+- For a marketing page opening placed from page JSON: use `hero-section` (or `hero-form-section` for a lead form).
+- For the framed column of bands below the opening: use `container`.
+- For one band inside that column: use `module`.
+- For a section header further down the page: use `module-header`, which renders an `h2`.
+- For a mid-page announcement: use `call-to-action` with `variant="announcement"`; for the closing ask: use `call-to-action`.
+- For a copy-and-media pairing that is not the page opening: use `media-split`.
 
 ## Related
 
@@ -3985,12 +3987,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Sub-components
 
-The root `Hero` owns the band — the full-bleed section, the capped column, the bottom rule, the backdrop and asset windows, and the one-screen height. `Hero.Title` owns the copy block placed in its default slot. There is no shared state between them: the band is a layout shell and the copy block is self-contained, so nothing is provided or injected and the consumer wires nothing. Member names mirror this component's anatomy; the band has no `data-state="open|closed"`, so it has no `Trigger` or `Content`.
+The root `Hero` owns the band: the full-bleed section, the capped column, the bottom rule, the backdrop and asset windows, and the one-screen height. `Hero.Title` owns the copy block placed in its default slot. There is no shared state between them: the band is a layout shell and the copy block is self-contained, so nothing is provided or injected and the consumer wires nothing. Member names mirror this component's anatomy; the band has no `data-state="open|closed"`, so it has no `Trigger` or `Content`.
 
-- `hero-title/hero-title.vue` — the page's leading statement: overline, `h1` with an optionally accented opening phrase, supporting paragraph and the actions row.
-  - Props: `title` (`string`, required) — headline of the page, rendered as the page's `h1`; `titleHighlight` (`string`, `''`) — opening phrase of the headline, painted in the brand accent, reading as one sentence with `title`; `description` (`string`, `''`) — supporting sentence under the headline, overridden by the default slot, running to the block's own width and set one step further from the headline than the rest of the block; `eyebrow` (`string`, `''`) — short uppercase overline rendered above the headline, always closed by the blinking cursor, wrapping to the block's width instead of overflowing it; `eyebrowPrefix` (`HeroTitleEyebrowPrefix` = `'' | '//' | '<>' | '</>'`, `''`) — mark set before the eyebrow label, empty renders the label alone; `align` (`HeroTitleAlign` = `'start' | 'center'`, `'start'`) — where the whole block aligns, at every width. `mobileAlign` (`HeroTitleAlign`, `undefined`) — where the whole block aligns below `md` only, where a band with `media` stacks the copy above it; unset, it follows `align`. `size` (`HeroTitleSize` = `'medium' | 'large'`, `'medium'`) — headline scale, medium steps one rung below large. `maxWidth` (`HeroTitleWidth` = `'lg' | 'xl' | '2xl' | '3xl' | '4xl'`, `'4xl'`) — width the whole block (headline, paragraph and actions) is capped at; beside a `media` slot the block is capped inside its half of the band. `sticky` (`boolean`, `false`) — keep the block pinned beneath the fixed chrome while the column beside it scrolls, from the large breakpoint up.
+- `hero-title/hero-title.vue`: the page's leading statement: overline, `h1` with an optionally accented opening phrase, supporting paragraph and the actions row.
+  - Props: `title` (`string`, required): headline of the page, rendered as the page's `h1`; `titleHighlight` (`string`, `''`): opening phrase of the headline, painted in the brand accent, reading as one sentence with `title`; `description` (`string`, `''`): supporting sentence under the headline, overridden by the default slot, running to the block's own width and set one step further from the headline than the rest of the block; `eyebrow` (`string`, `''`): short uppercase overline rendered above the headline, always closed by the blinking cursor, wrapping to the block's width instead of overflowing it; `eyebrowPrefix` (`HeroTitleEyebrowPrefix` = `'' | '//' | '<>' | '</>'`, `''`): mark set before the eyebrow label, empty renders the label alone; `align` (`HeroTitleAlign` = `'start' | 'center'`, `'start'`): where the whole block aligns, at every width. `mobileAlign` (`HeroTitleAlign`, `undefined`): where the whole block aligns below `md` only, where a band with `media` stacks the copy above it; unset, it follows `align`. `size` (`HeroTitleSize` = `'medium' | 'large'`, `'medium'`): headline scale, medium steps one rung below large. `maxWidth` (`HeroTitleWidth` = `'lg' | 'xl' | '2xl' | '3xl' | '4xl'`, `'4xl'`): width the whole block (headline, paragraph and actions) is capped at; beside a `media` slot the block is capped inside its half of the band. `sticky` (`boolean`, `false`): keep the block pinned beneath the fixed chrome while the column beside it scrolls, from the large breakpoint up.
   - Events: _none_.
-  - Slots: `default` — description body, replacing the `description` prop when provided; `actions` — the page's leading calls to action, stacked full-width while the title's container is narrower than `@2xs` (300 px, so a 390 px phone keeps the row and a 320 px one stacks) and laid out in a row from it.
+  - Slots: `default`: description body, replacing the `description` prop when provided; `actions`: the page's leading calls to action, stacked full-width while the title's container is narrower than `@2xs` (300 px, so a 390 px phone keeps the row and a 320 px one stacks) and laid out in a row from it.
 
 ## States
 
@@ -4006,7 +4008,7 @@ The root `Hero` owns the band — the full-bleed section, the capped column, the
 - The band is an `isolate` stacking context, so its layer order never leaks into the page.
 - Each asset window clips its slotted child, so an asset larger than the band shows only the part the window frames.
 - Texture behind text only: the backdrop (`data-slot="hero-backdrop"`, under the `texture` prop and the `background` slot) spans the content and the floor by default, so dots run under a console window or a command in t…
-- The backdrop sets `--texture-fade-lead: transparent`, so a `top` / `bottom` fade on the `texture` layer — or on a `texture` in the `background` slot — ramps in from zero at its leading edge as well as fading out: the opening band sits under the site header, and the texture must clear it. Outside a hero the same fades stay single
+- The backdrop sets `--texture-fade-lead: transparent`, so a `top` / `bottom` fade on the `texture` layer (or on a `texture` in the `background` slot) ramps in from zero at its leading edge as well as fading out: the opening band sits under the site header, and the texture must clear it. Outside a hero the same fades stay single
 - `data-floor` present when `floorTexture` paints the floor window.
 - The floor holds the `bottom` window and the `marquee` strip in one block, so a single ground covers both: `--hero-banner-floor-bg` (transparent by default) paints it, which is how a design plinths the floor a shade of…
 - The `marquee` strip stands on `--bg-canvas` edge to edge, so a `texture` backdrop or `background` slot never shows through the marks; a `--hero-banner-floor-bg` plinth replaces that ground so the floor still reads as…
@@ -4015,7 +4017,7 @@ The root `Hero` owns the band — the full-bleed section, the capped column, the
 
 ## Accessibility
 
-- Keyboard map: none — the band is not focusable; `Tab` order is decided entirely by the slotted content.
+- Keyboard map: none: the band is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the backdrop and the top asset window are wrapped `aria-hidden="true"` so decoration never reaches the accessibility tree.
 
 ## Examples
@@ -4266,20 +4268,20 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Place the wall inside a `registration-frame` (in a `module`, as every framed band is). The grid is `card-grid`'s `flush` frame: the surrounding frame draws the outer rules and the cells lay their right and bottom rules onto it.
 - Supply marks that read on the page's own surface. The component applies no colour filter, so a mark that only works on one theme will not work on both; brand-colour marks read on either. When the marks come from a registry that already places them per theme, render them through the `mark` slot and keep `items` as the list they are drawn from.
 - Set `shape: 'compact'` on a mark that is close to square (a roundel, a monogram) so it sits taller than the wordmarks beside it and all of them read at one visual weight.
-- Give every mark a real `alt` — the company name. A linked cell is announced as `linkLabel`, then that name ("Read story, Magalu").
+- Give every mark a real `alt`: the company name. A linked cell is announced as `linkLabel`, then that name ("Read story, Magalu").
 - Set `ariaLabel` so the group announces its purpose ("Clients running on Azion") instead of reading as an unnamed region.
 - Link a mark with `href` only when there is somewhere worth going, such as a case study; a wall of links to nowhere costs a reader a tab stop per cell. In an app with a client-side router, handle `item-click`: call `event.preventDefault()` and push `item.href`.
 - Put one statement in `aside`, not a second grid. The band's argument is _many customers, one of them talking_; two things of equal weight leave a reader with neither.
-- Give the wall exactly six marks when `aside` is filled — two full rows of three squares beside the statement, and three rows of two between `lg` and `xl` — and a multiple of six when it is not, so the last row is never ragged.
+- Give the wall exactly six marks when `aside` is filled (two full rows of three squares beside the statement, and three rows of two between `lg` and `xl`) and a multiple of six when it is not, so the last row is never ragged.
 - Reach for `variant: 'rectangle'` when the band names nine customers beside `aside`: three rows of three 3:2 cells at the height of the six-square wall. Nine is the count the rectangle wall is drawn for; without `aside` it runs six to a row like the square wall.
 
 ## Don’t
 
-- For a measured claim rather than a set of names → use `stats`.
-- For one customer's statement → use `quote`.
-- For a single brand mark, such as the product's own → use `brand`.
-- For a grid of described features rather than marks → use `feature-item` in a `card-grid`.
-- For a moving strip of many small marks, such as a tool stack → use `marquee`.
+- For a measured claim rather than a set of names: use `stats`.
+- For one customer's statement: use `quote`.
+- For a single brand mark, such as the product's own: use `brand`.
+- For a grid of described features rather than marks: use `feature-item` in a `card-grid`.
+- For a moving strip of many small marks, such as a tool stack: use `marquee`.
 
 ## Related
 
@@ -4315,7 +4317,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds th…
 - `data-shape` on the built image is `wide` or `compact`; `compact` sets the mark 32px tall instead of 20px (1.6 times a wordmark), so a square mark carries the same optical weight as the wordmarks beside it
 - A cell's mark is the `mark` slot's content when it is filled, and the image built from the item otherwise
-- Empty: when `items` is empty the wall renders no grid, so a page with no customers to name shows nothing rather than an empty frame — an `aside` given without items still renders, since a statement stands on its own
+- Empty: when `items` is empty the wall renders no grid, so a page with no customers to name shows nothing rather than an empty frame, an `aside` given without items still renders, since a statement stands on its own
 
 ## Accessibility
 
@@ -4788,7 +4790,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - Use MediaTabs (primitive) for claims on one side and the selected claim's media on the other.
-- For a run of peer claims that share one picture frame — three ways a platform is fast, four things a product does.
+- For a run of peer claims that share one picture frame: three ways a platform is fast, four things a product does.
 - When each claim needs a sentence of its own, not a bullet: the copy is the content and the media illustrates it.
 - As a product-page band that rewards watching but does not require it.
 
@@ -4803,9 +4805,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For one claim beside one picture → use `media-split`.
-- For questions and answers → use `faq`.
-- For switching a page's content between peer views the reader navigates → use `tabs`, which is a real ARIA tab set.
+- For one claim beside one picture: use `media-split`.
+- For questions and answers: use `faq`.
+- For switching a page's content between peer views the reader navigates: use `tabs`, which is a real ARIA tab set.
 
 ## Related
 
@@ -4928,28 +4930,28 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Use MediaTile for a scene above a run-in caption inside a grid cell.
 - For a row of three or four scenes that each need one sentence of explanation, laid out by `card-grid` in its `gap` register (`frame`) or its `divider` register (`plain`).
 - When the claim is a label for the picture above it (`AI workloads.`, `Middleware.`) rather than a section heading in its own right.
-- When the media should carry the page's frame language — hairline rules and corner marks — and the copy should not (`frame`).
+- When the media should carry the page's frame language (hairline rules and corner marks) and the copy should not (`frame`).
 - For a full-bleed band whose columns are separated by the grid's own hairlines, where a frame per cell would double every rule (`plain`).
 
 ## Do
 
-- End the lead with a full stop. It runs into the sentence that follows it, so the stop is what separates them — the component adds no punctuation of its own.
+- End the lead with a full stop. It runs into the sentence that follows it, so the stop is what separates them: the component adds no punctuation of its own.
 - Keep the lead to one or two words. It is a label for the panel above it, and a long lead swallows the first line of the sentence.
 - Give every tile in a band a caption of roughly the same length. The frames are equalised by the grid row; ragged captions are what make a band look uneven.
 - Reach for `padded` off when the media is an exported asset that already carries its own air, or when it should run to the cell's edges so a list or a table reads as continuing past them. A composed scene wants the inset.
 - Pair the register with the grid. `frame` belongs in `card-grid`'s `gap` register, whose gutters keep every frame its own; the `divider` register would rule the captions as well as the panels. `plain` belongs in the `divider` register, where the grid draws every rule and the tile fills its own background so the gap has something to show through.
 - Do not put a `frame` tile in a `divider` grid. The grid's hairline and the frame's rule then sit a padding apart, and the band reads as two competing grids.
-- Turn `fluid` on for a band whose scenes share one frame size, so every tile renders its scene at the same zoom whatever the column width. Scenes on different frames come out at different zooms under `fluid` — fix the frames, not the tiles.
-- Reach for `mediaScale` when a scene sits small or large on its canvas — a cluster of icon boxes drawn at its own size on the 592×300 frame reads as a speck in a tile. Set it per tile, so each scene in a band reaches the same visual height, and keep it at or under the value where the scene's widest edge meets the frame; anything past that is clipped.
+- Turn `fluid` on for a band whose scenes share one frame size, so every tile renders its scene at the same zoom whatever the column width. Scenes on different frames come out at different zooms under `fluid`: fix the frames, not the tiles.
+- Reach for `mediaScale` when a scene sits small or large on its canvas: a cluster of icon boxes drawn at its own size on the 592×300 frame reads as a speck in a tile. Set it per tile, so each scene in a band reaches the same visual height, and keep it at or under the value where the scene's widest edge meets the frame; anything past that is clipped.
 - Leave the media slot empty while a scene is still being drawn: the frame holds the tile's floor height, so the band keeps its rhythm instead of collapsing.
 
 ## Don’t
 
-- When the claim deserves a heading and a place in the document outline → use `feature-item`, which leads with a real `h2`/`h3`.
-- When the tile is a padded surface card with a glyph and a link → use `feature-item` in a `CardGrid.Cell`.
-- For one scene beside a block of copy across the full band → use `media-split`.
-- For a mosaic whose cells claim different numbers of columns → use `bento-grid`.
-- For the grid that lays the tiles out, or a framed cell that wraps media _and_ copy together → use `card-grid`.
+- When the claim deserves a heading and a place in the document outline: use `feature-item`, which leads with a real `h2`/`h3`.
+- When the tile is a padded surface card with a glyph and a link: use `feature-item` in a `CardGrid.Cell`.
+- For one scene beside a block of copy across the full band: use `media-split`.
+- For a mosaic whose cells claim different numbers of columns: use `bento-grid`.
+- For the grid that lays the tiles out, or a framed cell that wraps media _and_ copy together: use `card-grid`.
 
 ## Related
 
@@ -4988,8 +4990,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none — the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
-- ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading — the band's `module-header` carries the outline.
+- Keyboard map: none: the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
+- ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading, the band's `module-header` carries the outline.
 
 ## Examples
 
@@ -5021,7 +5023,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Quote
 
-> A single customer testimonial: the quotation, who said it, and optionally the mark of the company they said it for. It is the smallest unit of social proof on a marketing page, and it is deliberately one quote — a wall of them is a layout built from several of these, not a prop on one.
+> A single customer testimonial: the quotation, who said it, and optionally the mark of the company they said it for. It is the smallest unit of social proof on a marketing page, and it is deliberately one quote: a wall of them is a layout built from several of these, not a prop on one.
 
 - Import: `import Quote from '@aziontech/ui/quote'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -5031,26 +5033,26 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Use Quote for one testimonial.
 - To carry one customer statement inside a marketing section.
 - Whenever a claim the page makes is better made by the customer who verified it.
-- As the repeated unit of a testimonial row or grid, one instance per quote — in `inline`, where every cell carries equal weight.
+- As the repeated unit of a testimonial row or grid, one instance per quote: in `inline`, where every cell carries equal weight.
 - In `signed`, as a product page's own client sentence, usually beside that page's client marks.
 - In `highlight`, for the one quotation a page features above the others.
 
 ## Do
 
 - Keep `text` to one or two sentences. A testimonial that needs a paragraph is a case study, and belongs behind a link.
-- Give `name` the speaker and `job-title` their title and company — or, for an analyst report, the report and its date. The two lines are set in different inks, so passing one joined string collapses that distinction.
-- Quote verbatim. Do not add quotation marks to `text` — `signed` and `highlight` open on the component's own quotation glyph, sized to that register's measure, so a typed `"` doubles it; `inline` carries no glyph, because its unit is a claim inside a larger band.
+- Give `name` the speaker and `job-title` their title and company: or, for an analyst report, the report and its date. The two lines are set in different inks, so passing one joined string collapses that distinction.
+- Quote verbatim. Do not add quotation marks to `text`: `signed` and `highlight` open on the component's own quotation glyph, sized to that register's measure, so a typed `"` doubles it; `inline` carries no glyph, because its unit is a claim inside a larger band.
 - Give `logo` a company mark only. A person's likeness is `photo`, which only `highlight` draws.
-- Give `logo` a mark that carries its own contrast. It is drawn as-is — no filter, one URL, no per-theme swap — so a mark drawn in a single ink reads on one theme and disappears on the other. Use the `mark` slot instead when the mark is a component that owns its own theming.
-- Use `highlights` to lift the measured claim out of a quotation — the figure and what it measured (`86% faster load times`), not a whole clause. Every phrase must appear in `text` verbatim; the rest of the sentence recedes to the muted ink, so a quotation that highlights most of itself highlights nothing.
+- Give `logo` a mark that carries its own contrast. It is drawn as-is (no filter, one URL, no per-theme swap) so a mark drawn in a single ink reads on one theme and disappears on the other. Use the `mark` slot instead when the mark is a component that owns its own theming.
+- Use `highlights` to lift the measured claim out of a quotation: the figure and what it measured (`86% faster load times`), not a whole clause. Every phrase must appear in `text` verbatim; the rest of the sentence recedes to the muted ink, so a quotation that highlights most of itself highlights nothing.
 - Put a trailing control in `actions` rather than beside the quote. The band floors it, which is what keeps a row of quotes aligned on their controls whatever each quotation's length.
 
 ## Don’t
 
-- For a measured figure rather than a statement → use `stats`.
-- For an inline aside or callout inside documentation → use `doc-callout`.
-- For a dismissible or status message → use `alert`.
-- For a logo row with no quotation → compose the marks directly; a `quote` without `text` is not a logo wall.
+- For a measured figure rather than a statement: use `stats`.
+- For an inline aside or callout inside documentation: use `doc-callout`.
+- For a dismissible or status message: use `alert`.
+- For a logo row with no quotation: compose the marks directly; a `quote` without `text` is not a logo wall.
 
 ## Related
 
@@ -5128,14 +5130,14 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Quote Tabs
 
-> A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself — clicking a card brings that client's quotation in. It is the band a page reaches for when several customers have one strong sentence each and only one of them should be read at a time.
+> A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself, clicking a card brings that client's quotation in. It is the band a page reaches for when several customers have one strong sentence each and only one of them should be read at a time.
 
 - Import: `import QuoteTabs from '@aziontech/ui/quote-tabs'`
 - Category: marketing · Surface: site · Structure: monolithic
 
 ## When to use
 
-- Rendering page JSON, or you need a whole band with no custom content → the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`quote-tabs`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`quote-tabs`).
 - Use QuoteTabs in a hand-built SFC that needs the `#actions` slot.
 - To feature one client quotation at a time out of three to twelve peers, with every other client one click away on the wall below.
 - As a success-story band where the wall of customers and the quotation are the same content, not two lists.
@@ -5145,17 +5147,17 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Give the wall a full row: six clients fill it from `lg` up and three from below `sm`, so six or twelve leave no empty cell.
 - Give every item a `logo` in the client's own colours; it is drawn as-is on its card and in the featured quotation, so pick artwork that carries its own contrast on both themes. Without one, `mark` names a one-ink mark from the brand registry instead.
 - Let `clientName` default to the registry's label for `mark`; set it when the item has only a `logo`, or a client the registry does not carry. It is the card's accessible name, so it is never optional in practice.
-- Keep each quotation to one or two sentences, verbatim, without typed quotation marks — `quote` draws its own glyph. The panel holds the tallest quotation's height for all of them and floors the attribution and the `actions` control, so one much longer quotation opens a wide gap under every shorter one.
+- Keep each quotation to one or two sentences, verbatim, without typed quotation marks: `quote` draws its own glyph. The panel holds the tallest quotation's height for all of them and floors the attribution and the `actions` control, so one much longer quotation opens a wide gap under every shorter one.
 - Every card is a tab that features its client's quotation, so every item carries `text`. When the page has a quotation for only some clients, list only those: a logo with nothing to feature is not a tab. For a strip of client logos without quotations, use `logo-wall` (or `logo-wall-section` for one quotation beside the logos).
 - Keep each quotation readable inside `autoplayInterval`; raise the interval before shortening a verbatim quotation, and turn `autoplay` off when the band sits beside other moving content.
 
 ## Don’t
 
-- For one quotation on its own → use `quote` with `variant="highlight"`.
-- For a band of customer quotes the reader browses by client → use `client-quotes-section`.
-- For a wall whose cards link to each customer's story → use `logo-wall`.
-- For a moving strip of marks with no links → use `marquee`.
-- For switching a page's content between views → use `tabs`.
+- For one quotation on its own: use `quote` with `variant="highlight"`.
+- For a band of customer quotes the reader browses by client: use `client-quotes-section`.
+- For a wall whose cards link to each customer's story: use `logo-wall`.
+- For a moving strip of marks with no links: use `marquee`.
+- For switching a page's content between views: use `tabs`.
 
 ## Related
 
@@ -5191,7 +5193,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on each card
-- The band is two regions: the quotation panel on top, drawn as a `registration-frame` with all four corner marks and only its bottom rule — the seam it shares with the wall of client cards below it.
+- The band is two regions: the quotation panel on top, drawn as a `registration-frame` with all four corner marks and only its bottom rule, the seam it shares with the wall of client cards below it.
 - The wall is a `card-grid` of framed cells at 3:2, three columns below `lg` and six from `lg`, drawn from `--border-default`; each cell is one card
 - `data-active` marks the selected card; it sits on `--bg-selected` while the others rest on the plain surface
 - Hover paints `--bg-hover` as a `::before` ghost layer over a resting card; the selected card shows no ghost.
@@ -5569,7 +5571,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Architecture Tabs Section
 
-> The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section — the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`.
+> The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section (the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`.
 
 - Import: `import ArchitectureTabsSection from '@aziontech/ui/architecture-tabs-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -5586,8 +5588,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For features shown by an illustration each → use `feature-tabs-section`.
-- For a scroll-driven walkthrough → use `feature-scroll-section`.
+- For features shown by an illustration each: use `feature-tabs-section`.
+- For a scroll-driven walkthrough: use `feature-scroll-section`.
 
 ## Related
 
@@ -5615,7 +5617,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`; the active tab, its progress and the timer are owned by `media-tabs`
-- Empty: when `tabs` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tabs` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
 - The timer holds each tab for `autoplayInterval` milliseconds (owned by `media-tabs`)
 
@@ -5830,7 +5832,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Article Cards Section
 
-> A titled row of three linked article cards on one hairline frame grid with no gutter, stacking to one column on mobile. Each card is a single link: a 16:9 media cell holding the article's cover — or, when it has none, the client's mark in one flat ink that follows the theme — then the headline, the deck and a `meta` overline pinned to the foot.
+> A titled row of three linked article cards on one hairline frame grid with no gutter, stacking to one column on mobile. Each card is a single link: a 16:9 media cell holding the article's cover (or, when it has none, the client's mark in one flat ink that follows the theme) then the headline, the deck and a `meta` overline pinned to the foot.
 
 - Import: `import ArticleCardsSection from '@aziontech/ui/article-cards-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -5848,8 +5850,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For the full, filterable list of articles → use `article-index-section`.
-- For one featured article selected from a wall → use `article-highlight-section`.
+- For the full, filterable list of articles: use `article-index-section`.
+- For one featured article selected from a wall: use `article-highlight-section`.
 
 ## Related
 
@@ -5870,7 +5872,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`, `hover` (the card lifts to the raised surface and its media scales up), `focus-visible` (inset ring)
 - `data-align` mirrors the `align` prop and places the heading
-- Empty: when `items` is empty the band renders nothing — not the header, not the frame
+- Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
 - `anchor` sets the band's `id`; a card whose `target` is `_blank` links with `rel="noopener"`
 - A card title clamps to two lines (`line-clamp-2`); the clamp is visual only, so the full title stays in the accessibility tree, with no `title` attribute.
@@ -6478,8 +6480,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a config file or handler beside the claim → use `feature-scroll-section` with a `code` step.
-- For several capabilities, each with its own file → use `feature-scroll-section` with code items.
+- For a config file or handler beside the claim: use `feature-scroll-section` with a `code` step.
+- For several capabilities, each with its own file: use `feature-scroll-section` with code items.
 
 ## Related
 
@@ -6507,7 +6509,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`; the copy button and the button own their hover and focus states
 - The session window opens on a `Shell` label strip that holds the copy button, so the button never covers the first command line; long lines scroll sideways inside the window.
-- Empty: when neither `script` nor `session` is set the band renders nothing — not the header, not the frame
+- Empty: when neither `script` nor `session` is set the band renders nothing, not the header, not the frame
 - `script` draws the `console-mockup` `cli-terminal-start` or `cli-terminal-deploy` in a stage 18rem tall (24rem from `md` up); `data-entered` is set on the stage the first time a fifth of it is on screen, and the stage…
 - The header renders only when `title` is set
 
@@ -7458,8 +7460,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a screenshot with copy beside it — use `MediaSplitSection`.
-- For code — use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`.
+- For a screenshot with copy beside it: use `MediaSplitSection`.
+- For code: use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`.
 
 ## Related
 
@@ -7688,8 +7690,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For several lines or output — use `CodeBlock` or `CliTerminalSection`.
-- For an editable field — use `Input`.
+- For several lines or output: use `CodeBlock` or `CliTerminalSection`.
+- For an editable field: use `Input`.
 
 ## Related
 
@@ -7832,7 +7834,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Faq Section
 
-> The frequently asked questions band near the end of a landing page: the heading in the left column and the questions on the right, each answer closed until the reader opens it, one at a time. It is a page section — the site places it from a `{ _id: 'faq-section', props }` entry and binds `props` straight onto it — and it composes `module` and `faq`.
+> The frequently asked questions band near the end of a landing page: the heading in the left column and the questions on the right, each answer closed until the reader opens it, one at a time. It is a page section (the site places it from a `{ _id: 'faq-section', props }` entry and binds `props` straight onto it) and it composes `module` and `faq`.
 
 - Import: `import FaqSection from '@aziontech/ui/faq-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -7840,7 +7842,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - Use FaqSection for the questions band of a marketing page placed from page JSON (Markdown answers).
-- Rendering page JSON, or you need a whole band with no custom content → the section (`faq-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`faq`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`faq-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`faq`).
 - To answer the handful of questions a reader still has before the closing call to action.
 
 ## Do
@@ -7852,8 +7854,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For answers that need content beyond paragraphs, bullet lists and inline links (tables, images, code) → compose `faq` with its `answer` slot.
-- For a single highlighted question with an action → use `call-to-action`.
+- For answers that need content beyond paragraphs, bullet lists and inline links (tables, images, code): compose `faq` with its `answer` slot.
+- For a single highlighted question with an action: use `call-to-action`.
 
 ## Related
 
@@ -7940,12 +7942,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Four to six items; the stack needs enough steps to earn the scroll.
 - Give every item a `scene`, a `code` sample or an `illustration`; it is the pinned picture on large screens and the tile media on small ones. On a product page prefer a `scene` naming a `ConsoleMockup` (`{ component: 'ConsoleMockup', props: { name } }`): it shows the console itself. Give a workload screen (`workloads-list`, `workload-topology`, `workload-domains`, `workload-rollout-rows`) `width: 600` so it fills the pinned pane near its true size; at its own 860 design width it shrinks to about two thirds and its table text cannot be read.
 - Describe illustration scenes as pictures of the product; only a `ConsoleMockup` scene is the console itself.
-- Keep `action` to a short label such as "Docs" — it sits under the step copy at the small size.
+- Keep `action` to a short label such as "Docs": it sits under the step copy at the small size.
 
 ## Don’t
 
-- For three reasons with no scroll story → use `feature-tiles-section`.
-- In a hand-built SFC that needs its own media slot → use `media-scroll` directly.
+- For three reasons with no scroll story: use `feature-tiles-section`.
+- In a hand-built SFC that needs its own media slot: use `media-scroll` directly.
 
 ## Related
 
@@ -7975,7 +7977,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell.
 - The server renders both layouts (CSS shows the right one); once mounted only the layout that matches the width stays in the document, so the band never carries two copies of every scene and illustration
-- Empty: when `items` is empty the band renders nothing — not the header, not the frames
+- Empty: when `items` is empty the band renders nothing, not the header, not the frames
 - Media: an item's `scene` wins over its `code`, which wins over its `illustration`; a `code` sample is a one-file `code-block` with line numbers, typed in once in the stack and loaded on demand; in the stack the scene…
 
 ## Accessibility
@@ -8085,8 +8087,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For architectures drawn as diagrams across the full width → use `architecture-tabs-section`.
-- For a scroll-driven walkthrough of more features → use `feature-scroll-section`.
+- For architectures drawn as diagrams across the full width: use `architecture-tabs-section`.
+- For a scroll-driven walkthrough of more features: use `feature-scroll-section`.
 
 ## Related
 
@@ -8118,9 +8120,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`; the active tab, its progress and the timer are owned by `media-tabs`
-- Empty: when `tabs` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tabs` is empty the band renders nothing, not the header, not the frame
 - The frame draws no rule of its own under the tabs: the tab cells close the band with their own bottom rules, so the frame adds its bottom rule only when the under-frame link follows them
-- The header renders only when `title` is set; the action renders only when `primaryAction` is set — as a secondary `button` in the header, or as a `link` under the frame when there is no header
+- The header renders only when `title` is set; the action renders only when `primaryAction` is set: as a secondary `button` in the header, or as a `link` under the frame when there is no header
 - Media per tab: its `code` wins, then the band `scene`, then its `illustration`; when any tab carries `code` the stage grows from 24rem to 30rem and draws the pixelate texture, and an open tab's code lines rise in (own…
 
 ## Accessibility
@@ -8188,7 +8190,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Feature Tiles Section
 
-> The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a registry illustration above a short heading and a sentence. It is a page section — the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile` and `illustration`.
+> The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product'…
 
 - Import: `import FeatureTilesSection from '@aziontech/ui/feature-tiles-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -8201,13 +8203,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Do
 
 - Match the tile count to the variant: four tiles for `artwork`, three for `illustrated`.
-- Give a tile its art as `illustration`, a name of the illustration registry; a tile without one renders without a picture. `scale` sizes the illustration in its frame.
+- Give a tile its picture as `widget`, a `ConsoleMockup` name (a product fragment reads best at the tile's size); `illustration`, a name of the illustration registry, is the deprecated fallback. A tile without either renders without a picture. `scale` sizes the illustration in its frame and does not apply to a widget.
 - Leave `title` empty to drop the header when the band sits under a hero that already states it; set `anchor` when a link above scrolls to the band.
 
 ## Don’t
 
-- For linked use cases or a grid of claims without pictures → use `capability-grid-section`.
-- For a scroll-driven walkthrough with one screen per feature → use `feature-scroll-section`.
+- For linked use cases or a grid of claims without pictures: use `capability-grid-section`.
+- For a scroll-driven walkthrough with one screen per feature: use `feature-scroll-section`.
 
 ## Related
 
@@ -8222,19 +8224,22 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
 | `title` | `string` | `''` | false | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty. |
 | `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `tiles` | `FeatureTilesSectionTile[]` | `[]` | false | The tiles rendered as frame cells, in order; each is `{ title, description, illustration?, scale? }` where `illustration` is a registry name drawn fluid above the caption, and `scale` its media scale. |
+| `tiles` | `FeatureTilesSectionTile[]` | `[]` | false | The tiles rendered as frame cells, in order; each is `{ title, description, widget?, illustration?, scale? }` where `widget` is a `ConsoleMockup` name drawn above the caption, `illustration` a registry name drawn fluid above the caption when there is no widget, and `scale` the illustration's media scale. |
 
 ## Assets
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the column count and the frame marks
-- Empty: when `tiles` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tiles` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
-- A tile without an `illustration` renders without media; in the `artwork` layout an illustration is drawn in a 170:128 frame at the tile's width
+- Media precedence per tile: `widget`, then `illustration`; a tile with neither renders without media.
+- A widget plays its beat while the pointer is over its tile (`hover`), and shows its finished state on touch and under reduced motion (owned by `console-mockup`); it draws no collaborator cursor (`cursor` off), so the…
 
 ## Accessibility
 
@@ -8274,7 +8279,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-1 more example(s) in [components/feature-tiles-section.md](components/feature-tiles-section.md).
+2 more example(s) in [components/feature-tiles-section.md](components/feature-tiles-section.md).
 
 ---
 
@@ -8424,8 +8429,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a newsletter sign-up with one email field → use `newsletter-section`.
-- For an opening band with calls to action and no form → use `hero-section`, which takes every other marketing page opening.
+- For a newsletter sign-up with one email field: use `newsletter-section`.
+- For an opening band with calls to action and no form: use `hero-section`, which takes every other marketing page opening.
 
 ## Related
 
@@ -9410,7 +9415,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Logo Wall Section
 
-> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section — the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
+> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section (the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
 
 - Import: `import LogoWallSection from '@aziontech/ui/logo-wall-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -9430,8 +9435,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For several quotes in turn → use `client-quotes-section`.
-- For marks with photos and stories in a mosaic → use `client-mosaic-section`.
+- For several quotes in turn: use `client-quotes-section`.
+- For marks with photos and stories in a mosaic: use `client-mosaic-section`.
 
 ## Related
 
@@ -9832,6 +9837,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Four short `claims`; they are chips, not sentences. Give a claim as `{ label, mobile: false }` to keep it to the medium breakpoint and up when the phone band has room for fewer chips.
 - Two to four `outcomes`: the floor sets one column per entry, so it closes the grid; a fifth entry wraps to a second row.
 - Three `benefits` (or six), each a short `title`, a `description` and a required `icon` (an Azion icon class) that leads the topic; each renders as a topic with its title as an `h3`.
+- Three `benefits` on the `globe` layout, one for each spot on the stage (top start, middle end, bottom start); they rotate every `autoplayInterval` milliseconds, so keep each description to one or two sentences.
+- Give the `globe` layout two to four `outcomes` to close it with the client figures and their marks under the stage, as on the `outcomes` floor; the benefits stay in the cards.
 - Four `stats` on the `stats` floor, each a `value` and a `label`, with an optional `prefix` and `suffix`.
 - Give the band an `anchor` when a page links to it with a `#hash`.
 - Leave `logo` out of an outcome when the site shows the figure alone; the cell then renders no mark row.
@@ -9839,26 +9846,28 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For figures alone, without the map band → use `stats-section`.
-- For a logo wall with one quote → use `logo-wall-section`.
+- For figures alone, without the map band: use `stats-section`.
+- For a logo wall with one quote: use `logo-wall-section`.
 
 ## Related
 
-`network-map`, `quote` / `feature-item`, `stats`.
+`network-map`, `quote` / `feature-item`, `stats`, `assets/spinning-globe`, `article-highlight-section` / `quote-tabs`.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `variant` | `NetworkSectionVariant` | `'outcomes'` | false | Which floor closes the band: `outcomes` renders the client quotes, `benefits` the benefit topics on up to three columns, `stats` the headline figures. |
+| `variant` | `NetworkSectionVariant` | `'outcomes'` | false | Which layout the band takes: `outcomes` closes the map band with the client quotes, `benefits` with the benefit topics on up to three columns, `stats` with the headline figures; `globe` is the reach layout, a centered title over a turning globe with the benefits shown one at a time, closed by the outcomes floor when there are outcomes. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `eyebrow` | `string` | `''` | false | Eyebrow above the headline. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the small section title as its `h2`; the band renders nothing when empty. |
+| `title` | `string` | `''` | false | Headline of the band, rendered by the small section title as its `h2` (the large centered one on the `globe` layout); the band renders nothing when empty. |
+| `description` | `string` | `''` | false | Supporting sentence under the headline on the `globe` layout. |
 | `claimsEyebrow` | `string` | `''` | false | Eyebrow-set line above the claims. |
 | `claims` | `(string \| NetworkSectionClaim)[]` | `[]` | false | Short figures rendered as chips under the claims eyebrow, in order; each is a string or `{ label, mobile? }`, where `mobile: false` hides the chip below the medium breakpoint. |
-| `outcomes` | `NetworkSectionOutcome[]` | `[]` | false | Client results for the `outcomes` floor, in order, one column each up to four; each is `{ logo?, logoAlt?, logoTreatment?, text, highlights? }` where `logo` is the mark URL (the cell renders no mark without it), `logoAlt` names the client, `logoTreatment` is `'monochrome'` or `'color'` (`ThirdPartyLogoTreatment` without `knockout`), and `highlights` are the phrases of `text` set in the accent. |
-| `benefits` | `NetworkSectionBenefit[]` | `[]` | false | Topics for the `benefits` floor, in order, on up to three columns balanced so every row is full; each is `{ title, description, icon }`, rendered as a topic led by its glyph whose title is an `h3`. |
+| `outcomes` | `NetworkSectionOutcome[]` | `[]` | false | Client results for the `outcomes` floor, in order, one column each up to four, which also closes the `globe` layout under its stage; each is `{ logo?, logoAlt?, logoTreatment?, text, highlights? }` where `logo` is the mark URL (the cell renders no mark without it), `logoAlt` names the client, `logoTreatment` is `'monochrome'` or `'color'` (`ThirdPartyLogoTreatment` without `knockout`), and `highlights` are the phrases of `text` set in the accent. |
+| `benefits` | `NetworkSectionBenefit[]` | `[]` | false | Topics for the `benefits` floor, in order, on up to three columns balanced so every row is full, and the cards the `globe` layout shows one at a time; each is `{ title, description, icon }`, rendered as a topic led by its glyph whose title is an `h3`. |
 | `stats` | `NetworkSectionStat[]` | `[]` | false | Figures for the `stats` floor, in order, rendered by `stats`; each is `{ value, label, prefix?, suffix? }`. |
+| `autoplayInterval` | `number` | `4500` | false | Milliseconds each card stays on the `globe` layout before the next one replaces it. |
 
 ## Assets
 
@@ -9867,7 +9876,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`
-- `data-variant` mirrors the `variant` prop and selects the floor (`outcomes`, `benefits` or `stats`)
+- `data-variant` mirrors the `variant` prop and selects the layout (`outcomes`, `benefits`, `stats` or `globe`)
+- Globe layout props: it draws `eyebrow`, `title`, `description`, `benefits`, `outcomes` and `autoplayInterval`, and ignores `claimsEyebrow`, `claims` and `stats`; the outcomes close the band under the stage as the `out…
+- Globe stage: the globe enters (fades in and grows from 96 %) once a fifth of the stage is on screen, carrying `data-in-view`, and loses it when the stage leaves the screen entirely; it turns one full turn every 40 sec…
+- Globe cards: one benefit card at a time, keyed by its title; `data-spot` (`0`, `1` or `2`, the card index modulo 3) places it from the large breakpoint up: top start, middle end, bottom at 16 % from the start; the car…
+- Autoplay: with two benefits or more and no reduced-motion preference, `data-autoplay` is set on the stage while the rotation runs; an outlined small `IconButton` at the stage's top end ("Pause rotation" / "Resume rota…
+- One benefit: its card shows at the first spot and stays; there is no rotation and no pause control
+- Globe layout with no `benefits`: the stage renders the globe alone, with no card and no pause control
 - Empty: when `title` is empty the band renders nothing; when the selected floor's array is empty the band renders without a floor
 - An outcome without `logo` renders its quote with no mark row
 - The `benefits` floor is `card-grid`'s `balanced` layout with `columns: 3`, so three benefits fill one row and four split 2 × 2; every benefit is a `feature-item` with an `h3`, led by its `icon` glyph
@@ -9878,8 +9893,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Keyboard map: none.
+- Keyboard map: none on the outcomes, benefits and stats layouts; on the `globe` layout `Tab` reaches the pause control and `Enter` / `Space` toggles it.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the headline is the section title's `h2`; the claims are a real list; the maps are decorative and hidden from assistive technology by `network-map`; e…
+- Globe layout: the globe canvas is decorative and hidden from assistive technology.
 
 ## Examples
 
@@ -9967,9 +9983,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a close on one or two link actions or a command → use `closing-call-to-action-section`.
-- For a close that lists deployable templates → use `template-gallery-section` with `closing`.
-- For a lead form with several fields → use `hero-form-section`.
+- For a close on one or two link actions or a command: use `closing-call-to-action-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For a lead form with several fields: use `hero-form-section`.
 
 ## Related
 
@@ -10060,7 +10076,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Photo Marquee Section
 
-> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header` and `registration-frame`.
+> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section (the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header` and `registration-frame`.
 
 - Import: `import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -10077,7 +10093,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For quotes → use `recognition-marquee-section`.
+- For quotes: use `recognition-marquee-section`.
 
 ## Related
 
@@ -10104,7 +10120,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Accessibility
 
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
-- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once — the duplicate copy is `aria-hidden` with empty `alt`.
+- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once: the duplicate copy is `aria-hidden` with empty `alt`.
 
 ## Examples
 
@@ -10306,7 +10322,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Platform Directory Section
 
-> A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section — the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
+> A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section (the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
 
 - Import: `import PlatformDirectorySection from '@aziontech/ui/platform-directory-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -10327,9 +10343,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a handful of icon-led use cases → use `customer-use-cases-section`.
-- For a site-wide navigation menu → use `navigation-menu`.
-- Inside another band's cell → compose `link-directory` directly.
+- For a handful of icon-led use cases: use `customer-use-cases-section`.
+- For a site-wide navigation menu: use `navigation-menu`.
+- Inside another band's cell: compose `link-directory` directly.
 
 ## Related
 
@@ -10353,7 +10369,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - No empty cell: a single group spans the whole row (`data-span="full"`), and with three groups the third spans both columns between the small and the large breakpoints (`data-span="pair"`), so the rule colour never sho…
 - Header: with a `title`, the section title renders the eyebrow and the description that are set around the headline; without one, no header renders
 - Anchor: the root carries `id` = `anchor` when set, with a scroll margin so a `#hash` jump clears a sticky header
-- Empty: when no group carries a linked item the band renders nothing — not the header, not the frame
+- Empty: when no group carries a linked item the band renders nothing, not the header, not the frame
 
 ## Accessibility
 
@@ -10455,8 +10471,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- To compare plans or support tiers feature by feature → use `plan-comparison-section`.
-- To compare Azion with one competitor → use `competitor-comparison-section`.
+- To compare plans or support tiers feature by feature: use `plan-comparison-section`.
+- To compare Azion with one competitor: use `competitor-comparison-section`.
 
 ## Related
 
@@ -11165,8 +11181,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For the Console's application header → use `app-header` directly.
-- For an in-page list of links → use `navigation-menu` or `sidebar-menu` directly.
+- For the Console's application header: use `app-header` directly.
+- For an in-page list of links: use `navigation-menu` or `sidebar-menu` directly.
 
 ## Related
 
@@ -11450,7 +11466,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Stats Section
 
-> The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section — the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
+> The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section (the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
 
 - Import: `import StatsSection from '@aziontech/ui/stats-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -11458,7 +11474,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## When to use
 
 - Use StatsSection for a band of proof figures placed from page JSON.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`stats-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`stats`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`stats-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`stats`).
 - To state reach, scale or results in three to five figures right after a hero or a claim.
 
 ## Do
@@ -11468,8 +11484,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For figures that need a quote or a logo beside them → use `network-section` or `logo-wall-section`.
-- For a single figure inside another band → use `stats` directly.
+- For figures that need a quote or a logo beside them: use `network-section` or `logo-wall-section`.
+- For a single figure inside another band: use `stats` directly.
 
 ## Related
 
@@ -11490,7 +11506,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`
 - Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
-- Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
+- Empty: when `items` is empty the band renders nothing, a proof band with nothing to prove is absent from the page
 
 ## Accessibility
 
@@ -11777,7 +11793,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Subject Grid Section
 
-> A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid's last row so the grid ends without an empty cell. It is a page section — the site places it from a `{ _id: 'subject-grid-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `module`, `registration-frame`, `card-grid`, `call-to-action` and `button` rather than owning any anatomy of its own.
+> A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid's last row so the grid ends without an empty cell. It is a page section (the site places it from a `{ _id: 'subject-grid-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `registration-frame`, `card-grid`, `call-to-action` and `button` rather than owning any anatomy of its own.
 
 - Import: `import SubjectGridSection from '@aziontech/ui/subject-grid-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -11795,9 +11811,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Don’t
 
-- For a grid of features with artwork → use `feature-tiles-section`.
-- For a filterable list of rows → use `listing-index-section`.
-- Inside another band's cell → compose `registration-frame` and `call-to-action` directly.
+- For a grid of features with artwork: use `feature-tiles-section`.
+- For a filterable list of rows: use `listing-index-section`.
+- Inside another band's cell: compose `registration-frame` and `call-to-action` directly.
 
 ## Related
 
@@ -11816,7 +11832,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`
 - Three columns from the large breakpoint, one below the small one, on `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count %…
-- Empty: when no subject carries a title and a linked article the band renders nothing — not the grid, not the closing cell
+- Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
 ## Accessibility
 

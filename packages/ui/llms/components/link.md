@@ -1,6 +1,6 @@
 # Link
 
-> Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI — Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
+> Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
 
 - Import: `import Link from '@aziontech/ui/link'`
 - Category: navigation · Surface: app · Structure: monolithic
@@ -25,14 +25,15 @@
 
 ## Don’t
 
-- An action that changes something instead of navigating → use `button`.
-- A text action that runs something instead of navigating → use `button` with `variant="link"`.
+- An action that changes something instead of navigating: use `button`.
+- A text action that runs something instead of navigating: use `button` with `variant="link"`.
+- A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — set `href` when a link must look like a button.
-- [breadcrumb](breadcrumb.md) — a trail of links for hierarchical location.
+- [button](button.md): set `href` when a link must look like a button.
+- [breadcrumb](breadcrumb.md): a trail of links for hierarchical location.
 
 ## Props
 

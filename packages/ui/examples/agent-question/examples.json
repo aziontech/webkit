@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The agent pauses to ask which environment to use: the reader picks an option and submits, or skips; the card then keeps the answer in the thread as text.",
+      "summary": "Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.",
       "file": "default.vue"
     },
     {
       "name": "Types",
-      "summary": "The three answer controls: a choice between options, a one-line text answer, and a yes-or-no confirm whose buttons say what each answer does; every submit button names its outcome.",
+      "summary": "The answer controls: a choice between option cards, a choice that takes several answers (`multiple`, checkboxes), a one-line text answer, and a yes-or-no confirm whose buttons say what each answer does; every submit button names its outcome.",
       "file": "types.vue"
     },
     {

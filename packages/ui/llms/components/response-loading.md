@@ -1,6 +1,6 @@
 # Response Loading
 
-> Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text — `Generating a response`, `Loading list of workloads` — paired with three pulsing dots (`inline`, for text) or an indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.
+> Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads` paired with three pulsing dots (`inline`, for text) or an indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.
 
 - Import: `import ResponseLoading from '@aziontech/ui/response-loading'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -20,16 +20,16 @@
 
 ## Don’t
 
-- Model reasoning with a trace → `reasoning`.
-- Loading a page or table of product data → `skeleton`, `spinner`, `progress`.
-- Determinate progress → `progress`.
+- Model reasoning with a trace: `reasoning`.
+- Loading a page or table of product data: `skeleton`, `spinner`, `progress`.
+- Determinate progress: `progress`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chat-message](chat-message.md) — renders this while `pending`.
-- [progress](progress.md) — the indeterminate bar it draws.
-- [reasoning](reasoning.md) — thinking with a trace.
+- [chat-message](chat-message.md): renders this while `pending`.
+- [progress](progress.md): the indeterminate bar it draws.
+- [reasoning](reasoning.md): thinking with a trace.
 
 ## Props
 
@@ -52,7 +52,7 @@ _None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed 
 - Visible focus: nothing focusable.
 - Keyboard map: none.
 - ARIA: `role="status"` (polite) holds the visible text; dots and bar are `aria-hidden`. Loading is always conveyed in text, not only in motion.
-- Reduced motion: dots stop pulsing; the bar stops sweeping.
+- Reduced motion: dots stop pulsing; the text stops shimmering; the bar stops sweeping.
 
 ## Right-to-left
 

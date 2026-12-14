@@ -14,7 +14,7 @@
     },
     {
       "name": "LongThread",
-      "summary": "Twelve turns that overflow the log: it opens at the newest message, stops following when the reader scrolls up, and the round Scroll to the latest message button above the floating composer brings them back.",
+      "summary": "A working chat that overflows the log: answers that reason, call a tool, run steps and cite sources, a composer that sends and streams a reply you can stop, and follow-up suggestions. It opens at the newest message, stops following when the reader scrolls up, and the Jump to latest pill brings them back.",
       "file": "long-thread.vue"
     },
     {

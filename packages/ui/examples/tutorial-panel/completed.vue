@@ -46,7 +46,8 @@
       <TutorialPanel>
         <template #completion>
           <Link
-            href="#feedback"
+            href="https://example.com/tutorials/feedback"
+            target="_blank"
             label="Tell us how this tutorial went"
             size="small"
           />

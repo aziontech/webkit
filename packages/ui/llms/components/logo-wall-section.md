@@ -1,6 +1,6 @@
 # Logo Wall Section
 
-> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section — the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
+> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section (the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
 
 - Import: `import LogoWallSection from '@aziontech/ui/logo-wall-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -21,14 +21,14 @@
 
 ## Don’t
 
-- For several quotes in turn → use `client-quotes-section`.
-- For marks with photos and stories in a mosaic → use `client-mosaic-section`.
+- For several quotes in turn: use `client-quotes-section`.
+- For marks with photos and stories in a mosaic: use `client-mosaic-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [logo-wall](logo-wall.md) — the wall the marks are laid in, with the quote in its aside.
-- [third-party-logo](third-party-logo.md) — draws every mark (the wall's and the quote's) right on both themes.
+- [logo-wall](logo-wall.md): the wall the marks are laid in, with the quote in its aside.
+- [third-party-logo](third-party-logo.md): draws every mark (the wall's and the quote's) right on both themes.
 
 ## Props
 
@@ -58,8 +58,8 @@
 - Keyboard map: `Tab` moves between mark links and the action; `Enter` follows.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the wall is `logo-wall`'s own list named by `ariaLabel`; every mark is a `ThirdPartyLogo` (`role="img"`) named by the client `name`, announced once even when a light/dark pair renders; the quote is a `blockquote` signed by its author. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components; marks follow the theme through their treatment.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — each mark link spans its wall cell.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion.
+- Touch target ≥40×40 px: each mark link spans its wall cell.
 
 ## Right-to-left
 

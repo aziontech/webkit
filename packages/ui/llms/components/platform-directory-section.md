@@ -1,6 +1,6 @@
 # Platform Directory Section
 
-> A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section — the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
+> A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section (the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
 
 - Import: `import PlatformDirectorySection from '@aziontech/ui/platform-directory-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -22,15 +22,15 @@
 
 ## Don’t
 
-- For a handful of icon-led use cases → use `customer-use-cases-section`.
-- For a site-wide navigation menu → use `navigation-menu`.
-- Inside another band's cell → compose `link-directory` directly.
+- For a handful of icon-led use cases: use `customer-use-cases-section`.
+- For a site-wide navigation menu: use `navigation-menu`.
+- Inside another band's cell: compose `link-directory` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [link-directory](link-directory.md) — the named navigation landmark whose columns and rows this band fills.
-- [module-header](module-header.md) — the headline over the directory.
+- [link-directory](link-directory.md): the named navigation landmark whose columns and rows this band fills.
+- [module-header](module-header.md): the headline over the directory.
 
 ## Props
 
@@ -50,7 +50,7 @@
 - No empty cell: a single group spans the whole row (`data-span="full"`), and with three groups the third spans both columns between the small and the large breakpoints (`data-span="pair"`), so the rule colour never shows through a missing column
 - Header: with a `title`, the section title renders the eyebrow and the description that are set around the headline; without one, no header renders
 - Anchor: the root carries `id` = `anchor` when set, with a scroll margin so a `#hash` jump clears a sticky header
-- Empty: when no group carries a linked item the band renders nothing — not the header, not the frame
+- Empty: when no group carries a linked item the band renders nothing, not the header, not the frame
 
 ## Accessibility
 
@@ -58,8 +58,8 @@
 - Keyboard map: `Tab` moves through the product links in reading order; `Enter` follows one. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the directory is `link-directory`'s `nav`, named by `ariaLabel` (or the title when `ariaLabel` is empty), and each column's overline heading names its list of rows.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px — each row is a full-width link taller than 40 px.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px: each row is a full-width link taller than 40 px.
 
 ## Right-to-left
 

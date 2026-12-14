@@ -1,6 +1,6 @@
 # Cli Terminal Section
 
-> The Azion CLI band of a product page: a horizontal section title with one outlined button, over a terminal on the pixelate texture that runs off the frame's bottom rule. The terminal is either a recorded Azion CLI session typed live by a `console-mockup` (`script`), in a fixed-height stage that rises in when it scrolls into view, or a static session whose lines enter one after another (`session`). It is a page section — the site places it from a `{ _id: 'cli-terminal-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `button`, `registration-frame`, `texture`, `console-mockup` and `code-block`.
+> The Azion CLI band of a product page: a horizontal section title with one outlined button, over a terminal on the pixelate texture that runs off the frame's bottom rule. The terminal is either a recorded Azion CLI session typed live by a `console-mockup` (`script`), in a fixed-height stage that rises in when it scrolls into view, or a static session whose lines enter one after another (`session`). It is a page section (the site places it from a `{ _id: 'cli-terminal-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `button`, `registration-frame`, `texture`, `console-mockup` and `code-block`.
 
 - Import: `import CliTerminalSection from '@aziontech/ui/cli-terminal-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -20,14 +20,14 @@
 
 ## Don’t
 
-- For a config file or handler beside the claim → use `feature-scroll-section` with a `code` step.
-- For several capabilities, each with its own file → use `feature-scroll-section` with code items.
+- For a config file or handler beside the claim: use `feature-scroll-section` with a `code` step.
+- For several capabilities, each with its own file: use `feature-scroll-section` with code items.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [code-block](code-block.md) — the terminal session the band shows.
-- [feature-scroll-section](feature-scroll-section.md) — the walkthrough whose steps can each pin a code sample (`code`).
+- [code-block](code-block.md): the terminal session the band shows.
+- [feature-scroll-section](feature-scroll-section.md): the walkthrough whose steps can each pin a code sample (`code`).
 
 ## Props
 
@@ -51,7 +51,7 @@
 
 - Visual states: `default`; the copy button and the button own their hover and focus states
 - The session window opens on a `Shell` label strip that holds the copy button, so the button never covers the first command line; long lines scroll sideways inside the window.
-- Empty: when neither `script` nor `session` is set the band renders nothing — not the header, not the frame
+- Empty: when neither `script` nor `session` is set the band renders nothing, not the header, not the frame
 - `script` draws the `console-mockup` `cli-terminal-start` or `cli-terminal-deploy` in a stage 18rem tall (24rem from `md` up); `data-entered` is set on the stage the first time a fifth of it is on screen, and the stage rises, grows and fades in. The widget types its session while on screen and shows its finished state under reduced motion (owned by `console-mockup`). Without `script` the `session` renders as a `code-block`
 - The header renders only when `title` is set
 
@@ -61,7 +61,7 @@
 - Keyboard map: `Tab` reaches the button and the copy button; `Enter` follows the button.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; the copy button is named by `copyAriaLabel`; the `script` terminal is an `aria-hidden` picture of the console (owned by `console-mockup`), so the headline carries the meaning. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `code-block` and `button`.
-- `motion-reduce:transition-none` — the `script` stage's entrance is skipped under reduced motion and the stage is drawn at rest; the session's line entrance is owned by `code-block` and draws at once under reduced motion.
+- `motion-reduce:transition-none`: the `script` stage's entrance is skipped under reduced motion and the stage is drawn at rest; the session's line entrance is owned by `code-block` and draws at once under reduced motion.
 - Touch target ≥40×40 px: the large button.
 
 ## Examples

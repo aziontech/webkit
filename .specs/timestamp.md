@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 8de2f84a9cb368ad8ceff34f02b4655b82a46853884971950903e9398d457c83
+checksum: 93565ee7e48e3d6246655fe3fc18e53e025d72dbb6296b499c37c6715b99f681
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Timestamp shows one moment — when a request ran, a deployment finished, a key was created — in the form the reader needs: the local date and time, the same in UTC, or a relative phrase (`5 minutes ago`) that updates every minute. Activating it opens a small panel that lists the moment as UTC (ISO 8601), local time with its time zone, the reader's browser time when the app's time zone differs from it, the relative phrase and the raw value it was given, each with a copy button, so an operator can paste the exact value into a query or a ticket. It accepts a `Date`, an epoch in milliseconds or microseconds, or an ISO string, and reads the app-wide time zone from the nearest `ConfigProvider` (`time-zone`), so an app-level time zone picker changes every timestamp at once. Use it anywhere outside a table: log details, cards, side panels, activity lines. `TableCellTime` keeps its own author-plus-relative-time layout and shares the parsing and the relative phrasing with Timestamp.
+Timestamp shows one moment (when a request ran, a deployment finished, a key was created) in the form the reader needs: the local date and time, the same in UTC, or a relative phrase (`5 minutes ago`) that updates every minute. Activating it opens a small panel that lists the moment as UTC (ISO 8601), local time with its time zone, the reader's browser time when the app's time zone differs from it, the relative phrase and the raw value it was given, each with a copy button, so an operator can paste the exact value into a query or a ticket. It accepts a `Date`, an epoch in milliseconds or microseconds, or an ISO string, and reads the app-wide time zone from the nearest `ConfigProvider` (`time-zone`), so an app-level time zone picker changes every timestamp at once. Use it anywhere outside a table: log details, cards, side panels, activity lines. `TableCellTime` keeps its own author-plus-relative-time layout and shares the parsing and the relative phrasing with Timestamp.
 
 ## When to use
 
@@ -25,16 +25,16 @@ Timestamp shows one moment — when a request ran, a deployment finished, a key 
 
 ## When NOT to use
 
-- A table column of modification times with the author → use `TableCellTime` in a `#cell-<id>` slot.
-- A date the person edits → use `date-picker` (one date) or `date-range-picker` (a range).
-- A duration (`1.2 s`, `3 days`) → plain text formatted with `useLocale().formatNumber`; Timestamp is a point in time.
+- A table column of modification times with the author: use `TableCellTime` in a `#cell-<id>` slot.
+- A date the person edits: use `date-picker` (one date) or `date-range-picker` (a range).
+- A duration (`1.2 s`, `3 days`): plain text formatted with `useLocale().formatNumber`; Timestamp is a point in time.
 
 ## Related
 
-- `config-provider` — `time-zone` sets the zone every Timestamp below it reads; `now` fixes the reference time of relative phrases.
-- `table` — `TableCellTime` is the table preset for modification times; it shares Timestamp's parsing and relative phrasing.
-- `copy-button` — the copy control on every row of the panel.
-- `popover` — the panel Timestamp opens.
+- `config-provider`: `time-zone` sets the zone every Timestamp below it reads; `now` fixes the reference time of relative phrases.
+- `table`: `TableCellTime` is the table preset for modification times; it shares Timestamp's parsing and relative phrasing.
+- `copy-button`: the copy control on every row of the panel.
+- `popover`: the panel Timestamp opens.
 
 ## Best practices
 
@@ -166,9 +166,9 @@ _none_
 
 ## Examples
 
-- Default — one timestamp in each format, with a fixed `now` and time zone on the provider.
-- Time zone — a `Select` of time zones bound to the provider's `time-zone` above a few timestamps; changing the zone changes every local time at once. Justified addition: the app-wide time zone is the component's second job and only a composed picker shows it.
-- Log details — Timestamp inside a `KeyValueList` panel of one request, next to a `StatusCode`, where people copy the UTC value into a query. Justified addition: it shows the copyable panel in the context it is built for.
+- Default: one timestamp in each format, with a fixed `now` and time zone on the provider.
+- Time zone: a `Select` of time zones bound to the provider's `time-zone` above a few timestamps; changing the zone changes every local time at once. Justified addition: the app-wide time zone is the component's second job and only a composed picker shows it.
+- Log details: Timestamp inside a `KeyValueList` panel of one request, next to a `StatusCode`, where people copy the UTC value into a query. Justified addition: it shows the copyable panel in the context it is built for.
 
 ## Constraints — DO NOT
 

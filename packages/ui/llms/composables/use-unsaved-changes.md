@@ -54,5 +54,6 @@ Props for `ConfirmDialog`, bound with `v-bind`.
 | `title` | `string` | yes |  |
 | `description` | `string` | yes |  |
 | `variant` | `'danger' \| 'primary'` | yes |  |
+| `size` | `'small' \| 'medium'` | yes |  |
 | `loading` | `boolean` | yes |  |
 | `onUpdate:open` | `(open: boolean) => void` | yes |  |

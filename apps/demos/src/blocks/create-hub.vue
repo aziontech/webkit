@@ -161,12 +161,14 @@
                 {{ copy.uploadIntro }}
                 <Button
                   variant="link"
+                  inline
                   :label="copy.uploadFile"
                   @click="openFilePicker"
                 />
                 {{ copy.uploadOr }}
                 <Button
                   variant="link"
+                  inline
                   :label="copy.uploadFolder"
                   @click="openFolderPicker"
                 />{{ copy.uploadEnd }}

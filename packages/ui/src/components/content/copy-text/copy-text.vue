@@ -53,7 +53,7 @@
   }
 
   const ROOT_CLASS =
-    'inline-flex max-w-full min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-xs) align-middle ' +
+    'inline-flex w-fit max-w-full min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-xs) align-middle ' +
     'text-(--text-default) data-[wrap]:items-start ' +
     'data-[size=medium]:text-label-code-md data-[size=small]:text-label-code-sm'
 </script>

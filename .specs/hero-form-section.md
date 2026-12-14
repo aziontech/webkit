@@ -6,7 +6,7 @@ status: implemented
 spec_version: 14
 created: 2026-11-05
 last_updated: 2026-12-05
-checksum: 1029b3093c010668925cb17dcd3fa098f4f2579972b1ce2cfd5eacccda947392
+checksum: 93f0cbc9613c7bfcc542e62abb821905e7f82dcefc47566621321e856e930716
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor. It is a page section — the site places it from a `{ _id: 'hero-form-section', props }` entry and binds `props` straight onto it — and it composes `hero`, `hero-title`, `feature-item`, `field`, `input`, `select`, `phone-input`, `textarea`, `button` and `alert`. The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
+The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor. It is a page section (the site places it from a `{ _id: 'hero-form-section', props }` entry and binds `props` straight onto it) and it composes `hero`, `hero-title`, `feature-item`, `field`, `input`, `select`, `phone-input`, `textarea`, `button` and `alert`. The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
 
 ## When to use
 
@@ -23,14 +23,14 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 
 ## When NOT to use
 
-- For a newsletter sign-up with one email field → use `newsletter-section`.
-- For an opening band with calls to action and no form → use `hero-section`, which takes every other marketing page opening.
+- For a newsletter sign-up with one email field: use `newsletter-section`.
+- For an opening band with calls to action and no form: use `hero-section`, which takes every other marketing page opening.
 
 ## Related
 
-- `newsletter-section` — the other form section; same `submit` and state contract.
-- `alert` — renders the failure message.
-- `empty-state` — renders the confirmation that replaces the form once the values are sent.
+- `newsletter-section`: the other form section; same `submit` and state contract.
+- `alert`: renders the failure message.
+- `empty-state`: renders the confirmation that replaces the form once the values are sent.
 
 ## Best practices
 
@@ -177,7 +177,7 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 - ARIA: the band is the `hero` `<section>` named by the title (`aria-label`); the root is a plain `div`. The fields sit in a `fieldset` whose visually hidden `legend` is `formAriaLabel`; each control is labelled through its own `Field.Label` with an id from `useId`; each label is a `Field.Label` rendered by the band, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; a text field takes its `autocomplete` hint (`given-name`, `family-name`, `organization`, `url`) so phone autofill fills the form. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text, and editing the field clears it. The success message is a `status` region and the failure message an `alert`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none` on the inline description link's colour transition; the composed components carry their own fallback.
-- Touch target ≥40×40 px — the text fields and the button are large.
+- Touch target ≥40×40 px: the text fields and the button are large.
 
 ## Internationalization
 
@@ -208,8 +208,8 @@ No built-in strings: every label, placeholder, message and action is a prop from
 ## Examples
 
 - Default
-- UnderAttack — the same block with the incident `fields` and `items`
-- ScaleUp (site) — no highlights or client strip, a two-line headline and a phone field labelled by its placeholder through `visuallyHiddenLabel`
+- UnderAttack: the same block with the incident `fields` and `items`
+- ScaleUp (site): no highlights or client strip, a two-line headline and a phone field labelled by its placeholder through `visuallyHiddenLabel`
 - Loading
 - Submitted
 - Error

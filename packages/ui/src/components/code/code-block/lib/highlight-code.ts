@@ -1,8 +1,10 @@
 import { JS_LINE_COMMENT, LINE_COMMENT, withLineComment } from './grammars/comments'
+import { highlightCss } from './grammars/css'
 import { highlightGraphqlLine } from './grammars/graphql'
 import { highlightHclLine } from './grammars/hcl'
 import { highlightJavaScriptLine } from './grammars/javascript'
 import { highlightJsonLine, JSONC_LINE_COMMENT } from './grammars/json'
+import { highlightMarkup } from './grammars/markup'
 import { highlightPythonLine, PYTHON_LINE_COMMENT } from './grammars/python'
 import { highlightShellLine } from './grammars/shell'
 import { highlightSqlLine, SQL_LINE_COMMENT } from './grammars/sql'
@@ -75,14 +77,29 @@ for (const [names, highlight] of GRAMMARS)
 
 const fallback = commented(LINE_COMMENT, plain)
 
+type FileHighlighter = (code: string) => CodeBlockHighlightToken[][]
+
+const WHOLE_FILE = new Map<string, FileHighlighter>([
+  ...['vue', 'html', 'xml', 'svg'].map((name): [string, FileHighlighter] => [
+    name,
+    highlightMarkup
+  ]),
+  ...['css', 'scss', 'less'].map((name): [string, FileHighlighter] => [name, highlightCss])
+])
+
+const wholeFile = (language: string | undefined) => WHOLE_FILE.get((language ?? '').toLowerCase())
+
 export const highlightCodeLine = (
   language: string | undefined,
   line: string
-): CodeBlockHighlightToken[] => (BY_LANGUAGE.get((language ?? '').toLowerCase()) ?? fallback)(line)
+): CodeBlockHighlightToken[] =>
+  wholeFile(language)?.(line)[0] ??
+  (BY_LANGUAGE.get((language ?? '').toLowerCase()) ?? fallback)(line)
 export const highlightCode = (
   code: string,
   language: string | undefined
-): CodeBlockHighlightToken[][] => code.split('\n').map((line) => highlightCodeLine(language, line))
+): CodeBlockHighlightToken[][] =>
+  wholeFile(language)?.(code) ?? code.split('\n').map((line) => highlightCodeLine(language, line))
 
 export const plainLines = (code: string): CodeBlockHighlightToken[][] =>
   code.split('\n').map((line) => [{ text: line || ' ', type: 'output' }])

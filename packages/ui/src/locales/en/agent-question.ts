@@ -7,5 +7,9 @@ export const agentQuestion = {
   answeredWithoutValue: 'Answered',
   skipped: 'Skipped',
   canceled: 'Question canceled',
-  error: 'The answer could not be sent. Try again.'
+  error: 'The answer could not be sent. Try again.',
+  pickAnswer: 'Pick an answer.',
+  enterAnswer: 'Enter an answer.',
+  previous: 'Back',
+  progress: 'Question {index} of {count}'
 } as const

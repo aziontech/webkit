@@ -114,7 +114,7 @@ export type CodeEditorMonacoModule = CodeEditorMonaco | { default: CodeEditorMon
 export {
   applyThemeOnce,
   CODE_EDITOR_THEME,
-  fontFromTokens,
+  metricsFromTokens,
   themeFromTokens
 } from './lib/monaco-theme'
 

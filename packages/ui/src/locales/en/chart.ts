@@ -14,5 +14,6 @@ export const chart = {
   total: 'Total',
   reference: 'Reference',
   referenceLine: '{label} at {value}.',
-  referenceBand: '{label} from {from} to {to}.'
+  referenceBand: '{label} from {from} to {to}.',
+  referenceCategory: '{label} at {at}.'
 } as const

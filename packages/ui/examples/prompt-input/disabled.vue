@@ -17,11 +17,13 @@
         <PromptInput.AttachButton />
       </template>
       <template #end>
+        <PromptInput.DictateButton transcriber="app" />
+      </template>
+      <template #footer>
         <PromptInput.ModelPicker
           v-model="model"
           :models="models"
         />
-        <PromptInput.DictateButton transcriber="app" />
       </template>
     </PromptInput>
   </div>

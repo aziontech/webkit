@@ -1,4 +1,7 @@
 <script setup>
+  import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+  import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+  import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import Timeline from '@aziontech/ui/timeline'
 </script>
@@ -12,7 +15,9 @@
     >
       <template #marker>
         <Avatar
+          :src="janeDoeAvatar"
           label="Jane Doe"
+          alt="Jane Doe"
           size="small"
         />
       </template>
@@ -24,7 +29,9 @@
     >
       <template #marker>
         <Avatar
+          :src="samLeeAvatar"
           label="Sam Lee"
+          alt="Sam Lee"
           size="small"
         />
       </template>
@@ -36,7 +43,9 @@
     >
       <template #marker>
         <Avatar
+          :src="priyaPatelAvatar"
           label="Priya Patel"
+          alt="Priya Patel"
           size="small"
         />
       </template>

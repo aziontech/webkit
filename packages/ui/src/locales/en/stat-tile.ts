@@ -6,5 +6,7 @@ export const statTile = {
   loadErrorWithReason: "Couldn't load. {reason}",
   better: 'better',
   worse: 'worse',
-  unchanged: 'unchanged'
+  unchanged: 'unchanged',
+  points: 'pp',
+  pointsSpoken: 'percentage points'
 } as const

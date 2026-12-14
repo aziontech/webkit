@@ -1,0 +1,221 @@
+{
+  "docs": [
+    {
+      "title": "Cache settings",
+      "href": "https://www.azion.com/en/documentation/",
+      "description": "How query strings, cookies and headers shape the cache key.",
+      "site": "Azion",
+      "icon": "az az-azion text-(--primary)"
+    },
+    {
+      "title": "Real-Time Purge",
+      "href": "https://www.azion.com/en/documentation/",
+      "description": "Removes a cached object from every data center in a few seconds.",
+      "site": "Azion",
+      "icon": "az az-azion text-(--primary)"
+    },
+    {
+      "title": "aziontech/azion: the Azion command line",
+      "href": "https://github.com/aziontech/azion",
+      "description": "Purge URLs, wildcards and cache keys from a terminal.",
+      "site": "GitHub",
+      "icon": "az az-github"
+    },
+    {
+      "title": "HTTP Caching (RFC 9111)",
+      "href": "https://www.w3.org/Protocols/",
+      "description": "How caches store responses and when they must ask the origin again.",
+      "publisher": "World Wide Web Consortium"
+    },
+    {
+      "title": "Cache-Control",
+      "href": "https://www.npmjs.com/package/cache-control",
+      "cited": false
+    }
+  ],
+  "rules": {
+    "cache_by_query_string": "allowlist",
+    "query_string_fields": ["page", "lang"],
+    "browser_cache_ttl": 3600,
+    "edge_cache_ttl": 86400
+  },
+  "environments": [
+    {
+      "value": "staging",
+      "label": "Staging",
+      "description": "Preview traffic only."
+    },
+    {
+      "value": "production",
+      "label": "Production",
+      "description": "Serves live traffic."
+    }
+  ],
+  "purgeAnswers": [
+    {
+      "text": "Purge the paths from Cache, then Purge: choose URL, paste the paths and confirm."
+    },
+    {
+      "text": "Purge from the command line, so a deploy can run it. A wildcard such as `/assets/*` clears every match in one request.",
+      "command": "azion purge urls --urls https://www.example.com/search"
+    }
+  ],
+  "replies": [
+    {
+      "reasoning": [
+        "Reading the cache settings of storefront.",
+        "Query strings are part of the cache key."
+      ],
+      "tool": {
+        "name": "get_cache_settings",
+        "title": "Reading the cache settings of storefront",
+        "output": "{\n  \"cache_by_query_string\": \"all\",\n  \"ttl\": 3600\n}"
+      },
+      "text": "Every `utm_source` value creates a new cache key [1]. Set Cache by query string to Allowlist and keep only `page` and `lang`."
+    },
+    {
+      "activity": ["Finding the search pages", "Purging 3 paths", "Checking the hit ratio"],
+      "text": "Purged `/search`, `/search/results` and `/search/suggest` [2]. The hit ratio is back to 91%."
+    },
+    {
+      "text": "Yes. The certificate of `shop.example.com` renews on its own 30 days before it expires, on 14 January."
+    }
+  ],
+  "thread": [
+    {
+      "id": 1,
+      "from": "user",
+      "text": "Which domains does storefront answer on?",
+      "time": "10:02"
+    },
+    {
+      "id": 2,
+      "from": "assistant",
+      "text": "storefront answers on `www.example.com` and `shop.example.com`."
+    },
+    {
+      "id": 3,
+      "from": "user",
+      "text": "Is the certificate of shop.example.com valid?",
+      "time": "10:04"
+    },
+    {
+      "id": 4,
+      "from": "assistant",
+      "text": "Yes, it is a valid Let’s Encrypt certificate."
+    },
+    {
+      "id": 5,
+      "from": "user",
+      "text": "Why did the cache hit ratio drop this week?",
+      "time": "10:11"
+    },
+    {
+      "id": 6,
+      "from": "assistant",
+      "duration": 6,
+      "reply": 0,
+      "withSources": true
+    },
+    {
+      "id": 7,
+      "from": "user",
+      "text": "Purge the search pages.",
+      "time": "10:15"
+    },
+    {
+      "id": 8,
+      "from": "assistant",
+      "done": 3,
+      "reply": 1,
+      "withSources": true
+    },
+    {
+      "id": 9,
+      "from": "user",
+      "text": "Write cache rules that keep only page and lang.",
+      "time": "10:18"
+    },
+    {
+      "id": 10,
+      "from": "assistant",
+      "reasoning": ["Two query fields change the page: page and lang.", "Images can stay a day."],
+      "duration": 4,
+      "artifact": true,
+      "text": "Here are the rules. Every other query field is left out of the cache key, so `utm_source` no longer splits it."
+    },
+    {
+      "id": 11,
+      "from": "user",
+      "text": "Deploy them to production.",
+      "time": "10:21"
+    },
+    {
+      "id": 12,
+      "from": "assistant",
+      "approval": "pending",
+      "text": ""
+    },
+    {
+      "id": 13,
+      "from": "user",
+      "text": "Is our plan enough for the Black Friday traffic?",
+      "time": "10:30"
+    },
+    {
+      "id": 14,
+      "from": "assistant",
+      "agents": [
+        {
+          "name": "analyst",
+          "title": "Reading last year’s Black Friday traffic",
+          "description": "Peak of 48,000 requests a second at 21:00.",
+          "duration": 38
+        },
+        {
+          "name": "researcher",
+          "title": "Comparing the plans",
+          "description": "Read the limits of each plan.",
+          "duration": 26
+        }
+      ],
+      "text": "Yes. Last year’s peak was 48,000 requests a second [1], and your plan has no request limit. Turn on Real-Time Purge before the sale so price changes reach every data center in seconds [2].",
+      "withSources": true
+    },
+    {
+      "id": 15,
+      "from": "user",
+      "text": "Add a WAF to the sign-in page.",
+      "time": "10:36"
+    },
+    {
+      "id": 16,
+      "from": "assistant",
+      "question": "production",
+      "text": "The WAF now protects `/login` on production. It blocks and logs every match."
+    },
+    {
+      "id": 17,
+      "from": "user",
+      "text": "How do I purge one page?",
+      "time": "10:40"
+    },
+    {
+      "id": 18,
+      "from": "assistant",
+      "branch": 1,
+      "text": "",
+      "withVersions": true
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "renew",
+      "label": "Can the certificate renew on its own?"
+    },
+    {
+      "id": "ttl",
+      "label": "What TTL should my images use?"
+    }
+  ]
+}

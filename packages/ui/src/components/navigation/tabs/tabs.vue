@@ -2,6 +2,7 @@
   import { computed, provide, ref, useAttrs, useId } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
+  import { useEnterFrom } from '../../../composables/use-enter-from'
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { cn } from '../../../utils/cn'
   import {
@@ -99,9 +100,8 @@
   const unregisterTab = (tabValue: TabsValue) => {
     registry.unregister(tabValue)
 
-    if (activeValue.value === tabValue) {
-      const next = getEnabledTabs(tabs.value)[0]?.value ?? null
-      setValue(next)
+    if (!isControlled.value && internalValue.value === tabValue) {
+      internalValue.value = getEnabledTabs(tabs.value)[0]?.value ?? null
     }
   }
 
@@ -178,11 +178,14 @@
       : (enabled[0]?.value ?? null)
   })
 
+  const { enterFrom } = useEnterFrom(() => tabs.value.map((tab) => tab.value), activeValue)
+
   const context: TabsContext = {
     testId: testId.value,
     baseId,
     value: activeValue,
     tabStop,
+    enterFrom,
     setValue,
     registerTab,
     attachTab,

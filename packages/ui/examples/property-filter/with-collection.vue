@@ -28,8 +28,8 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name', sortable: true },
-    { accessorKey: 'status', header: 'Status', sortable: true },
-    { accessorKey: 'region', header: 'Region' },
+    { accessorKey: 'status', header: 'Status', minWidth: 112, sortable: true },
+    { accessorKey: 'region', header: 'Region', minWidth: 96 },
     { accessorKey: 'requests', header: 'Requests', sortable: true, align: 'end' }
   ]
 

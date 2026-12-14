@@ -56,7 +56,9 @@ function useValueDomain(options: UseChartScalesOptions): {
   const extentMax = computed(() =>
     Math.max(
       dataMaxOf(markList.value, options.resolveSeries, options.count.value),
-      maxOf(referenceList.value.map((entry) => entry.high))
+      maxOf(
+        referenceList.value.filter((entry) => entry.axis === 'value').map((entry) => entry.high)
+      )
     )
   )
   const ticks = computed(() => niceTicks(options.min(), options.max() ?? extentMax.value, 4))

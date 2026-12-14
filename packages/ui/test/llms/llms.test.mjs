@@ -229,7 +229,7 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.doesNotMatch(entry('components/button.md'), builtIn, 'built-in guarantees stay per page')
   assert.match(
     entry('components/checkbox.md'),
-    /^- Touch target — .*consumers should wrap it/m,
+    /^- Touch target: .*consumers should wrap it/m,
     'a guarantee that hands work to the app stays'
   )
 

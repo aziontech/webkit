@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- Tabs inside a card, a drawer or a panel → use `tabs`.
-- Steps of a flow → use `stepper` or `wizard`.
-- Navigation between pages of the app → use `sidebar` or `navigation-menu`.
+- Tabs inside a card, a drawer or a panel: use `tabs`.
+- Steps of a flow: use `stepper` or `wizard`.
+- Navigation between pages of the app: use `sidebar` or `navigation-menu`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tabs](tabs.md) — the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
-- [page-header](page-header.md) — the page heading under the strip.
-- [tag](tag.md) and `button` — the usual content of the `actions` slot.
+- [tabs](tabs.md): the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
+- [page-header](page-header.md): the page heading under the strip.
+- [tag](tag.md) and `button`: the usual content of the `actions` slot.
 
 ## Props
 
@@ -49,7 +49,7 @@
 
 ## v-model
 
-- **`v-model`** (`modelValue`) — `string | number | null`, default `null`. The active tab; it updates when a tab is picked.
+- **`v-model`** (`modelValue`): `string | number | null`, default `null`. The active tab; it updates when a tab is picked.
 
 ## States
 

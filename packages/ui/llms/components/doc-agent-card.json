@@ -14,15 +14,15 @@
   "The first block under \"Start by interface\" (or the hero) of a documentation home, to hand the reader's coding agent the platform in one prompt and offer the guided setup next to it."
  ],
  "avoidWhen": [
-  "To show the prompt text itself → use `DocPrompt`.",
-  "As a generic two-column banner → use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant=\"announcement\"`).",
-  "On an article page → put `CopyPromptButton` in `DocPageHeader`'s meta actions instead."
+  "To show the prompt text itself: use `DocPrompt`.",
+  "As a generic two-column banner: use `DocCard`, `DocCallToAction` or a marketing `CallToAction` (`variant=\"announcement\"`).",
+  "On an article page: put `CopyPromptButton` in `DocPageHeader`'s meta actions instead."
  ],
  "related": [
-  "`CopyPromptButton` — the left column's action.",
-  "`DocHero` — the masthead above it on a docs home.",
-  "`DocCardGroup` — the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.",
-  "`Texture` — the `dither` halftone behind the guided action."
+  "`CopyPromptButton`: the left column's action.",
+  "`DocHero`: the masthead above it on a docs home.",
+  "`DocCardGroup`: the Console / CLI / API cards that follow it; both share `RegistrationFrame`'s corner marks.",
+  "`Texture`: the `dither` halftone behind the guided action."
  ],
  "bestPractices": [
   "Pass the exact prompt in `prompt`; leave the strings to the catalog unless the product differs.",

@@ -33,7 +33,7 @@ export function useStatusAnnouncement(
   selector: () => string,
   { speakOnMount }: StatusAnnouncementOptions
 ): void {
-  const { announce, prepare } = useAnnouncer()
+  const { announce, prepare, withdraw } = useAnnouncer()
   let spoken = ''
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -52,6 +52,9 @@ export function useStatusAnnouncement(
     if (speakOnMount()) timer = setTimeout(speak, ANNOUNCE_DELAY_MS)
     else spoken = read()
   })
-  onScopeDispose(() => clearTimeout(timer))
+  onScopeDispose(() => {
+    clearTimeout(timer)
+    withdraw(spoken)
+  })
   observeText(rootEl, speak)
 }

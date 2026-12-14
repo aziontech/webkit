@@ -12,6 +12,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
+    type AiChatAnswer,
     type AiChatConnection,
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -183,7 +184,7 @@
       reply: (message: McpAppFrameMessage) => void
     ]
     'load-more': [event: Event]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'answer-tool': [event: Event, answer: AiChatToolAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
@@ -228,7 +229,7 @@
   const files = ref<PromptInputFile[]>([])
   const composerEl = ref<InstanceType<typeof AiChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
   const historyPanel = ref(true)
   const historyDrawer = ref(false)
 

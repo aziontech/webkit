@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Use Alert for a persistent message on a console page or section (info, warning, error) — the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast. Inline feedback banner that communicates status, alerts, or progress. Presents a severity-marked box (a neutral box for info, a soft tint for success, warning and danger, always with default text) with a leading icon, an optional bold `title` over the copy, and message copy that may carry inline links, plus an optional secondary action button.",
+ "purpose": "Use Alert for a persistent message on a console page or section (info, warning, error): the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast. Inline feedback banner that communicates status, alerts, or progress. Presents a severity-marked box (a neutral box for info, a soft tint for success, warning and danger, always with default text) with a leading icon, an optional bold `title` over the copy, and message copy that may carry inline links, plus an optional secondary action button.",
  "setup": null,
  "useWhen": [
   "A status, warning or error that belongs to a page, section or form and should stay visible in context.",
@@ -16,16 +16,16 @@
   "A notice that needs a short headline and a sentence of detail (`title` over the copy): \"Maintenance scheduled\" over the window and what changes."
  ],
  "avoidWhen": [
-  "A transient confirmation of an action → use `toast`.",
-  "Validation feedback under one form field → use `field-error`.",
-  "An admonition inside documentation prose → use `doc-callout`.",
-  "A promotional band between page sections → use `call-to-action` with `variant=\"announcement\"`."
+  "A transient confirmation of an action: use `toast`.",
+  "Validation feedback under one form field: use `field-error`.",
+  "An admonition inside documentation prose: use `doc-callout`.",
+  "A promotional band between page sections: use `call-to-action` with `variant=\"announcement\"`."
  ],
  "related": [
-  "`toast` — overlay stack raised imperatively, auto-dismissing and not anchored to content.",
-  "`field-error` — field-level guidance and errors below an input.",
-  "`doc-callout` — docs admonition rendered on the `Alert` surface.",
-  "`empty-state` — a full zero-data block, not a status banner."
+  "`toast`: overlay stack raised imperatively, auto-dismissing and not anchored to content.",
+  "`field-error`: field-level guidance and errors below an input.",
+  "`doc-callout`: docs admonition rendered on the `Alert` surface.",
+  "`empty-state`: a full zero-data block, not a status banner."
  ],
  "bestPractices": [
   "Pick `severity` by meaning. `danger` and `warning` render with `role=\"alert\"`.",

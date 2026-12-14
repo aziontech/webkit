@@ -1,6 +1,6 @@
 # Subject Grid Section
 
-> A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid's last row so the grid ends without an empty cell. It is a page section — the site places it from a `{ _id: 'subject-grid-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `module`, `registration-frame`, `card-grid`, `call-to-action` and `button` rather than owning any anatomy of its own.
+> A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid's last row so the grid ends without an empty cell. It is a page section (the site places it from a `{ _id: 'subject-grid-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `registration-frame`, `card-grid`, `call-to-action` and `button` rather than owning any anatomy of its own.
 
 - Import: `import SubjectGridSection from '@aziontech/ui/subject-grid-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- For a grid of features with artwork → use `feature-tiles-section`.
-- For a filterable list of rows → use `listing-index-section`.
-- Inside another band's cell → compose `registration-frame` and `call-to-action` directly.
+- For a grid of features with artwork: use `feature-tiles-section`.
+- For a filterable list of rows: use `listing-index-section`.
+- Inside another band's cell: compose `registration-frame` and `call-to-action` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [call-to-action](call-to-action.md) — the `lead` band drawn in the closing cell.
-- [card-grid](card-grid.md) — the divider grid the subject cards sit in.
+- [call-to-action](call-to-action.md): the `lead` band drawn in the closing cell.
+- [card-grid](card-grid.md): the divider grid the subject cards sit in.
 
 ## Props
 
@@ -42,7 +42,7 @@
 
 - Visual states: `default`
 - Three columns from the large breakpoint, one below the small one, on `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page
-- Empty: when no subject carries a title and a linked article the band renders nothing — not the grid, not the closing cell
+- Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
 ## Accessibility
 
@@ -50,8 +50,8 @@
 - Keyboard map: `Tab` moves through the article links in reading order, then the closing actions; `Enter` follows one. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` carrying `anchor` as its `id` and named by `ariaLabel` when set, so it becomes a region landmark; each subject is an `h3` over a `role="list"` of links; the closing cell is `call-to-action`'s own section, named by its title. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): titles `var(--text-default)`, descriptions and links `var(--text-muted)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the article link colour transition carries `motion-reduce:transition-none`.
-- Touch target ≥40×40 px — the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the article link colour transition carries `motion-reduce:transition-none`.
+- Touch target ≥40×40 px: the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
 
 ## Right-to-left
 

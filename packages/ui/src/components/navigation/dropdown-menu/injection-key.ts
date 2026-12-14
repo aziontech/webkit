@@ -12,8 +12,8 @@ export type DropdownMenuAlign = 'start' | 'center' | 'end'
 
 export type DropdownMenuItemValue = MenuOptionValue
 
-/** Item role of an option: a plain action, an on/off setting, or one choice of a group. */
-export type DropdownMenuItemType = 'default' | 'checkbox' | 'radio'
+/** Item role of an option: a plain action, an on/off setting drawn as a check or a switch, or one choice of a group. */
+export type DropdownMenuItemType = 'default' | 'checkbox' | 'switch' | 'radio'
 
 /** Colour meaning of an option: `danger` marks a destructive action such as Delete. */
 export type DropdownMenuItemSeverity = Extract<Severity, 'neutral' | 'danger'>

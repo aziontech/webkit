@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: 44b155bf80eb123693131d7f79455c479dc31b66fa689707f20b31eff1df48d4
+checksum: face830d1e79af780ec624f71a356d64667029d7c98af90529a66469a5d27d97
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -31,25 +31,25 @@ combines them with operators and and/or): this menu offers only the values a fie
 
 ## When to use
 
-- Use FilterMenu when people filter by picking known values per field (status, region, owner) and see them as chips — the default console list filter.
+- Use FilterMenu when people filter by picking known values per field (status, region, owner) and see them as chips: the default console list filter.
 - A resource list or table filtered by a few closed-set fields (status, owner, region, type) and a modification date.
 - A catalog or listing page (marketplace, templates, posts) that narrows by category, author or date, outside a table.
 - Filters people pick rather than type, where each field has a short list of values.
 
 ## When NOT to use
 
-- Filters typed as text, with operators or and/or logic, or a query people keep as text → use `property-filter`. FilterMenu is for faceted picks from known values; PropertyFilter is for expression search.
-- A table that needs comparisons on numbers or text conditions → use `property-filter` (`TableFilter type="property"` inside a DataTable).
-- Two to four fixed choices always on screen → use `toggle-group` or selectable `chip`s.
-- A single search over names → use `input`, or `table-search` inside a table.
+- Filters typed as text, with operators or and/or logic, or a query people keep as text: use `property-filter`. FilterMenu is for faceted picks from known values; PropertyFilter is for expression search.
+- A table that needs comparisons on numbers or text conditions: use `property-filter` (`TableFilter type="property"` inside a DataTable).
+- Two to four fixed choices always on screen: use `toggle-group` or selectable `chip`s.
+- A single search over names: use `input`, or `table-search` inside a table.
 
 ## Related
 
-- `data-table` — `TableFilter type="menu"` and `FilterMenu.ChipGroup` (no `fields`) render this menu and its chips over the table's `filters` model.
-- `property-filter` — the token-based filter field for typed queries.
-- `popover` — the overlay the menu opens in.
-- `date-range-picker` — the range picker the custom date period uses.
-- `chip` — each applied filter in `FilterMenu.ChipGroup`.
+- `data-table`: `TableFilter type="menu"` and `FilterMenu.ChipGroup` (no `fields`) render this menu and its chips over the table's `filters` model.
+- `property-filter`: the token-based filter field for typed queries.
+- `popover`: the overlay the menu opens in.
+- `date-range-picker`: the range picker the custom date period uses.
+- `chip`: each applied filter in `FilterMenu.ChipGroup`.
 
 ## Best practices
 
@@ -101,7 +101,7 @@ combines them with operators and and/or): this menu offers only the values a fie
 </template>
 ```
 
-Tree-shaking alternative — the standalone root and the chips from their own entries:
+Tree-shaking alternative: the standalone root and the chips from their own entries:
 
 ```vue
 <script setup>
@@ -126,8 +126,8 @@ with no `fields` read the table context instead: their fields come from the tabl
 through the table (`filter-remove`), and activating one reopens `TableFilter type="menu"` at the
 field. That is the one applied-filters row of a table.
 
-- `filter-menu-chip-group/filter-menu-chip-group.vue` — One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
-  - Props: `fields?: FilterMenuField[]` (default `[]` — the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
+- `filter-menu-chip-group/filter-menu-chip-group.vue`: One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
+  - Props: `fields?: FilterMenuField[]` (default `[]`: the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
   - v-model: `Record<string, FilterMenuValue[]>` (default `{}`); removing a chip deletes the field's key.
   - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).
   - Slots: none.
@@ -159,13 +159,13 @@ Exports:
 
 Exported types (from `index.ts`):
 
-- `FilterMenuOption = { value: string | number; label: string; avatar?: string }` — `avatar` present (an image URL, or `''` for initials from `label`) draws an `Avatar` on the row and in the chip.
-- `FilterMenuField = { id: string; label: string; type?: 'multiple' | 'single' | 'date'; options?: FilterMenuOption[] }` — `type` defaults to `multiple`. A `date` field without `options` offers the built-in periods (`24h`, `7d`, `30d`, `3m`); with `options` it offers those instead. Every `date` field ends with a Custom range row.
-- `FilterMenuRange = { start: Date | null; end: Date | null }` — a custom date range.
+- `FilterMenuOption = { value: string | number; label: string; avatar?: string }`: `avatar` present (an image URL, or `''` for initials from `label`) draws an `Avatar` on the row and in the chip.
+- `FilterMenuField = { id: string; label: string; type?: 'multiple' | 'single' | 'date'; options?: FilterMenuOption[] }`: `type` defaults to `multiple`. A `date` field without `options` offers the built-in periods (`24h`, `7d`, `30d`, `3m`); with `options` it offers those instead. Every `date` field ends with a Custom range row.
+- `FilterMenuRange = { start: Date | null; end: Date | null }`: a custom date range.
 - `FilterMenuValue = string | number | FilterMenuRange`.
-- `FilterMenuModel = Record<string, FilterMenuValue[]>` — a field with no key (or an empty array) is not applied.
+- `FilterMenuModel = Record<string, FilterMenuValue[]>`: a field with no key (or an empty array) is not applied.
 
-Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTMLElement | null)` — opens the menu, at the given field's values when `fieldId` names a field, and returns focus to `returnFocus` (when still in the document) instead of the trigger when it closes.
+Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTMLElement | null)`, opens the menu, at the given field's values when `fieldId` names a field, and returns focus to `returnFocus` (when still in the document) instead of the trigger when it closes.
 
 ## Props
 
@@ -202,7 +202,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Empty: a level with no rows matching the search shows `No match for “<query>”.`; a menu with no `fields` shows the same line for the empty query.
 - `disabled`: the trigger is disabled (`data-disabled` from `Popover`) and the menu does not open.
 - Long value lists: a level renders at most 100 matching values and then a muted line, `<n> more values. Type to narrow the list.` (`__more-values`); the search narrows the rest.
-- `loading`, `error`, `readonly`, `invalid`: not states of this component — the page owns the data.
+- `loading`, `error`, `readonly`, `invalid`: not states of this component, the page owns the data.
 
 ## Motion & Animations
 
@@ -299,8 +299,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Examples
 
-- Default — a menu with an author field (avatars), a status field (`single`) and a date field, with its chips below and one filter applied.
-- Sizes — composite example rendering the trigger at every `size` side by side.
+- Default: a menu with an author field (avatars), a status field (`single`) and a date field, with its chips below and one filter applied.
+- Sizes: composite example rendering the trigger at every `size` side by side.
 
 The table pairing (`TableFilter type="menu"` with `FilterMenu.ChipGroup` in the `filters` slot) is shown by the DataTable's Filter Menu example.
 

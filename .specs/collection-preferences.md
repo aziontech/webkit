@@ -3,9 +3,9 @@ name: collection-preferences
 category: data
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: cac24e7414a6c3a846fb7dfac53393bb7e57df13f65070090302ce246a4bc819
+checksum: 867ba8a2b288ff71a67d6bfd2bc44fa9a5d3332df3aa58a3b51de8c300fcfc1d
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -26,14 +26,14 @@ It is the one column chooser of a table. Placed in a DataTable's `toolbar` slot 
 
 ## When NOT to use
 
-- Settings of the resource itself (not of how the list shows it) → use a form page or `dialog`.
+- Settings of the resource itself (not of how the list shows it): use a form page or `dialog`.
 
 ## Related
 
-- `use-collection` — saves the preferences; `preferencesProps` is the binding.
-- `data-table` — takes `density`, `wrapLines`, `striped`, the visible columns and their order; inside its toolbar this panel edits its columns with no wiring.
-- `card-list` — takes the page size and the visible fields.
-- `property-filter` — sits beside it in the controls row.
+- `use-collection`: saves the preferences; `preferencesProps` is the binding.
+- `data-table`: takes `density`, `wrapLines`, `striped`, the visible columns and their order; inside its toolbar this panel edits its columns with no wiring.
+- `card-list`: takes the page size and the visible fields.
+- `property-filter`: sits beside it in the controls row.
 
 ## Best practices
 
@@ -76,12 +76,12 @@ It is the one column chooser of a table. Placed in a DataTable's `toolbar` slot 
 | `disabled`        | `boolean`                        | `false`                                                        | false    | Disables the trigger.                                                                                                     |
 | `defaultOpen`     | `boolean`                        | `false`                                                        | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                            |
 
-Types: `CollectionPreferencesValue = { pageSize?: number; columns?: { id: string; visible: boolean }[]; wrapLines?: boolean; striped?: boolean; density?: 'comfortable' | 'compact'; columnWidths?: Record<string, number> }` (`columnWidths` holds the widths of the columns the person resized, written from the table's `column-resize`, never by the panel; Confirm keeps it); `CollectionPreferencesColumn = { id: string; label: string; locked?: boolean }`; `CollectionPreferencesSection = 'page-size' | 'columns' | 'wrap-lines' | 'striped' | 'density'`.
+Types: `CollectionPreferencesValue = { pageSize?: number; columns?: { id: string; visible: boolean }[]; wrapLines?: boolean; striped?: boolean; columnLines?: boolean; density?: 'comfortable' | 'compact'; columnWidths?: Record<string, number>; resizableColumns?: boolean; movableColumns?: boolean }` (`columnLines`, `resizableColumns` and `movableColumns` are column settings `useCollection` applies to the columns it hands the table (`divided`, `resizable`, `movable` on every column but the actions; defaults `false`, `true`, `false`); the panel has no section for them and Confirm keeps them; `columnWidths` holds the widths of the columns the person resized, written from the table's `column-resize`, never by the panel; `useCollection` drops a saved width narrower than the column's `minWidth` or that is not a positive number; Confirm keeps it); `CollectionPreferencesColumn = { id: string; label: string; locked?: boolean }`; `CollectionPreferencesSection = 'page-size' | 'columns' | 'wrap-lines' | 'striped' | 'density'`.
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
-- **`v-model:preferences`** — `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
+- **`v-model:open`**: `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
+- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
 
 ## Events
 
@@ -104,7 +104,7 @@ Types: `CollectionPreferencesValue = { pageSize?: number; columns?: { id: string
 
 ## Motion & Animations
 
-_none_ — the open and close motion is owned by `dialog` and `drawer`.
+_none_: the open and close motion is owned by `dialog` and `drawer`.
 
 ## Tokens
 
@@ -170,9 +170,9 @@ _none_ — the open and close motion is owned by `dialog` and `drawer`.
 
 ## Examples
 
-- Default — every section in a dialog.
-- InADrawer — `container="drawer"`, two sections and the `trigger` slot; justified because the container and the slot change the anatomy.
-- Disabled — the trigger with `disabled`; the panel does not open.
+- Default: every section in a dialog.
+- InADrawer: `container="drawer"`, two sections and the `trigger` slot; justified because the container and the slot change the anatomy.
+- Disabled: the trigger with `disabled`; the panel does not open.
 
 ## Constraints — DO NOT
 

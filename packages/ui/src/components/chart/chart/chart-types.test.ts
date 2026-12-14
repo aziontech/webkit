@@ -10,6 +10,7 @@ import Chart, {
   ChartBar,
   ChartBrush,
   ChartCrosshair,
+  ChartLegend,
   ChartLine,
   ChartReference,
   ChartScatter,
@@ -424,6 +425,32 @@ describe('Chart', () => {
       expect(line?.getAttribute('x1')).toBe(line?.getAttribute('x2'))
     })
 
+    it('marks a category with index, across the value axis, without stretching the value axis', async () => {
+      const view = mount({ max: 2000 }, () => [
+        h(ChartAxis, { type: 'y' }),
+        h(ChartLine),
+        h(ChartReference, { index: 2, label: 'Complete data' })
+      ])
+      await measured(view)
+      const reference = view.getByTestId('chart-reference')
+      expect(reference.getAttribute('data-axis')).toBe('category')
+      const line = reference.querySelector('line')
+      expect(line?.getAttribute('x1')).toBe(line?.getAttribute('x2'))
+      expect(Number(line?.getAttribute('x1'))).toBeGreaterThan(0)
+      expect(view.getByTestId('chart-reference__label').textContent?.trim()).toBe('Complete data')
+      expect(summaryOf(view)).toContain('Complete data at 14:10.')
+    })
+
+    it('marks a category across a horizontal chart as a horizontal line', async () => {
+      const view = mount({ orientation: 'horizontal', series: [threats[0]] }, () => [
+        h(ChartBar),
+        h(ChartReference, { index: 1 })
+      ])
+      await measured(view)
+      const line = view.getByTestId('chart-reference').querySelector('line')
+      expect(line?.getAttribute('y1')).toBe(line?.getAttribute('y2'))
+    })
+
     it('has no a11y violations with a line and a band', async () => {
       const view = mount({}, () => [
         h(ChartReference, { from: 200, to: 600, label: 'Normal' }),
@@ -432,6 +459,27 @@ describe('Chart', () => {
       ])
       await measured(view)
       await expectNoA11yViolations(view.container)
+    })
+  })
+  describe('dashed series', () => {
+    it('draws a dashed series with a dash pattern and a dashed legend key', async () => {
+      const series: ChartSeries[] = [
+        { id: 'complete', name: 'Requests', values: [10, 20, 30, null] },
+        { id: 'partial', name: 'Requests so far', values: [null, null, 30, 34], dashed: true }
+      ]
+      const view = mount({ series }, () => [h(ChartLine), h(ChartLegend)])
+      await measured(view)
+      const solid = view.container.querySelector('[data-series="complete"] path')
+      const dashed = view.container.querySelector('[data-series="partial"] path')
+      expect(solid?.getAttribute('stroke-dasharray')).toBeNull()
+      expect(solid?.getAttribute('pathLength')).toBe('1')
+      expect(dashed?.getAttribute('stroke-dasharray')).toBe('6 4')
+      expect(dashed?.getAttribute('pathLength')).toBeNull()
+      const keys = view
+        .getAllByTestId('chart-legend__item')
+        .map((item) => item.querySelector('span'))
+      expect(keys[0]?.hasAttribute('data-dashed')).toBe(false)
+      expect(keys[1]?.hasAttribute('data-dashed')).toBe(true)
     })
   })
 })

@@ -92,7 +92,7 @@ export const toastRegionStyle = (
     top: top ? edgeInset('top') : 'auto',
     bottom: top
       ? 'auto'
-      : `calc(${edgeInset('bottom')} + var(--toast-offset-bottom, 0%) + var(--save-bar-height, 0%))`,
+      : `calc(${edgeInset('bottom')} + var(--toast-offset-bottom, 0%) + max(var(--save-bar-height, 0rem), var(--bottom-bar-height, 0rem)))`,
     left: center ? '50%' : leftSide ? edgeInset('left') : 'auto',
     right: rightSide ? edgeInset('right') : 'auto',
     transform: center ? 'translateX(-50%)' : 'none',
@@ -167,3 +167,9 @@ export const toastItemStyle = (
     pointerEvents: hidden ? 'none' : 'auto'
   }
 }
+
+export const ITEM_CLASS =
+  'will-change-transform rounded-(--shape-control) outline-none focus-ring ' +
+  'transition-[transform,opacity] duration-moderate-02 ease-productive-entrance ' +
+  'data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit ' +
+  'motion-reduce:transition-none'

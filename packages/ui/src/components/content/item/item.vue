@@ -70,7 +70,7 @@
       'data-size': props.size,
       class: cn(
         'group/item relative flex w-full flex-wrap items-center',
-        'rounded-(--shape-button) border border-transparent text-body-sm text-(--text-default)',
+        'rounded-(--shape-control) border border-transparent text-body-sm text-(--text-default)',
         '[&:not([data-variant=outline])]:bg-clip-padding [&:not([data-variant=outline])]:forced-colors:border-0',
         'data-[variant=outline]:border-(--border-muted) data-[variant=outline]:bg-(--bg-surface)',
         'data-[variant=muted]:bg-(--bg-hover)',

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: fa298594196b6241169f4363f8e7fb7e623a6e6dded4a0b89a6b44904a9f6bc9
+checksum: 9fd4a0ab7fac505375e1a9cd51b122400f565b7d1b1ced17d0632bbf0c061ae3
 created: 2026-11-23
 last_updated: 2026-12-04
 ---
@@ -25,18 +25,18 @@ Rating is a row of stars that picks a whole score from 1 to `max` (5 by default)
 
 ## When NOT to use
 
-- A good / bad (thumbs up / thumbs down) answer → use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.
-- A score on a scale wider than 10 or a continuous value → use `Slider` or `NumberInput`.
-- A choice between named options (plans, channels) → use `RadioGroup`.
-- A score shown as a number or a bar (NPS breakdown, a meter) → use `StatTile` or `Progress`.
+- A good / bad (thumbs up / thumbs down) answer: use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.
+- A score on a scale wider than 10 or a continuous value: use `Slider` or `NumberInput`.
+- A choice between named options (plans, channels): use `RadioGroup`.
+- A score shown as a number or a bar (NPS breakdown, a meter): use `StatTile` or `Progress`.
 
 ## Related
 
-- `radio-group` — the same native radio pattern, for picking one labelled option instead of a score.
-- `toggle-group` — two or three compact options such as good / bad.
-- `chat-message-feedback` — thumbs up / thumbs down under an AI chat answer.
-- `field` — wraps the rating with its label, description and error; the label names the group.
-- `slider` — a number on a wide or continuous scale.
+- `radio-group`: the same native radio pattern, for picking one labelled option instead of a score.
+- `toggle-group`: two or three compact options such as good / bad.
+- `chat-message-feedback`: thumbs up / thumbs down under an AI chat answer.
+- `field`: wraps the rating with its label, description and error; the label names the group.
+- `slider`: a number on a wide or continuous scale.
 
 ## Best practices
 
@@ -177,7 +177,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 
 - Layout: a flex row that follows `dir`, so star 1 sits at the inline start and stars fill from the inline start; the clear button sits at the inline end (`gap-*`, no physical sides).
 - Icons: `az-star` and `az-star-fill` are symmetric; `az-star-half-fill` (left half filled) is mirrored with `rtl:-scale-x-100`, so the filled half faces the inline start.
-- Keyboard: native radios — `ArrowRight` / `ArrowDown` move to the next star and `ArrowLeft` / `ArrowUp` to the previous one; under `dir="rtl"` the browser swaps `ArrowLeft` / `ArrowRight`, so the key that points toward the inline end still raises the score.
+- Keyboard: native radios: `ArrowRight` / `ArrowDown` move to the next star and `ArrowLeft` / `ArrowUp` to the previous one; under `dir="rtl"` the browser swaps `ArrowLeft` / `ArrowRight`, so the key that points toward the inline end still raises the score.
 - User data: none.
 
 ## Responsive
@@ -195,11 +195,11 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 
 ## Examples
 
-- Default — an empty, `clearable` rating bound with `v-model` and an `aria-label`, the score printed beside it.
-- Sizes — every `size` value side by side.
-- Readonly — averages shown with `readonly` (4.5, 3, 0) with their review counts in text. Justified: display mode is the second job of the component (scores and averages in tickets and lists).
-- Disabled — a rating with a score, `disabled`.
-- SendOnSelect — a CSAT question inside a `Field` with a `Field.Title` and a description; the pick is sent on `select` with no Send button, then a focused `role="status"` thank-you replaces the stars. Justified: shows the one-click submit a satisfaction question needs and the Field wiring (group name, description).
+- Default: an empty, `clearable` rating bound with `v-model` and an `aria-label`, the score printed beside it.
+- Sizes: every `size` value side by side.
+- Readonly: averages shown with `readonly` (4.5, 3, 0) with their review counts in text. Justified: display mode is the second job of the component (scores and averages in tickets and lists).
+- Disabled: a rating with a score, `disabled`.
+- SendOnSelect: a CSAT question inside a `Field` with a `Field.Title` and a description; the pick is sent on `select` with no Send button, then a focused `role="status"` thank-you replaces the stars. Justified: shows the one-click submit a satisfaction question needs and the Field wiring (group name, description).
 
 ## Constraints — DO NOT
 

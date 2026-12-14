@@ -468,8 +468,36 @@ test('long-form-focus-ring stays silent on the theme utilities and on other ring
   }
 })
 
+test('font-weight-raw fires on a weight utility next to a typography class', () => {
+  for (const content of [
+    'class="text-label-sm font-medium text-(--text-muted)"',
+    'class="font-semibold"',
+    'class="data-[severity]:font-bold"',
+    'class="[&_strong]:font-normal"',
+    'class="font-[600]"',
+    'class="font-[weight:500]"',
+    'class="font-(weight:--title-weight)"',
+    'class="[font-weight:500]"'
+  ]) {
+    assert.ok(ids(content).includes('font-weight-raw'), `expected font-weight-raw for: ${content}`)
+  }
+})
+
+test('font-weight-raw stays silent on typography classes and on the inherit reset', () => {
+  for (const content of [
+    'class="text-title-sm text-(--text-default)"',
+    'class="[&_strong]:[font-weight:inherit]"',
+    'class="font-medium-strip"',
+    'fontWeight: fontWeight.medium',
+    'class="font-[family-name:var(--font-sans)]"'
+  ]) {
+    assert.ok(!ids(content).includes('font-weight-raw'), `expected silence for: ${content}`)
+  }
+})
+
 test('tokenChecksFor runs only the wide checks over blocks, examples and given extra dirs', () => {
   const WIDE = [
+    'font-weight-raw',
     'universal-sibling-selector',
     'rtl-double-flip',
     'truncate-tight-code',

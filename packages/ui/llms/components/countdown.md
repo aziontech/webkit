@@ -26,19 +26,19 @@
 
 ## Don’t
 
-- A moment in the past or future with no urgency (created at, last deployed) → use `timestamp` (`format="relative"`).
-- A generic status or category label → use `tag`.
-- A count on an icon or a tab → use `badge`.
-- The severity of a security finding → use `severity-tag`.
-- The status of a running job or deployment → use `status-indicator`.
-- A date the person picks → use `date-picker`.
+- A moment in the past or future with no urgency (created at, last deployed): use `timestamp` (`format="relative"`).
+- A generic status or category label: use `tag`.
+- A count on an icon or a tab: use `badge`.
+- The severity of a security finding: use `severity-tag`.
+- The status of a running job or deployment: use `status-indicator`.
+- A date the person picks: use `date-picker`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [timestamp](timestamp.md) — the same parsing and relative phrasing for a moment with no deadline; pair them when people need the exact due date beside the countdown.
-- [tag](tag.md) — Countdown renders through Tag (`severity` neutral, warning or danger, with an icon); use Tag directly for a label that does not depend on time.
-- [config-provider](config-provider.md) — `now` fixes the reference time (examples, tests, server render); `locale` sets the language of the phrase.
+- [timestamp](timestamp.md): the same parsing and relative phrasing for a moment with no deadline; pair them when people need the exact due date beside the countdown.
+- [tag](tag.md): Countdown renders through Tag (`severity` neutral, warning or danger, with an icon); use Tag directly for a label that does not depend on time.
+- [config-provider](config-provider.md): `now` fixes the reference time (examples, tests, server render); `locale` sets the language of the phrase.
 - Look-alikes: Countdown imports `Tag` and the Timestamp parsing, so `check:look-alikes` reads it as reuse of both, not as a second tag or a second timestamp; `badge` (a count) and `severity-tag` (a findings scale) share no job with it.
 
 ## Props

@@ -38,6 +38,11 @@
       "file": "disabled-reason.vue"
     },
     {
+      "name": "Inline",
+      "summary": "`variant=\"link\" inline`: an action in a sentence that looks exactly like an inline `Link` and stays a native button.",
+      "file": "inline.vue"
+    },
+    {
       "name": "FormSubmit",
       "summary": "`type=\"submit\"` makes the Button its form's submit control, so a click or Enter inside a field submits it; `type=\"reset\"` clears the form. The default `type=\"button\"` never submits.",
       "file": "form-submit.vue"

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: a7a5d5d9c3c8ec4535176185efc1c238bb8fae80123846515a3d145f288fe0e0
+checksum: cf9a7aad4427b5bfa2b36d3c4f4658e0370574c235e6db731c65c9e7ce541bfa
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -17,7 +17,7 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-Use Alert for a persistent message on a console page or section (info, warning, error) — the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast.
+Use Alert for a persistent message on a console page or section (info, warning, error): the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast.
 
 Inline feedback banner that communicates status, alerts, or progress. Presents a severity-marked box (a neutral box for info, a soft tint for success, warning and danger, always with default text) with a leading icon, an optional bold `title` over the copy, and message copy that may carry inline links, plus an optional secondary action button.
 
@@ -29,17 +29,17 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 
 ## When NOT to use
 
-- A transient confirmation of an action → use `toast`.
-- Validation feedback under one form field → use `field-error`.
-- An admonition inside documentation prose → use `doc-callout`.
-- A promotional band between page sections → use `call-to-action` with `variant="announcement"`.
+- A transient confirmation of an action: use `toast`.
+- Validation feedback under one form field: use `field-error`.
+- An admonition inside documentation prose: use `doc-callout`.
+- A promotional band between page sections: use `call-to-action` with `variant="announcement"`.
 
 ## Related
 
-- `toast` — overlay stack raised imperatively, auto-dismissing and not anchored to content.
-- `field-error` — field-level guidance and errors below an input.
-- `doc-callout` — docs admonition rendered on the `Alert` surface.
-- `empty-state` — a full zero-data block, not a status banner.
+- `toast`: overlay stack raised imperatively, auto-dismissing and not anchored to content.
+- `field-error`: field-level guidance and errors below an input.
+- `doc-callout`: docs admonition rendered on the `Alert` surface.
+- `empty-state`: a full zero-data block, not a status banner.
 
 ## Best practices
 
@@ -139,10 +139,10 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 | leading icon box                                      | `size-3.5` — 14px, matching the glyph so the row height is stable                                                                                                                                                                                                                     |
 | leading icon alignment                                | the icon and the copy share an `items-start` block, and the icon rides an alignment box the height of the copy's line box (`h-5.25` medium / `h-4.5` small) — so it centers on the **first** line and stays there when the copy wraps, instead of drifting to the middle of the block |
 | action typography                                     | `.text-button-md` — both Button sizes use this step                                                                                                                                                                                                                                   |
-| action size                                           | tracks `size`: `small` → Button `small` (28px), `medium` → Button `medium` (32px)                                                                                                                                                                                                     |
+| action size                                           | tracks `size`: `small` > Button `small` (28px), `medium` > Button `medium` (32px)                                                                                                                                                                                                     |
 | action surface                                        | `var(--secondary)` — the built-in action is a `secondary` Button, so it reads as a control against every severity surface rather than as body copy                                                                                                                                    |
 | action text                                           | `var(--secondary-foreground)`                                                                                                                                                                                                                                                         |
-| close control size                                    | tracks `size`: `small` → IconButton `small` (28px), `medium` → IconButton `medium` (32px)                                                                                                                                                                                             |
+| close control size                                    | tracks `size`: `small` > IconButton `small` (28px), `medium` > IconButton `medium` (32px)                                                                                                                                                                                             |
 | close control surface                                 | transparent — the close is a `ghost` IconButton, so the severity surface shows through and the glyph does not compete with the action                                                                                                                                                 |
 | close control glyph                                   | `var(--text-default)`                                                                                                                                                                                                                                                                 |
 | surface (info)                                        | `var(--bg-surface-raised)`; info stays on screen, so it is a calm neutral box (decision ALERT-1)                                                                                                                                                                                      |
@@ -220,8 +220,8 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 - Default
 - Types
 - Sizes
-- WithLinks — the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any arg-driven story, so it needs its own composite story.
-- WithTitle — justified: `title` adds a second text level (a bold heading over the copy) that none of the other examples shows; one alert per severity a console raises with a headline and a sentence of detail.
+- WithLinks: the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any arg-driven story, so it needs its own composite story.
+- WithTitle: justified: `title` adds a second text level (a bold heading over the copy) that none of the other examples shows; one alert per severity a console raises with a headline and a sentence of detail.
 - Closable
 - AutoDismiss
 

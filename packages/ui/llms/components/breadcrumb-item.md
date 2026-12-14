@@ -15,21 +15,21 @@
 ## Do
 
 - Set `active` on the last segment only; it renders a `span` with `aria-current="page"`, drops out of the tab order and ignores `href`.
-- Always pass a real `href` on ancestors — an empty `href` (the default) renders `#`, and the segment renders an `a`.
+- Always pass a real `href` on ancestors: an empty `href` (the default) renders `#`, and the segment renders an `a`.
 - Use `show-icon` together with `icon` (an Azion icon class; empty shows `az az-box`); `icon` alone renders nothing.
 - `disabled` suppresses the `click` emit and removes the segment from the tab order; prefer omitting an unreachable ancestor over disabling it.
 
 ## Don’t
 
-- The whole trail is known as data → use `breadcrumb` with `items`, which renders the segments for you.
-- It is a standalone text link in content or a page footer → use `link`.
-- It is a navigation row in an app menu → use `sidebar-menu`.
+- The whole trail is known as data: use `breadcrumb` with `items`, which renders the segments for you.
+- It is a standalone text link in content or a page footer: use `link`.
+- It is a navigation row in an app menu: use `sidebar-menu`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [breadcrumb](breadcrumb.md) — the trail root; renders `breadcrumb-item` for each entry of `items` and re-exports it as `Breadcrumb.Item`.
-- [link](link.md) — a general-purpose link without the segment's ghost hover and current-page treatment.
+- [breadcrumb](breadcrumb.md): the trail root; renders `breadcrumb-item` for each entry of `items` and re-exports it as `Breadcrumb.Item`.
+- [link](link.md): a general-purpose link without the segment's ghost hover and current-page treatment.
 
 ## Props
 

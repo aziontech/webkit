@@ -11,6 +11,11 @@
       "name": "Variants",
       "summary": "Both layouts stacked: the `artwork` band with its header and picture tiles in the four-column frame with marks on every corner, then the `illustrated` band with no header, an `anchor`, and three illustration tiles in the three-column frame with marks on the bottom rule.",
       "file": "variants.vue"
+    },
+    {
+      "name": "Widgets",
+      "summary": "Four tiles drawn with product visuals (`widget`): each is the product's console UI built from real components, and plays its beat while the pointer is over its tile; on touch and under reduced motion it shows its finished state. New tiles take a widget, since illustrations are deprecated.",
+      "file": "widgets.vue"
     }
   ],
   "site": [

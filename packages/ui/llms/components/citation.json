@@ -14,13 +14,13 @@
   "A statement in a generated response that comes from one or more specific sources."
  ],
  "avoidWhen": [
-  "A link the reader is meant to follow as part of the prose → a normal link.",
-  "Footnotes in documentation → `doc-prose` conventions."
+  "A link the reader is meant to follow as part of the prose: a normal link.",
+  "Footnotes in documentation: `doc-prose` conventions."
  ],
  "related": [
-  "`sources` — the pill and panel that list every source of the response.",
-  "`streaming-response` — renders citations from `[n]` in Markdown.",
-  "`hover-card` — the card a chip opens."
+  "`sources`: the pill and panel that list every source of the response.",
+  "`streaming-response`: renders citations from `[n]` in Markdown.",
+  "`hover-card`: the card a chip opens."
  ],
  "bestPractices": [
   "Number in order of first use: [1], [2], [3]; the numbers stay in the accessible name.",

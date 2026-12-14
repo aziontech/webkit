@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
+  import type { ConsoleMockupName } from '../../content/console-mockup/console-mockup.vue'
   import Illustration from '../../content/illustration/illustration.vue'
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
@@ -12,6 +13,10 @@
     inheritAttrs: false
   })
 
+  const ConsoleMockup = defineAsyncComponent(
+    () => import('../../content/console-mockup/console-mockup.vue')
+  )
+
   /** Layout of the grid. */
   export type FeatureTilesSectionVariant = 'artwork' | 'illustrated'
 
@@ -21,7 +26,9 @@
     title: string
     /** One sentence continuing the caption after the lead. */
     description: string
-    /** Registry name of the illustration drawn fluid above the caption; the tile renders no media without it. */
+    /** Name of the product visual (a `ConsoleMockup` widget) drawn above the caption; it plays its beat while the pointer is over the tile and wins over `illustration`. */
+    widget?: ConsoleMockupName
+    /** Registry name of the illustration drawn fluid above the caption when the tile has no widget; illustrations are deprecated. */
     illustration?: string
     /** Scale of the illustration inside its frame, around its centre. */
     scale?: number
@@ -39,9 +46,10 @@
     /** Supporting sentence under the headline. */
     description?: string
     /**
-     * The tiles rendered as frame cells, in order; each is `{ title, description, illustration?,
-     * scale? }` where `illustration` is a registry name drawn fluid above the caption, and
-     * `scale` its media scale.
+     * The tiles rendered as frame cells, in order; each is `{ title, description, widget?,
+     * illustration?, scale? }` where `widget` is a `ConsoleMockup` name drawn above the caption,
+     * `illustration` a registry name drawn fluid above the caption when there is no widget, and
+     * `scale` the illustration's media scale.
      */
     tiles?: FeatureTilesSectionTile[]
   }
@@ -56,6 +64,8 @@
   })
 
   const attrs = useAttrs()
+
+  const hovered = ref<string | null>(null)
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'feature-tiles-section'
@@ -88,8 +98,31 @@
         :padded="false"
       >
         <MediaTile
+          v-if="tile.widget"
+          key="media-tile-widget"
+          variant="plain"
+          :title="tile.title"
+          :description="tile.description"
+          fluid
+          @pointerenter="hovered = tile.title"
+          @pointerleave="hovered = null"
+        >
+          <template #media>
+            <div
+              :data-variant="variant"
+              class="flex w-full items-center justify-center overflow-hidden data-[variant=artwork]:aspect-170/128"
+            >
+              <ConsoleMockup
+                :name="tile.widget"
+                :hovered="hovered === tile.title"
+                :cursor="false"
+              />
+            </div>
+          </template>
+        </MediaTile>
+        <MediaTile
           key="media-tile-1"
-          v-if="tile.illustration"
+          v-else-if="tile.illustration"
           variant="plain"
           :title="tile.title"
           :description="tile.description"

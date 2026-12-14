@@ -1339,7 +1339,16 @@
      "docs": "/blocks/view/view-table"
     }
    ],
-   "tests": [],
+   "tests": [
+    {
+     "kind": "visual",
+     "file": "apps/visual/tests/demos.spec.ts"
+    },
+    {
+     "kind": "visual",
+     "file": "apps/visual/tests/keyboard.ts"
+    }
+   ],
    "flow": "workloads"
   },
   {

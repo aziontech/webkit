@@ -25,19 +25,19 @@
 
 ## Don’t
 
-- A good / bad (thumbs up / thumbs down) answer → use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.
-- A score on a scale wider than 10 or a continuous value → use `Slider` or `NumberInput`.
-- A choice between named options (plans, channels) → use `RadioGroup`.
-- A score shown as a number or a bar (NPS breakdown, a meter) → use `StatTile` or `Progress`.
+- A good / bad (thumbs up / thumbs down) answer: use `ToggleGroup` with two options, or `ChatMessageFeedback` under an AI answer.
+- A score on a scale wider than 10 or a continuous value: use `Slider` or `NumberInput`.
+- A choice between named options (plans, channels): use `RadioGroup`.
+- A score shown as a number or a bar (NPS breakdown, a meter): use `StatTile` or `Progress`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [radio-group](radio-group.md) — the same native radio pattern, for picking one labelled option instead of a score.
-- [toggle-group](toggle-group.md) — two or three compact options such as good / bad.
-- `chat-message-feedback` — thumbs up / thumbs down under an AI chat answer.
-- [field](field.md) — wraps the rating with its label, description and error; the label names the group.
-- [slider](slider.md) — a number on a wide or continuous scale.
+- [radio-group](radio-group.md): the same native radio pattern, for picking one labelled option instead of a score.
+- [toggle-group](toggle-group.md): two or three compact options such as good / bad.
+- `chat-message-feedback`: thumbs up / thumbs down under an AI chat answer.
+- [field](field.md): wraps the rating with its label, description and error; the label names the group.
+- [slider](slider.md): a number on a wide or continuous scale.
 
 ## Props
 
@@ -91,7 +91,7 @@
 
 - Layout: a flex row that follows `dir`, so star 1 sits at the inline start and stars fill from the inline start; the clear button sits at the inline end (`gap-*`, no physical sides).
 - Icons: `az-star` and `az-star-fill` are symmetric; `az-star-half-fill` (left half filled) is mirrored with `rtl:-scale-x-100`, so the filled half faces the inline start.
-- Keyboard: native radios — `ArrowRight` / `ArrowDown` move to the next star and `ArrowLeft` / `ArrowUp` to the previous one; under `dir="rtl"` the browser swaps `ArrowLeft` / `ArrowRight`, so the key that points toward the inline end still raises the score.
+- Keyboard: native radios: `ArrowRight` / `ArrowDown` move to the next star and `ArrowLeft` / `ArrowUp` to the previous one; under `dir="rtl"` the browser swaps `ArrowLeft` / `ArrowRight`, so the key that points toward the inline end still raises the score.
 - User data: none.
 
 ## Internationalization

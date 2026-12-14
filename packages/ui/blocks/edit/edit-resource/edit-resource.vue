@@ -266,7 +266,7 @@
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">{{ copy.staleTitle }}</strong>
+                  <strong class="[font-weight:inherit]">{{ copy.staleTitle }}</strong>
                   {{ copy.staleBody }}
                   <template #actions>
                     <Button
@@ -287,7 +287,7 @@
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">{{ copy.reloadedTitle }}</strong>
+                  <strong class="[font-weight:inherit]">{{ copy.reloadedTitle }}</strong>
                   {{ copy.reloadedBody }}
                   <template #actions>
                     <Button

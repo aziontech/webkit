@@ -3,7 +3,8 @@ name: config-provider
 category: layout
 structure: monolithic
 status: implemented
-checksum: 254b38e936044a9f29030db258c6bf86cd87934a1a46743df2644c9486693468
+style_seam: true
+checksum: 4f99710cc90cf4cb196de37c8c488d5e0865042f025af8da2ec3248f0a96cb8f
 spec_version: 9
 template: 2
 created: 2026-11-11
@@ -24,15 +25,15 @@ Sets the language, text direction, reference clock, time zone and keyboard-short
 
 ## When NOT to use
 
-- Translating your own product copy (titles, descriptions, button labels you pass in) → keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
-- Changing one instance's label → pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
-- Only flipping the layout for a right-to-left language → still use the provider with that locale; `dir` follows it.
+- Translating your own product copy (titles, descriptions, button labels you pass in): keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
+- Changing one instance's label: pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
+- Only flipping the layout for a right-to-left language: still use the provider with that locale; `dir` follows it.
 
 ## Related
 
-- `use-locale` — the composable components use to read the active locale, translate a key and format with `Intl`; use it in your own components to match Azion UI's formatting.
-- `pagination` — reads its labels and the "Showing x to y of z" line from the catalog.
-- `confirm-dialog` — reads Confirm and Cancel from the catalog when no label is passed.
+- `use-locale`: the composable components use to read the active locale, translate a key and format with `Intl`; use it in your own components to match Azion UI's formatting.
+- `pagination`: reads its labels and the "Showing x to y of z" line from the catalog.
+- `confirm-dialog`: reads Confirm and Cancel from the catalog when no label is passed.
 
 ## Best practices
 
@@ -150,11 +151,11 @@ No built-in strings: the provider renders none. It is the source of the locale, 
 
 ## Examples
 
-- Default — interactive controls for `locale`, `timeZone` and `dir` with a fixed `now`, updating `Timestamp`, `Pagination` and `ConfirmDialog` together.
-- CustomMessages — `messages` overrides one built-in string; justified because the override is the provider's second job.
-- Rtl — `locale="ar"` turns the subtree right-to-left; justified because `dir` is derived from the locale.
-- DeviceLocale — no `locale`: a DateRangePicker prints dates in the device's language and format while its `v-model` keeps ISO 8601 instants; justified because following the device is the provider's default.
-- KeyboardShortcuts — a switch bound to `keyboardShortcuts` around a SearchTrigger, a SaveBar and a DropdownMenu: off, `⌘ K` and `⌘ S` do nothing and the key hints disappear; justified because the preference is a provider setting.
+- Default: interactive controls for `locale`, `timeZone` and `dir` with a fixed `now`, updating `Timestamp`, `Pagination` and `ConfirmDialog` together.
+- CustomMessages: `messages` overrides one built-in string; justified because the override is the provider's second job.
+- Rtl: `locale="ar"` turns the subtree right-to-left; justified because `dir` is derived from the locale.
+- DeviceLocale: no `locale`: a DateRangePicker prints dates in the device's language and format while its `v-model` keeps ISO 8601 instants; justified because following the device is the provider's default.
+- KeyboardShortcuts: a switch bound to `keyboardShortcuts` around a SearchTrigger, a SaveBar and a DropdownMenu: off, `⌘ K` and `⌘ S` do nothing and the key hints disappear; justified because the preference is a provider setting.
 - `now` is shown by `table/cell-presets` (a fixed reference around a table whose `TableCellTime` cells count back from it), not by a provider example of its own.
 - `timeZone` is shown by `timestamp/time-zone` (a time zone picker bound to the provider around a few timestamps), not by a provider example of its own.
 

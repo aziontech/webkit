@@ -1,6 +1,6 @@
 # Doc Changelog Entry
 
-> One entry in a changelog: what shipped, when, and under which version. The release's identity sits in a left column — the date, the version under it, the tags under that — the notes sit on the right, and a rule runs between them for the length of the entry and bridges the block gap to the next one, so a set of entries reads as one continuous timeline rather than a stack of boxes. The label is an `h2` and a link to its own id, because every entry is a URL somebody sends — the id is the label slugified, unless an explicit `anchor` overrides it. Given a `title`, the entry becomes a release: the label turns into a plain date beside a node on the rule, and the title takes the `h2`, the anchor and the tags, sized above every heading the notes carry.
+> One entry in a changelog: what shipped, when, and under which version. The release's identity sits in a left column (the date, the version under it, the tags under that) the notes sit on the right, and a rule runs between them for the length of the entry and bridges the block gap to the next one, so a set of entries reads as one continuous timeline rather than a stack of boxes. The label is an `h2` and a link to its own id, because every entry is a URL somebody sends: the id is the label slugified, unless an explicit `anchor` overrides it. Given a `title`, the entry becomes a release: the label turns into a plain date beside a node on the rule, and the title takes the `h2`, the anchor and the tags, sized above every heading the notes carry.
 
 - Import: `import DocChangelogEntry from '@aziontech/ui/doc-changelog-entry'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -9,27 +9,27 @@
 ## When to use
 
 - A changelog or release-notes page: one `DocChangelogEntry` per release, newest first, inside `DocProse`.
-- Any dated series a reader scans by its left edge — announcements, incident retrospectives, versioned API changes.
+- Any dated series a reader scans by its left edge: announcements, incident retrospectives, versioned API changes.
 
 ## Do
 
-- Put the date (or release name) in `label` and the version in `description` — the left edge is what a reader scans, so the label carries the identity.
-- Give each release its own entry with a `title` when one date ships several things — one title per entry, the date repeated, rather than several product headings inside one entry.
+- Put the date (or release name) in `label` and the version in `description`: the left edge is what a reader scans, so the label carries the identity.
+- Give each release its own entry with a `title` when one date ships several things: one title per entry, the date repeated, rather than several product headings inside one entry.
 - Keep headings inside an entry one level below the heading: the label (or the `title`, when set) is the entry's `h2`.
 - Set `anchor` only when two entries share a label; otherwise let the id derive from the label so shared links match what readers see.
 
 ## Don’t
 
-- For a single dated aside inside a guide — that is a `DocCallout`, not a timeline entry.
+- For a single dated aside inside a guide: that is a `DocCallout`, not a timeline entry.
 - As a styled row inside another section. The label is an `h2`, so every entry claims a slot in the page outline; nesting one under a deeper heading breaks the outline.
-- To generate a feed. Mintlify's `rss` prop is deliberately absent — this layer renders pages and generates nothing, so the prop would be inert.
+- To generate a feed. Mintlify's `rss` prop is deliberately absent: this layer renders pages and generates nothing, so the prop would be inert.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocProse` — the contract around it: `data-doc-block` takes the block rung of the spacing ladder, and `data-doc-chrome` keeps prose rules off the label column.
-- `Tag` — renders the entry's tags row (`severity="neutral"`): small in the label column, medium under a `title`.
-- `use-heading-navigation` — the composable the label anchor calls. A page that owns its scroll container provides a scroller-aware handler with `provideHeadingNavigation`; rendered outside a provider, the injected default is a no-op — never a throw — and the browser's native hash navigation takes over.
+- `DocProse`: the contract around it: `data-doc-block` takes the block rung of the spacing ladder, and `data-doc-chrome` keeps prose rules off the label column.
+- `Tag`: renders the entry's tags row (`severity="neutral"`): small in the label column, medium under a `title`.
+- `use-heading-navigation`: the composable the label anchor calls. A page that owns its scroll container provides a scroller-aware handler with `provideHeadingNavigation`; rendered outside a provider, the injected default is a no-op (never a throw) and the browser's native hash navigation takes over.
 
 ## Props
 
@@ -49,9 +49,9 @@
 
 ## States
 
-- Visual states: `default`, plus `hover` / `focus-visible` on the label anchor — the label underlines and the chain glyph fades in
+- Visual states: `default`, plus `hover` / `focus-visible` on the label anchor, the label underlines and the chain glyph fades in
 - Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, lowercased, kebab-cased), or the `label` and `title` slugified together when a `title` is set, so entries sharing a date stay distinct. The `h2` takes the same id with a `-label` suffix, and the section's `aria-labelledby` points at it
-- Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op — activation never throws, and native hash navigation handles the jump
+- Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op: activation never throws, and native hash navigation handles the jump
 - `data-doc-block` + `data-doc-changelog-entry` mark the entry for `DocProse` block rhythm and let an entry that follows another bridge the rule through the block gap; `data-doc-chrome` keeps prose rules off the label column
 - Below `md` the columns stack and the rule drops; from `md` up the label column sticks (`md:sticky`) while the notes scroll past
 - Titled (`title` set, `data-titled` on the root and notes column): the label renders as a date, not a heading, centred on the title's first line; a decorative node sits on the rule at the same line (`md` up), centred on the rule in both directions (`-translate-x-1/2`, `rtl:translate-x-1/2`); the title is the `h2` and self-link, the tags move under it, and consecutive titled entries are padded apart below the notes
@@ -60,7 +60,7 @@
 
 - The label is a real `h2` inside a `section` whose `aria-labelledby` points at it, so every entry is a named region and joins the page outline; inside `DocLayout` it registers itself (through `useHeadingOutline`) as a level 2 entry of the "On this page" rail, named by its title, or its label without one. With a `title`, the title is that `h2` and the date is plain text, so the region is named by what shipped.
 - The titled node on the rule is decorative (`aria-hidden`).
-- Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it — through the page's provided heading-navigation handler, or native hash navigation without one. Nothing else in the entry's chrome is interactive.
+- Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it: through the page's provided heading-navigation handler, or native hash navigation without one. Nothing else in the entry's chrome is interactive.
 - Visible focus: the anchor takes `focus-visible:outline-2 focus-visible:outline-offset-2` in the ring token.
 - The chain glyph is decorative (`aria-hidden`) and revealed on `focus-visible` as well as hover, so the self-link affordance is not pointer-only.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).

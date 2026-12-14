@@ -68,7 +68,7 @@
    "type": "DropdownMenuItemType",
    "default": "'default'",
    "required": "false",
-   "doc": "Item role: a plain action that closes the menu, or a checkbox or radio item that keeps it open."
+   "doc": "Item role: a plain action that closes the menu, or a checkbox, switch or radio item that keeps it open."
   },
   {
    "name": "severity",

@@ -333,6 +333,10 @@ Budget-raise: copy-command-section 10.85 KB → 11.05 KB (+0.1 to +0.25 KB): cop
 Budget-raise: timestamp 18.95 KB → 19.1 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: section-header 10.2 KB → 10.4 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: code-block 31.4 KB → 31.55 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
+
+Budget-raise: code-editor 11.65 KB → 11.75 KB (measured 11.70 KB): Monaco reads the CodeBlock row from the theme (letter spacing, the panel padding above and below, the 20 px line step) and lays its gutter out so the code starts where CodeBlock's does, so reading a file and editing it no longer move the text.
+
+Budget-raise: table-cell-link 20.55 KB → 20.7 KB (measured 20.63 KB): `clickable`, which draws a name that opens a drawer, an editor or a picker as a button that reads like every other name, and `active`, which marks the open one with `aria-current`, so no table draws its names in the link colour.
 Budget-raise: log-viewer-content 28.2 KB → 28.4 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: trace 20.85 KB → 21.1 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
 Budget-raise: topology-diagram 27.25 KB → 27.35 KB (+0.1 to +0.25 KB): copying falls back to a hidden selected field when the clipboard API is missing or refuses (a page served over plain http), so CopyButton and every copy control copy instead of opening the manual-copy popover (utils/clipboard, 2026-11-16).
@@ -1124,7 +1128,7 @@ Budget-raise: tree 10.35 KB → 10.9 KB (measured 10.85 KB): CODE_QUALITY 3.1 sp
 Budget-raise: data-grid 11.55 KB → 13.25 KB (measured 13.22 KB): CODE_QUALITY 3.1 split of the 844-line root into six composables, two private parts and lib modules; the option and return keys between them and the two part components are not mangled by the minifier.
 Budget-raise: data-table 58.05 KB → 58.5 KB (measured 58.46 KB): CODE_QUALITY 3.1 first split of the 2,156-line root (filter matchers as a table, row heights and row focus composables, lib helpers); the host and return keys between them are not mangled by the minifier.
 Budget-raise: navigation-menu 26.1 KB → 26.55 KB (measured 26.52 KB): split of the root, positioner and highlight composables into sub-60-line functions (CODE_QUALITY 3.1); esbuild cannot mangle the context keys the split functions share.
-Budget-raise: navigation-menu-root 15.55 KB → 15.8 KB (measured 15.76 KB): same split: the 290-line root composable becomes trigger registry, element slots, value state, popup state, timers and a keyboard composable that share their state through object keys.
+Budget-raise: navigation-menu-root 15.55 KB → 15.8 KB (measured 15.76 KB): the same letter spacing on every Rubik text class (TRK-1), on top of the R1-HFONT-1 faces above, in the stylesheet of an app that imports Button and the icons.
 Budget-raise: navigation-menu-viewport 18.35 KB → 18.4 KB (measured 18.38 KB): carries the navigation menu root composable split.
 Budget-raise: sidebar-menu 21.95 KB → 22 KB (measured 21.98 KB): drill levels moved to use-sidebar-menu-levels to bring the script under 200 lines; the levels object is spread into the context.
 Budget-raise: sidebar-menu-root 21.5 KB → 21.6 KB (measured 21.55 KB): same levels composable split as sidebar-menu.
@@ -1980,7 +1984,7 @@ Budget-raise: language-select 29.05 KB → 29.1 KB (measured 29.07 KB): shared p
 Budget-raise: select 23.35 KB → 23.4 KB (measured 23.37 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: chat-message 20.35 KB → 20.4 KB (measured 20.38 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: chat-message-feedback 9.5 KB → 9.55 KB (measured 9.52 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
-Budget-raise: citation 11.45 KB → 11.5 KB (measured 11.46 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
+Budget-raise: citation 11.45 KB → 11.5 KB (measured 11.46 KB): every Rubik text class now sets a letter spacing by its size (TRK-1), on top of the four `Rubik Fallback` faces of R1-HFONT-1 above.
 Budget-raise: prompt-input 15.6 KB → 15.65 KB (measured 15.62 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: prompt-input-attach-button 6.7 KB → 6.75 KB (measured 6.73 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
 Budget-raise: prompt-input-model-picker 15.35 KB → 15.45 KB (measured 15.40 KB): shared parts it imports grew in the audit-5 P3 run (Tooltip start-aligned text, new catalog keys, the menu danger severity, InputGroup touch layers, Kbd hidden on touch screens).
@@ -4654,6 +4658,7 @@ Budget-raise: table-cell-link 20.4 KB → 20.55 KB (measured 20.50 KB): the Data
 ## Component leftovers of audit 7 (2026-11-29, run R1 lane N3)
 
 Budget-raise: doc-prose 5 KB → 5.05 KB (measured 5.01 KB): the small size for prose inside a drawer or card (size prop, data-size, A7-149, R1-N3)
+Budget-raise: doc-prose 5.05 KB → 5.1 KB (measured 5.08 KB): the `variant` prop (`page`, `answer`) and its rule that sets running text in default text for an assistant's answer (the owner's call, 2026-12-02).
 
 Budget-raise: console-trace-scene 76.6 KB → 77.45 KB (measured 77.44 KB): the scene clips its page at the top of the first row its frame would cut (useSceneRowClip with its resize, mutation and animation listeners, A7-235, R1-N3-7), and FlowDiagram inside it draws branch connectors (A7-218)
 
@@ -4972,6 +4977,8 @@ Budget-raise: agent-question 12.45 KB → 13.05 KB (measured 13.00 KB): its Mark
 Budget-raise: conversation 7.65 KB → 8.5 KB (measured 8.47 KB): scrolling after a send follows ChatGPT: the sent prompt glides to the top over a measured runway and the log stops following the stream until the reader goes to the end (OD-1129-15)
 
 Budget-raise: streaming-response 28.05 KB → 28.95 KB (measured 28.90 KB): renders maths (`$…$`, `\(…\)`, `$$`, `\[`) through the MathFormula part, whose KaTeX chunk is lazy, and its fences at CodeBlock size medium (OD-1129-14, OD-1129-16)
+Budget-raise: streaming-response 28.95 KB → 33.2 KB (measured 33.11 KB): the answer renders inside `DocProse`, the library's typography contract, instead of its own type classes, and a Markdown table is a `DataTable` (a lazy chunk, excluded here) instead of a hand-styled table (the owner's call, 2026-12-02).
+Budget-raise: streaming-response 33.2 KB → 33.25 KB (measured 33.20 KB): it passes `variant="answer"` to `DocProse`, whose new variant sets the answer's running text in default text (the owner's call, 2026-12-02).
 
 Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.47 KB): its chat answer renders maths through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
 
@@ -5137,11 +5144,13 @@ Budget-raise: prompt-input 16.8 KB → 16.95 KB (measured 16.90 KB): the slash a
 
 Budget-raise: prompt-input-root 12.6 KB → 12.7 KB (measured 12.66 KB): the same popup-scale menu motion as prompt-input (MO-3).
 
-Budget-raise: reasoning 5.25 KB → 5.3 KB (measured 5.26 KB): its body fades in and out when it opens and closes (MO-3).
+Budget-raise: reasoning 5.25 KB → 5.5 KB (measured 5.47 KB): the trace grows and shrinks with a `Transition` on its rows (fast-02, productive) and the label shimmers while the model thinks (MRG-1, MRG-2).
 
 Budget-raise: subagent-card 6.9 KB → 7 KB (measured 6.97 KB): its body fades in and out when it opens and closes (MO-3).
 
-Budget-raise: tool-call 3.55 KB → 3.7 KB (measured 3.64 KB): its body fades in and out when it opens and closes (MO-3).
+Budget-raise: tool-call 3.55 KB → 3.75 KB (measured 3.73 KB): the input and output panel grows and shrinks with a `Transition` on its rows (fast-02, productive) (MRG-1).
+
+Budget-raise: response-loading 2.7 KB → 2.8 KB (measured 2.78 KB): the loading text shimmers while the response is on its way (MRG-2).
 
 Budget-raise: date-picker 16.2 KB → 16.25 KB (measured 16.22 KB): the phone backdrop of its popover fades in and out (MO-3).
 
@@ -5802,6 +5811,102 @@ Budget-raise: locales-console-mockup-es 2.2 KB → 2.75 KB (measured 2.71 KB): 3
 Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.42 KB): `useAutoplayProgress` reads prefers-reduced-motion only after mount, so its MediaTabs hydrate the server HTML under reduced motion (the QuoteTabs hydration mismatch on page/page-home and page/page-product, run R4 integration).
 
 Budget-raise: package unpacked 38,180,000 → 38,190,000 bytes (measured 38,187,026): the run R4 lanes and the asset-library commits each fit the budget, merged they do not (R4-INT-2, raises added at merge).
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.24 KB): ConsoleLayout calls `useRouterLinks`, so every in-app `href` a console page renders (Button, IconButton, Link, a plain anchor) goes through the app's router instead of reloading the page, the most frequent gap of the console build (CNK-9). One listener in the layout costs less than router code in every link component.
+
+Budget-raise: console-layout 97.65 KB → 97.9 KB (measured 97.82 KB): the same `useRouterLinks` call (CNK-9).
+
+Budget-raise: chart-line 2.3 KB → 2.4 KB (measured 2.38 KB): `ChartSeries.dashed` draws a forecast or the incomplete tail of the data as a dashed line, which the console Metrics page needs next to the solid line of complete data (CNK Batch D).
+
+Budget-raise: chart-area 2.55 KB → 2.65 KB (measured 2.61 KB): the same dashed top edge through the shared series layer.
+
+Budget-raise: chart-legend 1.55 KB → 1.6 KB (measured 1.59 KB): a dashed series gets a dashed legend key, so a solid and a dashed line of one color stay apart without relying on color.
+
+Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): `Chart.Reference` takes `index` to mark a category (where complete data ends) on the category axis.
+
+Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.92 KB): `deltaUnit="points"` prints a change of a rate in percentage points (`+2 pp`) and reads the unit in full.
+
+## 2026-12-06 — console navigation kit, later raises
+
+Budget-raise: feature-scroll-section 25.65 KB → 25.75 KB (measured 25.68 KB): the StatTile `deltaUnit` and chart `formatSignedNumber` it pulls in through the dashboard tiles.
+
+Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.40 KB): the chart format helpers it shares gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid 4.1 KB → 4.15 KB (measured 4.10 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid-root 2.85 KB → 2.9 KB (measured 2.85 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: bar-list 9.5 KB → 9.55 KB (measured 9.50 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: config-provider 15.7 KB → 15.8 KB (measured 15.77 KB): the locale catalog gained the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-pt-BR 14.05 KB → 14.2 KB (measured 14.17 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-es 14.2 KB → 14.35 KB (measured 14.29 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: use-bottom-bar-inset 0.6 KB → 0.7 KB (measured 0.65 KB): a new composable; a bar on the viewport bottom publishes its height as `--bottom-bar-height` so toasts stack above it.
+
+Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes of the console blocks' new props and parts, and the `:root:has()` rule that lifts toasts above an open drawer's footer.
+
+Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.
+Budget-raise: package unpacked 38,180,000 → 38,700,000 bytes (measured 38,642,254): the console navigation kit's new composables, block parts and variants (state machine, controlled lists, SecretOnce, pipeline step, nested drawer) and their catalog and llms pages.
+
+Budget-raise: package unpacked 38,700,000 → 39,000,000 bytes (measured 38,913,128): the conformance batch's typed resource errors, skeleton and error-state parts, the create-flow card, the progress hand-off variant, the first-use and resource-picker variants and their catalog and llms pages.
+Budget-raise: package packed 9,815,000 → 9,850,000 bytes (measured 9,819,693): the same conformance batch, compressed.
+
+## Raises at the merge of the console navigation kit (2026-12-07)
+
+Budget-raise: feature-scroll-section 27.85 KB → 27.95 KB: the StatTile `deltaUnit` and chart `formatSignedNumber` of the console navigation kit (+0.1 KB) on top of the product visuals built from real components (ASSET-10), added together as R4-INT-2 asks.
+
+Budget-raise: package unpacked 39,000,000 → 39,010,000 bytes: the conformance batch of the console navigation kit and the product visuals and asset moves of run R4 (R4-INT-8, +10,000 bytes), added together as R4-INT-2 asks.
+
+Budget-raise: architecture-tabs-section 19.45 KB → 19.5 KB: `useAutoplayProgress` reading reduced motion after mount (run R4) and the chart `formatSignedNumber` of the console navigation kit each raised it 0.05 KB from 19.4 KB, added together as R4-INT-2 asks.
+
+## Raises after the CodeBlock markup grammar (2026-11-30)
+
+Budget-raise: code-block 30.8 KB → 31.4 KB (measured 31.31 KB): the markup grammar that colours Vue, HTML, XML and SVG code (tags, attributes, a script block read as JavaScript), with the one-line copy that runs its row under the floating copy button
+
+Budget-raise: doc-code-group 31.05 KB → 31.85 KB (measured 31.76 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: console-application-scene 122.55 KB → 123.6 KB (measured 123.53 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: cli-terminal-section 43.7 KB → 44.4 KB (measured 44.35 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: feature-tabs-section 56.2 KB → 56.65 KB (measured 56.59 KB): it bundles CodeBlock, which grew by its markup grammar for Vue, HTML, XML and SVG code
+
+Budget-raise: agent-question 13.35 KB → 13.7 KB (measured 13.67 KB): the question is a card now (body, footer holding the buttons) with a `Question n of m` counter and lettered options that take radios or checkboxes (`multiple`) with a `Kbd` letter that picks them.
+Budget-raise: agent-question 13.7 KB → 18.7 KB (measured 18.60 KB): its options are the library's own choice cards now, `RadioGroup` (card) for one pick and the `Field` choice card with a `Checkbox` when `multiple`, instead of hand-drawn cards, so it bundles `RadioGroup`, `Checkbox` and the `Field` parts; it also gained a Back button for a run of questions (the owner's call, 2026-12-02).
+Budget-raise: agent-question 18.7 KB → 19 KB (measured 18.97 KB): the answer control sits in a `Field` and its errors (an empty submit, a failed send) show through `FieldError`, the library's own validation, instead of a hand-drawn error line (the owner's call, 2026-12-02).
+
+Budget-raise: agent-activity 3.75 KB → 4.05 KB (measured 4.01 KB): the step list is a `TransitionGroup`, so steps grow in and out of the list (fast-02, productive).
+Budget-raise: agent-activity 4.05 KB → 4.1 KB (measured 4.09 KB): the step list takes the item-list anatomy, a bordered frame with a media box and a content column per step, and done steps read muted (the owner's call, 2026-12-02).
+
+Budget-raise: sources 4.85 KB → 5.05 KB (measured 5.02 KB): the list opens in place under the toggle (stacked marks, `+N`, a link row per source with a hover fill) instead of a lazy `DropdownMenu`; the entry grows, and the dropdown chunk it loaded on first open is gone.
+
+Budget-raise: chat-message 17.65 KB → 17.7 KB (measured 17.66 KB): a user message shows its time at the start of its action row on hover.
+
+Budget-raise: chat-message-root 9.25 KB → 9.3 KB (measured 9.25 KB): a user message shows its time at the start of its action row on hover.
+
+## Raises for the letter spacing beside the Rubik fallback faces (2026-12-02)
+
+Budget-raise: css-button 11.45 KB → 11.5 KB (measured 11.46 KB): every Rubik text class now sets a letter spacing by its size (TRK-1), on top of the four `Rubik Fallback` faces of R1-HFONT-1 above.
+
+Budget-raise: css-icons 15.75 KB → 15.8 KB (measured 15.76 KB): the same letter spacing on every Rubik text class (TRK-1), on top of the R1-HFONT-1 faces above, in the stylesheet of an app that imports Button and the icons.
+
+Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.38 KB): the letter spacing on every Rubik text class (TRK-1) across the fourteen console components, together with the four `Rubik Fallback` faces (R1-HFONT-1) in `fonts.css`.
+Budget-raise: code-block 31.4 KB → 32.3 KB (measured 32.19 KB): the stylesheet grammar that colours CSS, SCSS and Less (selectors, properties, at-rules, values, comments over several lines), and `fill`, which lets the block take the height of the pane it reads a whole file in.
+
+## NetworkSection globe layout (2026-12-06, NS-G1)
+
+Budget-raise: network-section 28.6 KB → 29.7 KB (measured 29.62 KB): the `globe` layout (NS-G1) loads its stage in its own chunk, and the stage shares `FeatureItem`, `RegistrationFrame` and the locale with the root, so the build moves them into a shared chunk that is gzipped on its own; the root code itself grew by the layout switch and two props.
+
+New entry: network-section-globe-stage 15 KB (measured 14.33 KB): the globe stage, the dotted globe canvas, its land and node data, the pause control and the autoplay timer, loaded only for `variant="globe"`.
+
+Budget-raise: network-section 29.7 KB → 29.8 KB (measured 29.77 KB): the `globe` layout now closes with the client `outcomes` floor under its stage, as the home design does, so the floor of quotes and marks moved into a private part (`network-section-quote-grid`) that both the `outcomes` and the `globe` layouts render; drawing it inline in both places measured 29.74 KB, over the old limit as well.
+
+## FeatureTilesSection product visuals (2026-12-07)
+
+Budget-raise: feature-tiles-section 6.6 KB → 7.5 KB (measured 7.41 KB): a tile can now draw a product visual (`widget`, a `ConsoleMockup` name) in place of a deprecated illustration, and plays its beat while the pointer is over the tile. `ConsoleMockup` loads in its own chunk, but the lazy import splits the modules the tile shares with it into a shared chunk counted here, and the root gained the hover state and the widget branch.
 
 Budget-raise: media-tabs 10.75 KB → 10.8 KB (measured 10.75 KB), console-trace-scene 78.6 KB → 78.8 KB (measured 78.76 KB), feature-scroll-section 27.85 KB → 28 KB (measured 27.97 KB), feature-tabs-section 59.75 KB → 59.9 KB (measured 59.88 KB): Vite 8.4.1 and rolldown 1.3.4 split these four entries' static imports a little differently (R4-INT-10); every other entry stays within its budget and doc-markdown drops to 43.81 KB.
 
@@ -6804,3 +6909,435 @@ Budget-raise: console-application-scene 128.95 KB → 129.15 KB (measured 129.11
 Budget-raise: locales-console-mockup-pt-BR 11.1 KB → 11.25 KB (measured 11.20 KB): the same six strings in the Portuguese consoleMockup group (R4-I18N-7).
 
 Budget-raise: locales-console-mockup-es 11.15 KB → 11.3 KB (measured 11.26 KB): the same six strings in the Spanish consoleMockup group (R4-I18N-7).
+
+## Console table columns and sidebar, from the design sandbox (2026-12-08)
+
+Each raise is the growth of this change alone, measured against the tree as it stood before it (a snapshot of the same working tree); `console-layout-root`, `console-layout`, `table` and `data-table` were already over their limits there, from work that is still open, and stay over after these lines.
+
+Budget-raise: sidebar 28.6 KB → 29.65 KB (measured 29.59 KB, 28.58 KB before), sidebar-root 28.35 KB → 29.4 KB (measured 29.32 KB, 28.30 KB before): the icon rail now animates its column between the panel and the rail width in both directions and switches layout only when the column lands (`use-sidebar-rail-motion`), a drag out of the rail previews the panel, a click on the resize handle expands a rail, and the root gained the `secondary` slot between the navigation and the footer.
+
+Budget-raise: console-layout-root 97.3 KB → 98.55 KB (measured 99.24 KB, 98.03 KB before), console-layout 97.9 KB → 99.1 KB (measured 99.81 KB, 98.62 KB before): the Sidebar growth above (1.0 KB), plus the `navigationCollapsible` prop, the `sidebar-secondary` slot and the account row that turns into an avatar menu on the icon rail (`console-layout-account-row`).
+
+Budget-raise: table-head-cell 5.75 KB → 6.3 KB (measured 6.23 KB, 5.70 KB before), table-cell 1.21 KB → 1.32 KB (measured 1.28 KB, 1.17 KB before), table 10.9 KB → 11.45 KB (measured 12.27 KB, 11.72 KB before): a movable head cell draws a named grip button with its hint and reports the press and the move keys, a sortable header takes a hover fill, and head and body cells carry the classes of a lifted and of a sliding column.
+
+Budget-raise: data-table 66.75 KB → 68.15 KB (entry and its static imports measured 70.45 KB, 69.06 KB before): `TableColumn.movable`, the `column-move` event and the composable that commits a move, announces it and keeps focus on the grip. The drag itself (`lib/column-drag`, `lib/column-move`, about 3.4 KB) is a lazy chunk loaded on the first grip press or move key, so a table with no movable column never loads it; the entry already loaded a lazy chunk without `entryOnly` and needs that flag set with its limit.
+
+Budget-raise: use-collection 6.65 KB → 6.75 KB (measured 6.71 KB, 6.65 KB before): `tableProps` listens to `column-move` and saves the dropped order in the preferences' columns.
+
+Budget-raise: table-head-cell 6.3 KB → 6.45 KB (measured 6.36 KB, 6.23 KB before), table-cell 1.32 KB → 1.45 KB (measured 1.41 KB, 1.28 KB before), table 11.45 KB → 11.65 KB (measured 12.45 KB, 12.27 KB before): the compact density of the body cells is back on the root (TBL-CS-5), the `divided` option (a line on the end edge of a head cell and of a body cell, TBL-CS-4), and the lifted column of a move now draws a line and a shadow on each side and none above or below, in place of `--shadow-md`, so its cells read as one sheet.
+
+Budget-raise: data-table 68.15 KB → 68.6 KB (estimated from its parts: the two cells above, 0.26 KB, and about 0.15 KB of its own; the entry still needs `entryOnly` set with its limit, so the gate reports its total, 79.43 KB): `TableColumn.divided` reaches the head and the rows (and the selection and row-grip cells beside a divided column), and the drag engine is loaded once a table mounts with a movable column, so the first press on a grip already has it.
+
+Budget-raise: use-collection 6.75 KB → 6.85 KB (measured 6.80 KB, 6.71 KB before): the `columnLines`, `resizableColumns` and `movableColumns` preferences, applied to the columns `tableProps` hands the table, and a preference set to `undefined` is dropped from the saved value.
+
+Budget-raise: field-label 2.6 KB → 3.3 KB (measured 3.26 KB), field 4.75 KB → 5.45 KB (measured 5.38 KB), settings-row 12.7 KB → 14.5 KB (measured 14.45 KB), attribute-editor 22.45 KB → 23.2 KB (measured 23.14 KB): a required field is marked with a neutral small `Tag` reading "Required" in place of the `*` (REQ-2), so `Field.Label`, the `SettingsRow` title and the `AttributeEditor` column header import `Tag`, and `SettingsRow` reads the `field.required` message through `useTranslate`.
+
+## Tag links to the record it names (2026-12-09, LNK-2)
+
+Budget-raise: tag 1.15 KB → 1.35 KB (measured 1.31 KB, 1.11 KB before): `Tag` gains `href`, so a version of a resource (the storage version of a deployment) is a tag that opens the resource at that version; the root switches to an anchor through `inAppPath` and carries the focus ring and the hover underline. The smaller `inAppPath` check replaced `safeHref` (1.41 KB) because a tag links only inside the app.
+
+## Refinements component design into ai (2026-12-14)
+
+The v6 refinements component design lands on ai (lane f13/refinements-components). Each line names what grew in the entry.
+
+Budget-raise: console-layout-root 98.45 KB → 99.45 KB (measured 99.44 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `app-layout`, `avatar`, `command`, `dialog`, `directional-icons`, `drawer`, `dropdown-menu`, `input` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: console-layout-tools-trigger 4.8 KB → 4.9 KB (measured 4.88 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: site-layout 96.45 KB → 97.1 KB (measured 97.06 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `command`, `dialog`, `directional-icons`, `drawer`, `input`, `panel`, `safe-href`, `status-indicator` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: doc-layout 85.6 KB → 86.25 KB (measured 86.21 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `command`, `dialog`, `directional-icons`, `drawer`, `input`, `panel`, `safe-href`, `tag` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: doc-markdown 39.65 KB → 40.3 KB (measured 40.25 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `doc-callout`, `hover-card`, `item`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: copy-prompt-button 11.05 KB → 11.1 KB (measured 11.07 KB): refinements changes to `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: doc-agent-card 17.15 KB → 17.3 KB (measured 17.27 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: button 3.5 KB → 3.6 KB (measured 3.56 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`.
+
+Budget-raise: diagram 7.25 KB → 7.4 KB (measured 7.39 KB): refinements changes to `safe-href`, `tag`.
+
+Budget-raise: date-picker-root 16.15 KB → 16.3 KB (measured 16.29 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: date-range-picker 62.2 KB → 62.35 KB (measured 62.31 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: data-table 68.4 KB → 68.65 KB (measured 68.61 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: data-table-load-more 5.75 KB → 5.9 KB (measured 5.87 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: data-table-empty 7.65 KB → 7.75 KB (measured 7.72 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: property-filter 37 KB → 37.2 KB (measured 37.17 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: collection-controls 54.1 KB → 54.4 KB (measured 54.38 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `dialog`, `directional-icons`, `drawer`, `input`, `panel`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: integration-card 13.9 KB → 14.15 KB (measured 14.12 KB): refinements changes to `integration-card`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: card-list 12.4 KB → 12.55 KB (measured 12.52 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `card-list`, `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: use-collection 8.25 KB → 8.45 KB (measured 8.43 KB): refinements changes to `use-collection`.
+
+Budget-raise: doc-prose 5.05 KB → 5.15 KB (measured 5.13 KB): refinements changes to `doc-prose`.
+
+Budget-raise: doc-call-to-action 13.05 KB → 13.2 KB (measured 13.18 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`.
+
+Budget-raise: doc-callout 10.15 KB → 10.3 KB (measured 10.26 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `doc-callout`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: doc-frame 10.05 KB → 10.1 KB (measured 10.08 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: doc-changelog-entry 2.85 KB → 3.05 KB (measured 3.00 KB): refinements changes to `safe-href`, `tag`.
+
+Budget-raise: doc-code-group 31.95 KB → 33.85 KB (measured 33.80 KB): refinements changes to `code-block`, `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: quote-tabs 26.1 KB → 26.15 KB (measured 26.11 KB): refinements changes to `avatar`, `directional-icons`, `quote`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: console-application-scene 129.15 KB → 131.55 KB (measured 131.53 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `card`, `code-block`, `directional-icons`, `drawer`, `field`, `input`, `item` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: console-trace-scene 79.3 KB → 80.2 KB (measured 80.15 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `directional-icons`, `flow-diagram`, `input`, `safe-href`, `status-indicator`, `tabs`, `tag` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: customer-use-cases-section 9.75 KB → 9.85 KB (measured 9.81 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `feature-item`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: article-body-section 57.1 KB → 57.65 KB (measured 57.63 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `article-body-section`, `avatar`, `directional-icons`, `doc-prose`, `dropdown-menu`, `eyebrow`, `hero`, `safe-href` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: article-highlight-section 13.85 KB → 14 KB (measured 13.96 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `safe-href`.
+
+Budget-raise: article-index-section 44.3 KB → 44.5 KB (measured 44.47 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `article-index-section`, `avatar`, `directional-icons`, `eyebrow`, `input`, `safe-href`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: story-index-section 42.75 KB → 42.9 KB (measured 42.86 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `input`, `safe-href`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: capability-grid-section 9.85 KB → 9.95 KB (measured 9.92 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `feature-item`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: console-showcase-section 23.1 KB → 23.25 KB (measured 23.23 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: hero-form-section 60.3 KB → 61.15 KB (measured 61.11 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `feature-item`, `field`, `hero`, `input`, `safe-href`, `tag` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: media-split-section 17.4 KB → 17.55 KB (measured 17.52 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: site-header-section 64.95 KB → 65.35 KB (measured 65.33 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `drawer`, `panel`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: plan-comparison-section 43.45 KB → 43.7 KB (measured 43.69 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `input`, `plan-comparison-section`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: pricing-plans-section 22.95 KB → 23.2 KB (measured 23.19 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: feature-scroll-section 23.9 KB → 24.05 KB (measured 24.04 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `media-tile`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: feature-tiles-section 6.85 KB → 7.7 KB (measured 7.69 KB): refinements changes to `eyebrow`, `feature-tiles-section`, `media-tile`.
+
+Budget-raise: feature-widgets-section 16.7 KB → 16.85 KB (measured 16.83 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `feature-widgets-section`, `safe-href`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: network-section 32.55 KB → 33.9 KB (measured 33.86 KB): refinements changes to `avatar`, `eyebrow`, `feature-item`, `network-section`, `quote`, `safe-href`, `stats`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: stats-section 9.5 KB → 9.65 KB (measured 9.61 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `stats`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: client-quotes-section 29.4 KB → 29.55 KB (measured 29.52 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `directional-icons`, `eyebrow`, `quote`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: job-posting-section 66.65 KB → 67.7 KB (measured 67.67 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `dialog`, `directional-icons`, `drawer`, `eyebrow`, `field`, `file-dropzone`, `input`, `panel` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: logo-wall-section 25.2 KB → 25.35 KB (measured 25.32 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `directional-icons`, `eyebrow`, `quote`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: listing-index-section 51.65 KB → 51.9 KB (measured 51.86 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `input`, `item`, `safe-href`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: subject-grid-section 10.5 KB → 10.6 KB (measured 10.59 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: template-gallery-section 32.25 KB → 32.35 KB (measured 32.33 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `marquee`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: recognition-marquee-section 23.8 KB → 24.05 KB (measured 24.04 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `directional-icons`, `eyebrow`, `quote`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: architecture-tabs-section 19.9 KB → 20.2 KB (measured 20.16 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: cli-terminal-section 44.55 KB → 46.1 KB (measured 46.09 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `code-block`, `directional-icons`, `eyebrow`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: feature-tabs-section 55.9 KB → 57.85 KB (measured 57.80 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `code-block`, `directional-icons`, `eyebrow`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: contact-hub-section 10.45 KB → 10.55 KB (measured 10.51 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `feature-item`, `safe-href`, `status-indicator`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: listing-table-section 29.65 KB → 29.85 KB (measured 29.83 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `item`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: site-footer-section 50.3 KB → 50.45 KB (measured 50.43 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `safe-href`, `status-indicator`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: closing-call-to-action-section 11.55 KB → 11.7 KB (measured 11.66 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: newsletter-section 15.3 KB → 15.45 KB (measured 15.41 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `eyebrow`, `input`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chart 27.65 KB → 28.1 KB (measured 28.07 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `chart`, `directional-icons`, `lib`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chart-root 17.41 KB → 17.5 KB (measured 17.48 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `chart`, `directional-icons`, `lib`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chart-line 2.3 KB → 2.4 KB (measured 2.38 KB): refinements changes to `chart`, `lib`.
+
+Budget-raise: chart-area 2.55 KB → 2.65 KB (measured 2.61 KB): refinements changes to `chart`, `lib`.
+
+Budget-raise: chart-legend 1.55 KB → 1.65 KB (measured 1.60 KB): refinements changes to `chart`.
+
+Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): refinements changes to `chart`, `lib`.
+
+Budget-raise: gauge-chart 10.65 KB → 10.8 KB (measured 10.78 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `lib`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: map-chart 18.45 KB → 18.6 KB (measured 18.58 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `lib`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: donut-chart 13.45 KB → 13.65 KB (measured 13.62 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `chart`, `directional-icons`, `lib`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: stat-tile 10.05 KB → 10.4 KB (measured 10.37 KB): refinements changes to `lib`, `safe-href`, `stat-tile`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chart-card 5.95 KB → 6 KB (measured 5.96 KB): the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: dashboard-grid 4.1 KB → 4.15 KB (measured 4.11 KB): the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: bar-list 9.75 KB → 9.9 KB (measured 9.85 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `lib`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: status-code 1.65 KB → 1.8 KB (measured 1.79 KB): refinements changes to `safe-href`, `tag`.
+
+Budget-raise: timeline-item 18.65 KB → 18.7 KB (measured 18.66 KB): refinements changes to `directional-icons`, `popover`, `timeline`, `timestamp`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: timestamp 17.7 KB → 17.75 KB (measured 17.72 KB): refinements changes to `directional-icons`, `popover`, `timestamp`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: error-boundary 7.9 KB → 8.05 KB (measured 8.01 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tutorial-panel 10.7 KB → 11 KB (measured 10.95 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tutorial-panel-root 9.95 KB → 10.15 KB (measured 10.14 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tutorial-panel-hotspot 14.85 KB → 15 KB (measured 14.95 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `popover`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: message-thread 33.95 KB → 34.05 KB (measured 34.04 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `avatar`, `directional-icons`, `message-thread`, `popover`, `timestamp`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: message-thread-item 31.8 KB → 31.85 KB (measured 31.83 KB): refinements changes to `avatar`, `directional-icons`, `popover`, `timestamp`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: message-thread-group 5.7 KB → 5.8 KB (measured 5.76 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tree 14.85 KB → 14.95 KB (measured 14.93 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: wizard 8.45 KB → 21.65 KB (measured 21.62 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `wizard`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: wizard-root 7.85 KB → 21 KB (measured 20.96 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `wizard`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: field 4.75 KB → 5.7 KB (measured 5.67 KB): refinements changes to `field`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: field-label 2.6 KB → 3.5 KB (measured 3.48 KB): refinements changes to `field`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: subheader 6.7 KB → 6.75 KB (measured 6.73 KB): refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: settings-row 12.75 KB → 14.7 KB (measured 14.68 KB): refinements changes to `item`, `safe-href`, `settings-row`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: save-bar 5.55 KB → 5.6 KB (measured 5.57 KB): refinements changes to `save-bar`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: page-tabs 14.5 KB → 14.55 KB (measured 14.52 KB): refinements changes to `tabs`, `use-enter-from`.
+
+Budget-raise: confirm-dialog 30.1 KB → 33.25 KB (measured 33.21 KB): the typed confirmation phrase is a `CopyText` the person can copy (refinements ConfirmDialog design); the entry is now measured `entryOnly`, its lazy chunks excluded; Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `confirm-dialog`, `copy-text`, `dialog`, `directional-icons`, `drawer`, `input`, `panel`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: config-provider 17.05 KB → 17.45 KB (measured 17.44 KB): the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: locales-pt-BR 15.45 KB → 15.9 KB (measured 15.85 KB): refinements changes to `pt-BR`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: locales-es 15.6 KB → 16.05 KB (measured 16.00 KB): refinements changes to `es`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: payment-card-form 49.85 KB → 50.75 KB (measured 50.70 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `field`, `input`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: phone-input 43.25 KB → 43.4 KB (measured 43.38 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: language-select 36.8 KB → 37 KB (measured 36.97 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: select 31.7 KB → 31.85 KB (measured 31.82 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: multi-select 38.45 KB → 38.6 KB (measured 38.55 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: code-block 31.5 KB → 33.4 KB (measured 33.35 KB): refinements changes to `code-block`, `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: log-viewer-content 25.15 KB → 25.25 KB (measured 25.23 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: trace 36.75 KB → 36.95 KB (measured 36.94 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tool-approval 12.8 KB → 12.95 KB (measured 12.90 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `agent-question`, `directional-icons`, `input`, `lib`, `safe-href`, `status-indicator`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: agent-question 13.65 KB → 20.85 KB (measured 20.82 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `agent-question`, `directional-icons`, `field`, `input`, `lib`, `safe-href`, `status-indicator`, `tag` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: response-loading 2.7 KB → 2.8 KB (measured 2.78 KB): refinements changes to `response-loading`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: artifact-preview 7.75 KB → 7.9 KB (measured 7.87 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `artifact-preview`, `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chat-message-root 9.35 KB → 9.65 KB (measured 9.61 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `chat-message`, `directional-icons`, `response-loading`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: chat-message-feedback 5.7 KB → 5.75 KB (measured 5.72 KB): refinements changes to `directional-icons`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: citation 10.6 KB → 10.65 KB (measured 10.62 KB): refinements changes to `hover-card`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: prompt-input-model-picker 21 KB → 28.7 KB (measured 28.69 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `dropdown-menu`, `prompt-input`, `safe-href`, `tag`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: prompt-input-context-picker 21.45 KB → 22 KB (measured 21.95 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: prompt-input-access-picker 26.6 KB → 26.75 KB (measured 26.71 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `popover`, `use-announcer`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: prompt-input-tools 24.45 KB → 24.9 KB (measured 24.89 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: agent-activity 3.75 KB → 4.15 KB (measured 4.11 KB): refinements changes to `agent-activity`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: reasoning 5.4 KB → 5.7 KB (measured 5.68 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `reasoning`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sources 4.85 KB → 5.05 KB (measured 5.00 KB): refinements changes to `safe-href`, `sources`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: streaming-response 29.5 KB → 33.3 KB (measured 33.25 KB): refinements changes to `doc-prose`, `hover-card`, `lib`, `safe-href`, `streaming-response`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: conversation-history 22.1 KB → 22.4 KB (measured 22.37 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `conversation-history`, `directional-icons`, `input`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: feedback-reason-dialog 36.15 KB → 36.8 KB (measured 36.79 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `dialog`, `directional-icons`, `drawer`, `field`, `panel`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: agent-setup-card 47.9 KB → 49.75 KB (measured 49.74 KB): refinements changes to `code-block`, `directional-icons`, `safe-href`, `status-indicator`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: subagent-card 7.05 KB → 7.2 KB (measured 7.17 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `status-indicator`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: attribute-editor 22.55 KB → 23.5 KB (measured 23.45 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `attribute-editor`, `directional-icons`, `field`, `input`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: code-editor 13.55 KB → 13.65 KB (measured 13.62 KB): refinements changes to `code-editor`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: button-group 23.45 KB → 23.75 KB (measured 23.74 KB): refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: combobox 18.1 KB → 18.3 KB (measured 18.29 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tag-editor 26.55 KB → 27.55 KB (measured 27.54 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `attribute-editor`, `directional-icons`, `field`, `input`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: schema-form 74.9 KB → 75.9 KB (measured 75.87 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `accordion`, `attribute-editor`, `directional-icons`, `field`, `input`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: audio-player 11.1 KB → 11.25 KB (measured 11.20 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: file-preview 9.25 KB → 9.35 KB (measured 9.33 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: overflow-count 16.4 KB → 16.7 KB (measured 16.69 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `popover`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: otp-input 3.45 KB → 3.55 KB (measured 3.53 KB): refinements changes to `otp-input`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-cell-category 1.5 KB → 1.65 KB (measured 1.63 KB): refinements changes to `safe-href`, `tag`.
+
+Budget-raise: table-cell-link 21.1 KB → 21.45 KB (measured 21.41 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `popover`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-cell-time 20.7 KB → 20.75 KB (measured 20.71 KB): refinements changes to `avatar`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-cell-tags 17.55 KB → 17.85 KB (measured 17.82 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`, `popover`, `safe-href`, `tag`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-cell-actions 20 KB → 20.35 KB (measured 20.34 KB): refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: file-token-group 8.3 KB → 8.45 KB (measured 8.43 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: upload-progress 10.45 KB → 10.6 KB (measured 10.57 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: split-button 22.45 KB → 22.95 KB (measured 22.91 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tag 1.2 KB → 1.4 KB (measured 1.38 KB): refinements changes to `safe-href`, `tag`.
+
+Budget-raise: pricing-card 6.4 KB → 6.7 KB (measured 6.67 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: item 12.45 KB → 12.5 KB (measured 12.48 KB): refinements changes to `item`.
+
+Budget-raise: item-list 0.54 KB → 0.6 KB (measured 0.58 KB): refinements changes to `item`.
+
+Budget-raise: log-viewer 37.35 KB → 37.5 KB (measured 37.46 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `accordion`, `directional-icons`, `input`, `log-viewer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: log-viewer-steps 33.35 KB → 33.45 KB (measured 33.40 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `accordion`, `directional-icons`, `log-viewer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: log-viewer-header 10.55 KB → 10.6 KB (measured 10.57 KB): refinements changes to `directional-icons`, `input`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table 11.3 KB → 11.35 KB (measured 11.33 KB): refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-head-cell 5.85 KB → 5.9 KB (measured 5.88 KB): refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: table-live-button 4.7 KB → 4.85 KB (measured 4.81 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: flow-diagram 23.55 KB → 23.7 KB (measured 23.69 KB): refinements changes to `flow-diagram`, `safe-href`, `status-indicator`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: flow-diagram-bind 23.2 KB → 23.65 KB (measured 23.64 KB): refinements changes to `directional-icons`, `dropdown-menu`, `flow-diagram`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: transfer-list 11.35 KB → 11.5 KB (measured 11.46 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: transfer-list-source 8.55 KB → 8.65 KB (measured 8.64 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: transfer-list-target 8.55 KB → 8.65 KB (measured 8.64 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: alert 7.2 KB → 7.35 KB (measured 7.30 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: list-state 6 KB → 6.15 KB (measured 6.10 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: toast 13.25 KB → 13.5 KB (measured 13.46 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `toast`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: toast-root 13 KB → 13.2 KB (measured 13.18 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `toast`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: toast-action 3.6 KB → 3.7 KB (measured 3.69 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`.
+
+Budget-raise: date-picker 16.4 KB → 16.55 KB (measured 16.54 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: date-picker-clear 3.65 KB → 3.8 KB (measured 3.78 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`.
+
+Budget-raise: theme-switcher 19.2 KB → 19.25 KB (measured 19.22 KB): refinements changes to `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: context-menu 17 KB → 17.35 KB (measured 17.33 KB): refinements changes to `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: context-menu-root 10.6 KB → 10.65 KB (measured 10.62 KB): refinements changes to `dropdown-menu`, `use-placement`.
+
+Budget-raise: dropdown-menu 19.2 KB → 19.55 KB (measured 19.52 KB): refinements changes to `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: dropdown-menu-root 15.4 KB → 15.75 KB (measured 15.72 KB): refinements changes to `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: dropdown-menu-item 4.85 KB → 5.2 KB (measured 5.15 KB): refinements changes to `dropdown-menu`, `safe-href`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: multi-select-content 31.45 KB → 31.55 KB (measured 31.54 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: select-content 28.6 KB → 28.75 KB (measured 28.70 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: console-layout 99.05 KB → 100.05 KB (measured 100.00 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `app-layout`, `avatar`, `command`, `dialog`, `directional-icons`, `drawer`, `dropdown-menu`, `input` and more; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: dashboard-grid-root 2.85 KB → 2.9 KB (measured 2.86 KB): the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sidebar 28.75 KB → 28.8 KB (measured 28.78 KB): refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sidebar-root 28.5 KB → 28.55 KB (measured 28.51 KB): refinements changes to `directional-icons`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: breadcrumb 32.55 KB → 32.7 KB (measured 32.69 KB): refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: breadcrumb-root 32.5 KB → 32.7 KB (measured 32.66 KB): refinements changes to `directional-icons`, `dropdown-menu`, `safe-href`, `use-placement`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sidebar-menu 22.7 KB → 22.85 KB (measured 22.81 KB): refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sidebar-menu-root 22.2 KB → 22.35 KB (measured 22.30 KB): refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: sidebar-menu-item 14 KB → 14.15 KB (measured 14.11 KB): refinements changes to `directional-icons`, `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tabs 17.05 KB → 17.25 KB (measured 17.21 KB): refinements changes to `tabs`, `use-enter-from`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: tabs-root 12.35 KB → 12.45 KB (measured 12.40 KB): refinements changes to `tabs`, `use-enter-from`.
+
+Budget-raise: tabs-content 11.65 KB → 11.7 KB (measured 11.68 KB): refinements changes to `tabs`.
+
+Budget-raise: command 35.4 KB → 35.55 KB (measured 35.50 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `command`, `dialog`, `directional-icons`, `input`, `panel`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: command-root 27.7 KB → 27.85 KB (measured 27.83 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `dialog`, `directional-icons`, `panel`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: command-input 7.9 KB → 8.05 KB (measured 8.02 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `input`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: hover-card 6.7 KB → 6.75 KB (measured 6.72 KB): refinements changes to `hover-card`, `use-placement`.
+
+Budget-raise: popover-root 5.65 KB → 5.7 KB (measured 5.68 KB): refinements changes to `popover`, `use-placement`.
+
+Budget-raise: countdown 4.3 KB → 4.45 KB (measured 4.41 KB): refinements changes to `safe-href`, `tag`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: contribution-graph 11.65 KB → 11.8 KB (measured 11.76 KB): Button gains `inline`, a link action set inside a sentence (refinements); refinements changes to `directional-icons`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: use-leave-guard 2.2 KB → 2.25 KB (measured 2.21 KB): refinements changes to `use-leave-guard`.
+
+Budget-raise: prompt-input-root 13 KB → 13.05 KB (measured 13.00 KB): refinements changes to `directional-icons`, `prompt-input`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: prompt-input-dictate-button 6.15 KB → 6.2 KB (measured 6.15 KB): refinements changes to `directional-icons`, `use-announcer`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: copy-text 6.5 KB → 6.55 KB (measured 6.50 KB): refinements changes to `copy-text`, `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: toast-close 3.8 KB → 3.85 KB (measured 3.80 KB): refinements changes to `directional-icons`; the locale catalog gains the refinements strings (leave guard, async run, chart and flow-diagram zoom, model favorites, selection bar).
+
+Budget-raise: hover-card-root 5.05 KB → 5.1 KB (measured 5.05 KB): refinements changes to `hover-card`, `use-placement`.
+
+Budget-raise: css-button 11.6 KB → 11.9 KB (measured 11.85 KB): the refinements typography roles in the theme (`semantic/typography.js`, the heading and body tracking), which every app stylesheet holds, and the classes of Button's `inline` look (a link action set inside a sentence).
+
+Budget-raise: css-console 26.3 KB → 27.05 KB (measured 26.99 KB): the refinements typography roles in the theme, Button's `inline` look, and the refinements class changes in the console set (Tag, Chart, Toast, and the Toast stacking in `styles.css`).
+
+Budget-raise: css-icons 16.15 KB → 16.45 KB (measured 16.42 KB): the refinements typography roles in the theme and Button's `inline` look; the icon font gains `az-panel-left-close`, `az-panel-left-open`, `az-chevrons-up-down` and `az-grip-vertical`, and the panel glyphs join the right-to-left mirror rule.
+
+Budget-raise: package unpacked 36,750,000 → 36,900,000 bytes (measured 36,785,312): the three refinements components (`ColorSwatchPicker`, `SelectionBar`, `ThemePicker`) with their specs, examples, catalog entries and llms pages, and the refinements spec and source changes to the merged components.
+
+Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523): the same files, packed.

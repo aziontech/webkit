@@ -1,6 +1,6 @@
 export const conversation = {
   label: 'Conversation',
-  scrollToLatest: 'Scroll to the latest message',
+  scrollToLatest: 'Jump to latest',
   announcement: '{author}: {text}',
   loadMore: 'Load earlier messages',
   loadingMore: 'Loading earlier messages',

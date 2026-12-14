@@ -19,7 +19,7 @@
   export interface ArtifactCanvasProps {
     /** File name or title of the artifact (`top-orders.sql`); names the panel. */
     title: string
-    /** Facts that help recognize it, after the title: language, size, rows (`SQL · 12 lines`). */
+    /** Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`). */
     meta?: string
     /** What the artifact is; picks the icon and `data-type`. The body is always the owner's slot. */
     type?: ArtifactCanvasType

@@ -1,6 +1,6 @@
 # Priority Tag
 
-> Use PriorityTag only for the priority of a ticket, task or request on the urgent → low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag. PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag (decision SUP-05).
+> Use PriorityTag only for the priority of a ticket, task or request on the urgent: low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag. PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag (decision SUP-05).
 
 - Import: `import PriorityTag from '@aziontech/ui/priority-tag'`
 - Category: content · Surface: app · Structure: monolithic
@@ -21,18 +21,18 @@
 
 ## Don’t
 
-- The value is how severe a finding, alert, incident or vulnerability is → use `severity-tag`.
-- The value is the state of the ticket (open, pending, solved) → use `status-indicator` or `tag`.
-- The user picks or changes the priority (a priority field or filter) → use `select` or `chip`; show the chosen value with this tag elsewhere.
-- The value is a count on an icon or avatar → use `badge`.
+- The value is how severe a finding, alert, incident or vulnerability is: use `severity-tag`.
+- The value is the state of the ticket (open, pending, solved): use `status-indicator` or `tag`.
+- The user picks or changes the priority (a priority field or filter): use `select` or `chip`; show the chosen value with this tag elsewhere.
+- The value is a count on an icon or avatar: use `badge`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [severity-tag](severity-tag.md) — the same frame and bar glyph for the critical → info findings scale; its accessible name is the level alone.
-- [tag](tag.md) — a toned status or category label with no order between values.
-- [status-indicator](status-indicator.md) — the live state of a resource or ticket.
-- [chip](chip.md) — an interactive or removable token, for priority filters.
+- [severity-tag](severity-tag.md): the same frame and bar glyph for the critical: info findings scale; its accessible name is the level alone.
+- [tag](tag.md): a toned status or category label with no order between values.
+- [status-indicator](status-indicator.md): the live state of a resource or ticket.
+- [chip](chip.md): an interactive or removable token, for priority filters.
 
 ## Props
 

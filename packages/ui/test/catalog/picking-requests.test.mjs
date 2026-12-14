@@ -43,7 +43,7 @@ for (const r of requests) {
 }
 
 test('a need no component covers answers "not found" and says to build from tokens', () => {
-  const r = suggestComponent(catalog, 'color picker')
+  const r = suggestComponent(catalog, 'kanban board')
   assert.equal(r.found, false)
   assert.equal(r.best, null)
   assert.match(r.message, /No Azion UI component is made for/)

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 84606ebe005a134d5181896f73e83c28738356d10806e97a103d0760996881fe
+checksum: 880c6075b5bd32140362e4014b6ffe36a1290e34edd3954dac75d2b00fcad582
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -24,13 +24,13 @@ Messages sent while a response is generating, waiting above the prompt input (Ta
 
 ## When NOT to use
 
-- Prompts the reader may choose to send → `suggestion-group`.
-- Messages already sent → `chat-message`.
+- Prompts the reader may choose to send: `suggestion-group`.
+- Messages already sent: `chat-message`.
 
 ## Related
 
-- `prompt-input` — the composer it sits above.
-- `suggestion-group` — prompts to send, not prompts waiting.
+- `prompt-input`: the composer it sits above.
+- `suggestion-group`: prompts to send, not prompts waiting.
 
 ## Best practices
 

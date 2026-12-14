@@ -4,9 +4,9 @@ category: navigation
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 8c68a83b716cbe793a20859da7ec6938355f75b16c4a13ef8c530564ec1f15ac
+checksum: 1d28e044593a3a80053d632a7b60492a52b9cce07a9fb0533565e731962a1e9a
 created: 2026-05-22
-last_updated: 2026-11-21
+last_updated: 2026-12-09
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578
   node_id: 3548:578
@@ -16,7 +16,7 @@ figma:
 
 ## Purpose
 
-Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI — Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
+Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
 
 ## When to use
 
@@ -27,13 +27,14 @@ Helps users move between views or sections. Migrated from the existing implement
 
 ## When NOT to use
 
-- An action that changes something instead of navigating → use `button`.
-- A text action that runs something instead of navigating → use `button` with `variant="link"`.
+- An action that changes something instead of navigating: use `button`.
+- A text action that runs something instead of navigating: use `button` with `variant="link"`.
+- A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover.
 
 ## Related
 
-- `button` — set `href` when a link must look like a button.
-- `breadcrumb` — a trail of links for hierarchical location.
+- `button`: set `href` when a link must look like a button.
+- `breadcrumb`: a trail of links for hierarchical location.
 
 ## Best practices
 

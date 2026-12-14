@@ -26,23 +26,23 @@
 
 ## Don’t
 
-- Plain text that is never formatted (a description, a reason) → use `textarea`.
-- A question to an AI assistant, with send, model picker and attachments → use `prompt-input`.
-- Code that people edit with highlighting and line numbers → use `code-editor`.
-- Showing Markdown that nobody edits → use `streaming-response` (or `doc-markdown` on a docs page).
+- Plain text that is never formatted (a description, a reason): use `textarea`.
+- A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.
+- Code that people edit with highlighting and line numbers: use `code-editor`.
+- Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page).
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [textarea](textarea.md) — the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.
-- [prompt-input](prompt-input.md) — the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).
-- [streaming-response](streaming-response.md) — the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).
-- [tabs](tabs.md) — Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex="0"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex="-1"` (APG tabs pattern; no API change, its test extended).
+- [textarea](textarea.md): the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.
+- [prompt-input](prompt-input.md): the AI prompt box; it shares the `@` menu list with this component (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components as `doc-layout` imports a `console-layout` part; it moves to a shared folder only if a third component needs it).
+- [streaming-response](streaming-response.md): the Markdown renderer the Preview tab uses; render the sent message with it so the preview and the posted message match. This build changes its root to merge the consumer `class` with `cn` (no API change, its test extended).
+- [tabs](tabs.md): Write and Preview are a controlled `Tabs` (the editor owns the value, `data-tab`, so a disabled editor still shows Write). This build moves `Tabs.Content`'s `tabindex="0"` before its attribute passthrough, so a panel whose first content is focusable can take `tabindex="-1"` (APG tabs pattern; no API change, its test extended).
 - [prompt-input](prompt-input.md)/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.
 - [prompt-input](prompt-input.md)/parts/prompt-input-menu-list.vue` renders each option's label and description with `dir="auto"`.
 - [streaming-response](streaming-response.md)/streaming-response.vue` merges the consumer `class` with `cn`.
 - `navigation/tabs/tabs-content.vue` lets a consumer `tabindex` replace its default `0`.
-- [field](field.md) — wraps the editor with its label, description and error.
+- [field](field.md): wraps the editor with its label, description and error.
 
 ## Props
 

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 12
 template: 2
-checksum: 9926f68651cad016fae681bc15d85c053e8c3fa104287cd4e27e76926607c08f
+checksum: 2288bf192ff0d5ec7a174a598d640d22ad9af3e39ad8db6e0e26f68199e9e3be
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 ## Purpose
 
 Renders a model's Markdown as it streams in (AI Elements Response / Streamdown), safely. The content
-is parsed by a small Markdown parser into a tree and rendered with Vue elements — never `v-html` — so
+is parsed by a small Markdown parser into a tree and rendered with Vue elements (never `v-html`) so
 raw HTML in model output shows as text, `javascript:`, `data:` and protocol-relative links are dropped (only `http(s)`,
 `mailto`, `tel`, relative and `#` links survive, checked by the shared `safeHref`), and images render as their alt text. It covers what
 responses use: paragraphs, headings, bold, italic, inline code, links, lists (nested by indenting an
@@ -26,11 +26,7 @@ centred display block, drawn by KaTeX (`htmlAndMathml` output: the visual HTML i
 streaming: an unclosed `**` renders bold to the end, an unclosed code fence stays a plain `<pre>`
 until it closes (no highlighting churn), and a half-written link shows its text only.
 
-Text renders at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines, ChatGPT's answer
-size) with a full step (`--spacing-md`) between blocks, the plain answer column of a chat. Headings are
-bold, one step larger than the text, 24 px below the block above and 8 px above their first line: `#` at `.text-heading-md`, every deeper level at `.text-body-lg`.
-Lists indent 32 px from `sm` (24 px on a phone) with no extra gap between items. Inline code is
-`.text-label-code-md` (14 px) in medium weight. A
+Text renders inside `DocProse`, the library's typography contract: the paragraphs, headings, lists, inline code, links, quotes and rules are plain elements that `DocProse` sets in the Azion type scale and rhythm, so the answer reads like the documentation and carries no type styles of its own. A Markdown table renders as a `DataTable` (bordered, compact header, lines that wrap), loaded the first time a response holds a table so a chat without one never downloads it; the code block and the table carry `data-doc-chrome`, so the prose table and `pre` rules leave them alone. A
 fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows,
 OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved
 against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`,
@@ -45,16 +41,16 @@ against `sources`: `[1]` one chip with the site's mark and name, and a run of ma
 
 ## When NOT to use
 
-- Authored documentation prose → `doc-prose`.
-- Code alone → `code-block`.
-- Trusted HTML from your own CMS → render it with your CMS pipeline; this component deliberately renders no HTML.
+- Authored documentation prose: `doc-prose`.
+- Code alone: `code-block`.
+- Trusted HTML from your own CMS: render it with your CMS pipeline; this component deliberately renders no HTML.
 
 ## Related
 
-- `chat-message` — the host of a response.
-- `citation`, `sources` — inline references and the panel that lists every source.
-- `code-block` — what fenced code renders as.
-- `response-loading` — the loading text before the first token, or a bar where a table is coming.
+- `chat-message`: the host of a response.
+- `citation`, `sources`: inline references and the panel that lists every source.
+- `code-block`: what fenced code renders as.
+- `response-loading`: the loading text before the first token, or a bar where a table is coming.
 
 ## Best practices
 
@@ -90,7 +86,7 @@ _None public. Internals shared by the AI family in `src/components/ai/lib/`: `pa
 renderer, also used by `ToolApproval` and `AgentQuestion`, where a citation marker stays plain `[n]` text),
 `markdown-inline-cited.ts` (the same renderer with `Citation` chips, used here) and `markdown-list.ts`
 (recursive list renderer: nested lists render inside their item). Exports: `"./streaming-response"`. Composed DS
-components: `code-block`, `citation`._
+components: `doc-prose` (the typography of every block), `data-table` (each Markdown table, loaded lazily, in the private part `parts/streaming-response-table.vue`), `code-block`, `citation`._
 
 ## Props
 
@@ -106,7 +102,7 @@ _No events._
 
 ## Slots
 
-_No slots — the content is the `content` string._
+_No slots: the content is the `content` string._
 
 ## States
 
@@ -126,27 +122,26 @@ _No slots — the content is the `content` string._
 
 ## Tokens
 
-| Region      | Token                                                                                                                                                                                                                             |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| body        | `.text-body-prose-md`, `var(--text-default)`                                                                                                                                                                                      |
-| headings    | `.text-heading-md` (`#`), `.text-body-lg` (`##` and deeper), `font-semibold`; `--spacing-xs` added above, taken from the gap below                                                                                                |
-| inline code | `.text-label-code-md`, `font-medium`, `var(--bg-surface-raised)`, `var(--shape-control)`                                                                                                                                          |
-| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`; code `.text-label-code-md` (`size="medium"`, the open fence too)                                                               |
-| links       | `var(--text-link)`                                                                                                                                                                                                                |
-| quote       | `var(--border-strong)`, `var(--text-muted)`                                                                                                                                                                                       |
-| table       | no frame and no fills: `var(--border-default)` under the header, `var(--border-muted)` between rows, `.text-body-sm` with a semibold header, `var(--spacing-xs)` cell padding and none at the start of the first column (R1-L8-2) |
-| block gap   | `var(--spacing-md)`; list items none; list indent `var(--spacing-lg)` + item `var(--spacing-xs)`                                                                                                                                  |
+| Region      | Token                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| body        | `DocProse`'s scale and colours (`.text-body-prose-md`), applied by `DocProse`, not by the response                                                                  |
+| headings    | `DocProse`'s heading scale                                                                                                                                          |
+| inline code | `DocProse`'s inline code                                                                                                                                            |
+| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`; code `.text-label-code-md` (`size="medium"`, the open fence too) |
+| links       | `DocProse`'s links (`var(--text-link)`)                                                                                                                             |
+| quote       | `DocProse`'s quote                                                                                                                                                  |
+| table       | `DataTable`'s own tokens (`bordered`, `density="compact"`, `wrap-lines`)                                                                                            |
+| block gap   | `DocProse`'s rhythm; `var(--spacing-md)` above a code block, a table, a formula and a rule                                                                          |
 
 ## Theme gaps
 
-- No flat 20 px heading class (ChatGPT's answer title, 20/28): `.text-heading-md` reaches 24 px from `md`.
 - `CodeBlock` keeps its 40 px header (ChatGPT's is 48 px); its code is 14 px on 22 px rows through `size="medium"`.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: links and the table scroller carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
-- Keyboard map: `Tab` reaches links, citations, the copy control of each code block and a wide table's scroller.
-- ARIA: `aria-busy` while streaming (screen readers wait); the caret is `aria-hidden`; headings start at `h3` (`#` → `h3`) so a response never outranks the page; tables use `th scope="col"`. Announcing the finished text is the `Conversation`'s job.
+- Visible focus: links carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; a table keeps `DataTable`'s own focus and keyboard handling.
+- Keyboard map: `Tab` reaches links, citations, the copy control of each code block and a table's own controls (`DataTable`).
+- ARIA: `aria-busy` while streaming (screen readers wait); the caret is `aria-hidden`; headings start at `h3` (`#` > `h3`) so a response never outranks the page; a table is a `DataTable`, with its own header cells and grid semantics. Announcing the finished text is the `Conversation`'s job.
 - External links open in a new tab with `rel="noopener noreferrer"`, followed by an `aria-hidden` `az-external-link` glyph and the sr-only `common.newTab` text, so the new tab is seen and heard.
 - Contrast ≥4.5:1 for body, muted quote and link text.
 - Maths: KaTeX's MathML is kept for screen readers and its HTML is `aria-hidden`; a display formula is a focusable (`tabindex="0"`) horizontal scroller with the ring, like a table, so a wide formula is reachable by keyboard.
@@ -173,13 +168,13 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`streaming-response`; includes `CodeBlock`).
+- Bundle budget: see `.size-limit.json` (`streaming-response`; includes `DocProse` and `CodeBlock`; `DataTable` is a lazy chunk, loaded the first time a table appears).
 - Runtime budget: parsing is incremental. When the new content extends the previous one, only the last two blocks are parsed again; every earlier block keeps its object. Blocks are keyed by position and memoized on their object, so a settled block (a paragraph, a table, a closed code fence) does not re-render on later tokens, and a closed fence is never highlighted again. `streaming-response-2k-lines` and `streaming-response-code-fences` (20 tokens after 1.2k lines of closed fences) in `perf-budgets.json` hold both, well under one frame per token.
 - Heavy parts: `CodeBlock` highlighting runs only for closed fences. KaTeX (`katex-renderer` in `.size-limit.json`, the JavaScript and its stylesheet) is a lazy chunk loaded only when an answer holds a formula; its fonts load from the stylesheet only for the glyphs drawn. It is the one dependency exception of `contributing/rules/dependencies.md` for maths.
 
 ## Examples
 
-_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a code card and a quote), Streaming (simulated tokens), With citations, Unsafe input, Maths (inline and display formulas; justified: a rendered surface and a lazy chunk no other example shows)._
+_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a table and a quote, then the CLI command it offers in an `ArtifactPreview`), Streaming (simulated tokens, then the rules it wrote in an `ArtifactPreview`), With citations, Unsafe input, Maths (inline and display formulas; justified: a rendered surface and a lazy chunk no other example shows)._
 
 ## Constraints — DO NOT
 

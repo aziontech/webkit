@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, nextTick } from 'vue'
 
+import Choice from '../../../../examples/wizard/choice.vue'
 import Default from '../../../../examples/wizard/default.vue'
 import Optional from '../../../../examples/wizard/optional.vue'
 import Validation from '../../../../examples/wizard/validation.vue'
@@ -23,7 +24,7 @@ const FlowDiagram = defineComponent({
     block: { type: Boolean, default: false },
     invalidStep: { type: Number, default: -1 }
   },
-  emits: ['next', 'submit', 'cancel'],
+  emits: ['next', 'submit'],
   data() {
     return { step: this.start }
   },
@@ -41,7 +42,6 @@ const FlowDiagram = defineComponent({
       :loading="loading"
       @next="onNext"
       @submit="$emit('submit', $event)"
-      @cancel="$emit('cancel', $event)"
     >
       <WizardStep
         title="Configure"
@@ -203,36 +203,33 @@ describe('Wizard', () => {
       expect(view.getByRole('button', { name: 'Create' })).toBeInTheDocument()
     })
 
-    it('emits cancel without changing the step', async () => {
+    it('draws no Cancel: leaving the flow belongs to the page', async () => {
       const view = await mount({ start: 1 })
-      await userEvent.click(button(view, 'Cancel'))
-
-      const calls = view.emitted('cancel') as [MouseEvent][]
-      expect(calls).toHaveLength(1)
-      expect(calls[0][0]).toBeInstanceOf(MouseEvent)
-      expect(rootOf(view).getAttribute('data-active-step')).toBe('1')
+      expect(view.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+      expect(
+        within(view.getByTestId('wizard__footer'))
+          .getAllByRole('button')
+          .map((item) => item.textContent?.trim())
+      ).toEqual(['Previous', 'Next'])
     })
   })
 
   describe('loading', () => {
-    it('busies the primary action, disables Cancel, Previous and the rail, and suppresses every event', async () => {
+    it('busies the primary action, disables Previous and the rail, and suppresses every event', async () => {
       const view = await mount({ start: 2, loading: true })
       const root = rootOf(view)
       expect(root.getAttribute('data-loading')).toBe('true')
 
       const submit = button(view, 'Deploy')
       expect(submit.getAttribute('aria-busy')).toBe('true')
-      expect(button(view, 'Cancel').disabled).toBe(true)
       expect(button(view, 'Previous').disabled).toBe(true)
       expect(railButtons(view).every((rail) => rail.disabled)).toBe(true)
 
       await userEvent.click(submit)
-      await userEvent.click(button(view, 'Cancel'))
       await userEvent.click(button(view, 'Previous'))
       await userEvent.click(railButtons(view)[0])
 
       expect(view.emitted('submit')).toBeUndefined()
-      expect(view.emitted('cancel')).toBeUndefined()
       expect(root.getAttribute('data-active-step')).toBe('2')
     })
 
@@ -466,6 +463,49 @@ describe('Wizard', () => {
     })
   })
 
+  describe('choice step', () => {
+    it('hides its header and the footer, and advances when an answer is picked', async () => {
+      const view = render(Choice)
+      await nextTick()
+
+      const header = view.getAllByTestId('wizard-step__header')[0]
+      expect(header.getAttribute('data-type')).toBe('choice')
+      expect(header.getBoundingClientRect().width).toBeLessThanOrEqual(1)
+      expect(view.queryByTestId('wizard__footer')).toBeNull()
+      expect(view.queryByRole('button', { name: 'Next' })).toBeNull()
+
+      await userEvent.click(view.getByRole('radio', { name: 'Europe' }))
+      await nextTick()
+
+      expect(view.getByTestId('wizard__footer')).toBeTruthy()
+      expect(view.getByRole('button', { name: 'Next' })).toBeTruthy()
+      expect(view.getByRole('button', { name: 'Previous' })).toBeTruthy()
+    })
+
+    it('shows Previous but no primary action when it is not the first step', async () => {
+      const Late = defineComponent({
+        components: { Wizard, WizardStep },
+        data: () => ({ step: 1 }),
+        template: `<Wizard v-model="step" aria-label="Late choice">
+          <WizardStep title="First"><p>First</p></WizardStep>
+          <WizardStep title="Pick" type="choice"><p>Pick one</p></WizardStep>
+          <WizardStep title="Last"><p>Last</p></WizardStep>
+        </Wizard>`
+      })
+      const view = render(Late)
+      await nextTick()
+
+      expect(view.getByRole('button', { name: 'Previous' })).toBeTruthy()
+      expect(view.queryByRole('button', { name: 'Next' })).toBeNull()
+    })
+
+    it('has no violations', async () => {
+      const { container } = render(Choice)
+      await nextTick()
+      await expectNoA11yViolations(container)
+    })
+  })
+
   describe('ARIA', () => {
     it('labels the active step group by its heading and describes the heading by the counter', async () => {
       const view = await mount()
@@ -530,7 +570,7 @@ describe('Wizard', () => {
       expect(progress.textContent?.trim()).toBe('Step 1 of 3')
       expect(getComputedStyle(progress).display).not.toBe('none')
       const counter = within(view.getByRole('group')).getByText('Step 1 of 3')
-      expect(getComputedStyle(counter).display).toBe('none')
+      expect(counter.getBoundingClientRect().width).toBeLessThanOrEqual(1)
 
       await userEvent.click(view.getByRole('button', { name: 'Next' }))
       await nextTick()
@@ -545,17 +585,10 @@ describe('Wizard', () => {
 
       expect(getComputedStyle(progressOf(view)).display).toBe('none')
       const counter = within(view.getByRole('group')).getByText('Step 1 of 3')
-      expect(getComputedStyle(counter).display).not.toBe('none')
+      expect(counter.getBoundingClientRect().width).toBeLessThanOrEqual(1)
     })
 
     it('writes the counter as plain sentence-case body text, not a monospace kicker', async () => {
-      const wide = render(inBox(1200))
-      await nextTick()
-      await nextTick()
-      const counter = within(wide.getByRole('group')).getByText('Step 1 of 3')
-      expect(getComputedStyle(counter).textTransform).toBe('none')
-      expect(getComputedStyle(counter).fontFamily).not.toMatch(/mono/i)
-      wide.unmount()
       const narrow = render(inBox(400))
       await nextTick()
       await nextTick()
@@ -566,7 +599,7 @@ describe('Wizard', () => {
     const footerButtons = (view: ReturnType<typeof render>) =>
       within(view.getByTestId('wizard__footer')).getAllByRole('button')
 
-    it('wraps the footer in a narrow box: Cancel and Previous on one row, the primary action below at full width', async () => {
+    it('keeps Previous at the start and the primary action at the end in a narrow box', async () => {
       const view = render(inBox(288))
       await nextTick()
       await nextTick()
@@ -574,19 +607,14 @@ describe('Wizard', () => {
       await nextTick()
 
       const footer = view.getByTestId('wizard__footer').getBoundingClientRect()
-      const [cancel, previous, primary] = footerButtons(view).map((item) =>
-        item.getBoundingClientRect()
-      )
+      const [previous, primary] = footerButtons(view).map((item) => item.getBoundingClientRect())
       expect(footerButtons(view).map((item) => item.textContent?.trim())).toEqual([
-        'Cancel',
         'Previous',
         'Next'
       ])
-      expect(Math.abs(cancel!.top - previous!.top)).toBeLessThan(1)
-      expect(cancel!.left).toBeLessThan(previous!.left)
-      expect(primary!.top).toBeGreaterThanOrEqual(cancel!.bottom)
-      expect(primary!.width).toBeGreaterThan(footer.width - 2)
-      for (const rect of [cancel!, previous!, primary!]) {
+      expect(Math.abs(previous!.left - footer.left)).toBeLessThan(1)
+      expect(Math.abs(primary!.right - footer.right)).toBeLessThan(1)
+      for (const rect of [previous!, primary!]) {
         expect(rect.left).toBeGreaterThanOrEqual(footer.left - 1)
         expect(rect.right).toBeLessThanOrEqual(footer.right + 1)
       }
@@ -600,11 +628,11 @@ describe('Wizard', () => {
       await nextTick()
 
       const tops = footerButtons(view).map((item) => Math.round(item.getBoundingClientRect().top))
-      expect(tops).toHaveLength(3)
+      expect(tops).toHaveLength(2)
       expect(new Set(tops).size).toBe(1)
     })
 
-    it('keeps the footer on the bottom of a short scroll box while the step runs past it', async () => {
+    it('keeps the footer in a fixed bar below the scrolling step, never over it, in a short box', async () => {
       const view = render(
         defineComponent({
           components: { Wizard, WizardStep },
@@ -621,44 +649,81 @@ describe('Wizard', () => {
       await nextTick()
       await nextTick()
       const scroller = view.getByTestId('scroller').getBoundingClientRect()
-      const footer = view.getByTestId('wizard__footer').getBoundingClientRect()
-      expect(Math.abs(footer.bottom - scroller.bottom)).toBeLessThan(1)
-      expect(getComputedStyle(view.getByTestId('wizard__footer')).backgroundColor).not.toBe(
-        'rgba(0, 0, 0, 0)'
-      )
+      const content = view.getByTestId('wizard__content')
+      const footerEl = view.getByTestId('wizard__footer')
+      const footer = footerEl.getBoundingClientRect()
+      expect(footer.bottom).toBeLessThanOrEqual(scroller.bottom + 1)
+      expect(footer.top).toBeGreaterThanOrEqual(content.getBoundingClientRect().bottom - 1)
+      expect(content.contains(footerEl)).toBe(false)
+      expect(content.hasAttribute('data-fade')).toBe(true)
+      const bar = view.getByTestId('wizard__bar')
+      const style = getComputedStyle(bar)
+      expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0)
+      expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+      expect(
+        Math.abs(bar.getBoundingClientRect().width - content.getBoundingClientRect().width)
+      ).toBeLessThan(1)
     })
 
-    it('paints the stuck footer with the surface the consumer names', async () => {
+    it('draws both actions at the medium size', async () => {
+      const view = await mount({ start: 1 })
+      for (const item of footerButtons(view)) {
+        expect(Math.round(item.getBoundingClientRect().height)).toBe(32)
+      }
+    })
+
+    it('fills a page: a full-height rail, the header in a content column that scrolls on its own, the footer below it', async () => {
       const view = render(
         defineComponent({
           components: { Wizard, WizardStep },
           template: `
-            <div style="width: 640px; --bg-probe: rgb(1, 2, 3)" class="[--wizard-footer-background:var(--bg-probe)]">
+            <div style="height: 480px; width: 1200px; display: flex; flex-direction: column">
               <Wizard aria-label="Create resource">
-                <WizardStep title="Configure"><p>Fields</p></WizardStep>
+                <template #header><h1>Create resource</h1></template>
+                <WizardStep title="Configure">
+                  <div style="height: 1200px"><label>Name <input type="text" /></label></div>
+                </WizardStep>
+                <WizardStep title="Review"><p>Review summary</p></WizardStep>
               </Wizard>
             </div>`
         })
       )
       await nextTick()
       await nextTick()
-      expect(getComputedStyle(view.getByTestId('wizard__footer')).backgroundColor).toBe(
-        'rgb(1, 2, 3)'
-      )
+      const root = view.getByTestId('wizard').getBoundingClientRect()
+      const rail = view.getByRole('navigation').parentElement!.getBoundingClientRect()
+      const content = view.getByTestId('wizard__content')
+      const box = content.getBoundingClientRect()
+      const footer = view.getByTestId('wizard__footer').getBoundingClientRect()
+
+      expect(Math.abs(root.height - 480)).toBeLessThan(1)
+      expect(Math.abs(rail.height - root.height)).toBeLessThan(1)
+      expect(rail.right).toBeLessThanOrEqual(box.left + 1)
+      expect(content.contains(view.getByRole('heading', { level: 1 }))).toBe(true)
+      expect(content.scrollHeight).toBeGreaterThan(content.clientHeight)
+      expect(footer.top).toBeGreaterThanOrEqual(box.bottom - 1)
+      expect(footer.bottom).toBeLessThanOrEqual(root.bottom + 1)
+
+      content.scrollTop = 400
+      await userEvent.click(view.getByRole('button', { name: 'Next' }))
+      await nextTick()
+      await nextTick()
+      expect(content.scrollTop).toBe(0)
     })
 
-    it('mirrors the footer under rtl: Cancel at the inline start on the right', async () => {
+    it('mirrors the footer under rtl: Previous at the inline start on the right', async () => {
       const view = render(
         defineComponent({
           components: { FlowDiagram },
-          template: `<div dir="rtl" style="width: 288px"><FlowDiagram /></div>`
+          template: `<div dir="rtl" style="width: 288px"><FlowDiagram :start="1" /></div>`
         })
       )
       await nextTick()
       await nextTick()
       const footer = view.getByTestId('wizard__footer').getBoundingClientRect()
-      const cancel = footerButtons(view)[0]!.getBoundingClientRect()
-      expect(Math.abs(cancel.right - footer.right)).toBeLessThan(1)
+      const [previous, primary] = footerButtons(view).map((item) => item.getBoundingClientRect())
+      expect(Math.abs(previous!.right - footer.right)).toBeLessThan(1)
+      expect(Math.abs(primary!.left - footer.left)).toBeLessThan(1)
     })
 
     it('translates the line', async () => {

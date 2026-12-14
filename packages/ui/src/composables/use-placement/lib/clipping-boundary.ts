@@ -44,3 +44,8 @@ export function getClippingBoundary(trigger: globalThis.Element, viewport: Size)
       : { top: 0, left: 0, right: viewport.width, bottom: viewport.height }
   return { top, left, right, bottom, width: right - left, height: bottom - top }
 }
+
+export function widenToFit(boundary: Rect, panel: Size, viewport: Size): Rect {
+  if (panel.width <= boundary.width) return boundary
+  return { ...boundary, left: 0, right: viewport.width, width: viewport.width }
+}

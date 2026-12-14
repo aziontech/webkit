@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=587-3946
   node_id: 587:3946
-checksum: 238fc7227e1a92d06c1c9da9812cf9c4a8873997c990099926e0a5d642295fc7
+checksum: dcb37b19240c3ab1c4a05608c31ad41bcdcfc2fec6c21f5334f03529dafad64b
 created: 2026-07-13
 last_updated: 2026-11-30
 ---
@@ -29,16 +29,16 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 
 ## When NOT to use
 
-- A customer, partner or competitor logo → use `third-party-logo` (one mark) or `logo-wall` (a grid of them).
-- A person's or organization's picture → use `avatar`.
-- A decorative product graphic → use `illustration`.
+- A customer, partner or competitor logo: use `third-party-logo` (one mark) or `logo-wall` (a grid of them).
+- A person's or organization's picture: use `avatar`.
+- A decorative product graphic: use `illustration`.
 
 ## Related
 
-- `site-header-section` and `site-footer-section` — compose Brand for the site chrome.
-- `avatar` — the picture or initials of a user, not the product mark.
-- `third-party-logo` — another company's mark; `Brand` is only Azion's own.
-- `logo-wall` — a grid of other companies' marks.
+- `site-header-section` and `site-footer-section`: compose Brand for the site chrome.
+- `avatar`: the picture or initials of a user, not the product mark.
+- `third-party-logo`: another company's mark; `Brand` is only Azion's own.
+- `logo-wall`: a grid of other companies' marks.
 
 ## Best practices
 
@@ -112,14 +112,14 @@ _none_
 - The root carries `role="img"` and a default `aria-label` (`Azion`) so the logo has an accessible name; consumers may override the label via a passed `aria-label`. With `decorative` the root drops `role` and the name and is `aria-hidden`, for a mark next to visible Azion text (the same option `ThirdPartyLogo` has; `Brand` is the Azion house mark, `ThirdPartyLogo` any other company's mark).
 - Non-interactive: the logo is not focusable and emits no events; the inner SVG is presentational.
 - Contrast ≥3:1 for the brand mark against its background (large graphic).
-- `motion-reduce` not applicable — the component is static.
+- `motion-reduce` not applicable: the component is static.
 
 ## Examples
 
 - Default
-- Types — composite story rendering every `variant` value (`default`, `reduced`, `extended`, `tagline`) side-by-side.
-- Sizes — composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
-- Treatments — composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the color of the mark, which Types and Sizes do not show.
+- Types: composite story rendering every `variant` value (`default`, `reduced`, `extended`, `tagline`) side-by-side.
+- Sizes: composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
+- Treatments: composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the color of the mark, which Types and Sizes do not show.
 
 ## Constraints — DO NOT
 

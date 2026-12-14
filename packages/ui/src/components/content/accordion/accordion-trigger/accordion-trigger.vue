@@ -66,7 +66,7 @@
   }
 
   const TRIGGER_CLASS =
-    'group flex w-full items-center justify-between bg-transparent px-[var(--accordion-inset,var(--spacing-md))] text-start text-(--text-default) outline-none transition-colors ' +
+    'group flex w-full items-center justify-between bg-transparent px-[var(--accordion-inset,var(--spacing-md))] py-(--spacing-2xs) text-start text-(--text-default) outline-none transition-colors ' +
     'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:bg-(--bg-hover) focus-ring-offset ' +
     'gap-(--spacing-sm) ' +
     'data-[size=medium]:min-h-8 ' +
@@ -76,7 +76,7 @@
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down w-[1em] shrink-0 text-center text-(--text-muted) transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
+    'az az-chevron-down w-[1em] shrink-0 text-center text-(--text-muted) transition-[rotate] duration-moderate-01 ease-out ' +
     'motion-reduce:transition-none ' +
     'group-data-[state=open]:rotate-180 ' +
     'group-data-[disabled]:text-(--text-disabled)'

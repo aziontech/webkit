@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- A shortcut hint beside one action → use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
-- Searching commands and pages → use `Command` (`⌘K` / `Ctrl K`).
-- Help content that is not keyboard shortcuts → use `HelpPanel` or a `Dialog` with your own body.
+- A shortcut hint beside one action: use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
+- Searching commands and pages: use `Command` (`⌘K` / `Ctrl K`).
+- Help content that is not keyboard shortcuts: use `HelpPanel` or a `Dialog` with your own body.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `use-shortcuts` — the composable screens register shortcuts with; this dialog only lists them.
-- [kbd](kbd.md) — draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.
-- [command](command.md) — the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.
-- [dialog](dialog.md) — the overlay it composes.
+- `use-shortcuts`: the composable screens register shortcuts with; this dialog only lists them.
+- [kbd](kbd.md): draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.
+- [command](command.md): the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.
+- [dialog](dialog.md): the overlay it composes.
 
 ## Props
 
@@ -51,7 +51,7 @@
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. The `shortcut` key, the trigger, `Esc`, the overlay and the close button update it.
+- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. The `shortcut` key, the trigger, `Esc`, the overlay and the close button update it.
 
 ## States
 

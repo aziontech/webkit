@@ -9,8 +9,13 @@
     },
     {
       "name": "Variants",
-      "summary": "The three floors stacked: `outcomes` closes the band with four client quotes on one column each, `benefits` with three benefit topics in one row, and `stats` with four headline figures; the stats band also keeps one claim to wider screens (`mobile: false`) and carries an anchor. The map, title, lead and claims above are the same in all three.",
+      "summary": "The four layouts stacked: `outcomes` closes the band with four client quotes on one column each, `benefits` with three benefit topics in one row, `stats` with four headline figures, and `globe` turns the band into the reach layout: a centered title over the dotted globe with the three benefits shown one card at a time; the stats band also keeps one claim to wider screens (`mobile: false`) and carries an anchor. The map, title, lead and claims above are the same in all three.",
       "file": "variants.vue"
+    },
+    {
+      "name": "Globe",
+      "summary": "The reach layout on its own: a centered title and description over the dotted globe, with three benefits shown one card at a time in their spots, each staying six seconds (`autoplayInterval`). The pause control at the stage's top end holds the cards and the globe's turn; under reduced motion the globe is still and the first card stays.",
+      "file": "globe.vue"
     },
     {
       "name": "Columns",
@@ -30,11 +35,32 @@
       "summary": "Three network benefits on the floor, one topic each, in one row of three.",
       "file": "site-benefits.vue",
       "json": "site-benefits.json"
+    },
+    {
+      "name": "Globe",
+      "summary": "The reach layout: a centered title and description over the dotted globe turning on the stage, with three network benefits shown one card at a time, each in its own spot (top start, middle end, bottom start); the cards stack under the globe on a phone.",
+      "file": "site-globe.vue",
+      "json": "site-globe.json"
+    },
+    {
+      "name": "GlobeOutcomes",
+      "summary": "The reach layout closed by client figures: the same centered title and description over the turning globe with three network benefits shown one card at a time, and under the stage four client results, each a quote with its figure highlighted and signed by the client logo.",
+      "file": "site-globe-outcomes.vue",
+      "json": "site-globe-outcomes.json"
     }
   ],
   "sitePreview": {
     "layout": "fullscreen",
     "background": "dark"
   },
-  "siteStories": ["ClientQuotes", "ClientQuotesJson", "Benefits", "BenefitsJson"]
+  "siteStories": [
+    "ClientQuotes",
+    "ClientQuotesJson",
+    "Benefits",
+    "BenefitsJson",
+    "Globe",
+    "GlobeJson",
+    "GlobeOutcomes",
+    "GlobeOutcomesJson"
+  ]
 }

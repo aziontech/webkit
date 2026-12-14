@@ -43,6 +43,8 @@
     default?(): unknown
     /** Replaces the dot or icon (an Avatar, an OutcomeIcon), sized by the app to the marker box. */
     marker?(): unknown
+    /** Replaces the title text: a title that links to the record. */
+    title?(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -119,7 +121,7 @@
           :data-testid="`${testId}__title`"
           data-slot="timeline-title"
           class="min-w-0 break-words text-label-md text-(--text-default) group-data-[size=small]/item:text-label-sm"
-          >{{ title }}</span
+          ><slot name="title">{{ title }}</slot></span
         >
         <span
           v-if="actor || hasTime"

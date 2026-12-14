@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: f4cc6a15119a6e40313a59de43de898a700bae6f73c32b08ce8dc5d091b659e8
+checksum: 2a0a1ed67dfaa82043880285ce9a019382436c3be8f40535a53ebd957c29f13d
 created: 2026-11-16
 last_updated: 2026-12-04
 ---
@@ -23,14 +23,14 @@ The first focusable element of a page: a link that is visually hidden until it r
 
 ## When NOT to use
 
-- A link inside content that should always be visible → use `link`.
-- Jumping between sections of one page (an in-page table of contents) → use `link` with a `#hash` `href`.
+- A link inside content that should always be visible: use `link`.
+- Jumping between sections of one page (an in-page table of contents): use `link` with a `#hash` `href`.
 - A page with no repeated block before its content (a bare sign-in form) gains nothing from one; do not add it there.
 
 ## Related
 
-- `link` — the always-visible navigation link; use it for any visible jump.
-- `console-layout`, `site-layout`, `doc-layout` — the page shells that render the main landmark the skip link targets.
+- `link`: the always-visible navigation link; use it for any visible jump.
+- `console-layout`, `site-layout`, `doc-layout`: the page shells that render the main landmark the skip link targets.
 
 ## Best practices
 
@@ -61,7 +61,7 @@ The first focusable element of a page: a link that is visually hidden until it r
 
 ## Events
 
-_No events — activation is native anchor navigation plus the focus hand-off in `## States`._
+_No events: activation is native anchor navigation plus the focus hand-off in `## States`._
 
 ## Slots
 
@@ -74,7 +74,7 @@ _No events — activation is native anchor navigation plus the focus hand-off in
 - Visual states: `hidden` (at rest: clipped to 1 px and out of the layout, still in the tab order and the accessibility tree), `focused` (shown at the top-start corner of the viewport with the surface, border, shadow and focus ring), `hover` while shown (label underlined).
 - Activation: when `href` is a `#hash` that resolves to an element, the element is focused; if it is not natively focusable and has no `tabindex`, it gets `tabindex="-1"` for the hand-off and loses it on `blur`. Native hash navigation (scroll and URL hash) still runs.
 - A `href` that is empty, external or names no element: the link behaves as a plain anchor; no focus hand-off.
-- Not applicable: `disabled`, `loading`, `readonly`, `invalid`, `empty`, `error`, `open`/`closed` — a skip link has none of these states; no `data-*` state attribute is rendered.
+- Not applicable: `disabled`, `loading`, `readonly`, `invalid`, `empty`, `error`, `open`/`closed`, a skip link has none of these states; no `data-*` state attribute is rendered.
 - Consumer attributes (`id`, `aria-*`, `data-*`, listeners, `class`) land on the anchor through `v-bind="$attrs"`.
 
 ## Motion & Animations
@@ -144,7 +144,7 @@ The link appears and disappears instantly on focus and blur; no transition or an
 
 ## Examples
 
-- Default — the skip link before a row of navigation links, pointing at the content region it skips to (`href="#skip-link-demo-content"`, so the docs page keeps its own `#main`); press `Tab` in the example to reveal it.
+- Default: the skip link before a row of navigation links, pointing at the content region it skips to (`href="#skip-link-demo-content"`, so the docs page keeps its own `#main`); press `Tab` in the example to reveal it.
 
 ## Constraints — DO NOT
 

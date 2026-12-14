@@ -23,6 +23,10 @@ export function chartSummary(
       : ''
   const notes = references.map((entry) => {
     const label = entry.label || t('chart.reference')
+    if (entry.axis === 'category') {
+      const at = labels[entry.high]
+      return t('chart.referenceCategory', { label, at: at === undefined ? '' : text.label(at) })
+    }
     return entry.band
       ? t('chart.referenceBand', { label, from: text.value(entry.low), to: text.value(entry.high) })
       : t('chart.referenceLine', { label, value: text.value(entry.high) })

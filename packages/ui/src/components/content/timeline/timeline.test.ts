@@ -108,6 +108,19 @@ describe('Timeline', () => {
     ).not.toBeNull()
   })
 
+  it('renders the title slot in place of the title text', () => {
+    const { getByTestId } = mount({}, () => [
+      h(
+        TimelineItem,
+        { title: 'Fallback' },
+        { title: () => h('a', { href: '/versions/AK7D0ZX4' }, 'AK7D0ZX4') }
+      )
+    ])
+    const title = getByTestId('timeline-item__title')
+    expect(title.querySelector('a')?.getAttribute('href')).toBe('/versions/AK7D0ZX4')
+    expect(title.textContent).toBe('AK7D0ZX4')
+  })
+
   it('renders the default slot as the body', () => {
     const body = render(Default).getAllByTestId('timeline-item')[2]
     expect(body.querySelector('[data-slot="timeline-body"]')?.textContent).toContain(

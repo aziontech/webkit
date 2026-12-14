@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 44e297284dfbc518a6a3657c2608f7ef6403e209e88dc05013513ece7a1f9e4d
+checksum: 7c9f4477c15c9d0cb0efb2b923b78dffa8fb36d36277f29712afecac254070cc
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-09
 ---
 
 # AttributeEditor — Component Spec
@@ -26,20 +26,20 @@ An editable list of rows with the same fields, after Cloudscape's attribute edit
 
 ## When NOT to use
 
-- Key and value tags with limits, reserved prefixes and removal of saved tags → use `tag-editor`, which is built on this component.
-- A fixed set of named settings on one resource → use `field` controls in a form.
-- Many records the user browses, filters and acts on → use `data-table` with row actions.
-- Many cells of many records edited in place, spreadsheet-style → use `data-grid`.
-- An ordered list of actions whose argument fields change per type → compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
+- Key and value tags with limits, reserved prefixes and removal of saved tags: use `tag-editor`, which is built on this component.
+- A fixed set of named settings on one resource: use `field` controls in a form.
+- Many records the user browses, filters and acts on: use `data-table` with row actions.
+- Many cells of many records edited in place, spreadsheet-style: use `data-grid`.
+- An ordered list of actions whose argument fields change per type: compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
 
 ## Related
 
-- `tag-editor` — key and value tags with limits and validation, on top of AttributeEditor.
-- `field` — every cell is a `Field` with its label, control and error.
-- `input` — the default control of a cell; any control can replace it through `cell-<key>`.
-- `button`, `icon-button` — Add and Remove.
-- `separator` — the "or" between groups in grouped mode.
-- `edit/edit-rule-builder` (block) — its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
+- `tag-editor`: key and value tags with limits and validation, on top of AttributeEditor.
+- `field`: every cell is a `Field` with its label, control and error.
+- `input`: the default control of a cell; any control can replace it through `cell-<key>`.
+- `button`, `icon-button`: Add and Remove.
+- `separator`: the "or" between groups in grouped mode.
+- `edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
 
 ## Best practices
 
@@ -148,16 +148,16 @@ Rows appear and leave without animation; the controls keep their own transitions
 
 ## Tokens
 
-| Region                        | Token (TOKENS.md)                                                   |
-| ----------------------------- | ------------------------------------------------------------------- |
-| column header                 | `.text-label-sm`, `var(--text-default)`                             |
-| empty text, joins             | `.text-body-sm`, `var(--text-muted)`                                |
-| limit text                    | `.text-label-sm`, `var(--text-muted)` (the hint style)              |
-| row separator when stacked    | `var(--border-muted)`                                               |
-| drag outline, drop line       | `var(--accent)`                                                     |
-| grip glyph                    | `var(--text-muted)`, hover `var(--text-default)`, `var(--bg-hover)` |
-| group surface                 | `var(--bg-surface)`, `var(--border-muted)`, `var(--shape-card)`     |
-| gaps                          | `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)`       |
+| Region                     | Token (TOKENS.md)                                                   |
+| -------------------------- | ------------------------------------------------------------------- |
+| column header              | `.text-label-sm`, `var(--text-default)`                             |
+| empty text, joins          | `.text-body-sm`, `var(--text-muted)`                                |
+| limit text                 | `.text-label-sm`, `var(--text-muted)` (the hint style)              |
+| row separator when stacked | `var(--border-muted)`                                               |
+| drag outline, drop line    | `var(--accent)`                                                     |
+| grip glyph                 | `var(--text-muted)`, hover `var(--text-default)`, `var(--bg-hover)` |
+| group surface              | `var(--bg-surface)`, `var(--border-muted)`, `var(--shape-card)`     |
+| gaps                       | `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)`       |
 
 ## Theme gaps
 
@@ -169,7 +169,7 @@ Rows appear and leave without animation; the controls keep their own transitions
 
 - Visible focus: every control and button keeps its own ring.
 - Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
-- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
+- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same neutral small Required `Tag` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
 - Contrast ≥4.5:1 from the semantic text tokens, including the disabled state.
 - Touch target: Remove follows `size` (40 px at `large`); the stacked layout keeps it at the row's end.
 
@@ -222,11 +222,11 @@ Rows appear and leave without animation; the controls keep their own transitions
 
 ## Examples
 
-- Default — key and value rows with an error and a limit.
-- Groups — rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
-- CustomCells — a `Select` and a `Switch` in place of the default inputs through `cell-<key>`; justified because replacing a control is the main extension point.
-- Reorderable — request headers whose order matters, moved with the grip, the buttons or Alt+Arrow keys; justified because `reorderable` adds controls and keyboard behavior the other examples do not show.
-- EmptyAndDisabled — the `empty` state and the `disabled` state side by side (the state examples for those props).
+- Default: key and value rows with an error and a limit.
+- Groups: rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
+- CustomCells: a `Select` and a `Switch` in place of the default inputs through `cell-<key>`; justified because replacing a control is the main extension point.
+- Reorderable: request headers whose order matters, moved with the grip, the buttons or Alt+Arrow keys; justified because `reorderable` adds controls and keyboard behavior the other examples do not show.
+- EmptyAndDisabled: the `empty` state and the `disabled` state side by side (the state examples for those props).
 
 ## Constraints — DO NOT
 

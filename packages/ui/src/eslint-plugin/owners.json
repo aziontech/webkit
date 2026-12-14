@@ -107,7 +107,8 @@
         "src/components/data/flow-diagram/parts/flow-diagram-card.vue": "FlowDiagram card: a linked field value is the value itself as its link, in the field's type and colour and truncating (the job Table.CellLink has in a row); Link draws link-coloured controls or underlined links in prose.",
         "src/components/content/card/card.vue": "Card: with href the whole card is one link (the root renders as an anchor).",
         "src/components/layout/bento-grid/bento-grid-cell": "BentoGrid.Cell: with href the whole tile is one link (the cell surface renders as an anchor).",
-        "src/components/layout/footer/footer.vue": "Footer: with homeHref the brand is the home link of the bottom bar."
+        "src/components/layout/footer/footer.vue": "Footer: with homeHref the brand is the home link of the bottom bar.",
+        "src/components/content/tag": "Tag: with href the tag is the link to the record its word names (a version of a resource)."
       }
     },
     "input": {
@@ -122,6 +123,8 @@
         "src/components/input/checkbox": "Checkbox: the checkbox.",
         "src/components/input/radio-group/radio-group-item": "RadioGroup.Item: the radio.",
         "src/components/input/slider": "Slider: the range input.",
+        "src/components/input/theme-picker/parts/theme-picker-card.vue": "ThemePicker card: one native radio covering a theme preview card (Light, Dark, System); RadioGroup.Item draws a circle or a card without a preview.",
+        "src/components/input/color-swatch-picker/parts/color-swatch-picker-swatch.vue": "ColorSwatchPicker swatch: one native radio covering a round colour fill, named by its colour; RadioGroup.Item draws a circle beside a label.",
         "src/components/input/rating": "Rating: one native radio per star, named 1 star to N stars.",
         "src/components/input/multi-select/multi-select-trigger": "MultiSelect.Trigger: the search field of a searchable multi-select (combobox pattern).",
         "src/components/ai/prompt-input/prompt-input-attach-button": "PromptInput.AttachButton: the hidden file input its button opens.",
@@ -262,7 +265,11 @@
     "animate-shimmer": {
       "use": "Skeleton",
       "owners": {
-        "src/components/feedback/skeleton": "Skeleton: the loading placeholder."
+        "src/components/feedback/skeleton": "Skeleton: the loading placeholder.",
+        "src/components/ai/reasoning": "Reasoning: the Thinking label while the model reasons.",
+        "src/components/ai/agent-activity": "AgentActivity: the title of the running step.",
+        "src/components/ai/response-loading": "ResponseLoading: the loading text.",
+        "src/components/code/log-viewer": "LogViewer: the description of the running step."
       }
     },
     "animate-progress-indeterminate": {

@@ -21,7 +21,7 @@
     <ArtifactPreview
       title="cache-rules.json"
       description="Cache settings for storefront"
-      meta="1 KB · JSON"
+      meta="1 KB, JSON"
       icon="az az-code"
       :copy-value="rules"
       openable

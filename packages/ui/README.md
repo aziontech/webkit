@@ -42,7 +42,7 @@ npx @aziontech/ui create my-app --template app   # or site, docs
 rules and the list of Azion UI files your app imports, and import it once at your app entry (e.g.
 `src/main.ts`) with the icon font:
 
-```css
+```css azion-ui.css
 /* src/azion-ui.css */
 @import '@aziontech/theme';
 @import '@aziontech/theme/fonts.css'; /* skip it if your app hosts its own font files */
@@ -54,12 +54,12 @@ rules and the list of Azion UI files your app imports, and import it once at you
 @source not '../CLAUDE.md';
 ```
 
-```js
+```js main.js
 import './azion-ui.css'
 import '@aziontech/icons'
 ```
 
-```ts
+```ts vite.config.ts
 // vite.config.ts
 import vue from '@vitejs/plugin-vue'
 import azionUi from '@aziontech/ui/vite-plugin'
@@ -90,7 +90,7 @@ Azion UI does not depend on `vee-validate`. An app that uses `vee-validate` puts
 on a light device, dark on a dark one. To pin it, set the attribute in `index.html`, so the first
 paint is already right; an app that is always dark sets:
 
-```html
+```html index.html
 <html lang="en" data-theme="dark">
 ```
 
@@ -102,7 +102,7 @@ ancestor works too. Every token changes with it, so nothing else needs a dark va
 
 Every component is a flat, tree-shakeable import — `@aziontech/ui/<name>`:
 
-```vue
+```vue App.vue
 <script setup>
 import Button from '@aziontech/ui/button'
 import Field from '@aziontech/ui/field'
@@ -134,7 +134,7 @@ state in a resizable frame. Copy a block into your app with `npx @aziontech/ui a
 imports, deep/internal paths, style overrides on components, hardcoded colors, and
 deprecated components fail your lint instead of shipping:
 
-```js
+```js eslint.config.js
 // eslint.config.js
 import azionUi from '@aziontech/ui/eslint-plugin'
 export default [...azionUi.configs.recommended]

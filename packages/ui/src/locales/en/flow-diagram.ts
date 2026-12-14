@@ -22,7 +22,7 @@ export const flowDiagram = {
   over: '{name} over {label}',
   danger: '{name}, at risk',
   warning: '{name}, with a warning',
-  viewport: 'Scrollable diagram',
+  viewport: 'Diagram canvas',
   stepLink: '{name} (step {step})',
   connectsTo: 'Connects to {names}',
   layout: 'Diagram layout',
@@ -36,5 +36,16 @@ export const flowDiagram = {
   emptyTitle: 'Nothing is connected yet.',
   loading: 'Loading the diagram',
   errorTitle: "Couldn't load the diagram",
-  retry: 'Try again'
+  retry: 'Try again',
+  zoom: 'Zoom',
+  resetZoom: 'Reset zoom, now {level}',
+  focusSelection: 'Zoom to the selected node',
+  arrange: 'Arrange',
+  undo: 'Undo the last move',
+  lock: 'Lock the nodes in place',
+  snap: 'Snap to the grid',
+  menu: 'Diagram actions',
+  zoomTo: 'Zoom to {name}',
+  putBack: 'Put {name} back in place',
+  actualSize: 'Zoom to 100%'
 } as const

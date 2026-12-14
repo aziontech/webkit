@@ -2,6 +2,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/tag/default.vue'
+import LinkExample from '../../../../examples/tag/link.vue'
 import Severities from '../../../../examples/tag/severities.vue'
 import Variants from '../../../../examples/tag/variants.vue'
 import WithIcon from '../../../../examples/tag/with-icon.vue'
@@ -181,6 +182,38 @@ describe('Tag', () => {
       .map((icon) => icon.className)
 
     expect(new Set(glyphs).size).toBe(glyphs.length)
+  })
+
+  it('renders as a link to the record it names with href, and stays static text without it', async () => {
+    const linked = render(Tag, {
+      props: {
+        label: '20261209172725',
+        severity: 'neutral',
+        icon: 'az az-tag',
+        href: '/storage/web-app-assets?version=20261209172725'
+      },
+      attrs: { 'aria-label': 'Version 20261209172725 of web-app-assets' }
+    })
+    const anchor = linked.getByRole('link', { name: 'Version 20261209172725 of web-app-assets' })
+    expect(anchor.getAttribute('href')).toBe('/storage/web-app-assets?version=20261209172725')
+    expect(anchor.hasAttribute('data-link')).toBe(true)
+    expect(anchor.getAttribute('data-testid')).toBe('tag')
+    await expectNoA11yViolations(linked.container)
+
+    const unsafe = render(Tag, { props: { label: 'v2', href: 'javascript:alert(1)' } })
+    expect(unsafe.container.querySelector('a')).toBeNull()
+    expect(unsafe.getByText('v2').closest('[data-slot="tag"]')?.tagName).toBe('SPAN')
+  })
+
+  it('renders the Link example as a resource name followed by its version tag', async () => {
+    const view = render(LinkExample)
+    expect(view.getByRole('link', { name: 'web-app-assets' })).toBeTruthy()
+    expect(
+      view
+        .getByRole('link', { name: 'Version 20261209172725 of web-app-assets' })
+        .getAttribute('href')
+    ).toBe('/storage/web-app-assets?version=20261209172725')
+    await expectNoA11yViolations(view.container)
   })
 
   it('renders the Default story fixture cleanly', async () => {

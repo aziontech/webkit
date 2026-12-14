@@ -27,8 +27,8 @@
   const COLUMNS = computed(() => [
     { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, grow: 3 as const },
     { accessorKey: 'access', header: t('consoleMockup.access') },
-    { accessorKey: 'objects', header: t('consoleMockup.objects') },
-    { accessorKey: 'size', header: t('consoleMockup.size') }
+    { accessorKey: 'objects', header: t('consoleMockup.objects'), align: 'end' as const },
+    { accessorKey: 'size', header: t('consoleMockup.size'), align: 'end' as const }
   ])
 
   const BUCKETS = computed(() => [

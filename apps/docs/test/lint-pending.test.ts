@@ -11,14 +11,11 @@ const APP = fileURLToPath(new URL('..', import.meta.url))
 
 const CEILING: Record<string, Record<string, number>> = {
   'azion-ui/no-style-override': {
-    'src/app.vue': 1,
     'src/components/component-grid.vue': 1,
     'src/components/direction-toggle.vue': 1,
     'src/components/do-dont.vue': 2,
     'src/components/docs-shell.vue': 2,
-    'src/components/english-only.vue': 1,
     'src/components/example-card.vue': 1,
-    'src/components/foundation-demo.vue': 1,
     'src/components/header-nav.vue': 1,
     'src/components/header-settings.vue': 1,
     'src/components/icons-view.vue': 1,

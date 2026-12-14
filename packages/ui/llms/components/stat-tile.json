@@ -15,17 +15,17 @@
   "A single value whose change matters more than its history; the sparkline adds the shape of that history."
  ],
  "avoidWhen": [
-  "The history itself is the point → use `chart`.",
-  "A share of a whole → use `donut-chart`.",
-  "Marketing figures on a site band → use `stats`."
+  "The history itself is the point: use `chart`.",
+  "A share of a whole: use `donut-chart`.",
+  "Marketing figures on a site band: use `stats`."
  ],
  "related": [
-  "`chart` — the full history behind a tile.",
-  "`chart-card` — the box for a chart; a tile is its own small surface and does not sit in one.",
-  "`stats` — the marketing figure band, with no delta and no live data.",
-  "`spark-chart` — the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.",
-  "`tag` — the delta renders as a `Tag`; the empty band's \"No data\" is a `Tag` too.",
-  "`stat-tile-group` — one card split into cells, one per tile: the KPI strip of an overview."
+  "`chart`: the full history behind a tile.",
+  "`chart-card`: the box for a chart; a tile is its own small surface and does not sit in one.",
+  "`stats`: the marketing figure band, with no delta and no live data.",
+  "`spark-chart`: the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.",
+  "`tag`: the delta renders as a `Tag`; the empty band's \"No data\" is a `Tag` too.",
+  "`stat-tile-group`: one card split into cells, one per tile: the KPI strip of an overview."
  ],
  "bestPractices": [
   "Name the comparison period in `deltaLabel` (\"vs previous 24 hours\"); a bare percentage is ambiguous.",
@@ -36,7 +36,8 @@
   "Give the sparkline the same buckets as the chart below it, about twelve points.",
   "For a KPI strip that reads as one band (an overview's usage row), put the tiles in a `StatTileGroup`; do not hand-build the card, the grid or the dividers. Separate tiles are for figures that stand alone.",
   "Use `variant=\"mono\"` (default) for usage figures with a delta, `variant=\"sans\"` for a summary row of plain figures (requests, data transferred, error rate) above its charts. Keep one variant per row.",
-  "Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`)."
+  "Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`).",
+  "When the metric is itself a rate (cache hit ratio, error rate), pass the difference of the two rates with `deltaUnit=\"points\"`: the tile prints `+2 pp` and reads \"+2 percentage points\", so a move from 80% to 82% is not misread as a 2% relative rise."
  ],
  "props": [
   {
@@ -80,6 +81,13 @@
    "default": "null",
    "required": "false",
    "doc": "Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta."
+  },
+  {
+   "name": "deltaUnit",
+   "type": "'percent' | 'points'",
+   "default": "'percent'",
+   "required": "false",
+   "doc": "What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp."
   },
   {
    "name": "deltaLabel",

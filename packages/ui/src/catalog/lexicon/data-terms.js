@@ -1,4 +1,12 @@
 export const DATA_TERMS = {
+  'selection-bar': [
+    'bulk actions',
+    'bulk action bar',
+    'selected items bar',
+    'ações em massa',
+    'acciones masivas',
+    'selection toolbar'
+  ],
   toast: ['notificação', 'notificación', 'aviso temporário'],
   progress: ['barra de progresso', 'barra de progreso', 'progress bar'],
   meter: ['meter', 'usage', 'quota', 'usage bar', 'storage used', 'limit used', 'medidor', 'cota'],

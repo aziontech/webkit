@@ -7,7 +7,7 @@
   },
   {
    "name": "Severities",
-   "summary": "The five status colours, picked by meaning: `neutral` for a plain or inactive value, `info` for a second category, `success`, `warning` and `danger` for outcomes.",
+   "summary": "The five colours, picked by meaning, on category and outcome words: `neutral` for a plain category, `info` for a second category, `success`, `warning` and `danger` for outcomes. The state of a resource (Active, Pending) is a `StatusIndicator`, never a Tag.",
    "file": "examples/tag/severities.vue"
   },
   {

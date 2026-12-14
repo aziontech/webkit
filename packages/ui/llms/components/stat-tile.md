@@ -22,22 +22,23 @@
 - For a KPI strip that reads as one band (an overview's usage row), put the tiles in a `StatTileGroup`; do not hand-build the card, the grid or the dividers. Separate tiles are for figures that stand alone.
 - Use `variant="mono"` (default) for usage figures with a delta, `variant="sans"` for a summary row of plain figures (requests, data transferred, error rate) above its charts. Keep one variant per row.
 - Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`).
+- When the metric is itself a rate (cache hit ratio, error rate), pass the difference of the two rates with `deltaUnit="points"`: the tile prints `+2 pp` and reads "+2 percentage points", so a move from 80% to 82% is not misread as a 2% relative rise.
 
 ## Don’t
 
-- The history itself is the point → use `chart`.
-- A share of a whole → use `donut-chart`.
-- Marketing figures on a site band → use `stats`.
+- The history itself is the point: use `chart`.
+- A share of a whole: use `donut-chart`.
+- Marketing figures on a site band: use `stats`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [chart](chart.md) — the full history behind a tile.
-- [chart-card](chart-card.md) — the box for a chart; a tile is its own small surface and does not sit in one.
-- [stats](stats.md) — the marketing figure band, with no delta and no live data.
-- [spark-chart](spark-chart.md) — the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.
-- [tag](tag.md) — the delta renders as a `Tag`; the empty band's "No data" is a `Tag` too.
-- [stat-tile-group](stat-tile-group.md) — one card split into cells, one per tile: the KPI strip of an overview.
+- [chart](chart.md): the full history behind a tile.
+- [chart-card](chart-card.md): the box for a chart; a tile is its own small surface and does not sit in one.
+- [stats](stats.md): the marketing figure band, with no delta and no live data.
+- [spark-chart](spark-chart.md): the sparkline the tile draws its `trend` with; use it alone for a trend beside a number in a list or table.
+- [tag](tag.md): the delta renders as a `Tag`; the empty band's "No data" is a `Tag` too.
+- [stat-tile-group](stat-tile-group.md): one card split into cells, one per tile: the KPI strip of an overview.
 
 ## Props
 
@@ -49,6 +50,7 @@
 | `variant` | `StatTileVariant` | `'mono'` | false | Figure face: `mono` is the big-number mono figure, `sans` the large heading figure. |
 | `unit` | `string` | `''` | false | Unit read after the figure, smaller and in a muted sans tone. Empty hides it. |
 | `delta` | `number \| null` | `null` | false | Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta. |
+| `deltaUnit` | `'percent' \| 'points'` | `'percent'` | false | What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp. |
 | `deltaLabel` | `string` | `''` | false | The comparison period, read after the delta. |
 | `inverse` | `boolean` | `false` | false | A rise is bad for this metric; flips the delta between success and danger. |
 | `trend` | `(number \| null)[]` | `[]` | false | Sparkline values, oldest first. Under two points draws a gray placeholder curve; empty leaves the figure alone unless a sibling in its group draws a band. |
@@ -73,7 +75,7 @@
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
 - The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
 - `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
-- `data-trend` on the delta: `good` | `bad` | `flat` — `flat` when the change rounds to zero
+- `data-trend` on the delta: `good` | `bad` | `flat`, `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
 - Server render and hydration: the first render shows the final figure on the server and in the browser, so the two match and the HTML carries the value. The count-up from 0 starts on mount (skipped under `prefers-reduced-motion`); later changes count up from the previous value. The figure box keeps the final figure's width (an invisible copy of it sizes the box), so the count-up never rewraps the row or moves the sparkline.
 
@@ -83,7 +85,7 @@
 
 - The tile is a `role="group"` named by its label (`aria-labelledby`), not a region landmark, so a strip of KPI tiles adds no landmarks.
 - The animated figure and its unit are `aria-hidden`; a visually hidden copy holds the final formatted value with its unit, so assistive tech never reads a ticking number.
-- The delta pairs an arrow icon and a signed value with its period, and a visually hidden word (better / worse), so its meaning never rests on color.
+- The delta pairs an arrow icon and a signed value with its period, and a visually hidden word (better / worse), so its meaning never rests on color. A points delta hides the `pp` abbreviation from assistive tech and reads the unit in full (`statTile.pointsSpoken`, "percentage points"; the visible abbreviation is `statTile.points`).
 - The sparkline and the placeholder curve are decorative `spark-chart`s (`aria-hidden`); the figure, the delta and the band's `Tag` (Not enough data, No data, Couldn't load) carry the information.
 - Proportional figures on the big number; `tabular-nums` on the delta.
 - Right-to-left: the figure with its unit and the signed delta are left-to-right isolates (`dir="ltr"`), so `110 GB` and `+10.5%` keep their order inside a right-to-left page.

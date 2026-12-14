@@ -3,7 +3,7 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 6ccde4fec537c592d1f64409c2c7dfb9358db2930737f35117c5f3056b9832aa
+checksum: e96c3f761e77837cbabbe892c09de04e582c16af8d56ed71cdafe13c7401ac20
 spec_version: 8
 template: 2
 created: 2026-11-10
@@ -24,15 +24,15 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 
 ## When NOT to use
 
-- Tabs inside a card, a drawer or a panel → use `tabs`.
-- Steps of a flow → use `stepper` or `wizard`.
-- Navigation between pages of the app → use `sidebar` or `navigation-menu`.
+- Tabs inside a card, a drawer or a panel: use `tabs`.
+- Steps of a flow: use `stepper` or `wizard`.
+- Navigation between pages of the app: use `sidebar` or `navigation-menu`.
 
 ## Related
 
-- `tabs` — the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
-- `page-header` — the page heading under the strip.
-- `tag` and `button` — the usual content of the `actions` slot.
+- `tabs`: the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
+- `page-header`: the page heading under the strip.
+- `tag` and `button`: the usual content of the `actions` slot.
 
 ## Best practices
 
@@ -84,7 +84,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 
 ## v-model
 
-- **`v-model`** (`modelValue`) — `string | number | null`, default `null`. The active tab; it updates when a tab is picked.
+- **`v-model`** (`modelValue`): `string | number | null`, default `null`. The active tab; it updates when a tab is picked.
 
 ## Events
 
@@ -104,7 +104,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 
 ## Motion & Animations
 
-_none_ — the active-tab indicator motion is owned by `tabs`.
+_none_: the active-tab indicator motion is owned by `tabs`.
 
 ## Tokens
 
@@ -155,9 +155,9 @@ No built-in strings: the tab labels and the actions come from the consumer's slo
 
 ## Examples
 
-- Default — the detail-page strip.
-- WithActions — the strip with a Tag and Deploy; justified because the actions region is the part `tabs` does not have.
-- FormColumn — the strip over a settings form with `column="form"`; justified because `column` changes where the tab row starts.
+- Default: the detail-page strip.
+- WithActions: the strip with a Tag and Deploy; justified because the actions region is the part `tabs` does not have.
+- FormColumn: the strip over a settings form with `column="form"`; justified because `column` changes where the tab row starts.
 
 ## Constraints — DO NOT
 

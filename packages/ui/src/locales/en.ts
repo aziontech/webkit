@@ -8,6 +8,7 @@ import { articleBodySection } from './en/article-body-section'
 import { articleIndexSection } from './en/article-index-section'
 import { artifactCanvas } from './en/artifact-canvas'
 import { artifactPreview } from './en/artifact-preview'
+import { asyncRun } from './en/async-run'
 import { attributeEditor } from './en/attribute-editor'
 import { audioPlayer } from './en/audio-player'
 import { avatar } from './en/avatar'
@@ -125,6 +126,7 @@ import { runtimeApiCloud } from './en/runtime-api-cloud'
 import { saveBar } from './en/save-bar'
 import { schemaForm } from './en/schema-form'
 import { searchTrigger } from './en/search-trigger'
+import { selectionBar } from './en/selection-bar'
 import { settingsGroup } from './en/settings-group'
 import { severityTag } from './en/severity-tag'
 import { shortcutsDialog } from './en/shortcuts-dialog'
@@ -157,6 +159,7 @@ import { tableSearch } from './en/table-search'
 import { tableSortButton } from './en/table-sort-button'
 import { tabs } from './en/tabs'
 import { tagEditor } from './en/tag-editor'
+import { themePicker } from './en/theme-picker'
 import { themeSwitcher } from './en/theme-switcher'
 import { timeline } from './en/timeline'
 import { timestamp } from './en/timestamp'
@@ -185,6 +188,7 @@ export {
   articleIndexSection,
   artifactCanvas,
   artifactPreview,
+  asyncRun,
   attributeEditor,
   audioPlayer,
   avatar,
@@ -302,6 +306,7 @@ export {
   saveBar,
   schemaForm,
   searchTrigger,
+  selectionBar,
   settingsGroup,
   severityTag,
   shortcutsDialog,
@@ -334,6 +339,7 @@ export {
   tableSortButton,
   tabs,
   tagEditor,
+  themePicker,
   themeSwitcher,
   timeline,
   timestamp,
@@ -363,6 +369,7 @@ export const en = {
   articleIndexSection,
   artifactCanvas,
   artifactPreview,
+  asyncRun,
   attributeEditor,
   audioPlayer,
   avatar,
@@ -480,6 +487,7 @@ export const en = {
   saveBar,
   schemaForm,
   searchTrigger,
+  selectionBar,
   settingsGroup,
   severityTag,
   shortcutsDialog,
@@ -512,6 +520,7 @@ export const en = {
   tableSortButton,
   tabs,
   tagEditor,
+  themePicker,
   themeSwitcher,
   timeline,
   timestamp,

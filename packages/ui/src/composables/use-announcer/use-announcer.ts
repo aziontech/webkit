@@ -3,6 +3,8 @@ export interface UseAnnouncerReturn {
   announce: (message: string) => void
   /** Puts the live region in the page ahead of a first message, since a region inserted already filled is often not spoken. */
   prepare: () => void
+  /** Empties the live region when it still holds this message, so a status that ended is not read again. */
+  withdraw: (message: string) => void
 }
 
 const REGION_ATTRIBUTE = 'data-azion-announcer'
@@ -33,5 +35,10 @@ export function useAnnouncer(): UseAnnouncerReturn {
   const prepare = (): void => {
     if (typeof document !== 'undefined') liveRegion()
   }
-  return { announce, prepare }
+  const withdraw = (message: string): void => {
+    if (typeof document === 'undefined' || !message) return
+    const region = document.querySelector(`[${REGION_ATTRIBUTE}]`)
+    if (region?.textContent === message) region.replaceChildren()
+  }
+  return { announce, prepare, withdraw }
 }

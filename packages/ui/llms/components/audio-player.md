@@ -24,18 +24,18 @@
 
 ## Don’t
 
-- Video, or audio that needs a picture → use `DocFrame` (a captured clip) or `Embed` (a hosted player).
-- Recording audio or a live voice conversation → use `PromptInput` and its dictate button.
-- A file of any type with a type-aware fallback → use `FilePreview`.
-- Background or decorative sound that the reader did not ask for → do not autoplay audio; leave it out.
+- Video, or audio that needs a picture: use `DocFrame` (a captured clip) or `Embed` (a hosted player).
+- Recording audio or a live voice conversation: use `PromptInput` and its dictate button.
+- A file of any type with a type-aware fallback: use `FilePreview`.
+- Background or decorative sound that the reader did not ask for: do not autoplay audio; leave it out.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `FilePreview` — the preview of a stored file of any type; an audio file can open in an `AudioPlayer` instead.
-- `ChatMessage` — the message an audio reply sits in.
-- `Slider` — the seek and volume controls inside this component.
-- `IconButton` — the play, mute and download controls inside this component.
+- `FilePreview`: the preview of a stored file of any type; an audio file can open in an `AudioPlayer` instead.
+- `ChatMessage`: the message an audio reply sits in.
+- `Slider`: the seek and volume controls inside this component.
+- `IconButton`: the play, mute and download controls inside this component.
 
 ## Props
 

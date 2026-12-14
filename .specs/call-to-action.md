@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: ce07a7b7f9d27cac851cf85874d59ad0808b78fc785aa3b18b2c20f2ca9c7896
+checksum: ed06beb6f78b66d129ebde1f479faa18efa6c7f0115d9a6d0266863734872635
 created: 2026-09-22
 last_updated: 2026-12-04
 ---
@@ -13,62 +13,62 @@ last_updated: 2026-12-04
 
 ## Purpose
 
-The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface. It is a panel, not a section header — `module-header` opens a section, `call-to-action` closes one.
+The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface. It is a panel, not a section header: `module-header` opens a section, `call-to-action` closes one.
 
-Four registers. `panel` sets the copy and its controls on one surface, as a row from `md` up. `split` divides the band in two at a 7fr/3fr ratio: a raised lead cell carrying the headline and the primary action, and an aside carrying the supporting line and the secondary one — each cell pushing its control to the band's floor, so the two actions share a baseline at any height. `split` is the register a product page closes on, where the ask has a primary and a secondary path and the headline turns on a second, muted line.
+Four registers. `panel` sets the copy and its controls on one surface, as a row from `md` up. `split` divides the band in two at a 7fr/3fr ratio: a raised lead cell carrying the headline and the primary action, and an aside carrying the supporting line and the secondary one, each cell pushing its control to the band's floor, so the two actions share a baseline at any height. `split` is the register a product page closes on, where the ask has a primary and a secondary path and the headline turns on a second, muted line.
 
-`lead` is that lead cell standing alone: the same raised surface, the same two-tone headline, with the supporting line moved under it and every control in one row on the band's floor. It is the register for a close that has no second, quieter path to describe — the band states the ask once and offers its actions together, rather than dividing them across two cells of unequal weight.
+`lead` is that lead cell standing alone: the same raised surface, the same two-tone headline, with the supporting line moved under it and every control in one row on the band's floor. It is the register for a close that has no second, quieter path to describe: the band states the ask once and offers its actions together, rather than dividing them across two cells of unequal weight.
 
 `announcement` is the loud mid-page interruption: the announcement, its eyebrow and its actions in a wide leading column on the surface, and a short supporting note set large on a raised trailing column (a third of the band from `md` up, stacked under it below). The note is the `description`, or the default slot when it carries a link.
 
-`primary` is the loud close: one centred ask standing alone as a billboard, on the page canvas lit from above by the brand. The texture composed into the band — a pixelated layer whose two waves travel across it in the primary colour — is lit by its waves alone and carries the band's colour, so the ground stays the canvas and the copy keeps its ordinary ink. The texture is composed in through the `background` slot and the strip along the floor through `bottom`, so the band owns the light and the page owns what is drawn on it.
+`primary` is the loud close: one centred ask standing alone as a billboard, on the page canvas lit from above by the brand. The texture composed into the band (a pixelated layer whose two waves travel across it in the primary colour) is lit by its waves alone and carries the band's colour, so the ground stays the canvas and the copy keeps its ordinary ink. The texture is composed in through the `background` slot and the strip along the floor through `bottom`, so the band owns the light and the page owns what is drawn on it.
 
 ## When to use
 
 - Use CallToAction (primitive) for an ask panel inside a hand-built SFC, mid-page or closing; set `variant="announcement"` for a loud mid-page announcement.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`closing-call-to-action-section`). Building an SFC by hand, needing slots, or nesting inside another band → this primitive.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`closing-call-to-action-section`). Building an SFC by hand, needing slots, or nesting inside another band: this primitive.
 - At the end of a marketing page or section, to carry the reader into signup, docs or sales.
 - Whenever a page needs one visually separated block whose whole job is the action.
 - Between two sections, as a mid-page ask that should not read as a new section header.
-- In `split`, when the ask has two paths of unequal weight — a primary one to start and a secondary one to talk to someone.
+- In `split`, when the ask has two paths of unequal weight: a primary one to start and a secondary one to talk to someone.
 - In `primary`, when the page ends on a single ask and the close should be the most lit band on the page, with benefits or proof running along its floor.
 - In `lead`, when the band's actions are peers and belong in one row, so an aside cell would have nothing of its own to carry.
 - In `announcement`, to announce a launch, programme or offer part-way down a marketing page, with its actions in a wide leading column and a short supporting note on a raised trailing column. Once per page.
 
 ## When NOT to use
 
-- To open a section with a headline and optional actions → use `module-header`, which draws a header rule rather than a panel.
-- For the page's leading statement and primary CTAs → use `hero`, whose `Hero.Title` owns the `h1`.
-- For a dismissible or time-bound notice inside the product → use `alert`.
-- For a close that sits quietly in the column → use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
-- For a plan's call to action inside pricing → use `pricing-card`, which owns its own action row.
+- To open a section with a headline and optional actions: use `module-header`, which draws a header rule rather than a panel.
+- For the page's leading statement and primary CTAs: use `hero`, whose `Hero.Title` owns the `h1`.
+- For a dismissible or time-bound notice inside the product: use `alert`.
+- For a close that sits quietly in the column: use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
+- For a plan's call to action inside pricing: use `pricing-card`, which owns its own action row.
 
 ## Related
 
-- `module-header` — opens a section with a header rule; this closes one with a panel.
-- `hero` — the page's leading band; its `Hero.Title` owns the statement and the `h1`.
-- `registration-frame` — the registration frame the band draws when `framed` is on, and the one the page supplies around it when off.
-- `button` — the controls composed into the `actions` and `aside-actions` slots.
-- `eyebrow` — the `//`-prefixed eyebrow the band renders above the headline.
-- `texture` — the pixelated, waving texture composed into `background` in `primary`.
-- `marquee` — the strip of benefits composed into `bottom` in `primary`.
+- `module-header`: opens a section with a header rule; this closes one with a panel.
+- `hero`: the page's leading band; its `Hero.Title` owns the statement and the `h1`.
+- `registration-frame`: the registration frame the band draws when `framed` is on, and the one the page supplies around it when off.
+- `button`: the controls composed into the `actions` and `aside-actions` slots.
+- `eyebrow`: the `//`-prefixed eyebrow the band renders above the headline.
+- `texture`: the pixelated, waving texture composed into `background` in `primary`.
+- `marquee`: the strip of benefits composed into `bottom` in `primary`.
 
 ## Best practices
 
-- `framed` decides who draws the rule. On, the band draws its own registration frame — vertical rules handed back to the column, a tick at its floor. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
+- `framed` decides who draws the rule. On, the band draws its own registration frame: vertical rules handed back to the column, a tick at its floor. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
 - Keep `title` to one line and one ask. A panel that poses two questions gets neither answered.
 - Put the controls in the `actions` slot; the panel lays them out as a row right after the copy from `md` up (a `--spacing-2xl` gap, never pushed to the far edge of a wide band, so the eye goes from the promise to its action); the copy takes a fixed measure (`--layout-measure-content`), so two panels stacked on a page start their actions at the same place whatever their headline length and stacks them full-width below it.
 - Lead with the primary action and keep secondary ones `outline` or `text`, so the panel has one obvious target.
 - Use `eyebrow` only when the panel needs naming out of context; the headline usually carries the ask on its own.
-- In `split`, `title` states the claim and `title-muted` states its consequence — one sentence in two tones, not two headlines. The band renders them as two spans of a single `h2`, so a screen reader reads one heading.
+- In `split`, `title` states the claim and `title-muted` states its consequence: one sentence in two tones, not two headlines. The band renders them as two spans of a single `h2`, so a screen reader reads one heading.
 - In `split`, put the primary control in `actions` and the secondary one in `aside`; each cell floors its own control, which is what gives the two a shared baseline. `actions` stretches its child full-width below `md`; `aside` stretches its child at every width, so a control drawn to size to its own content goes in a wrapper there.
-- In `lead`, every control goes in `actions` — they lay out as one row from `md` up and stack full-width below it. The copy column is capped at `--container-2xl` so the headline keeps a readable measure however wide the band runs.
-- `lead` sets the copy-to-actions gap at `--spacing-xl`, not the `--spacing-2xl` the other two use. In `split` that larger number is the _floor_ of a stretched cell — what pushes the control onto the band's bottom edge — and in `panel` the controls sit beside the copy from `md` up. In `lead` nothing stretches and nothing sits beside, so `--spacing-2xl` stops reading as a floor and starts reading as a hole.
+- In `lead`, every control goes in `actions`: they lay out as one row from `md` up and stack full-width below it. The copy column is capped at `--container-2xl` so the headline keeps a readable measure however wide the band runs.
+- `lead` sets the copy-to-actions gap at `--spacing-xl`, not the `--spacing-2xl` the other two use. In `split` that larger number is the _floor_ of a stretched cell (what pushes the control onto the band's bottom edge) and in `panel` the controls sit beside the copy from `md` up. In `lead` nothing stretches and nothing sits beside, so `--spacing-2xl` stops reading as a floor and starts reading as a hole.
 - In `primary`, the band is centred and carries `title` and `description` only; `eyebrow` and `titleMuted` are not drawn, so the headline stands alone over the texture.
 - `titleMuted` is drawn only in `split` and `lead`; `panel` and `announcement` set their headline through `module-header`, which takes one line, so they ignore it too. In development a `titleMuted` set on one of those three registers logs a console warning.
-- In `primary`, compose one `texture` into `background` — `pixelate` at `small` with `fade="bottom"` — and a `marquee` into `bottom`. The band moves the pixelate's resting pools out of frame and runs its two waves at triple gain and double pace, so the travelling bands carry the light instead of a still glow; keep the headline clear of the densest cells by leaving the band's own padding alone.
+- In `primary`, compose one `texture` into `background` (`pixelate` at `small` with `fade="bottom"`) and a `marquee` into `bottom`. The band moves the pixelate's resting pools out of frame and runs its two waves at triple gain and double pace, so the travelling bands carry the light instead of a still glow; keep the headline clear of the densest cells by leaving the band's own padding alone.
 - In `primary`, give the marquee enough claims that the loop never repeats inside one screen, and let the pass derive itself: an item pass runs three times slower per claim than a mark pass, because a claim is read.
-- Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame` — two frames draw two hairlines on the same edge.
+- Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame`: two frames draw two hairlines on the same edge.
 
 ## Usage
 
@@ -229,19 +229,19 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable to the panel itself; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
-- Keyboard map: none of its own — `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
-- ARIA: the headline is a real `h2` — rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announced as a single string. The band is a `<section>` named by its `title`, reachable as a landmark with a name; no `role` is added.
+- Keyboard map: none of its own, `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
+- ARIA: the headline is a real `h2`, rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announced as a single string. The band is a `<section>` named by its `title`, reachable as a landmark with a name; no `role` is added.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): in `primary` the copy is ordinary ink on `var(--bg-canvas)`, so the pair is the same as `panel`'s. The headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the panel is static.
-- Touch target ≥40×40 px — both action slots stretch their children to full width below the breakpoint, so slotted buttons keep their own target size.
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the panel is static.
+- Touch target ≥40×40 px: both action slots stretch their children to full width below the breakpoint, so slotted buttons keep their own target size.
 
 ## Examples
 
 - Default
-- Types — the `panel`, `split` and `lead` registers, one under the other
-- Announcement — the mid-page announcement register with its note on the raised trailing column (justified: the one register that splits the band one-third for a note and is not a close)
-- Primary — the canvas-lit register with a pixelated texture and a marquee on the floor (justified: it is the one register that composes two other components through slots, and no arg on the Default story reaches `background` or `bottom`)
-- WithEyebrow — the overline above the headline (justified: `eyebrow` is absent from the default args and changes the panel's vertical rhythm)
+- Types: the `panel`, `split` and `lead` registers, one under the other
+- Announcement: the mid-page announcement register with its note on the raised trailing column (justified: the one register that splits the band one-third for a note and is not a close)
+- Primary: the canvas-lit register with a pixelated texture and a marquee on the floor (justified: it is the one register that composes two other components through slots, and no arg on the Default story reaches `background` or `bottom`)
+- WithEyebrow: the overline above the headline (justified: `eyebrow` is absent from the default args and changes the panel's vertical rhythm)
 
 ## Constraints — DO NOT
 

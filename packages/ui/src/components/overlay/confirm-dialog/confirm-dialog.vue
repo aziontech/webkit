@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import CopyText from '../../content/copy-text/copy-text.vue'
   import Input from '../../input/input/input.vue'
   import Dialog from '../dialog/dialog.vue'
   import DialogContent from '../dialog/dialog-content.vue'
@@ -16,7 +17,7 @@
 
   /** Kind of the confirm button: `danger` for a removal or a discard, `primary` for a commit. */
   export type ConfirmDialogVariant = 'danger' | 'primary'
-  /** Width of the dialog: small for a sentence, medium when the body holds a field or an alert. */
+  /** Width of the dialog: small for every confirmation, medium when the footer holds three actions or the body holds a form or code. */
   export type ConfirmDialogSize = 'small' | 'medium'
 
   defineOptions({
@@ -52,7 +53,7 @@
     confirmLabel: '',
     cancelLabel: '',
     variant: 'danger',
-    size: 'medium',
+    size: 'small',
     loading: false,
     disabled: false,
     confirmationPhrase: '',
@@ -92,6 +93,9 @@
   const confirmEl = ref<{ $el: HTMLElement } | null>(null)
 
   const phraseLabel = computed(() => t('confirmDialog.typeToConfirm').split('{phrase}'))
+  const phraseSentence = computed(() =>
+    t('confirmDialog.typeToConfirm').replace('{phrase}', props.confirmationPhrase)
+  )
 
   const mismatchMessage = computed(() =>
     t('confirmDialog.phraseMismatch').replace('{phrase}', props.confirmationPhrase)
@@ -177,20 +181,20 @@
           class="mt-(--spacing-md) flex flex-col gap-(--spacing-xs) first:mt-0"
         >
           <p
-            :id="phraseId"
-            class="m-0 text-body-sm text-(--text-default)"
+            class="m-0 flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-default)"
           >
-            {{ phraseLabel[0]
-            }}<code
+            <span v-if="phraseLabel[0]?.trim()">{{ phraseLabel[0].trim() }}</span>
+            <CopyText
               :data-testid="`${testId}__phrase-text`"
-              class="text-label-code-sm"
-              >{{ confirmationPhrase }}</code
-            >{{ phraseLabel[1] }}
+              :value="confirmationPhrase"
+              size="small"
+            />
+            <span v-if="phraseLabel[1]?.trim()">{{ phraseLabel[1].trim() }}</span>
           </p>
           <Input
             v-model="typed"
             :data-testid="`${testId}__phrase`"
-            :aria-labelledby="phraseId"
+            :aria-label="phraseSentence"
             :aria-describedby="mismatch ? mismatchId : undefined"
             :invalid="mismatch"
             :disabled="loading"

@@ -164,7 +164,7 @@ The working steps are skills you run, not pages to read. Structure and states fi
 - **Polish:** `/azion-ui-motion-polish` → `/azion-ui-final-polish`
 - **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe), and use the
   page you built the way a person does: `npx @aziontech/ui page <url> 'type textbox "Name" "x"'
-'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the
+  'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the
   form by role and accessible name and prints the accessibility tree
 - **Adopting Azion UI in an existing app:** `/azion-ui-adoption`
 
@@ -236,6 +236,9 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Select` / `Combobox`                 | the value must be one of the options                                                                  | the list only suggests and a typed value is valid                                                                   |
 | `Card` / `IntegrationCard`            | any framed content                                                                                    | a catalog tile for an integration: logo, vendor, installed state, one action                                        |
 | `HelpPanel` / `TutorialPanel`         | static help for the page                                                                              | a guided tutorial whose steps point at real controls                                                                |
+| `SelectionBar` / `SaveBar`            | the bar holds the bulk actions of a multiple selection in a list or a table                           | the bar holds Save and Discard for unsaved edits of a form                                                          |
+| `ThemePicker` / `ThemeSwitcher`       | a settings page asks for the appearance, with a preview card per theme                                | a compact control in a header or a menu switches the theme                                                          |
+| `ColorSwatchPicker` / `RadioGroup`    | the choices are colours from a short, fixed set (an accent, a label colour)                           | the choices are labelled options                                                                                    |
 | `ScrollArea` / plain overflow         | a bounded region scrolls inside the page (a panel body, a wide table)                                 | the page itself scrolls                                                                                             |
 
 Also in the app shell: `SkipLink` is the first child of every page shell (the layouts place it

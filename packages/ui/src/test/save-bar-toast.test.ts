@@ -2,10 +2,11 @@ import './reflow.css'
 
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { toast, Toaster } from '../components/feedback/toast'
 import SaveBar from '../components/layout/save-bar/save-bar.vue'
+import { useBottomBarInset } from '../composables/use-bottom-bar-inset'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -72,6 +73,38 @@ describe('a toast never covers a SaveBar', () => {
 
     expect(Math.round(window.innerHeight - bar.bottom)).toBe(64)
     expect(card.bottom).toBeLessThanOrEqual(bar.top)
+    view.unmount()
+  })
+})
+
+describe('a toast never covers another bottom bar', () => {
+  it('stacks the toast above a bar that publishes its height through useBottomBarInset', async () => {
+    const Bar = defineComponent({
+      setup() {
+        const element = ref<HTMLElement | null>(null)
+        useBottomBarInset(element)
+        return () =>
+          h('footer', {
+            ref: element,
+            'data-testid': 'bottom-bar',
+            style: 'position: fixed; inset: auto 0 0 0; height: 72px'
+          })
+      }
+    })
+    const view = render({
+      components: { Bar, Toaster },
+      template: '<div><Bar /><Toaster /></div>'
+    })
+    await nextTick()
+    toast('Built', { duration: 0 })
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('[data-testid="toast-item"]')).not.toBeNull()
+    )
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    await frame()
+    const bar = view.getByTestId('bottom-bar').getBoundingClientRect()
+    const card = document.body.querySelector<HTMLElement>('[data-testid="toast-item"]')!
+    expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar.top)
     view.unmount()
   })
 })

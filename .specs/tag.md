@@ -3,22 +3,22 @@ name: tag
 category: content
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-940&vars=1
   node_id: 476:940
-checksum: 6de6b10d23be16e31013045217ab2a1ec321e65de5b28fab8c71c5b716e0ab68
+checksum: 7bb5a314c1a74c55a7f3683aa17eae86bfa74491344b1e6aaffc029d1cb5f9a0
 created: 2026-05-22
-last_updated: 2026-12-12
+last_updated: 2026-12-09
 ---
 
 # Tag — Component Spec
 
 ## Purpose
 
-Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical → info scale is a SeverityTag.
+Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical: info scale is a SeverityTag.
 
-A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant="primary"`, Blocked in `severity="danger"`). It takes an optional leading icon and two sizes, and has one shape; it is never interactive and never counts.
+A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant="primary"`, Blocked in `severity="danger"`). It takes an optional leading icon and two sizes, and has one shape; it never counts, and it is static unless `href` makes it the link to the one record its word names: a version of a resource (`az az-tag` beside the resource name) that opens the resource at that version (LNK-2).
 
 ## When to use
 
@@ -40,17 +40,18 @@ A compact, read-only word on an item, colored by its brand look `variant` or its
 
 ## When NOT to use
 
-- It is purely a count or one-glance status label → use `badge`.
-- The user can select or remove it (filters, multi-select values) → use `chip`.
+- It is purely a count or one-glance status label: use `badge`.
+- The user can select or remove it (filters, multi-select values): use `chip`.
+- It opens a resource by its name (a service, a bucket, a domain): use `table-cell-link`. A Tag with `href` is only for a word that is itself a record of that resource, such as its version.
 
 ## Related
 
-- `badge` — denser count/short-label indicator with no icon affordance.
-- `chip` — interactive/removable token.
+- `badge`: denser count/short-label indicator with no icon affordance.
+- `chip`: interactive/removable token.
 
 ## Best practices
 
-- Colour comes from `variant` or `severity`; the optional icon is decorative — keep it `aria-hidden`.
+- Colour comes from `variant` or `severity`; the optional icon is decorative: keep it `aria-hidden`.
 - Pick the colour by meaning with the table in When to use. Do not use `danger` for a state that is only off (Inactive): it reads as an error.
 - Do not restyle a Tag with colour classes to get a tint; every tint is a `variant` or a `severity`.
 - Do not round a Tag into a pill with a class: every Tag has the one control shape, so tags in a row line up.
@@ -73,13 +74,14 @@ A compact, read-only word on an item, colored by its brand look `variant` or its
 
 ## Props
 
-| Prop       | Type                                                        | Default     | Required | JSDoc                                                                                                                                                                                                  |
-| ---------- | ----------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `label`    | `string`                                                    | `''`        | false    | Fallback text when the default slot is empty.                                                                                                                                                          |
-| `variant`  | `'primary' \| 'accent' \| 'contrast'`                       | `'primary'` | false    | Emphasis look of the tag surface and label, used when `severity` is not set: `primary` (the logo orange, one value per list), `accent` and `contrast` (`var(--bg-contrast)` / `var(--text-contrast)`). |
-| `severity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | —           | false    | Status colour of the tag surface and label, the shared `Severity` scale exported from this component; wins over `variant` when set.                                                                    |
-| `size`     | `'small' \| 'medium'`                                       | `'medium'`  | false    | Size token; `medium` is 24px tall, `small` is 20px.                                                                                                                                                    |
-| `icon`     | `string`                                                    | `''`        | false    | Azion icon class for the leading icon.                                                                                                                                                                 |
+| Prop       | Type                                                        | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`    | `string`                                                    | `''`        | false    | Fallback text when the default slot is empty.                                                                                                                                                                                                                                          |
+| `variant`  | `'primary' \| 'accent' \| 'contrast'`                       | `'primary'` | false    | Emphasis look of the tag surface and label, used when `severity` is not set: `primary` (the logo orange, one value per list), `accent` and `contrast` (`var(--bg-contrast)` / `var(--text-contrast)`).                                                                                 |
+| `severity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | —           | false    | Status colour of the tag surface and label, the shared `Severity` scale exported from this component; wins over `variant` when set.                                                                                                                                                    |
+| `size`     | `'small' \| 'medium'`                                       | `'medium'`  | false    | Size token; `medium` is 24px tall, `small` is 20px.                                                                                                                                                                                                                                    |
+| `icon`     | `string`                                                    | `''`        | false    | Azion icon class for the leading icon.                                                                                                                                                                                                                                                 |
+| `href`     | `string`                                                    | `''`        | false    | Address of the record the tag names (a version of a resource); an in-app path (`/storage/web-app-assets?version=…`); set, the tag renders as an anchor that opens it, with a focus ring and an underline on hover. An address outside the app or an unsafe one renders the static tag. |
 
 ## Events
 
@@ -93,7 +95,7 @@ A compact, read-only word on an item, colored by its brand look `variant` or its
 
 ## States
 
-- Visual states: `default`. A tag is static text: it takes no focus and has no hover or active state.
+- Visual states: `default`. A tag is static text: it takes no focus and has no hover or active state. With `href` it is a link: `data-link` is set, the label underlines on hover and the focus ring shows on keyboard focus.
 - `data-severity` mirrors `severity` when it is set; otherwise `data-variant` mirrors `variant`.
 - In a selected row: the neutral fill (`--bg-selected`, TAG-1) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, transfer-list row, or `Select` and `Combobox` option; or the active row of a navigation list, which carries `aria-current="page"` with the selected fill: a `ConversationHistory` or `SidebarMenu` row) a neutral tag draws on `--bg-surface` with a `--border-default` hairline and keeps its pill. `Countdown`, which renders a neutral tag, follows. The other severities and variants keep their fill.
 
@@ -122,7 +124,7 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: none; the tag is not focusable. A focusable control that holds a tag draws its own ring.
+- Visible focus: none on a static tag, which is not focusable. With `href` the anchor takes `Tab` and draws the `var(--ring-color)` ring with a 2px offset; give it an `aria-label` that names the resource and the version (`Version 20261209172725 of web-app-assets`) when the word alone does not.
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state; the `primary` label is `--primary-foreground` on the logo orange fill (6.7:1).
@@ -139,10 +141,11 @@ _none_
 ## Examples
 
 - Default
-- Severities — the five status colours.
-- Variants — the three emphasis looks.
+- Severities: the five status colours.
+- Variants: the three emphasis looks.
 - Sizes
 - WithIcon
+- Link: a version tag (`az az-tag`, neutral) beside a resource name that opens the resource at that version; justified because a version is the one tag that is itself a record to open (LNK-2).
 
 ## Constraints — DO NOT
 

@@ -12,7 +12,7 @@
   },
   {
    "name": "Loading",
-   "summary": "Parked on the last step while the request runs: the submit action shows its spinner, and Cancel, Previous and every rail step are disabled.",
+   "summary": "Parked on the last step while the request runs: the submit action shows its spinner, and Previous and every rail step are disabled.",
    "file": "examples/wizard/loading.vue"
   }
  ]

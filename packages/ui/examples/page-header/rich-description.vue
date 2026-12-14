@@ -13,11 +13,13 @@
       or choose a
       <Button
         variant="link"
+        inline
         label="file"
       />
       or a
       <Button
         variant="link"
+        inline
         label="folder"
       />.
     </template>

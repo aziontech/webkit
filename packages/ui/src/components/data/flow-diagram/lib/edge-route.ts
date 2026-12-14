@@ -120,3 +120,41 @@ export const extentOf = (canvas: HTMLElement): { width: number; height: number }
   })
   return { width, height }
 }
+
+export interface MapBox {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+  frame: boolean
+}
+
+const MAP_ENTRY =
+  '[data-map-id][data-slot="flow-diagram-node"], [data-map-id][data-slot="flow-diagram-frame"]'
+
+const mapBoxFrom = (el: HTMLElement, origin: Origin): MapBox => {
+  const rect = el.getBoundingClientRect()
+  return {
+    id: el.dataset['mapId'] ?? '',
+    x: (rect.left - origin.left) / origin.scale,
+    y: (rect.top - origin.top) / origin.scale,
+    width: rect.width / origin.scale,
+    height: rect.height / origin.scale,
+    frame: el.dataset['slot'] === 'flow-diagram-frame'
+  }
+}
+
+export const mapBoxesOf = (canvas: HTMLElement): MapBox[] => {
+  const origin = originOf(canvas)
+  return Array.from(canvas.querySelectorAll<HTMLElement>(MAP_ENTRY), (el) =>
+    mapBoxFrom(el, origin)
+  ).filter((box) => box.width > 0 && box.height > 0)
+}
+
+export const mapBoxOf = (canvas: HTMLElement, id: string): MapBox | null => {
+  const el = Array.from(canvas.querySelectorAll<HTMLElement>(MAP_ENTRY)).find(
+    (entry) => entry.dataset['mapId'] === id
+  )
+  return el ? mapBoxFrom(el, originOf(canvas)) : null
+}

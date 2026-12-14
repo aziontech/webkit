@@ -1,4 +1,5 @@
 <script setup>
+  import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import HoverCard from '@aziontech/ui/hover-card'
   import Link from '@aziontech/ui/link'
@@ -17,7 +18,11 @@
       </HoverCard.Trigger>
       <HoverCard.Content>
         <div class="flex items-center gap-(--spacing-sm)">
-          <Avatar label="Jane Doe" />
+          <Avatar
+            :src="janeDoeAvatar"
+            label="Jane Doe"
+            alt="Jane Doe"
+          />
           <div class="flex flex-col">
             <span class="text-label-md text-(--text-default)">Jane Doe</span>
             <span class="text-body-sm text-(--text-muted)">jane.doe@example.com</span>

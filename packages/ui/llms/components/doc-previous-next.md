@@ -9,7 +9,7 @@
 ## When to use
 
 - Use DocPreviousNext only at the foot of a documentation page to link the previous and next documents.
-- At the foot of a page that sits in a reading order — a guide, a tutorial, a numbered series.
+- At the foot of a page that sits in a reading order: a guide, a tutorial, a numbered series.
 - Whenever "what do I read next" has a single obvious answer in each direction.
 
 ## Do
@@ -20,14 +20,14 @@
 
 ## Don’t
 
-- To page through a data set — that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
+- To page through a data set: that is `Pagination`, which walks pages of rows and owns a page number. This links two neighbouring documents and knows nothing about a total.
 - On a page with no reading order (a reference index, a landing page): a next link that points somewhere arbitrary is worse than none.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `Pagination` — the data counterpart; numbered pages over a collection, not two named documents.
-- `DocTableOfContents` — navigation _within_ the page, where this is navigation _between_ pages.
+- `Pagination`: the data counterpart; numbered pages over a collection, not two named documents.
+- `DocTableOfContents`: navigation _within_ the page, where this is navigation _between_ pages.
 
 ## Props
 
@@ -53,8 +53,8 @@
 ## Accessibility
 
 - Visible focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)` on each link.
-- Keyboard map: `Tab` reaches each present side; `Enter` follows it. Nothing else — the component owns no keyboard model of its own.
-- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label` — two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
+- Keyboard map: `Tab` reaches each present side; `Enter` follows it. Nothing else: the component owns no keyboard model of its own.
+- ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label`: two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - Touch target: each side is a padded block, comfortably over 40×40 px.
 

@@ -8,7 +8,8 @@ import {
   getClippingBoundary,
   type Rect,
   usePanelStyleWriter,
-  usePlacement
+  usePlacement,
+  widenToFit
 } from './index'
 import { placedStyle, releaseMinWidth } from './lib/panel-style'
 
@@ -305,6 +306,28 @@ describe('getClippingBoundary', () => {
     const b = getClippingBoundary(trigger, viewport())
     expect(b.height).toBe(window.innerHeight)
     expect(b.width).toBe(window.innerWidth)
+  })
+})
+
+describe('widenToFit', () => {
+  const view = { width: 375, height: 800 }
+  const row = { top: 500, left: 40, right: 340, bottom: 540, width: 300, height: 40 }
+
+  it('keeps a scroller bound when the panel fits inside it', () => {
+    expect(
+      widenToFit({ ...row, height: 400, top: 140 }, { width: 200, height: 100 }, view)
+    ).toEqual({ ...row, height: 400, top: 140 })
+  })
+
+  it('places a panel wider than its scroller against the viewport, and keeps the height bound', () => {
+    expect(widenToFit(row, { width: 359, height: 170 }, view)).toEqual({
+      top: 500,
+      left: 0,
+      right: 375,
+      bottom: 540,
+      width: 375,
+      height: 40
+    })
   })
 })
 

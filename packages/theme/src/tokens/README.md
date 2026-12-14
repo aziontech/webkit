@@ -158,8 +158,8 @@ spacing scale is already responsive (`--spacing-lg` is `1rem`, then `1.5rem` fro
 is substituted at **use** time on the element — so a layout token follows the breakpoint override for
 free. Giving it its own map would duplicate the spacing scale into layout and let the two drift.
 
-`semantic/code` holds the code editor metrics: `--code-editor-line-height` is `1rem` (16 px, the
-console's editor line). `CodeEditor` reads it when it creates
+`semantic/code` holds the code editor metrics: `--code-editor-line-height` is `1.25rem` (20 px, the
+line step of a `CodeBlock` row, so code reads the same in both). `CodeEditor` reads it when it creates
 Monaco, which takes the line height in pixels rather than from CSS.
 
 The layout group also ships `layoutUtilities`, the container-system classes (`.layout-column`,

@@ -41,8 +41,6 @@ export interface FlowDiagramMapContext {
   targetsOf: (id: string) => string
   /** Selects a node, or clears it when it is selected. */
   select: (node: FlowDiagramNodeData) => void
-  /** Previews the path through an entry; null ends the preview. */
-  preview: (id: string | null) => void
   /** Opens or closes a group, or the details of a node. */
   toggle: (id: string) => void
   /** Whether nodes can be moved now: the diagram allows it and draws the graph. */

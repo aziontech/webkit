@@ -3,6 +3,7 @@ import type {
   AgentQuestionStatus
 } from '../../components/ai/agent-question/agent-question.vue'
 import type {
+  AiChatAnswer,
   AiChatInterrupt,
   AiChatInterruptError,
   AiChatQuestion,
@@ -62,7 +63,7 @@ export function questionOf(interrupt: AiChatInterrupt): AiChatQuestion {
   }
 }
 
-export function answerInterrupt(interrupt: AiChatInterrupt | undefined, value: string): void {
+export function answerInterrupt(interrupt: AiChatInterrupt | undefined, value: AiChatAnswer): void {
   const resolve = interrupt?.resolveInterrupt
   if (typeof resolve === 'function') resolve.call(interrupt, value)
 }

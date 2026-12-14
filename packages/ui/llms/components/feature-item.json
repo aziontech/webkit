@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "One claim stated in three parts: a glyph, a short headline it shares a line with, and a sentence under them that explains it. It is the repeated unit of a marketing claim grid — the content of a cell, not the cell itself, so it carries no surface, no padding and no rules of its own and reads the same dropped into a `card-grid` cell, a `bento-grid` cell, or a column the page lays out by hand. Given an `href` the whole claim becomes the link, and its headline closes on a trailing arrow, so a band of claims needs no separate row of \"learn more\" controls.",
+ "purpose": "One claim stated in three parts: a glyph, a short headline it shares a line with, and a sentence under them that explains it. It is the repeated unit of a marketing claim grid: the content of a cell, not the cell itself, so it carries no surface, no padding and no rules of its own and reads the same dropped into a `card-grid` cell, a `bento-grid` cell, or a column the page lays out by hand. Given an `href` the whole claim becomes the link, and its headline closes on a trailing arrow, so a band of claims needs no separate row of \"learn more\" controls.",
  "setup": null,
  "useWhen": [
   "Use FeatureItem for one icon + headline + sentence claim inside a grid cell.",
@@ -17,17 +17,17 @@
   "Whenever a claim is glyph-led and one sentence long, repeated three to six times across a band."
  ],
  "avoidWhen": [
-  "For a tile with its own border and surface → keep the topic and put it in a `CardGrid.Cell`, which draws the frame and the fill.",
-  "For a claim that carries an eyebrow, a media region or a button → use `media-split`.",
-  "For the headline that opens the whole section → use `module-header`.",
-  "For a whole band of claims or links placed from page JSON → use `capability-grid-section`, which lays topics out for you.",
-  "For a measured figure with a unit → use `stats`.",
-  "For a console list row with media and actions → use `item`."
+  "For a tile with its own border and surface: keep the topic and put it in a `CardGrid.Cell`, which draws the frame and the fill.",
+  "For a claim that carries an eyebrow, a media region or a button: use `media-split`.",
+  "For the headline that opens the whole section: use `module-header`.",
+  "For a whole band of claims or links placed from page JSON: use `capability-grid-section`, which lays topics out for you.",
+  "For a measured figure with a unit: use `stats`.",
+  "For a console list row with media and actions: use `item`."
  ],
  "related": [
-  "`card-grid` — the equal-cell grid a topic is usually repeated in; its `frame` register gives each topic a real `registration-frame` cell.",
-  "`bento-grid` — the unequal-cell mosaic, when one claim deserves more room than the rest.",
-  "`module-header` — the headline that opens the band a row of topics sits in."
+  "`card-grid`: the equal-cell grid a topic is usually repeated in; its `frame` register gives each topic a real `registration-frame` cell.",
+  "`bento-grid`: the unequal-cell mosaic, when one claim deserves more room than the rest.",
+  "`module-header`: the headline that opens the band a row of topics sits in."
  ],
  "bestPractices": [
   "Let the cell own the surface. A topic paints no background and adds no padding, so put it inside `CardGrid.Cell` / `BentoGrid.Cell` (or a padded cell the page owns) rather than giving the topic a fill.",

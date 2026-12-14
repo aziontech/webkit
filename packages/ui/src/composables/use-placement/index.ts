@@ -1,5 +1,5 @@
 export { usePanelStyleWriter } from './composables/use-panel-style-writer'
-export { getClippingBoundary } from './lib/clipping-boundary'
+export { getClippingBoundary, widenToFit } from './lib/clipping-boundary'
 export { computePlacement } from './lib/compute-placement'
 export type {
   Align,

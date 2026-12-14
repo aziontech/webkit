@@ -1,6 +1,6 @@
 # Tool Approval
 
-> A user-authorized action in a conversation (Cloudscape user-authorized actions, AI Elements Confirmation): the agent proposes something with consequences — call a tool, run a command, deploy, delete — and the reader approves or denies it before anything runs. The card states the action as a question (``Allow `npm test`?``), says what will happen, shows exactly what will run in its body (a `CodeBlock` with the command, `KeyValueList` with parameters), and offers Deny and Approve. Once decided, the buttons give way to the outcome in text (`Approved`, `Denied`, `Request expired`) so the decision stays in the thread. Irreversible actions (`variant="danger"`) turn Approve destructive and can require typing a phrase first. With `editable` (opt-in) the reader corrects the call's arguments in a code field before approving; the edit comes back through `v-model` and `approve`. It is a card in the conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves focus to its heading when the owner wants to bring the reader to it.
+> A user-authorized action in a conversation (Cloudscape user-authorized actions, AI Elements Confirmation): the agent proposes something with consequences, call a tool, run a command, deploy, delete, and the reader approves or denies it before anything runs. The card states the action as a question (``Allow `npm test`?``), says what will happen, shows exactly what will run in its body (a `CodeBlock` with the command, `KeyValueList` with parameters), and offers Deny and Approve. Once decided, the buttons give way to the outcome in text (`Approved`, `Denied`, `Request expired`) so the decision stays in the thread. Irreversible actions (`variant="danger"`) turn Approve destructive and can require typing a phrase first. With `editable` (opt-in) the reader corrects the call's arguments in a code field before approving; the edit comes back through `v-model` and `approve`. It is a card in the conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves focus to its heading when the owner wants to bring the reader to it.
 
 - Import: `import ToolApproval from '@aziontech/ui/tool-approval'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -26,17 +26,17 @@
 
 ## Don’t
 
-- Tools already trusted for the session → record the call with `tool-call`, do not ask again.
-- A destructive action the reader started themselves in the UI → `confirm-dialog`.
-- A form → this card only approves or denies.
+- Tools already trusted for the session: record the call with `tool-call`, do not ask again.
+- A destructive action the reader started themselves in the UI: `confirm-dialog`.
+- A form: this card only approves or denies.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tool-call](tool-call.md) — the record of the call after it is approved (or `denied`).
-- [confirm-dialog](confirm-dialog.md) — confirmation of the reader's own destructive action.
-- [code-block](code-block.md), `key-value-list` — what will run, in the body.
-- [chat-message](chat-message.md) — the assistant acknowledges the decision in the next message.
+- [tool-call](tool-call.md): the record of the call after it is approved (or `denied`).
+- [confirm-dialog](confirm-dialog.md): confirmation of the reader's own destructive action.
+- [code-block](code-block.md), `key-value-list`: what will run, in the body.
+- [chat-message](chat-message.md): the assistant acknowledges the decision in the next message.
 
 ## Props
 

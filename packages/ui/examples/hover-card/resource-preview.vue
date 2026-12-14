@@ -1,7 +1,7 @@
 <script setup>
   import HoverCard from '@aziontech/ui/hover-card'
   import Link from '@aziontech/ui/link'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 </script>
 
 <template>
@@ -21,10 +21,9 @@
       <HoverCard.Content>
         <div class="flex items-center justify-between gap-(--spacing-sm)">
           <span class="text-label-md text-(--text-default)">acme-store</span>
-          <Tag
+          <StatusIndicator
             label="Active"
             severity="success"
-            size="small"
           />
         </div>
         <dl class="grid grid-cols-2 gap-(--spacing-xs) text-body-sm">

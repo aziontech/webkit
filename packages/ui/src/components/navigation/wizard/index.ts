@@ -19,4 +19,4 @@ export type {
   WizardStepRecord
 } from './injection-key'
 export type { WizardProps } from './wizard.vue'
-export type { WizardStepProps } from './wizard-step/wizard-step.vue'
+export type { WizardStepProps, WizardStepType } from './wizard-step/wizard-step.vue'

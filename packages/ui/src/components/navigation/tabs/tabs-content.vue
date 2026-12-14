@@ -55,7 +55,7 @@
     :id="panelId"
     :class="
       cn(
-        'relative w-full shrink-0 pt-(--layout-group-gap) data-[state=inactive]:hidden',
+        'relative flex w-full shrink-0 flex-col pt-(--layout-group-gap) data-[state=inactive]:hidden',
         attrs.class as string | undefined
       )
     "
@@ -64,10 +64,17 @@
     :aria-labelledby="tabId"
     :hidden="!isActive ? true : undefined"
   >
-    <Transition enter-active-class="animate-content-enter motion-reduce:animate-none">
+    <Transition
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
+    >
       <div
         v-if="isActive"
-        class="w-full"
+        :data-enter-from="context.enterFrom.value ?? undefined"
+        class="flex w-full flex-1 flex-col"
       >
         <slot />
       </div>

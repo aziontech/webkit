@@ -3,7 +3,7 @@
 Composable `@aziontech/ui/use-placement`. The signatures and option tables below are read from its typed source, [`src/composables/use-placement/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-placement/index.ts).
 
 ```ts
-import { usePlacement, usePanelStyleWriter, getClippingBoundary, computePlacement } from '@aziontech/ui/use-placement'
+import { usePlacement, usePanelStyleWriter, getClippingBoundary, widenToFit, computePlacement } from '@aziontech/ui/use-placement'
 import type { UsePlacementOptions, UsePlacementReturn, Align, CollisionPadding, ComputePlacementInput, ComputePlacementResult, PhysicalSide, Rect, Side, Size } from '@aziontech/ui/use-placement'
 ```
 
@@ -52,6 +52,12 @@ function usePanelStyleWriter(panelRef: MaybeRefOrGetter<globalThis.HTMLElement |
 
 ```ts
 function getClippingBoundary(trigger: globalThis.Element, viewport: Size): Rect
+```
+
+## `widenToFit`
+
+```ts
+function widenToFit(boundary: Rect, panel: Size, viewport: Size): Rect
 ```
 
 ## `computePlacement`

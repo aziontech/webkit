@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 8
 template: 2
-checksum: c0e2fda3b6798a25083847eea36bdfcc0f2ff341498690c148f097074d756a86
+checksum: 4adc2a180dcf77f4b1a65b80e20c4352252c10f1ea729d423e98a229cdf0dbad
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -18,7 +18,7 @@ last_updated: 2026-12-04
 The scrolling message log of a generative AI chat. It holds the thread (`ChatMessage` items, then
 whatever follows the last response: suggestions, an approval card). When the reader sends a prompt,
 the log glides that prompt to the top of the view and the answer grows below it, as ChatGPT does:
-the log does not follow the end while the answer streams, and a "Scroll to the latest message"
+the log does not follow the end while the answer streams, and a "Jump to latest"
 button appears once the answer runs past the bottom (OD-1129-15). It follows the end only when the
 reader is there by their own scrolling or through that button, and stops the moment they scroll up
 to read or copy an older message. It is a `role="log"` whose
@@ -32,7 +32,7 @@ It also sets where messages sit for the whole thread (`layout`): `split` for a f
 `start` for a dense side panel or drawer (Cloudscape's rule for embedded surfaces).
 
 The thread is a centred reading column 752 px wide (`--container-2xl`, closest to ChatGPT's 48 rem)
-inside a 16 px gutter, with one even gap between messages: 36 px from `sm`, 28 px on a phone. The `composer` slot floats the composer over the bottom of
+inside a 16 px gutter, with one even gap between messages: 24 px from `sm`, 16 px on a phone. The `composer` slot floats the composer over the bottom of
 the column: the thread scrolls under it behind a fade and is padded by its height; the Scroll
 to latest button floats just above it.
 
@@ -43,18 +43,18 @@ to latest button floats just above it.
 
 ## When NOT to use
 
-- A one-shot generated block on a page (a summary card, an explanation beside a chart) → render `StreamingResponse` in place.
-- A log of system events with timestamps and filtering → use `log-viewer`.
-- A list of past conversations → a `table` or `item` list; this is one thread.
-- A lost or resuming connection (`Reconnecting…`) → the app's state, not the log's: an `Alert` or `StatusIndicator` above the prompt input.
+- A one-shot generated block on a page (a summary card, an explanation beside a chart): render `StreamingResponse` in place.
+- A log of system events with timestamps and filtering: use `log-viewer`.
+- A list of past conversations: a `table` or `item` list; this is one thread.
+- A lost or resuming connection (`Reconnecting…`): the app's state, not the log's: an `Alert` or `StatusIndicator` above the prompt input.
 
 ## Related
 
-- `chat-message` — the item the log holds; announces itself through this component.
-- `prompt-input` — the composer, floated over the bottom of the log through the `composer` slot (outside the log; only the log scrolls).
-- `suggestion-group` — follow-up questions after the last response, or support prompts in the empty state.
-- `empty-state` — what the panel shows before the first message; render it in the default slot (the thread column is at least the log's height, so `my-auto` centres it) so the composer in `composer` never remounts when the first message is sent.
-- `log-viewer` — machine logs, not conversations.
+- `chat-message`: the item the log holds; announces itself through this component.
+- `prompt-input`: the composer, floated over the bottom of the log through the `composer` slot (outside the log; only the log scrolls).
+- `suggestion-group`: follow-up questions after the last response, or support prompts in the empty state.
+- `empty-state`: what the panel shows before the first message; render it in the default slot (the thread column is at least the log's height, so `my-auto` centres it) so the composer in `composer` never remounts when the first message is sent.
+- `log-viewer`: machine logs, not conversations.
 
 ## Best practices
 
@@ -97,7 +97,7 @@ Loading older messages (`moreMessages`, `loadingMore`, `load-more`):
 
 ## Sub-components
 
-_None — a single root. Messages reach it through `provide`/`inject` (`injection-key.ts`): the
+_None: a single root. Messages reach it through `provide`/`inject` (`injection-key.ts`): the
 conversation provides its layout (context member `alignment`), a `ready` flag (true after mount, so only messages added later are
 announced) and `announce(author, text)`._
 
@@ -135,7 +135,7 @@ never read as new.
 
 ## States
 
-- `data-pinned` on the root while the log follows the newest message; absent once the reader scrolled up, and during a turn. Only the reader's own scrolling unpins it (wheel, touch, pointer on the scrollbar, keys): a scroll the browser causes — a host moving the log in the DOM, a drawer opening — is corrected back to the end while pinned.
+- `data-pinned` on the root while the log follows the newest message; absent once the reader scrolled up, and during a turn. Only the reader's own scrolling unpins it (wheel, touch, pointer on the scrollbar, keys): a scroll the browser causes (a host moving the log in the DOM, a drawer opening) is corrected back to the end while pinned.
 - Turn: a `ChatMessage` with `from="user"` that appears as the last prompt after mount, with no finished (`success` or `error`) reply after it, starts a turn: the log unpins and glides the prompt's top to the view's top (the log's `scroll-padding-top`: `var(--conversation-scroll-top)`, or `var(--spacing-md)` when no ancestor sets it, plus any `scroll-margin-top` of the prompt). While the turn lasts the thread's bottom padding grows by a runway (`--conversation-runway`, set on the thread) exactly as tall as the prompt and what follows it leave free, so the prompt can sit at the top while the answer is short; the runway shrinks as the answer grows, so nothing moves. Growth never scrolls the log during a turn. The Scroll to latest button shows while the end is out of view. The turn ends, and the log follows the end again, when the reader scrolls to the end themselves once the runway is used up, or presses Scroll to latest (`scrollToBottom()`). A last prompt that already has a finished reply after it (another thread loaded, history restored) starts no turn, and a load of earlier messages never does.
 - `data-layout` mirrors `layout`; each message carries it as `data-alignment`.
 - With the `composer` slot, the root sets `--conversation-composer-height` (the measured height of the composer area, its fade included); the thread's bottom padding and the Scroll to latest button's offset read it. `--conversation-scroll-top` (unset: `var(--spacing-md)`) is where a sent prompt stops below the top of the log; a host whose header floats over the log sets it on any ancestor. `--conversation-composer-fade` is the colour the fade blends into; the root does not set it and falls back to `var(--bg-canvas)`, so a host on another surface sets it on any ancestor (a panel or a drawer body: `class="[--conversation-composer-fade:var(--bg-surface)]"`) and the fade matches that surface.
@@ -144,31 +144,31 @@ never read as new.
 - Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. Native `overflow-anchor` is off.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
 - No `disabled`, `readonly`, `invalid`, `empty` or `error` state of its own.
-- No `data-state` — nothing opens or closes.
+- No `data-state`: nothing opens or closes.
 
 ## Motion & Animations
 
-| Trigger                         | Animation / Transition                                    | Token                 | Reduced-motion fallback                                   |
-| ------------------------------- | --------------------------------------------------------- | --------------------- | --------------------------------------------------------- |
-| Scroll to latest button         | `scrollTo({ behavior: 'smooth' })`                        | browser               | `prefers-reduced-motion: reduce` jumps (`auto`)           |
-| A sent prompt glides to the top | `scrollTo({ behavior: 'smooth' })`                        | browser               | `prefers-reduced-motion: reduce` jumps (`auto`)           |
-| Scroll to latest shows or hides | `animate-fade-in` / `animate-fade-out` (Vue `Transition`) | `fade-in`, `fade-out` | `motion-reduce:animate-none` (appears and leaves at once) |
-| New content while pinned        | instant jump to the end                                   | none                  | same                                                      |
-| The answer grows during a turn  | none: the runway shrinks, the view stays                  | none                  | same                                                      |
-| Older messages prepended        | instant scroll correction (no motion)                     | none                  | same                                                      |
-| Loading earlier messages        | the `Button` spinner                                      | `Button`'s own        | `Button`'s own `motion-reduce:` fallback                  |
+| Trigger                         | Animation / Transition                                                                                                                                                                                                                                     | Token                                                              | Reduced-motion fallback                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Scroll to latest button         | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
+| A sent prompt glides to the top | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
+| Scroll to latest shows or hides | Vue `Transition`: enter `transition-[opacity,translate,scale] duration-moderate-02 ease-expressive-entrance` from `translate-y-2 scale-96 opacity-0`; leave `duration-fast-02 ease-productive-exit` back to it (the pill rises 8 px and settles from 96 %) | `moderate-02`, `fast-02`, `expressive-entrance`, `productive-exit` | `motion-reduce:transition-none` (appears and leaves at once) |
+| New content while pinned        | instant jump to the end                                                                                                                                                                                                                                    | none                                                               | same                                                         |
+| The answer grows during a turn  | none: the runway shrinks, the view stays                                                                                                                                                                                                                   | none                                                               | same                                                         |
+| Older messages prepended        | instant scroll correction (no motion)                                                                                                                                                                                                                      | none                                                               | same                                                         |
+| Loading earlier messages        | the `Button` spinner                                                                                                                                                                                                                                       | `Button`'s own                                                     | `Button`'s own `motion-reduce:` fallback                     |
 
 ## Tokens
 
-| Region                | Token                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| gap between messages  | `var(--spacing-lg)` + `var(--spacing-sm)` (36 px from `sm`, 28 px on a phone), the same before every message                         |
-| padding of the thread | `var(--spacing-md)`; bottom `var(--conversation-composer-height)` + `var(--spacing-md)` + `var(--conversation-runway)` during a turn |
-| top of a sent prompt  | `scroll-padding-top` on the log: `var(--conversation-scroll-top, var(--spacing-md))`, which a host under a floating header sets      |
-| reading width         | `var(--container-2xl)` of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                           |
-| scroll button surface | large `IconButton` (`var(--shape-button)`): `var(--bg-surface-raised)` at 88 %, `backdrop-blur-md`, `var(--shadow-md)`               |
-| composer area         | fade `linear-gradient` from `var(--conversation-composer-fade, var(--bg-canvas))`; padding `var(--spacing-lg)` / `var(--spacing-md)` |
-| focus ring of the log | `var(--ring-color)`                                                                                                                  |
+| Region                | Token                                                                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gap between messages  | `var(--spacing-lg)` (24 px from `sm`, 16 px on a phone), the same before every message                                                                                 |
+| padding of the thread | `var(--spacing-md)`; bottom `var(--conversation-composer-height)` + `var(--spacing-md)` + `var(--conversation-runway)` during a turn                                   |
+| top of a sent prompt  | `scroll-padding-top` on the log: `var(--conversation-scroll-top, var(--spacing-md))`, which a host under a floating header sets                                        |
+| reading width         | `var(--container-2xl)` of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                                                             |
+| scroll button surface | small outline `Button` with `az-arrow-down` and the visible label, a pill (`rounded-full`): `var(--bg-surface-raised)` at 88 %, `backdrop-blur-md`, `var(--shadow-md)` |
+| composer area         | fade `linear-gradient` from `var(--conversation-composer-fade, var(--bg-canvas))`; padding `var(--spacing-lg)` / `var(--spacing-md)`                                   |
+| focus ring of the log | `var(--ring-color)`                                                                                                                                                    |
 
 ## Theme gaps
 
@@ -183,19 +183,19 @@ _None._
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons) on both buttons, idle and loading (`Button`'s own colors).
 - Reduced motion: smooth scrolling (Scroll to latest, the glide of a sent prompt) is replaced by a jump.
 - Focus: a send never moves focus; the glide only scrolls the log, so focus stays in the composer.
-- Touch target: the scroll button is a large `IconButton` (40 px, 44 px on coarse pointers through `IconButton`).
+- Touch target: the scroll button is a small `Button` (28 px, 44 px on coarse pointers through the `Button` touch-target layer).
 - Reading order: the composer area follows the log in the DOM, so `Tab` leaves the log's last control and reaches the composer.
 
 ## Internationalization
 
-| Key                           | English source                 | Override prop |
-| ----------------------------- | ------------------------------ | ------------- |
-| `conversation.label`          | `Conversation`                 | `ariaLabel`   |
-| `conversation.scrollToLatest` | `Scroll to the latest message` | —             |
-| `conversation.announcement`   | `{author}: {text}`             | —             |
-| `conversation.loadMore`       | `Load earlier messages`        | —             |
-| `conversation.loadingMore`    | `Loading earlier messages`     | —             |
-| `conversation.moreLoaded`     | `Earlier messages loaded`      | —             |
+| Key                           | English source             | Override prop |
+| ----------------------------- | -------------------------- | ------------- |
+| `conversation.label`          | `Conversation`             | `ariaLabel`   |
+| `conversation.scrollToLatest` | `Jump to latest`           | —             |
+| `conversation.announcement`   | `{author}: {text}`         | —             |
+| `conversation.loadMore`       | `Load earlier messages`    | —             |
+| `conversation.loadingMore`    | `Loading earlier messages` | —             |
+| `conversation.moreLoaded`     | `Earlier messages loaded`  | —             |
 
 - Formatting: none.
 

@@ -1,6 +1,6 @@
 # Doc Hero
 
-> The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs — `--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions — so the front door reads as a front door and not as one more article. An article page uses `DocPageHeader` instead.
+> The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt does. It carries the air the home needs (`--spacing-2xl` above and below, `--spacing-xl` between the deck and the actions) so the front door reads as a front door and not as one more article. An article page uses `DocPageHeader` instead.
 
 - Import: `import DocHero from '@aziontech/ui/doc-hero'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- On an article or reference page → use `DocPageHeader` (breadcrumb, last updated, page actions).
-- On the marketing site → use `Hero` or a page section.
+- On an article or reference page: use `DocPageHeader` (breadcrumb, last updated, page actions).
+- On the marketing site: use `Hero` or a page section.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocPageHeader` — the article masthead.
-- `CopyPromptButton` — the second action of the row.
-- `DocAgentCard` — the agent card that usually opens the first section under the hero.
+- `DocPageHeader`: the article masthead.
+- `CopyPromptButton`: the second action of the row.
+- `DocAgentCard`: the agent card that usually opens the first section under the hero.
 
 ## Props
 
@@ -70,7 +70,7 @@
 
 ## Responsive
 
-- The title steps 30 → 36 → 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
+- The title steps 30 > 36 > 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
 - The action row wraps; at 390 px `CopyPromptButton` drops under `Get started`.
 - Reflow: no horizontal scroll at 320 px.
 

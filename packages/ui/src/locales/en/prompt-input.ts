@@ -36,11 +36,9 @@ export const promptInput = {
   model: 'Model',
   mode: 'Mode',
   searchModels: 'Search models...',
-  providers: 'Providers',
   favorites: 'Favorites',
   addFavorite: 'Add to favorites',
   removeFavorite: 'Remove from favorites',
-  noFavorites: 'No favorites yet',
   access: 'Permissions',
   context: 'Choose context',
   contextRemove: 'Remove context',
@@ -49,5 +47,9 @@ export const promptInput = {
   addMenu: 'Add',
   camera: 'Camera',
   photos: 'Photos',
-  files: 'Files'
+  files: 'Files',
+  moreModels: 'More models',
+  favorite: 'Favorite',
+  favoriteAdded: '{model} added to favorites',
+  favoriteRemoved: '{model} removed from favorites'
 } as const

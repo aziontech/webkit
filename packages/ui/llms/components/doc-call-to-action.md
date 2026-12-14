@@ -18,15 +18,15 @@
 
 ## Don’t
 
-- In the prose column — use `CallToAction` on marketing pages or a `DocCard` link in docs.
+- In the prose column: use `CallToAction` on marketing pages or a `DocCard` link in docs.
 - More than once per page.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocTableOfContents` — the rail it closes.
-- `RegistrationFrame` — the frame.
-- `CallToAction` — the marketing closing band.
+- `DocTableOfContents`: the rail it closes.
+- `RegistrationFrame`: the frame.
+- `CallToAction`: the marketing closing band.
 
 ## Props
 

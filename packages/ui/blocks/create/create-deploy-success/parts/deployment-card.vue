@@ -77,9 +77,8 @@
                 </Tooltip>
               </div>
             </span>
-            <Button
+            <Link
               :label="copy.addCustomDomain"
-              variant="link"
               size="small"
               icon="az az-circle-plus"
               :href="deployment.addDomainHref"

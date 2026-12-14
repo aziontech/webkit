@@ -1,6 +1,6 @@
 # Newsletter Section
 
-> The closing band whose ask is a newsletter sign-up: the overline and a large headline on the lead side, a subscribe form labelled by the ask on the other, over a strip lit by the pixelated primary wave, then the hatched closing frame. It is a page section — the site places it from a `{ _id: 'newsletter-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `eyebrow`, `field`, `input`, `button` and `texture`. The block never sends: it validates the address locally (an empty field and a malformed address each show their message under the field) and on a valid submit emits `submit` with the event and `{ email }`; the site posts the address and reports the outcome back through `loading`, `submitted` and `failed`, which the band renders with the messages from `form`.
+> The closing band whose ask is a newsletter sign-up: the overline and a large headline on the lead side, a subscribe form labelled by the ask on the other, over a strip lit by the pixelated primary wave, then the hatched closing frame. It is a page section (the site places it from a `{ _id: 'newsletter-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame`, `eyebrow`, `field`, `input`, `button` and `texture`. The block never sends: it validates the address locally (an empty field and a malformed address each show their message under the field) and on a valid submit emits `submit` with the event and `{ email }`; the site posts the address and reports the outcome back through `loading`, `submitted` and `failed`, which the band renders with the messages from `form`.
 
 - Import: `import NewsletterSection from '@aziontech/ui/newsletter-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- For a close on one or two link actions or a command → use `closing-call-to-action-section`.
-- For a close that lists deployable templates → use `template-gallery-section` with `closing`.
-- For a lead form with several fields → use `hero-form-section`.
+- For a close on one or two link actions or a command: use `closing-call-to-action-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For a lead form with several fields: use `hero-form-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [closing-call-to-action-section](closing-call-to-action-section.md) — the closing band whose ask is a link action.
-- [alert](alert.md) — renders the success and failure messages.
+- [closing-call-to-action-section](closing-call-to-action-section.md): the closing band whose ask is a link action.
+- [alert](alert.md): renders the success and failure messages.
 
 ## Props
 
@@ -70,8 +70,8 @@
 - Keyboard map: `Tab` reaches the field then the button; `Enter` in the field or on the button submits.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the ask is a `<label for>` bound to the field with `useId`, and without a title a visually hidden label ("Email address") keeps the field named; the field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; the validation message is the field's helper text, the field carries `aria-required` from the first render, and an empty or malformed submit sets `aria-invalid`. The success message is a `status` region and the failure message an `alert`. The texture strip is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline and ask `var(--text-default)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the texture and the button carry their own fallback.
-- Touch target ≥40×40 px — the field and the button are large.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the texture and the button carry their own fallback.
+- Touch target ≥40×40 px: the field and the button are large.
 
 ## Right-to-left
 

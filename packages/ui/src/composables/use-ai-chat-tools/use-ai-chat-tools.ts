@@ -4,6 +4,7 @@ import { answerQuestion, groupQuestions, skipQuestion } from '../../utils/ai-cha
 import { isQuestion, resolveInterrupt } from '../../utils/lib/ai-chat-interrupts'
 import { json, toolQuestionOf } from '../../utils/lib/ai-chat-tools'
 import type {
+  AiChatAnswer,
   AiChatInterrupt,
   AiChatMessage,
   AiChatQuestion,
@@ -21,7 +22,7 @@ export interface UseAiChatToolsOptions {
   /** How each tool reads, by tool name. */
   tools: MaybeRefOrGetter<Record<string, AiChatTool>>
   /** An unbound question was answered: the app routes the answer. */
-  onAnswerInterrupt: (event: Event, interrupt: AiChatInterrupt, value: string) => void
+  onAnswerInterrupt: (event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer) => void
   /** An answerable tool was answered: the app calls `addToolResult`. */
   onAnswerTool: (event: Event, answer: AiChatToolAnswer) => void
   /** A call was approved, with the edited arguments of an editable tool. */
@@ -35,13 +36,13 @@ export interface UseAiChatToolsReturn {
   /** The questions to ask, grouped by the id of the turn they follow. */
   questions: ComputedRef<Record<string, AiChatQuestion[]>>
   /** Answers a question: a bound one resolves its interrupt, an unbound one goes to the app. */
-  answer: (event: Event, question: AiChatQuestion, value: string) => void
+  answer: (event: Event, question: AiChatQuestion, value: AiChatAnswer) => void
   /** Skips a question. */
   skip: (question: AiChatQuestion) => void
   /** The question an answerable tool call asks, with its status. */
   askOf: (call: AiChatToolCallPart) => AiChatQuestion
   /** Answers an answerable tool call. */
-  answerTool: (event: Event, call: AiChatToolCallPart, value: string) => void
+  answerTool: (event: Event, call: AiChatToolCallPart, value: AiChatAnswer) => void
   /** The arguments of a call as the reader edited them, as JSON. */
   editOf: (call: AiChatToolCallPart) => string
   /** Keeps the reader's edit of a call's arguments. */
@@ -80,7 +81,7 @@ function useQuestions(options: UseAiChatToolsOptions) {
     })
   )
 
-  function answer(event: Event, question: AiChatQuestion, value: string): void {
+  function answer(event: Event, question: AiChatQuestion, value: AiChatAnswer): void {
     const state = { pending: pending.value, settled: settled.value, routed: routed.value }
     const interrupt = answerQuestion(state, question, value)
     if (interrupt) options.onAnswerInterrupt(event, interrupt, value)
@@ -111,7 +112,7 @@ export function useAiChatTools(options: UseAiChatToolsOptions): UseAiChatToolsRe
     return toolAnswers.value[call.id] ?? toolQuestionOf(call, toolOf(call))
   }
 
-  function answerTool(event: Event, call: AiChatToolCallPart, value: string): void {
+  function answerTool(event: Event, call: AiChatToolCallPart, value: AiChatAnswer): void {
     toolAnswers.value[call.id] = { ...toolQuestionOf(call, toolOf(call)), status: 'running' }
     options.onAnswerTool(event, { toolCallId: call.id, tool: call.name, output: value })
   }

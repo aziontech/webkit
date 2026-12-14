@@ -27,6 +27,13 @@
    "default": "false",
    "required": "false",
    "doc": "The step holds an error: the rail shows it in the error state and the step root carries data-invalid."
+  },
+  {
+   "name": "type",
+   "type": "WizardStepType",
+   "default": "'form'",
+   "required": "false",
+   "doc": "The sort of step: `form` shows its heading and the Next action; `choice` is answered by picking, so its heading is read only by screen readers and the wizard hides the page heading and Next while it is on screen."
   }
  ]
 }

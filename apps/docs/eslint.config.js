@@ -6,14 +6,11 @@ const APP_FILES = ['src/**/*.{js,ts,vue}', 'plugins/**/*.{js,ts}', 'vite.config.
 
 export const PENDING_VISUAL_REVIEW = {
   'azion-ui/no-style-override': [
-    'src/app.vue',
     'src/components/component-grid.vue',
     'src/components/direction-toggle.vue',
     'src/components/do-dont.vue',
     'src/components/docs-shell.vue',
-    'src/components/english-only.vue',
     'src/components/example-card.vue',
-    'src/components/foundation-demo.vue',
     'src/components/header-nav.vue',
     'src/components/header-settings.vue',
     'src/components/icons-view.vue',

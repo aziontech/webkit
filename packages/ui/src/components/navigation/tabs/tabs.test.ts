@@ -58,6 +58,23 @@ describe('Tabs', () => {
   })
 
   describe('composition', () => {
+    it('emits nothing when the active trigger of a controlled root unmounts', async () => {
+      const onUpdate = vi.fn()
+      const shown = ref(true)
+      const Host = defineComponent({
+        components: { TabsRoot, TabsList, TabsTrigger },
+        setup: () => ({ shown, onUpdate }),
+        template: `
+          <TabsRoot model-value="b" @update:model-value="onUpdate">
+            <TabsList><TabsTrigger value="a" label="A" /><TabsTrigger v-if="shown" value="b" label="B" /></TabsList>
+          </TabsRoot>`
+      })
+      render(Host)
+      shown.value = false
+      await nextTick()
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+
     it('lets a consumer tabindex replace the panel tab stop', () => {
       const Host = defineComponent({
         components: { TabsRoot, TabsList, TabsTrigger, TabsContent },

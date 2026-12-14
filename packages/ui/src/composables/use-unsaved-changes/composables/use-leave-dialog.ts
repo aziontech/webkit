@@ -82,6 +82,7 @@ export function useLeaveDialog(
         ? t('unsavedChanges.descriptionSavable')
         : t('unsavedChanges.description'),
       variant: 'danger',
+      size: 'small',
       loading: saving.value,
       'onUpdate:open': (next: boolean) => {
         if (!next) keepEditing()

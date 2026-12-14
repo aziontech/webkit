@@ -14,8 +14,13 @@
     },
     {
       "name": "Loading",
-      "summary": "Parked on the last step while the request runs: the submit action shows its spinner, and Cancel, Previous and every rail step are disabled.",
+      "summary": "Parked on the last step while the request runs: the submit action shows its spinner, and Previous and every rail step are disabled.",
       "file": "loading.vue"
+    },
+    {
+      "name": "Choice",
+      "summary": "The first step is a choice: picking a region answers it and moves on, so the step shows only its list, with no Next and no step heading on screen. Previous comes back to it, and the picked row stays checked.",
+      "file": "choice.vue"
     },
     {
       "name": "Validation",

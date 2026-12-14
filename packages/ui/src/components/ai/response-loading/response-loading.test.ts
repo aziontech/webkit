@@ -51,6 +51,14 @@ describe('ResponseLoading', () => {
     }
   })
 
+  it('shimmers the loading text with a reduced-motion escape', () => {
+    const { getByTestId } = render(ResponseLoading, { props: { delay: 0 } })
+    const text = getByTestId('response-loading__text')
+    expect(text).toHaveTextContent('Generating a response')
+    expect(text.className).toContain('motion-safe:animate-shimmer')
+    expect(text.className).toContain('motion-reduce:animate-none')
+  })
+
   it('reads the text from the provider locale', () => {
     const { getByRole } = render(
       defineComponent({

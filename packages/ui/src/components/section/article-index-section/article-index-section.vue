@@ -441,7 +441,6 @@
                       <Avatar
                         v-for="author in item.authors ?? []"
                         :key="author.name"
-                        variant="circle"
                         size="small"
                         :src="author.avatar || undefined"
                         :label="author.avatar ? undefined : author.name"

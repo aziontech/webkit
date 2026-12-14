@@ -103,5 +103,28 @@
         { value: '100', suffix: '%', label: 'OWASP Top 10 mitigation' }
       ]"
     />
+    <NetworkSection
+      variant="globe"
+      eyebrow="Region: Earth."
+      title="One network, close to every user"
+      description="Compute, AI, data and security run on 100+ data centers worldwide, so every request is answered near the person who made it."
+      :benefits="[
+        {
+          icon: 'az az-globe',
+          title: 'Global resilience beyond anycast',
+          description: 'Traffic is steered around failures faster than BGP can reconverge.'
+        },
+        {
+          icon: 'az az-stopwatch',
+          title: 'Low latency everywhere',
+          description: 'Compute, AI, databases and security run close to your users.'
+        },
+        {
+          icon: 'az az-move-vertical',
+          title: 'Zero-ops autoscaling and failover',
+          description: 'Absorbs any traffic spike with no cold starts and no capacity planning.'
+        }
+      ]"
+    />
   </div>
 </template>

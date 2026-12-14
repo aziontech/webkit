@@ -23,7 +23,10 @@
     'm-0 flex w-full list-none flex-col p-0 ' +
     '[&>[data-slot=item]]:rounded-none [&>[data-slot=item]]:border-b-(color:--border-muted) [&>[data-slot=item]:last-child]:border-b-[color:transparent] ' +
     '[&>[data-slot=item-listitem]>[data-slot=item]]:rounded-none [&>[data-slot=item-listitem]>[data-slot=item]]:border-b-(color:--border-muted) ' +
-    '[&>[data-slot=item-listitem]:last-child>[data-slot=item]]:border-b-[color:transparent]'
+    '[&>[data-slot=item-listitem]:last-child>[data-slot=item]]:border-b-[color:transparent] ' +
+    '[&>[data-slot=item]::before]:rounded-(--shape-control) [&>[data-slot=item]::after]:rounded-(--shape-control) ' +
+    '[&>[data-slot=item-listitem]>[data-slot=item]::before]:rounded-(--shape-control) [&>[data-slot=item-listitem]>[data-slot=item]::after]:rounded-(--shape-control) ' +
+    '[&>[data-slot=settings-row]]:rounded-none [&>[data-slot=settings-row]]:border-b-(color:--border-muted) [&>[data-slot=settings-row]:last-child]:border-b-[color:transparent]'
 </script>
 
 <template>

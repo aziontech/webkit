@@ -1368,8 +1368,7 @@
     {
       "tool": "suggest",
       "query": "color picker",
-      "top1": "(none)",
-      "none": true
+      "top1": "color-swatch-picker"
     },
     {
       "tool": "suggest",

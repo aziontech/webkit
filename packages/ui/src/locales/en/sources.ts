@@ -5,5 +5,6 @@ export const sources = {
   count: {
     one: '{count} source',
     other: '{count} sources'
-  }
+  },
+  extra: '+{count}'
 } as const

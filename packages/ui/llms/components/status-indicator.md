@@ -1,6 +1,6 @@
 # Status Indicator
 
-> Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header — the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical → info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.
+> Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header: the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical: info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.
 
 - Import: `import StatusIndicator from '@aziontech/ui/status-indicator'`
 - Category: feedback · Surface: app · Structure: monolithic
@@ -22,19 +22,20 @@
 
 ## Don’t
 
-- A count or a very short label attached to another element → use `badge`.
-- A category or status chip with an optional icon → use `tag`.
-- A page or section notice with copy and actions → use `alert`.
-- Measurable progress → use `progress`.
+- A count or a very short label attached to another element: use `badge`.
+- A category or result word with an optional icon (Production, Allowed, Owner): use `tag`.
+- A page or section notice with copy and actions: use `alert`.
+- Measurable progress: use `progress`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [badge](badge.md) — filled count indicator, usually overlaid on an icon or avatar.
-- [tag](tag.md) — labelled chip for categories and statuses.
-- [spinner](spinner.md) — replaces the dot while `loading` is true.
-- [response-loading](response-loading.md) — the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.
-- [progress](progress.md) — continuous progress instead of a discrete state.
+- [badge](badge.md): filled count indicator, usually overlaid on an icon or avatar.
+- [tag](tag.md): labelled chip for categories and results; never the state of a resource.
+- [table](table.md): its `TableCellStatus` preset draws this component in a table cell, with the muted dash for an empty value.
+- [spinner](spinner.md): replaces the dot while `loading` is true.
+- [response-loading](response-loading.md): the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.
+- [progress](progress.md): continuous progress instead of a discrete state.
 
 ## Props
 

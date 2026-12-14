@@ -6,14 +6,14 @@ status: implemented
 spec_version: 9
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 613f057266c6fba283635d355ffddfed852e8a66085e4f382b5d0c36ac8698d6
+checksum: b7c3d7d43ddc871ed1308593fe6811e2712bc753034b4f640c08edb726a4cd42
 ---
 
 # FeatureTabsSection — Component Spec
 
 ## Purpose
 
-The feature walkthrough band of a product page: a horizontal section title, with its button beside the headline, over up to three tabs on one side and the active tab's media on the other. A tab's media is its own code file (a `code-block` with line numbers whose lines rise in while the tab is open, on a pixelate texture in a taller stage), the band's live scene (handed the open tab's `value`), or the tab's illustration. It is a page section — the site places it from a `{ _id: 'feature-tabs-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `media-tabs`, `code-block`, `illustration`, `button`, `link` and the Azion UI scene assets. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
+The feature walkthrough band of a product page: a horizontal section title, with its button beside the headline, over up to three tabs on one side and the active tab's media on the other. A tab's media is its own code file (a `code-block` with line numbers whose lines rise in while the tab is open, on a pixelate texture in a taller stage), the band's live scene (handed the open tab's `value`), or the tab's illustration. It is a page section (the site places it from a `{ _id: 'feature-tabs-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `media-tabs`, `code-block`, `illustration`, `button`, `link` and the Azion UI scene assets. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
 
 ## When to use
 
@@ -22,14 +22,14 @@ The feature walkthrough band of a product page: a horizontal section title, with
 
 ## When NOT to use
 
-- For architectures drawn as diagrams across the full width → use `architecture-tabs-section`.
-- For a scroll-driven walkthrough of more features → use `feature-scroll-section`.
+- For architectures drawn as diagrams across the full width: use `architecture-tabs-section`.
+- For a scroll-driven walkthrough of more features: use `feature-scroll-section`.
 
 ## Related
 
-- `media-tabs` — the timed tabs this section renders through.
-- `illustration` — the picture a tab shows when it has no code and the band has no scene.
-- `code-block` — the code file a tab opens as its media.
+- `media-tabs`: the timed tabs this section renders through.
+- `illustration`: the picture a tab shows when it has no code and the band has no scene.
+- `code-block`: the code file a tab opens as its media.
 
 ## Best practices
 
@@ -94,9 +94,9 @@ The feature walkthrough band of a product page: a horizontal section title, with
 ## States
 
 - Visual states: `default`; the active tab, its progress and the timer are owned by `media-tabs`
-- Empty: when `tabs` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tabs` is empty the band renders nothing, not the header, not the frame
 - The frame draws no rule of its own under the tabs: the tab cells close the band with their own bottom rules, so the frame adds its bottom rule only when the under-frame link follows them
-- The header renders only when `title` is set; the action renders only when `primaryAction` is set — as a secondary `button` in the header, or as a `link` under the frame when there is no header
+- The header renders only when `title` is set; the action renders only when `primaryAction` is set: as a secondary `button` in the header, or as a `link` under the frame when there is no header
 - Media per tab: its `code` wins, then the band `scene`, then its `illustration`; when any tab carries `code` the stage grows from 24rem to 30rem and draws the pixelate texture, and an open tab's code lines rise in (owned by `code-block`, never under reduced motion). A scene name that is not registered draws nothing. The band scene sits inset in the pane (`--spacing-xl`, as the code file does), so the scene's own frame never runs into the pane's rules.
 
 ## Motion & Animations
@@ -126,14 +126,14 @@ _none_
 - Keyboard map: `Tab` reaches the action, the tabs and the open file's copy button; the tabs' keys are owned by `media-tabs`.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each illustration is named by its tab's `illustrationLabel`, or decorative when empty; a code file is real text a screen reader reads, with a named copy button. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs`, `code-block`, `button` and `link`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
 - Touch target ≥40×40 px: the tab rows and the large header button; the under-frame link is supplementary to them.
 
 ## Examples
 
 - Default
-- Code — each tab opens a code file; the stage grows and draws the pixelate texture.
-- Live scene — one `ConsoleMockup` plays a different tab per feature through the band `scene` and the tab `value`s.
+- Code: each tab opens a code file; the stage grows and draws the pixelate texture.
+- Live scene: one `ConsoleMockup` plays a different tab per feature through the band `scene` and the tab `value`s.
 
 ## Constraints — DO NOT
 

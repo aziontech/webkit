@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header — the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical → info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.",
+ "purpose": "Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header: the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical: info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.",
  "setup": null,
  "useWhen": [
   "The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.",
@@ -16,17 +16,18 @@
   "A live state that lasts while you watch it, such as Streaming, Listening or Recording, with `live`: the dot pulses for as long as the state lasts."
  ],
  "avoidWhen": [
-  "A count or a very short label attached to another element → use `badge`.",
-  "A category or status chip with an optional icon → use `tag`.",
-  "A page or section notice with copy and actions → use `alert`.",
-  "Measurable progress → use `progress`."
+  "A count or a very short label attached to another element: use `badge`.",
+  "A category or result word with an optional icon (Production, Allowed, Owner): use `tag`.",
+  "A page or section notice with copy and actions: use `alert`.",
+  "Measurable progress: use `progress`."
  ],
  "related": [
-  "`badge` — filled count indicator, usually overlaid on an icon or avatar.",
-  "`tag` — labelled chip for categories and statuses.",
-  "`spinner` — replaces the dot while `loading` is true.",
-  "`response-loading` — the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.",
-  "`progress` — continuous progress instead of a discrete state."
+  "`badge`: filled count indicator, usually overlaid on an icon or avatar.",
+  "`tag`: labelled chip for categories and results; never the state of a resource.",
+  "`table`: its `TableCellStatus` preset draws this component in a table cell, with the muted dash for an empty value.",
+  "`spinner`: replaces the dot while `loading` is true.",
+  "`response-loading`: the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.",
+  "`progress`: continuous progress instead of a discrete state."
  ],
  "bestPractices": [
   "Always pass `label`. The default is the literal `'Status'`, and the color alone does not carry the meaning.",

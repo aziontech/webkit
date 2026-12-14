@@ -24,7 +24,11 @@ export const basePreferences = (
   columns: [],
   wrapLines: false,
   striped: false,
+  columnLines: false,
   density: 'comfortable',
   columnWidths: {},
+  resizableColumns: true,
+  movableColumns: false,
+  view: 'list',
   ...options.preferences?.defaults
 })

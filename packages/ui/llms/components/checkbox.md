@@ -1,6 +1,6 @@
 # Checkbox
 
-> Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state — used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected). Aligned with Figma frame `2027:7311`.
+> Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state: used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected). Aligned with Figma frame `2027:7311`.
 
 - Import: `import Checkbox from '@aziontech/ui/checkbox'`
 - Category: input · Surface: app · Structure: monolithic
@@ -22,18 +22,18 @@
 
 ## Don’t
 
-- A form field that needs its own label, description, or helper text → wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
-- Each option needs a bordered card with a label and description → use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
-- An on/off setting that applies as soon as it flips → use `switch`.
-- Only one option of the set may be chosen → use `radio-group`.
+- A form field that needs its own label, description, or helper text: wrap it in a horizontal `field` (`Field orientation="horizontal"` + `Field.Content`).
+- Each option needs a bordered card with a label and description: use a `field` choice card (`Field.Label` wrapping a horizontal `Field`).
+- An on/off setting that applies as soon as it flips: use `switch`.
+- Only one option of the set may be chosen: use `radio-group`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [field](field.md) — `orientation="horizontal"` puts the checkbox beside its label and description (the default inside forms); a `Field.Label` wrapping that Field turns it into a bordered choice card.
-- [switch](switch.md) — on/off toggle for settings that take effect immediately.
-- [multi-select](multi-select.md) — renders this checkbox in every option row; use it when the option list is long.
-- [data-table](data-table.md) — uses this checkbox for row selection and the select-all header.
+- [field](field.md): `orientation="horizontal"` puts the checkbox beside its label and description (the default inside forms); a `Field.Label` wrapping that Field turns it into a bordered choice card.
+- [switch](switch.md): on/off toggle for settings that take effect immediately.
+- [multi-select](multi-select.md): renders this checkbox in every option row; use it when the option list is long.
+- [data-table](data-table.md): uses this checkbox for row selection and the select-all header.
 
 ## Props
 
@@ -71,7 +71,7 @@
 - ARIA: native `<input type="checkbox">` is the source of truth. No `aria-checked` is set on it: the checked state comes from `checked`, and the mixed state from the `indeterminate` DOM property, which browsers expose as mixed (an `aria-checked` on a native checkbox conflicts with its real state, axe `aria-conditional-attr`). The wrapping `<span>` is decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
-- Touch target — the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
+- Touch target: the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
 - WAI-ARIA patterns: `checkbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples

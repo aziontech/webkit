@@ -201,7 +201,7 @@
           <span
             v-if="name"
             :data-testid="`${testId}__name`"
-            class="border-s-2 border-(--primary) ps-(--spacing-xs) pe-(--spacing-2xs) text-(--text-default)"
+            class="px-(--spacing-2xs) text-(--primary)"
             >{{ name }}</span
           >
           <span

@@ -137,10 +137,11 @@
   })
 
   const textEl = ref<HTMLButtonElement | null>(null)
-  const arm = (): void => {
+  const arm = async (): Promise<void> => {
     armed.value = true
+    await nextTick()
+    textEl.value?.focus({ preventScroll: true })
     open.value = true
-    void nextTick(() => textEl.value?.focus({ preventScroll: true }))
   }
 
   onMounted(() => {

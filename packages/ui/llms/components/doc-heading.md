@@ -15,19 +15,19 @@
 ## Do
 
 - Give every heading a stable, slug-like `anchor`.
-- Without an `anchor` the heading renders plain text with no anchor — a link to nowhere is never drawn — and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
+- Without an `anchor` the heading renders plain text with no anchor (a link to nowhere is never drawn) and stays out of the layout's outline; a page with no outline rail (the docs home) leaves its headings unanchored.
 
 ## Don’t
 
-- For the page title — use `DocPageHeader`.
-- On marketing pages — use `ModuleHeader`.
+- For the page title: use `DocPageHeader`.
+- On marketing pages: use `ModuleHeader`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocTableOfContents` — the rail that points at the ids.
-- `useHeadingNavigation` — the page-provided scroll handler.
-- `DocProse` — skips `[data-doc-anchor]` in its link rules.
+- `DocTableOfContents`: the rail that points at the ids.
+- `useHeadingNavigation`: the page-provided scroll handler.
+- `DocProse`: skips `[data-doc-anchor]` in its link rules.
 
 ## Props
 

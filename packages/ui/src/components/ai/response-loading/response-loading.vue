@@ -55,6 +55,11 @@
   onBeforeUnmount(() => {
     if (timer) clearTimeout(timer)
   })
+
+  const TEXT_CLASS =
+    'text-body-sm text-(--text-muted) ' +
+    'motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
+    'motion-safe:bg-[length:200%_100%] motion-safe:bg-clip-text motion-safe:text-transparent motion-safe:animate-shimmer motion-reduce:animate-none'
 </script>
 
 <template>
@@ -84,7 +89,11 @@
           class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse [animation-delay:var(--transition-duration-slow-01)] motion-reduce:animate-none"
         />
       </span>
-      <span class="text-body-sm text-(--text-muted)">{{ text }}</span>
+      <span
+        :data-testid="`${testId}__text`"
+        :class="TEXT_CLASS"
+        >{{ text }}</span
+      >
       <Progress
         v-if="variant === 'bar'"
         indeterminate

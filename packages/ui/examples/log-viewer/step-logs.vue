@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import LogViewer, { type LogViewerStep } from '@aziontech/ui/log-viewer'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
 
   const steps: LogViewerStep[] = [
     {
@@ -55,7 +55,7 @@
     >
       <template #header>
         <h2 class="m-0 text-heading-2xs text-(--text-default)">Deployment logs</h2>
-        <Tag
+        <StatusIndicator
           label="Completed"
           severity="success"
         />

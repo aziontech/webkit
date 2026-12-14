@@ -22,6 +22,8 @@
       .az-caret-right,
       .az-delete-left,
       .az-forward,
+      .az-panel-left-close,
+      .az-panel-left-open,
       .az-log-in,
       .az-log-out,
       .az-reply,
@@ -29,5 +31,11 @@
       .az-undo
     ):where([dir='rtl'], [dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)) {
     scale: -1 1;
+  }
+}
+
+@layer base {
+  :root:has([data-slot='drawer-content'] [data-slot='panel-footer']) {
+    --bottom-bar-height: 4rem;
   }
 }

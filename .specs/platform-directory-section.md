@@ -7,14 +7,14 @@ status: implemented
 spec_version: 6
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: cfe5d1ff889d9ad56a7e2fb15e13f61a657fefc0ba58e8ef0e2cf5268265be8f
+checksum: 1fbe94e1e69b0273af8bb501ddc911897fea0a05ab3e51efd44b36613aa32731
 ---
 
 # PlatformDirectorySection — Component Spec
 
 ## Purpose
 
-A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section — the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
+A directory of Azion's products under a section title: one column per product group (Build, Store, Secure, Observe), each row an icon, a product name and one line about it, linking to that product. It is a page section (the site places it from a `{ _id: 'platform-directory-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame` and `link-directory` rather than owning any anatomy of its own.
 
 ## When to use
 
@@ -24,14 +24,14 @@ A directory of Azion's products under a section title: one column per product gr
 
 ## When NOT to use
 
-- For a handful of icon-led use cases → use `customer-use-cases-section`.
-- For a site-wide navigation menu → use `navigation-menu`.
-- Inside another band's cell → compose `link-directory` directly.
+- For a handful of icon-led use cases: use `customer-use-cases-section`.
+- For a site-wide navigation menu: use `navigation-menu`.
+- Inside another band's cell: compose `link-directory` directly.
 
 ## Related
 
-- `link-directory` — the named navigation landmark whose columns and rows this band fills.
-- `module-header` — the headline over the directory.
+- `link-directory`: the named navigation landmark whose columns and rows this band fills.
+- `module-header`: the headline over the directory.
 
 ## Best practices
 
@@ -109,7 +109,7 @@ A directory of Azion's products under a section title: one column per product gr
 - No empty cell: a single group spans the whole row (`data-span="full"`), and with three groups the third spans both columns between the small and the large breakpoints (`data-span="pair"`), so the rule colour never shows through a missing column
 - Header: with a `title`, the section title renders the eyebrow and the description that are set around the headline; without one, no header renders
 - Anchor: the root carries `id` = `anchor` when set, with a scroll margin so a `#hash` jump clears a sticky header
-- Empty: when no group carries a linked item the band renders nothing — not the header, not the frame
+- Empty: when no group carries a linked item the band renders nothing, not the header, not the frame
 
 ## Motion & Animations
 
@@ -135,8 +135,8 @@ _none_
 - Keyboard map: `Tab` moves through the product links in reading order; `Enter` follows one. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the directory is `link-directory`'s `nav`, named by `ariaLabel` (or the title when `ariaLabel` is empty), and each column's overline heading names its list of rows.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px — each row is a full-width link taller than 40 px.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px: each row is a full-width link taller than 40 px.
 
 ## Internationalization
 
@@ -161,8 +161,8 @@ _none_
 ## Examples
 
 - Default
-- Three groups — the directory fans out to three columns, with no empty cell at any width.
-- With header — eyebrow, headline and description over the directory, with an `anchor` for in-page links.
+- Three groups: the directory fans out to three columns, with no empty cell at any width.
+- With header: eyebrow, headline and description over the directory, with an `anchor` for in-page links.
 
 ## Constraints — DO NOT
 

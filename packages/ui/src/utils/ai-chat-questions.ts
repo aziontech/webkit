@@ -1,4 +1,5 @@
 import {
+  type AiChatAnswer,
   type AiChatInterrupt,
   type AiChatMessage,
   type AiChatQuestion,
@@ -46,7 +47,7 @@ export function groupQuestions(state: AiChatQuestionState): Record<string, AiCha
 export function answerQuestion(
   state: Pick<AiChatQuestionState, 'pending' | 'settled' | 'routed'>,
   question: AiChatQuestion,
-  value: string
+  value: AiChatAnswer
 ): AiChatInterrupt | undefined {
   const interrupt = state.pending.find((item) => item.id === question.id)
   state.settled[question.id] = { ...question, status: 'success', error: '' }

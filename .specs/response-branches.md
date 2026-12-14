@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 3478ad5ef3e126fc3ae7cd25f710fb57ec3507301dfacb71e15d0b3c425d3bcb
+checksum: fb1e71c88b2b71a768fed51554376b16f64c391beea218d3cd28bba8cccfd449
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -25,14 +25,14 @@ Pages through alternative versions of one assistant response or one edited promp
 
 ## When NOT to use
 
-- Pages of one long list → use `Pagination`.
-- Steps of a flow → use `Stepper`.
-- Different documents side by side → use `Tabs`.
+- Pages of one long list: use `Pagination`.
+- Steps of a flow: use `Stepper`.
+- Different documents side by side: use `Tabs`.
 
 ## Related
 
-- `chat-message` — the message whose body the branches wrap; its actions hold Regenerate.
-- `streaming-response` — a new version streams in the slot while the pager already counts it.
+- `chat-message`: the message whose body the branches wrap; its actions hold Regenerate.
+- `streaming-response`: a new version streams in the slot while the pager already counts it.
 
 ## Best practices
 
@@ -153,7 +153,7 @@ _none_ besides `update:modelValue`.
 
 ## Examples
 
-- Default — three versions of an answer under a chat message, the newest shown.
+- Default: three versions of an answer under a chat message, the newest shown.
 
 ## Constraints — DO NOT
 

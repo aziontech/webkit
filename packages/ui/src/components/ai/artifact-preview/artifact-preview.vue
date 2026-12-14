@@ -17,7 +17,7 @@
     title: string
     /** One line on what it is or does. */
     description?: string
-    /** Facts that help recognize it: size, rows, language (`2.4 KB · JSON`). */
+    /** Facts that help recognize it: size, rows, language (`2.4 KB, JSON`). */
     meta?: string
     /** Icon class for the file type. */
     icon?: string
@@ -98,7 +98,7 @@
               v-if="description && meta"
               aria-hidden="true"
               class="shrink-0 whitespace-pre"
-              >{{ ' · ' }}</span
+              >{{ ', ' }}</span
             ><span
               v-if="meta"
               class="max-w-full shrink-0 truncate"

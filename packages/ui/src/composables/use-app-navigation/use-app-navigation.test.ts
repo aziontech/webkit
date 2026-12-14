@@ -1,10 +1,13 @@
 import { render } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { type Router, RouterView } from 'vue-router'
 
+import { testRouter, withRouter } from '../../test/test-router'
 import {
   matchActiveId,
   navPaletteGroups,
+  navSections,
   toMenuGroups,
   useAppNavigation,
   type UseAppNavigationReturn
@@ -20,9 +23,7 @@ afterEach(() => {
   delete probeWindow.__appNavigationProbe
 })
 
-const fakeRouter = (path = '/') => ({ push: vi.fn(), currentRoute: ref({ path }) })
-
-function setup(router?: ReturnType<typeof fakeRouter>): UseAppNavigationReturn {
+function setup(router?: Router): UseAppNavigationReturn {
   let api: UseAppNavigationReturn | undefined
   render(
     defineComponent({
@@ -31,7 +32,7 @@ function setup(router?: ReturnType<typeof fakeRouter>): UseAppNavigationReturn {
         return () => h('div')
       }
     }),
-    router ? { global: { config: { globalProperties: { $router: router } } } } : {}
+    router ? withRouter(router) : {}
   )
   return api!
 }
@@ -80,7 +81,7 @@ describe('useAppNavigation', () => {
   )
 
   it('does not hand an unsafe href to the router', async () => {
-    const router = fakeRouter()
+    const router = await testRouter()
     const { follow } = setup(router)
     follow(new KeyboardEvent('keydown', { key: 'Enter' }), { href: PROBE })
     await settle()
@@ -88,8 +89,8 @@ describe('useAppNavigation', () => {
     expect(probeWindow.__appNavigationProbe).toBeUndefined()
   })
 
-  it('follows an in-app path with the router', () => {
-    const router = fakeRouter()
+  it('follows an in-app path with the router', async () => {
+    const router = await testRouter()
     const { follow } = setup(router)
     const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
     follow(event, { href: '/workloads' })
@@ -175,25 +176,121 @@ describe('useAppNavigation', () => {
 })
 
 describe('useAppNavigation currentPage', () => {
-  const route = (path: string, components: Record<string, unknown>) => ({
-    path,
-    matched: [{ components }]
+  it('keeps the page when a route only adds an overlay view over the same page', async () => {
+    const view = (name: string) => ({ name, render: () => h('div') })
+    const table = view('Table')
+    const dialog = view('Dialog')
+    const details = view('Details')
+    const router = await testRouter('/resources', [
+      { path: '/resources', component: table },
+      { path: '/resources/:id/delete', components: { default: table, dialog } },
+      { path: '/resources/:id', component: details }
+    ])
+    const { currentPage } = setup(router)
+    expect(currentPage.value).toBe('/resources')
+    await router.replace('/resources/1/delete')
+    expect(currentPage.value).toBe('/resources')
+    await router.replace('/resources')
+    expect(currentPage.value).toBe('/resources')
+    await router.replace('/resources/1')
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/2')
+    expect(currentPage.value).toBe('/resources/2')
   })
 
-  it('keeps the page when a route only adds an overlay view over the same page', () => {
-    const table = {}
-    const dialog = {}
-    const details = {}
-    const router = { push: vi.fn(), currentRoute: ref(route('/resources', { default: table })) }
-    const { currentPage } = setup(router as unknown as ReturnType<typeof fakeRouter>)
-    expect(currentPage.value).toBe('/resources')
-    router.currentRoute.value = route('/resources/1/delete', { default: table, dialog })
-    expect(currentPage.value).toBe('/resources')
-    router.currentRoute.value = route('/resources', { default: table })
-    expect(currentPage.value).toBe('/resources')
-    router.currentRoute.value = route('/resources/1', { default: details })
+  it('keeps the page across the child routes of one nested page, and moves on when its params change', async () => {
+    const view = (name: string) => ({ name, render: () => h('div') })
+    const router = await testRouter('/resources/1', [
+      { path: '/resources', component: view('Table') },
+      {
+        path: '/resources/:id',
+        component: view('Resource'),
+        children: [
+          { path: '', component: view('Overview') },
+          { path: 'edit', component: view('Settings') }
+        ]
+      }
+    ])
+    const { currentPage } = setup(router)
     expect(currentPage.value).toBe('/resources/1')
-    router.currentRoute.value = route('/resources/2', { default: details })
-    expect(currentPage.value).toBe('/resources/2')
+    await router.replace('/resources/1/edit')
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/1')
+    expect(currentPage.value).toBe('/resources/1')
+    await router.replace('/resources/2/edit')
+    expect(currentPage.value).toBe('/resources/2/edit')
+    await router.replace('/resources')
+    expect(currentPage.value).toBe('/resources')
+  })
+
+  it('reads the page one level under the route that renders the layout', async () => {
+    let api: UseAppNavigationReturn | undefined
+    const probe = defineComponent({
+      setup() {
+        api = useAppNavigation()
+        return () => h('div')
+      }
+    })
+    const shell = defineComponent({
+      name: 'Shell',
+      setup: () => () => h('div', [h(probe), h(RouterView)])
+    })
+    const view = (name: string) => ({ name, render: () => h('div') })
+    const router = await testRouter('/app/resources', [
+      {
+        path: '/app',
+        component: shell,
+        children: [
+          { path: 'resources', component: view('Table') },
+          { path: 'workloads', component: view('Workloads') },
+          {
+            path: 'resources/:id',
+            component: view('Resource'),
+            children: [
+              { path: '', component: view('Overview') },
+              { path: 'edit', component: view('Settings') }
+            ]
+          }
+        ]
+      }
+    ])
+    render(RouterView, withRouter(router))
+    const currentPage = api!.currentPage
+    expect(currentPage.value).toBe('/app/resources')
+    await router.replace('/app/workloads')
+    expect(currentPage.value).toBe('/app/workloads')
+    await router.replace('/app/resources/1')
+    expect(currentPage.value).toBe('/app/resources/1')
+    await router.replace('/app/resources/1/edit')
+    expect(currentPage.value).toBe('/app/resources/1')
+    await router.replace('/app/resources')
+    expect(currentPage.value).toBe('/app/resources')
+  })
+})
+
+describe('navSections', () => {
+  it('lists the labelled groups of a group in its place, after its own rows', () => {
+    const profile = { id: 'profile', label: 'Profile' }
+    const billing = { id: 'billing', label: 'Billing' }
+    const home = { id: 'home', label: 'Home' }
+
+    expect(
+      navSections([
+        { id: 'overview', label: 'Overview', items: [home] },
+        {
+          id: 'settings',
+          label: 'Settings',
+          items: [],
+          groups: [
+            { label: 'Account', items: [profile] },
+            { label: 'Organization', items: [billing] }
+          ]
+        }
+      ]).map((group) => [group.label, group.items.map((item) => item.id)])
+    ).toEqual([
+      ['Overview', ['home']],
+      ['Account', ['profile']],
+      ['Organization', ['billing']]
+    ])
   })
 })

@@ -278,6 +278,7 @@
           {{ copy.codeMismatch }}
           <Button
             variant="link"
+            inline
             :label="copy.enterTheCode"
             :disabled="loading"
             @click="enterCode"

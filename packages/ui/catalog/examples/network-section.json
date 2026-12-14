@@ -7,13 +7,13 @@
   },
   {
    "name": "Variants",
-   "summary": "The three floors stacked: `outcomes` closes the band with four client quotes on one column each, `benefits` with three benefit topics in one row, and `stats` with four headline figures; the stats band also keeps one claim to wider screens (`mobile: false`) and carries an anchor. The map, title, lead and claims above are the same in all three.",
+   "summary": "The four layouts stacked: `outcomes` closes the band with four client quotes on one column each, `benefits` with three benefit topics in one row, `stats` with four headline figures, and `globe` turns the band into the reach layout: a centered title over the dotted globe with the three benefits shown one card at a time; the stats band also keeps one claim to wider screens (`mobile: false`) and carries an anchor. The map, title, lead and claims above are the same in all three.",
    "file": "examples/network-section/variants.vue"
   },
   {
-   "name": "Columns",
-   "summary": "The `outcomes` floor takes one column per entry, two at least and four at most: two, three and four outcomes. The `benefits` floor balances up to three columns: three benefits fill one row, four split 2 × 2.",
-   "file": "examples/network-section/columns.vue"
+   "name": "Globe",
+   "summary": "The reach layout on its own: a centered title and description over the dotted globe, with three benefits shown one card at a time in their spots, each staying six seconds (`autoplayInterval`). The pause control at the stage's top end holds the cards and the globe's turn; under reduced motion the globe is still and the first card stays.",
+   "file": "examples/network-section/globe.vue"
   }
  ]
 }

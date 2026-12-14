@@ -189,4 +189,23 @@ describe('DocProse sizes', () => {
     expect(size(mediumRoot, 'p')).toBeGreaterThan(14)
     expect(size(smallRoot, 'h4')).toBe(size(mediumRoot, 'h4'))
   })
+
+  it('set one step under the text around them, with block padding', () => {
+    const { container } = render(() =>
+      h(DocProse, null, () => [
+        h('p', { innerHTML: 'Use <code>Button</code> here.' }),
+        h('table', [h('tbody', [h('tr', [h('td', { innerHTML: '<code>Button</code>' })])])])
+      ])
+    )
+    const style = (selector: string) => {
+      const chip = container.querySelector(selector)
+      if (!chip) throw new Error(`no chip at ${selector}`)
+      return getComputedStyle(chip)
+    }
+    const prose = style('p code')
+    const cell = style('td code')
+    expect(prose.fontSize).toBe('14px')
+    expect(prose.paddingTop).toBe('2px')
+    expect(cell.fontSize).toBe('12px')
+  })
 })

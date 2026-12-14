@@ -81,14 +81,19 @@ test('an overlay or panel that animates in also animates out', () => {
 const LOOPING = Object.keys(animate).filter((name) => /\binfinite\b/.test(animate[name]))
 const LOOP_OWNERS = {
   spin: ['packages/ui/src/components/feedback/spinner/'],
-  shimmer: ['packages/ui/src/components/feedback/skeleton/'],
+  shimmer: [
+    'packages/ui/src/components/feedback/skeleton/',
+    'packages/ui/src/components/ai/reasoning/',
+    'packages/ui/src/components/ai/agent-activity/',
+    'packages/ui/src/components/ai/response-loading/',
+    'packages/ui/src/components/code/log-viewer/'
+  ],
   blink: [
     'packages/ui/src/components/ai/streaming-response/',
     'packages/ui/src/components/section/closing-call-to-action-section/'
   ],
   'status-pulse': [
     'packages/ui/src/components/ai/response-loading/',
-    'packages/ui/src/components/ai/reasoning/',
     'packages/ui/src/components/ai/artifact-canvas/',
     'packages/ui/src/components/feedback/status-indicator/',
     'packages/ui/src/components/data/table/table-live-button/'
@@ -161,7 +166,8 @@ const tokenAt = (source, index) => {
 const CONTENT_ENTER_ON_MOUNT = [
   'packages/ui/src/assets/scenes/',
   'packages/ui/src/components/section/hero-section/',
-  'packages/ui/blocks/create/create-deploy-success/'
+  'packages/ui/blocks/create/create-deploy-success/',
+  'packages/ui/src/components/data/selection-bar/'
 ]
 
 test('content-enter never plays on first paint', () => {

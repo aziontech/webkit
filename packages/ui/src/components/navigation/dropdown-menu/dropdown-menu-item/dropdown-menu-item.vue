@@ -66,7 +66,7 @@
     target?: DropdownMenuItemTarget
     /** Secondary line under the label, cut at two lines; set, the row grows to fit both lines. */
     description?: string
-    /** Item role: a plain action that closes the menu, or a checkbox or radio item that keeps it open. */
+    /** Item role: a plain action that closes the menu, or a checkbox, switch or radio item that keeps it open. */
     type?: DropdownMenuItemType
     /** Colour meaning of the row: danger marks a destructive action such as Delete. */
     severity?: DropdownMenuItemSeverity
@@ -112,11 +112,12 @@
     isMac.value = platformIsMac()
   })
   const commandLabel = computed(() => shortcutLabel(props.command, isMac.value))
-  const ariaKeyshortcuts = computed(() =>
-    hasCommand.value && !props.disabled
-      ? toAriaKeyshortcuts(commandShortcutKeys(props.command)) || undefined
-      : undefined
-  )
+  const ariaKeyshortcuts = computed(() => {
+    if (hasCommand.value && !props.disabled)
+      return toAriaKeyshortcuts(commandShortcutKeys(props.command)) || undefined
+    const own = attrs['aria-keyshortcuts']
+    return typeof own === 'string' && own ? own : undefined
+  })
   const linkHref = computed(() => safeHref(props.href))
   const isLink = computed(() => linkHref.value !== null && !props.disabled)
   const newTab = computed(() => isLink.value && props.target === '_blank')
@@ -133,8 +134,10 @@
 
   const checkable = computed(() => props.type !== 'default')
 
+  const hasIndicator = computed(() => props.type === 'checkbox' || props.type === 'radio')
+
   const role = computed(() =>
-    props.type === 'checkbox'
+    props.type === 'checkbox' || props.type === 'switch'
       ? 'menuitemcheckbox'
       : props.type === 'radio' || props.selected
         ? 'menuitemradio'
@@ -203,6 +206,17 @@
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) ' +
     'data-[ungrouped]:mx-(--spacing-2xs) ' +
     'data-[description]:h-auto data-[description]:items-start data-[description]:py-(--spacing-xs)'
+
+  const SWITCH_CLASS =
+    'group/switch ms-(--spacing-sm) flex h-5 w-9 shrink-0 items-center rounded-(--shape-control) border border-(--border-input) px-0.5 ' +
+    'data-[checked]:border-transparent data-[checked]:bg-(--accent) data-[disabled]:bg-(--bg-disabled) ' +
+    'data-[disabled]:data-[checked]:border-(--border-input) data-[disabled]:data-[checked]:bg-(--accent-mask) forced-colors:data-[checked]:bg-[Highlight]'
+
+  const THUMB_CLASS =
+    'size-4 rounded-(--radius) bg-(--text-muted) transition-[translate] duration-moderate-01 motion-reduce:transition-none ' +
+    'group-data-[checked]/switch:translate-x-3.5 rtl:group-data-[checked]/switch:-translate-x-3.5 group-data-[checked]/switch:bg-(--accent-foreground) ' +
+    'group-data-[disabled]/switch:bg-(--text-disabled) group-data-[disabled]/switch:group-data-[checked]/switch:bg-(--text-muted) ' +
+    'forced-colors:forced-color-adjust-none forced-colors:bg-[CanvasText] forced-colors:group-data-[disabled]/switch:bg-[GrayText]'
 </script>
 
 <template>
@@ -242,7 +256,7 @@
       @focus="onFocus"
     >
       <span
-        v-if="checkable"
+        v-if="hasIndicator"
         aria-hidden="true"
         :data-testid="`${testId}__indicator`"
         class="flex size-4 shrink-0 items-center justify-center"
@@ -320,6 +334,17 @@
         class="az az-external-link shrink-0 text-body-xs text-(--text-muted)"
         aria-hidden="true"
       />
+
+      <span
+        v-if="type === 'switch'"
+        aria-hidden="true"
+        :data-testid="`${testId}__switch`"
+        :data-checked="selected || null"
+        :data-disabled="disabled || null"
+        :class="SWITCH_CLASS"
+      >
+        <span :class="THUMB_CLASS" />
+      </span>
 
       <i
         v-if="selected && !checkable"

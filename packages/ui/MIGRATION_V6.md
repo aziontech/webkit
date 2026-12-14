@@ -92,7 +92,9 @@ bound single literal (`:severity="'error'"`). A bound expression whose strings a
 values; one with no strings at all (`:severity="level"`) is listed once to review, and
 `azion-ui check` reports it as a warning. Put `<!-- azion-ui-migrate-ok -->` on the line above the tag
 once you have checked it (also for an old value kept only in a comparison, such as
-`x === 'error' ? 'danger' : 'info'`), and neither `migrate` nor `check` lists it again.
+`x === 'error' ? 'danger' : 'info'`), and neither `migrate` nor `check` lists it again. In a
+project with a `tsconfig.json` and `vue-tsc` in its dependencies, `check` leaves these to the type
+check, which already rejects a v5 value through the prop types, and does not report them.
 
 The codemod rewrites v5 code. It reads the version your `package.json` declares: a semver range,
 the version in an `aziontech-ui-<version>.tgz` tarball name, or the installed copy in
@@ -1032,8 +1034,8 @@ The theme that ships with Azion UI 6 changes three things your app can see:
   is gone (the codemod rewrites it to `--text-default`) and there is no orange text token. Brand
   parts mark their text instead: the `Eyebrow` and `Quote` name carry an orange bar, `LinkDirectory`
   column titles and a hovered linked `FeatureItem` an orange underline, the `HeroTitle` highlight
-  and `Tag variant="highlight"` an orange fill with black text, and the `FieldLabel` asterisk and
-  `Stats` prefixes use the text colour. Every part passes WCAG AA in light and dark with no
+  and `Tag variant="highlight"` an orange fill with black text, and the `Stats`
+  prefixes use the text colour; a required `FieldLabel` shows a neutral Required `Tag`. Every part passes WCAG AA in light and dark with no
   exception. The default `Avatar` pattern `colors` are now
   `['var(--primary)', 'var(--warning)', 'var(--brand-blue)']`, and the dark code syntax function
   colour is the logo orange.
@@ -1533,6 +1535,33 @@ rewrite this, because the replacement depends on whether the child was a link or
 </Item>
 ```
 
+### `Wizard` fills the page and drops Cancel
+
+`Wizard` no longer draws a Cancel button and no longer emits `cancel`. Its footer holds Previous
+at the start and Next or the submit action at the end, both `medium`, in a bar fixed at the
+bottom of the view, with the content fading into it as it scrolls. Leaving the flow belongs to the page: put a Back control in the page
+header and close on Escape, and run your discard check from there. The page heading moves into the
+new `header` slot, so it sits in the content column beside the full-height step rail. Give the
+wizard a parent with a height (a flex column that fills the view); the content column scrolls on
+its own. The codemod does not rewrite this, because the `@cancel` handler has to move to your
+header.
+
+<!-- snippet: partial -->
+
+```vue
+<!-- v5 -->
+<PageHeader title="Create access list" />
+<Wizard v-model="step" :steps="steps" @cancel="leave" @submit="create">…</Wizard>
+```
+
+```vue
+<!-- v6 -->
+<Wizard v-model="step" :steps="steps" @submit="create">
+  <template #header><PageHeader title="Create access list" /></template>
+  …
+</Wizard>
+```
+
 ### `Hint` opens on click and below the glyph
 
 `Hint` is now a click-open note: it opens on click, tap, Enter or Space (no longer on hover), holds
@@ -1742,10 +1771,12 @@ Actions default to `large` and everything else to `medium`. These defaults moved
 | `CopyButton`     | `small`    | `large`    |
 | `ButtonGroup`    | `medium`   | `large`    |
 | `Progress`       | `small`    | `medium`   |
-| `ConfirmDialog`  | `small`    | `medium`   |
 | `CurrencyAmount` | `small`    | `medium`   |
 | `HeroTitle`      | `large`    | `medium`   |
 | `Drawer`         | `medium`   | `large`    |
+
+`ConfirmDialog` keeps `small` as its default: every confirmation fits the small width. Pass
+`size="medium"` for a delete whose body holds an alert and the typed name, or a form or code.
 
 `Drawer` is the one exception to the house rule: the first drawer of a flow is the large one, so a
 bare `<Drawer>` now opens at `large`. A drawer stacked on top of another (or the AI assistant
@@ -2244,6 +2275,7 @@ Optional text props that defaulted to `undefined` now default to `''`, and an em
 `undefined`, sees `''` instead:
 
 - `Avatar`: `src`, `alt` and `label` default to `''`; an empty `src` draws the initials or the icon.
+- `Avatar`: the default `variant` is `square`, the product shape; pass `variant="circle"` for a round avatar.
 - `Kbd`: `keyName` defaults to `''`; an empty `keyName` draws no named key, only the modifiers and the slot.
 - `OverflowCount`: `noun` defaults to `''`; an empty `noun` uses the catalog (`item` / `items`).
 - `Tag`: `icon` defaults to `''`; an empty `icon` draws no glyph.

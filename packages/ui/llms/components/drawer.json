@@ -26,14 +26,14 @@
   "The content is too large or persistent for a centered modal."
  ],
  "avoidWhen": [
-  "It is a short, focused confirmation/task best centered and fully blocking → use `dialog`.",
-  "It is a small overlay anchored to a trigger → use a popover / `dropdown`.",
-  "It opens, configures or edits a product or a resource (Configure, Settings, Edit) → navigate to the resource's page, on its settings tab.",
-  "It needs tabs, a breadcrumb or its own navigation, or a third drawer would stack → it is a page."
+  "It is a short, focused confirmation/task best centered and fully blocking: use `dialog`.",
+  "It is a small overlay anchored to a trigger: use a popover / `dropdown`.",
+  "It opens, configures or edits a product or a resource (Configure, Settings, Edit): navigate to the resource's page, on its settings tab.",
+  "It needs tabs, a breadcrumb or its own navigation, or a third drawer would stack: it is a page."
  ],
  "related": [
-  "`dialog` — centered, blocking modal for focused tasks/confirmations.",
-  "`sidebar` — persistent (non-overlay) side navigation."
+  "`dialog`: centered, blocking modal for focused tasks/confirmations.",
+  "`sidebar`: persistent (non-overlay) side navigation."
  ],
  "bestPractices": [
   "Pick the edge (side) intentionally and keep it consistent across the app.",
@@ -78,14 +78,14 @@
    "type": "DrawerSide",
    "default": "'end'",
    "required": "false",
-   "doc": "Edge the drawer panel slides from, in reading direction (`start` or `end`)."
+   "doc": "Edge the drawer panel slides from: `start` or `end` in reading direction, or `bottom`, which rises from the foot of the screen at the height of its content."
   },
   {
    "name": "size",
    "type": "DrawerSize",
    "default": "'large'",
    "required": "false",
-   "doc": "Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. Height is always 100% viewport."
+   "doc": "Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content."
   },
   {
    "name": "open",
@@ -115,8 +115,8 @@
    "file": "examples/drawer/sizes.vue"
   },
   {
-   "name": "ScrollContent",
-   "file": "examples/drawer/scroll-content.vue"
+   "name": "Bottom",
+   "file": "examples/drawer/bottom.vue"
   }
  ],
  "docs": "components/drawer.md"

@@ -44,7 +44,7 @@
         h(IconButton, {
           icon: 'az az-ellipsis',
           ariaLabel: ctx.t('conversationHistory.moreActions', { title: props.item.title }),
-          variant: 'ghost',
+          variant: 'outline',
           size: 'small',
           disabled: true
         })

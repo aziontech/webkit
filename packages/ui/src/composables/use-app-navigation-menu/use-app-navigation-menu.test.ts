@@ -2,6 +2,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import { testRouter, withRouter } from '../../test/test-router'
 import { type AppNavGroup, useAppNavigation } from '../use-app-navigation'
 import { useAppNavigationMenu, type UseAppNavigationMenuReturn } from './index'
 
@@ -25,6 +26,8 @@ const NAVIGATION: AppNavGroup[] = [
   }
 ]
 
+const router = await testRouter('/home')
+
 function setup(activeKey = '') {
   const active = ref(activeKey)
   const menuPath = ref<string[]>([])
@@ -47,13 +50,7 @@ function setup(activeKey = '') {
         return () => h('div')
       }
     }),
-    {
-      global: {
-        config: {
-          globalProperties: { $router: { push: vi.fn(), currentRoute: ref({ path: '/home' }) } }
-        }
-      }
-    }
+    withRouter(router)
   )
   return { api: api!, active, menuPath, menuExpanded, searchOpen, emit }
 }

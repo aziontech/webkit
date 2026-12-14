@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 3c99d3c7bbbb06fb409e60b68cf4c7a30d553a3beee9c4e381250ae92f3d3db4
+checksum: 3a59d5d7aea8702cee364a9df7083a61411a7addd6f56befca5f4c47367fac1e
 created: 2026-11-10
 last_updated: 2026-11-17
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-11-17
 
 ## Purpose
 
-Use SeverityTag only for a level on the critical → info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag.
+Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag.
 
 SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
 
@@ -24,15 +24,15 @@ SeverityTag labels an item with its place on an ordered severity scale: critical
 
 ## When NOT to use
 
-- The value is an outcome or a status with no order (allowed, blocked, healthy) → use `tag`.
-- The value is a count or a one-word indicator on an icon or avatar → use `badge`.
-- The user can select or remove the value (a severity filter) → use `chip`.
+- The value is an outcome or a status with no order (allowed, blocked, healthy): use `tag`.
+- The value is a count or a one-word indicator on an icon or avatar: use `badge`.
+- The user can select or remove the value (a severity filter): use `chip`.
 
 ## Related
 
-- `tag` — a toned status or category label; use it for outcomes and states, not for an ordered level.
-- `badge` — a dense count or short-label indicator.
-- `chip` — an interactive or removable token, for severity filters.
+- `tag`: a toned status or category label; use it for outcomes and states, not for an ordered level.
+- `badge`: a dense count or short-label indicator.
+- `chip`: an interactive or removable token, for severity filters.
 
 ## Best practices
 
@@ -119,9 +119,9 @@ _none_
 
 ## Examples
 
-- Default — one tag at the default level.
-- Levels — composite story rendering every `severity` value side by side, in order from critical to info. It replaces Types because the variant axis is `severity`, not `kind`.
-- Sizes — composite story rendering both `size` values for one level.
+- Default: one tag at the default level.
+- Levels: composite story rendering every `severity` value side by side, in order from critical to info. It replaces Types because the variant axis is `severity`, not `kind`.
+- Sizes: composite story rendering both `size` values for one level.
 
 ## Constraints — DO NOT
 

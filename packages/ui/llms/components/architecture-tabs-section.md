@@ -1,6 +1,6 @@
 # Architecture Tabs Section
 
-> The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section — the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
+> The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section (the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
 
 - Import: `import ArchitectureTabsSection from '@aziontech/ui/architecture-tabs-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -18,14 +18,14 @@
 
 ## Don’t
 
-- For features shown by an illustration each → use `feature-tabs-section`.
-- For a scroll-driven walkthrough → use `feature-scroll-section`.
+- For features shown by an illustration each: use `feature-tabs-section`.
+- For a scroll-driven walkthrough: use `feature-scroll-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [media-tabs](media-tabs.md) — the timed tab row this section renders through.
-- [diagram](diagram.md) — the named architecture diagram each tab draws.
+- [media-tabs](media-tabs.md): the timed tab row this section renders through.
+- [diagram](diagram.md): the named architecture diagram each tab draws.
 
 ## Props
 
@@ -49,7 +49,7 @@
 ## States
 
 - Visual states: `default`; the active tab, its progress and the timer are owned by `media-tabs`
-- Empty: when `tabs` is empty the band renders nothing — not the header, not the frame
+- Empty: when `tabs` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
 - The timer holds each tab for `autoplayInterval` milliseconds (owned by `media-tabs`)
 
@@ -59,7 +59,7 @@
 - Keyboard map: `Tab` reaches the button and the tab row; the tab row's keys are owned by `media-tabs`.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each diagram carries the description its spec ships, or the tab's `diagramAriaLabel` when one is set. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs` and `diagram`.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
 - Touch target ≥40×40 px: the large button and the tab rows.
 
 ## Examples

@@ -1,6 +1,6 @@
 # Currency Amount
 
-> Use CurrencyAmount to typeset one money amount anywhere; a money metric with a delta and a sparkline is a StatTile. Typesets one monetary amount as three separately-styled parts — the currency symbol, the figure, and a trailing period or unit — so money reads the same everywhere in the product instead of being a formatted string each screen spells its own way. The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values. The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
+> Use CurrencyAmount to typeset one money amount anywhere; a money metric with a delta and a sparkline is a StatTile. Typesets one monetary amount as three separately-styled parts (the currency symbol, the figure, and a trailing period or unit) so money reads the same everywhere in the product instead of being a formatted string each screen spells its own way. The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values. The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
 
 - Import: `import CurrencyAmount from '@aziontech/ui/currency-amount'`
 - Category: content · Surface: app · Structure: monolithic
@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- You need a full pricing tier with plan name, caveat and action → use `pricing-card`.
-- The headline figures are not money (throughput, uptime, data centers) → use `stats`.
+- You need a full pricing tier with plan name, caveat and action: use `pricing-card`.
+- The headline figures are not money (throughput, uptime, data centers): use `stats`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [pricing-card](pricing-card.md) — composes CurrencyAmount for its price, `medium` or `large` depending on `slotPosition`.
-- [stats](stats.md) — display-scale figures for metrics that aren't money.
-- [stats-section](stats-section.md) — page section of big figures with their own prefix and unit.
+- [pricing-card](pricing-card.md): composes CurrencyAmount for its price, `medium` or `large` depending on `slotPosition`.
+- [stats](stats.md): display-scale figures for metrics that aren't money.
+- [stats-section](stats-section.md): page section of big figures with their own prefix and unit.
 
 ## Props
 

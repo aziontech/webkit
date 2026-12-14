@@ -219,10 +219,11 @@ describe('AgentActivity', () => {
   })
 
   it('has no a11y violations, collapsed and open', async () => {
-    const collapsed = render(AgentActivityDefault)
+    const real = { global: { stubs: { 'transition-group': false } } }
+    const collapsed = render(AgentActivityDefault, real)
     await expectNoA11yViolations(collapsed.container)
     collapsed.unmount()
-    const open = render(AgentActivityStatuses)
+    const open = render(AgentActivityStatuses, real)
     await expectNoA11yViolations(open.container)
   })
 })

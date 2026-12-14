@@ -20,15 +20,15 @@
 
 ## Don’t
 
-- The Azion logo → use `Brand`.
-- A partner or integration logo (Git providers, clouds) → use the product's logo asset or an `Avatar`.
-- A status or category of the card (expired, default) → use `Tag` beside the plate.
+- The Azion logo: use `Brand`.
+- A partner or integration logo (Git providers, clouds): use the product's logo asset or an `Avatar`.
+- A status or category of the card (expired, default): use `Tag` beside the plate.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [brand](brand.md) — the same idea for the Azion lockup: an inline mark, sized by token.
-- [tag](tag.md) — put `Default` or `Expired` next to the plate, not inside it.
+- [brand](brand.md): the same idea for the Azion lockup: an inline mark, sized by token.
+- [tag](tag.md): put `Default` or `Expired` next to the plate, not inside it.
 
 ## Props
 

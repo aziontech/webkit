@@ -78,6 +78,11 @@
       "file": "sizes.vue"
     },
     {
+      "name": "Fill",
+      "summary": "A stylesheet that fills a 384 px pane with `fill` and `:bordered=\"false\"`: the block takes the pane's height instead of stopping at 320 px, and the CSS grammar colours its selectors, properties, at-rules and values.",
+      "file": "fill.vue"
+    },
+    {
       "name": "Page JSON",
       "summary": "The same content in the marketing site's page JSON: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code.",
       "file": "page-entry.vue",

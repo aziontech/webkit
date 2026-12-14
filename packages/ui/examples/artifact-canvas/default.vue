@@ -82,7 +82,7 @@
           ref="canvasEl"
           v-model:version="version"
           title="top-orders.sql"
-          :meta="`SQL · ${versions[version].split('\n').length} lines`"
+          :meta="`SQL, ${versions[version].split('\n').length} lines`"
           type="code"
           :versions="versions.length"
           :copy-value="versions[version]"

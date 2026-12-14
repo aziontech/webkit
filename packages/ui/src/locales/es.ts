@@ -13,6 +13,10 @@ export const es: Messages = {
     phraseMismatch: 'El texto no coincide con {phrase}. Escríbelo exactamente para confirmar.'
   },
   agentQuestion: {
+    pickAnswer: 'Elige una respuesta.',
+    enterAnswer: 'Escribe una respuesta.',
+    previous: 'Atrás',
+    progress: 'Pregunta {index} de {count}',
     submit: 'Enviar',
     yes: 'Sí',
     no: 'No',
@@ -137,11 +141,13 @@ export const es: Messages = {
     model: 'Modelo',
     mode: 'Modo',
     searchModels: 'Buscar modelos...',
-    providers: 'Proveedores',
+    moreModels: 'Más modelos',
     favorites: 'Favoritos',
     addFavorite: 'Añadir a favoritos',
     removeFavorite: 'Quitar de favoritos',
-    noFavorites: 'Aún no hay favoritos',
+    favorite: 'Favorito',
+    favoriteAdded: '{model} añadido a favoritos',
+    favoriteRemoved: '{model} quitado de favoritos',
     access: 'Permisos',
     context: 'Elegir contexto',
     contextRemove: 'Quitar contexto',
@@ -185,6 +191,7 @@ export const es: Messages = {
   },
   sources: {
     label: 'Fuentes',
+    extra: '+{count}',
     cited: 'Citas',
     more: 'Más',
     count: {
@@ -370,7 +377,8 @@ export const es: Messages = {
     total: 'Total',
     reference: 'Referencia',
     referenceLine: '{label} en {value}.',
-    referenceBand: '{label} de {from} a {to}.'
+    referenceBand: '{label} de {from} a {to}.',
+    referenceCategory: '{label} en {at}.'
   },
   chartCard: {
     resize: 'Redimensionar tarjeta',
@@ -486,6 +494,7 @@ export const es: Messages = {
     home: 'Inicio de Azion',
     openNavigation: 'Abrir navegación',
     accountMenu: 'Menú de la cuenta',
+    activityBar: 'Secciones',
     searchPlaceholder: 'Buscar páginas y comandos',
     noMatch: 'Ninguna página o comando coincide con la búsqueda.',
     pages: 'Páginas',
@@ -1330,7 +1339,9 @@ export const es: Messages = {
     loadErrorWithReason: 'No se pudo cargar. {reason}',
     better: 'mejor',
     worse: 'peor',
-    unchanged: 'sin cambios'
+    unchanged: 'sin cambios',
+    points: 'p. p.',
+    pointsSpoken: 'puntos porcentuales'
   },
   statusIndicator: {
     label: 'Estado'
@@ -1389,7 +1400,9 @@ export const es: Messages = {
   },
   tableHeadCell: {
     sortBy: 'Ordenar por',
-    actions: 'Acciones'
+    actions: 'Acciones',
+    move: 'Mover',
+    moveHint: 'Arrastra o pulsa Flecha izquierda o Flecha derecha para mover.'
   },
   tableRefreshButton: {
     label: 'Actualizar'
@@ -1460,6 +1473,12 @@ export const es: Messages = {
       one: 'Usa {count} carácter o menos.',
       other: 'Usa {count} caracteres o menos.'
     }
+  },
+  themePicker: {
+    label: 'Tema',
+    light: 'Claro',
+    dark: 'Oscuro',
+    system: 'Sistema'
   },
   themeSwitcher: {
     label: 'Tema',
@@ -1571,7 +1590,7 @@ export const es: Messages = {
     over: '{name} por {label}',
     danger: '{name}, en riesgo',
     warning: '{name}, con una alerta',
-    viewport: 'Diagrama con desplazamiento',
+    viewport: 'Lienzo del diagrama',
     stepLink: '{name} (paso {step})',
     connectsTo: 'Conecta con {names}',
     layout: 'Diseño del diagrama',
@@ -1582,6 +1601,17 @@ export const es: Messages = {
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     fit: 'Ajustar el diagrama',
+    zoom: 'Zoom',
+    resetZoom: 'Restablecer zoom, ahora {level}',
+    focusSelection: 'Acercar al nodo seleccionado',
+    arrange: 'Organizar',
+    undo: 'Deshacer el último movimiento',
+    lock: 'Fijar los nodos en su lugar',
+    snap: 'Ajustar a la cuadrícula',
+    menu: 'Acciones del diagrama',
+    zoomTo: 'Acercar a {name}',
+    putBack: 'Devolver {name} a su lugar',
+    actualSize: 'Zoom al 100 %',
     emptyTitle: 'Aún no hay nada conectado.',
     loading: 'Cargando el diagrama',
     errorTitle: 'No se pudo cargar el diagrama',
@@ -1603,6 +1633,18 @@ export const es: Messages = {
     retry: 'Intentar de nuevo',
     loadingChildren: 'Cargando',
     renameLabel: 'Cambiar el nombre de {label}'
+  },
+  asyncRun: {
+    deploying: 'Desplegando {label}…',
+    running: 'Ejecutando {label}…',
+    keepsRunning: 'Sigue en ejecución si sales de esta página.',
+    deployed: '{label} está en línea.',
+    succeeded: '{label} terminó.',
+    deployFailed: '{label} no se desplegó.',
+    failed: '{label} falló.',
+    edit: 'Editar',
+    redeploy: 'Volver a desplegar',
+    retry: 'Intentar de nuevo'
   },
   unsavedChanges: {
     title: 'Cambios sin guardar',
@@ -1656,7 +1698,6 @@ export const es: Messages = {
   wizard: {
     stepOf: 'Paso {step} de {total}',
     optional: 'Opcional',
-    cancel: 'Cancelar',
     previous: 'Anterior',
     next: 'Siguiente',
     submit: 'Crear'
@@ -1711,6 +1752,14 @@ export const es: Messages = {
   },
   saveBar: {
     saveShortcut: 'Guardar cambios'
+  },
+  selectionBar: {
+    selected: {
+      one: '{count} seleccionado',
+      other: '{count} seleccionados'
+    },
+    clear: 'Borrar selección',
+    label: 'Acciones de la selección'
   },
   shortcutsDialog: {
     title: 'Atajos de teclado',
@@ -1796,7 +1845,9 @@ export const es: Messages = {
     reorderLocked: 'Quita el orden para reordenar las filas.',
     reorderMoved: '{name} movido a la posición {position} de {total}.',
     reorderDropped: '{name} soltado en la posición {position} de {total}.',
-    reorderCancelled: 'Reordenación cancelada.'
+    reorderCancelled: 'Reordenación cancelada.',
+    columnMoved: '{name} se movió a la posición {position} de {total}.',
+    columnMoveCancelled: 'Movimiento cancelado.'
   },
   markdownEditor: {
     label: 'Mensaje',

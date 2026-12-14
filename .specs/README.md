@@ -6,7 +6,7 @@ This directory holds one Markdown spec per azion-ui-layer component. **A spec is
 
 The previous workflow lived in a single monolithic skill (`skills/component-create.md`, 749 lines, since removed) and gave the agent full creative latitude to interpret the request. That created room for invention: props that weren't asked for, variants that weren't requested, helpers outside the request, phantom imports.
 
-Specs collapse that latitude. The agent stops being an author and becomes a transcriber: the spec lists the props/events/slots/sub-components/tokens, and the generated `.vue` must match the spec exactly — nothing extra, nothing missing.
+Specs collapse that latitude. The agent stops being an author and becomes a transcriber: the spec lists the props/events/slots/sub-components/tokens, and the generated `.vue` must match the spec exactly, nothing extra, nothing missing.
 
 ## Files in this directory
 
@@ -28,10 +28,10 @@ draft  ──/spec-create──▶  approved  ──/component-create──▶  
    └─ Author/agent is still writing the spec. Code generation refuses to run.
 ```
 
-- **`draft`** — being authored. `/component-create` refuses to run.
-- **`approved`** — passed `spec-validator`; the body's sha256 is written to `checksum`. `/component-create` may now run.
-- **`implemented`** — files have been written. `checksum` is refreshed; the spec stays editable for follow-up PRs.
-- **`locked`** — once the component ships. `enforce-spec-exists.mjs` blocks every Write until the next `spec_version` is created.
+- **`draft`**: being authored. `/component-create` refuses to run.
+- **`approved`**: passed `spec-validator`; the body's sha256 is written to `checksum`. `/component-create` may now run.
+- **`implemented`**: files have been written. `checksum` is refreshed; the spec stays editable for follow-up PRs.
+- **`locked`**: once the component ships. `enforce-spec-exists.mjs` blocks every Write until the next `spec_version` is created.
 
 ## How to write a spec
 
@@ -53,19 +53,19 @@ Review the draft. Edit anything that's wrong. Then mark `status: approved` and r
 | `spec-validator` sub-agent | Step 1 of `/component-create` | Schema violations, missing JSDoc, kebab-case violations, unknown tokens, missing Constraints block. |
 | `enforce-spec-exists.mjs` | PreToolUse hook on `Write` of any `<name>.vue` | Spec missing, `status ∉ {approved, implemented}`, body sha256 ≠ frontmatter checksum, status == `locked` without spec_version bump. |
 | `validate-spec-compliance.mjs` | PostToolUse hook on `Write|Edit|MultiEdit` | `.vue` props/events/slots that don't match the spec table 1-to-1. |
-| `echo-reporter` sub-agent | Step 7 of `/component-create` | Independent parser cross-check. Mismatch with the hook's parser → degraded run. |
+| `echo-reporter` sub-agent | Step 7 of `/component-create` | Independent parser cross-check. Mismatch with the hook's parser > degraded run. |
 
 ## Legacy components
 
 Components created **before** the spec-driven workflow live in
 `contributing/hooks/lib/legacy-components.json`. The two new hooks consult that
 whitelist and bypass spec checks for them. **Backfilling specs for legacy
-components is intentionally a separate task** — do not mix it with new-component
+components is intentionally a separate task**: do not mix it with new-component
 PRs.
 
 ## Editing rules (DO NOT)
 
 - **Do not** delete `_template.md` or `_schema.json`.
 - **Do not** edit a spec whose `status` is `locked`. Bump `spec_version` and create a new draft instead.
-- **Do not** edit TOKENS.md or COMPONENT_REQUIREMENTS.md to "match a spec" — the spec is wrong, fix the spec.
+- **Do not** edit TOKENS.md or COMPONENT_REQUIREMENTS.md to "match a spec": the spec is wrong, fix the spec.
 - **Do not** commit a spec with `status: draft` to `main`. Drafts are local working state.

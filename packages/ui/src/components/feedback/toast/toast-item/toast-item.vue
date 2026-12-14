@@ -25,7 +25,7 @@
   defineSlots<{
     /** Title + description column. */
     default(): unknown
-    /** Trailing region, right-aligned and vertically centered (e.g. the action button). */
+    /** Trailing region, end-aligned on the title line (the close control). */
     trailing(): unknown
   }>()
 

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 947569e68fce5615682a3d5e60e1b82e7e8a7703c0e73b6b2e36eac6c297a464
+checksum: 418ae6c8cad0d484ddda4d14f56203ccac3ef3ede17ce33816d4dce24c88b760
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,13 +24,13 @@ A command or agent prompt with a copy button, under hero or section copy ("npm c
 
 ## When NOT to use
 
-- For several lines or output — use `CodeBlock` or `CliTerminalSection`.
-- For an editable field — use `Input`.
+- For several lines or output: use `CodeBlock` or `CliTerminalSection`.
+- For an editable field: use `Input`.
 
 ## Related
 
-- `CopyButton` — the part.
-- `CliTerminalSection` — a full terminal session.
+- `CopyButton`: the part.
+- `CliTerminalSection`: a full terminal session.
 
 ## Best practices
 
@@ -120,8 +120,8 @@ _none_
 
 ## Examples
 
-- Default — a shell command.
-- Prompt — `shell` off for an agent prompt.
+- Default: a shell command.
+- Prompt: `shell` off for an agent prompt.
 
 ## Constraints — DO NOT
 

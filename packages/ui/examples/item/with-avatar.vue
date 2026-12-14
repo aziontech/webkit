@@ -1,4 +1,5 @@
 <script setup>
+  import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Item from '@aziontech/ui/item'
@@ -8,6 +9,7 @@
   <Item variant="outline">
     <Item.Media>
       <Avatar
+        :src="samLeeAvatar"
         alt="Sam Lee"
         label="SL"
         size="medium"

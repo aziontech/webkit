@@ -16,11 +16,17 @@
   import Progress from '../progress/progress.vue'
   import { useToastHolds } from './composables/use-toast-holds'
   import { useToastRegions } from './composables/use-toast-regions'
-  import type { ToastEntry, ToastPosition } from './composables/use-toast-store'
-  import { registerToaster, useToastStore } from './composables/use-toast-store'
+  import {
+    registerToaster,
+    type ToastEntry,
+    type ToastPosition,
+    useToastStore
+  } from './composables/use-toast-store'
   import { ToastInjectionKey } from './injection-key'
   import { announceToasts } from './lib/toast-announcements'
+  import { actionsOf, percentLabel, progressOf } from './lib/toast-entry'
   import {
+    ITEM_CLASS,
     toastItemStyle,
     type ToastRegion,
     toastRegions,
@@ -88,23 +94,16 @@
   )
 
   const attrs = useAttrs()
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'toast')
+  const testId = computed(() =>
+    typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'toast'
+  )
   const regionAttrs = computed(() => {
     const rest = { ...attrs }
     delete rest['data-testid']
     return rest
   })
 
-  const progressOf = (entry: ToastEntry) => Math.min(100, Math.max(0, entry.progress ?? 0))
-
-  const percentOf = (entry: ToastEntry) =>
-    new Intl.NumberFormat(portalLocale.value.lang || undefined, {
-      style: 'percent',
-      maximumFractionDigits: 0
-    }).format(progressOf(entry) / 100)
-
-  const actionsOf = (entry: ToastEntry) =>
-    (entry.actions?.length ? entry.actions : entry.action ? [entry.action] : []).slice(0, 2)
+  const percentOf = (entry: ToastEntry) => percentLabel(entry, portalLocale.value.lang)
 
   const visibleCount = computed(() => Math.max(1, props.max))
 
@@ -119,9 +118,13 @@
   const cardEls = new Map<string, HTMLElement>()
   const heights = ref<Record<string, number>>({})
 
+  let cardObserver: globalThis.ResizeObserver | null = null
   const setCardEl = (id: string, el: unknown) => {
-    if (el instanceof HTMLElement) cardEls.set(id, el)
-    else cardEls.delete(id)
+    const previous = cardEls.get(id)
+    if (previous && previous !== el) cardObserver?.unobserve(previous)
+    if (!(el instanceof HTMLElement)) return void cardEls.delete(id)
+    cardEls.set(id, el)
+    cardObserver?.observe(el)
   }
 
   const measure = () => {
@@ -180,10 +183,14 @@
 
   onMounted(() => {
     toasterReg.activate()
+    if (typeof globalThis.ResizeObserver === 'function')
+      cardObserver = new globalThis.ResizeObserver(() => measure())
+    cardEls.forEach((el) => cardObserver?.observe(el))
     nextTick(measure)
   })
   onBeforeUnmount(() => {
     toasterReg.release()
+    cardObserver?.disconnect()
     removalTimers.forEach((t) => clearTimeout(t))
   })
 
@@ -222,12 +229,6 @@
 
   const toastStyle = (region: ToastRegion, item: ToastView, indexInAll: number) =>
     toastItemStyle(region, item, indexInAll, heights.value, visibleCount.value, isExpanded(region))
-
-  const ITEM_CLASS =
-    'will-change-transform rounded-(--shape-control) outline-none focus-ring ' +
-    'transition-[transform,opacity] duration-moderate-02 ease-productive-entrance ' +
-    'data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit ' +
-    'motion-reduce:transition-none'
 
   const teleportReady = useTeleportReady()
 </script>
@@ -315,17 +316,23 @@
                     >{{ percentOf(item.entry) }}</span
                   >
                 </div>
-                <template #trailing>
+                <div
+                  v-if="actionsOf(item.entry).length"
+                  :data-testid="`${testId}__actions`"
+                  class="-ms-(--spacing-xs) -mb-(--spacing-2xs) flex flex-wrap items-center gap-(--spacing-2xs) pt-(--spacing-2xs)"
+                >
                   <ToastAction
                     v-for="(entryAction, actionIndex) in actionsOf(item.entry)"
                     :key="actionIndex"
                     :label="entryAction.label"
                     @click="(event) => entryAction.onClick(event)"
                   />
-                  <ToastClose
-                    v-if="item.entry.closable ?? closable"
-                    @click="() => dismiss(item.entry.id)"
-                  />
+                </div>
+                <template
+                  v-if="item.entry.closable ?? closable"
+                  #trailing
+                >
+                  <ToastClose @click="() => dismiss(item.entry.id)" />
                 </template>
               </ToastItem>
             </slot>

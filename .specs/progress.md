@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: cc44702e222f150bfc7e9fe8bced7d10df51adc0e78422b688eef8f25e486d8a
+checksum: 1d47390a21497e13eb437d3b020a1a2f501454fdb2d05b03e892b8595fa054a2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870
@@ -31,15 +31,15 @@ quantity.
 
 ## When NOT to use
 
-- A placeholder for content that is still loading → use `skeleton`.
-- A busy state inside a button or another compact control → use `spinner` (or the control's own `loading` prop).
-- A discrete state with no quantity, such as Active or Failed → use `status-indicator`.
+- A placeholder for content that is still loading: use `skeleton`.
+- A busy state inside a button or another compact control: use `spinner` (or the control's own `loading` prop).
+- A discrete state with no quantity, such as Active or Failed: use `status-indicator`.
 
 ## Related
 
-- `skeleton` — reserves the layout of loading content instead of showing task progress.
-- `spinner` — compact, always-indeterminate busy glyph.
-- `status-indicator` — labelled dot for a settled or transitional state.
+- `skeleton`: reserves the layout of loading content instead of showing task progress.
+- `spinner`: compact, always-indeterminate busy glyph.
+- `status-indicator`: labelled dot for a settled or transitional state.
 
 ## Best practices
 
@@ -127,10 +127,10 @@ Composite stories render every variant of an axis side-by-side in a single frame
 the `Indeterminate` story is the state story for the `indeterminate` boolean.
 
 - Default
-- Shapes — composite story rendering `rounded` and `flat` side-by-side (the component's variant axis; stands in for `Types`).
-- Sizes — composite story rendering `small`, `medium`, `large` side-by-side.
-- Indeterminate — state story for the `indeterminate` prop.
-- Simulation — interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-[translate]`) only manifests on a live value change and cannot be shown by a static frame.
+- Shapes: composite story rendering `rounded` and `flat` side-by-side (the component's variant axis; stands in for `Types`).
+- Sizes: composite story rendering `small`, `medium`, `large` side-by-side.
+- Indeterminate: state story for the `indeterminate` prop.
+- Simulation: interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-[translate]`) only manifests on a live value change and cannot be shown by a static frame.
 
 ## Constraints — DO NOT
 

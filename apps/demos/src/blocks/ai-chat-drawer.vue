@@ -17,6 +17,7 @@
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
+    type AiChatAnswer,
     type AiChatConnection,
     type AiChatInterrupt,
     type AiChatInterruptError,
@@ -178,7 +179,7 @@
       reply: (message: McpAppFrameMessage) => void
     ]
     'load-more': [event: Event]
-    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
+    'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: AiChatAnswer]
     'answer-tool': [event: Event, answer: AiChatToolAnswer]
     'retry-interrupts': [event: MouseEvent]
   }>()
@@ -221,7 +222,7 @@
   const files = ref<PromptInputFile[]>([])
   const composerEl = ref<InstanceType<typeof DrawerChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
-  const answers = ref<Record<string, string>>({})
+  const answers = ref<Record<string, AiChatAnswer>>({})
 
   const turns = computed(() =>
     props.messages.filter((message) => message.role === 'user' || message.role === 'assistant')

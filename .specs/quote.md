@@ -4,18 +4,18 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 9b3e4c8a9a23cf13cf1feb64a0bea05e505d1365be7e7716d5700df9a1b9885f
+checksum: 7daaccdaefb442684a4e573ec4ad961e1365bc131b7c69937d6ba62bb5980184
 created: 2026-09-22
-last_updated: 2026-11-24
+last_updated: 2026-12-10
 ---
 
 # Quote — Component Spec
 
 ## Purpose
 
-A single customer testimonial: the quotation, who said it, and optionally the mark of the company they said it for. It is the smallest unit of social proof on a marketing page, and it is deliberately one quote — a wall of them is a layout built from several of these, not a prop on one.
+A single customer testimonial: the quotation, who said it, and optionally the mark of the company they said it for. It is the smallest unit of social proof on a marketing page, and it is deliberately one quote: a wall of them is a layout built from several of these, not a prop on one.
 
-Three registers, one component. `inline` is the quiet unit that sits inside a cell of a larger band — the mark on a fixed band above the words, the quotation at the smallest heading size, and no quotation glyph, so a row of them reads as a row of claims. `signed` is the card-sized register a client sentence or an analyst report takes: the mark above, the quotation glyph, the quotation in body type, and the attribution stacked as the speaker (or the report) in the accent over their role (or its date). `highlight` is the featured register — the quotation set largest beside the company mark, which is given its own column at the quotation's first line; the speaker's likeness is drawn beside the attribution only when a `photo` is given.
+Three registers, one component. `inline` is the quiet unit that sits inside a cell of a larger band: the mark on a fixed band above the words, the quotation at the smallest heading size, and no quotation glyph, so a row of them reads as a row of claims. `signed` is the card-sized register a client sentence or an analyst report takes: the mark above, the quotation glyph, the quotation in body type, and the attribution stacked as the speaker (or the report) in the accent over their role (or its date). `highlight` is the featured register: the quotation set largest beside the company mark, which is given its own column at the quotation's first line; the speaker's likeness is drawn beside the attribution only when a `photo` is given.
 
 Every register attributes the same way: the name in the accent and the role in the muted ink, both in overline type, one over the other.
 
@@ -26,31 +26,31 @@ The register changes the weight and the arrangement, never the anatomy: every re
 - Use Quote for one testimonial.
 - To carry one customer statement inside a marketing section.
 - Whenever a claim the page makes is better made by the customer who verified it.
-- As the repeated unit of a testimonial row or grid, one instance per quote — in `inline`, where every cell carries equal weight.
+- As the repeated unit of a testimonial row or grid, one instance per quote: in `inline`, where every cell carries equal weight.
 - In `signed`, as a product page's own client sentence, usually beside that page's client marks.
 - In `highlight`, for the one quotation a page features above the others.
 
 ## When NOT to use
 
-- For a measured figure rather than a statement → use `stats`.
-- For an inline aside or callout inside documentation → use `doc-callout`.
-- For a dismissible or status message → use `alert`.
-- For a logo row with no quotation → compose the marks directly; a `quote` without `text` is not a logo wall.
+- For a measured figure rather than a statement: use `stats`.
+- For an inline aside or callout inside documentation: use `doc-callout`.
+- For a dismissible or status message: use `alert`.
+- For a logo row with no quotation: compose the marks directly; a `quote` without `text` is not a logo wall.
 
 ## Related
 
-- `stats` — the numeric form of the same proof band.
-- `card-grid` — the uniform grid a row of peer quotes is laid out on; `bento-grid` when one quote is given more weight than its neighbours.
-- `avatar` — the person's likeness, composed by the `highlight` register when a `photo` is given.
+- `stats`: the numeric form of the same proof band.
+- `card-grid`: the uniform grid a row of peer quotes is laid out on; `bento-grid` when one quote is given more weight than its neighbours.
+- `avatar`: the person's likeness, composed by the `highlight` register when a `photo` is given.
 
 ## Best practices
 
 - Keep `text` to one or two sentences. A testimonial that needs a paragraph is a case study, and belongs behind a link.
-- Give `name` the speaker and `job-title` their title and company — or, for an analyst report, the report and its date. The two lines are set in different inks, so passing one joined string collapses that distinction.
-- Quote verbatim. Do not add quotation marks to `text` — `signed` and `highlight` open on the component's own quotation glyph, sized to that register's measure, so a typed `"` doubles it; `inline` carries no glyph, because its unit is a claim inside a larger band.
+- Give `name` the speaker and `job-title` their title and company: or, for an analyst report, the report and its date. The two lines are set in different inks, so passing one joined string collapses that distinction.
+- Quote verbatim. Do not add quotation marks to `text`: `signed` and `highlight` open on the component's own quotation glyph, sized to that register's measure, so a typed `"` doubles it; `inline` carries no glyph, because its unit is a claim inside a larger band.
 - Give `logo` a company mark only. A person's likeness is `photo`, which only `highlight` draws.
-- Give `logo` a mark that carries its own contrast. It is drawn as-is — no filter, one URL, no per-theme swap — so a mark drawn in a single ink reads on one theme and disappears on the other. Use the `mark` slot instead when the mark is a component that owns its own theming.
-- Use `highlights` to lift the measured claim out of a quotation — the figure and what it measured (`86% faster load times`), not a whole clause. Every phrase must appear in `text` verbatim; the rest of the sentence recedes to the muted ink, so a quotation that highlights most of itself highlights nothing.
+- Give `logo` a mark that carries its own contrast. It is drawn as-is (no filter, one URL, no per-theme swap) so a mark drawn in a single ink reads on one theme and disappears on the other. Use the `mark` slot instead when the mark is a component that owns its own theming.
+- Use `highlights` to lift the measured claim out of a quotation: the figure and what it measured (`86% faster load times`), not a whole clause. Every phrase must appear in `text` verbatim; the rest of the sentence recedes to the muted ink, so a quotation that highlights most of itself highlights nothing.
 - Put a trailing control in `actions` rather than beside the quote. The band floors it, which is what keeps a row of quotes aligned on their controls whatever each quotation's length.
 
 ## Usage
@@ -125,7 +125,7 @@ _none_
 | quotation text (highlighted, outside a phrase)   | `var(--text-muted)`                                                    |
 | highlighted phrase                               | `var(--text-default)`                                                  |
 | quotation glyph                                  | `var(--text-muted)`                                                    |
-| attribution name                                 | `var(--text-default)` after a 2px start bar in `var(--primary)`        |
+| attribution name                                 | `var(--primary)`, the logo orange (EB-2)                                |
 | attribution role                                 | `var(--text-muted)`                                                    |
 | quotation measure (every variant)                | `var(--container-2xl)`                                                 |
 | spacing (mark to quotation, `inline`)            | `var(--spacing-lg)`                                                    |
@@ -146,20 +146,20 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — the quote is static copy and holds no interactive control.
+- Visible focus: not applicable: the quote is static copy and holds no interactive control.
 - Keyboard map: none of its own; the block contains no focusable element and is skipped by `Tab`.
 - ARIA: the quotation is a real `blockquote` inside a `figure`, and the attribution is its `figcaption`, so the statement and its source are announced as one unit; the mark carries `logoAlt`, falling back to `jobTitle`, and is never left with an empty accessible name while it conveys the company.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the quotation is `var(--text-default)` — or, with `highlights`, `var(--text-muted)` around phrases in `var(--text-default)`; the attribution name is `var(--text-default)`, marked by a decorative start bar in the logo orange (`--primary`); the job title uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
-- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the block is static.
-- Touch target ≥40×40 px — not applicable, no interactive target.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the quotation is `var(--text-default)`, or, with `highlights`, `var(--text-muted)` around phrases in `var(--text-default)`; the attribution name is the logo orange `var(--primary)`, AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10); the job title uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
+- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the block is static.
+- Touch target ≥40×40 px, not applicable, no interactive target.
 
 ## Examples
 
 - Default
-- Types — the `inline`, `signed` and `highlight` registers
-- WithoutLogo — the quotation leading the block with no company mark (mutually-exclusive rendered state of the `logo` prop)
-- Highlights — the quotation muted around its highlighted phrases (rendered state of the `highlights` prop)
-- Markdown — the quote as a `<Quote />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Types: the `inline`, `signed` and `highlight` registers
+- WithoutLogo: the quotation leading the block with no company mark (mutually-exclusive rendered state of the `logo` prop)
+- Highlights: the quotation muted around its highlighted phrases (rendered state of the `highlights` prop)
+- Markdown: the quote as a `<Quote />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

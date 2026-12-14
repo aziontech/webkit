@@ -77,7 +77,7 @@ const mount = (
           )
         ])
     }),
-    router ? { global: { config: { globalProperties: { $router: router } } } } : {}
+    router ? { global: { config: { globalProperties: { $router: router as never } } } } : {}
   )
 }
 
@@ -923,7 +923,7 @@ describe('ConsoleLayout', () => {
               )
             ])
         }),
-        { global: { config: { globalProperties: { $router: router } } } }
+        { global: { config: { globalProperties: { $router: router as never } } } }
       )
     const workloadsHeading = () =>
       within(document.body).getByRole('heading', { level: 1, name: 'Workloads' })

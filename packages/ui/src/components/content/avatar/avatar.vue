@@ -44,7 +44,7 @@
     alt: '',
     label: '',
     icon: 'az az-user',
-    variant: 'circle',
+    variant: 'square',
     size: 'medium',
     pattern: undefined,
     colors: () => ['var(--primary)', 'var(--warning)', 'var(--brand-blue)'],
@@ -115,10 +115,11 @@
   }
 
   const ROOT_CLASS =
-    'group/avatar relative inline-flex shrink-0 items-center justify-center bg-(--bg-surface-raised) text-(--text-default) uppercase select-none text-label-sm rounded-full size-8 ' +
-    'data-[variant=square]:rounded-(--shape-button) ' +
+    'group/avatar relative inline-flex shrink-0 items-center justify-center bg-(--bg-surface-raised) text-(--text-default) uppercase select-none text-label-sm rounded-(--shape-button) size-8 ' +
+    'data-[variant=circle]:rounded-full ' +
     'data-[size=small]:size-6 data-[size=large]:size-12 data-[size=large]:text-label-md ' +
-    'data-[content=label]:border data-[content=label]:border-(--border-default)'
+    'data-[content=label]:border data-[content=label]:border-(--border-default) ' +
+    'data-[content=image]:border data-[content=image]:border-(--border-default)'
 
   const PRESENCE_CLASS =
     'absolute bottom-0 end-0 size-3 overflow-hidden rounded-full border-2 border-current text-[color:var(--avatar-presence-ring,var(--bg-surface))] ' +

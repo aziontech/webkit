@@ -6,6 +6,7 @@ export {
   formatLabel,
   formatPercent,
   formatShare,
+  formatSignedNumber,
   formatSignedPercent
 } from './format'
 export { STEP_BACKWARD, STEP_FORWARD, stepIndex } from './keyboard'

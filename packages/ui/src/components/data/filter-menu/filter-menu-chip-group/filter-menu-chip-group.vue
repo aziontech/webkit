@@ -125,7 +125,6 @@
               :alt="option.label"
               :label="option.label"
               size="small"
-              variant="circle"
               :data-stacked="index > 0 || null"
               class="size-4 ring-1 ring-(--bg-surface) data-[stacked]:-ms-1"
             />

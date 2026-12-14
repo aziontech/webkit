@@ -29,7 +29,7 @@
     >
       <ArtifactCanvas
         title="cache-hits-by-country.csv"
-        meta="Last 7 days · 3 rows"
+        meta="Last 7 days, 3 rows"
         type="table"
         :streaming="streaming"
         download-href="data:text/csv;charset=utf-8,country,requests,hit"

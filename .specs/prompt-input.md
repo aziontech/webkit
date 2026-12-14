@@ -3,7 +3,7 @@ name: prompt-input
 category: ai
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
 checksum: c3ba0c0efbfdbde2d157dd23db521954ee3608d2c1e6f8d40502fe5f9791c33b
 created: 2026-11-11

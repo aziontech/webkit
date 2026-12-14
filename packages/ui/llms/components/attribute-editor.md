@@ -27,21 +27,21 @@
 
 ## Don’t
 
-- Key and value tags with limits, reserved prefixes and removal of saved tags → use `tag-editor`, which is built on this component.
-- A fixed set of named settings on one resource → use `field` controls in a form.
-- Many records the user browses, filters and acts on → use `data-table` with row actions.
-- Many cells of many records edited in place, spreadsheet-style → use `data-grid`.
-- An ordered list of actions whose argument fields change per type → compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
+- Key and value tags with limits, reserved prefixes and removal of saved tags: use `tag-editor`, which is built on this component.
+- A fixed set of named settings on one resource: use `field` controls in a form.
+- Many records the user browses, filters and acts on: use `data-table` with row actions.
+- Many cells of many records edited in place, spreadsheet-style: use `data-grid`.
+- An ordered list of actions whose argument fields change per type: compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tag-editor](tag-editor.md) — key and value tags with limits and validation, on top of AttributeEditor.
-- [field](field.md) — every cell is a `Field` with its label, control and error.
-- [input](input.md) — the default control of a cell; any control can replace it through `cell-<key>`.
-- [button](button.md), `icon-button` — Add and Remove.
-- [separator](separator.md) — the "or" between groups in grouped mode.
-- `edit/edit-rule-builder` (block) — its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
+- [tag-editor](tag-editor.md): key and value tags with limits and validation, on top of AttributeEditor.
+- [field](field.md): every cell is a `Field` with its label, control and error.
+- [input](input.md): the default control of a cell; any control can replace it through `cell-<key>`.
+- [button](button.md), `icon-button`: Add and Remove.
+- [separator](separator.md): the "or" between groups in grouped mode.
+- `edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
 
 ## Props
 
@@ -102,7 +102,7 @@
 
 - Visible focus: every control and button keeps its own ring.
 - Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
-- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
+- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same neutral small Required `Tag` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
 - Contrast ≥4.5:1 from the semantic text tokens, including the disabled state.
 - Touch target: Remove follows `size` (40 px at `large`); the stacked layout keeps it at the row's end.
 

@@ -16,6 +16,7 @@ import { devSetupWarnings } from './cli/doctor/blocks-check.js'
  * @typedef {object} AzionUiPluginOptions
  * @property {string} [file]
  * @property {number} [settle]
+ * @property {boolean} [excludeFromOptimizeDeps]
  */
 
 const read = (file) => {
@@ -52,6 +53,12 @@ function projectDirOf(root) {
 function defaultSourcesFile(root) {
   const projectDir = projectDirOf(root)
   return join(projectDir, sourcesFile(projectDir))
+}
+
+const optimizeDeps = (config, options) => {
+  if (options.excludeFromOptimizeDeps === false) return {}
+  if (config?.optimizeDeps?.include?.includes(PACKAGE.name)) return {}
+  return { optimizeDeps: optimizeDepsFor(PACKAGE) }
 }
 
 const drops = (prev, next) => prev.some((sub) => !next.includes(sub))
@@ -134,10 +141,10 @@ export default function azionUi(options = {}) {
   const { onChange, onUnlink } = watchers(state)
 
   return {
-    name: '@aziontech/ui',
+    name: PACKAGE.name,
     enforce: 'pre',
-    config() {
-      return { optimizeDeps: optimizeDepsFor(PACKAGE) }
+    config(config) {
+      return optimizeDeps(config, options)
     },
     configResolved(config) {
       state.root = config.root

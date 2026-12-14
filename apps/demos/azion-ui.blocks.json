@@ -1258,7 +1258,7 @@
           "imports": {
             "../lib/ai-chat-copy": "./ai-chat.ai-chat-copy"
           },
-          "checksum": "sha256:91e7a9bf216c3d8c5fe6fb44557a513a7737881eb43bcfc2e80a3c0ae878df72"
+          "checksum": "sha256:9228f4f320a8b9ce54c70cbd89c9261bb1ba50f4b25c5f0dca01d4cbcf4253a1"
         },
         {
           "path": "src/blocks/ai-chat-turn.vue",
@@ -1267,7 +1267,7 @@
           "imports": {
             "../lib/ai-chat-copy": "./ai-chat.ai-chat-copy"
           },
-          "checksum": "sha256:6f88d5a95d6efb073922bbd28b4b6acc2a1645572a86fc7cdcff9237e12be7ca"
+          "checksum": "sha256:8513f988520ce392eb26fa168ee73034b94128ca0ef431a1f974c98ddc338951"
         },
         {
           "path": "src/blocks/ai-chat.ai-chat-bindings.ts",
@@ -1339,7 +1339,7 @@
             "./parts/ai-chat-turn.vue": "./ai-chat-turn.vue",
             "./sample": "./ai-chat.sample"
           },
-          "checksum": "sha256:8b948fa569b3d6d9a8d6ae294be1f7f6c04005b7e73d359116e6152204813fc3"
+          "checksum": "sha256:6090f7103549167348de896596d515e78c2b417f5baecb68f2ce68ce326073d9"
         }
       ]
     },
@@ -1377,7 +1377,7 @@
           "imports": {
             "../chat-drawer-copy": "./ai-chat-drawer.chat-drawer-copy"
           },
-          "checksum": "sha256:afca90c846e641c8c7faf25cf5ea8ea958df1005d42dccf38c8f2381a4a101ad"
+          "checksum": "sha256:5eb2a2f83605c90791821c2df212600a95083374f92f4590e1a9a2f5a03625eb"
         },
         {
           "path": "src/blocks/ai-chat-drawer-ai-chat-turn.vue",
@@ -1388,7 +1388,7 @@
             "./ai-chat-media-segment.vue": "./ai-chat-drawer-ai-chat-media-segment.vue",
             "./ai-chat-tool-segment.vue": "./ai-chat-drawer-ai-chat-tool-segment.vue"
           },
-          "checksum": "sha256:d1a84ef419ab615af541842a8317e4196bad308b9c5480ee9378e5ee85f0d9a2"
+          "checksum": "sha256:69f9be0d0b4d68996d61b4827a8090d8c2e35161e1ebd98a091566a861b7cf5a"
         },
         {
           "path": "src/blocks/ai-chat-drawer-drawer-chat-composer.vue",
@@ -1472,7 +1472,7 @@
             "./parts/workload-overview.vue": "./ai-chat-drawer-workload-overview.vue",
             "./sample": "./ai-chat-drawer.sample"
           },
-          "checksum": "sha256:cb1d311dfb78f8aa02d8c200cfcbfb0998783b0d6deea12ebb23bc4e899b4d9e"
+          "checksum": "sha256:208abbe011087ffb047714d7101467ca8b79f753ba847c105ee7886f2e6a8cff"
         }
       ]
     },
@@ -1536,7 +1536,7 @@
             "./scope-list.vue": "./auth-sign-in-scope-list.vue",
             "./signed-in-as.vue": "./auth-sign-in-signed-in-as.vue"
           },
-          "checksum": "sha256:e9a316826d8222498b88563862687d1bb870955ebf05703595f5b177c9fc9007"
+          "checksum": "sha256:38e0daf1ab71cc85377faa3ea5ccc28fde7cde7e07afd8f4f6c68358e5d88730"
         },
         {
           "path": "src/blocks/auth-sign-in-email-field.vue",
@@ -2000,7 +2000,7 @@
             "./sample": "./create-hub.sample",
             "./types": "./create-hub.types"
           },
-          "checksum": "sha256:9d30c6179bda781ffb16a057e826ac786a63b6c1e28d461aa0787c283ec98b59"
+          "checksum": "sha256:d0fda9700305d32c98690aeaa08d578badf3ae4fa8aafbeb5c6d42c1d178a283"
         }
       ]
     },
@@ -3930,7 +3930,7 @@
             "./parts/settings-save-bar.vue": "./edit-resource-settings-save-bar.vue",
             "./sample": "./edit-resource.sample"
           },
-          "checksum": "sha256:ca6e97ca55f0159f524d85b784a1183c3a45ebd5aa3aa5b196437ddb12ce3674"
+          "checksum": "sha256:3044a9ee6cc7af33b515c95ecb88dc3ab2c6b7f90b42556b600ee8aef53672c3"
         }
       ]
     },
@@ -6206,7 +6206,7 @@
             "../lib/rule-list-copy": "./view-rule-list.rule-list-copy",
             "../view-rule-list.vue": "./view-rule-list.vue"
           },
-          "checksum": "sha256:e442b4bf4a0ad1d377ca654be92e047e28ebcdae858830d43675814be18ce50f"
+          "checksum": "sha256:9d69bcf32ecee8242099abbff282aef7db84b52c81eb5d2b7cda48285f33a773"
         },
         {
           "path": "src/blocks/view-rule-list.azion-rules.ts",

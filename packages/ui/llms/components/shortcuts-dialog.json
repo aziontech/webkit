@@ -15,15 +15,15 @@
   "With a `trigger` (a Help menu item, a keyboard icon button) so pointer and touch users find the list too."
  ],
  "avoidWhen": [
-  "A shortcut hint beside one action → use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.",
-  "Searching commands and pages → use `Command` (`⌘K` / `Ctrl K`).",
-  "Help content that is not keyboard shortcuts → use `HelpPanel` or a `Dialog` with your own body."
+  "A shortcut hint beside one action: use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.",
+  "Searching commands and pages: use `Command` (`⌘K` / `Ctrl K`).",
+  "Help content that is not keyboard shortcuts: use `HelpPanel` or a `Dialog` with your own body."
  ],
  "related": [
-  "`use-shortcuts` — the composable screens register shortcuts with; this dialog only lists them.",
-  "`kbd` — draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.",
-  "`command` — the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.",
-  "`dialog` — the overlay it composes."
+  "`use-shortcuts`: the composable screens register shortcuts with; this dialog only lists them.",
+  "`kbd`: draws each key, with `⌘` on Apple platforms and `Ctrl` elsewhere.",
+  "`command`: the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.",
+  "`dialog`: the overlay it composes."
  ],
  "bestPractices": [
   "Mount one ShortcutsDialog per app, never one per page: the list already follows the screen.",

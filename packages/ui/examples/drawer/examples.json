@@ -13,6 +13,11 @@
       "file": "sizes.vue"
     },
     {
+      "name": "Bottom",
+      "summary": "`side=\"bottom\"`: the panel rises from the foot of the screen at the height of its content (at most 80% of it), centred at its `size` width from `md` up. Use it for a short choice on a phone.",
+      "file": "bottom.vue"
+    },
+    {
       "name": "ScrollContent",
       "summary": "Long content in `PanelBody` scrolls inside `ScrollArea`. The header and footer stay in the panel flex layout at the top and bottom; only the body scrolls.",
       "file": "scroll-content.vue"

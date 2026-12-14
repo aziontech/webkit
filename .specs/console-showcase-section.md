@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 15
 template: 2
-checksum: c86118b073a8c5ed26ab5db6e6ef3f177d43f5db31913ba2cb01e3b6e29a8a8e
+checksum: b2085be7d1368749f7002ea62bd254cb4fc5bfa7ece3330bff438b384c54106c
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -24,13 +24,13 @@ A full-width framed panel that presents a product scene (a console mock or a dia
 
 ## When NOT to use
 
-- For a screenshot with copy beside it — use `MediaSplitSection`.
-- For code — use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`.
+- For a screenshot with copy beside it: use `MediaSplitSection`.
+- For code: use `FeatureScrollSection` (a step with `code`) or `CliTerminalSection`.
 
 ## Related
 
-- `ConsoleMockup` — the console scenes it frames.
-- `ToggleGroup` — the tab control.
+- `ConsoleMockup`: the console scenes it frames.
+- `ToggleGroup`: the tab control.
 - `Texture`, `RegistrationFrame`, `ModuleHeader`.
 
 ## Best practices
@@ -152,8 +152,8 @@ None of its own; `Texture` stops under reduced motion.
 
 ## Examples
 
-- Default — a console scene with two tabs.
-- Diagram — `variant="diagram"` with a diagram at its own height.
+- Default: a console scene with two tabs.
+- Diagram: `variant="diagram"` with a diagram at its own height.
 
 ## Constraints — DO NOT
 

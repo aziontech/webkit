@@ -46,7 +46,7 @@
       tabindex="-1"
       :data-testid="`${testId}__title`"
       :class="titleClass"
-      class="m-0 text-heading-2xs text-(--text-default) focus-ring"
+      class="m-0 text-heading-xs text-(--text-default) focus-ring"
     >
       <template v-if="plainTitle">{{ plainTitle }}</template>
       <MarkdownInline

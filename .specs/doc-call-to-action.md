@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: aa639a1141c3dcc16935f9829801b832d0b5d2cbffe4263aed34a2e6b5ff79da
+checksum: f1fb621d94deb68c9e752c76dc3bf2116ee2714fe40571fc00d69566853382ee
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -23,14 +23,14 @@ The closing offer of a documentation page, parked at the foot of the "On this pa
 
 ## When NOT to use
 
-- In the prose column — use `CallToAction` on marketing pages or a `DocCard` link in docs.
+- In the prose column: use `CallToAction` on marketing pages or a `DocCard` link in docs.
 - More than once per page.
 
 ## Related
 
-- `DocTableOfContents` — the rail it closes.
-- `RegistrationFrame` — the frame.
-- `CallToAction` — the marketing closing band.
+- `DocTableOfContents`: the rail it closes.
+- `RegistrationFrame`: the frame.
+- `CallToAction`: the marketing closing band.
 
 ## Best practices
 
@@ -129,9 +129,9 @@ _none_
 
 ## Examples
 
-- Default — headline, copy and one action.
-- Two actions — Start for free and Talk to sales.
-- Markdown — a `<CallToAction>` tag with its copy between the tags rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Default: headline, copy and one action.
+- Two actions: Start for free and Talk to sales.
+- Markdown: a `<CallToAction>` tag with its copy between the tags rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

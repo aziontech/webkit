@@ -1,4 +1,20 @@
 export const INPUT_TERMS = {
+  'color-swatch-picker': [
+    'color picker',
+    'colour picker',
+    'accent color',
+    'color swatches',
+    'seletor de cor',
+    'selector de color'
+  ],
+  'theme-picker': [
+    'appearance',
+    'theme preferences',
+    'interface theme',
+    'aparência',
+    'apariencia',
+    'light dark system'
+  ],
   checkbox: ['check box', 'caixa de seleção', 'casilla de verificación', 'casilla'],
   input: [
     'text input',

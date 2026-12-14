@@ -63,7 +63,7 @@
     'data-[link]:text-(--text-default) data-[link]:no-underline data-[link]:outline-none data-[link]:focus-ring-offset'
 
   const HEADER_CLASS =
-    'group flex min-h-14 shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) ' +
+    'group flex min-h-14 shrink-0 items-center justify-between gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-default) ' +
     '[&:has(+:empty:not([data-padded]))]:border-b-0 ' +
     'px-(--spacing-md) py-(--spacing-sm)'
 </script>
@@ -116,7 +116,7 @@
 
     <footer
       v-if="hasFooterSlot()"
-      class="flex min-h-14 shrink-0 items-center justify-center gap-(--spacing-sm) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="flex min-h-14 shrink-0 items-center justify-center gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
       :data-testid="`${testId}__footer`"
     >
       <slot name="footer" />

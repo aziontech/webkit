@@ -15,13 +15,13 @@
   "A layout whose `<main>` (or other main landmark) carries the `id` the link targets (`main` by default)."
  ],
  "avoidWhen": [
-  "A link inside content that should always be visible → use `link`.",
-  "Jumping between sections of one page (an in-page table of contents) → use `link` with a `#hash` `href`.",
+  "A link inside content that should always be visible: use `link`.",
+  "Jumping between sections of one page (an in-page table of contents): use `link` with a `#hash` `href`.",
   "A page with no repeated block before its content (a bare sign-in form) gains nothing from one; do not add it there."
  ],
  "related": [
-  "`link` — the always-visible navigation link; use it for any visible jump.",
-  "`console-layout`, `site-layout`, `doc-layout` — the page shells that render the main landmark the skip link targets."
+  "`link`: the always-visible navigation link; use it for any visible jump.",
+  "`console-layout`, `site-layout`, `doc-layout`: the page shells that render the main landmark the skip link targets."
  ],
  "bestPractices": [
   "Render one skip link per page, as the first element inside the shell, before the header; do not wrap it in `nav` or move it into the header.",
