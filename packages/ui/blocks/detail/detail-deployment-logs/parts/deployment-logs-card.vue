@@ -1,13 +1,11 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import LogViewer, {
     type LogViewerStep,
     type LogViewerStepStatus,
     type LogViewerStepsView
   } from '@aziontech/ui/log-viewer'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
@@ -18,18 +16,23 @@
     status: { severity: StatusIndicatorSeverity; label: string }
     /** How long the run took. */
     duration: string
-    /** The steps of the run; left empty, the card reads not started. */
+    /** The steps of the run; left empty, the log has no lines yet. */
     steps: LogViewerStep[]
+    /** The run waits for a runner, so the empty log shows its loading state. */
+    queued?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
 
-  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), {
+    queued: false,
+    labels: () => ({})
+  })
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
   const stepTags = computed<
-    Partial<Record<LogViewerStepStatus, { label: string; severity: TagSeverity }>>
+    Partial<Record<LogViewerStepStatus, { label: string; severity: StatusIndicatorSeverity }>>
   >(() => ({
     error: { label: copy.value.stepFailed, severity: 'danger' },
     skipped: { label: copy.value.stepSkipped, severity: 'neutral' }
@@ -41,6 +44,7 @@
   ])
 
   const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
+  const running = computed(() => props.steps.some((step) => step.status === 'running'))
 
   const logViewer = ref<LogViewerStepsView>('phased')
   const openStep = ref((failedStep.value ?? props.steps.at(-1))?.id)
@@ -67,7 +71,7 @@
           class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)"
         >
           <StatusIndicator
-            v-if="failedStep"
+            v-if="failedStep || !duration"
             v-bind="status"
           />
           <span
@@ -86,31 +90,31 @@
     </template>
 
     <template #default>
-      <div
+      <LogViewer
         v-if="!steps.length"
-        class="py-(--spacing-xl)"
+        :lines="[]"
+        :bordered="false"
+        :copyable="false"
+        :loading="queued"
+        :loading-label="copy.waitingForRunner"
       >
-        <EmptyState
-          icon="az az-clock"
-          :title="copy.queuedTitle"
-          :description="copy.queuedDescription"
-        />
-      </div>
+        <LogViewer.Content />
+      </LogViewer>
       <LogViewer.Steps
         v-else
         v-model:view="logViewer"
         v-model:open-step="openStep"
         :steps="steps"
         :view-switch="false"
+        :progress="running"
       >
         <template
           v-if="failedStep"
           #step-meta="{ step }"
         >
-          <Tag
+          <StatusIndicator
             v-if="stepTags[step.status]"
             v-bind="stepTags[step.status]"
-            size="small"
           />
         </template>
         <template

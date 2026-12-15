@@ -2,7 +2,8 @@
   import Alert from '@aziontech/ui/alert'
   import LogViewer, { type LogViewerStep, type LogViewerStepsView } from '@aziontech/ui/log-viewer'
   import Skeleton from '@aziontech/ui/skeleton'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from './deployment-logs-copy'
@@ -151,7 +152,7 @@
           class="flex flex-wrap items-center gap-(--spacing-sm)"
         >
           <span class="flex shrink-0 whitespace-nowrap">
-            <Tag
+            <StatusIndicator
               :label="failedStep ? copy.failedAt(failedStep.title) : copy.completed"
               :severity="failedStep ? 'danger' : 'success'"
             />
@@ -165,10 +166,9 @@
       </div>
     </template>
     <template #step-meta="{ step }">
-      <Tag
+      <StatusIndicator
         v-if="stepTags[step.status]"
         v-bind="stepTags[step.status]"
-        size="small"
       />
     </template>
     <template
