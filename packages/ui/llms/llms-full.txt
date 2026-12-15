@@ -3661,12 +3661,14 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
+- Apply Reduce motion across the whole app once it is saved, not only on this page.
 
 ## Don't
 
 - Don't add a highlights card, a large cover picture or organization directory widgets to the overview.
 - Don't let the user change a password or turn off multi-factor when the organization manages them.
 - Don't fake a save with a timer; persist on `@save`.
+- Don't drop the Reduce motion switch because the system setting exists: some people want less motion in the console only.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
 - Don't put an editable field in the rail; it shows saved values only.
