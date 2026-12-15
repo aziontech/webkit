@@ -109,197 +109,199 @@
 <template>
   <div
     data-block="view/view-marketplace"
-    class="layout-boundary"
+    class="relative flex flex-1 flex-col"
   >
-    <div class="layout-column-form flex min-h-full flex-col">
-      <PageHeader
-        :title="copy.configureTitle"
-        :description="copy.configureDescription"
-      >
-        <template #breadcrumbs>
-          <nav :aria-label="copy.breadcrumb">
-            <Link
-              href="/marketplace/waiting-room"
-              :label="copy.backToWaitingRoom"
-              size="medium"
-            />
-          </nav>
-        </template>
-      </PageHeader>
-
-      <form
-        ref="formEl"
-        class="layout-section-start flex min-w-0 flex-col pb-(--layout-boundary-end)"
-        novalidate
-        :aria-label="copy.settingsAriaLabel"
-        @submit.prevent="save"
-      >
-        <Alert
-          v-if="Object.keys(errors).length"
-          severity="danger"
-          class="mb-(--layout-group-gap)"
-          :label="copy.settingsInvalid"
-        />
-
-        <SettingsGroup
-          :label="copy.queue"
-          :hint="copy.queueHint"
-          anchor="queue"
+    <div class="layout-boundary">
+      <div class="layout-column-form flex min-h-full flex-col">
+        <PageHeader
+          :title="copy.configureTitle"
+          :description="copy.configureDescription"
         >
-          <Card :padded="false">
-            <template #default>
-              <Item.List>
-                <SettingsRow
-                  :title="copy.queueVisitors"
-                  :description="copy.queueVisitorsDescription"
-                  variant="compact"
-                >
-                  <Switch
-                    v-model="form.enabled"
-                    :aria-label="copy.queueVisitors"
-                    :disabled="saving"
-                  />
-                </SettingsRow>
-                <SettingsRow
-                  :title="copy.capacity"
-                  required
-                  :description="copy.capacityDescription"
-                >
-                  <div class="flex w-full flex-col gap-(--spacing-xs)">
-                    <Input
-                      :id="capacityId"
-                      v-model="form.capacity"
-                      size="large"
-                      class="w-full"
-                      inputmode="numeric"
-                      autocomplete="off"
-                      :aria-label="copy.capacity"
-                      required
-                      :invalid="Boolean(errors.capacity)"
-                      :aria-describedby="errors.capacity ? `${capacityId}-error` : undefined"
-                      :disabled="saving || !form.enabled"
-                    />
-                    <FieldError
-                      v-if="errors.capacity"
-                      :id="`${capacityId}-error`"
-                      >{{ errors.capacity }}</FieldError
-                    >
-                  </div>
-                </SettingsRow>
-                <SettingsRow
-                  :title="copy.queueTitle"
-                  required
-                  :description="copy.queueTitleDescription"
-                >
-                  <div class="flex w-full flex-col gap-(--spacing-xs)">
-                    <Input
-                      :id="titleId"
-                      v-model="form.title"
-                      size="large"
-                      class="w-full"
-                      autocomplete="off"
-                      :aria-label="copy.queueTitle"
-                      required
-                      :invalid="Boolean(errors.title)"
-                      :aria-describedby="errors.title ? `${titleId}-error` : undefined"
-                      :disabled="saving || !form.enabled"
-                    />
-                    <FieldError
-                      v-if="errors.title"
-                      :id="`${titleId}-error`"
-                      >{{ errors.title }}</FieldError
-                    >
-                  </div>
-                </SettingsRow>
-              </Item.List>
-            </template>
-          </Card>
-        </SettingsGroup>
-
-        <SettingsGroup
-          :label="copy.sessions"
-          :hint="copy.sessionsHint"
-          anchor="sessions"
-        >
-          <Card :padded="false">
-            <template #default>
-              <Item.List>
-                <SettingsRow
-                  :title="copy.sessionLength"
-                  :description="copy.sessionLengthDescription"
-                >
-                  <Select
-                    v-model="form.session"
-                    size="large"
-                    class="w-full"
-                    :disabled="saving || !form.enabled"
-                  >
-                    <Select.Trigger
-                      class="w-full"
-                      :aria-label="copy.sessionLength"
-                    />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in sessionOptions"
-                        :key="option.value"
-                        :value="option.value"
-                        >{{ option.label }}</Select.Item
-                      >
-                    </Select.Content>
-                  </Select>
-                </SettingsRow>
-              </Item.List>
-            </template>
-          </Card>
-        </SettingsGroup>
-      </form>
-
-      <Transition
-        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
-        enter-from-class="translate-y-2 opacity-0"
-        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-        leave-to-class="translate-y-2 opacity-0"
-      >
-        <SaveBar
-          v-if="dirty || saving"
-          shortcut="meta+s"
-          @save="onSaveShortcut"
-        >
-          {{ copy.unsavedChanges }}
-          <template #actions>
-            <Button
-              type="button"
-              :label="copy.discard"
-              variant="outline"
-              size="medium"
-              :disabled="saving"
-              @click="discard"
-            />
-            <Button
-              type="button"
-              variant="primary"
-              size="medium"
-              :loading="saving"
-              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-              @click="save"
-            >
-              {{ copy.save }}
-              <span
-                v-if="shortcutsEnabled"
-                class="pointer-coarse:hidden"
-                aria-hidden="true"
-                data-testid="shortcut-hint"
-              >
-                <Kbd
-                  meta
-                  size="small"
-                  >S</Kbd
-                >
-              </span>
-            </Button>
+          <template #breadcrumbs>
+            <nav :aria-label="copy.breadcrumb">
+              <Link
+                href="/marketplace/waiting-room"
+                :label="copy.backToWaitingRoom"
+                size="medium"
+              />
+            </nav>
           </template>
-        </SaveBar>
-      </Transition>
+        </PageHeader>
+
+        <form
+          ref="formEl"
+          class="layout-section-start flex min-w-0 flex-col pb-(--layout-boundary-end)"
+          novalidate
+          :aria-label="copy.settingsAriaLabel"
+          @submit.prevent="save"
+        >
+          <Alert
+            v-if="Object.keys(errors).length"
+            severity="danger"
+            class="mb-(--layout-group-gap)"
+            :label="copy.settingsInvalid"
+          />
+
+          <SettingsGroup
+            :label="copy.queue"
+            :hint="copy.queueHint"
+            anchor="queue"
+          >
+            <Card :padded="false">
+              <template #default>
+                <Item.List>
+                  <SettingsRow
+                    :title="copy.queueVisitors"
+                    :description="copy.queueVisitorsDescription"
+                    variant="compact"
+                  >
+                    <Switch
+                      v-model="form.enabled"
+                      :aria-label="copy.queueVisitors"
+                      :disabled="saving"
+                    />
+                  </SettingsRow>
+                  <SettingsRow
+                    :title="copy.capacity"
+                    required
+                    :description="copy.capacityDescription"
+                  >
+                    <div class="flex w-full flex-col gap-(--spacing-xs)">
+                      <Input
+                        :id="capacityId"
+                        v-model="form.capacity"
+                        size="large"
+                        class="w-full"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        :aria-label="copy.capacity"
+                        required
+                        :invalid="Boolean(errors.capacity)"
+                        :aria-describedby="errors.capacity ? `${capacityId}-error` : undefined"
+                        :disabled="saving || !form.enabled"
+                      />
+                      <FieldError
+                        v-if="errors.capacity"
+                        :id="`${capacityId}-error`"
+                        >{{ errors.capacity }}</FieldError
+                      >
+                    </div>
+                  </SettingsRow>
+                  <SettingsRow
+                    :title="copy.queueTitle"
+                    required
+                    :description="copy.queueTitleDescription"
+                  >
+                    <div class="flex w-full flex-col gap-(--spacing-xs)">
+                      <Input
+                        :id="titleId"
+                        v-model="form.title"
+                        size="large"
+                        class="w-full"
+                        autocomplete="off"
+                        :aria-label="copy.queueTitle"
+                        required
+                        :invalid="Boolean(errors.title)"
+                        :aria-describedby="errors.title ? `${titleId}-error` : undefined"
+                        :disabled="saving || !form.enabled"
+                      />
+                      <FieldError
+                        v-if="errors.title"
+                        :id="`${titleId}-error`"
+                        >{{ errors.title }}</FieldError
+                      >
+                    </div>
+                  </SettingsRow>
+                </Item.List>
+              </template>
+            </Card>
+          </SettingsGroup>
+
+          <SettingsGroup
+            :label="copy.sessions"
+            :hint="copy.sessionsHint"
+            anchor="sessions"
+          >
+            <Card :padded="false">
+              <template #default>
+                <Item.List>
+                  <SettingsRow
+                    :title="copy.sessionLength"
+                    :description="copy.sessionLengthDescription"
+                  >
+                    <Select
+                      v-model="form.session"
+                      size="large"
+                      class="w-full"
+                      :disabled="saving || !form.enabled"
+                    >
+                      <Select.Trigger
+                        class="w-full"
+                        :aria-label="copy.sessionLength"
+                      />
+                      <Select.Content>
+                        <Select.Item
+                          v-for="option in sessionOptions"
+                          :key="option.value"
+                          :value="option.value"
+                          >{{ option.label }}</Select.Item
+                        >
+                      </Select.Content>
+                    </Select>
+                  </SettingsRow>
+                </Item.List>
+              </template>
+            </Card>
+          </SettingsGroup>
+        </form>
+      </div>
     </div>
+
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
+    >
+      <SaveBar
+        v-if="dirty || saving"
+        shortcut="meta+s"
+        @save="onSaveShortcut"
+      >
+        {{ copy.unsavedChanges }}
+        <template #actions>
+          <Button
+            type="button"
+            :label="copy.discard"
+            variant="outline"
+            size="medium"
+            :disabled="saving"
+            @click="discard"
+          />
+          <Button
+            type="button"
+            variant="primary"
+            size="medium"
+            :loading="saving"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+            @click="save"
+          >
+            {{ copy.save }}
+            <span
+              v-if="shortcutsEnabled"
+              class="pointer-coarse:hidden"
+              aria-hidden="true"
+              data-testid="shortcut-hint"
+            >
+              <Kbd
+                meta
+                size="small"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
   </div>
 </template>

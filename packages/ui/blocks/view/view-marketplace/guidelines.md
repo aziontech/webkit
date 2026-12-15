@@ -43,9 +43,9 @@ When `status` is `no-match`, the grid gives way to a medium `EmptyState` with th
 
 A large right `Drawer` over the catalog, so the list, the filter and the scroll stay put. `v-model:activeKey` holds the id of the open integration (empty is closed); an app that wants a URL per integration binds it to the route. The drawer opens with focus on its title block (marked `data-autofocus` with `tabindex="-1"`), so the body stays scrolled to its top, and closing it returns focus to the tile.
 
-### G. Drawer header — `Tag`, `StatusIndicator`, `Button`, `DropdownMenu` (required)
+### G. Drawer header — `StatusIndicator`, `Button`, `DropdownMenu` (required)
 
-`PanelHeader` holds, at the start, the logo square, the name as `DrawerTitle` with the state beside it, and "by" the publisher; at the end, the actions, which wrap under the title when the panel is narrow; then the drawer's own close button. The state is always text: an `Available` neutral `Tag`, `Installing on <application>` as a loading `StatusIndicator`, `Installed` as a success `Tag`, or `Installed everywhere` once no application is left. The actions follow it, one primary at a time:
+`PanelHeader` holds, at the start, the logo square, the name as `DrawerTitle` with the state beside it, and "by" the publisher; at the end, the actions, which wrap under the title when the panel is narrow; then the drawer's own close button. The state is always a `StatusIndicator`: `Available` (neutral), `Installing on <application>` (loading), `Installed` (success), or `Installed everywhere` once no application is left. The actions follow it, one primary at a time:
 
 | State                          | Actions                                                                          |
 | ------------------------------ | -------------------------------------------------------------------------------- |

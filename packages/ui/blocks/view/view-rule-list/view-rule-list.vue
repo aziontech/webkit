@@ -6,16 +6,12 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
-  import {
-    type FilteringProperty,
-    matchesQuery,
-    type PropertyFilterQuery
-  } from '@aziontech/ui/use-collection'
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRuleListAnnouncement } from './composables/use-rule-list-announcement'
   import { useRuleListDraft } from './composables/use-rule-list-draft'
+  import { emptyRuleFilter, useRuleListFilter } from './composables/use-rule-list-filter'
   import { useRuleListPosition } from './composables/use-rule-list-position'
   import { useRuleListReorder } from './composables/use-rule-list-reorder'
   import {
@@ -166,49 +162,13 @@
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
-  const emptyFilter = (text = ''): PropertyFilterQuery => ({
-    tokens: text.trim() ? [{ operator: ':', value: text.trim() }] : [],
-    operation: 'and'
-  })
-  const query = ref<PropertyFilterQuery>(emptyFilter(props.defaultSearch))
-  const clearFilters = () => {
-    query.value = emptyFilter()
-  }
-  const filterProperties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: copy.value.fieldName },
-    { key: 'description', label: copy.value.fieldDescription },
-    {
-      key: 'author',
-      label: copy.value.fieldAuthor,
-      options: [...new Set(source.value.map((rule) => rule.author))]
-        .sort((a, b) => a.localeCompare(b))
-        .map((value) => ({ value, label: value }))
-    },
-    ...(props.showStatus
-      ? [
-          {
-            key: 'status',
-            label: copy.value.fieldStatus,
-            options: [
-              { value: 'Active', label: copy.value.active },
-              { value: 'Inactive', label: copy.value.inactive }
-            ]
-          }
-        ]
-      : [])
-  ])
-  const searching = computed(
-    () =>
-      query.value.tokens.length > 0 ||
-      (query.value.groups ?? []).some((group) => group.tokens.length)
+  const query = ref(emptyRuleFilter(props.defaultSearch))
+  const { filterProperties, searching, clearFilters, matches } = useRuleListFilter(
+    query,
+    source,
+    copy,
+    () => props.showStatus
   )
-  const matches = (item: RuleListRule) =>
-    matchesQuery(
-      { ...item, status: item.active ? 'Active' : 'Inactive' },
-      query.value,
-      filterProperties.value,
-      ['name', 'description', 'author']
-    )
 
   const openPhases = ref<string[]>(PHASES.value.map((item) => item.value))
   watch(
@@ -315,133 +275,138 @@
 </script>
 
 <template>
-  <component
-    :is="scrollable ? ScrollArea : 'div'"
-    v-bind="scrollable ? { ariaLabel: copy.title, fade: true } : {}"
+  <div
     data-block="view/view-rule-list"
-    class="layout-boundary flex flex-1 flex-col"
+    class="relative flex flex-1 flex-col"
     :class="scrollable && 'h-full min-h-0'"
   >
-    <div class="layout-column flex min-h-full flex-1 flex-col">
-      <PageHeader
-        :title="copy.title"
-        :description="pageDescription(subject, copy, readonly || !showStatus)"
-        size="small"
-      >
-        <template
-          v-if="readonly"
-          #meta
+    <component
+      :is="scrollable ? ScrollArea : 'div'"
+      v-bind="scrollable ? { ariaLabel: copy.title, fade: true } : {}"
+      class="layout-boundary flex flex-1 flex-col"
+      :class="scrollable && 'min-h-0'"
+    >
+      <div class="layout-column flex min-h-full flex-1 flex-col">
+        <PageHeader
+          :title="copy.title"
+          :description="pageDescription(subject, copy, readonly || !showStatus)"
+          size="small"
         >
-          <Tag
-            :label="copy.readonlyTag"
-            icon="az az-lock"
-            severity="neutral"
-            size="small"
-          />
-        </template>
-        <template #actions>
-          <Button
-            :label="copy.documentation"
-            :aria-label="copy.documentationAriaLabel"
-            icon="az az-book"
-            variant="outline"
-            size="medium"
-            href="https://example.com/docs/rules"
-            target="_blank"
-          />
-          <Button
-            v-if="!readonly"
-            :label="copy.addRule"
-            icon="az az-plus"
-            variant="outline"
-            size="medium"
-            :disabled="loading || loadFailed"
-            @click="(event: MouseEvent) => emit('create', event)"
-          />
-        </template>
-      </PageHeader>
-
-      <section
-        ref="listEl"
-        tabindex="-1"
-        class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
-        :aria-label="copy.listAriaLabel"
-      >
-        <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
-          <div class="flex min-w-0 grow">
-            <PropertyFilter
-              v-model:query="query"
-              :properties="filterProperties"
-              :show-clear="false"
-              :disabled="loading || loadFailed"
-              :placeholder="copy.filterPlaceholder"
-              :aria-label="copy.filterAriaLabel"
-              class="w-full"
+          <template
+            v-if="readonly"
+            #meta
+          >
+            <Tag
+              :label="copy.readonlyTag"
+              icon="az az-lock"
+              severity="neutral"
+              size="small"
             />
+          </template>
+          <template #actions>
+            <Button
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
+              icon="az az-book"
+              variant="outline"
+              size="medium"
+              href="https://example.com/docs/rules"
+              target="_blank"
+            />
+            <Button
+              v-if="!readonly"
+              :label="copy.addRule"
+              icon="az az-plus"
+              variant="outline"
+              size="medium"
+              :disabled="loading || loadFailed"
+              @click="(event: MouseEvent) => emit('create', event)"
+            />
+          </template>
+        </PageHeader>
+
+        <section
+          ref="listEl"
+          tabindex="-1"
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
+          :aria-label="copy.listAriaLabel"
+        >
+          <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+            <div class="flex min-w-0 grow">
+              <PropertyFilter
+                v-model:query="query"
+                :properties="filterProperties"
+                :show-clear="false"
+                :disabled="loading || loadFailed"
+                :placeholder="copy.filterPlaceholder"
+                :aria-label="copy.filterAriaLabel"
+                class="w-full"
+              />
+            </div>
           </div>
-        </div>
 
-        <Alert
-          v-if="loadFailed"
-          key="load-error"
-          severity="danger"
-          :label="error"
-          :action-label="copy.retry"
-          @action="(event: MouseEvent) => emit('retry', event)"
-        />
-        <Alert
-          v-else-if="readonly"
-          key="readonly"
-          severity="info"
-          icon="az az-lock"
-          :label="readonlyReason || copy.readonlyNotice"
-        />
-        <Alert
-          v-else-if="searching"
-          key="searching"
-          severity="info"
-          :label="copy.searchingNotice"
-        />
+          <Alert
+            v-if="loadFailed"
+            key="load-error"
+            severity="danger"
+            :label="error"
+            :action-label="copy.retry"
+            @action="(event: MouseEvent) => emit('retry', event)"
+          />
+          <Alert
+            v-else-if="readonly"
+            key="readonly"
+            severity="info"
+            icon="az az-lock"
+            :label="readonlyReason || copy.readonlyNotice"
+          />
+          <Alert
+            v-else-if="searching"
+            key="searching"
+            severity="info"
+            :label="copy.searchingNotice"
+          />
 
-        <RulePhasesCard
-          v-if="!loadFailed"
-          v-model:open="openPhases"
-          :groups="groups"
-          :subject="subject"
-          :columns="columns"
-          :loading="loading"
-          :saving="saving"
-          :narrow="narrow"
-          :searching="searching"
-          :empty="noRules"
-          :readonly="readonly"
-          :reorder="reorder"
-          :positioning="positioning"
-          :labels="labels"
-          @edit="(event, rule) => emit('edit', event, rule)"
-          @create="(event, phase) => emit('create', event, phase)"
-          @set-active="setActive"
-          @clear-filters="clearFilters"
-        />
-      </section>
+          <RulePhasesCard
+            v-if="!loadFailed"
+            v-model:open="openPhases"
+            :groups="groups"
+            :subject="subject"
+            :columns="columns"
+            :loading="loading"
+            :saving="saving"
+            :narrow="narrow"
+            :searching="searching"
+            :empty="noRules"
+            :readonly="readonly"
+            :reorder="reorder"
+            :positioning="positioning"
+            :labels="labels"
+            @edit="(event, rule) => emit('edit', event, rule)"
+            @create="(event, phase) => emit('create', event, phase)"
+            @set-active="setActive"
+            @clear-filters="clearFilters"
+          />
+        </section>
+      </div>
+    </component>
 
-      <Transition
-        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
-        enter-from-class="translate-y-2 opacity-0"
-        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-        leave-to-class="translate-y-2 opacity-0"
-      >
-        <RuleListSaveBar
-          v-if="(dirty || saving) && !readonly"
-          :change-count="changeCount"
-          :saving="saving"
-          :labels="labels"
-          @discard="discard"
-          @review="openReview"
-          @shortcut="onSaveShortcut"
-        />
-      </Transition>
-    </div>
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
+    >
+      <RuleListSaveBar
+        v-if="(dirty || saving) && !readonly"
+        :change-count="changeCount"
+        :saving="saving"
+        :labels="labels"
+        @discard="discard"
+        @review="openReview"
+        @shortcut="onSaveShortcut"
+      />
+    </Transition>
 
     <RuleListLeaveDialog :guard="leave" />
     <RuleReviewDialog
@@ -454,5 +419,5 @@
       :labels="labels"
       @save="save"
     />
-  </component>
+  </div>
 </template>
