@@ -8,7 +8,6 @@
     type PropertyFilterQuery,
     type PropertyFilterToken
   } from '../../../composables/use-collection/lib/property-filter'
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import FieldError from '../../input/field/field-error/field-error.vue'
@@ -184,13 +183,7 @@
     describedByOf(attrs['aria-describedby'], showError.value ? errorId : '')
   )
 
-  usePropertyFilterFocusShortcut({ field: () => fieldEl.value, disabled: () => props.disabled, t })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const keyshortcuts = computed<string | undefined>(() => {
-    if (!shortcutsEnabled.value || props.disabled) return undefined
-    const own = attrs['aria-keyshortcuts']
-    return typeof own === 'string' && own ? `/ ${own}` : '/'
-  })
+  const { keys } = usePropertyFilterFocusShortcut({ fieldEl, disabled: () => props.disabled, t })
 
   const suggestions = computed(() =>
     capSuggestions(isQuery.value ? queryState.suggestions.value : draftState.suggestions.value)
@@ -281,7 +274,7 @@
           ariaLabel || (isQuery ? t('propertyFilter.queryLabel') : t('propertyFilter.label'))
         "
         :aria-describedby="describedBy"
-        :aria-keyshortcuts="keyshortcuts"
+        :aria-keyshortcuts="keys"
         :placeholder="
           placeholder ||
           (isQuery ? t('propertyFilter.queryPlaceholder') : t('propertyFilter.placeholder'))
