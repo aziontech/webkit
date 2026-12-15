@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableExposed
@@ -22,14 +23,13 @@
   import FileRowActions from './view-file-browser-file-row-actions.vue'
   import FolderEmpty from './view-file-browser-folder-empty.vue'
   import FolderErrorCard from './view-file-browser-folder-error-card.vue'
-  import FolderSearchRow from './view-file-browser-folder-search-row.vue'
-  import MoveDialog from './view-file-browser-move-dialog.vue'
+  import MoveDrawer from './view-file-browser-move-drawer.vue'
   import MoveSelectionBar from './view-file-browser-move-selection-bar.vue'
   import NewFolderDrawer from './view-file-browser-new-folder-drawer.vue'
   import PageDropZone from './view-file-browser-page-drop-zone.vue'
   import PathHeader from './view-file-browser-path-header.vue'
   import TransferCard from './view-file-browser-transfer-card.vue'
-  import UploadDialog from './view-file-browser-upload-dialog.vue'
+  import UploadDrawer from './view-file-browser-upload-drawer.vue'
 
   /** Whether an entry is a folder or a file. */
   export type FileBrowserEntryKind = 'folder' | 'file'
@@ -259,7 +259,7 @@
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
 
-  const { filterProperties, filtered, filteredRows } = useFileFilter(query, sortedRows, copy)
+  const { filtered, filteredRows, propertyFilterProps } = useFileFilter(query, sortedRows, copy)
   const hasListedRows = computed(() => filteredRows.value.some((row) => row.kind !== 'parent'))
   const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
 </script>
@@ -293,14 +293,15 @@
         class="layout-section-start relative flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
       >
         <div ref="controlsEl">
-          <FolderSearchRow
-            v-model:query="query"
-            :properties="filterProperties"
+          <CollectionControls
+            :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
+            :label="copy.filterAriaLabel"
             :loading="loading"
-            :exportable="!!tableEl && !error"
             :disabled="!!error"
-            :labels="labels"
+            :show-clear="false"
+            :download-scope="tableEl ? 'filtered' : 'none'"
+            preferences-type="menus"
             @refresh="refresh"
             @download="tableEl?.exportCsv({ filename: 'files.csv' })"
           />
@@ -426,7 +427,7 @@
       :labels="labels"
       @confirm="confirmDelete"
     />
-    <UploadDialog
+    <UploadDrawer
       v-model:open="uploadOpen"
       :upload-mode="uploadMode"
       :labels="labels"
@@ -443,7 +444,7 @@
       :labels="labels"
       @create="(event, name) => emit('create-folder', event, { name, path })"
     />
-    <MoveDialog
+    <MoveDrawer
       v-model:open="moveOpen"
       :moving="moving"
       :labels="labels"

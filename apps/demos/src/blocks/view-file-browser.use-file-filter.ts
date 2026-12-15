@@ -1,4 +1,5 @@
 import {
+  type CollectionPropertyFilterProps,
   type FilteringProperty,
   matchesQuery,
   type PropertyFilterQuery
@@ -12,6 +13,7 @@ export interface UseFileFilterReturn {
   filterProperties: ComputedRef<FilteringProperty[]>
   filtered: ComputedRef<boolean>
   filteredRows: ComputedRef<FileRow[]>
+  propertyFilterProps: ComputedRef<CollectionPropertyFilterProps>
 }
 
 export const fileFilterOf = (text = ''): PropertyFilterQuery => ({
@@ -54,5 +56,15 @@ export function useFileFilter(
   const filteredRows = computed(() =>
     filtered.value ? toValue(rows).filter(matches) : toValue(rows)
   )
-  return { filterProperties, filtered, filteredRows }
+  const propertyFilterProps = computed<CollectionPropertyFilterProps>(() => ({
+    query: query.value,
+    properties: filterProperties.value,
+    totalCount: filteredRows.value.filter((row) => row.kind !== 'parent').length,
+    showOperations: true,
+    freeText: true,
+    'onUpdate:query': (next: PropertyFilterQuery) => {
+      query.value = next
+    }
+  }))
+  return { filterProperties, filtered, filteredRows, propertyFilterProps }
 }

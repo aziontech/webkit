@@ -55,7 +55,7 @@ export function queryOfModels({
 
 export function modelsOfQuery(
   query: PropertyFilterQuery,
-  period: EventsExplorerFilters['period'],
+  period: EventsExplorerFilters['period'] | undefined,
   valueOf: (id: string, text: string) => FilterMenuValue
 ): EventFilterModels {
   const filters: EventsExplorerFilters = period ? { period } : {}

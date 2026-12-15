@@ -29,7 +29,7 @@ export const statusLabel = (copy: TicketInboxCopy, status: TicketInboxStatus) =>
     Solved: copy.statusSolved
   })[status]
 
-export const statusOptionsOf = (copy: TicketInboxCopy) =>
+const statusOptionsOf = (copy: TicketInboxCopy) =>
   TICKET_STATUSES.map((value) => ({ value, label: statusLabel(copy, value) }))
 
 const PRIORITY_RANK: Record<PriorityTagPriority, number> = {
@@ -40,7 +40,7 @@ const PRIORITY_RANK: Record<PriorityTagPriority, number> = {
   none: 4
 }
 
-export const priorityOptionsOf = (copy: TicketInboxCopy) => [
+const priorityOptionsOf = (copy: TicketInboxCopy) => [
   { value: 'urgent', label: copy.priorityUrgent },
   { value: 'high', label: copy.priorityHigh },
   { value: 'medium', label: copy.priorityMedium },
@@ -48,7 +48,7 @@ export const priorityOptionsOf = (copy: TicketInboxCopy) => [
   { value: 'none', label: copy.priorityNone }
 ]
 
-export const optionsOf = (values: string[]) =>
+const optionsOf = (values: string[]) =>
   [...new Set(values.filter(Boolean))].sort().map((value) => ({ value }))
 
 export const slaPaused = (ticket: TicketInboxTicket) =>

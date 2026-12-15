@@ -208,8 +208,6 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-question/lib/focus-left.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-question/parts/agent-question-choices.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-question/parts/agent-question-heading.vue";
-@source "../node_modules/@aziontech/ui/src/components/ai/agent-setup-card/agent-setup-card.vue";
-@source "../node_modules/@aziontech/ui/src/components/ai/agent-setup-card/lib/agents.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/artifact-canvas.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/parts/artifact-canvas-actions.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message-actions/chat-message-actions.vue";
@@ -608,6 +606,10 @@
 @source "../node_modules/@aziontech/ui/src/components/data/card-list/card-list.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/card-list/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-controls/collection-controls.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/lib/lazy-parts.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/lib/menus.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/parts/collection-controls-columns-menu.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/parts/collection-controls-view-settings.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-preferences/collection-preferences.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-preferences/lib/table-columns.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/composables/use-data-grid-cells.ts";

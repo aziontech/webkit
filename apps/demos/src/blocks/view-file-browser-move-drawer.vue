@@ -1,16 +1,17 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Combobox from '@aziontech/ui/combobox'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import FileSize from '@aziontech/ui/file-size'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
     toAriaKeyshortcuts,
@@ -21,6 +22,7 @@
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from './view-file-browser.file-browser-copy'
   import { destinationProblem, type FileRow, normalizeDestination } from './view-file-browser.file-rows'
+  import FileLeaveDialog from './view-file-browser-file-leave-dialog.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -60,11 +62,28 @@
     formatFileSize(props.moving.reduce((sum, item) => sum + item.bytes, 0))
   )
 
-  watch(open, (now) => {
-    if (!now) return
-    destination.value = ''
-    destinationError.value = ''
+  const guard = useLeaveGuard(() => destination.value, {
+    enabled: () => open.value,
+    onDiscard: () => {
+      destination.value = ''
+      destinationError.value = ''
+    }
   })
+
+  watch(
+    open,
+    (now) => {
+      if (!now) return
+      destination.value = ''
+      destinationError.value = ''
+      guard.commit()
+    },
+    { immediate: true }
+  )
+
+  const onOpenChange = async (next: boolean) => {
+    if (next || (await guard.confirmLeave())) open.value = next
+  }
 
   const confirmMove = (event: Event) => {
     destinationError.value = destinationProblem(destination.value, props.path, copy.value)
@@ -75,7 +94,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => moveLabel.value,
-    group: copy.value.dialogShortcutGroup,
+    group: copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -83,17 +102,18 @@
 </script>
 
 <template>
-  <Dialog
-    v-model:open="open"
+  <Drawer
+    :open="open"
     size="medium"
+    @update:open="onOpenChange"
   >
-    <DialogContent>
+    <DrawerContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{ moveTitle }}</DialogTitle>
-          <DialogDescription>{{
+          <DrawerTitle>{{ moveTitle }}</DrawerTitle>
+          <DrawerDescription>{{
             copy.moveDescription(moving.length, movingSize, path || rootName)
-          }}</DialogDescription>
+          }}</DrawerDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -144,7 +164,7 @@
           :label="copy.cancel"
           variant="outline"
           size="medium"
-          @click="open = false"
+          @click="onOpenChange(false)"
         />
         <Button
           variant="primary"
@@ -161,6 +181,7 @@
           />
         </Button>
       </PanelFooter>
-    </DialogContent>
-  </Dialog>
+      <FileLeaveDialog :guard="guard" />
+    </DrawerContent>
+  </Drawer>
 </template>

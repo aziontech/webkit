@@ -1,4 +1,4 @@
-import { HOME_COPY, type HomeCopy, type HomeDefaultMetricId, metricCopy } from './dashboard-home.home-copy'
+import { type HomeCopy, type HomeDefaultMetricId, metricCopy } from './dashboard-home.home-copy'
 import type { HomeDashboardTile } from './dashboard-home.vue'
 
 /** The fixed part of one usage tile. */
@@ -15,5 +15,3 @@ const DEFAULT_TILES: { id: HomeDefaultMetricId; unit: string }[] = [
 
 export const homeMetricTiles = (copy: HomeCopy): HomeMetricDefinition[] =>
   DEFAULT_TILES.map((tile) => ({ ...tile, ...metricCopy(copy, tile.id) }))
-
-export const homeMetricDefinitions: HomeMetricDefinition[] = homeMetricTiles(HOME_COPY)

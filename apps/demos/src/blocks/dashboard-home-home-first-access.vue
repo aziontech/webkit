@@ -1,8 +1,4 @@
 <script setup lang="ts">
-  import AgentSetupCard, {
-    type AgentSetupCardAgentId,
-    type AgentSetupCardConnection
-  } from '@aziontech/ui/agent-setup-card'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Illustration from '@aziontech/ui/illustration'
@@ -23,8 +19,6 @@
     domainAvailability?: HomeDashboardDomainAvailability
     /** The domain check is in flight. */
     checkingDomain?: boolean
-    /** What the app knows about the coding agent's first call. */
-    agentConnection?: AgentSetupCardConnection
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
@@ -32,7 +26,6 @@
   const props = withDefaults(defineProps<HomeFirstAccessProps>(), {
     domainAvailability: undefined,
     checkingDomain: false,
-    agentConnection: undefined,
     labels: () => ({})
   })
 
@@ -40,11 +33,7 @@
     'create-project': [event: MouseEvent]
     'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
-    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
-
-  const agentSetup = defineModel<boolean>('agentSetup', { required: true })
 
   const layout = useConsoleLayout({ optional: true })
 
@@ -136,13 +125,6 @@
           </template>
         </Card>
       </div>
-
-      <AgentSetupCard
-        v-model:open="agentSetup"
-        :connection="agentConnection"
-        @copy-command="(event, agent) => emit('copy-command', event, agent)"
-        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
-      />
     </div>
   </div>
 </template>

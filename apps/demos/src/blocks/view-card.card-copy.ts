@@ -5,7 +5,6 @@ export const CARD_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createApplication: 'Create application',
 
-  filterPlaceholder: 'Filter applications',
   filterAriaLabel: 'Filter applications',
   listAriaLabel: 'Applications',
   retry: 'Retry',
@@ -44,24 +43,6 @@ export const CARD_COPY = {
       vue: 'Vue',
       vuepress: 'VuePress'
     })[framework] ?? '',
-
-  columns: 'Columns',
-  toggleColumns: 'Toggle columns',
-  alwaysShown: 'Always shown',
-  viewSettings: 'View settings',
-  view: 'View',
-  viewList: 'List',
-  viewCards: 'Cards',
-  appearance: 'Appearance',
-  density: 'Density',
-  densityComfortable: 'Comfortable',
-  densityCompact: 'Compact',
-  columnLines: 'Column lines',
-  rowStripes: 'Row stripes',
-  wrapLines: 'Wrap lines',
-  resizableColumns: 'Resizable columns',
-  movableColumns: 'Movable columns',
-  resetColumns: 'Reset columns',
 
   emptyTitle: 'No applications yet',
   emptyDescription: 'Create an application to start serving traffic.',

@@ -2,9 +2,9 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import { computed, ref } from 'vue'
 
   import { CARD_COPY, type CardCopy } from './view-card.card-copy'
@@ -12,9 +12,7 @@
   import ApplicationCards from './view-card-application-cards.vue'
   import ApplicationTable from './view-card-application-table.vue'
   import ApplicationsNoMatch from './view-card-applications-no-match.vue'
-  import ColumnsMenu from './view-card-columns-menu.vue'
   import DeleteApplicationsDialog from './view-card-delete-applications-dialog.vue'
-  import ViewSettings from './view-card-view-settings.vue'
 
   /** How an application is serving. */
   export type CardViewApplicationStatus = 'Active' | 'Degraded' | 'Inactive'
@@ -86,8 +84,7 @@
     preferencesProps,
     status,
     selectedItems,
-    clearFilters,
-    setPreferences
+    clearFilters
   } = collection
 
   const deleteOpen = ref(false)
@@ -134,17 +131,18 @@
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
-          <header class="flex items-start gap-(--layout-group-gap)">
-            <div class="flex min-w-0 grow">
-              <PropertyFilter
-                v-bind="propertyFilterProps"
-                :show-clear="loading || propertyFilterProps.totalCount > 0"
-                :placeholder="copy.filterPlaceholder"
-                :aria-label="copy.filterAriaLabel"
-                :disabled="blocked"
-              />
-            </div>
-            <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+          <CollectionControls
+            :property-filter-props="propertyFilterProps"
+            :preferences-props="preferencesProps"
+            :label="copy.filterAriaLabel"
+            :disabled="blocked"
+            :show-clear="false"
+            :show-refresh="false"
+            :show-download="false"
+            preferences-type="menus"
+            show-view
+          >
+            <template #trailing>
               <DeleteApplicationsDialog
                 v-model:open="deleteOpen"
                 :selected-items="selectedItems"
@@ -152,22 +150,8 @@
                 :disabled="blocked"
                 @confirm="confirmDelete"
               />
-              <ColumnsMenu
-                :columns="preferencesProps.columns"
-                :model-value="preferencesProps.preferences.columns"
-                :labels="labels"
-                :disabled="blocked"
-                @update:model-value="(columns) => setPreferences({ columns })"
-              />
-              <ViewSettings
-                :preferences="preferencesProps.preferences"
-                :disabled="blocked"
-                :labels="labels"
-                @update:preferences="setPreferences"
-                @reset="setPreferences({ columns: undefined, columnWidths: undefined })"
-              />
-            </div>
-          </header>
+            </template>
+          </CollectionControls>
 
           <Alert
             v-if="error"

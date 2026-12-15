@@ -43,20 +43,20 @@ export const resourceColumnsOf = (copy: TableCopy, rows: RowShape): TableColumn[
     principal: true,
     hideable: false
   },
-  ...optional(has(rows, 'status'), {
+  ...optional<TableColumn>(has(rows, 'status'), {
     accessorKey: 'status',
     header: copy.columnStatus,
     sortable: true,
     minWidth: 104
   }),
   { accessorKey: 'id', header: copy.columnId, minWidth: 80, narrow: false },
-  ...optional(hasDomains(rows), {
+  ...optional<TableColumn>(hasDomains(rows), {
     accessorKey: 'domain',
     header: copy.columnDomains,
     grow: 2,
     narrow: false
   }),
-  ...optional(has(rows, 'modifiedAt'), {
+  ...optional<TableColumn>(has(rows, 'modifiedAt'), {
     accessorKey: 'modifiedAt',
     header: copy.columnModified,
     sortable: true,
