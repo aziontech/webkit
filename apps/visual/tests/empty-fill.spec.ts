@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { findShortEmptyStates } from './empty-fill'
-import { DOCS, label, type Mode, prepare, probedBlocks, query, settle } from './lib'
+import { DEMOS, DOCS, label, type Mode, prepare, probedBlocks, query, settle } from './lib'
 
 const MODE: Mode = { theme: 'light', width: 1280 }
 
@@ -17,6 +17,29 @@ const CENTRED_ON_PURPOSE: Record<string, string> = {
   'view/view-rule-list/no-match':
     'two phases stack their no-match tables inside Accordion panels that do not grow'
 }
+
+const DEMO_LISTS = [
+  '/app/resources',
+  '/app/workloads',
+  '/app/applications',
+  '/app/variables',
+  '/app/connectors',
+  '/app/custom-pages',
+  '/app/object-storage',
+  '/app/object-storage/web-app-assets',
+  '/app/sql-database',
+  '/app/waf-rules',
+  '/app/certificate-manager',
+  '/app/deployments',
+  '/app/network-lists',
+  '/app/marketplace',
+  '/app/settings/users',
+  '/app/settings/teams',
+  '/app/settings/tokens',
+  '/app/settings/sessions',
+  '/app/settings/activity',
+  '/app/settings/build-deployment'
+]
 
 async function expectFilledEmptyStates(page: Page) {
   const states = await page.evaluate(findShortEmptyStates)
@@ -40,6 +63,24 @@ for (const block of probedBlocks().filter((item) => !item.id.startsWith('page/')
       await expectFilledEmptyStates(page)
     })
   }
+}
+
+for (const path of DEMO_LISTS) {
+  test(`empty fill demo ${path} no match ${label(MODE)}`, async ({ page }) => {
+    await prepare(page, MODE)
+    await page.goto(`${DEMOS}${path}${query(MODE)}`)
+    await page.locator('main').waitFor()
+    await settle(page)
+    const filter = page
+      .locator('main input[placeholder^="Filter"], main input[placeholder^="Search"]')
+      .first()
+    await filter.click()
+    await page.keyboard.type('zzqqxxkk')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Escape')
+    await settle(page)
+    await expectFilledEmptyStates(page)
+  })
 }
 
 const FIXTURE = (type: string) => `
