@@ -21,13 +21,13 @@
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
   import FolderSearchRow from './parts/folder-search-row.vue'
-  import MoveDialog from './parts/move-dialog.vue'
+  import MoveDrawer from './parts/move-drawer.vue'
   import MoveSelectionBar from './parts/move-selection-bar.vue'
   import NewFolderDrawer from './parts/new-folder-drawer.vue'
   import PageDropZone from './parts/page-drop-zone.vue'
   import PathHeader from './parts/path-header.vue'
   import TransferCard from './parts/transfer-card.vue'
-  import UploadDialog from './parts/upload-dialog.vue'
+  import UploadDrawer from './parts/upload-drawer.vue'
   import { useTransferSpace } from './use-transfer-space'
   import { type FileBrowserSort, useViewFileBrowser } from './use-view-file-browser'
 
@@ -426,7 +426,7 @@
       :labels="labels"
       @confirm="confirmDelete"
     />
-    <UploadDialog
+    <UploadDrawer
       v-model:open="uploadOpen"
       :upload-mode="uploadMode"
       :labels="labels"
@@ -443,7 +443,7 @@
       :labels="labels"
       @create="(event, name) => emit('create-folder', event, { name, path })"
     />
-    <MoveDialog
+    <MoveDrawer
       v-model:open="moveOpen"
       :moving="moving"
       :labels="labels"

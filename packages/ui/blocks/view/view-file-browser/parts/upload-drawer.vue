@@ -1,15 +1,17 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import FileTokenGroup, { type FileTokenGroupItem } from '@aziontech/ui/file-token-group'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, ref, watch } from 'vue'
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
@@ -54,9 +56,29 @@
     picked.value = picked.value.filter((_, position) => position !== index)
   }
 
-  watch(open, (now) => {
-    if (now) picked.value = []
-  })
+  const guard = useLeaveGuard(
+    () => picked.value.map(({ file }) => ({ name: file.name, size: file.size })),
+    {
+      enabled: () => open.value,
+      onDiscard: () => {
+        picked.value = []
+      }
+    }
+  )
+
+  watch(
+    open,
+    (now) => {
+      if (!now) return
+      picked.value = []
+      guard.commit()
+    },
+    { immediate: true }
+  )
+
+  const onOpenChange = async (next: boolean) => {
+    if (next || (await guard.confirmLeave())) open.value = next
+  }
 
   const startUpload = (event: MouseEvent) => {
     if (!pickable.value.length) return
@@ -69,21 +91,22 @@
 </script>
 
 <template>
-  <Dialog
-    v-model:open="open"
+  <Drawer
+    :open="open"
     size="medium"
+    @update:open="onOpenChange"
   >
-    <DialogContent>
+    <DrawerContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{
+          <DrawerTitle>{{
             uploadMode === 'folder' ? copy.uploadFolderTitle : copy.uploadFilesTitle
-          }}</DialogTitle>
-          <DialogDescription>{{
+          }}</DrawerTitle>
+          <DrawerDescription>{{
             uploadMode === 'folder'
               ? copy.uploadFolderDescription(path || rootName)
               : copy.uploadFilesDescription(path || rootName)
-          }}</DialogDescription>
+          }}</DrawerDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -126,7 +149,7 @@
           :label="copy.cancel"
           variant="outline"
           size="medium"
-          @click="open = false"
+          @click="onOpenChange(false)"
         />
         <Button
           :label="copy.uploadCount(pickable.length)"
@@ -137,6 +160,23 @@
           @click="startUpload"
         />
       </PanelFooter>
-    </DialogContent>
-  </Dialog>
+      <ConfirmDialog v-bind="guard.dialogProps.value">
+        <template #actions>
+          <Button
+            :label="guard.labels.value.keepEditing"
+            variant="ghost"
+            size="medium"
+            data-autofocus
+            @click="guard.keepEditing"
+          />
+          <Button
+            :label="guard.labels.value.discard"
+            variant="danger"
+            size="medium"
+            @click="guard.discardAndLeave"
+          />
+        </template>
+      </ConfirmDialog>
+    </DrawerContent>
+  </Drawer>
 </template>

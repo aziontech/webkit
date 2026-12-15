@@ -440,3 +440,35 @@ describe('view/view-file-browser New folder', () => {
     await waitFor(() => expect(view.queryByRole('dialog', { name: 'New folder' })).toBeNull())
   })
 })
+
+describe('view/view-file-browser Upload and Move drawers (F13-RF-INT-5)', () => {
+  it('opens Upload files as a drawer that closes on Cancel when nothing is picked', async () => {
+    const view = render(ViewFileBrowser, { props: { path: 'site/' } })
+    await userEvent.click(view.getAllByRole('button', { name: 'Add to files' })[0]!)
+    const drawer = await waitFor(() => view.getByRole('dialog', { name: 'Upload files' }))
+    expect(drawer.getAttribute('data-slot')).toBe('drawer-content')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(view.queryByRole('dialog', { name: 'Upload files' })).toBeNull())
+    expect(document.body.querySelector('[role=alertdialog]')).toBeNull()
+  })
+
+  it('opens Move as a drawer and asks before it drops a typed destination', async () => {
+    const view = render(ViewFileBrowser, {
+      props: {
+        path: '20260622162046/',
+        selectedKeys: ['index.html', '404.html'],
+        movable: true,
+        defaultMoveOpen: true
+      }
+    })
+    const drawer = await waitFor(() => view.getByRole('dialog', { name: 'Move 2 files' }))
+    expect(drawer.getAttribute('data-slot')).toBe('drawer-content')
+    await userEvent.type(within(drawer).getByRole('combobox'), 'logs')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(
+      await waitFor(() => view.getByRole('button', { name: 'Discard changes' }))
+    )
+    await waitFor(() => expect(view.queryByRole('dialog', { name: 'Move 2 files' })).toBeNull())
+    expect(view.emitted('move')).toBeUndefined()
+  })
+})

@@ -7,7 +7,7 @@
   },
   {
    "name": "Uploading",
-   "summary": "An upload into the storage root is running: the floating `UploadProgress` card counts finished files over one bar, gives each file its bar, Cancel and, when a file fails, Retry, and finished files join the table as they land. Add to files opens the Upload files dialog (`FileDropzone` plus a `FileTokenGroup` that keeps files over 300 MB in the list with the reason and leaves them out of the upload); dragging files anywhere over the page shows the drop overlay for the folder in view. Upload folder opens the same dialog for a folder (`FileDropzone directories` and a Browse folder picker); each file keeps its path and its folders appear in the table as files land. The outcome is reported by a toast whose actions fit the files: Open folder after a clean upload, Retry failed after a partial one.",
+   "summary": "An upload into the storage root is running: the floating `UploadProgress` card counts finished files over one bar, gives each file its bar, Cancel and, when a file fails, Retry, and finished files join the table as they land. Add to files opens the Upload files drawer (`FileDropzone` plus a `FileTokenGroup` that keeps files over 300 MB in the list with the reason and leaves them out of the upload); dragging files anywhere over the page shows the drop overlay for the folder in view. Upload folder opens the same drawer for a folder (`FileDropzone directories` and a Browse folder picker); each file keeps its path and its folders appear in the table as files land. The outcome is reported by a toast whose actions fit the files: Open folder after a clean upload, Retry failed after a partial one.",
    "file": "blocks/view/view-file-browser/variants/uploading.vue"
   },
   {
@@ -32,7 +32,7 @@
   },
   {
    "name": "MoveObject",
-   "summary": "Two files of a build folder are selected and the Move dialog is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation=\"move\"`) and ends in a toast with Open folder. Selecting rows shows the `SelectionBar` docked at the bottom with Move, and every file's row menu has Move.",
+   "summary": "Two files of a build folder are selected and the Move drawer is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation=\"move\"`) and ends in a toast with Open folder. Selecting rows shows the `SelectionBar` docked at the bottom with Move, and every file's row menu has Move.",
    "file": "blocks/view/view-file-browser/variants/move-object.vue"
   },
   {
@@ -43,5 +43,5 @@
  ],
  "sfcFile": "blocks/view/view-file-browser/view-file-browser.vue",
  "guidelinesFile": "blocks/view/view-file-browser/guidelines.md",
- "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/new-folder-drawer.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue","parts/columns-menu.vue","parts/path-header.vue","parts/view-settings.vue","composables/use-add-to-files.ts","composables/use-file-filter.ts","composables/use-file-table-view.ts","parts/move-selection-bar.vue"]
+ "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-drawer.vue","parts/new-folder-drawer.vue","parts/transfer-card.vue","parts/upload-drawer.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue","parts/columns-menu.vue","parts/path-header.vue","parts/view-settings.vue","composables/use-add-to-files.ts","composables/use-file-filter.ts","composables/use-file-table-view.ts","parts/move-selection-bar.vue"]
 }
