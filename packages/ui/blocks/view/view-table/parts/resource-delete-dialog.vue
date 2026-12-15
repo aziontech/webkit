@@ -4,10 +4,15 @@
   import { computed } from 'vue'
 
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
+  import type { TableViewNoun } from '../view-table.vue'
 
   export interface ResourceDeleteDialogProps {
-    /** The resource name the person types to confirm. */
+    /** The row name the person types to confirm. */
     name: string
+    /** What a row is called, in the title, the confirm label and the consequence. */
+    noun: TableViewNoun
+    /** The rows carry domains, which the delete removes too. */
+    domains?: boolean
     /** The delete request is in flight: Delete spins. */
     deleting: boolean
     /** Why the delete was refused, shown in place of the warning. */
@@ -17,6 +22,7 @@
   }
 
   const props = withDefaults(defineProps<ResourceDeleteDialogProps>(), {
+    domains: false,
     labels: () => ({})
   })
 
@@ -32,9 +38,8 @@
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="copy.deleteTitle"
-    size="medium"
-    :confirm-label="copy.deleteConfirm"
+    :title="copy.deleteTitle(noun)"
+    :confirm-label="copy.deleteTitle(noun)"
     :loading="deleting"
     :confirmation-phrase="name"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
@@ -53,7 +58,7 @@
         :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ copy.deleteConsequence }}
+        {{ copy.deleteConsequence(noun, domains) }}
       </p>
     </div>
   </ConfirmDialog>

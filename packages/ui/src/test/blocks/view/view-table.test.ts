@@ -32,16 +32,119 @@ describe('view/view-table block', () => {
     const view = render(ViewTable, {
       props: {
         labels: {
-          createResource: 'Criar recurso',
-          filterResources: 'Filtrar recursos',
+          create: (noun) => `Criar ${noun.singular}`,
+          filter: (noun) => `Filtrar ${noun.plural}`,
+          noun: { singular: 'recurso', plural: 'recursos' },
           columnStatus: 'Situação'
         }
       }
     })
-    expect(view.getByRole('button', { name: 'Criar recurso' })).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Criar recurso' })).toBeTruthy()
     expect(view.getByRole('combobox', { name: 'Filtrar recursos' })).toBeTruthy()
     expect(view.container.textContent).toContain('Situação')
     expect(view.container.textContent).toContain('Last modified')
+  })
+
+  it('keeps an acronym noun as written and links each row through hrefFor', async () => {
+    const view = render(ViewTable, {
+      props: {
+        noun: { singular: 'WAF rule', plural: 'WAF rules' },
+        resources: [{ id: '7', name: 'Block bots' }],
+        hrefFor: (row: { id: string }) => `/waf/12/rules/${row.id}`,
+        docsHref: 'https://example.com/docs'
+      }
+    })
+    await waitFor(() => expect(view.getByRole('link', { name: 'Create WAF rule' })).toBeTruthy())
+    expect(view.getByLabelText('Filter WAF rules')).toBeTruthy()
+    expect(view.getByRole('link', { name: /Block bots/ }).getAttribute('href')).toBe(
+      '/waf/12/rules/7'
+    )
+    expect(view.getByRole('link', { name: 'Documentation (opens in a new tab)' })).toBeTruthy()
+  })
+
+  it('tells a permission error and a missing list from a server error', async () => {
+    const denied = render(ViewTable, {
+      props: {
+        noun: { singular: 'DNS zone', plural: 'DNS zones' },
+        error: { status: 403, title: 'Forbidden' }
+      }
+    })
+    expect(denied.container.textContent).toContain("You can't view these DNS zones")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    denied.unmount()
+    const gone = render(ViewTable, { props: { error: { status: 404 } } })
+    expect(gone.container.textContent).toContain('Resources not found')
+    gone.unmount()
+    const failed = render(ViewTable, {
+      props: { error: { status: 500, detail: 'The API answered 500.', requestId: 'req_1' } }
+    })
+    expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+  })
+
+  it('renders the first-use slot on an empty collection and its own empty state on no match', async () => {
+    const first = render(ViewTable, {
+      props: { resources: [] },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() =>
+      expect(first.container.textContent).toContain('Create your first application')
+    )
+    expect(first.container.textContent).not.toContain('No resources yet')
+    first.unmount()
+    const emptied = render(ViewTable, {
+      props: { resources: [], firstUse: false },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() => expect(emptied.container.textContent).toContain('No resources yet'))
+    expect(emptied.container.textContent).not.toContain('Create your first application')
+    emptied.unmount()
+    const noMatch = render(ViewTable, {
+      props: { resources: [{ id: '1', name: 'shop' }], defaultText: 'nothing-like-this' },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() => expect(noMatch.container.textContent).toContain('No matching resources'))
+    expect(noMatch.container.textContent).not.toContain('Create your first application')
+  })
+
+  it('takes its copy, noun, base path and columns from props, with no domains column without domains', async () => {
+    const view = render(ViewTable, {
+      props: {
+        title: 'Firewalls',
+        description: 'Rules that guard your applications.',
+        noun: { singular: 'firewall', plural: 'firewalls' },
+        basePath: '/firewalls',
+        resources: [
+          { id: '41', name: 'edge-guard', status: 'Active', statusSeverity: 'success' as const }
+        ]
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('edge-guard'))
+    expect(view.getByRole('heading', { name: 'Firewalls' })).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Create firewall' }).getAttribute('href')).toBe(
+      '/firewalls/create'
+    )
+    expect(view.getByRole('link', { name: /edge-guard/ }).getAttribute('href')).toBe(
+      '/firewalls/41'
+    )
+    const headers = Array.from(view.container.querySelectorAll('th')).map((th) =>
+      th.textContent?.trim()
+    )
+    expect(headers.some((text) => text?.startsWith('Domains'))).toBe(false)
+    expect(headers.some((text) => text?.startsWith('Last modified'))).toBe(false)
+    expect(headers.some((text) => text?.startsWith('Status'))).toBe(true)
+    view.unmount()
+    const custom = render(ViewTable, {
+      props: {
+        resources: [{ id: '1', name: 'one', region: 'sa-east' }],
+        columns: [
+          { accessorKey: 'name', header: 'Name', principal: true, hideable: false },
+          { accessorKey: 'region', header: 'Region' }
+        ]
+      }
+    })
+    await waitFor(() => expect(custom.container.textContent).toContain('sa-east'))
   })
 
   it('sorts Last modified on the timestamp, not on a relative string', async () => {
@@ -118,16 +221,19 @@ describe('view/view-table block', () => {
     view.unmount()
     const empty = render(TableViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No resources yet'))
-    expect(empty.getAllByRole('button', { name: 'Create resource' })).toHaveLength(1)
-    expect(empty.getAllByRole('link', { name: 'Documentation (opens in a new tab)' })).toHaveLength(
-      1
-    )
-    await fireEvent.click(empty.getByRole('button', { name: 'Create resource' }))
+    expect(empty.getAllByRole('link', { name: 'Create resource' })).toHaveLength(1)
+    expect(empty.queryByRole('link', { name: 'Documentation (opens in a new tab)' })).toBeNull()
+    const create = empty.getByRole('link', { name: 'Create resource' })
+    create.addEventListener('click', (event) => event.preventDefault())
+    await fireEvent.click(create)
   })
 
   it('emits create, refresh and the row actions instead of faking them', async () => {
     const view = render(ViewTable)
-    await fireEvent.click(view.getByRole('button', { name: 'Create resource' }))
+    const create = view.getByRole('link', { name: 'Create resource' })
+    expect(create.getAttribute('href')).toBe('/resources/create')
+    create.addEventListener('click', (event) => event.preventDefault())
+    await fireEvent.click(create)
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('create')).toHaveLength(1)
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
@@ -445,9 +551,7 @@ describe('view/view-table#Server', () => {
       throw new Error('503')
     }
     const view = render(ViewTable, { props: { fetch } })
-    await waitFor(() =>
-      expect(view.container.textContent).toContain('The resources could not load.')
-    )
+    await waitFor(() => expect(view.container.textContent).toContain("The list didn't load."))
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
