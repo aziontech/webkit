@@ -3,6 +3,8 @@ export const DOMAINS_CARD_COPY = {
   columnEnvironment: 'Environment',
   columnPolicy: 'Policy',
   columnCertificate: 'Certificate',
+  verified: 'Verified',
+  noCertificate: 'No certificate',
   domainsCount: (count: number) => (count === 1 ? '1 domain' : `${count} domains`),
   addDomain: 'Add domain',
 
