@@ -1,6 +1,6 @@
 # CreateHub (`create/create-hub`)
 
-> The Creation Center, where a project starts: the creation header with a single current crumb and a back control to Home, a large page heading whose lead offers to upload a file or a folder through the system picker, then two columns side by side from the large breakpoint. On the left, Import from GitHub: a bordered EmptyState with Continue with GitHub until an account is connected (a danger Alert under the button when the connection fails), then an account Select with an Add GitHub account option, a search that also takes a repository URL, and a flush list of the ten most recently pushed repositories with a named Import button each and a small ListState under it for Load more and, when the search matches nothing, the no-match line with Clear search; skeleton rows with a status line while a scope loads, and a danger Alert with Retry when the list fails to load. On the right, Start from template: a template search over a faded ScrollArea holding Recommended framework cards in three columns, then the starter templates, one per kind of resource, and every other framework as two-column `IntegrationCard`s with the vendor beside the title; each tile links to its deploy page, and a search with no match shows an EmptyState with Clear search. Each Recommended card turns its mark from grey to colour and lights a glow drawn from its mark on hover and focus. Built from `PageHeader`, `AppHeader`, `Breadcrumb`, `EmptyState`, `Alert`, `Link`, `Select`, `Input`, `Card`, `IntegrationCard`, `Item`, `ListState`, `Skeleton`, `ScrollArea` and `Button`.
+> The Creation Center, where a project starts: the creation header with a single current crumb and a back link to the page Create was opened from (Home by default), a large page heading whose lead offers to upload a file or a folder through the system picker, then two columns side by side from the large breakpoint. On the left, Import from GitHub: a bordered EmptyState with Continue with GitHub until an account is connected (a danger Alert under the button when the connection fails), then an account Select with an Add GitHub account option, a search that also takes a repository URL, and a flush list of the ten most recently pushed repositories with a named Import button each and a small ListState under it for Load more and, when the search matches nothing, the no-match line with Clear search; skeleton rows with a status line while a scope loads, and a danger Alert with Retry when the list fails to load. On the right, Start from template: a template search over a faded ScrollArea holding Recommended framework cards in three columns, then the starter templates, one per kind of resource, and every other framework as two-column `IntegrationCard`s with the vendor beside the title; each tile links to its deploy page, and a search with no match shows an EmptyState with Clear search. Each Recommended card turns its mark from grey to colour and lights a glow drawn from its mark on hover and focus. Built from `PageHeader`, `AppHeader`, `Breadcrumb`, `EmptyState`, `Alert`, `Link`, `Select`, `Input`, `Card`, `IntegrationCard`, `Item`, `ListState`, `Skeleton`, `ScrollArea` and `Button`.
 
 - Surface: app
 - Source: `blocks/create/create-hub/create-hub.vue` in `@aziontech/ui`
@@ -34,7 +34,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` that emits `back` (the page routes to Home), the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` alone on the right. No sidebar.
+The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` named Back that links to `backHref` (the page Create was opened from, passed as `?from=`; Home when there is none) and emits `back` with `(event, href)`, so a router app calls `event.preventDefault()` and routes it; the `Brand` linking `homeHref`, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` (`accountName`, `accountSrc`) alone on the right. No sidebar.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -42,7 +42,7 @@ The creation header from `top-bar/top-bar-creation`: a small outlined back `Icon
 
 ### C. Git connect — `EmptyState`, `Button`, `Alert`, `Link` (required until connected)
 
-Under the Import from GitHub heading, a medium `bordered` `EmptyState` (it draws its own dashed surface, no wrapper): the provider glyph, a title, one sentence, Continue with GitHub as a secondary large `Button` and Manage connected providers as a large `Link`, both centred at their natural width (`class="self-center"`), so on a phone the button does not stretch across the column. It shows only while no account is connected. When the connection fails, a small danger `Alert` under the button says so and the button retries.
+Under the Import from GitHub heading, a medium `bordered` `EmptyState` (it draws its own dashed surface, no wrapper): the provider glyph, a title, one sentence, Continue with GitHub as a secondary large `Button` and, when `providersHref` is set, Manage connected providers as a large `Link`, both centred at their natural width (`class="self-center"`), so on a phone the button does not stretch across the column. It shows only while no account is connected. When the connection fails, a small danger `Alert` under the button says so and the button retries.
 
 ### D. Repository search — `Select`, `Input` (required once connected)
 
@@ -54,30 +54,38 @@ A flush `Card` with an `Item` list, one small row per repository: glyph, name, i
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
 
-Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href`: the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
+Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href` (the template's own `href`, else `templateHref(template)`, else `/create/templates/<slug>`, the route of the template's `create/create-deploy-template` flow): the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
 
 ### G. Clock — `ConfigProvider` (required)
 
-A `ConfigProvider` at the page root passes the sample's fixed `now` to the repositories' last-push times while the sample renders, so the server and the browser render the same text. Repositories the app passes read the real clock, or the app's own provider.
+A `ConfigProvider` at the page root passes `now` to the repositories' last-push times. Left out, the sample's fixed clock dates the sample repositories, so the server and the browser render the same text; repositories the app passes read the real clock, or the app's own provider.
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates the block renders when `repositories` or `templates` is left out (the repositories never while `loading` or `error` is set). `sampleAccounts` is what the variants pass to show a connected account.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set, and the list holds its skeleton until the file arrives), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-| Prop            | Type                         | What it does                                                                       |
-| --------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
-| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.         |
-| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first.                |
-| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first.                                          |
-| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                 |
-| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
-| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.            |
-| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.       |
-| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                        |
+| Prop            | Type                         | What it does                                                                                     |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.                       |
+| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first.                              |
+| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first.                                                        |
+| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                               |
+| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub.               |
+| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.                          |
+| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.                     |
+| `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                |
+| `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                    |
+| `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                       |
+| `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                     |
+| `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                      |
+| `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
+| `templateHref`  | `(template) => string`       | The link of a template card with no `href`; left out, `/create/templates/<slug>`.                |
+| `labels`        | `CreateHubLabels`            | Copy that replaces the English defaults, key by key.                                             |
+| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                                      |
 
 | Event          | Payload               | When                                                                       |
 | -------------- | --------------------- | -------------------------------------------------------------------------- |
-| `back`         | `(event)`             | The back `IconButton` in the header; route to Home.                        |
+| `back`         | `(event, href)`       | The back link in the header; `preventDefault` and route to `href` in-app.  |
 | `connect`      | `(event)`             | Continue with GitHub, the first time and on a retry after an error.        |
 | `update:scope` | `(value)`             | Another account was selected in the scope `Select`; load its repositories. |
 | `retry`        | `(event)`             | Retry in the repositories error alert.                                     |
@@ -111,12 +119,17 @@ To go live, render the block from a page that owns the GitHub requests and pass 
     @retry="refresh"
     @import="(event, repository) => openImport(repository)"
     @upload="(event, files) => startUpload(files)"
-    @back="router.push('/home')"
+    @back="
+      (event, href) => {
+        event.preventDefault()
+        router.push(href)
+      }
+    "
   />
 </template>
 ```
 
-Then delete the sample imports. Pass `templates` from the template catalog, or keep the sample sections as the shipped list.
+Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
 
 ## Do
 
@@ -139,7 +152,7 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `hub-copy.ts`; pass `labels` with any key (`{ title: 'Comece um novo projeto' }`) to replace it.
-- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb, and a template's `href` where its tile opens (left out, `/create/templates/` and its `slug`).
+- **Point the links at your routes:** `back-href` (default `/home`) sets where Back goes, `home-href` (default `/home`) where the brand goes, `providers-href` the Manage connected providers link, and a template's `href` (or `template-href`) where its tile opens (left out, `/create/templates/` and its `slug`).
 - **Heading:** a verb phrase for the task, e.g. "Start a new project"; description one sentence with a period, e.g. "Start from a repository or use a framework template."
 - **Column titles:** short fragments, e.g. "Import from GitHub".
 - **Connect state:** title states the task, e.g. "Connect your repository"; description one sentence, e.g. "Select a Git provider to connect your repository and start the deployment process."
@@ -167,10 +180,10 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 
 ## Related
 
-- `create/create-deploy-template` — where a template card or Import leads.
-- `state/state-project-intake` — the drop target and upload overlay for a dropped folder.
-- `top-bar/top-bar-creation` — the header this page uses.
-- `dashboard/dashboard-home` — Home, where the back control returns.
+- `create/create-deploy-template`: where a template card or Import leads.
+- `state/state-project-intake`: the drop target and upload overlay for a dropped folder.
+- `top-bar/top-bar-creation`: the header this page uses.
+- `dashboard/dashboard-home`: Home, where the back control returns.
 
 ## Variants
 

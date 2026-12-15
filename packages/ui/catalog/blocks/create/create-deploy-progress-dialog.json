@@ -14,9 +14,14 @@
    "name": "Success",
    "summary": "Every Deployment Setting deployed: a large animated success `OutcomeIcon` beside Deployed 5 Deployment Settings, every row Done, no filter (nothing to filter), Close enabled, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises a success toast with Edit and Redeploy.",
    "file": "blocks/create/create-deploy-progress-dialog/variants/success.vue"
+  },
+  {
+   "name": "Handoff",
+   "summary": "A multi-target deploy handed off by `create/create-deploy-drawer`: the three Deployment Settings arrive as the drawer emits them in `handoff`, with no status of their own, and the page reports each one through `statuses` and `messages`. They deploy one at a time, the last fails on the first run with its reason, and Retry failed sends it again until every row is Done.",
+   "file": "blocks/create/create-deploy-progress-dialog/variants/handoff.vue"
   }
  ],
  "sfcFile": "blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue",
  "guidelinesFile": "blocks/create/create-deploy-progress-dialog/guidelines.md",
- "fileSources": ["sample.ts","deploy-progress-dialog-copy.ts"]
+ "fileSources": ["sample.ts","deploy-progress-dialog-copy.ts","lib/status-meta.ts"]
 }

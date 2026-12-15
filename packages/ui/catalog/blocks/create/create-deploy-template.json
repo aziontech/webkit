@@ -7,7 +7,7 @@
   },
   {
    "name": "Form",
-   "summary": "GitHub connected: the jane-doe scope and the nuxt-ecommerce repository name, public by default, over the store domain setting, then two collapsible groups in bordered frames: Build and output settings (root directory and install command, filled with their defaults) and Environment variables, open because the access token is required, each variable a locked Key row over a Value row with a show or hide control and a locked Secret checkbox. Deploy checks the form and shows each missing required value under its field, opening the group that holds it.",
+   "summary": "GitHub connected: the jane-doe scope and the nuxt-ecommerce repository name, public by default through the lock Switch inside the name's group, over the store domain setting, then two collapsible groups in bordered frames: Build and output settings (root directory and install command, filled with their defaults) and Environment variables, open because the access token is required, each variable a locked Key row over a Value row with a show or hide control and a locked Secret checkbox. Deploy checks the form and shows each missing required value under its field, opening the group that holds it.",
    "file": "blocks/create/create-deploy-template/variants/form.vue"
   },
   {

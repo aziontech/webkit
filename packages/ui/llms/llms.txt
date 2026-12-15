@@ -128,7 +128,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [EditFunction (edit/edit-function)](blocks/edit/edit-function.md): The editing page of a service whose behavior lives in source code.
 - [EditResource (edit/edit-resource)](blocks/edit/edit-resource.md): The settings page of one existing resource.
 - [EditRuleBuilder (edit/edit-rule-builder)](blocks/edit/edit-rule-builder.md): A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match.
-- [EditSchema (edit/edit-schema)](blocks/edit/edit-schema.md): The table schema of a SQL database: the definition of one table and the drawers and dialogs that change it.
+- [EditSchema (edit/edit-schema)](blocks/edit/edit-schema.md): The table schema of a SQL database: the definition of one table and the drawers that change it, with one dialog to confirm emptying it.
 - [EditVariables (edit/edit-variables)](blocks/edit/edit-variables.md): A list of key and value pairs and the drawer that edits them, here environment variables.
 
 ## Blocks: Page
@@ -165,7 +165,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: Top Bar
 
 - [TopBarAuth (top-bar/top-bar-auth)](blocks/top-bar/top-bar-auth.md): The top bar of every signed-out and first-run screen: sign in, sign up, password recovery and the onboarding steps.
-- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, edit and deploy flows that run without the navigation rail.
+- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, import and deploy-template flows that run without the navigation rail.
 
 ## Blocks: View
 

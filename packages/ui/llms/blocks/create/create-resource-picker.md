@@ -1,11 +1,11 @@
 # CreateResourcePicker (`create/create-resource-picker`)
 
-> The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.
+> The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty; a resource that needs more than a name fills the `#create` slot instead, whose `create(event)` emits `create` so the app opens its own create flow. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.
 
 - Surface: app
 - Source: `blocks/create/create-resource-picker/create-resource-picker.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-resource-picker")`
-- Components: [Card](../../components/card.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [ToggleGroup](../../components/toggle-group.md), `utils/radio-list`
+- Components: [Button](../../components/button.md), [Card](../../components/card.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [ToggleGroup](../../components/toggle-group.md), `utils/radio-list`
 - Skills: `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -43,7 +43,7 @@ A `ToggleGroup` at `size="large"`, `fluid`, with two options, `Existing <noun>` 
 
 ### C. New resource fields — `Field`, `Input` (required in New)
 
-New swaps the list for the fields that create the resource, usually one Name `Field` with a large `Input` and a placeholder in the resource's own format. The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
+New swaps the list for the fields that create the resource, by default one Name `Field` with a large `Input` and a placeholder in the resource's own format. When the resource needs more than a name, fill the `#create` slot instead: it replaces the Name field and gets `create(event)`, which emits `create` so the app opens its own create flow (a drawer or a page), and `error`, the required message (OwnCreateFlow). The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
 
 ### D. Search and required message — `Input`, `FieldError` (optional)
 
@@ -70,9 +70,14 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.  |
 | `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                    |
 
-| Event       | Payload   | When                                                       |
-| ----------- | --------- | ---------------------------------------------------------- |
-| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed. |
+| Event       | Payload   | When                                                            |
+| ----------- | --------- | --------------------------------------------------------------- |
+| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed.      |
+| `create`    | `(event)` | The `#create` slot called `create`; open the app's create flow. |
+
+| Slot     | Props               | What it does                                                                      |
+| -------- | ------------------- | --------------------------------------------------------------------------------- |
+| `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
 The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.
 
@@ -153,21 +158,23 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
 - Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
+- OwnCreateFlow: New with the `#create` slot filled; a Create project button emits `create` and the app opens its own flow.
 - Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
 
 ## Related
 
-- `create/create-wizard` — its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
-- `create/create-wizard` — the step wizard whose Where it runs chooser follows the same list rules.
-- `state/state-form-validation` — how required and invalid messages appear on submit.
-- `Item` — the selectable row the list is built from; see `skills/azion-ui-form`.
-- `ToggleGroup` — the Existing / New segment; see `skills/azion-ui-create-surface`.
+- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
+- `create/create-wizard`: the step wizard whose Where it runs chooser follows the same list rules.
+- `state/state-form-validation`: how required and invalid messages appear on submit.
+- `Item`: the selectable row the list is built from; see `skills/azion-ui-form`.
+- `ToggleGroup`: the Existing / New segment; see `skills/azion-ui-create-surface`.
 
 ## Variants
 
 - `Existing` — primary (the files below)
 - `New` — New project: the list gives way to a Name field with the allowed characters as helper text. It only reads as required once Next is pressed with it empty.
+- `OwnCreateFlow` — New with the `#create` slot filled: the inline Name field gives way to a Create project button that emits `create(event)`, so the app opens its own create flow.
 - `Loading` — Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the Load more button spins.
 - `Required` — Next pressed with no project selected: the required message sits under the search, above the list.
 - `Empty` — Nothing exists to bind: the ToggleGroup is not rendered, one line says a new project is created with the service, and the card opens on the Name field.

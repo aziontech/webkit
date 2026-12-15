@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "DeployableSettings",
-   "summary": "A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.",
+   "summary": "A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, part of the form (Add domain in a `Drawer` and Remove make it dirty and go out with the save), the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.",
    "products": ["Workloads"],
    "aliases": ["WorkloadSettings"],
    "file": "blocks/edit/edit-resource/variants/deployable-settings.vue"
@@ -27,7 +27,7 @@
   },
   {
    "name": "UnsavedChanges",
-   "summary": "The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useUnsavedChanges`: Keep editing, Discard changes, or Save changes and go.",
+   "summary": "The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useLeaveGuard`: Keep editing, Discard changes, or Save changes and go.",
    "file": "blocks/edit/edit-resource/variants/unsaved-changes.vue"
   },
   {
@@ -54,7 +54,7 @@
   },
   {
    "name": "DangerZone",
-   "summary": "The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.",
+   "summary": "The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, reads Delete project on the title and the confirm button, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.",
    "file": "blocks/edit/edit-resource/variants/danger-zone.vue"
   },
   {
@@ -72,5 +72,5 @@
  ],
  "sfcFile": "blocks/edit/edit-resource/edit-resource.vue",
  "guidelinesFile": "blocks/edit/edit-resource/guidelines.md",
- "fileSources": ["sample.ts","use-settings-draft.ts","use-deploy-on-save.ts","parts/settings-save-bar.vue","parts/settings-tab-page.vue","parts/policy-groups.vue","parts/policy-settings-page.vue","parts/project-subscription-group.vue","lib/data-stream-checks.ts","lib/resource-copy.ts","lib/option-label.ts","lib/ttl-duration.ts","parts/cache-key-group.vue","parts/cache-settings-page.vue","parts/data-stream-destination-group.vue","parts/data-stream-input-row.vue","parts/data-stream-page.vue","parts/data-stream-sampling-group.vue","parts/data-stream-source-group.vue","parts/data-stream-template-group.vue","parts/deployable-advanced-group.vue","parts/deployable-domains-group.vue","parts/deployable-environment-switcher.vue","parts/deployable-mtls-group.vue","parts/deployable-protocol-group.vue","parts/deployable-settings-page.vue","parts/protocols-mtls-group.vue","parts/protocols-page.vue","parts/protocols-upload-drawer.vue","parts/resource-settings-page.vue","parts/waf-settings-page.vue","use-cache-settings.ts","use-data-stream.ts","azion-data-stream.ts","use-deployable-settings.ts","use-protocols-settings.ts","parts/settings-leave-dialog.vue"]
+ "fileSources": ["sample.ts","use-settings-draft.ts","use-deploy-on-save.ts","parts/settings-save-bar.vue","parts/settings-tab-page.vue","parts/policy-groups.vue","parts/policy-settings-page.vue","parts/project-subscription-group.vue","lib/data-stream-checks.ts","lib/resource-copy.ts","lib/option-label.ts","lib/ttl-duration.ts","parts/cache-key-group.vue","parts/cache-settings-page.vue","parts/data-stream-destination-group.vue","parts/data-stream-input-row.vue","parts/data-stream-page.vue","parts/data-stream-sampling-group.vue","parts/data-stream-source-group.vue","parts/data-stream-template-group.vue","parts/deployable-add-domain-drawer.vue","parts/deployable-advanced-group.vue","parts/deployable-domains-group.vue","parts/deployable-environment-switcher.vue","parts/deployable-mtls-group.vue","parts/deployable-protocol-group.vue","parts/deployable-settings-page.vue","parts/protocols-mtls-group.vue","parts/protocols-page.vue","parts/protocols-upload-drawer.vue","parts/resource-settings-page.vue","parts/waf-settings-page.vue","use-cache-settings.ts","use-data-stream.ts","azion-data-stream.ts","use-deployable-settings.ts","use-protocols-settings.ts","parts/settings-leave-dialog.vue"]
 }
