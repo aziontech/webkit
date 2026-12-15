@@ -7,6 +7,7 @@
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
@@ -300,10 +301,9 @@
                           v-if="option.installed"
                           #tag
                         >
-                          <Tag
+                          <StatusIndicator
                             :label="option.outdated ? copy.updateAvailable : copy.statusInstalled"
                             :severity="option.outdated ? 'warning' : 'success'"
-                            size="small"
                           />
                         </template>
                       </Select.Item>

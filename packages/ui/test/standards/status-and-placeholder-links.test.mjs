@@ -116,7 +116,6 @@ const PENDING = new Set([
   'blocks/state/state-async-submit/state-async-submit.vue',
   'blocks/view/view-card/parts/application-fields.vue',
   'blocks/view/view-connectors/parts/connector-form.vue',
-  'blocks/view/view-marketplace/parts/solution-page.vue',
   'src/blocks/account-user-profile-profile-notifications-tab.vue',
   'src/blocks/async-submit-deployment-logs-card.vue',
   'src/blocks/async-submit.vue',

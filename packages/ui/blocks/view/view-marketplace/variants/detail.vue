@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewMarketplace default-integration="request-signer" />
+  <ViewMarketplace active-key="request-signer" />
 </template>
