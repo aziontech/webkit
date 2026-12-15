@@ -41,11 +41,13 @@ test('every element that opens a new tab says so in its accessible name', () => 
   assert.deepEqual(missing, [])
 })
 
-test('How it is built is a heading inside its summary, so the outline reaches it', () => {
+test('How it is built is an open section like Accessibility, never a disclosure', () => {
+  const page = read('pages/component-page.vue')
   assert.match(
-    read('pages/component-page.vue'),
-    /<summary[^>]*>[\s\S]*?<h2[^>]*>\{\{ t\.howItIsBuilt \}\}<\/h2>[\s\S]*?<\/summary>/
+    page,
+    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading>/
   )
+  assert.doesNotMatch(page, /<details|<summary/)
 })
 
 test('the not-found page offers search and the site areas, not only the start', () => {

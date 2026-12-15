@@ -41,7 +41,7 @@
 
 <template>
   <div
-    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) max-xl:pb-[calc(var(--spacing-lg)+var(--size-14))] lg:px-(--spacing-xl)"
   >
     <article class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
       <DocPageHeader

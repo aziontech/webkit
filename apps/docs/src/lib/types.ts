@@ -1,4 +1,4 @@
-export type Highlighted = { code: string; html: string }
+export type Highlighted = { code: string }
 export type PairType = 'usage' | 'guidance'
 export type DocPair = {
   type: PairType
@@ -8,7 +8,7 @@ export type DocPair = {
   do: string
   dont: string
 }
-export type DocCode = Highlighted & { lang: string }
+export type DocCode = Highlighted & { lang: string; file?: string }
 export type DocPart = { html: string } | { pair: DocPair } | { code: DocCode }
 export type DocHeading = { id: string; text: string; depth: number }
 export type MarkdownDoc = { parts: DocPart[]; title: string; toc?: DocHeading[] }

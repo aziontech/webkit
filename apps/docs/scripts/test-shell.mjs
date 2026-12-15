@@ -49,7 +49,7 @@ await check(
   DESKTOP,
   async (page, open) => {
     await open('/')
-    await page.keyboard.press('Control+k')
+    await page.keyboard.press('ControlOrMeta+k')
     await page.keyboard.type('dialog')
     await page
       .getByRole('option', { name: /^Dialog\b/ })
@@ -173,14 +173,14 @@ await check(
     const outline = await page.locator('[data-docs-toc] a').count()
     const anchors = await page.locator('#main h2[id]').count()
     const blocks = await page.locator('[data-docs-code]').count()
-    const copies = await page.locator('[data-docs-code] [data-testid="copy-button"]').count()
+    const copies = await page.locator('[data-docs-code] [data-slot="copy-button"]').count()
     if (outline < 3 || anchors < 3) return `${outline} outline links, ${anchors} h2 anchors`
     if (!blocks || copies < blocks) return `${blocks} code blocks, ${copies} copy buttons`
   }
 )
 
 await check(
-  'below 2xl the outline is a collapsible list',
+  'below xl the outline is a floating bar',
   { width: 768, height: 900 },
   async (page, open) => {
     await open('/components/data-table')

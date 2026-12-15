@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import CodeBlock from '@aziontech/ui/code-block'
   import CopyText from '@aziontech/ui/copy-text'
+  import DocHeading from '@aziontech/ui/doc-heading'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import Link from '@aziontech/ui/link'
   import Tag from '@aziontech/ui/tag'
@@ -8,6 +9,7 @@
   import { type Component, computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import DocHtml from '../components/doc-html.vue'
   import ExampleCard from '../components/example-card.vue'
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
@@ -20,7 +22,7 @@
   import { categoryLabel } from '../lib/nav'
   import { settings } from '../lib/settings'
   import type { ComponentChannel, ComponentDoc } from '../lib/types'
-  import { spacedTitle } from '../lib/words'
+  import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
 
   const ApiTable = defineAsyncComponent({
@@ -102,14 +104,14 @@
     if (firstExample.value && doc.value.exampleDir)
       items.push({
         id: anchor(firstExample.value.name),
-        text: spacedTitle(firstExample.value.name),
+        text: sentenceTitle(firstExample.value.name),
         depth: 2
       })
     items.push({ id: 'usage', text: t.value.usage, depth: 2 })
     if (moreExamples.value.length && doc.value.exampleDir) {
       items.push({ id: 'examples', text: t.value.moreExamples, depth: 2 })
       for (const example of moreExamples.value)
-        items.push({ id: anchor(example.name), text: spacedTitle(example.name), depth: 3 })
+        items.push({ id: anchor(example.name), text: sentenceTitle(example.name), depth: 3 })
     }
     const { props: apiProps, events: apiEvents, slots: apiSlots } = doc.value
     if (apiProps.length || apiEvents.length || apiSlots.length)
@@ -158,14 +160,14 @@
   <NotFound v-if="!item || !doc" />
   <div
     v-else
-    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) max-xl:pb-[calc(var(--spacing-lg)+var(--size-14))] lg:px-(--spacing-xl)"
   >
     <component
       :is="styles"
       v-if="styles"
     />
     <article
-      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) 2xl:max-w-[calc(100%-var(--container-3xs)-var(--spacing-xl))]"
+      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
     >
       <DocPageHeader
         :title="item.title"
@@ -251,11 +253,12 @@
         :heading-level="2"
       />
 
-      <section
-        id="usage"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      >
-        <h2 class="text-heading-md">{{ t.usage }}</h2>
+      <section class="flex scroll-mt-20 flex-col gap-(--spacing-md)">
+        <DocHeading
+          anchor="usage"
+          class="text-heading-md"
+          >{{ t.usage }}</DocHeading
+        >
         <DoDont
           type="usage"
           :level="3"
@@ -285,10 +288,13 @@
 
       <section
         v-if="moreExamples.length && doc.exampleDir"
-        id="examples"
         class="flex scroll-mt-20 flex-col gap-(--spacing-xl)"
       >
-        <h2 class="text-heading-md">{{ t.moreExamples }}</h2>
+        <DocHeading
+          anchor="examples"
+          class="text-heading-md"
+          >{{ t.moreExamples }}</DocHeading
+        >
         <LaterExampleCard
           v-for="(example, position) in moreExamples"
           :key="example.file"
@@ -301,10 +307,13 @@
 
       <section
         v-if="doc.props.length || doc.events.length || doc.slots.length"
-        id="api"
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.api }}</h2>
+        <DocHeading
+          anchor="api"
+          class="text-heading-md"
+          >{{ t.api }}</DocHeading
+        >
         <template v-if="doc.props.length">
           <h3 class="text-heading-sm">{{ t.props }}</h3>
           <ApiTable
@@ -364,10 +373,13 @@
 
       <section
         v-if="doc.bestPractices.length || doc.avoidPractices.length"
-        id="do-dont"
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.do }} / {{ t.dont }}</h2>
+        <DocHeading
+          anchor="do-dont"
+          class="text-heading-md"
+          >{{ t.do }} / {{ t.dont }}</DocHeading
+        >
         <DoDont
           :level="3"
           do-id="do-dont-do"
@@ -380,47 +392,43 @@
 
       <section
         v-if="doc.purposeRest"
-        id="how-it-is-built"
-        class="scroll-mt-20"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <details class="group flex flex-col gap-(--spacing-sm)">
-          <summary
-            class="flex cursor-pointer list-none items-center gap-(--spacing-xs) rounded-(--shape-button) text-heading-md focus-ring [&::-webkit-details-marker]:hidden"
-          >
-            <i
-              class="az az-chevron-down -rotate-90 text-label-md text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance group-open:rotate-0 motion-reduce:transition-none rtl:rotate-90 rtl:group-open:rotate-0"
-              aria-hidden="true"
-            />
-            <h2 class="text-heading-md">{{ t.howItIsBuilt }}</h2>
-          </summary>
-          <LaterProse
-            :lang="bodyLang(settings.locale)"
-            class="pt-(--spacing-sm)"
-          >
-            <RawHtml :html="doc.purposeRest" />
-          </LaterProse>
-        </details>
+        <DocHeading
+          anchor="how-it-is-built"
+          class="text-heading-md"
+          >{{ t.howItIsBuilt }}</DocHeading
+        >
+        <LaterProse :lang="bodyLang(settings.locale)">
+          <DocHtml :html="doc.purposeRest" />
+        </LaterProse>
       </section>
 
       <section
         v-if="accessibility"
-        id="accessibility"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.accessibility }}</h2>
+        <DocHeading
+          anchor="accessibility"
+          class="text-heading-md"
+          >{{ t.accessibility }}</DocHeading
+        >
         <LaterProse :lang="bodyLang(settings.locale)">
-          <RawHtml :html="accessibility" />
+          <DocHtml :html="accessibility" />
         </LaterProse>
       </section>
 
       <section
         v-if="rtl"
-        id="rtl"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
-        <h2 class="text-heading-md">{{ t.rightToLeftSection }}</h2>
+        <DocHeading
+          anchor="rtl"
+          class="text-heading-md"
+          >{{ t.rightToLeftSection }}</DocHeading
+        >
         <LaterProse :lang="bodyLang(settings.locale)">
-          <RawHtml :html="rtl" />
+          <DocHtml :html="rtl" />
         </LaterProse>
       </section>
     </article>
