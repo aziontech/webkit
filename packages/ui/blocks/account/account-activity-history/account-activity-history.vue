@@ -141,7 +141,7 @@
       minWidth: 120,
       narrow: false
     },
-    { accessorKey: 'user', header: copy.value.user, sortable: true, minWidth: 200, narrow: false },
+    { accessorKey: 'user', header: copy.value.user, sortable: true, minWidth: 224, narrow: false },
     { accessorKey: 'ip', header: copy.value.ip, minWidth: 150, narrow: false }
   ])
 

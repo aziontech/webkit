@@ -133,7 +133,7 @@ describe('account/account-payment-method-card', () => {
     const view = render(AccountPaymentMethodCard)
     expect(view.emitted('update:dirty')).toBeUndefined()
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
-    await userEvent.type(view.getByLabelText(/^Cardholder name/), 'Jane')
+    await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane')
     await waitFor(() => expect(view.emitted('update:dirty')?.at(-1)).toEqual([true]))
     const values = view.emitted<[Record<string, unknown>]>('update:modelValue')!.at(-1)![0]
     expect(values.holder).toBe('Jane')
@@ -148,7 +148,7 @@ describe('account/account-payment-method-card', () => {
         modelValue: { holder: 'Ada', country: 'Brazil', number: '', expiry: '', code: '' }
       }
     })
-    expect((view.getByLabelText(/^Cardholder name/) as HTMLInputElement).value).toBe('Ada')
+    expect((view.getByLabelText(/^Name on card/) as HTMLInputElement).value).toBe('Ada')
   })
 
   it('asks before a route change leaves a changed form, and not a clean one', async () => {
@@ -156,7 +156,7 @@ describe('account/account-payment-method-card', () => {
     const view = render(AccountPaymentMethodCard)
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
     await expect(leave()).resolves.toBe(true)
-    await userEvent.type(view.getByLabelText(/^Cardholder name/), 'Jane')
+    await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane')
     const pending = leave()
     await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).not.toBeNull())
     const keep = [...document.querySelectorAll('button')].find(

@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -136,7 +136,8 @@ describe('settings/settings-api-key', () => {
     const submit = within(openPanel()!).getByRole('button', { name: /Save key/ })
     expect(submit.getAttribute('aria-keyshortcuts')).toContain('Meta+Enter')
     await userEvent.type(keyField(), 'not-a-real-key')
-    await userEvent.keyboard('{Meta>}{Enter}{/Meta}')
+    const apple = /mac/i.test(navigator.platform || navigator.userAgent)
+    await userEvent.keyboard(apple ? '{Meta>}{Enter}{/Meta}' : '{Control>}{Enter}{/Control}')
     await waitFor(() =>
       expect(view.emitted<unknown[]>('save')?.[0]?.[1]).toEqual({
         provider: 'github',
@@ -237,11 +238,7 @@ describe('settings/settings-api-key', () => {
     await waitFor(() => expect(document.activeElement).toBe(keyField()))
     await userEvent.type(keyField(), 'not-a-real-key')
     await userEvent.click(within(openPanel()!).getByRole('button', { name: 'Cancel' }))
-    const guard = await waitFor(() => {
-      const dialog = document.querySelector('[data-testid="unsaved-changes-dialog"]')
-      if (!dialog) throw new Error('no guard')
-      return dialog as HTMLElement
-    })
+    const guard = await screen.findByRole('alertdialog', { name: 'Unsaved changes' })
     await userEvent.click(within(guard).getByRole('button', { name: /Discard/ }))
     await waitFor(() => expect(view.emitted('update:editingKey')!.at(-1)).toEqual(['']))
     expect(view.emitted('save')).toBeUndefined()

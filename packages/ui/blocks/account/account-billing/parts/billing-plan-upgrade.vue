@@ -26,6 +26,12 @@
     { icon: 'az az-gauge', label: copy.value.perkLimits },
     { icon: 'az az-users', label: copy.value.perkAccountTeam }
   ])
+  const PERK_CLASS =
+    'flex min-w-0 items-center gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-xs) ' +
+    'border-(--border-default) border-b-(length:--border-width-default) last:border-b-0 ' +
+    '[&:nth-child(4n)]:bg-(--bg-canvas) @max-xl/plan:[&:nth-child(4n+2)]:bg-(--bg-canvas) ' +
+    '@xl/plan:[&:nth-child(4n+3)]:bg-(--bg-canvas) @xl/plan:even:border-s-(length:--border-width-default) ' +
+    '@xl/plan:[&:nth-last-child(2):nth-child(odd)]:border-b-0'
 </script>
 
 <template>
@@ -52,7 +58,7 @@
             <li
               v-for="perk in enterprisePerks"
               :key="perk.label"
-              class="flex min-w-0 items-center gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-xs) border-(--border-default) border-b-(length:--border-width-default) last:border-b-0 [&:nth-child(4n)]:bg-(--bg-canvas) @max-xl/plan:[&:nth-child(4n+2)]:bg-(--bg-canvas) @xl/plan:[&:nth-child(4n+3)]:bg-(--bg-canvas) @xl/plan:even:border-s-(length:--border-width-default) @xl/plan:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
+              :class="PERK_CLASS"
             >
               <i
                 :class="perk.icon"

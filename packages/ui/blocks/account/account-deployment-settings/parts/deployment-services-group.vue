@@ -170,7 +170,7 @@
         <span
           class="text-body-sm text-(--text-muted)"
           dir="auto"
-          >{{ reachLabel(serviceList.length) }}</span
+          >{{ copy.servicesCount(serviceList.length) }}</span
         >
         <Tag
           v-if="sharedCount"

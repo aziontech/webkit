@@ -25,7 +25,7 @@ describe('account/account-onboarding-form', () => {
     })
     expect(view.container.textContent).toContain('Crie sua organização')
     expect(view.container.textContent).toContain('Seu nome completo')
-    expect(view.getByRole('radio', { name: 'Laranja mark' })).toBeTruthy()
+    expect(view.getByRole('radio', { name: 'Laranja' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Continuar' })).toBeTruthy()
     expect(view.container.textContent).toContain('Organization name')
   })

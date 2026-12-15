@@ -35,7 +35,7 @@ The PCI notice, `severity="info"`, `size="small"`, under the fields. A declined 
 
 The plate before `Ending in 8888`, `brand` as the payment API returns it. It is named after the brand (`Visa`) because the row text says only the last four digits.
 
-### H. Unsaved changes — `ConfirmDialog` (required)
+### F. Unsaved changes — `ConfirmDialog` (required)
 
 The leave guard's dialog, bound with `v-bind="leaveGuard.dialogProps.value"`: a route change while the open form is dirty asks first, with Keep editing (`ghost`, focused) and Discard (`danger`).
 

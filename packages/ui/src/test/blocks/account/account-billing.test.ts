@@ -1,5 +1,5 @@
 import { toast } from '@aziontech/ui/toast'
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
@@ -204,6 +204,7 @@ describe('account/account-billing', () => {
         render: () =>
           h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
             h(AccountBilling, {
+              tab: 'invoices',
               invoices: [invoice],
               labels: { statusOverdue: 'Vencida', cycleYearly: 'Por ano' }
             })
@@ -324,14 +325,17 @@ describe('account/account-billing', () => {
   it('adds a payment method in a drawer over the tab, never on another page', async () => {
     const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
     await fireEvent.click(view.getByRole('button', { name: 'Add payment method' }))
-    await waitFor(() => expect(dialog()?.textContent).toContain('Make this the default card'))
+    const drawer = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Make this the default card')
+      return within(dialog() as HTMLElement)
+    })
     await fireEvent.click(submitIn())
-    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
+    await waitFor(() => expect(document.activeElement).toBe(drawer.getByLabelText(/^Card number/)))
     expect(view.emitted<unknown[]>('add-payment-method')).toBeUndefined()
-    await userEvent.type(view.getByLabelText(/^Card number/), '4242 4242 4242 4242')
-    await userEvent.type(view.getByLabelText(/^Expiration date/), '0829')
-    await userEvent.type(view.getByLabelText(/^Security code/), '123')
-    await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane Doe')
+    await userEvent.type(drawer.getByLabelText(/^Card number/), '4242 4242 4242 4242')
+    await userEvent.type(drawer.getByLabelText(/^Expiration date/), '0829')
+    await userEvent.type(drawer.getByLabelText(/^Security code/), '123')
+    await userEvent.type(drawer.getByLabelText(/^Name on card/), 'Jane Doe')
     await fireEvent.click(submitIn())
     await waitFor(() => expect(view.emitted<unknown[]>('add-payment-method')).toHaveLength(1))
     expect(view.emitted<unknown[]>('add-payment-method')?.[0]?.[1]).toMatchObject({

@@ -38,7 +38,6 @@ export const ONBOARDING_FORM_COPY = {
   accentBlue: 'Blue',
   accentViolet: 'Violet',
   accentGray: 'Gray',
-  accentAriaLabel: (color: string) => `${color} mark`,
   previewName: 'Your organization',
 
   usageQuestion: 'How are you planning to use the platform?',

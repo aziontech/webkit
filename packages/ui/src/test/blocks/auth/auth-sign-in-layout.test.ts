@@ -23,8 +23,8 @@ describe('auth/auth-sign-in layout', () => {
       const view = render(OauthConsent)
       await frame()
       await frame()
-      const name = view.getByTitle('Jane Doe').getBoundingClientRect()
-      const email = view.getByTitle('jane.doe@example.com').getBoundingClientRect()
+      const name = view.getByTitle('John Smith').getBoundingClientRect()
+      const email = view.getByTitle('john.smith@example.com').getBoundingClientRect()
       if (dir === 'rtl') expect(Math.abs(email.right - name.right)).toBeLessThanOrEqual(1)
       else expect(Math.abs(email.left - name.left)).toBeLessThanOrEqual(1)
     }

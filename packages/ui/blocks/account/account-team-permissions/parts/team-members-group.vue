@@ -56,8 +56,9 @@
 
   const removeMember = (email: string) => {
     const index = members.value.indexOf(email)
-    members.value = members.value.filter((item) => item !== email)
-    const next = members.value[Math.min(index, members.value.length - 1)]
+    const remaining = members.value.filter((item) => item !== email)
+    members.value = remaining
+    const next = remaining[Math.min(index, remaining.length - 1)]
     focusById(next ? `team-member-remove-${next}` : 'team-add-member')
   }
 </script>

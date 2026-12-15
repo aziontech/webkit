@@ -326,7 +326,8 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('creates a Deployment Setting from the drawer after the name is filled', async () => {
-    const view = render(BuildDeployment)
+    const data = { settings: sampleSettings, services: sampleServices }
+    const view = render(BuildDeployment, { props: data })
     await fireEvent.click(buttonByText('Create deployment setting', view.container as HTMLElement)!)
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(dialog()!.textContent).toContain('Create deployment setting')
@@ -347,8 +348,8 @@ describe('account/account-deployment-settings', () => {
     })
     expect(view.queryByText('edge-canary')).toBeNull()
     expect(document.body.textContent).not.toContain('edge-canary created.')
-    await view.rerender({ pending: true })
-    await view.rerender({ pending: false })
+    await view.rerender({ ...data, pending: true })
+    await view.rerender({ ...data, pending: false })
     await waitFor(() => expect(document.body.textContent).toContain('edge-canary created.'))
   })
 

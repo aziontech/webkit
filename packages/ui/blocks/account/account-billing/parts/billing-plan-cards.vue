@@ -60,6 +60,18 @@
     value: '',
     icon: ''
   }))
+  const PLAN_MARK_CLASS =
+    'flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) ' +
+    'border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) ' +
+    'text-(--text-muted)'
+  const METRIC_CLASS =
+    'flex min-w-0 flex-col gap-(--spacing-md) p-(--spacing-md) border-(--border-default) ' +
+    'border-b-(length:--border-width-default) last:border-b-0 @xl/usage-strip:border-b-0 ' +
+    '@xl/usage-strip:not-first:border-s-(length:--border-width-default)'
+  const METRIC_MARK_CLASS =
+    'flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) ' +
+    'border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) ' +
+    'text-(--text-muted)'
 </script>
 
 <template>
@@ -85,7 +97,7 @@
           >
             <div class="flex min-w-0 items-start gap-(--spacing-sm)">
               <span
-                class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) text-(--text-muted)"
+                :class="PLAN_MARK_CLASS"
                 aria-hidden="true"
               >
                 <i class="az az-credit-card text-body-md" />
@@ -204,7 +216,7 @@
             <li
               v-for="metric in loading ? loadingMetrics : usage"
               :key="metric.id"
-              class="flex min-w-0 flex-col gap-(--spacing-md) p-(--spacing-md) border-(--border-default) border-b-(length:--border-width-default) last:border-b-0 @xl/usage-strip:border-b-0 @xl/usage-strip:not-first:border-s-(length:--border-width-default)"
+              :class="METRIC_CLASS"
               data-testid="billing-plan-cards__metric"
             >
               <template v-if="loading">
@@ -220,7 +232,7 @@
               <template v-else>
                 <div class="flex min-w-0 items-start gap-(--spacing-sm)">
                   <span
-                    class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) text-(--text-muted)"
+                    :class="METRIC_MARK_CLASS"
                     aria-hidden="true"
                   >
                     <i

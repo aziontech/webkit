@@ -278,10 +278,10 @@ describe('account/account-users', () => {
         labels: { deactivate: 'Desativar', deactivated: (name: string) => `${name} desativado.` }
       }
     })
-    await fireEvent.click(view.getByRole('button', { name: 'Actions for Avery Stone' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Desativar' })))
     await waitFor(() => expect(view.emitted('deactivate')?.length).toBe(1))
-    expect(success.mock.calls.at(-1)?.[0]).toBe('Avery Stone desativado.')
+    expect(success.mock.calls.at(-1)?.[0]).toBe('Jordan Reyes desativado.')
     success.mockRestore()
   })
 })

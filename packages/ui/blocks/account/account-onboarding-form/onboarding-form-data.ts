@@ -10,7 +10,6 @@ import type { OnboardingFormCopy } from './onboarding-form-copy'
 export interface Accent {
   value: string
   label: string
-  ariaLabel: string
   color: string
   colors: string[]
 }
@@ -69,10 +68,12 @@ export const accentColorsOf = (value: string) =>
   (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0])?.colors ?? []
 
 export const accentsOf = (copy: OnboardingFormCopy): Accent[] =>
-  ACCENTS.map(({ value, key, color, colors }) => {
-    const label = copy[key] as string
-    return { value, label, ariaLabel: copy.accentAriaLabel(label), color, colors }
-  })
+  ACCENTS.map(({ value, key, color, colors }) => ({
+    value,
+    label: copy[key] as string,
+    color,
+    colors
+  }))
 
 export const accountInitials = (name: string) => {
   const words = String(name ?? '')
