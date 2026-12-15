@@ -57,7 +57,6 @@
         >
           <Item.Media>
             <Skeleton
-              variant="circle"
               width="2rem"
               height="2rem"
             />
@@ -85,6 +84,8 @@
         >
           <Item.Media>
             <Avatar
+              :src="note.avatar"
+              :alt="note.author"
               :label="note.initials"
               size="medium"
             />
@@ -92,7 +93,7 @@
           <Item.Content>
             <Item.Title>{{ note.author }}</Item.Title>
             <Item.Description>
-              {{ note.role }} · <time :datetime="note.date">{{ note.dateLabel }}</time>
+              {{ note.role }}, <time :datetime="note.date">{{ note.dateLabel }}</time>
             </Item.Description>
             <p class="mt-(--spacing-xs) text-pretty text-body-sm text-(--text-default)">
               {{ note.body }}

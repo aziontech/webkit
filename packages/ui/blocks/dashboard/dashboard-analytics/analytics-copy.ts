@@ -6,7 +6,7 @@ export const ANALYTICS_COPY = {
   keyFigures: 'Key figures',
   emptyTitle: 'No traffic yet',
   emptyDescription: 'Metrics appear here once a service serves requests.',
-  searchHosts: 'Search hosts or services',
+  filterHosts: 'Filter hosts or services',
 
   requests: 'Requests',
   requestsHint: 'Sum of requests served by every service in the period.',
@@ -63,9 +63,8 @@ export const ANALYTICS_COPY = {
   csvExported: 'CSV exported.',
 
   noMatchingRows: 'No matching rows',
-  noMatchSearch: 'Change the search.',
-  noMatchSearchOrClass: 'Change the search or the status class.',
-  clearSearch: 'Clear search',
+  noMatchFilters: 'Change or clear the filters.',
+  clearFilters: 'Clear filters',
 
   realTimeMetrics: 'Real-time metrics',
   overviewDescription: 'Operational metrics from every product, in near real time.',
@@ -76,18 +75,23 @@ export const ANALYTICS_COPY = {
   productEmptyDescription: 'Metrics appear here once this product serves requests.',
   overviewEmptyDescription: 'Metrics appear here once a product serves requests.',
   openDashboard: (product: string) => `Open ${product} dashboard`,
-  filterByStatusClass: (noun: string) => `Filter ${noun} by status class`,
-  allClasses: 'All',
   classShort: (digit: string) => `${digit}xx`,
   overview: 'Overview',
+  statusClassFilter: 'Status class',
+  domain: 'Domain',
+  viewInEvents: 'View in Events',
+  customRange: 'Custom range',
+  filterProductMetrics: (product: string) => `Filter ${product} metrics`,
+  filterMetricsPlaceholder: 'Filter by domain, status or country',
+  productLoadError: (product: string, error: string) =>
+    `Couldn't load ${product} metrics. ${error}`,
 
   status: 'Status',
   upstreamStatus: 'Upstream status',
   statusUpstream: 'Status and upstream status',
-  statusUpstreamNoun: 'status and upstream status',
   statusUpstreamHint:
     'Requests per status code returned to the user and the status the origin answered with.',
-  searchStatusCodes: 'Search status codes',
+  filterStatusCodes: 'Filter status codes',
   ipAddress: 'IP address',
   network: 'Network',
   region: 'Region',
@@ -95,11 +99,11 @@ export const ANALYTICS_COPY = {
   deniedRequests: 'Denied requests',
   addresses: 'IP address information',
   addressesHint: 'Requests per client address, with its network, country and region.',
-  searchAddresses: 'Search addresses, networks or countries',
+  filterAddresses: 'Filter addresses, networks or countries',
   deniedSources: 'Top denied sources',
   deniedSourcesHint:
     'Client addresses the firewall denied most often, with their network and main threat.',
-  searchDeniedSources: 'Search addresses, networks or threats',
+  filterDeniedSources: 'Filter addresses, networks or threats',
 
   applications: 'Applications',
   applicationsDescription: 'Requests, data transferred, cache and errors across your applications.',
@@ -221,7 +225,7 @@ export const ANALYTICS_COPY = {
   projectsReportHint: 'The projects that delivered the most data in the period.',
   usageReport: 'Usage by project',
   usageReportHint: 'Requests and data transferred per project in the period.',
-  searchProjects: 'Search projects'
+  filterProjects: 'Filter projects'
 }
 
 export type AnalyticsCopy = typeof ANALYTICS_COPY

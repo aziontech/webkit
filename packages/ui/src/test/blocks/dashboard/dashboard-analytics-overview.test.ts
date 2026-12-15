@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DashboardAnalytics from '../../../../blocks/dashboard/dashboard-analytics/dashboard-analytics.vue'
@@ -13,6 +13,13 @@ describe('dashboard/dashboard-analytics MetricsOverview', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Refresh metrics' }))
     expect(view.emitted('refresh')).toHaveLength(1)
     expect(view.container.querySelector('[data-refetching]')).toBeNull()
+  })
+
+  it('opens Top hosts with the default search as a filter token and clears it', async () => {
+    const view = render(DashboardAnalytics, { props: { defaultSearch: 'kubernetes' } })
+    expect(view.container.textContent).toContain('No matching rows')
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(view.container.textContent).not.toContain('No matching rows'))
   })
 
   it('holds the charts while the page passes refetching', () => {

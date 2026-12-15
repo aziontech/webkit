@@ -1,6 +1,6 @@
 import type { ChartColor, ChartSeries } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
-import type { ToggleGroupOption } from '@aziontech/ui/toggle-group'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 
 import type { AnalyticsCopy } from './analytics-copy'
 import { comparedPeriod, comparedPeriods, type MetricFormat, metricQuery } from './analytics-report'
@@ -50,7 +50,6 @@ export type BreakdownRow = Record<string, string | number>
 export interface Breakdown {
   id: string
   title: string
-  noun?: string
   hint: string
   search: string
   columns: TableColumn[]
@@ -155,9 +154,8 @@ const sourceRows: BreakdownRow[] = [
 const statusBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'status-upstream',
   title: copy.statusUpstream,
-  noun: copy.statusUpstreamNoun,
   hint: copy.statusUpstreamHint,
-  search: copy.searchStatusCodes,
+  search: copy.filterStatusCodes,
   classes: true,
   columns: [
     breakdownColumn('status', copy.status),
@@ -171,7 +169,7 @@ const addressBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'addresses',
   title: copy.addresses,
   hint: copy.addressesHint,
-  search: copy.searchAddresses,
+  search: copy.filterAddresses,
   columns: [
     breakdownColumn('remoteAddress', copy.ipAddress),
     breakdownColumn('asn', copy.network),
@@ -186,7 +184,7 @@ const sourceBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'sources',
   title: copy.deniedSources,
   hint: copy.deniedSourcesHint,
-  search: copy.searchDeniedSources,
+  search: copy.filterDeniedSources,
   columns: [
     breakdownColumn('remoteAddress', copy.ipAddress),
     breakdownColumn('asn', copy.network),
@@ -197,9 +195,31 @@ const sourceBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   rows: sourceRows
 })
 
-export const statusClasses = (copy: AnalyticsCopy): ToggleGroupOption[] => [
-  { label: copy.allClasses, value: 'all' },
-  ...['2', '3', '4', '5'].map((value) => ({ label: copy.classShort(value), value }))
+export const statusClassProperties = (copy: AnalyticsCopy): FilteringProperty[] => [
+  {
+    key: 'statusClass',
+    label: copy.statusClassFilter,
+    operators: ['=', '!='],
+    options: ['2', '3', '4', '5'].map((value) => ({ value, label: copy.classShort(value) }))
+  }
+]
+
+export const sampleMetricsFilters = (copy: AnalyticsCopy): FilteringProperty[] => [
+  {
+    key: 'domain',
+    label: copy.domain,
+    options: [{ value: 'store.example.com' }, { value: 'api.example.com' }]
+  },
+  {
+    key: 'statusClass',
+    label: copy.statusClassFilter,
+    options: ['2', '3', '4', '5'].map((value) => ({ value: copy.classShort(value) }))
+  },
+  {
+    key: 'country',
+    label: copy.country,
+    options: ['Brazil', 'Germany', 'Japan', 'United States'].map((value) => ({ value }))
+  }
 ]
 
 const periodWindows: Omit<Period, 'label' | 'comparison'>[] = [

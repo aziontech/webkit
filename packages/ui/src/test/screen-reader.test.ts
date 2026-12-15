@@ -338,20 +338,24 @@ describe('screen-reader smoke · console blocks', () => {
       .join('\n')
     expect(landmarks).toMatchInlineSnapshot(`
       "- link "Skip to content":
+      - link "Azion home":
+      - list "Sections":
+      - list:
+      - 'link "Plan usage: 2 products near the limit"':
+      - button "Collapse sidebar" [expanded]
+      - button "Account menu":
       - navigation "Main navigation":
       - banner "Global header":
       - main:"
     `)
     expect(await commands.ariaSnapshot('[data-testid="console-layout__header"]'))
       .toMatchInlineSnapshot(`
-      "- banner "Global header":
-        - button "Search"
-        - link "Create":
-          - /url: /create
-        - link "Agent":
-          - /url: /assistant
-        - button "AC, Amy Chen, Account menu":
-          - img "AC""
-    `)
+        "- banner "Global header":
+          - button "Search"
+          - link "Create":
+            - /url: /create
+          - link "Agent":
+            - /url: /assistant"
+      `)
   })
 })

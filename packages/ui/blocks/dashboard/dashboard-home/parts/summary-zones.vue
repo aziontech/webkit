@@ -7,8 +7,8 @@
   import Link from '@aziontech/ui/link'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import Tag from '@aziontech/ui/tag'
   import { computed, useId } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
@@ -97,10 +97,9 @@
             />
           </template>
           <template #cell-status="{ value }">
-            <Tag
+            <TableCellStatus
               :label="statusLabel[value as SummaryZoneStatus]"
               :severity="value === 'active' ? 'success' : 'neutral'"
-              size="small"
             />
           </template>
           <template #cell-lastModified="{ row }">

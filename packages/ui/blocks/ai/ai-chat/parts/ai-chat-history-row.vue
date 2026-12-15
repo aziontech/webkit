@@ -36,7 +36,7 @@
       props.thread.modelLabel
     ]
       .filter(Boolean)
-      .join(' · ')
+      .join(', ')
   )
 
   const UNDER_ACTIONS_CLASS =

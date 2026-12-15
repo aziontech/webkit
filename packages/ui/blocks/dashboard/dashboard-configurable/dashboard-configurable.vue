@@ -6,6 +6,7 @@
   import DashboardGrid, { type DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
+  import Subheader from '@aziontech/ui/subheader'
   import { computed, ref } from 'vue'
 
   import { CONFIGURABLE_COPY, type ConfigurableCopy } from './configurable-copy'
@@ -44,6 +45,11 @@
     loading?: boolean
     /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
+    /**
+     * Level of the Traffic overview title. At 1 the dashboard is a page with its own boundary; at 2 it is a
+     * section of the page that holds it, takes that page's column and keeps the default layout, with no Edit layout.
+     */
+    headingLevel?: 1 | 2
     /** Copy that replaces the English defaults, key by key. */
     labels?: ConfigurableDashboardLabels
   }
@@ -54,6 +60,7 @@
     sources: undefined,
     loading: false,
     error: '',
+    headingLevel: 1,
     labels: () => ({})
   })
 
@@ -84,15 +91,24 @@
   )
 
   const activeIndex = ref<number | null>(null)
+  const layoutEditable = computed(() => props.headingLevel === 1)
+  const boardEditing = computed(() => layoutEditable.value && editing.value)
 </script>
 
 <template>
   <div
     data-block="dashboard/dashboard-configurable"
-    class="layout-boundary"
+    :data-page="headingLevel === 1 ? '' : null"
+    class="flex flex-col data-[page]:layout-boundary data-[page]:flex-1"
   >
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
+        v-if="headingLevel === 1"
+        :title="copy.title"
+        :description="copy.description"
+      />
+      <Subheader
+        v-else
         :title="copy.title"
         :description="copy.description"
       />
@@ -107,6 +123,7 @@
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-bar"
         :title="copy.emptyTitle"
         :description="copy.emptyDescription"
@@ -123,7 +140,7 @@
       </EmptyState>
 
       <LayoutControls
-        v-if="!nothing"
+        v-if="!nothing && layoutEditable"
         v-model:editing="editing"
         :customized="customized"
         :labels="labels"
@@ -133,7 +150,7 @@
       <DashboardGrid
         v-if="!nothing"
         v-model:layout="layout"
-        :editing="editing"
+        :editing="boardEditing"
         :aria-label="copy.gridLabel"
         :min-span="3"
         :max-span="12"
@@ -152,7 +169,7 @@
             :span="card.span"
             :first="index === 0"
             :last="index === layout.length - 1"
-            :editing="editing"
+            :editing="boardEditing"
             :loading="loading"
             :error="error"
             :periods="periods"

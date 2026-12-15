@@ -8,16 +8,42 @@ export const CONSOLE_COPY = {
   createApplication: 'Create application',
   switchTheme: 'Switch theme',
 
+  aiChats: 'AI chats',
+
+  profile: 'Your profile',
   accountSettings: 'Account settings',
   personalTokens: 'Personal tokens',
   theme: 'Theme',
-  themeSystem: 'System',
-  themeDark: 'Dark',
-  themeLight: 'Light',
   docs: 'Docs',
   logOut: 'Log out',
   upgradeToPro: 'Upgrade to Pro',
   systemsOperational: 'All systems operational',
+
+  organization: 'Organization',
+  organizations: 'Organizations',
+  workspaceSuffix: (name: string) => ` · ${name}`,
+  manageResources: 'Manage resources',
+  createOrganization: 'Create organization',
+
+  setUpAgent: 'Set up your coding agent',
+  promptCopied: 'Prompt copied',
+  promptCopyFailed: 'Could not copy',
+  copySetupPrompt: 'Copy the setup prompt',
+  copyAgentPrompt: 'Copy the coding agent setup prompt',
+  dismiss: 'Dismiss',
+  dismissAgentSetup: 'Dismiss agent setup',
+
+  planUsage: 'Plan usage',
+  withinLimits: 'All products within limits',
+  nearLimitSummary: (count: number) =>
+    count === 1 ? '1 product near the limit' : `${count} products near the limit`,
+  nearLimitTag: (count: number) => `${count} near limit`,
+  planUsageTrigger: (summary: string) => `Plan usage: ${summary}`,
+  planUsageList: (summary: string) => `Plan usage, ${summary}`,
+  limitOf: ' of ',
+  limitUsed: (percent: number, near: boolean) =>
+    near ? `, ${percent}% used, near the limit` : `, ${percent}% used`,
+  upgradePlan: 'Upgrade plan',
 
   pageTitle: 'Applications',
   pageDescription: 'Build, deploy, and manage your applications.',
@@ -32,11 +58,10 @@ export const CONSOLE_COPY = {
     'Pick the account to work in. Search matches a name, an ID or a client ID.',
   searchAccounts: 'Search accounts',
   retry: 'Retry',
-  currentAccountLine: (id: string, clientId: string) =>
-    `Current · ID ${id} · Client ID ${clientId}`,
+  currentAccountLine: (id: string, clientId: string) => `Current, ID ${id}, Client ID ${clientId}`,
   alreadyOnAccount: (name: string) => `You are already on ${name}.`,
   switchedToAccount: (name: string) => `Switched to ${name}.`,
-  accountIds: (id: string, clientId: string) => `ID ${id} · Client ID ${clientId}`,
+  accountIds: (id: string, clientId: string) => `ID ${id}, Client ID ${clientId}`,
 
   accounts: 'Accounts',
   columnName: 'Name',

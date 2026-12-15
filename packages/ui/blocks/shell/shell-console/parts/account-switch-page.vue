@@ -48,7 +48,7 @@
   const emit = defineEmits<{
     'sign-out': [event: MouseEvent | KeyboardEvent]
     retry: [event: MouseEvent]
-    choose: [event: MouseEvent, account: Account]
+    choose: [event: MouseEvent | KeyboardEvent, account: Account]
   }>()
 
   const switchOpen = defineModel<boolean>('open', { default: false })
@@ -126,14 +126,20 @@
     nextTick(() => document.getElementById(searchId)?.focus())
   }
 
-  const chooseAccount = (event: MouseEvent, row: Account) => {
+  const chooseAccount = (event: MouseEvent | KeyboardEvent, row: Account) => {
     switchOpen.value = false
     if (row.id === currentAccount.value.id) {
       toast.info(copy.value.alreadyOnAccount(row.name))
       return
     }
-    const { id, clientId, name, type, parentId } = row
-    emit('choose', event, { id, clientId, name, type, parentId })
+    const { id, clientId, name, type, parentId, colors } = row
+    emit('choose', event, { id, clientId, name, type, parentId, colors })
+  }
+
+  const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string) => {
+    if (value === 'switch-account') openSwitch()
+    const chosen = knownAccounts.value.find((entry) => `organization:${entry.id}` === value)
+    if (chosen) chooseAccount(event, chosen)
   }
 
   const isMac = () => /mac/i.test(navigator.platform || navigator.userAgent || '')
@@ -161,6 +167,8 @@
   <div data-block="shell/shell-console">
     <ShellConsole
       :labels="labels"
+      :workspace-key="currentAccount.id"
+      @account-select="onAccountSelect"
       @sign-out="(event) => emit('sign-out', event)"
     >
       <template #sidebar-header="{ compact }">
@@ -180,6 +188,8 @@
           >
             <Avatar
               :label="currentAccount.name"
+              :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+              :colors="currentAccount.colors"
               size="small"
               variant="square"
             />
@@ -213,6 +223,8 @@
             <template #leading>
               <Avatar
                 :label="currentAccount.name"
+                :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+                :colors="currentAccount.colors"
                 size="small"
                 variant="square"
               />
@@ -271,6 +283,8 @@
             <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
               <Avatar
                 :label="currentAccount.name"
+                :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
+                :colors="currentAccount.colors"
                 size="medium"
                 variant="square"
               />

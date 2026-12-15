@@ -4,24 +4,22 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
-  import Input from '@aziontech/ui/input'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import Tag from '@aziontech/ui/tag'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
   import type { ScanResultsSubmission } from '../dashboard-scan-results.vue'
   import {
     formatScanScore,
     scanColumns,
+    scanFilterProperties,
+    scanSearchFields,
     scanSourceLabel,
-    scanSourceOptions,
-    scanStatusOptions,
-    scanVerdict,
-    scanVerdictOptions
+    scanVerdict
   } from '../scan-results-config'
   import { SCAN_RESULTS_COPY, type ScanResultsCopy } from '../scan-results-copy'
-  import FilterSelect from './filter-select.vue'
 
   export interface SubmissionsTableProps {
     /** Every submission of the period, filtered here. */
@@ -41,34 +39,25 @@
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
   const columns = computed(() => scanColumns(copy.value))
+  const filterProperties = computed(() => scanFilterProperties(copy.value))
 
-  const search = ref(props.defaultSearch)
-  const status = ref('all')
-  const verdict = ref('all')
-  const source = ref('all')
+  const seedQuery = (search: string): PropertyFilterQuery => ({
+    tokens: search ? [{ operator: ':', value: search }] : [],
+    operation: 'and'
+  })
+  const query = ref<PropertyFilterQuery>(seedQuery(props.defaultSearch))
 
   const clearFilters = () => {
-    search.value = ''
-    status.value = 'all'
-    verdict.value = 'all'
-    source.value = 'all'
+    query.value = seedQuery('')
   }
 
-  const rows = computed(() =>
-    props.submissions.filter(
-      (row) =>
-        (status.value === 'all' ||
-          (status.value === 'analyzing') === (row.verdict === 'pending')) &&
-        (verdict.value === 'all' || row.verdict === verdict.value) &&
-        (source.value === 'all' || row.source === source.value)
-    )
-  )
   const matchingRows = computed(() =>
-    rows.value.filter((row) =>
-      matchesText(
-        row,
-        search.value,
-        columns.value.flatMap((column) => column.accessorKey ?? [])
+    props.submissions.filter((row) =>
+      matchesQuery(
+        { ...row, status: row.verdict === 'pending' ? 'analyzing' : 'completed' },
+        query.value,
+        filterProperties.value,
+        scanSearchFields
       )
     )
   )
@@ -76,37 +65,17 @@
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <div class="min-w-36 grow basis-(--container-3xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          :placeholder="copy.search"
-          :aria-label="copy.search"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="filterProperties"
+          :total-count="matchingRows.length"
+          :show-clear="loading || matchingRows.length > 0"
+          :placeholder="copy.filterSubmissions"
+          :aria-label="copy.filterSubmissions"
+        />
       </div>
-      <FilterSelect
-        v-model="status"
-        :label="copy.statusFilter"
-        :options="scanStatusOptions(copy)"
-      />
-      <FilterSelect
-        v-model="verdict"
-        :label="copy.verdictFilter"
-        :options="scanVerdictOptions(copy)"
-      />
-      <FilterSelect
-        v-model="source"
-        :label="copy.sourceFilter"
-        :options="scanSourceOptions(copy)"
-      />
     </div>
     <DataTable
       :data="matchingRows"
@@ -146,9 +115,10 @@
         </div>
       </template>
       <template #cell-verdict="{ row }">
-        <TableCellStatus
+        <Tag
           :label="scanVerdict(copy, row.verdict).label"
           :severity="scanVerdict(copy, row.verdict).severity"
+          size="medium"
         />
       </template>
       <template #cell-score="{ row }">

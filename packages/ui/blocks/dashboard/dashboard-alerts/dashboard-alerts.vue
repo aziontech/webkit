@@ -149,11 +149,14 @@
     { value: '90d', label: copy.value.last90Days }
   ])
 
-  const periodPhrase = computed(
-    () =>
-      periodOptions.value.find((option) => option.value === period.value)?.label.toLowerCase() ??
-      copy.value.thisPeriod
-  )
+  const periodPhrase = computed(() => {
+    const nouns: Record<string, string> = {
+      '7d': copy.value.last7DaysNoun,
+      '30d': copy.value.last30DaysNoun,
+      '90d': copy.value.last90DaysNoun
+    }
+    return nouns[period.value] ?? copy.value.thisPeriod
+  })
 
   const tiles = computed<
     {
@@ -223,10 +226,10 @@
 <template>
   <div
     data-block="dashboard/dashboard-alerts"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
     <ConfigProvider :now="clock">
-      <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+      <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
         <PageHeader
           :title="copy.title"
           :description="copy.description"
@@ -235,7 +238,6 @@
             <div class="shrink-0">
               <Select
                 :options="periodOptions"
-                variant="ghost"
                 v-model="period"
                 size="medium"
                 :display-value="
@@ -286,6 +288,7 @@
         <EmptyState
           v-if="nothing"
           bordered
+          class="flex-1"
           icon="az az-bell"
           :title="copy.emptyTitle(periodPhrase)"
           :description="copy.emptyDescription"

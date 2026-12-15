@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import { type BarListItem } from '@aziontech/ui/bar-list'
   import { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
-  import { type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { computed, ref, watch } from 'vue'
 
@@ -136,10 +135,8 @@
       views: views.value.filter((entry) => entry.group === label)
     }))
   )
-  const filters = ref<FilterMenuModel>({ period: [period.value] })
-  const { quarters, filterFields, periodInfo, formatters } = useDashboardSwitcher({
+  const { quarters, periodOptions, periodInfo, formatters } = useDashboardSwitcher({
     period,
-    filters,
     copy: () => copy.value
   })
 
@@ -171,10 +168,10 @@
       <SwitcherControls
         v-model:view="view"
         v-model:quarter="quarter"
-        v-model:filters="filters"
+        v-model:period="period"
         :groups="groups"
         :own-period="Boolean(active?.ownPeriod)"
-        :filter-fields="filterFields"
+        :period-options="periodOptions"
         :quarters="quarters"
         :refetching="refetching"
         :labels="labels"

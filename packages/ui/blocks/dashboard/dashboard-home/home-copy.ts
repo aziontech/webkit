@@ -1,5 +1,3 @@
-import type { HomeDashboardMetricId } from './dashboard-home.vue'
-
 export const HOME_COPY = {
   greeting: 'Good morning',
   comparison: 'vs previous 24 hours',
@@ -14,12 +12,13 @@ export const HOME_COPY = {
   dataOffloadHint: 'Share of traffic served from cache instead of your origin.',
   usage: 'Usage',
 
-  projects: 'Projects',
   resources: 'Resources',
+  workloads: 'Workloads',
+  applications: 'Applications',
   domains: 'Domains',
   recents: 'Recents',
-  projectsNoun: 'projects',
-  resourcesNoun: 'resources',
+  workloadsNoun: 'workloads',
+  applicationsNoun: 'applications',
   domainsNoun: 'domains',
   recentsNoun: 'recents',
   viewAll: 'View all',
@@ -92,14 +91,21 @@ export const HOME_COPY = {
 
 export type HomeCopy = typeof HOME_COPY
 
+/** The ids of the four default usage tiles. */
+export type HomeDefaultMetricId =
+  | 'data-transferred'
+  | 'requests-per-second'
+  | 'bandwidth-saving'
+  | 'data-offload'
+
 const METRIC_KEYS = {
   'data-transferred': 'dataTransferred',
   'requests-per-second': 'requestsPerSecond',
   'bandwidth-saving': 'bandwidthSaving',
   'data-offload': 'dataOffload'
-} as const satisfies Record<HomeDashboardMetricId, keyof HomeCopy>
+} as const satisfies Record<HomeDefaultMetricId, keyof HomeCopy>
 
-export const metricCopy = (copy: HomeCopy, id: HomeDashboardMetricId) => {
+export const metricCopy = (copy: HomeCopy, id: HomeDefaultMetricId) => {
   const key = METRIC_KEYS[id]
   return { label: copy[key], hint: copy[`${key}Hint`] }
 }

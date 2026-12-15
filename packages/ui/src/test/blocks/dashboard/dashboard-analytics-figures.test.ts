@@ -8,7 +8,8 @@ import {
   overviewSummary as summaryFor,
   type PanelSeries,
   seededFigure,
-  seededSeries
+  seededSeries,
+  statusClassProperties
 } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
 
 const periods = metricPeriods(ANALYTICS_COPY)
@@ -64,15 +65,15 @@ describe('dashboard/dashboard-analytics figures', () => {
     expect(colours.get('5xx')).toBe('danger')
   })
 
-  it('names each status-class filter with the noun the copy writes, never a lowercased title', () => {
+  it('filters the status-class breakdowns by class, with the labels the copy writes', () => {
     const filtered = products
       .flatMap((product) => (product.views ?? []).flatMap((view) => view.breakdowns))
       .filter((breakdown) => breakdown.classes)
     expect(filtered.length).toBeGreaterThan(0)
-    for (const breakdown of filtered) expect(breakdown.noun, breakdown.id).toBeTruthy()
-    expect(ANALYTICS_COPY.filterByStatusClass(ANALYTICS_COPY.statusUpstreamNoun)).toBe(
-      'Filter status and upstream status by status class'
-    )
+    for (const breakdown of filtered) expect(breakdown.search, breakdown.id).toMatch(/^Filter /)
+    const [property] = statusClassProperties(ANALYTICS_COPY)
+    expect(property?.label).toBe('Status class')
+    expect(property?.options?.map((option) => option.label)).toEqual(['2xx', '3xx', '4xx', '5xx'])
   })
 
   it('stacks every multi-class Status codes chart, so 4xx and 5xx are not flat on the 2xx scale', () => {

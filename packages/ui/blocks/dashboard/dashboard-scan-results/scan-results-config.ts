@@ -1,5 +1,6 @@
 import type { ChartColor } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type {
@@ -8,14 +9,6 @@ import type {
   ScanResultsVerdict
 } from './dashboard-scan-results.vue'
 import type { ScanResultsCopy } from './scan-results-copy'
-
-/** One option of a Submissions filter. */
-export interface ScanFilterOption {
-  /** The value the filter writes. */
-  value: string
-  /** The label the filter shows. */
-  label: string
-}
 
 export const scanFigures = (
   copy: ScanResultsCopy
@@ -55,27 +48,47 @@ const sourceKeys = {
 export const scanSourceLabel = (copy: ScanResultsCopy, source: ScanResultsSource): string =>
   copy[sourceKeys[source]]
 
-export const scanStatusOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
-  { value: 'all', label: copy.anyStatus },
-  { value: 'analyzing', label: copy.analyzing },
-  { value: 'completed', label: copy.completed }
+export const scanFilterProperties = (copy: ScanResultsCopy): FilteringProperty[] => [
+  {
+    key: 'status',
+    label: copy.statusFilter,
+    operators: ['=', '!='],
+    options: [
+      { value: 'analyzing', label: copy.analyzing },
+      { value: 'completed', label: copy.completed }
+    ]
+  },
+  {
+    key: 'verdict',
+    label: copy.verdictFilter,
+    operators: ['=', '!='],
+    options: (['clean', 'suspicious', 'flagged', 'pending'] as const).map((value) => ({
+      value,
+      label: copy[verdictKeys[value]]
+    }))
+  },
+  {
+    key: 'source',
+    label: copy.sourceFilter,
+    operators: ['=', '!='],
+    options: (Object.keys(sourceKeys) as ScanResultsSource[]).map((value) => ({
+      value,
+      label: scanSourceLabel(copy, value)
+    }))
+  },
+  {
+    key: 'name',
+    label: copy.columnName,
+    operators: [':', '!:', '=']
+  },
+  {
+    key: 'submitter',
+    label: copy.columnSubmitter,
+    operators: [':', '!:', '=']
+  }
 ]
 
-export const scanVerdictOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
-  { value: 'all', label: copy.anyVerdict },
-  ...(['clean', 'suspicious', 'flagged'] as const).map((value) => ({
-    value,
-    label: copy[verdictKeys[value]]
-  }))
-]
-
-export const scanSourceOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
-  { value: 'all', label: copy.anySource },
-  ...(Object.keys(sourceKeys) as ScanResultsSource[]).map((value) => ({
-    value,
-    label: scanSourceLabel(copy, value)
-  }))
-]
+export const scanSearchFields = ['name', 'submitter', 'category', 'type']
 
 const scanColumnShapes: (Omit<TableColumn, 'header'> & {
   headerKey: Extract<keyof ScanResultsCopy, `column${string}`>

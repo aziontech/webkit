@@ -109,6 +109,8 @@
     author: string
     /** The avatar initials. */
     initials: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The author's role. */
     role: string
     /** When it was written, as an ISO date. */
@@ -292,9 +294,9 @@
 <template>
   <div
     data-block="dashboard/dashboard-executive-summary"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -361,6 +363,7 @@
       <EmptyState
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-line"
         :title="copy.emptyTitle(quarterName)"
         :description="copy.emptyDescription"

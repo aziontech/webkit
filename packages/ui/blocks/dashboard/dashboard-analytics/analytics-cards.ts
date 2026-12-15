@@ -1,4 +1,5 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
 import type { CsvColumn } from '@aziontech/ui/utils/csv'
 
 import type { AnalyticsCopy } from './analytics-copy'
@@ -159,3 +160,8 @@ export const figureFormatters = (
     percentage: (value) => `${fixed(value, 0)}%`
   }
 }
+
+export const textQuery = (text: string): PropertyFilterQuery => ({
+  tokens: text ? [{ operator: ':', value: text }] : [],
+  operation: 'and'
+})

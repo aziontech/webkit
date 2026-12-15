@@ -7385,3 +7385,8 @@ Budget-raise: streaming-response 33.3 KB → 33.4 KB (measured 33.39 KB): the an
 Reductions (Tag left the form rows, decision a-budgets): field 5.7 → 4.7 KB, field-label 3.5 → 2.5 KB, settings-row 14.7 → 12.75 KB, attribute-editor 23.5 → 22.75 KB, tag-editor 27.55 → 26.75 KB, schema-form 75.9 → 75.15 KB, settings-group 3.75 → 3.5 KB.
 
 Over 5 %, held for the owner (no raise written): `console-layout-root` 104.48 KB against 99.45 KB (+5.06 %) and `console-layout` 105.12 KB against 100.05 KB (+5.07 %), from ai's router following merged with the refinements activity bar plus the two parts the 400-line limit split out; `data-table` 73.05 KB against 68.65 KB (+6.4 %), from the movable columns, divided lines, preferred widths and collection preferences, with its empty and error states kept eager because a lazy state appears one frame after a table that is already empty.
+## F13 port, lane L3: dashboard, AI and shell blocks (2026-12-15)
+
+Budget-raise: package unpacked 36,900,000 → 37,120,000 bytes (measured 37,080,066): the refinements design of the dashboard, AI and console shell blocks adds about 155 KB of shipped source: the new `shell/shell-ai-chat` block (page, welcome part, sample, copy catalog, guidelines) and its catalog and llms pages, the console shell's sidebar foot (agent setup, plan usage, the organization row) and its longer guidelines, and the analytics metrics page with `metrics-figures.ts`. About 25 KB more is the table and data-table catalog and llms pages rebuilt from the shared lane's specs. Nothing could be cut without dropping design content.
+
+Budget-raise: package packed 9,450,000 → 9,500,000 bytes (measured 9,481,160): the same files, packed.

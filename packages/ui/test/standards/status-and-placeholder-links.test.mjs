@@ -97,11 +97,6 @@ function elements(source) {
 }
 
 const PENDING = new Set([
-  'blocks/dashboard/dashboard-executive-summary/parts/goals-card.vue',
-  'blocks/dashboard/dashboard-home/parts/summary-zones.vue',
-  'blocks/dashboard/dashboard-scan-results/parts/held-flagged-card.vue',
-  'blocks/dashboard/dashboard-scan-results/parts/submissions-table.vue',
-  'blocks/dashboard/dashboard-security/parts/actor-requests-card.vue',
   'blocks/detail/detail-version/parts/version-history.vue',
   'blocks/view/view-card/parts/application-fields.vue',
   'blocks/view/view-connectors/parts/connector-form.vue',

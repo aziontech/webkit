@@ -1,6 +1,6 @@
 import type { BarListItem } from '@aziontech/ui/bar-list'
 import type { ChartSeries } from '@aziontech/ui/chart'
-import type { FilterMenuField } from '@aziontech/ui/filter-menu'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { SelectOptionItem } from '@aziontech/ui/select'
 import type { SeverityTagSeverity } from '@aziontech/ui/severity-tag'
 
@@ -258,10 +258,11 @@ export const sampleActorTimeRanges: SelectOptionItem[] = [
   }
 ]
 
-export const sampleActorFilterFields: FilterMenuField[] = [
+export const sampleActorFilterProperties: FilteringProperty[] = [
   {
-    id: 'actor',
+    key: 'actor',
     label: 'Actor',
+    operators: ['=', '!='],
     options: [
       'report-builder',
       'ticket-triage',
@@ -270,11 +271,12 @@ export const sampleActorFilterFields: FilterMenuField[] = [
       'release-helper',
       'data-export',
       'calendar-sync'
-    ].map((name) => ({ value: name, label: name }))
+    ].map((name) => ({ value: name }))
   },
   {
-    id: 'outcome',
+    key: 'outcome',
     label: 'Outcome',
+    operators: ['=', '!='],
     options: [
       { value: 'allowed', label: 'Allowed' },
       { value: 'blocked', label: 'Blocked' },
@@ -284,13 +286,14 @@ export const sampleActorFilterFields: FilterMenuField[] = [
     ]
   },
   {
-    id: 'category',
+    key: 'category',
     label: 'Category',
+    operators: ['=', '!='],
     options: ['Read', 'Write', 'Search', 'Export', 'Delete', 'Admin'].map((name) => ({
-      value: name,
-      label: name
+      value: name
     }))
-  }
+  },
+  { key: 'destination', label: 'Destination', operators: [':', '!:', '='] }
 ]
 
 export const sampleActorFigures: ActorFigure[] = [

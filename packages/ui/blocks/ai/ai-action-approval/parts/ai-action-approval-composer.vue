@@ -148,13 +148,6 @@
       />
     </template>
     <template #end>
-      <PromptInputModelPicker
-        v-model="modelKey"
-        v-model:mode="modeKey"
-        :models="models"
-        :modes="modes"
-        :mode-label="copy.effort"
-      />
       <PromptInputDictateButton />
     </template>
     <template #footer>
@@ -162,6 +155,13 @@
         v-model="contextKey"
         :options="contexts"
         :placeholder="copy.chooseProject"
+      />
+      <PromptInputModelPicker
+        v-model="modelKey"
+        v-model:mode="modeKey"
+        :models="models"
+        :modes="modes"
+        :mode-label="copy.effort"
       />
     </template>
   </PromptInput>

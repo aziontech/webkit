@@ -39,7 +39,7 @@
       header: copy.value.activityOperation,
       minWidth: 120
     },
-    { id: 'type', accessorKey: 'type', header: copy.value.activityType },
+    { id: 'type', accessorKey: 'type', header: copy.value.activityType, minWidth: 96 },
     { id: 'resource', accessorKey: 'resource', header: copy.value.activityResource },
     { id: 'email', accessorKey: 'email', header: copy.value.activityEmail }
   ])

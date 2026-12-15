@@ -287,9 +287,9 @@
 <template>
   <div
     data-block="dashboard/dashboard-security"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -297,7 +297,6 @@
         <template #actions>
           <Select
             :options="periods"
-            variant="ghost"
             v-model="period"
             size="medium"
             :display-value="periodLabel"
@@ -369,6 +368,7 @@
       </ul>
       <EmptyState
         v-if="empty"
+        class="flex-1"
         :title="copy.emptyTitle"
         :description="copy.emptyDescription"
         icon="az az-shield"
