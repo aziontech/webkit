@@ -18,12 +18,15 @@ export const RULE_LIST_COPY = {
   subjectFirewall: 'firewall',
 
   listAriaLabel: 'Rules by phase',
-  searchPlaceholder: 'Search rules',
-  searchAriaLabel: 'Search rules',
-  searchShortcut: 'Focus search',
+  filterPlaceholder: 'Filter rules',
+  filterAriaLabel: 'Filter rules',
+  fieldName: 'Name',
+  fieldDescription: 'Description',
+  fieldAuthor: 'Author',
+  fieldStatus: 'Status',
   retry: 'Retry',
   searchingNotice:
-    'Reordering is off while a search narrows the list. Clear the search to change the order rules run in.',
+    'Reordering is off while a filter narrows the list. Clear the filters to change the order rules run in.',
   phaseRequest: 'Request',
   phaseResponse: 'Response',
   phaseRequestNoun: 'request',
@@ -69,7 +72,8 @@ export const RULE_LIST_COPY = {
   changeTurnedOff: 'is turned off',
 
   lockLocked: 'The default rule runs first and stays first.',
-  lockSearching: 'Clear the search to change the order rules run in.',
+  lockSearching: 'Clear the filters to change the order rules run in.',
+  lockReadonly: 'This list is read-only.',
   lockSaving: 'Wait for the save to finish.',
   lockAlone: 'There is no other rule in this phase to move it past.',
   movedAnnouncement: (name: string, position: number, total: number, phase: string) =>
@@ -85,13 +89,13 @@ export const RULE_LIST_COPY = {
   saveAgain: 'Save again',
 
   tableAriaLabel: (phase: string) => `${phase} phase rules, in the order they run`,
-  editRuleAriaLabel: (name: string) => `Edit ${name}`,
   defaultTag: 'Default',
   runRuleAriaLabel: (name: string) => `Run ${name}`,
   active: 'Active',
   inactive: 'Inactive',
-  noMatchTitle: (phase: string, search: string) => `No ${phase} rule matches “${search}”`,
-  clearSearch: 'Clear search',
+  noMatchTitle: (phase: string) => `No ${phase} rule matches these filters`,
+  noMatchDescription: 'Nothing matches these filters.',
+  clearFilters: 'Clear filters',
 
   moveMenuAriaLabel: (name: string, position: number, total: number) =>
     `Move ${name}, position ${position} of ${total}`,

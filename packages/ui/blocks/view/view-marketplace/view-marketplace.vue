@@ -66,7 +66,7 @@
     loading?: boolean
     /** Why the catalog could not load; a danger alert with Retry replaces the catalog. */
     loadError?: string
-    /** The install request is in flight: Install spins, the field locks and the progress toast shows. */
+    /** The install request is in flight: Install spins in the drawer and the progress toast follows once it closes. */
     installing?: boolean
     /** Why the last install failed, shown in the danger alert and the failure toast with Reinstall. */
     error?: string
@@ -74,9 +74,7 @@
     installedApplication?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
-    /** Id of the integration whose drawer starts open. */
-    defaultIntegration?: string
-    /** Application the install field starts with. */
+    /** Application a run already in flight, failed or finished was started on. */
     defaultApplication?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: MarketplaceLabels
@@ -91,7 +89,6 @@
     error: '',
     installedApplication: '',
     defaultText: '',
-    defaultIntegration: '',
     defaultApplication: '',
     labels: () => ({})
   })
@@ -101,6 +98,13 @@
     install: [event: Event, payload: MarketplaceInstall]
     'open-application': [event: MouseEvent, payload: MarketplaceInstall]
     retry: [event: MouseEvent]
+  }>()
+
+  const activeKey = defineModel<string>('activeKey', { default: '' })
+
+  defineSlots<{
+    /** The catalog's page header; left out, the block's own title, description and Documentation link. */
+    header(): unknown
   }>()
 
   const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
@@ -176,15 +180,10 @@
     filtersActive.value ? items.value : items.value.filter((item) => !item.featured)
   )
 
-  const detailOpen = ref(props.defaultIntegration !== '')
-  const application = ref(props.defaultApplication)
-
-  const { selected, available, applicationInvalid, run, openDetail, install } = useViewMarketplace({
+  const { selected, run, install } = useViewMarketplace({
     catalog,
-    applications,
-    detailOpen,
-    application,
-    defaultIntegration: props.defaultIntegration,
+    activeKey,
+    defaultApplication: props.defaultApplication,
     installing: () => props.installing,
     error: () => props.error,
     installedApplication: () => props.installedApplication,
@@ -193,8 +192,15 @@
     copy
   })
 
+  const detailOpen = computed({
+    get: () => activeKey.value !== '',
+    set: (next: boolean) => {
+      if (!next) activeKey.value = ''
+    }
+  })
+
   const onSelect = (event: MouseEvent, item: MarketplaceIntegration) => {
-    openDetail(item.id)
+    activeKey.value = item.id
     emit('select', event, item)
   }
 </script>
@@ -202,27 +208,29 @@
 <template>
   <div
     data-block="view/view-marketplace"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
-      <PageHeader
-        :title="copy.title"
-        :description="copy.description"
-      >
-        <template #actions>
-          <Button
-            :label="copy.documentation"
-            :aria-label="copy.documentationAriaLabel"
-            icon="az az-book"
-            variant="outline"
-            size="medium"
-            href="https://example.com/docs/marketplace"
-            target="_blank"
-          />
-        </template>
-      </PageHeader>
+    <div class="layout-column flex min-h-full flex-1 flex-col">
+      <slot name="header">
+        <PageHeader
+          :title="copy.title"
+          :description="copy.description"
+        >
+          <template #actions>
+            <Button
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
+              icon="az az-book"
+              variant="outline"
+              size="medium"
+              href="https://example.com/docs/marketplace"
+              target="_blank"
+            />
+          </template>
+        </PageHeader>
+      </slot>
 
-      <div class="layout-section-start">
+      <div class="layout-section-start flex flex-1 flex-col">
         <Transition
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"
@@ -254,7 +262,7 @@
           </div>
           <EmptyState
             v-else-if="catalog.length === 0"
-            class="mt-(--layout-group-gap)"
+            class="mt-(--layout-group-gap) flex-1"
             size="medium"
             icon="az az-marketplace"
             :title="copy.emptyTitle"
@@ -274,7 +282,7 @@
           </EmptyState>
           <div
             v-else
-            class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
+            class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
           >
             <FeaturedIntegrations
               v-if="!filtersActive"
@@ -285,7 +293,7 @@
             />
 
             <section
-              class="flex min-w-0 flex-col gap-(--layout-group-gap)"
+              class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
               aria-labelledby="marketplace-all"
             >
               <h2
@@ -301,9 +309,10 @@
               />
 
               <EmptyState
-                :heading-level="3"
                 v-if="status === 'no-match'"
+                :heading-level="3"
                 size="medium"
+                class="flex-1"
                 icon="az az-filter-off"
                 :title="copy.noMatchTitle"
                 :description="copy.noMatchDescription"
@@ -326,6 +335,7 @@
                   v-for="item in gridItems"
                   :key="item.id"
                   class="flex min-w-0"
+                  :data-integration="item.id"
                 >
                   <IntegrationCard
                     class="w-full"
@@ -363,15 +373,12 @@
     <IntegrationDrawer
       v-if="selected"
       v-model:open="detailOpen"
-      v-model:application="application"
       :integration="selected"
       :context-label="contexts[selected.context]"
       :labels="labels"
-      :available="available"
-      :installing="installing"
-      :invalid="applicationInvalid"
+      :applications="applications"
       :run="run"
-      @submit="install"
+      @install="install"
     />
   </div>
 </template>

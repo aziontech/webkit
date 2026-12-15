@@ -2,18 +2,18 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CardList from '@aziontech/ui/card-list'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
-  import Pagination from '@aziontech/ui/pagination-root'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import { computed, ref } from 'vue'
 
   import { CARD_COPY, type CardCopy } from './card-copy'
-  import ApplicationFields from './parts/application-fields.vue'
+  import ApplicationCards from './parts/application-cards.vue'
+  import ApplicationTable from './parts/application-table.vue'
+  import ApplicationsNoMatch from './parts/applications-no-match.vue'
+  import ColumnsMenu from './parts/columns-menu.vue'
   import DeleteApplicationsDialog from './parts/delete-applications-dialog.vue'
+  import ViewSettings from './parts/view-settings.vue'
   import { useViewCard } from './use-view-card'
 
   /** How an application is serving. */
@@ -23,7 +23,7 @@
   export interface CardViewApplication {
     /** Stable key, used in the link and the selection. */
     id: string
-    /** Display name, linked to the application page. */
+    /** Display name; a link to the application page when `applicationHref` is set. */
     name: string
     /** How the application is serving, shown as a tag. */
     status: CardViewApplicationStatus
@@ -35,6 +35,8 @@
     requests: number
     /** Who owns it. */
     owner: string
+    /** The framework preset it builds with (`next`, `vue`, `astro`); empty draws the application glyph. */
+    framework?: string
   }
 
   /** The page's copy; any key replaces the English default. */
@@ -49,6 +51,8 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Builds the address of an application's page from its record (`/applications/${id}`); left out, the name is plain text. */
+    applicationHref?: (application: CardViewApplication) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CardViewLabels
   }
@@ -58,6 +62,7 @@
     loading: false,
     error: '',
     defaultText: '',
+    applicationHref: undefined,
     labels: () => ({})
   })
 
@@ -69,22 +74,26 @@
 
   const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
 
-  const { collection, blocked, shownFields, removeSelected } = useViewCard(
+  const { collection, blocked, shownFields, view, removeSelected } = useViewCard(
     () => props,
     () => copy.value
   )
   const {
     cardListProps,
+    tableProps,
     paginationProps,
     propertyFilterProps,
     preferencesProps,
     status,
-    totalCount,
     selectedItems,
-    clearFilters
+    clearFilters,
+    setPreferences
   } = collection
 
   const deleteOpen = ref(false)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const confirmDelete = (event: MouseEvent) => {
     const deleted = removeSelected()
@@ -96,9 +105,9 @@
 <template>
   <div
     data-block="view/view-card"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -123,8 +132,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <header class="flex items-start gap-(--layout-group-gap)">
             <div class="flex min-w-0 grow">
               <PropertyFilter
@@ -143,11 +152,19 @@
                 :disabled="blocked"
                 @confirm="confirmDelete"
               />
-              <CollectionPreferences
-                v-bind="preferencesProps"
-                :title="copy.preferencesTitle"
-                :sections="['page-size', 'columns']"
+              <ColumnsMenu
+                :columns="preferencesProps.columns"
+                :model-value="preferencesProps.preferences.columns"
+                :labels="labels"
                 :disabled="blocked"
+                @update:model-value="(columns) => setPreferences({ columns })"
+              />
+              <ViewSettings
+                :preferences="preferencesProps.preferences"
+                :disabled="blocked"
+                :labels="labels"
+                @update:preferences="setPreferences"
+                @reset="setPreferences({ columns: undefined, columnWidths: undefined })"
               />
             </div>
           </header>
@@ -162,10 +179,12 @@
           <Card
             v-else-if="status === 'empty' && !loading"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-layout-grid"
                 :title="copy.emptyTitle"
                 :description="copy.emptyDescription"
@@ -183,49 +202,39 @@
             </template>
           </Card>
 
-          <template v-else>
-            <CardList
-              v-bind="cardListProps"
-              :loading="loading"
-              :loading-fields="shownFields.length"
-              :aria-label="copy.listAriaLabel"
-            >
-              <template #header="{ item }">
-                <Link
-                  :label="item.name"
-                  :href="`/applications/${item.id}`"
-                  class="min-w-0"
-                />
-              </template>
-              <template #default="{ item }">
-                <ApplicationFields
-                  :item="item"
-                  :fields="shownFields"
-                />
-              </template>
-              <template #empty>
-                <EmptyState
-                  size="medium"
-                  icon="az az-filter-off"
-                  :title="copy.noMatchTitle"
-                  :description="copy.noMatchDescription"
-                >
-                  <template #actions>
-                    <Button
-                      :label="copy.clearFilters"
-                      variant="outline"
-                      size="small"
-                      @click="clearFilters"
-                    />
-                  </template>
-                </EmptyState>
-              </template>
-            </CardList>
-            <Pagination
-              v-if="totalCount > 0"
-              v-bind="paginationProps"
-            />
-          </template>
+          <ApplicationCards
+            v-else-if="view === 'cards'"
+            :card-list-props="cardListProps"
+            :pagination-props="paginationProps"
+            :fields="shownFields"
+            :loading="loading"
+            :application-href="applicationHref"
+            :labels="labels"
+          >
+            <template #empty>
+              <ApplicationsNoMatch
+                :labels="labels"
+                @clear="clearFilters"
+              />
+            </template>
+          </ApplicationCards>
+          <ApplicationTable
+            v-else
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
+            :table-props="tableProps"
+            :pagination-props="paginationProps"
+            :loading="loading"
+            :application-href="applicationHref"
+            :labels="labels"
+          >
+            <template #empty>
+              <ApplicationsNoMatch
+                :labels="labels"
+                @clear="clearFilters"
+              />
+            </template>
+          </ApplicationTable>
         </section>
       </section>
     </div>

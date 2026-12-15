@@ -5,7 +5,7 @@
   import { useEventQueryRange } from '../composables/use-event-query-range'
   import { useSavedQueries } from '../composables/use-saved-queries'
   import QueryToolbar from '../parts/query-toolbar.vue'
-  import { sampleEvents } from '../sample'
+  import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
 
   const timeZone = ref('UTC')
@@ -29,6 +29,9 @@
     v-model:filters="filters"
     v-model:page="page"
     :events="sampleEvents"
+    :fields="sampleFields"
+    :categories="sampleCategories"
+    :now="sampleNow"
     :match="matchesAppliedQuery"
     :time-zone="timeZone"
     :loading="loading"

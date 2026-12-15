@@ -6,14 +6,33 @@ export const FILE_BROWSER_COPY = {
   addToFiles: 'Add to files',
   uploadFile: 'Upload file',
   uploadFolder: 'Upload folder',
-  addFolder: 'Add folder',
+  addFolder: 'New folder',
   folderPath: 'Folder path',
-  searchPlaceholder: 'Search in folder',
-  searchAriaLabel: 'Search the table',
   refresh: 'Refresh',
   downloadCsv: 'Download CSV',
   retry: 'Retry',
-  goUp: 'Go up to the parent folder',
+  filterPlaceholder: 'Filter in folder',
+  filterAriaLabel: 'Filter files',
+  columns: 'Columns',
+  toggleColumns: 'Toggle columns',
+  alwaysShown: 'Always shown',
+  viewSettings: 'View settings',
+  appearance: 'Appearance',
+  density: 'Density',
+  densityComfortable: 'Comfortable',
+  densityCompact: 'Compact',
+  columnLines: 'Column lines',
+  rowStripes: 'Row stripes',
+  wrapLines: 'Wrap lines',
+  resizableColumns: 'Resizable columns',
+  movableColumns: 'Movable columns',
+  resetColumns: 'Reset columns',
+  parentFolder: 'Parent folder',
+  filesTable: 'Files',
+  fileActions: 'File actions',
+  filterType: 'Type',
+  kindFolder: 'Folder',
+  kindFile: 'File',
 
   selectedCount: (count: number) => `${count} selected`,
   clearSelection: 'Clear selection',
@@ -25,8 +44,8 @@ export const FILE_BROWSER_COPY = {
   delete: 'Delete',
 
   noMatchTitle: 'No matching files',
-  noMatchDescription: (search: string) => `Nothing in this folder matches “${search}”.`,
-  clearSearch: 'Clear search',
+  noMatchDescription: 'Nothing in this folder matches these filters.',
+  clearFilters: 'Clear filters',
   emptyTitle: 'This folder is empty',
   emptyDescription: 'Upload files or create a folder to get started.',
 
@@ -70,8 +89,17 @@ export const FILE_BROWSER_COPY = {
   destinationGoesUp: 'A destination cannot go up with "..". Type the full path.',
   destinationSameFolder: 'The files are already in this folder. Pick another one.',
   dialogShortcutGroup: 'Dialog',
+  drawerShortcutGroup: 'Drawer',
 
-  openFolder: 'Open folder'
+  openFolder: 'Open folder',
+
+  newFolderTitle: 'New folder',
+  newFolderDescription: (folder: string) => `Created in ${folder}.`,
+  folderName: 'Folder name',
+  folderNamePlaceholder: 'images',
+  folderNameMissing: 'Enter a folder name.',
+  folderNameSlash: "A folder name can't contain a slash.",
+  createFolder: 'Create folder'
 }
 
 export type FileBrowserCopy = typeof FILE_BROWSER_COPY

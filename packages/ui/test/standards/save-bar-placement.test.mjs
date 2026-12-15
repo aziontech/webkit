@@ -12,8 +12,6 @@ const IN_COLUMN_VARIANTS = new Set(['plain', 'fade', 'centered'])
 
 const KNOWN = new Set([
   'blocks/account/account-deployment-settings/account-deployment-settings.vue DeploymentSaveBar',
-  'blocks/view/view-marketplace/parts/configure-page.vue SaveBar',
-  'blocks/view/view-rule-list/view-rule-list.vue SaveBar'
 ])
 
 function vueFiles(dir) {

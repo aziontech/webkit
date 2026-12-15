@@ -1,11 +1,11 @@
 # ViewWafTuning (`view/view-waf-tuning`)
 
-> The Tuning tab of a WAF rule set: the requests it matched, grouped by rule, so the user can allow the legitimate ones. A `PageHeader` with Export to CSV and an allow action that reads Allow selected, then Allow n selected once rows are checked; threshold settings above the table (a Time range `Select`, a Minimum hits `NumberInput`, a search `Input` and a Refresh `IconButton`); and a flush `Card` with a data-driven `DataTable` with row selection and sorting (Rule ID, Threat, Hits sorted high to low, and the top IP addresses, countries and paths, as `TableCellTags` whose `+N` popover lists the rest). Rows below the minimum hits drop out, and a table with none left shows a small `EmptyState` saying how to widen it; a search that matches nothing shows No matching rules with Clear search, and a load failure shows a danger `Alert` with Retry. Allowing opens a `Dialog` form listing the selected rules and how many allowed rules will be created (one per rule and path), with a required Reason `Textarea` whose error shows only after Allow rules is pressed; success closes it, clears the selection and raises a success toast, failure keeps it open with a danger `Alert` and Try again. Built from `PageHeader`, `Button`, `Field`, `Select`, `NumberInput`, `Input`, `IconButton`, `Tooltip`, `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Textarea`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The Tuning tab of a WAF rule set: the requests it matched, grouped by rule, so the user can allow the legitimate ones. A `PageHeader` with Download CSV and an allow action that reads Allow selected, then Allow n selected once rows are checked; threshold settings above the table (a bordered Time range `Select` and a Minimum hits `NumberInput`), then a filter row: a `PropertyFilter` over free text, rule, threat, hits, IP address, country and path, with a Refresh `IconButton`; and a flush `Card` with a data-driven `DataTable` with row selection and sorting (Rule ID, Threat, Hits sorted high to low, and the top IP addresses, countries and paths, as `TableCellTags` whose `+N` popover lists the rest). Rows below the minimum hits drop out, and a table with none left shows a small `EmptyState` saying how to widen it; a filter that matches nothing shows No matching rules with Clear filters, and a load failure shows a danger `Alert` with Retry. Allowing opens a `Dialog` form listing the selected rules and how many allowed rules will be created (one per rule and path), with a required Reason `Textarea` whose error shows only after Allow rules is pressed; success closes it, clears the selection and raises a success toast, failure keeps it open with a danger `Alert` and Try again. Built from `PageHeader`, `Button`, `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip`, `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Textarea`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -32,15 +32,15 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Header — `PageHeader`, `Button` (required)
 
-`PageHeader` at `size="small"` titled Tuning, with a description that says what the list is and what to do with it. Actions: outlined Export to CSV (disabled while loading or empty) and the allow action, which reads Allow selected and is disabled until rows are checked, then reads "Allow 2 selected".
+`PageHeader` at `size="small"` titled Tuning, with a description that says what the list is and what to do with it. Actions: outlined Download CSV (disabled while loading or empty) and the allow action, which reads Allow selected and is disabled until rows are checked, then reads "Allow 2 selected".
 
-### B. Threshold settings — `Field`, `Select`, `NumberInput`, `Input`, `IconButton`, `Tooltip` (required)
+### B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 
-A wrapping row above the table: a Time range `Select` (Last hour, Last 24 hours, Last 7 days) and a Minimum hits `NumberInput` (whole numbers from 0), each a `Field` with a visible label; a search `Input` named "Search matched requests" that grows to fill the row; and an outlined Refresh `IconButton` with its `Tooltip`. Settings apply as they change, with no Apply button. The row stays when the rule set has no match in the range, so the range can be widened from the empty state; the search and Minimum hits are disabled then, with nothing to filter.
+A wrapping settings row above the table: a bordered Time range `Select` (Last hour, Last 24 hours, Last 7 days) and a Minimum hits `NumberInput` (whole numbers from 0), each a `Field` with a visible label. Under it, the filter row: a `PropertyFilter` named "Filter matched requests" that grows to fill the row (free text, or Rule ID, Threat, Hits, IP address, Country and Path tokens; `/` focuses it), then an outlined Refresh `IconButton` with its `Tooltip`. Settings and filters apply as they change, with no Apply button. Both rows stay when the rule set has no match in the range, so the range can be widened from the empty state; the filter and Minimum hits are disabled then, with nothing to filter.
 
 ### C. Matches table — `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Alert` (required)
 
-A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands, end-aligned so the digits line up; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns, Hits and Rule ID take a measured `minWidth` that also fits the header and its sort button, so a cell always holds one whole value (a full IPv4 address, country or path), no header is cut while the table loads, and the columns keep their width when the rows arrive; Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a small `EmptyState`: with a search set, No matching rules with an outlined Clear search; otherwise it names the minimum and the range and says how to widen them. When the matches fail to load, a danger `Alert` with Retry takes the card's place.
+A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands, end-aligned so the digits line up; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns, Hits and Rule ID take a measured `minWidth` that also fits the header and its sort button, so a cell always holds one whole value (a full IPv4 address, country or path), no header is cut while the table loads, and the columns keep their width when the rows arrive; Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a small `EmptyState`: with a filter set, No matching rules with an outlined Clear filters; otherwise it names the minimum and the range and says how to widen them. When the matches fail to load, a danger `Alert` with Retry takes the card's place.
 
 ### D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
 
@@ -56,7 +56,7 @@ The block takes its matches through props and emits every action; it fetches not
 
 | Prop                  | Type                    | What it does                                                                                                                                                   |
 | --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the search filter them in the browser. Pass `[]` for a rule set with no match in the range.              |
+| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the filter narrow them in the browser. Pass `[]` for a rule set with no match in the range.              |
 | `v-model:range`       | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`.                                                                                        |
 | `loading`             | `boolean`               | The matches are loading: the settings and actions disable and the table shows skeleton rows.                                                                   |
 | `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Retry that replaces the table.                                                                |
@@ -65,7 +65,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
-| `defaultSearch`       | `string`                | The search the table opens with.                                                                                                                               |
+| `defaultSearch`       | `string`                | The free-text filter the table opens with.                                                                                                                     |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
@@ -126,7 +126,7 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `waf-tuning-copy.ts`; pass `labels` with any key (`{ allowSelected: 'Permitir selecionadas' }`) to replace it.
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
-- **No match:** "No matching rules", "No rule, IP address, country or path matches “cache”.", "Clear search".
+- **No match:** "No matching rules", "Nothing matches these filters.", "Clear filters".
 - **Settings labels:** "Time range", "Minimum hits".
 - **Empty after threshold:** "No rule reaches the minimum", "No rule matched 100 times or more in the last 24 hours. Lower the minimum hits or widen the time range."
 - **No match in the range:** "No matches in the last 24 hours", "This rule set matched no request in the last 24 hours. Widen the time range, or come back as traffic arrives.", with an outlined "Show the last 7 days" while a shorter range is set.
@@ -136,7 +136,7 @@ Then delete `sample.ts` and its import.
 
 ## Accessibility
 
-- Time range and Minimum hits have visible labels; the search and Refresh have accessible names.
+- Time range and Minimum hits have visible labels; the filter and Refresh have accessible names.
 - The selection checkboxes and sort buttons come from `DataTable` and are named per row and column.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
@@ -150,15 +150,15 @@ Then delete `sample.ts` and its import.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
+- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Download CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related
 
-- `view/view-rule-list` — the firewall's rules, where a WAF rule set is applied.
-- `view/view-table` — the list recipe this table follows.
-- `state/state-form-validation` (SectionRejected) — the failure pattern in the dialog.
-- `dashboard/dashboard-security` — attack volume over time.
+- `view/view-rule-list`: the firewall's rules, where a WAF rule set is applied.
+- `view/view-table`: the list recipe this table follows.
+- `state/state-form-validation` (SectionRejected): the failure pattern in the dialog.
+- `dashboard/dashboard-security`: attack volume over time.
 
 ## Variants
 
@@ -166,8 +166,8 @@ Then delete `sample.ts` and its import.
 - `Allow` — Two rules checked and the Allow 2 rules dialog open: rule 1005 (SQL injection on 3 paths) and 1201 (Cross-site scripting on 3 paths), 6 allowed rules in all, and an empty Reason.
 - `AllowError` — The same dialog after the allowed rules could not be created: a danger Alert says nothing changed in the rule set, and the submit button reads Try again.
 - `Empty` — A rule set that has not matched any request: no threshold settings, and an EmptyState saying matches appear as traffic arrives.
-- `NoMatch` — A search that matches no rule, IP address, country or path: the settings and the search stay, and the table's empty slot says No matching rules with Clear search.
-- `LoadError` — The matched requests could not load: the heading and the settings stay, Export to CSV is disabled, and a danger Alert with Retry takes the table's place.
+- `NoMatch` — A free-text filter that matches no rule, IP address, country or path: the settings and the filter stay, and the table's empty slot says No matching rules with Clear filters.
+- `LoadError` — The matched requests could not load: the heading and the settings stay, Download CSV is disabled, and a danger Alert with Retry takes the table's place.
 - `Loading` — While the matches load: the settings and actions are disabled and the table shows skeleton rows.
 
 Each variant is the same screen in another state: `get_block("view/view-waf-tuning", { variant })`, or the file under `blocks/view/view-waf-tuning/variants/`.

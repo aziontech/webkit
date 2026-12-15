@@ -15,6 +15,7 @@ import CustomPagesSaveError from '../../../../blocks/view/view-custom-pages/vari
 import CustomPagesSettings from '../../../../blocks/view/view-custom-pages/variants/settings.vue'
 import CustomPagesSettingsLoading from '../../../../blocks/view/view-custom-pages/variants/settings-loading.vue'
 import ViewCustomPages from '../../../../blocks/view/view-custom-pages/view-custom-pages.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
 describe('view/view-custom-pages block', () => {
@@ -111,5 +112,29 @@ describe('view/view-custom-pages block', () => {
     loading.unmount()
     const failed = render(CustomPagesSaveError)
     expect(failed.container.textContent).toContain('was not created')
+  })
+
+  it('asks before a route change leaves an edited custom page', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(CustomPageForm)
+      const field = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement
+      await fireEvent.update(field, 'renamed-errors')
+      const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found).toBeTruthy()
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect(field.value).toBe('renamed-errors')
+    } finally {
+      uninstall()
+    }
   })
 })

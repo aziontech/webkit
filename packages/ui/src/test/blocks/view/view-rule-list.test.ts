@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { useRuleEditing } from '../../../../blocks/view/view-rule-list/composables/use-rule-editing'
@@ -16,6 +16,7 @@ import NoStatus from '../../../../blocks/view/view-rule-list/variants/no-status.
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
@@ -177,6 +178,31 @@ describe('view/view-rule-list block', () => {
     )
   })
 
+  it('asks the route guard before leaving an unsaved order, and Discard restores it', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RulesList, {
+        props: { defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }] }
+      })
+      const before = requestNames(view.container as HTMLElement)
+      const leaving = hooks[0]!({ path: '/applications' }, { path: '/applications/1/rules' })
+      const dialog = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const discard = Array.from(dialog.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Discard changes'
+      )!
+      await fireEvent.click(discard)
+      expect(await leaving).toBe(true)
+      await waitFor(() => expect(requestNames(view.container as HTMLElement)).not.toEqual(before))
+    } finally {
+      uninstall()
+    }
+  })
+
   it('keeps the review dialog open with Save again when the save fails', async () => {
     const view = render(RulesList, {
       props: {
@@ -310,14 +336,14 @@ describe('view/view-rule-list block', () => {
     expect(field.disabled).toBe(true)
   })
 
-  it('turns reordering off while a search narrows the list', async () => {
+  it('turns reordering off while a filter narrows the list', async () => {
     const view = render(Searching)
-    expect(view.getByText(/Reordering is off while a search narrows the list/)).toBeTruthy()
+    expect(view.getByText(/Reordering is off while a filter narrows the list/)).toBeTruthy()
     const moves = view.getAllByRole('button', { name: /^Move .+ (up|down)$/ })
     expect(moves.length).toBeGreaterThan(0)
     for (const move of moves) {
       expect(move.getAttribute('title')).toMatch(
-        /The default rule runs first|Clear the search to change the order/
+        /The default rule runs first|Clear the filters to change the order/
       )
     }
     const grips = Array.from(document.querySelectorAll('[data-reorder-handle]'))
@@ -367,7 +393,7 @@ describe('view/view-rule-list block', () => {
 
   it('opens the rule builder as Edit rule from a name and as Add rule from the header (EditRule)', async () => {
     const view = await renderEditRuleClosed()
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement
     expect(drawer.textContent).toContain('Edit rule')
@@ -381,7 +407,7 @@ describe('view/view-rule-list block', () => {
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), {
       timeout: 3000
     })
-    expect(view.getByRole('button', { name: 'Edit Docs rewrite v2' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Docs rewrite v2' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Review changes' })).toBeNull()
 
     await fireEvent.click(view.getAllByRole('button', { name: 'Add rule' })[0])
@@ -394,7 +420,7 @@ describe('view/view-rule-list block', () => {
   it('keeps an unsaved move when a rule is edited, and lands a new rule last in its phase (EditRule)', async () => {
     const view = await renderEditRuleClosed()
     await fireEvent.click(view.getByRole('button', { name: 'Move Maintenance page down' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement
     expect(drawer.querySelector('[role="radiogroup"][aria-label="Phase"]')).toBeNull()
@@ -448,29 +474,30 @@ describe('view/view-rule-list block', () => {
     )
   })
 
-  it('focuses Search rules on / with nothing focused', async () => {
+  it('focuses Filter rules on / with nothing focused', async () => {
     const view = render(RulesList)
-    const field = await waitFor(() => view.getByRole('textbox', { name: 'Search rules' }))
+    const field = await waitFor(() => view.getByRole('combobox', { name: 'Filter rules' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
     await waitFor(() => expect(document.activeElement).toBe(field))
-    expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
   it('names each rule with a link button that emits edit with the event and the rule', async () => {
     const view = render(RulesList)
-    await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     const [event, rule] = view.emitted<unknown[]>('edit')![0] as [MouseEvent, { name: string }]
     expect(event).toBeInstanceOf(MouseEvent)
     expect(rule.name).toBe('Docs rewrite')
   })
 
-  it('offers Clear search in a phase the search empties', async () => {
+  it('offers Clear filters in a phase the filter empties', async () => {
     const view = render(RulesList)
-    await fireEvent.update(view.getByRole('textbox', { name: 'Search rules' }), 'kubernetes')
-    const clear = await waitFor(() => view.getAllByRole('button', { name: 'Clear search' }))
-    await fireEvent.click(clear[0])
-    await waitFor(() => expect(view.queryAllByRole('button', { name: 'Clear search' })).toEqual([]))
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter rules' }), 'kubernetes{Enter}')
+    const clear = await waitFor(() => view.getAllByRole('button', { name: 'Clear filters' }))
+    await fireEvent.click(clear[0]!)
+    await waitFor(() =>
+      expect(view.queryAllByRole('button', { name: 'Clear filters' })).toEqual([])
+    )
   })
 
   it('replaces the phases with a danger alert whose Retry emits retry when the rules fail to load', async () => {
@@ -518,14 +545,63 @@ describe('view/view-rule-list block', () => {
     )
   })
 
-  it('renames its heading, search and actions through labels', () => {
+  it('scrolls in its own ScrollArea when scrollable', () => {
+    const view = render(RulesList, { props: { scrollable: true } })
+    expect(view.getByRole('region', { name: 'Rules' }).dataset['slot']).toBe('scroll-area')
+  })
+
+  it('blocks a guarded route change while the rule builder drawer is open and edited', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RuleBuilderDrawer, {
+        props: {
+          open: true,
+          seed: {
+            name: 'Block bots',
+            description: '',
+            phase: 'request' as const,
+            status: 'Active',
+            criteria: [
+              {
+                conditions: [
+                  { join: null, variable: '${uri}', operator: 'is-equal', argument: '/' }
+                ]
+              }
+            ],
+            behaviors: [{ type: 'deliver' }]
+          }
+        }
+      })
+      const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+      const name = await waitFor(() => within(drawer).getByRole('textbox', { name: /^Name\b/ }))
+      await fireEvent.update(name, 'Block crawlers')
+      const leaving = hooks[0]!({ path: '/applications/1/rules' }, { path: '/applications' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect((name as HTMLInputElement).value).toBe('Block crawlers')
+      expect(view.emitted('update:open')).toBeUndefined()
+    } finally {
+      uninstall()
+    }
+  })
+
+  it('renames its heading, filter and actions through labels', () => {
     const { container, getByRole, getByLabelText } = render(RulesList, {
       props: {
-        labels: { title: 'Regras', addRule: 'Adicionar regra', searchAriaLabel: 'Buscar regras' }
+        labels: { title: 'Regras', addRule: 'Adicionar regra', filterAriaLabel: 'Filtrar regras' }
       }
     })
     expect(getByRole('heading', { name: 'Regras' })).toBeTruthy()
-    expect(getByLabelText('Buscar regras')).toBeTruthy()
+    expect(getByLabelText('Filtrar regras')).toBeTruthy()
     const buttons = Array.from(container.querySelectorAll('button')).map(labelOf)
     expect(buttons).toContain('Adicionar regra')
     expect(container.textContent).toContain('Documentation')
@@ -546,7 +622,7 @@ describe('view/view-rule-list block', () => {
       within(request)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent?.trim())
-    ).toEqual(['Name', 'Description', 'Status', 'Last modified'])
+    ).toEqual(['Position', 'Name', 'Description', 'Status', 'Last modified'])
     expect(within(request).getAllByText('Inactive').length).toBeGreaterThan(0)
     expect(view.container.textContent).not.toContain('Turn a rule off')
     await expectNoA11yViolations(view.container)

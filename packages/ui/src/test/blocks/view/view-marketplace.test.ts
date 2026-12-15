@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
 import SolutionPage from '../../../../blocks/view/view-marketplace/parts/solution-page.vue'
 import { sampleIntegrations } from '../../../../blocks/view/view-marketplace/sample'
+import AlreadyInstalled from '../../../../blocks/view/view-marketplace/variants/already-installed.vue'
 import Detail from '../../../../blocks/view/view-marketplace/variants/detail.vue'
 import MarketplaceEmpty from '../../../../blocks/view/view-marketplace/variants/empty.vue'
 import MarketplaceError from '../../../../blocks/view/view-marketplace/variants/error.vue'
@@ -30,7 +31,7 @@ describe('view/view-marketplace block', () => {
     const view = render(ViewMarketplace, {
       props: {
         integrations: [installed],
-        defaultIntegration: 'signed-urls'
+        activeKey: 'signed-urls'
       }
     })
     const drawer = await waitFor(() => view.getByRole('dialog'))
@@ -42,7 +43,7 @@ describe('view/view-marketplace block', () => {
     const closed = render(ViewMarketplace, {
       props: {
         integrations: [{ ...installed, configurable: false }],
-        defaultIntegration: 'signed-urls'
+        activeKey: 'signed-urls'
       }
     })
     const without = await waitFor(() => closed.getByRole('dialog'))
@@ -74,43 +75,76 @@ describe('view/view-marketplace block', () => {
     expect(view.getByRole('button', { name: 'Install Rate Guard' })).toBeTruthy()
   })
 
-  it('opens an integration from its tile and refuses Install until an application is chosen', async () => {
+  it('opens an integration in the drawer, with the state and the install in its header', async () => {
     const view = render(ViewMarketplace)
     await fireEvent.click(view.getByRole('button', { name: 'Install Rate Guard' }))
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(
       within(drawer).getByText('Rate Guard', { selector: 'h2, [role="heading"], *' })
     ).toBeTruthy()
-
-    await fireEvent.click(within(drawer).getByRole('button', { name: 'Install' }))
-
-    await waitFor(() =>
-      expect(
-        within(drawer).getByText('Select the application to install Rate Guard on.')
-      ).toBeTruthy()
-    )
+    expect(within(drawer).getByText('Available')).toBeTruthy()
+    expect(within(drawer).getByRole('button', { name: 'Install Rate Guard' })).toBeTruthy()
+    expect(view.emitted('update:activeKey')?.[0]).toEqual(['rate-guard'])
+    expect(view.getByRole('combobox', { name: 'Search integrations' })).toBeTruthy()
   })
 
-  it('opens the integration drawer on its title, so its details are not scrolled away', async () => {
+  it('opens on its title, with the content beside the sticky details', async () => {
     const view = render(Detail)
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-autofocus')).not.toBeNull()
     )
     expect(document.activeElement?.textContent).toContain('Request Signer')
-    expect(drawer.contains(document.activeElement)).toBe(true)
-    expect(document.activeElement?.closest('[data-testid="field"]')).toBeNull()
+    expect(within(drawer).getByRole('heading', { name: 'Permissions' })).toBeTruthy()
+    const details = within(drawer).getByRole('complementary', { name: 'Integration details' })
+    expect(details.className).toContain('@md/panel:sticky')
+    expect(within(details).getByText('No application yet')).toBeTruthy()
+    expect(within(drawer).queryByRole('link', { name: 'Configure' })).toBeNull()
   })
 
-  it('shows the installed state in the drawer, then in a toast with Configure and Open application once it closes', async () => {
+  it('marks an integration that already runs somewhere as installed, with Configure', async () => {
+    const view = render(AlreadyInstalled)
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    expect(
+      within(drawer).getAllByText('Installed', {
+        selector: '[data-testid="status-indicator"] *, [data-testid="status-indicator"]'
+      }).length
+    ).toBeGreaterThan(0)
+    expect(within(drawer).getByRole('link', { name: 'Configure' })).toBeTruthy()
+    expect(
+      within(drawer).getByRole('button', { name: 'Install on another application: Waiting Room' })
+    ).toBeTruthy()
+  })
+
+  it('installs from the header menu, leaving the applications that already run it disabled', async () => {
+    const view = render(ViewMarketplace, { props: { activeKey: 'waiting-room' } })
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    await userEvent.click(
+      within(drawer).getByRole('button', { name: 'Install on another application: Waiting Room' })
+    )
+    const storefront = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: /storefront/ })
+    )
+    expect(storefront.getAttribute('aria-disabled')).toBe('true')
+    await userEvent.click(within(document.body).getByRole('menuitem', { name: /checkout/ }))
+    const emitted = view.emitted('install') as [
+      Event,
+      { integration: { id: string }; application: string }
+    ][]
+    expect(emitted).toHaveLength(1)
+    expect(emitted[0][0]).toBeInstanceOf(Event)
+    expect(emitted[0][1].integration.id).toBe('waiting-room')
+    expect(emitted[0][1].application).toBe('checkout')
+    expect(document.body.textContent).not.toContain('is installed on checkout')
+  })
+
+  it('shows the installed state in the drawer, then a toast with Configure and Open application once it closes', async () => {
     const view = render(Installed)
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await waitFor(() =>
       expect(drawer.textContent).toContain('Request Signer is installed on storefront.')
     )
-    expect(
-      within(drawer).queryByText('Select the application to install Request Signer on.')
-    ).toBeNull()
+    expect(within(drawer).getByRole('link', { name: 'Configure' })).toBeTruthy()
     expect(toastWith('Request Signer is installed on storefront.')).toBeFalsy()
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('[data-testid="drawer__close"]')!)
     const toast = await waitFor(() => {
@@ -125,7 +159,7 @@ describe('view/view-marketplace block', () => {
 
   it('emits open-application from the success toast instead of only closing it', async () => {
     const view = render(ViewMarketplace, {
-      props: { defaultIntegration: 'request-signer', installedApplication: 'storefront' }
+      props: { activeKey: 'request-signer', installedApplication: 'storefront' }
     })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('[data-testid="drawer__close"]')!)
@@ -164,10 +198,10 @@ describe('view/view-marketplace block', () => {
     expect(view.container.querySelector('ul')).toBeNull()
   })
 
-  it('reports a failed install inline, and in a permanent toast with Edit and Reinstall once the drawer closes', async () => {
+  it('reports a failed install inline with Reinstall, and in a permanent toast once the drawer closes', async () => {
     const view = render(ViewMarketplace, {
       props: {
-        defaultIntegration: 'request-signer',
+        activeKey: 'request-signer',
         defaultApplication: 'checkout',
         error: 'The application already runs 10 functions, the most it can hold.'
       }
@@ -177,15 +211,11 @@ describe('view/view-marketplace block', () => {
       expect(within(drawer).getByText(/wasn't installed on checkout/)).toBeTruthy()
     )
     expect(within(drawer).getAllByRole('button', { name: 'Reinstall' })).toHaveLength(1)
-    expect(within(drawer).queryByRole('button', { name: 'Install' })).toBeNull()
-    await fireEvent.click(
-      within(drawer).getByRole('button', { name: 'Choose another application' })
-    )
-    const field = within(drawer).getByText('Application').closest('[data-testid="field"]')
-    await waitFor(() => expect(field?.contains(document.activeElement)).toBe(true))
-    const summary = 'Sign every request with a rotating key'
-    expect(within(drawer).getAllByText((text) => text.startsWith(summary))).toHaveLength(1)
     expect(toastWith("Request Signer wasn't installed on checkout.")).toBeFalsy()
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Reinstall' }))
+    const emitted = view.emitted('install') as [Event, { application: string }][]
+    expect(emitted[0][1].application).toBe('checkout')
+
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('[data-testid="drawer__close"]')!)
     const toast = await waitFor(() => {
       const node = toastWith("Request Signer wasn't installed on checkout.")
@@ -226,23 +256,6 @@ describe('view/view-marketplace block', () => {
     const view = render(ViewMarketplace, { props: { integrations, applications: ['storefront'] } })
     expect(view.getByRole('button', { name: 'Install Log Shipper' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Install Rate Guard' })).toBeNull()
-  })
-
-  it('emits install with the integration and the chosen application, and fakes no result', async () => {
-    const view = render(ViewMarketplace, {
-      props: { defaultIntegration: 'rate-guard', defaultApplication: 'checkout' }
-    })
-    const drawer = await waitFor(() => view.getByRole('dialog'))
-    await fireEvent.click(within(drawer).getByRole('button', { name: 'Install' }))
-    const emitted = view.emitted('install') as [
-      Event,
-      { integration: { id: string }; application: string }
-    ][]
-    expect(emitted).toHaveLength(1)
-    expect(emitted[0][0]).toBeInstanceOf(Event)
-    expect(emitted[0][1].integration.id).toBe('rate-guard')
-    expect(emitted[0][1].application).toBe('checkout')
-    expect(drawer.textContent).not.toContain('is installed on checkout')
   })
 
   it('shows skeleton tiles and no sample while loading', () => {

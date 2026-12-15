@@ -1,3 +1,10 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
+import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
+
 import type { TicketInboxAgent, TicketInboxTicket, TicketInboxView } from './view-ticket-inbox.vue'
 
 const MINUTE = 60_000
@@ -11,10 +18,10 @@ const ahead = (ms: number) => new Date(sampleNow.getTime() + ms)
 const sampleAgent = 'Jane Doe'
 
 export const sampleAgents: TicketInboxAgent[] = [
-  { name: 'Jane Doe', presence: 'online' },
-  { name: 'John Smith', presence: 'away' },
-  { name: 'Priya Patel', presence: 'busy' },
-  { name: 'Sam Lee', presence: 'offline' }
+  { name: 'Jane Doe', presence: 'online', avatar: janeDoeAvatar },
+  { name: 'John Smith', presence: 'away', avatar: johnSmithAvatar },
+  { name: 'Priya Patel', presence: 'busy', avatar: priyaPatelAvatar },
+  { name: 'Sam Lee', presence: 'offline', avatar: samLeeAvatar }
 ]
 
 const sampleTickets: TicketInboxTicket[] = [
@@ -23,12 +30,14 @@ const sampleTickets: TicketInboxTicket[] = [
     subject: 'Custom domain returns a certificate error',
     requester: 'Alex Morgan',
     requesterEmail: 'alex.morgan@example.com',
+    requesterAvatar: alexMorganAvatar,
     organization: 'Acme Inc.',
     unread: true,
     status: 'Open',
     priority: 'urgent',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['certificates', 'domains'],
@@ -40,6 +49,7 @@ const sampleTickets: TicketInboxTicket[] = [
     subject: 'Cache purge does not reach every edge location',
     requester: 'Chris Taylor',
     requesterEmail: 'chris.taylor@example.com',
+    requesterAvatar: chrisTaylorAvatar,
     organization: '',
     unread: true,
     status: 'New',
@@ -63,6 +73,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Billing',
     channel: 'Web form',
     tags: ['invoice'],
@@ -80,6 +91,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'low',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Accounts',
     channel: 'Email',
     tags: ['access'],
@@ -97,6 +109,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'John Smith',
     assigneePresence: 'away',
+    assigneeAvatar: johnSmithAvatar,
     group: 'Technical',
     channel: 'Chat',
     tags: ['functions', 'performance'],
@@ -114,6 +127,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Priya Patel',
     assigneePresence: 'busy',
+    assigneeAvatar: priyaPatelAvatar,
     group: 'Billing',
     channel: 'Phone',
     tags: ['refund', 'invoice'],
@@ -148,6 +162,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Accounts',
     channel: 'Email',
     tags: ['sso', 'access'],
@@ -182,6 +197,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'medium',
     assignee: 'Sam Lee',
     assigneePresence: 'offline',
+    assigneeAvatar: samLeeAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['logs'],
@@ -199,6 +215,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'low',
     assignee: 'Jane Doe',
     assigneePresence: 'online',
+    assigneeAvatar: janeDoeAvatar,
     group: 'Billing',
     channel: 'Web form',
     tags: ['invoice'],
@@ -216,6 +233,7 @@ const sampleTickets: TicketInboxTicket[] = [
     priority: 'high',
     assignee: 'John Smith',
     assigneePresence: 'away',
+    assigneeAvatar: johnSmithAvatar,
     group: 'Technical',
     channel: 'Email',
     tags: ['dns', 'domains'],

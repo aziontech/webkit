@@ -12,7 +12,7 @@
   },
   {
    "name": "Loading",
-   "summary": "The first load of the folder: the heading, the search row and the breadcrumb stay, Refresh spins, and the table shows its loading rows with aria-busy.",
+   "summary": "The first load of the folder: the breadcrumb and the controls row stay, Refresh spins, and the table shows its loading rows with aria-busy.",
    "file": "blocks/view/view-file-browser/variants/loading.vue"
   },
   {
@@ -22,17 +22,17 @@
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches nothing in the folder: the search keeps its text and the table's empty slot says No matching files with Clear search.",
+   "summary": "A filter that matches nothing in the folder: the filter keeps its token and the table's empty slot says No matching files with Clear filters, the only Clear on the page.",
    "file": "blocks/view/view-file-browser/variants/no-match.vue"
   },
   {
    "name": "Error",
-   "summary": "The folder could not load: the storage name, the path and Refresh stay, Add to files is disabled, and a danger Alert with Retry takes the table's place.",
+   "summary": "The folder could not load: the path and the controls row stay, Add to files is disabled, and a danger Alert with Retry takes the table's place.",
    "file": "blocks/view/view-file-browser/variants/error.vue"
   },
   {
    "name": "MoveObject",
-   "summary": "Two files of a build folder are selected and the Move dialog is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation=\"move\"`) and ends in a toast with Open folder. Selecting rows shows a selection bar with Move, and every file's row menu has Move.",
+   "summary": "Two files of a build folder are selected and the Move dialog is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation=\"move\"`) and ends in a toast with Open folder. Selecting rows shows the `SelectionBar` docked at the bottom with Move, and every file's row menu has Move.",
    "file": "blocks/view/view-file-browser/variants/move-object.vue"
   },
   {
@@ -43,5 +43,5 @@
  ],
  "sfcFile": "blocks/view/view-file-browser/view-file-browser.vue",
  "guidelinesFile": "blocks/view/view-file-browser/guidelines.md",
- "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/selection-bar.vue","parts/storage-title.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/files-toolbar.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue"]
+ "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/folder-error-card.vue","parts/folder-search-row.vue","parts/move-dialog.vue","parts/new-folder-drawer.vue","parts/transfer-card.vue","parts/upload-dialog.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue","parts/columns-menu.vue","parts/path-header.vue","parts/view-settings.vue","composables/use-add-to-files.ts","composables/use-file-filter.ts","composables/use-file-table-view.ts","parts/move-selection-bar.vue"]
 }

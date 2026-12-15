@@ -7390,3 +7390,8 @@ Over 5 %, held for the owner (no raise written): `console-layout-root` 104.48 KB
 Budget-raise: package unpacked 36,900,000 → 37,120,000 bytes (measured 37,080,066): the refinements design of the dashboard, AI and console shell blocks adds about 155 KB of shipped source: the new `shell/shell-ai-chat` block (page, welcome part, sample, copy catalog, guidelines) and its catalog and llms pages, the console shell's sidebar foot (agent setup, plan usage, the organization row) and its longer guidelines, and the analytics metrics page with `metrics-figures.ts`. About 25 KB more is the table and data-table catalog and llms pages rebuilt from the shared lane's specs. Nothing could be cut without dropping design content.
 
 Budget-raise: package packed 9,450,000 → 9,500,000 bytes (measured 9,481,160): the same files, packed.
+## F13 refinements port, lane L5 (view blocks)
+
+Budget-raise: package unpacked 36,900,000 → 37,100,000 bytes (measured 37,083,486): the refinements design of the view blocks: new parts and composables (events explorer `document-panel` and `event-filter-query`, file browser `new-folder-drawer`, `columns-menu`, `view-settings`, `use-file-filter` and `use-add-to-files`, rule list `use-rule-list-filter`, marketplace `configure-page` settings rows), the copy catalogs they read, the new marketplace variants, and their regenerated catalog entries and llms pages.
+
+Budget-raise: package packed 9,450,000 → 9,495,000 bytes (measured 9,481,315): the same files, packed.

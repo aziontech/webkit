@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
@@ -113,12 +113,12 @@
         v-else
         class="flex flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
       >
-        <Link
+        <TableCellLink
           v-for="workload in usedBy"
           :key="workload.id"
           :label="workload.name"
-          :href="`/workloads/${workload.id}`"
-          size="small"
+          :to="`/workloads/${workload.id}`"
+          :destination="copy.workloadsDestination"
         />
       </span>
     </KeyValueList.Item>

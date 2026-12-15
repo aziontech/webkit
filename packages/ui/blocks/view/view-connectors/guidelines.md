@@ -41,7 +41,7 @@ Loading keeps the heading and shows skeleton rows with the controls disabled. A 
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
 
-`parts/connector-form.vue`, one page body in two modes. Create: a small `PageHeader` Create connector, and a persistent centred `SaveBar` with Cancel and Create connector; Escape cancels. Settings: the small `PageHeader` carries the connector's name, its type in the description and its status `Tag` and ID in the meta slot; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useUnsavedChanges` and its `ConfirmDialog` (Keep editing, Discard changes).
+`parts/connector-form.vue`, one page body in two modes. Create: a small `PageHeader` Create connector, and a persistent centred `SaveBar` with Cancel and Create connector; Escape cancels. Settings: the small `PageHeader` carries the connector's name, its type in the description and its status `StatusIndicator` and ID in the meta slot; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard` and its `ConfirmDialog` (Keep editing, Discard changes): Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
 
 ### H. General band — `Input`, `RadioGroup`, `Switch` (required)
 

@@ -1,12 +1,22 @@
+import type { TableViewNoun } from '../view-table.vue'
+
 export const TABLE_COPY = {
   title: 'Resources',
   description: 'View and manage your resources.',
+  noun: { singular: 'resource', plural: 'resources' } as TableViewNoun,
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
-  createResource: 'Create resource',
-  filterResources: 'Filter resources',
+  create: (noun: TableViewNoun) => `Create ${noun.singular}`,
+  filter: (noun: TableViewNoun) => `Filter ${noun.plural}`,
   retry: 'Retry',
-  loadError: 'The resources could not load.',
+  loadError: "The list didn't load.",
+  requestId: (message: string, id: string) => `${message} Request ID ${id}.`,
+  permissionTitle: (noun: TableViewNoun) => `You can't view these ${noun.plural}`,
+  permissionDescription: (noun: TableViewNoun) =>
+    `Your role doesn't include access to ${noun.plural}. Ask an account owner for access.`,
+  notFoundTitle: (title: string) => `${title} not found`,
+  notFoundDescription:
+    'This list is no longer available. Check the address or go back to the start.',
 
   propertyName: 'Name',
   propertyAuthor: 'Author',
@@ -17,8 +27,6 @@ export const TABLE_COPY = {
   columnId: 'ID',
   columnDomains: 'Domains',
   columnModified: 'Last modified',
-  resourceDestination: 'Resources',
-  resourceNoun: 'resource',
   domainNoun: { one: 'domain', other: 'domains' },
 
   deploy: 'Deploy',
@@ -26,16 +34,21 @@ export const TABLE_COPY = {
   clone: 'Clone',
   delete: 'Delete',
 
-  emptyTitle: 'No resources yet',
-  emptyDescription: 'Create a resource to start serving traffic on your domains.',
-  noMatchTitle: 'No matching resources',
-  noMatchDescription: 'No resource matches these filters.',
+  emptyTitle: (noun: TableViewNoun) => `No ${noun.plural} yet`,
+  emptyDescription: (noun: TableViewNoun, domains: boolean) =>
+    domains
+      ? `Create your first ${noun.singular} to start serving traffic on your domains.`
+      : `Create your first ${noun.singular} to get started.`,
+  noMatchTitle: (noun: TableViewNoun) => `No matching ${noun.plural}`,
+  noMatchDescription: (noun: TableViewNoun) => `No ${noun.singular} matches these filters.`,
   clearFilters: 'Clear filters',
 
-  deleteTitle: 'Delete resource',
-  deleteConfirm: 'Delete resource',
+  deleteTitle: (noun: TableViewNoun) => `Delete ${noun.singular}`,
   deleteWarning: "Once confirmed, this action can't be reversed.",
-  deleteConsequence: 'The selected resource will be deleted, along with its domains and settings.',
+  deleteConsequence: (noun: TableViewNoun, domains: boolean) =>
+    domains
+      ? `The selected ${noun.singular} will be deleted, along with its domains and settings.`
+      : `The selected ${noun.singular} will be deleted, along with its settings.`,
 
   deploymentsTitle: 'Deployments',
   deploymentsDescription: 'Every deployment of your projects, newest first.',

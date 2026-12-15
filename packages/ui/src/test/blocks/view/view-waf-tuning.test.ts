@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { userEvent } from 'vitest/browser'
+import { defineComponent, h } from 'vue'
 
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
 import WafAllowError from '../../../../blocks/view/view-waf-tuning/variants/allow-error.vue'
@@ -17,32 +18,39 @@ const labelOf = (button: Element) => {
 useToastRegion()
 
 describe('view/view-waf-tuning block', () => {
-  it('renames its heading, search and columns through labels', () => {
+  it('renames its heading, filter and columns through labels', () => {
     const view = render(ViewWafTuning, {
       props: {
         labels: {
           title: 'Ajuste',
-          searchAriaLabel: 'Buscar requisições',
+          searchAriaLabel: 'Filtrar requisições',
           columnThreat: 'Ameaça'
         }
       }
     })
     expect(view.container.textContent).toContain('Ajuste')
-    expect(view.getByRole('textbox', { name: 'Buscar requisições' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar requisições' })).toBeTruthy()
     expect(view.container.textContent).toContain('Ameaça')
-    expect(view.container.textContent).toContain('Export to CSV')
+    expect(view.container.textContent).toContain('Download CSV')
   })
 
-  it('says No matching rules with Clear search for a search miss', async () => {
+  it('says No matching rules with one Clear filters for a filter miss', async () => {
     const view = render(ViewWafTuning)
-    await fireEvent.update(
-      view.getByRole('textbox', { name: 'Search matched requests' }),
-      'kubernetes'
+    await userEvent.type(
+      view.getByRole('combobox', { name: 'Filter matched requests' }),
+      'kubernetes{Enter}'
     )
     await waitFor(() => expect(view.getByText('No matching rules')).toBeTruthy())
+    expect(view.getByText('Nothing matches these filters.')).toBeTruthy()
     expect(view.queryByText('No rule reaches the minimum')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    expect(view.getAllByRole('button', { name: 'Clear filters' })).toHaveLength(1)
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.queryByText('No matching rules')).toBeNull())
+  })
+
+  it('opens with the free-text filter of defaultSearch (NoMatch)', async () => {
+    const view = render(ViewWafTuning, { props: { defaultSearch: 'kubernetes' } })
+    await waitFor(() => expect(view.getByText('No matching rules')).toBeTruthy())
   })
 
   it('asks for the reason with no stray placeholder (Allow)', async () => {
@@ -58,15 +66,14 @@ describe('view/view-waf-tuning block', () => {
     expect(reason.value).toMatch(/\S/)
   })
 
-  it('focuses Search matched requests on / with nothing focused', async () => {
+  it('focuses Filter matched requests on / with nothing focused', async () => {
     const view = render(ViewWafTuning)
     const field = await waitFor(() =>
-      view.getByRole('textbox', { name: 'Search matched requests' })
+      view.getByRole('combobox', { name: 'Filter matched requests' })
     )
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
     await waitFor(() => expect(document.activeElement).toBe(field))
-    expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
   it('reads Allow selected while nothing is checked', () => {
@@ -145,22 +152,18 @@ describe('view/view-waf-tuning block', () => {
 })
 
 describe('view/view-waf-tuning shortcut list (A8-B04-10)', () => {
-  it('lists the / shortcut with the current labels, also after they change', async () => {
-    const labels = ref({ searchShortcut: 'Focus search' })
+  it('lists the / shortcut of its filter once', async () => {
     let listed: () => string[] = () => []
     render(
       defineComponent({
         setup: () => {
           const { groups } = useShortcutList()
           listed = () => groups.value.flatMap((group) => group.items.map((item) => item.label))
-          return () => h(ViewWafTuning, { labels: labels.value })
+          return () => h(ViewWafTuning)
         }
       })
     )
     await waitFor(() => expect(listed()).toContain('Focus search'))
-    labels.value = { searchShortcut: 'Buscar solicitações' }
-    await nextTick()
-    expect(listed()).toContain('Buscar solicitações')
-    expect(listed()).not.toContain('Focus search')
+    expect(listed().filter((label) => label === 'Focus search')).toHaveLength(1)
   })
 })

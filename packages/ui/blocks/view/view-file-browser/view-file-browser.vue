@@ -6,22 +6,26 @@
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import FileSize from '@aziontech/ui/file-size'
-  import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
-  import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
+  import { useAddToFiles } from './composables/use-add-to-files'
+  import { fileFilterOf, useFileFilter } from './composables/use-file-filter'
+  import { useFileTableView } from './composables/use-file-table-view'
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from './lib/file-browser-copy'
-  import { fileColumnsOf, type FileRow } from './lib/file-rows'
+  import type { FileRow } from './lib/file-rows'
   import DeleteEntryDialog from './parts/delete-entry-dialog.vue'
   import FileNameCell from './parts/file-name-cell.vue'
   import FileRowActions from './parts/file-row-actions.vue'
-  import FilesToolbar from './parts/files-toolbar.vue'
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
+  import FolderSearchRow from './parts/folder-search-row.vue'
   import MoveDialog from './parts/move-dialog.vue'
+  import MoveSelectionBar from './parts/move-selection-bar.vue'
+  import NewFolderDrawer from './parts/new-folder-drawer.vue'
   import PageDropZone from './parts/page-drop-zone.vue'
+  import PathHeader from './parts/path-header.vue'
   import TransferCard from './parts/transfer-card.vue'
   import UploadDialog from './parts/upload-dialog.vue'
   import { useTransferSpace } from './use-transfer-space'
@@ -69,6 +73,14 @@
     destination: string
   }
 
+  /** What the New folder dialog sends. */
+  export interface FileBrowserNewFolder {
+    /** The folder name, trimmed, with no slash. */
+    name: string
+    /** The folder path it is created in; empty is the storage root. */
+    path: string
+  }
+
   /** The page's copy; any key replaces the English default. */
   export type FileBrowserLabels = Partial<FileBrowserCopy>
 
@@ -87,17 +99,19 @@
     movable?: boolean
     /** Opens the Move dialog on mount for the selected files. */
     defaultMoveOpen?: boolean
-    /** The search the table opens with. */
+    /** The free-text filter the table opens with. */
     defaultSearch?: string
     /** The files in the floating transfer card; empty hides it. */
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
     transferOperation?: FileBrowserTransferOperation
+    /** The create-folder request is in flight: the New folder dialog locks and Create folder spins. */
+    creatingFolder?: boolean
+    /** Why the folder was not created; set when the request ends, shown under the name and the dialog stays open. */
+    folderError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FileBrowserLabels
   }
-
-  type UploadMode = 'files' | 'folder'
 
   const props = withDefaults(defineProps<FileBrowserProps>(), {
     storageName: undefined,
@@ -110,6 +124,8 @@
     defaultSearch: '',
     transfers: undefined,
     transferOperation: 'upload',
+    creatingFolder: false,
+    folderError: '',
     labels: () => ({})
   })
 
@@ -118,7 +134,7 @@
     download: [event: Event, entry: FileBrowserEntry]
     delete: [event: Event, entry: FileBrowserEntry]
     upload: [event: Event, payload: FileBrowserUpload]
-    'add-folder': [event: MouseEvent | KeyboardEvent]
+    'create-folder': [event: Event, payload: FileBrowserNewFolder]
     move: [event: Event, payload: FileBrowserMove]
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
@@ -131,12 +147,14 @@
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
-  const fileColumns = computed(() => fileColumnsOf(copy.value))
 
   const sorting = ref<FileBrowserSort[]>([])
-  const search = ref(props.defaultSearch)
+  const query = ref(fileFilterOf(props.defaultSearch))
   const tableEl = ref<TableExposed<FileRow> | null>(null)
-  const toolbarEl = ref<InstanceType<typeof FilesToolbar> | null>(null)
+  const headerEl = ref<InstanceType<typeof PathHeader> | null>(null)
+  const controlsEl = ref<HTMLElement | null>(null)
+
+  const { tableView, preferencesProps } = useFileTableView(() => copy.value)
 
   const {
     rootName,
@@ -202,27 +220,25 @@
     if (item.kind !== 'parent') onRowAction(event, 'delete', item)
   }
 
-  const hasSelectedFiles = (selectedRows: FileRow[]) =>
-    selectedRows.some((item) => item.kind === 'file')
-
   const transferCardEl = ref<InstanceType<typeof TransferCard> | null>(null)
   const transferSpace = useTransferSpace(
     computed(() => (transferCardEl.value?.$el as HTMLElement | undefined) ?? null)
   )
 
-  const uploadOpen = ref(false)
-  const uploadMode = ref<UploadMode>('files')
+  const filesSectionEl = ref<HTMLElement | null>(null)
+  const selectedRows = computed(() =>
+    rows.value.filter((item) => selectedKeys.value.includes(item.id))
+  )
+  const movableSelection = computed(() => selectedRows.value.some((item) => item.kind === 'file'))
 
-  const openUpload = (mode: UploadMode = 'files') => {
-    uploadMode.value = mode
-    uploadOpen.value = true
+  const clearSelection = async () => {
+    selectedKeys.value = []
+    await nextTick()
+    filesSectionEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
   }
+
+  const { uploadOpen, uploadMode, folderOpen, openUpload, onAddItem } = useAddToFiles()
   const onAddClick = () => openUpload()
-  const onAddItem = (event: MouseEvent | KeyboardEvent, item: SplitButtonItem) => {
-    if (item.value === 'upload') openUpload()
-    if (item.value === 'upload-folder') openUpload('folder')
-    if (item.value === 'folder') emit('add-folder', event)
-  }
 
   const startUpload = (event: MouseEvent, files: File[]) => {
     emit('upload', event, { files, path: path.value })
@@ -235,163 +251,174 @@
     const moved = props.transferOperation === 'move'
     emit('close-transfer', event)
     await nextTick()
-    toolbarEl.value?.focusAfterTransfer(moved)
+    if (moved) controlsEl.value?.querySelector<HTMLElement>('input, button')?.focus()
+    else headerEl.value?.focusAdd()
   }
 
   if (props.defaultMoveOpen) {
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
 
-  const hasListedRows = computed(() =>
-    sortedRows.value.some(
-      (row) =>
-        row.kind !== 'parent' &&
-        matchesText({ ...row, bytes: String(row.bytes) }, search.value, [
-          'name',
-          'bytes',
-          'modifiedAt'
-        ])
-    )
-  )
+  const { filterProperties, filtered, filteredRows } = useFileFilter(query, sortedRows, copy)
+  const hasListedRows = computed(() => filteredRows.value.some((row) => row.kind !== 'parent'))
+  const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
 </script>
 
 <template>
   <div
     data-block="view/view-file-browser"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
     <div
-      class="flex h-full min-h-0 flex-col"
+      class="layout-column flex min-h-full min-w-0 flex-1 flex-col"
       :style="
         transferSpace
           ? { paddingBlockEnd: `calc(${transferSpace}px + var(--spacing-md))` }
           : undefined
       "
     >
+      <PathHeader
+        ref="headerEl"
+        :root-name="rootName"
+        :crumbs="pathCrumbs"
+        :disabled="!!error"
+        :labels="labels"
+        @navigate="onCrumb"
+        @add="onAddClick"
+        @add-item="onAddItem"
+      />
+
       <section
-        key="section-error"
-        v-if="error"
-        class="flex min-h-0 flex-col"
+        ref="filesSectionEl"
+        class="layout-section-start relative flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
       >
+        <div ref="controlsEl">
+          <FolderSearchRow
+            v-model:query="query"
+            :properties="filterProperties"
+            :preferences-props="preferencesProps"
+            :loading="loading"
+            :exportable="!!tableEl && !error"
+            :disabled="!!error"
+            :labels="labels"
+            @refresh="refresh"
+            @download="tableEl?.exportCsv({ filename: 'files.csv' })"
+          />
+        </div>
+
         <FolderErrorCard
-          :root-name="rootName"
-          :crumbs="pathCrumbs"
+          v-if="error"
+          key="files-error"
           :error="error"
           :labels="labels"
-          @navigate="onCrumb"
-          @refresh="refresh"
           @retry="(event) => emit('retry', event)"
         />
-      </section>
-      <section
-        key="section-files"
-        v-else
-        class="relative flex min-h-0 flex-col"
-      >
-        <PageDropZone
-          :title="copy.dropTitle(folderPath.at(-1) ?? rootName)"
-          :labels="labels"
-          @upload="(event, files) => emit('upload', event, { files, path })"
-        />
-        <Card :padded="false">
-          <template #default>
-            <DataTable
-              ref="tableEl"
-              v-model:sorting="sorting"
-              v-model:selected-keys="selectedKeys"
-              :selectable="movable"
-              :row-selectable="isFile"
-              :data="sortedRows"
-              :columns="fileColumns"
-              row-key="id"
-              sortable
-              manual-sorting
-              :bordered="false"
-              :loading="loading"
-              @row-click="onRowClick"
-              @row-remove="onRowRemove"
+        <template v-else>
+          <PageDropZone
+            :title="copy.dropTitle(folderPath.at(-1) ?? rootName)"
+            :labels="labels"
+            @upload="(event, files) => emit('upload', event, { files, path })"
+          />
+          <section
+            :data-empty="noRows || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
+            <Card
+              key="files-table"
+              :padded="false"
+              class="flex-1"
             >
-              <template #toolbar="{ selectedRows, selectedCount, clearSelection }">
-                <FilesToolbar
-                  ref="toolbarEl"
-                  v-model:search="search"
-                  :root-name="rootName"
-                  :crumbs="pathCrumbs"
+              <template #default>
+                <DataTable
+                  ref="tableEl"
+                  v-bind="tableView"
+                  v-model:sorting="sorting"
+                  v-model:selected-keys="selectedKeys"
+                  :selectable="movable"
+                  :row-selectable="isFile"
+                  :data="filteredRows"
+                  row-key="id"
+                  sortable
+                  manual-sorting
+                  :bordered="false"
                   :loading="loading"
-                  :exportable="!!tableEl"
-                  :movable="movable"
-                  :selected-count="selectedCount"
-                  :movable-selection="hasSelectedFiles(selectedRows)"
-                  :labels="labels"
-                  @refresh="refresh"
-                  @download="tableEl?.exportCsv({ filename: 'files.csv' })"
-                  @navigate="onCrumb"
-                  @add="onAddClick"
-                  @add-item="onAddItem"
-                  @clear="clearSelection()"
-                  @move="openMove(selectedRows)"
-                />
-              </template>
+                  :aria-label="copy.filesTable"
+                  @row-click="onRowClick"
+                  @row-remove="onRowRemove"
+                >
+                  <template #cell-name="{ value, row: item }">
+                    <FileNameCell
+                      :item="item"
+                      :value="value"
+                      :labels="labels"
+                      @go-up="goUp"
+                      @open="openEntry"
+                    />
+                  </template>
 
-              <template #cell-name="{ value, row: item }">
-                <FileNameCell
-                  :item="item"
-                  :value="value"
-                  :labels="labels"
-                  @go-up="goUp"
-                  @open="openEntry"
-                />
-              </template>
+                  <template #cell-bytes="{ row: item }">
+                    <span
+                      dir="ltr"
+                      class="text-(--text-muted)"
+                    >
+                      <FileSize
+                        v-if="item.kind === 'file'"
+                        :bytes="item.bytes"
+                      />
+                      <template v-else>-</template>
+                    </span>
+                  </template>
 
-              <template #cell-bytes="{ row: item }">
-                <span class="text-(--text-muted)">
-                  <FileSize
-                    v-if="item.kind === 'file'"
-                    :bytes="item.bytes"
-                  />
-                  <template v-else>-</template>
-                </span>
-              </template>
+                  <template #cell-modifiedAt="{ row: item }">
+                    <TableCellTime
+                      v-if="item.modifiedAt"
+                      :value="item.modifiedAt"
+                      :author="item.author"
+                    />
+                  </template>
 
-              <template #cell-modifiedAt="{ row: item }">
-                <TableCellTime
-                  v-if="item.modifiedAt"
-                  :value="item.modifiedAt"
-                  :author="item.author"
-                />
-              </template>
+                  <template #cell-actions="{ row: item }">
+                    <FileRowActions
+                      :item="item"
+                      :movable="movable"
+                      :labels="labels"
+                      @select="(event, { value }) => onRowAction(event, value, item)"
+                    />
+                  </template>
 
-              <template #cell-actions="{ row: item }">
-                <FileRowActions
-                  :item="item"
-                  :movable="movable"
-                  :labels="labels"
-                  @select="(event, { value }) => onRowAction(event, value, item)"
-                />
+                  <template #empty>
+                    <FolderEmpty
+                      :filtered="filtered"
+                      :labels="labels"
+                      @clear-filters="query = { tokens: [], operation: 'and' }"
+                      @add="onAddClick"
+                      @add-item="onAddItem"
+                    />
+                  </template>
+                  <template
+                    v-if="hasListedRows"
+                    #pagination
+                  >
+                    <DataTablePagination
+                      :page-size="50"
+                      :page-size-options="[25, 50, 100]"
+                    />
+                  </template>
+                </DataTable>
               </template>
-
-              <template #empty>
-                <FolderEmpty
-                  :search="search"
-                  :labels="labels"
-                  @clear-search="search = ''"
-                  @add="onAddClick"
-                  @add-item="onAddItem"
-                />
-              </template>
-              <template
-                v-if="hasListedRows"
-                #pagination
-              >
-                <DataTablePagination
-                  :page-size="50"
-                  :page-size-options="[25, 50, 100]"
-                />
-              </template>
-            </DataTable>
-          </template>
-        </Card>
+            </Card>
+          </section>
+        </template>
       </section>
+
+      <MoveSelectionBar
+        v-if="movable && selectedKeys.length && !error"
+        :count="selectedKeys.length"
+        :movable="movableSelection"
+        :labels="labels"
+        @clear="clearSelection"
+        @move="openMove(selectedRows)"
+      />
     </div>
     <DeleteEntryDialog
       v-model:open="deleteOpen"
@@ -406,6 +433,15 @@
       :path="path"
       :root-name="rootName"
       @upload="startUpload"
+    />
+    <NewFolderDrawer
+      v-model:open="folderOpen"
+      :path="path"
+      :root-name="rootName"
+      :creating="creatingFolder"
+      :error="folderError"
+      :labels="labels"
+      @create="(event, name) => emit('create-folder', event, { name, path })"
     />
     <MoveDialog
       v-model:open="moveOpen"

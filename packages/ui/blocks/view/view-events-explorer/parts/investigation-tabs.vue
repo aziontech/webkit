@@ -154,7 +154,7 @@
           <Tooltip :content="copy.investigationActions">
             <IconButton
               icon="az az-ellipsis"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="copy.investigationActionsAriaLabel(currentName)"
               data-testid="session-actions"

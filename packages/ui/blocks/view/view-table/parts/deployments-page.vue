@@ -69,13 +69,16 @@
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
-      defaults: { columns: [{ id: 'id', visible: false }] }
+      defaults: { columns: [{ id: 'id', visible: false }], resizableColumns: false }
     },
     url: true
   })
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const deploymentsTableEl = ref<InstanceType<typeof DeploymentsTable> | null>(null)
   const exportCsv = () => deploymentsTableEl.value?.exportCsv('deployments.csv')
@@ -112,9 +115,9 @@
 <template>
   <div
     data-block="view/view-table"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.deploymentsTitle"
         :description="copy.deploymentsDescription"
@@ -131,8 +134,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -143,7 +146,10 @@
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
-          <section class="flex min-h-0 flex-col">
+          <section
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
+          >
             <Alert
               v-if="error"
               severity="danger"
@@ -155,10 +161,12 @@
               key="card-1"
               v-else-if="status === 'empty' && !loading"
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <EmptyState
                   size="medium"
+                  class="flex-1"
                   icon="az az-cloud-upload"
                   :title="copy.deploymentsEmptyTitle"
                   :description="copy.deploymentsEmptyDescription"
@@ -181,6 +189,7 @@
               key="card-2"
               v-else
               :padded="false"
+              class="flex-1"
             >
               <template #default>
                 <DeploymentsTable

@@ -44,5 +44,5 @@
  ],
  "sfcFile": "blocks/view/view-table/view-table.vue",
  "guidelinesFile": "blocks/view/view-table/guidelines.md",
- "fileSources": ["lib/deployments.ts","lib/resource-table.ts","lib/sample-fetch.ts","lib/table-copy.ts","parts/deployments-page.vue","parts/deployments-table.vue","parts/resource-delete-dialog.vue","parts/resource-row-actions.vue","sample.ts"]
+ "fileSources": ["composables/use-row-delete.ts","lib/deployments.ts","lib/resource-table.ts","lib/sample-fetch.ts","lib/table-copy.ts","parts/deployments-page.vue","parts/deployments-table.vue","parts/resource-delete-dialog.vue","parts/resource-row-actions.vue","parts/table-view-empty.vue","parts/table-view-error.vue","sample.ts"]
 }

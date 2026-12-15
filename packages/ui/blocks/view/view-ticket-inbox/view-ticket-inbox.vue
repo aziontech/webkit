@@ -17,19 +17,18 @@
     type PropertyFilterQuery,
     useCollection
   } from '@aziontech/ui/use-collection'
-  import { computed, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import {
-    optionsOf,
-    priorityOptionsOf,
     slaPaused,
     statusLabel,
-    statusOptionsOf,
     statusSeverity,
     TICKET_STATUSES,
+    ticketColumnsOf,
     ticketComparators,
     ticketDefaultSort,
-    ticketHiddenColumns
+    ticketHiddenColumns,
+    ticketPropertiesOf
   } from './lib/ticket-fields'
   import { TICKET_INBOX_COPY, type TicketInboxCopy } from './lib/ticket-inbox-copy'
   import InboxControls from './parts/inbox-controls.vue'
@@ -57,6 +56,8 @@
     requester: string
     /** Email of the customer who asked. */
     requesterEmail: string
+    /** The requester's photo URL; empty shows the initials. */
+    requesterAvatar?: string
     /** The organization the customer belongs to; empty for a person on their own. */
     organization: string
     /** The agent has not read the latest reply. */
@@ -69,6 +70,8 @@
     assignee: string
     /** Whether the assigned agent is reachable now; empty when unknown. */
     assigneePresence: AvatarPresence | ''
+    /** The assigned agent's photo URL; empty shows the initials. */
+    assigneeAvatar?: string
     /** The team that owns it. */
     group: string
     /** How the request arrived. */
@@ -99,6 +102,8 @@
     name: string
     /** Whether the agent is reachable now; empty when unknown. */
     presence: AvatarPresence | ''
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** What a bulk action carries. */
@@ -177,81 +182,15 @@
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
-  const properties = computed<FilteringProperty[]>(() => [
-    {
-      key: 'status',
-      label: copy.value.propertyStatus,
-      options: statusOptionsOf(copy.value)
-    },
-    { key: 'priority', label: copy.value.propertyPriority, options: priorityOptionsOf(copy.value) },
-    {
-      key: 'assignee',
-      label: copy.value.propertyAssignee,
-      options: optionsOf(agentList.value.map((a) => a.name))
-    },
-    {
-      key: 'group',
-      label: copy.value.propertyGroup,
-      options: optionsOf(items.value.map((t) => t.group))
-    },
-    {
-      key: 'organization',
-      label: copy.value.propertyOrganization,
-      options: optionsOf(items.value.map((t) => t.organization))
-    },
-    {
-      key: 'channel',
-      label: copy.value.propertyChannel,
-      options: optionsOf(items.value.map((t) => t.channel))
-    },
-    {
-      key: 'tags',
-      label: copy.value.propertyTag,
-      options: optionsOf(items.value.flatMap((t) => t.tags))
-    }
-  ])
+  const properties = computed<FilteringProperty[]>(() =>
+    ticketPropertiesOf(copy.value, items.value, agentList.value)
+  )
 
-  const columns = computed<TableColumn[]>(() => [
-    {
-      accessorKey: 'subject',
-      header: copy.value.columnSubject,
-      principal: true,
-      hideable: false,
-      grow: 3
-    },
-    {
-      accessorKey: 'status',
-      header: copy.value.columnStatus,
-      sortable: true,
-      minWidth: 112,
-      narrow: false
-    },
-    {
-      accessorKey: 'priority',
-      header: copy.value.columnPriority,
-      sortable: true,
-      minWidth: 120,
-      narrow: false
-    },
-    {
-      accessorKey: 'assignee',
-      header: copy.value.columnAssignee,
-      sortable: true,
-      minWidth: 168,
-      narrow: false
-    },
-    {
-      accessorKey: 'slaDueAt',
-      header: copy.value.columnNextSla,
-      sortable: true,
-      minWidth: 152,
-      narrow: false
-    },
-    { accessorKey: 'updatedAt', header: copy.value.columnUpdated, sortable: true, minWidth: 120 },
-    { accessorKey: 'group', header: copy.value.columnGroup, minWidth: 120 },
-    { accessorKey: 'channel', header: copy.value.columnChannel, minWidth: 112 }
-  ])
+  const columns = computed<TableColumn[]>(() => ticketColumnsOf(copy.value))
 
   const {
     paginationProps,
@@ -296,9 +235,22 @@
     emit('open', event, ticket)
   }
 
+  const listSectionEl = ref<HTMLElement | null>(null)
+
+  const focusList = async () => {
+    await nextTick()
+    listSectionEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
+  }
+
+  const onClear = () => {
+    clearSelection()
+    focusList()
+  }
+
   const onBulk = (event: Event, action: TicketInboxBulkAction, value: string) => {
     emit('bulk-action', event, { action, value, tickets: [...selectedItems.value] })
     clearSelection()
+    focusList()
   }
 </script>
 
@@ -306,9 +258,10 @@
   <ConfigProvider
     data-block="view/view-ticket-inbox"
     :now="clock"
+    class="flex flex-1 flex-col"
   >
-    <div class="layout-boundary">
-      <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex min-h-full flex-1 flex-col">
         <PageHeader
           :title="copy.title"
           :description="copy.description"
@@ -324,7 +277,10 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          ref="listSectionEl"
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
+        >
           <header class="@container/controls flex min-w-0 flex-col gap-(--spacing-xs)">
             <InboxControls
               v-model:view-key="viewKey"
@@ -336,19 +292,6 @@
               :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
             />
-            <TicketBulkActions
-              v-if="selectedCount"
-              :selected-count="selectedCount"
-              :total-count="totalCount"
-              :can-select-all="canSelectAll"
-              :agents="agentList"
-              :statuses="TICKET_STATUSES"
-              :tickets="selectedItems"
-              :labels="labels"
-              @select-all="selectAllMatching"
-              @clear="clearSelection"
-              @action="onBulk"
-            />
           </header>
 
           <Alert
@@ -359,107 +302,129 @@
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
-          <Card
-            key="card-empty"
-            v-else-if="status === 'empty' && !loading"
-            :padded="false"
-          >
-            <template #default>
-              <EmptyState
-                size="medium"
-                icon="az az-inbox"
-                :title="copy.emptyTitle"
-                :description="copy.emptyDescription(activeView?.label ?? copy.emptyThisView)"
-              >
-                <template
-                  v-if="offerAllOpen"
-                  #actions
-                >
-                  <Button
-                    :label="copy.showAllOpen"
-                    variant="secondary"
-                    size="small"
-                    @click="viewKey = 'all-open'"
-                  />
-                </template>
-              </EmptyState>
-            </template>
-          </Card>
-
-          <Card
-            key="card-table"
+          <div
             v-else
-            :padded="false"
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
-            <template #default>
-              <DataTable
-                v-bind="tableProps"
-                :loading="loading"
-                sortable
-                :bordered="false"
-                :aria-label="activeView?.label ?? copy.tableAriaLabel"
-                @row-click="onRowClick"
-              >
-                <template #cell-subject="{ row }">
-                  <TicketSubjectCell
-                    :ticket="row"
-                    :labels="labels"
-                  />
-                </template>
-                <template #cell-status="{ row }">
-                  <TableCellStatus
-                    :label="statusLabel(copy, row.status)"
-                    :severity="statusSeverity[row.status]"
-                  />
-                </template>
-                <template #cell-priority="{ row }">
-                  <PriorityTag
-                    :priority="row.priority"
-                    size="small"
-                  />
-                </template>
-                <template #cell-assignee="{ row }">
-                  <TicketAssigneeCell
-                    :ticket="row"
-                    :labels="labels"
-                  />
-                </template>
-                <template #cell-slaDueAt="{ row }">
-                  <Countdown
-                    :deadline="row.slaDueAt ?? undefined"
-                    :paused="slaPaused(row)"
-                    size="small"
-                  />
-                </template>
-                <template #cell-updatedAt="{ row }">
-                  <TableCellTime :value="row.updatedAt" />
-                </template>
-                <template #empty>
-                  <EmptyState
-                    size="medium"
-                    icon="az az-filter-off"
-                    :title="copy.noMatchTitle"
-                    :description="copy.noMatchDescription"
+            <Card
+              key="card-empty"
+              v-if="status === 'empty' && !loading"
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <EmptyState
+                  size="medium"
+                  class="flex-1"
+                  icon="az az-inbox"
+                  :title="copy.emptyTitle"
+                  :description="copy.emptyDescription(activeView?.label ?? copy.emptyThisView)"
+                >
+                  <template
+                    v-if="offerAllOpen"
+                    #actions
                   >
-                    <template #actions>
-                      <Button
-                        :label="copy.clearFilters"
-                        variant="outline"
-                        size="small"
-                        @click="clearFilters"
-                      />
-                    </template>
-                  </EmptyState>
-                </template>
-                <template #pagination>
-                  <DataTablePagination
-                    v-bind="paginationProps"
-                    manual
-                  />
-                </template>
-              </DataTable>
-            </template>
-          </Card>
+                    <Button
+                      :label="copy.showAllOpen"
+                      variant="secondary"
+                      size="small"
+                      @click="viewKey = 'all-open'"
+                    />
+                  </template>
+                </EmptyState>
+              </template>
+            </Card>
+
+            <Card
+              key="card-table"
+              v-else
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <DataTable
+                  v-bind="tableProps"
+                  :loading="loading"
+                  sortable
+                  :bordered="false"
+                  :aria-label="activeView?.label ?? copy.tableAriaLabel"
+                  @row-click="onRowClick"
+                >
+                  <template #cell-subject="{ row }">
+                    <TicketSubjectCell
+                      :ticket="row"
+                      :labels="labels"
+                    />
+                  </template>
+                  <template #cell-status="{ row }">
+                    <TableCellStatus
+                      :label="statusLabel(copy, row.status)"
+                      :severity="statusSeverity[row.status]"
+                    />
+                  </template>
+                  <template #cell-priority="{ row }">
+                    <PriorityTag
+                      :priority="row.priority"
+                      size="small"
+                    />
+                  </template>
+                  <template #cell-assignee="{ row }">
+                    <TicketAssigneeCell
+                      :ticket="row"
+                      :labels="labels"
+                    />
+                  </template>
+                  <template #cell-slaDueAt="{ row }">
+                    <Countdown
+                      :deadline="row.slaDueAt ?? undefined"
+                      :paused="slaPaused(row)"
+                      size="small"
+                    />
+                  </template>
+                  <template #cell-updatedAt="{ row }">
+                    <TableCellTime :value="row.updatedAt" />
+                  </template>
+                  <template #empty>
+                    <EmptyState
+                      size="medium"
+                      icon="az az-filter-off"
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
+                    >
+                      <template #actions>
+                        <Button
+                          :label="copy.clearFilters"
+                          variant="outline"
+                          size="small"
+                          @click="clearFilters"
+                        />
+                      </template>
+                    </EmptyState>
+                  </template>
+                  <template #pagination>
+                    <DataTablePagination
+                      v-bind="paginationProps"
+                      manual
+                    />
+                  </template>
+                </DataTable>
+              </template>
+            </Card>
+          </div>
+          <TicketBulkActions
+            v-if="selectedCount"
+            :selected-count="selectedCount"
+            :total-count="totalCount"
+            :can-select-all="canSelectAll"
+            :agents="agentList"
+            :statuses="TICKET_STATUSES"
+            :tickets="selectedItems"
+            :labels="labels"
+            @select-all="selectAllMatching"
+            @clear="onClear"
+            @action="onBulk"
+          />
         </section>
       </div>
     </div>
