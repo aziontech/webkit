@@ -26,6 +26,8 @@
     saving?: boolean
     /** The tab that carries the unsaved-changes dot while the form holds edits. */
     dirtyTab?: string
+    /** Draws the tab bar and the hidden h1; false renders the page body alone, inside the app's own tabs. */
+    pageTabs?: boolean
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
     /** Copy that replaces the English defaults, key by key. */
@@ -36,6 +38,7 @@
     dirty: false,
     saving: false,
     dirtyTab: '',
+    pageTabs: true,
     guard: undefined,
     labels: () => ({})
   })
@@ -73,8 +76,16 @@
     data-block="edit/edit-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
-    <h1 class="sr-only">{{ name }}</h1>
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <h1
+      v-if="pageTabs"
+      class="sr-only"
+    >
+      {{ name }}
+    </h1>
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"

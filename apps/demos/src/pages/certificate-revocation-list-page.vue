@@ -22,7 +22,7 @@
   const now = new Date(sampleReferenceTime)
 
   const downloadPem = (list: RevocationList) =>
-    toast.success(`${downloadRevocationList(list)} was downloaded.`, { closable: true })
+    toast.success(`${downloadRevocationList(list)} downloaded.`, { closable: true })
 
   const saving = ref(false)
   const deleting = ref(false)
@@ -53,7 +53,7 @@
     setTimeout(() => {
       deleting.value = false
       deleteRevocationList(removed.id)
-      toast.success(`${removed.name} was deleted.`, { closable: true })
+      toast.success(`${removed.name} deleted.`, { closable: true })
       void router.push('/app/certificate-manager')
     }, 600)
   }

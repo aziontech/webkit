@@ -7,34 +7,18 @@
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { computed, ref, watch } from 'vue'
 
   import { sampleNow, sampleVariables } from './edit-variables.sample'
   import { provideVariablesForm, useVariablesForm } from './edit-variables.use-variables-form'
+  import { useVariablesRequest } from './edit-variables.use-variables-request'
   import { VARIABLES_COPY, type VariablesCopy } from './edit-variables.variables-copy'
-  import {
-    cloneKey,
-    insertAfter,
-    touched,
-    updateRow,
-    type VariablesRow,
-    withType
-  } from './edit-variables.variables-rows'
-  import { createScopes, scopesFor } from './edit-variables.variables-scope'
+  import { type VariablesRow, withType } from './edit-variables.variables-rows'
   import VariablesDrawerForm from './edit-variables-variables-drawer-form.vue'
   import VariablesEntries from './edit-variables-variables-entries.vue'
+  import VariablesLeaveDialog from './edit-variables-variables-leave-dialog.vue'
   import VariablesList from './edit-variables-variables-list.vue'
-  import VariablesScopeGroup from './edit-variables-variables-scope-group.vue'
-
-  /** Where a variable applies: the whole account, or one environment, project, service or policy. */
-  export interface VariablesScope {
-    /** global, environment, project, service or policy. */
-    type: string
-    /** The resource ID; empty for global. */
-    id: string
-    /** The resource name shown in the Scope column; empty for global. */
-    name: string
-  }
 
   /** One saved variable, a row of the table. */
   export interface VariablesVariable {
@@ -46,8 +30,6 @@
     value: string
     /** Whether the value is hidden and write-only. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
     /** Who changed it last. */
     lastEditor: string
     /** That person's avatar URL; empty shows the initials. */
@@ -56,16 +38,14 @@
     lastModified: Date | string
   }
 
-  /** One pair the drawer saves, with the scope chosen for every pair. */
+  /** One pair the drawer saves. */
   export interface VariablesDraft {
     /** The variable name. */
     key: string
-    /** The value; empty when an edited secret keeps its saved value. */
-    value: string
+    /** The value; undefined when an edited secret is left empty, which keeps the saved secret. */
+    value: string | undefined
     /** Whether the value is a secret. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
   }
 
   /** What Save sends. */
@@ -81,14 +61,26 @@
     variables?: VariablesVariable[]
     /** The list is loading or refreshing: Refresh spins and the table shows its loading state. */
     loading?: boolean
+    /** Why the list could not load; a danger alert with Retry takes the table's place. */
+    error?: string
     /** The save is in flight: the drawer locks and Save spins; when it ends with no saveError the drawer closes. */
     saving?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the pairs are kept. */
     saveError?: string
+    /** The delete is in flight: Delete spins; when it ends with no deleteError the dialog closes. */
+    deleting?: boolean
+    /** Why the delete failed, in a danger alert in the dialog; Delete runs again. */
+    deleteError?: string
     /** The create drawer starts open. */
     defaultOpen?: boolean
     /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
     now?: Date
+    /** The page title; empty reads the labels catalog (Variables). */
+    title?: string
+    /** The sentence under the title; empty reads the labels catalog. */
+    description?: string
+    /** Where Documentation opens; empty hides the button. */
+    docsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: VariablesLabels
   }
@@ -99,15 +91,22 @@
   const props = withDefaults(defineProps<VariablesProps>(), {
     variables: undefined,
     loading: false,
+    error: '',
     saving: false,
     saveError: '',
+    deleting: false,
+    deleteError: '',
     defaultOpen: false,
     now: undefined,
+    title: '',
+    description: '',
+    docsHref: 'https://example.com/docs/variables',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
     save: [event: Event, payload: VariablesSavePayload]
     clone: [event: Event, variable: VariablesVariable]
     delete: [event: Event, variable: VariablesVariable]
@@ -115,70 +114,53 @@
 
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
-  const source = computed<VariablesVariable[]>(
-    () => props.variables ?? (props.loading ? [] : sampleVariables)
+  const sampled = computed(() => !props.variables && !props.loading && !props.error)
+  const rows = computed<VariablesRow[]>(() =>
+    (props.variables ?? (sampled.value ? sampleVariables : [])).map((variable) =>
+      withType(copy.value, variable)
+    )
   )
-  const clock = computed(
-    () => props.now ?? (props.variables || props.loading ? undefined : sampleNow)
-  )
-  const rows = ref<VariablesRow[]>([])
-  watch(
-    source,
-    (next) => {
-      rows.value = next.map((variable) => withType(copy.value, variable))
-    },
-    { immediate: true }
-  )
+  const clock = computed(() => props.now ?? (sampled.value ? sampleNow : undefined))
   const editing = ref<VariablesRow | null>(null)
   const existingKeys = computed(() =>
-    rows.value
-      .filter((variable) => variable.id !== editing.value?.id)
-      .map((variable) => variable.key)
+    rows.value.filter((row) => row.id !== editing.value?.id).map((row) => row.key)
   )
 
   const refresh = (event: MouseEvent) => {
-    if (props.loading) return
-    emit('refresh', event)
+    if (!props.loading) emit('refresh', event)
   }
 
-  let nextVariableId = rows.value.length
-  const newVariableId = () => `v-${String((nextVariableId += 1)).padStart(3, '0')}`
-
   const drawerOpen = ref(props.defaultOpen)
-  const openCreate = () => {
-    editing.value = null
+  const openDrawer = (row: VariablesRow | null) => {
+    editing.value = row
     drawerOpen.value = true
   }
 
   const pending = ref<VariablesRow | null>(null)
   const deleteOpen = ref(false)
+  const deleteRequest = useVariablesRequest<VariablesRow>({
+    busy: () => props.deleting,
+    error: () => props.deleteError,
+    open: deleteOpen
+  })
+  watch(deleteOpen, (isOpen) => isOpen && deleteRequest.clear())
   const confirmDelete = (event: Event) => {
-    if (!pending.value) return
-    const key = pending.value.key
-    emit('delete', event, pending.value)
-    rows.value = rows.value.filter((variable) => variable.id !== pending.value?.id)
-    deleteOpen.value = false
-    toast.success(copy.value.variableDeleted(key))
-  }
-
-  const cloneRow = (event: Event, row: VariablesRow) => {
-    const clone = touched(copy.value, {
-      ...row,
-      id: newVariableId(),
-      key: cloneKey(rows.value, row.key)
-    })
-    emit('clone', event, row)
-    rows.value = insertAfter(rows.value, row.id, clone)
-    toast.success(copy.value.variableCloned(row.key, clone.key))
+    const row = pending.value
+    if (!row || props.deleting) return
+    void deleteRequest.run(
+      row,
+      () => emit('delete', event, row),
+      (done) => {
+        deleteOpen.value = false
+        toast.success(copy.value.variableDeleted(done.key))
+      }
+    )
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: VariablesRow) => {
-    if (value === 'edit') {
-      editing.value = row
-      drawerOpen.value = true
-    } else if (value === 'duplicate') {
-      cloneRow(event, row)
-    } else if (value === 'delete') {
+    if (value === 'edit') openDrawer(row)
+    else if (value === 'duplicate') emit('clone', event, row)
+    else if (value === 'delete') {
       pending.value = row
       deleteOpen.value = true
     }
@@ -192,8 +174,19 @@
   provideVariablesForm(form)
 
   const submitting = computed(() => props.saving)
-  const saveError = ref(props.defaultOpen ? props.saveError : '')
-  const pendingSave = ref<VariablesSavePayload | null>(null)
+  const saveRequest = useVariablesRequest<VariablesSavePayload>({
+    busy: () => props.saving,
+    error: () => props.saveError,
+    open: drawerOpen
+  })
+  const leave = useLeaveGuard(
+    () => ({ entries: form.entries.value, view: form.view.value, json: form.jsonText.value }),
+    { enabled: () => drawerOpen.value && !submitting.value }
+  )
+  const requestDrawer = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leave.confirmLeave()) drawerOpen.value = false
+  }
 
   const drawerTitle = computed(() =>
     editing.value ? copy.value.editDrawerTitle : copy.value.createDrawerTitle
@@ -204,74 +197,40 @@
     return copy.value.editDescription
   })
 
-  watch(drawerOpen, (isOpen) => {
-    if (!isOpen) return
-    const current = editing.value
-    form.reset(
-      current
-        ? [form.createEntry(current.key, current.secret ? '' : current.value, current.secret)]
-        : [form.createEntry()],
-      current ? scopesFor(copy.value, current.scope) : createScopes(copy.value)
-    )
-    pendingSave.value = null
-    saveError.value = ''
-  })
+  watch(
+    drawerOpen,
+    (isOpen) => {
+      if (!isOpen) return
+      const current = editing.value
+      form.reset([
+        current
+          ? form.createEntry(current.key, current.secret ? '' : current.value, current.secret)
+          : form.createEntry()
+      ])
+      leave.commit()
+    },
+    { immediate: true }
+  )
 
-  const finishSave = ({ variable, values }: VariablesSavePayload) => {
-    if (variable) {
-      rows.value = updateRow(copy.value, rows.value, variable.id, values)
-      toast.success(copy.value.variableUpdated(values[0]?.key ?? ''))
-    } else {
-      rows.value = [
-        ...values.map((value) => touched(copy.value, { ...value, id: newVariableId() })),
-        ...rows.value
-      ]
-      toast.success(
-        values.length === 1
-          ? copy.value.variableCreated(values[0]?.key ?? '')
-          : copy.value.variablesCreated(values.length)
-      )
-    }
+  const savedToast = ({ variable, values }: VariablesSavePayload) => {
+    const first = values[0]?.key ?? ''
+    if (variable) return copy.value.variableUpdated(first)
+    return values.length === 1
+      ? copy.value.variableCreated(first)
+      : copy.value.variablesCreated(values.length)
+  }
+
+  const saved = (payload: VariablesSavePayload) => {
+    toast.success(savedToast(payload))
+    leave.commit()
     editing.value = null
     drawerOpen.value = false
   }
 
-  watch(
-    () => props.saveError,
-    (message) => {
-      if (drawerOpen.value) saveError.value = message
-    }
-  )
-
-  watch(
-    () => props.saving,
-    (now, was) => {
-      const payload = pendingSave.value
-      if (!was || now || !payload) return
-      pendingSave.value = null
-      if (props.saveError) {
-        saveError.value = props.saveError
-        return
-      }
-      finishSave(payload)
-    }
-  )
-
   const submit = async (event: Event, formEl: HTMLFormElement | null) => {
     if (submitting.value || !(await form.check(formEl))) return
-    saveError.value = ''
     const payload: VariablesSavePayload = { variable: editing.value, values: form.drafts() }
-    emit('save', event, payload)
-    await nextTick()
-    if (props.saving) {
-      pendingSave.value = payload
-      return
-    }
-    if (props.saveError) {
-      saveError.value = props.saveError
-      return
-    }
-    finishSave(payload)
+    await saveRequest.run(payload, () => emit('save', event, payload), saved)
   }
 </script>
 
@@ -279,19 +238,21 @@
   <ConfigProvider
     data-block="edit/edit-variables"
     :now="clock"
+    class="flex flex-1 flex-col"
   >
-    <div class="layout-column layout-boundary flex flex-col">
+    <div class="layout-column layout-boundary flex flex-1 flex-col">
       <PageHeader
-        :title="copy.pageTitle"
-        :description="copy.pageDescription"
+        :title="title || copy.pageTitle"
+        :description="description || copy.pageDescription"
       >
         <template #actions>
           <Button
+            v-if="docsHref"
             :label="copy.documentation"
             :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
-            href="https://example.com/docs/variables"
+            :href="docsHref"
             target="_blank"
             size="medium"
           />
@@ -300,24 +261,35 @@
             icon="az az-plus"
             variant="primary"
             size="medium"
-            @click="openCreate"
+            @click="openDrawer(null)"
           />
         </template>
       </PageHeader>
 
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="error"
+        :action-label="copy.retry"
+        data-testid="edit-variables__load-error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
       <VariablesList
+        v-else
         :rows="rows"
         :loading="loading"
+        :docs-href="docsHref"
         :labels="labels"
         @refresh="refresh"
-        @create="openCreate"
+        @create="openDrawer(null)"
         @row-action="onRowAction"
       />
 
       <Drawer
-        v-model:open="drawerOpen"
+        :open="drawerOpen"
         size="large"
         side="end"
+        @update:open="requestDrawer"
       >
         <VariablesDrawerForm
           :title="drawerTitle"
@@ -326,34 +298,43 @@
           :labels="labels"
           :active="drawerOpen"
           :submitting="submitting"
-          :save-error="saveError"
+          :save-error="saveRequest.message.value"
           @submit="submit"
-          @cancel="drawerOpen = false"
+          @cancel="requestDrawer(false)"
         >
           <VariablesEntries
             :editing="!!editing"
             :secret-locked="Boolean(editing?.secret)"
             :labels="labels"
           />
-          <VariablesScopeGroup :labels="labels" />
         </VariablesDrawerForm>
       </Drawer>
+      <VariablesLeaveDialog :guard="leave" />
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        :title="copy.deleteTitle"
+        :title="copy.deleteAction(copy.noun)"
         size="medium"
-        :confirm-label="copy.deleteConfirm"
+        :confirm-label="copy.deleteAction(copy.noun)"
+        :loading="deleting"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
+            v-if="deleteRequest.message.value"
+            key="delete-error"
+            severity="danger"
+            :label="deleteRequest.message.value"
+          />
+          <Alert
+            v-else
+            key="delete-warning"
             severity="warning"
             :label="copy.deleteWarning"
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            {{ copy.deleteConsequence }}
+            {{ copy.deleteConsequence(copy.noun) }}
           </p>
         </div>
       </ConfirmDialog>

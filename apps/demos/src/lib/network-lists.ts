@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
-import { sampleNetworkLists } from '../blocks/network-lists.sample'
-import type { NetworkList } from '../blocks/network-lists.vue'
+import { sampleNetworkLists } from '../blocks/view-network-lists.sample'
+import type { NetworkList } from '../blocks/view-network-lists.vue'
 import { account } from './store'
 
 export const networkLists = ref<NetworkList[]>(

@@ -9,7 +9,7 @@
 
   const props = withDefaults(
     defineProps<{
-      search: string
+      filtered: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<FileBrowserCopy>
     }>(),
@@ -17,7 +17,7 @@
   )
 
   const emit = defineEmits<{
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
     add: [event: MouseEvent]
     'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
   }>()
@@ -28,18 +28,18 @@
 <template>
   <EmptyState
     key="empty-state-1"
-    v-if="search"
+    v-if="filtered"
     size="medium"
-    icon="az az-search"
+    icon="az az-filter-off"
     :title="copy.noMatchTitle"
-    :description="copy.noMatchDescription(search)"
+    :description="copy.noMatchDescription"
   >
     <template #actions>
       <Button
-        :label="copy.clearSearch"
+        :label="copy.clearFilters"
         variant="outline"
         size="small"
-        @click="(event: MouseEvent) => emit('clear-search', event)"
+        @click="(event: MouseEvent) => emit('clear-filters', event)"
       />
     </template>
   </EmptyState>

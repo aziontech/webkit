@@ -66,7 +66,7 @@
     if (value !== 'export' || !record.value) return
     const filename = `${record.value.id}.json`
     downloadFile(filename, JSON.stringify(record.value, null, 2), 'application/json')
-    toast.success(`${filename} was downloaded.`, { closable: true })
+    toast.success(`${filename} downloaded.`, { closable: true })
   }
 </script>
 

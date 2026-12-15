@@ -114,7 +114,7 @@ const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
     requestMethod: 'POST',
     requestUri: '/api/session',
     status: 403,
-    ruleName: 'SQL Injection · rule 942100'
+    ruleName: 'SQL Injection: rule 942100'
   },
   {
     source: 'http',
@@ -138,7 +138,7 @@ const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
     requestMethod: 'GET',
     requestUri: '/api/search',
     status: 429,
-    ruleName: 'Rate Limit · 100 rpm'
+    ruleName: 'Rate Limit: 100 rpm'
   },
   {
     source: 'services',
@@ -162,7 +162,7 @@ const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
     requestMethod: 'GET',
     requestUri: '/products',
     status: 403,
-    ruleName: 'IP list · Known scrapers'
+    ruleName: 'IP list: Known scrapers'
   },
   {
     source: 'http',

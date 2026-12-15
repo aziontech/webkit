@@ -116,7 +116,7 @@
     confirmOpen.value = false
     deleteTickets([id])
     toast.success(
-      action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} was deleted.`,
+      action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} deleted.`,
       { closable: true }
     )
     router.push('/app/support')

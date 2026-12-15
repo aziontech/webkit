@@ -7,6 +7,7 @@
     type MarketplaceInstall,
     type MarketplaceIntegration
   } from '../blocks/view-marketplace.vue'
+  import MarketplaceHeader from '../components/marketplace-header.vue'
   import { applications, findSolution } from '../lib/products'
 
   const integrations = ref<MarketplaceIntegration[]>(
@@ -50,5 +51,9 @@
     :installed-application="installedApplication"
     @install="onInstall"
     @open-application="onOpenApplication"
-  />
+  >
+    <template #header>
+      <MarketplaceHeader section="integrations" />
+    </template>
+  </ViewMarketplace>
 </template>

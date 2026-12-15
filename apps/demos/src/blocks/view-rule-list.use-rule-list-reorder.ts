@@ -36,17 +36,26 @@ const focusControl = (listEl: Ref<HTMLElement | null>, id: string, control: Rule
     usable?.focus({ preventScroll: false })
   })
 
+/** What turns reordering off. */
+export interface RuleListReorderState {
+  /** A search narrows the list. */
+  searching: ComputedRef<boolean>
+  /** The save is in flight. */
+  saving: ComputedRef<boolean>
+  /** The list is read-only. */
+  readonly: ComputedRef<boolean>
+}
+
 export function useRuleListReorder(
   draft: RuleListDraft,
-  searching: ComputedRef<boolean>,
-  saving: ComputedRef<boolean>,
+  { searching, saving, readonly }: RuleListReorderState,
   listEl: Ref<HTMLElement | null>,
   announce: (text: string) => void,
   copy: MaybeRefOrGetter<RuleListCopy>
 ): UseRuleListReorderReturn {
   const pinned = (phase: RuleListPhase) => pinnedCount(draft[phase])
   const canReorder = (phase: RuleListPhase) =>
-    !searching.value && !saving.value && draft[phase].length - pinned(phase) > 1
+    !readonly.value && !searching.value && !saving.value && draft[phase].length - pinned(phase) > 1
   const canMove = (phase: RuleListPhase, index: number, direction: number) => {
     if (!canReorder(phase) || index < pinned(phase)) return false
     const to = index + direction
@@ -54,6 +63,7 @@ export function useRuleListReorder(
   }
   const lockReason = (phase: RuleListPhase, item: RuleListRule) => {
     const text = toValue(copy)
+    if (readonly.value) return text.lockReadonly
     if (item.locked) return text.lockLocked
     if (searching.value) return text.lockSearching
     if (saving.value) return text.lockSaving
@@ -92,7 +102,7 @@ export function useRuleListReorder(
     moveTo,
     step,
     reorderRows: (phase, next) => {
-      if (searching.value) return
+      if (searching.value || readonly.value) return
       draft[phase] = next
     },
     reorderable: (phase) => (row) => !lockReason(phase, row)

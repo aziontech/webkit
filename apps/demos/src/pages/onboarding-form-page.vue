@@ -6,7 +6,7 @@
   import OnboardingForm, {
     type OnboardingFormDraft,
     type OnboardingFormValues
-  } from '../blocks/onboarding-form.vue'
+  } from '../blocks/account-onboarding-form.vue'
 
   const STEPS = ['/app/onboarding', '/app/onboarding/plan', '/app/onboarding/profile']
   const STEP_DRAFTS: OnboardingFormDraft[] = [
@@ -27,11 +27,11 @@
   })
   const defaultValues = STEP_DRAFTS[step.value] ?? {}
 
-  const onSubmit = (_event: MouseEvent, values: OnboardingFormValues) => {
+  const onSubmit = (_event: Event, values: OnboardingFormValues) => {
     creating.value = true
     setTimeout(() => {
       creating.value = false
-      toast.success(`${values.organizationName} was created.`, { closable: true })
+      toast.success(`${values.organizationName} created.`, { closable: true })
       router.push('/app/resources')
     }, 900)
   }

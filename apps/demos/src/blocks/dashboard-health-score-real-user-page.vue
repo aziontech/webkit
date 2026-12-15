@@ -101,7 +101,6 @@
         <template #actions>
           <Select
             :options="periods"
-            variant="ghost"
             v-model="period"
             size="medium"
             :display-value="periodLabel"

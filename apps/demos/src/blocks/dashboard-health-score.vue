@@ -178,7 +178,6 @@
           <div class="shrink-0">
             <Select
               :options="periods"
-              variant="ghost"
               v-model="period"
               size="medium"
               :display-value="

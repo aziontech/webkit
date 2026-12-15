@@ -2,9 +2,9 @@
   import { toast } from '@aziontech/ui/toast'
   import { useRouter } from 'vue-router'
 
-  import type { Deployment } from '../blocks/table-view.deployments'
-  import { TABLE_COPY } from '../blocks/table-view.table-copy'
-  import TableViewDeploymentsPage from '../blocks/table-view-deployments-page.vue'
+  import type { Deployment } from '../blocks/view-table.deployments'
+  import { TABLE_COPY } from '../blocks/view-table.table-copy'
+  import TableViewDeploymentsPage from '../blocks/view-table-deployments-page.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { listDeployments, promoteDeployment, redeployDeployment } from '../lib/products'
 

@@ -48,7 +48,7 @@
     timer = setTimeout(() => {
       removeConnector(connector.id)
       deleting.value = false
-      toast.success(`${connector.name} was deleted.`, { closable: true })
+      toast.success(`${connector.name} deleted.`, { closable: true })
     }, 600)
   }
 </script>

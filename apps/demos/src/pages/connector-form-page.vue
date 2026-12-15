@@ -22,7 +22,7 @@
     setTimeout(() => {
       const created = creating.value
       const saved = saveConnector(created ? null : id.value, submitted)
-      toast.success(created ? `${submitted.name} was created.` : `${submitted.name} was saved.`, {
+      toast.success(created ? `${submitted.name} created.` : `${submitted.name} saved.`, {
         closable: true
       })
       if (created) router.push(`/app/connectors/${saved}`)

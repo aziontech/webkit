@@ -47,7 +47,7 @@
 
   const onDeleteTable = (_event: Event, table: QueryEditorTable) => {
     tables.value = tables.value.filter((item) => item.id !== table.id)
-    toast.success(`The table ${table.name} was deleted.`, { closable: true })
+    toast.success(`Table ${table.name} deleted.`, { closable: true })
   }
 
   const onDeleteQuery = (_event: Event, entry: QueryEditorHistoryEntry) => {
@@ -77,7 +77,7 @@
         rows: downloaded.rows
       })
     )
-    toast.success(`${filename} was downloaded.`, { closable: true })
+    toast.success(`${filename} downloaded.`, { closable: true })
   }
 </script>
 

@@ -3,12 +3,12 @@
   import { computed, ref } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { sampleResource } from '../blocks/resource-detail.sample'
+  import { sampleResource } from '../blocks/detail-resource.sample'
   import ResourceDetail, {
     type ResourceDetailResource,
     type ResourceDetailTab
-  } from '../blocks/resource-detail.vue'
-  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
+  } from '../blocks/detail-resource.vue'
+  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
   import { findProject } from '../lib/create'
   import { findProjectDeployment } from '../lib/products'
   import { findResource } from '../lib/store'
@@ -47,9 +47,7 @@
     return {
       ...sampleResource,
       name: found.name,
-      domain: `${found.name}.example.com`,
-      framework: found.presetLabel ?? '',
-      frameworkIcon: found.presetIcon ?? ''
+      domain: `${found.name}.example.com`
     }
   })
 

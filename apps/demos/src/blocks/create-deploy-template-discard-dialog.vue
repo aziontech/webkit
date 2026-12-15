@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+  import type { UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 
   export interface DiscardDialogProps {
-    /** The unsaved-changes guard whose leave dialog this renders. */
+    /** The leave guard whose dialog this renders. */
     guard: Pick<
-      UseUnsavedChangesReturn<unknown>,
+      UseLeaveGuardReturn<unknown>,
       'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
   }

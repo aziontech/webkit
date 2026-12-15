@@ -167,7 +167,6 @@
       payload: { source: DeploymentSettingsSetting; copy: DeploymentSettingsSetting }
     ]
     delete: [event: Event, setting: DeploymentSettingsSetting]
-    retry: [event: MouseEvent]
   }>()
 
   const tab = defineModel<DeploymentSettingsTab>('tab', { default: 'settings' })

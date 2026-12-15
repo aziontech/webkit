@@ -195,7 +195,7 @@
                 <Tooltip :content="copy.actionsFor(table.name)">
                   <IconButton
                     icon="az az-ellipsis"
-                    variant="ghost"
+                    variant="outline"
                     size="small"
                     :aria-label="copy.actionsFor(table.name)"
                   />

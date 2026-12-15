@@ -2,7 +2,7 @@
   import { nextTick, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import DeleteDialog from '../blocks/delete-dialog.vue'
+  import DeleteDialog from '../blocks/edit-delete-dialog.vue'
   import { focusLink } from '../lib/pages'
   import { deleteResource, findResource, resources } from '../lib/store'
 

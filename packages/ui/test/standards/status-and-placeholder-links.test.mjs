@@ -96,17 +96,7 @@ function elements(source) {
   })
 }
 
-const PENDING = new Set([
-  'blocks/detail/detail-version/parts/version-history.vue',
-  'src/blocks/async-submit-deployment-logs-card.vue',
-  'src/blocks/async-submit.vue',
-  'src/blocks/detail-deployment-logs-deployment-logs-card.vue',
-  'src/blocks/detail-deployment-logs.vue',
-  'src/blocks/detail-ticket.vue',
-  'src/blocks/view-card-application-fields.vue',
-  'src/blocks/view-connectors-connector-form.vue',
-  'src/blocks/view-marketplace-parts-solution-page.vue'
-])
+const PENDING = new Set(['blocks/detail/detail-version/parts/version-history.vue'])
 const pendingFindings = []
 const pending = (entries) => {
   pendingFindings.push(...entries)

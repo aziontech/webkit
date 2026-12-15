@@ -14,7 +14,14 @@
       "name": "create",
       "title": "Creation Center",
       "description": "Start a project: import a repository from GitHub or deploy a template.",
-      "routes": ["/app/create", "/app/create/templates/:slug", "/app/create/import/:repository"],
+      "routes": [
+        "/app/create",
+        "/app/create/templates/:slug",
+        "/app/create/import/:repository",
+        "/app/create/import",
+        "/app/create/deploying",
+        "/app/create/success"
+      ],
       "labels": {
         "/app/create/templates/:slug": "Deploy a template",
         "/app/create/import/:repository": "Import a repository"
@@ -51,8 +58,10 @@
       "name": "network-lists",
       "title": "Network lists",
       "description": "The network lists with filters, clone and delete, and the page of one list.",
-      "routes": ["/app/network-lists", "/app/network-lists/:id"],
-      "labels": { "/app/network-lists/:id": "A network list" }
+      "routes": ["/app/network-lists", "/app/network-lists/:id", "/app/network-lists/new"],
+      "labels": {
+        "/app/network-lists/:id": "A network list"
+      }
     },
     {
       "name": "settings",
@@ -72,7 +81,9 @@
         "/app/settings/sessions",
         "/app/settings/activity",
         "/app/settings/billing",
-        "/app/settings/usage"
+        "/app/settings/usage",
+        "/app/settings/billing/costs",
+        "/app/settings/organization"
       ],
       "labels": {
         "/app/settings/teams/:id": "Edit a team"
@@ -88,10 +99,24 @@
       "name": "assistant",
       "title": "Agent",
       "description": "A full-page agent chat with history, tool views and an MCP app.",
-      "routes": ["/app/assistant", "/app/assistant/c/:chatId", "/app/assistant/mcp-app"],
+      "routes": [
+        "/app/assistant",
+        "/app/assistant/c/:chatId",
+        "/app/assistant/mcp-app",
+        "/app/assistant/approvals"
+      ],
       "labels": {
         "/app/assistant/c/:chatId": "A conversation",
         "/app/assistant/mcp-app": "An MCP app answer"
+      }
+    },
+    {
+      "name": "chat",
+      "title": "Chat",
+      "description": "A full-screen chat app: the conversation history beside the agent chat.",
+      "routes": ["/app/chat", "/app/chat/c/:chatId"],
+      "labels": {
+        "/app/chat/c/:chatId": "A chat"
       }
     },
     {
@@ -139,7 +164,10 @@
         "/app/edge-dns",
         "/app/waf-rules",
         "/app/certificate-manager",
-        "/app/certificate-revocation-lists/:id"
+        "/app/certificate-revocation-lists/:id",
+        "/app/secure/overview",
+        "/app/secure/waf-tuning",
+        "/app/secure/scans"
       ],
       "labels": {
         "/app/certificate-revocation-lists/:id": "Revocation list"
@@ -149,7 +177,12 @@
       "name": "store",
       "title": "Store",
       "description": "Object Storage buckets and their files, and a SQL database's query editor.",
-      "routes": ["/app/object-storage", "/app/object-storage/:bucket", "/app/sql-database"],
+      "routes": [
+        "/app/object-storage",
+        "/app/object-storage/:bucket",
+        "/app/sql-database",
+        "/app/sql-database/schema"
+      ],
       "labels": {
         "/app/object-storage/:bucket": "Bucket"
       }
@@ -163,7 +196,15 @@
         "/app/edge-pulse",
         "/app/real-time-metrics",
         "/app/real-time-events",
-        "/app/real-time-purge"
+        "/app/real-time-purge",
+        "/app/observe/dashboards",
+        "/app/observe/analytics",
+        "/app/observe/alerts",
+        "/app/observe/events",
+        "/app/observe/experience",
+        "/app/observe/service-monitoring",
+        "/app/observe/traffic",
+        "/app/observe/executive-summary"
       ]
     },
     {
@@ -196,9 +237,21 @@
       "name": "workloads",
       "title": "Workloads and domains",
       "description": "The workloads list, one workload, the domains they answer on and the page that adds a domain.",
-      "routes": ["/app/workloads", "/app/workloads/:id", "/app/domains", "/app/domains/create"],
+      "routes": [
+        "/app/workloads",
+        "/app/workloads/:id",
+        "/app/domains",
+        "/app/domains/create",
+        "/app/workloads/new",
+        "/app/workloads/:id/deploy",
+        "/app/workloads/:id/checklist",
+        "/app/domains/:id"
+      ],
       "labels": {
-        "/app/workloads/:id": "A workload"
+        "/app/workloads/:id": "A workload",
+        "/app/workloads/:id/deploy": "Deploy a workload",
+        "/app/workloads/:id/checklist": "Production checklist",
+        "/app/domains/:id": "A domain"
       }
     },
     {
@@ -223,7 +276,21 @@
       "name": "functions",
       "title": "Functions",
       "description": "A function in the code editor, with its arguments, settings and a test run.",
-      "routes": ["/app/functions"]
+      "routes": [
+        "/app/functions",
+        "/app/functions/:name",
+        "/app/functions/:name/code",
+        "/app/functions/:name/settings",
+        "/app/functions/:name/invocations",
+        "/app/functions/:name/get-started"
+      ],
+      "labels": {
+        "/app/functions/:name": "A function",
+        "/app/functions/:name/code": "Function code",
+        "/app/functions/:name/settings": "Function settings",
+        "/app/functions/:name/invocations": "Invocations",
+        "/app/functions/:name/get-started": "Get started"
+      }
     },
     {
       "name": "variables",
@@ -253,11 +320,29 @@
       "name": "marketplace",
       "title": "Marketplace",
       "description": "Browse and install integrations, open one and configure it.",
-      "routes": ["/app/marketplace", "/app/marketplace/:id", "/app/marketplace/:id/configure"],
+      "routes": [
+        "/app/marketplace",
+        "/app/marketplace/:id",
+        "/app/marketplace/:id/configure",
+        "/app/marketplace/templates"
+      ],
       "labels": {
         "/app/marketplace/:id": "An integration",
         "/app/marketplace/:id/configure": "Configure an integration"
       }
+    },
+    {
+      "name": "states",
+      "title": "States",
+      "description": "The screens a page shows while it loads, on first use, on an error, on an edge error, on invalid input and while a project uploads.",
+      "routes": [
+        "/app/states/loading",
+        "/app/states/first-use",
+        "/app/states/error",
+        "/app/states/edge-error",
+        "/app/states/form-validation",
+        "/app/states/project-intake"
+      ]
     }
   ]
 }

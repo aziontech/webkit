@@ -1,7 +1,11 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
+import { copilotChats } from '../lib/copilot-chats'
+import { hubTemplate } from '../lib/create'
+import { findDomain } from '../lib/domains'
 import { findApplication, findConnector, findCustomPage, findSolution } from '../lib/products'
 import { findResource, findService } from '../lib/store'
+import { openGroupCreate, openWorkspaceCreate } from '../lib/workspaces'
 
 const RESOURCES = 'Resources'
 const SUPPORT = 'Support'
@@ -9,10 +13,14 @@ const ACCOUNT_SETTINGS = 'Account settings'
 const FIRST_RESOURCE = '/app/resources/1020655'
 
 const CONSOLE_SEGMENTS = [
+  'access-lists',
+  'account',
+  'alerts',
   'applications',
   'assistant',
   'certificate-manager',
   'certificate-revocation-lists',
+  'chat',
   'connectors',
   'create',
   'custom-pages',
@@ -24,7 +32,10 @@ const CONSOLE_SEGMENTS = [
   'firewall',
   'functions',
   'marketplace',
+  'metrics',
+  'modules',
   'network-lists',
+  'observe',
   'object-storage',
   'onboarding',
   'profile',
@@ -33,9 +44,12 @@ const CONSOLE_SEGMENTS = [
   'real-time-metrics',
   'real-time-purge',
   'resources',
+  'secure',
+  'security',
   'services',
   'settings',
   'sql-database',
+  'states',
   'support',
   'variables',
   'waf-rules',
@@ -129,6 +143,37 @@ async function teamTitle(route: RouteLocationNormalized): Promise<string> {
   return [findTeam(id)?.name ?? id, 'Teams', ACCOUNT_SETTINGS].filter(Boolean).join(' - ')
 }
 
+const functionTitle = (title: string) => (route: RouteLocationNormalized) =>
+  [title, String(route.params.name ?? ''), 'Functions'].filter(Boolean).join(' - ')
+
+const functionCrumbs = (label: string) => (route: RouteLocationNormalized) => {
+  const name = String(route.params.name ?? '')
+  return [
+    { label: 'Build' },
+    { label: 'Functions', href: '/app/functions' },
+    { label: name, href: `/app/functions/${name}` },
+    { label }
+  ]
+}
+
+const workloadCrumbs = (label: string) => (route: RouteLocationNormalized) => {
+  const id = String(route.params.id ?? '')
+  return [
+    { label: 'Workloads', href: '/app/workloads' },
+    { label: findResource(id)?.name ?? id, href: `/app/workloads/${id}` },
+    { label }
+  ]
+}
+
+const domainTitle = (route: RouteLocationNormalized) =>
+  [findDomain(String(route.params.id ?? ''))?.domain, 'Domains'].filter(Boolean).join(' - ')
+
+const domainCrumbs = (route: RouteLocationNormalized) => [
+  { label: 'Build' },
+  { label: 'Domains', href: '/app/domains' },
+  { label: findDomain(String(route.params.id ?? ''))?.domain ?? 'Not found' }
+]
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/app/onboarding',
@@ -216,6 +261,46 @@ const routes: RouteRecordRaw[] = [
     name: 'real-time-purge',
     component: () => import('../pages/real-time-purge-page.vue'),
     meta: { shell: 'focused', title: 'Create purge - Real-Time Purge' }
+  },
+  {
+    path: '/app/create/success',
+    name: 'create-success',
+    component: () => import('../pages/create-success-page.vue'),
+    meta: { shell: 'focused', title: 'Deployed - Creation Center' }
+  },
+  {
+    path: '/app/network-lists/new',
+    name: 'network-list-create',
+    component: () => import('../pages/access-list-create-page.vue'),
+    meta: { shell: 'focused', title: 'Create access list - Network Lists' }
+  },
+  {
+    path: '/app/states/edge-error',
+    name: 'state-edge-error',
+    component: () => import('../pages/edge-error-state-page.vue'),
+    meta: { shell: 'focused', title: 'Edge error - States' }
+  },
+  {
+    path: '/app/chat',
+    name: 'chat',
+    component: () => import('../pages/ai-chat-app-page.vue'),
+    meta: { shell: 'focused', title: 'Chat' }
+  },
+  {
+    path: '/app/chat/c/:chatId',
+    name: 'chat-thread',
+    component: () => import('../pages/ai-chat-app-page.vue'),
+    meta: {
+      shell: 'focused',
+      title: (route) => {
+        const chat = copilotChats.value.find(
+          (item) => item.id === String(route.params.chatId ?? '')
+        )
+        return `${chat?.title ?? 'Conversation'} - Chat`
+      },
+      indexTitle: 'Conversation - Chat',
+      example: '/app/chat/c/h1'
+    }
   },
   {
     path: '/app',
@@ -791,6 +876,380 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'observe/dashboards',
+        name: 'observe-dashboards',
+        component: () => import('../pages/observe-dashboards-page.vue'),
+        meta: {
+          title: 'Dashboards - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Dashboards' }]
+        }
+      },
+      {
+        path: 'observe/analytics',
+        name: 'observe-analytics',
+        component: () => import('../pages/observe-analytics-page.vue'),
+        meta: {
+          title: 'Analytics - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Analytics' }]
+        }
+      },
+      {
+        path: 'observe/alerts',
+        name: 'observe-alerts',
+        component: () => import('../pages/observe-alerts-page.vue'),
+        meta: {
+          title: 'Alerts - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Alerts' }]
+        }
+      },
+      {
+        path: 'observe/events',
+        name: 'observe-events',
+        component: () => import('../pages/observe-events-page.vue'),
+        meta: {
+          title: 'Events - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Events' }]
+        }
+      },
+      {
+        path: 'observe/experience',
+        name: 'observe-experience',
+        component: () => import('../pages/observe-experience-page.vue'),
+        meta: {
+          title: 'Experience score - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Experience score' }]
+        }
+      },
+      {
+        path: 'observe/service-monitoring',
+        name: 'observe-service-monitoring',
+        component: () => import('../pages/observe-service-monitoring-page.vue'),
+        meta: {
+          title: 'Service monitoring - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Service monitoring' }]
+        }
+      },
+      {
+        path: 'observe/traffic',
+        name: 'observe-traffic',
+        component: () => import('../pages/observe-traffic-page.vue'),
+        meta: {
+          title: 'Traffic overview - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Traffic overview' }]
+        }
+      },
+      {
+        path: 'observe/executive-summary',
+        name: 'observe-executive-summary',
+        component: () => import('../pages/observe-executive-summary-page.vue'),
+        meta: {
+          title: 'Executive summary - Observe',
+          breadcrumbs: [{ label: 'Observe' }, { label: 'Executive summary' }]
+        }
+      },
+      {
+        path: 'secure/overview',
+        name: 'secure-overview',
+        component: () => import('../pages/secure-overview-page.vue'),
+        meta: {
+          title: 'Security overview - Secure',
+          breadcrumbs: [{ label: 'Secure' }, { label: 'Security overview' }]
+        }
+      },
+      {
+        path: 'secure/scans',
+        name: 'secure-scans',
+        component: () => import('../pages/secure-scans-page.vue'),
+        meta: {
+          title: 'Scan results - Secure',
+          breadcrumbs: [{ label: 'Secure' }, { label: 'Scan results' }]
+        }
+      },
+      {
+        path: 'secure/waf-tuning',
+        name: 'secure-waf-tuning',
+        component: () => import('../pages/secure-waf-tuning-page.vue'),
+        meta: {
+          title: 'WAF tuning - Secure',
+          breadcrumbs: [{ label: 'Secure' }, { label: 'WAF tuning' }]
+        }
+      },
+      {
+        path: 'states/error',
+        name: 'state-error',
+        component: () => import('../pages/error-state-page.vue'),
+        meta: {
+          title: 'Error - States',
+          breadcrumbs: [{ label: 'States' }, { label: 'Error' }]
+        }
+      },
+      {
+        path: 'states/first-use',
+        name: 'state-first-use',
+        component: () => import('../pages/first-use-state-page.vue'),
+        meta: {
+          title: 'First use - States',
+          breadcrumbs: [{ label: 'States' }, { label: 'First use' }]
+        }
+      },
+      {
+        path: 'states/loading',
+        name: 'state-loading',
+        component: () => import('../pages/loading-state-page.vue'),
+        meta: {
+          title: 'Loading - States',
+          breadcrumbs: [{ label: 'States' }, { label: 'Loading' }]
+        }
+      },
+      {
+        path: 'states/form-validation',
+        name: 'state-form-validation',
+        component: () => import('../pages/form-validation-state-page.vue'),
+        meta: {
+          title: 'Form validation - States',
+          breadcrumbs: [{ label: 'States' }, { label: 'Form validation' }]
+        }
+      },
+      {
+        path: 'states/project-intake',
+        name: 'state-project-intake',
+        component: () => import('../pages/project-intake-state-page.vue'),
+        meta: {
+          title: 'Project intake - States',
+          breadcrumbs: [{ label: 'States' }, { label: 'Project intake' }]
+        }
+      },
+      {
+        path: 'assistant/approvals',
+        name: 'assistant-approvals',
+        component: () => import('../pages/assistant-approvals-page.vue'),
+        meta: {
+          shell: 'copilot',
+          title: 'Approvals - Agent',
+          breadcrumbs: [{ label: 'Agent' }, { label: 'Approvals' }]
+        }
+      },
+      {
+        path: 'create/deploying',
+        name: 'create-deploying',
+        component: () => import('../pages/create-deploying-page.vue'),
+        meta: {
+          title: 'Deploying - Creation Center',
+          breadcrumbs: [{ label: 'Creation Center', href: '/app/create' }, { label: 'Deploying' }]
+        }
+      },
+      {
+        path: 'create/import',
+        name: 'create-import-picker',
+        component: () => import('../pages/create-import-page.vue'),
+        meta: {
+          title: 'Import a project - Creation Center',
+          breadcrumbs: [
+            { label: 'Creation Center', href: '/app/create' },
+            { label: 'Import a project' }
+          ]
+        }
+      },
+      {
+        path: 'marketplace/templates',
+        name: 'marketplace-templates',
+        component: () => import('../pages/create-templates-page.vue'),
+        meta: {
+          title: 'Templates - Marketplace',
+          breadcrumbs: [{ label: 'Marketplace', href: '/app/marketplace' }, { label: 'Templates' }]
+        }
+      },
+      {
+        path: 'sql-database/schema',
+        name: 'sql-database-schema',
+        component: () => import('../pages/sql-schema-page.vue'),
+        meta: {
+          title: 'Schema - SQL Database',
+          breadcrumbs: [
+            { label: 'Store' },
+            { label: 'SQL Database', href: '/app/sql-database' },
+            { label: 'Schema' }
+          ]
+        }
+      },
+      {
+        path: 'workloads/new',
+        name: 'workload-add-domain',
+        components: {
+          default: () => import('../pages/workloads-page.vue'),
+          dialog: () => import('../pages/workload-add-domain-page.vue')
+        },
+        meta: {
+          title: 'Add domain - Workloads',
+          breadcrumbs: [{ label: 'Workloads', href: '/app/workloads' }, { label: 'Add domain' }]
+        }
+      },
+      {
+        path: 'workloads/:id/deploy',
+        name: 'workload-deploy',
+        components: {
+          default: () => import('../pages/details-page.vue'),
+          dialog: () => import('../pages/workload-deploy-page.vue')
+        },
+        meta: {
+          title: workloadTitle,
+          breadcrumbs: workloadCrumbs('Deploy'),
+          indexTitle: 'Deploy a workload - Workloads',
+          example: '/app/workloads/1020655/deploy'
+        }
+      },
+      {
+        path: 'workloads/:id/checklist',
+        name: 'workload-checklist',
+        component: () => import('../pages/workload-checklist-page.vue'),
+        meta: {
+          title: workloadTitle,
+          breadcrumbs: workloadCrumbs('Production checklist'),
+          indexTitle: 'Production checklist - Workloads',
+          example: '/app/workloads/1020655/checklist'
+        }
+      },
+      {
+        path: 'domains/:id',
+        name: 'domain',
+        component: () => import('../pages/domain-page.vue'),
+        meta: {
+          title: domainTitle,
+          breadcrumbs: domainCrumbs,
+          indexTitle: 'Domain details - Domains',
+          example: '/app/domains/shop'
+        }
+      },
+      {
+        path: 'functions/:name',
+        component: () => import('../pages/function-page.vue'),
+        children: [
+          {
+            path: '',
+            name: 'function',
+            component: () => import('../pages/function-overview-page.vue'),
+            meta: {
+              title: functionTitle(''),
+              indexTitle: 'Function details - Functions',
+              example: '/app/functions/image-resizer'
+            }
+          },
+          {
+            path: 'code',
+            name: 'function-code',
+            component: () => import('../pages/function-editor-page.vue'),
+            meta: {
+              title: functionTitle('Code'),
+              indexTitle: 'Function code - Functions',
+              example: '/app/functions/image-resizer/code'
+            }
+          },
+          {
+            path: 'settings',
+            name: 'function-settings',
+            component: () => import('../pages/function-editor-page.vue'),
+            meta: {
+              title: functionTitle('Settings'),
+              indexTitle: 'Function settings - Functions',
+              example: '/app/functions/image-resizer/settings'
+            }
+          }
+        ]
+      },
+      {
+        path: 'functions/:name/invocations',
+        name: 'function-invocations',
+        component: () => import('../pages/function-invocations-page.vue'),
+        meta: {
+          title: functionTitle('Invocations'),
+          breadcrumbs: functionCrumbs('Invocations'),
+          indexTitle: 'Invocations - Functions',
+          example: '/app/functions/image-resizer/invocations'
+        }
+      },
+      {
+        path: 'functions/:name/get-started',
+        name: 'function-get-started',
+        component: () => import('../pages/function-get-started-page.vue'),
+        meta: {
+          title: functionTitle('Get started'),
+          breadcrumbs: functionCrumbs('Get started'),
+          indexTitle: 'Get started - Functions',
+          example: '/app/functions/image-resizer/get-started'
+        }
+      },
+      {
+        path: 'settings/billing/costs',
+        name: 'settings-cost-breakdown',
+        component: () => import('../pages/account-cost-breakdown-page.vue'),
+        meta: {
+          title: `Cost breakdown - Billing - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [
+            { label: 'Account settings' },
+            { label: 'Billing', href: '/app/settings/billing' },
+            { label: 'Cost breakdown' }
+          ]
+        }
+      },
+      {
+        path: 'settings/organization',
+        name: 'settings-organization',
+        component: () => import('../pages/account-organization-page.vue'),
+        meta: {
+          title: `Manage resources - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [{ label: 'Account settings' }, { label: 'Manage resources' }]
+        }
+      },
+      { path: 'home', redirect: '/app' },
+      { path: 'settings/general', redirect: '/app/settings' },
+      { path: 'storage', redirect: '/app/object-storage' },
+      {
+        path: 'storage/:bucket',
+        redirect: (to) => `/app/object-storage/${String(to.params.bucket)}`
+      },
+      { path: 'dns', redirect: '/app/edge-dns' },
+      { path: 'dns/:zone', redirect: '/app/edge-dns' },
+      { path: 'domains/new', redirect: '/app/domains/create' },
+      { path: 'marketplace/integrations', redirect: '/app/marketplace' },
+      { path: 'create/templates', redirect: '/app/marketplace/templates' },
+      { path: 'account/billing', redirect: '/app/settings/billing' },
+      { path: 'account/billing/change-plan', redirect: '/app/settings/billing' },
+      { path: 'account/billing/payment-method', redirect: '/app/settings/billing' },
+      { path: 'account/billing/costs', redirect: '/app/settings/billing/costs' },
+      { path: 'account/usage', redirect: '/app/settings/usage' },
+      { path: 'account/users', redirect: '/app/settings/users' },
+      { path: 'account/teams', redirect: '/app/settings/teams' },
+      { path: 'account/tokens', redirect: '/app/settings/tokens' },
+      { path: 'account/security', redirect: '/app/settings/mfa' },
+      { path: 'account/activity', redirect: '/app/settings/activity' },
+      { path: 'account/organization', redirect: '/app/settings/organization' },
+      {
+        path: 'account/resources/new',
+        redirect: (to) => {
+          openWorkspaceCreate(String(to.query.organization ?? ''))
+          return { path: '/app/settings/organization', query: {} }
+        }
+      },
+      {
+        path: 'account/resources/new-group',
+        redirect: (to) => {
+          openGroupCreate(String(to.query.organization ?? ''))
+          return { path: '/app/settings/organization', query: {} }
+        }
+      },
+      { path: 'account/resources/pending-deletion', redirect: '/app/settings/organization' },
+      { path: 'access-lists', redirect: '/app/network-lists' },
+      { path: 'applications/new', redirect: '/app/create' },
+      { path: 'services/new', redirect: '/app/resources/new' },
+      { path: 'security/rules', redirect: '/app/waf-rules' },
+      { path: 'metrics/security', redirect: '/app/secure/overview' },
+      { path: 'alerts/:id', redirect: '/app/observe/alerts' },
+      { path: 'modules/:name/versions', redirect: '/app/functions' },
+      {
+        path: 'create/deploy',
+        redirect: (to) => `/app/create/templates/${hubTemplate(String(to.query.template ?? ''))}`
+      },
+      {
         path: ':path(.*)*',
         name: 'app-not-found',
         component: () => import('../pages/not-found-page.vue'),
@@ -801,6 +1260,11 @@ const routes: RouteRecordRaw[] = [
   { path: '/home', redirect: '/app' },
   ...CONSOLE_SEGMENTS.map(shortPath),
   { path: '/tickets', redirect: '/app/support' },
+  { path: '/activity', redirect: '/app/settings/activity' },
+  {
+    path: '/customers/:id',
+    redirect: (to) => `/app/support/customers/${String(to.params.id)}`
+  },
   { path: '/tickets/:id', redirect: (to) => `/app/support/tickets/${String(to.params.id)}` }
 ]
 

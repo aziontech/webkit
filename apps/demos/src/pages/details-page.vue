@@ -5,12 +5,12 @@
   import { computed, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { sampleResource } from '../blocks/resource-detail.sample'
+  import { sampleResource } from '../blocks/detail-resource.sample'
   import ResourceDetail, {
     type ResourceDetailResource,
     type ResourceDetailTab
-  } from '../blocks/resource-detail.vue'
-  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
+  } from '../blocks/detail-resource.vue'
+  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
   import { findWorkload } from '../lib/certificates'
   import { ensureResource, findResource } from '../lib/store'
 

@@ -4,7 +4,7 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import ServiceOverview from '../blocks/resource-detail-service-overview.vue'
+  import ServiceOverview from '../blocks/detail-resource-service-overview.vue'
   import StateErrorPage from '../blocks/state-error-page.vue'
   import { findService } from '../lib/store'
 

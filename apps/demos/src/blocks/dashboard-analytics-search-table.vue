@@ -3,9 +3,11 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
-  import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import PropertyFilter, {
+    type FilteringProperty,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/property-filter'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
   import { ANALYTICS_COPY, type AnalyticsCopy } from './dashboard-analytics.analytics-copy'
@@ -13,10 +15,10 @@
   export interface SearchTableProps {
     /** The rows; each has an id and a requests count. */
     rows: object[]
-    /** The table columns. */
+    /** The table columns; free text searches their fields. */
     columns: TableColumn[]
-    /** Placeholder and accessible name of the search field. */
-    searchLabel: string
+    /** Placeholder and accessible name of the filter. */
+    filterLabel: string
     /** Writes the requests count of a row. */
     formatCount: (value: number) => string
     /** Writes the data transferred by a row, in bytes; unset prints the value as it is. */
@@ -27,10 +29,8 @@
     emptyTitle?: string
     /** Description of the empty state when there are no rows. */
     emptyDescription?: string
-    /** The options of the filter toggle beside the search; empty hides it. */
-    filters?: ToggleGroupOption[]
-    /** Accessible name of the filter toggle. */
-    filterLabel?: string
+    /** The properties the filter offers beside free text; empty keeps free text only. */
+    filterProperties?: FilteringProperty[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -40,27 +40,27 @@
     loading: false,
     emptyTitle: '',
     emptyDescription: '',
-    filters: () => [],
-    filterLabel: '',
+    filterProperties: () => [],
     labels: () => ({})
   })
 
-  const search = defineModel<string>('search', { default: '' })
-  const filter = defineModel<string>('filter', { default: 'all' })
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
+  })
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 
-  const onFilter = (value: string | number | undefined) => {
-    filter.value = value === undefined ? 'all' : String(value)
+  const filtering = computed(() => query.value.tokens.length > 0)
+  const clearFilters = () => {
+    query.value = { tokens: [], operation: 'and' }
   }
 
-  const noMatch = () =>
-    props.filters.length ? copy.value.noMatchSearchOrClass : copy.value.noMatchSearch
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        props.filterProperties,
         props.columns.flatMap((column) => column.accessorKey ?? [])
       )
     )
@@ -69,30 +69,17 @@
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <div class="min-w-36 grow basis-(--container-3xs)">
-        <Input
-          v-model="search"
-          size="medium"
-          :placeholder="searchLabel"
-          :aria-label="searchLabel"
-        >
-          <template #leading>
-            <i
-              class="az az-search"
-              aria-hidden="true"
-            />
-          </template>
-        </Input>
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="filterProperties"
+          :total-count="matchingRows.length"
+          :show-clear="loading || matchingRows.length > 0"
+          :placeholder="filterLabel"
+          :aria-label="filterLabel"
+        />
       </div>
-      <ToggleGroup
-        v-if="filters.length"
-        :model-value="filter"
-        :options="filters"
-        size="medium"
-        :aria-label="filterLabel"
-        @update:model-value="onFilter"
-      />
     </div>
 
     <div class="min-w-0">
@@ -121,17 +108,17 @@
             size="small"
             icon="az az-search"
             :title="copy.noMatchingRows"
-            :description="noMatch()"
+            :description="copy.noMatchFilters"
           >
             <template
-              v-if="search"
+              v-if="filtering"
               #actions
             >
               <Button
-                :label="copy.clearSearch"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
-                @click="search = ''"
+                @click="clearFilters"
               />
             </template>
           </EmptyState>

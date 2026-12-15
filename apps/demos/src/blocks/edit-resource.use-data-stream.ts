@@ -1,4 +1,4 @@
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
@@ -44,7 +44,7 @@ export interface DataStreamContext {
   /** Puts the saved stream back and drops every problem. */
   discard: () => void
   /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
-  leave: UseUnsavedChangesReturn<DataStreamRecord>
+  leave: UseLeaveGuardReturn<DataStreamRecord>
 }
 
 /** What the page reads from the app and hands back to it. */
@@ -84,7 +84,7 @@ const guardDataStream = (
   saving: Readonly<Ref<boolean>>,
   save: () => void
 ) =>
-  useUnsavedChanges(() => form, {
+  useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()

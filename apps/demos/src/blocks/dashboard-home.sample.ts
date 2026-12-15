@@ -9,95 +9,101 @@ export const sampleMetrics: HomeDashboardMetrics = {
   'data-offload': { value: 70, delta: -1.5 }
 }
 
+const WORKLOAD_ICON = 'az az-workloads'
+const APPLICATION_ICON = 'az az-applications'
+const DOMAIN_ICON = 'az az-domains'
+
 const marketingSite: HomeDashboardResource = {
   id: '4410203040',
   name: 'marketing-site',
-  href: '/projects/4410203040',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-astro',
-  presetLabel: 'Astro'
+  href: '/workloads/4410203040',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
 const docsSite: HomeDashboardResource = {
   id: '6630405070',
   name: 'docs-site',
-  href: '/projects/6630405070',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-nextjs',
-  presetLabel: 'Next.js'
+  href: '/workloads/6630405070',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
 const blackFriday: HomeDashboardResource = {
   id: '5520304060',
   name: 'black-friday-2026',
-  href: '/projects/5520304060',
-  typeLabel: 'Project',
-  presetIcon: 'az-color az-nextjs',
-  presetLabel: 'Next.js'
+  href: '/workloads/5520304060',
+  typeLabel: 'Workload',
+  icon: WORKLOAD_ICON
 }
 
 const resourceOne: HomeDashboardResource = {
   id: '1020655',
   name: 'resource-01',
   href: '/resources/1020655',
-  typeLabel: 'Resource'
+  typeLabel: 'Application',
+  icon: APPLICATION_ICON
 }
 
 const appDomain: HomeDashboardResource = {
   id: 'domain-1020655',
   name: 'resource-01.example.com',
   href: '/resources/1020655',
-  typeLabel: 'Domain'
+  typeLabel: 'Domain',
+  icon: DOMAIN_ICON
 }
 
-export const sampleProjects: HomeDashboardResource[] = [
+export const sampleWorkloads: HomeDashboardResource[] = [
   marketingSite,
   docsSite,
   blackFriday,
   {
     id: '2041778390',
     name: 'hello-world',
-    href: '/projects/2041778390',
-    typeLabel: 'Project',
-    presetIcon: 'az-color az-javascript',
-    presetLabel: 'JavaScript'
+    href: '/workloads/2041778390',
+    typeLabel: 'Workload',
+    icon: WORKLOAD_ICON
   },
   {
     id: '1784552864',
     name: 'web-app',
-    href: '/projects/1784552864',
-    typeLabel: 'Project',
-    presetIcon: 'az-color az-vue',
-    presetLabel: 'Vue'
+    href: '/workloads/1784552864',
+    typeLabel: 'Workload',
+    icon: WORKLOAD_ICON
   }
 ]
 
-export const sampleResources: HomeDashboardResource[] = [
+export const sampleApplications: HomeDashboardResource[] = [
   resourceOne,
-  { id: '1020828', name: 'resource-02', href: '/resources/1020828', typeLabel: 'Resource' },
-  { id: '1021001', name: 'resource-03', href: '/resources/1021001', typeLabel: 'Resource' }
+  {
+    id: '1020828',
+    name: 'resource-02',
+    href: '/resources/1020828',
+    typeLabel: 'Application',
+    icon: APPLICATION_ICON
+  },
+  {
+    id: '1021001',
+    name: 'resource-03',
+    href: '/resources/1021001',
+    typeLabel: 'Application',
+    icon: APPLICATION_ICON
+  }
 ]
 
 export const sampleDomains: HomeDashboardResource[] = [
   appDomain,
-  {
-    id: 'domain-1020828',
-    name: 'resource-02.example.com',
-    href: '/resources/1020828',
-    typeLabel: 'Domain'
-  },
-  {
-    id: 'domain-1021001',
-    name: 'resource-03.example.com',
-    href: '/resources/1021001',
-    typeLabel: 'Domain'
-  },
-  {
-    id: 'domain-1021174',
-    name: 'resource-04.example.com',
-    href: '/resources/1021174',
-    typeLabel: 'Domain'
-  }
+  ...[
+    ['1020828', 'resource-02.example.com'],
+    ['1021001', 'resource-03.example.com'],
+    ['1021174', 'resource-04.example.com']
+  ].map(([id, name]) => ({
+    id: `domain-${id}`,
+    name: name ?? '',
+    href: `/resources/${id}`,
+    typeLabel: 'Domain',
+    icon: DOMAIN_ICON
+  }))
 ]
 
 export const sampleRecents: HomeDashboardResource[] = [

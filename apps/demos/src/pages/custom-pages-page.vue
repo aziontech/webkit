@@ -48,7 +48,7 @@
     timer = setTimeout(() => {
       removeCustomPage(customPage.id)
       deleting.value = false
-      toast.success(`${customPage.name} was deleted.`, { closable: true })
+      toast.success(`${customPage.name} deleted.`, { closable: true })
     }, 600)
   }
 </script>

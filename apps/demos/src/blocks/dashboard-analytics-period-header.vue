@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import DateRangePicker, { type DateRangeValue } from '@aziontech/ui/date-range-picker'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
@@ -28,6 +29,8 @@
     refreshable?: boolean
     /** The page is reloading; the Refresh button shows its spinner. */
     refetching?: boolean
+    /** Adds Custom range to the Select; choosing it shows a DateRangePicker bound to v-model:range. */
+    customRange?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -35,14 +38,24 @@
   const props = withDefaults(defineProps<PeriodHeaderProps>(), {
     refreshable: false,
     refetching: false,
+    customRange: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
   const period = defineModel<string>('period', { required: true })
+  const range = defineModel<DateRangeValue | null>('range', { default: null })
+
+  const CUSTOM = 'custom'
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+
+  const choices = computed(() =>
+    props.customRange
+      ? [...props.options, { value: CUSTOM, label: copy.value.customRange }]
+      : props.options
+  )
 
   const { announce, prepare } = useAnnouncer()
   onMounted(prepare)
@@ -54,7 +67,7 @@
   )
 
   const periodLabel = (value: string) =>
-    props.options.find((entry) => entry.value === value)?.label ?? ''
+    choices.value.find((entry) => entry.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -72,8 +85,8 @@
         {{ copy.updating }}
       </span>
       <Select
-        :options="options"
-        variant="ghost"
+        :options="choices"
+        :variant="refreshable ? 'ghost' : 'outline'"
         v-model="period"
         size="medium"
         :display-value="periodLabel"
@@ -81,6 +94,15 @@
         <Select.Trigger :aria-label="copy.period" />
         <Select.Content />
       </Select>
+      <DateRangePicker
+        v-if="customRange && period === CUSTOM"
+        v-model="range"
+        range-selector-mode="absolute-only"
+        :show-refresh="false"
+        :default-open="range === null"
+        :aria-label="copy.customRange"
+        data-testid="period-header__range"
+      />
       <Tooltip
         v-if="refreshable"
         :content="copy.refresh"

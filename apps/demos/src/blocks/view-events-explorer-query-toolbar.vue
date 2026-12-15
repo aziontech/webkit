@@ -6,8 +6,9 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import { queryPropertiesOf, timeZones, zoneLabel } from './view-events-explorer.event-query'
+  import { queryPropertiesOf } from './view-events-explorer.event-query'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
+  import { defaultTimeZones, zoneLabel } from './view-events-explorer.time-zones'
   import type { UseEventQueryReturn } from './view-events-explorer.use-event-query'
   import type { UseEventQueryRangeReturn } from './view-events-explorer.use-event-query-range'
   import type { UseSavedQueriesReturn } from './view-events-explorer.use-saved-queries'
@@ -27,13 +28,16 @@
     exportDisabled?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<EventsExplorerCopy>
+    /** IANA time zones the Time zone Select offers. */
+    timeZones?: string[]
   }
 
   const props = withDefaults(defineProps<QueryToolbarProps>(), {
     labels: () => ({}),
 
     loading: false,
-    exportDisabled: false
+    exportDisabled: false,
+    timeZones: () => defaultTimeZones
   })
 
   const emit = defineEmits<{
@@ -63,6 +67,8 @@
     applyRecentQuery,
     clearRecentQueries
   } = props.savedQueries
+
+  const labelZone = (zone: string) => zoneLabel(zone, rangeNow)
 
   const setTimeZone = (zone: string | undefined) => {
     if (zone) timeZone.value = zone
@@ -94,7 +100,7 @@
       <div class="flex shrink-0 items-center">
         <Select
           :model-value="timeZone"
-          :display-value="zoneLabel"
+          :display-value="labelZone"
           size="medium"
           variant="ghost"
           :aria-label="copy.timeZoneAriaLabel"
@@ -115,7 +121,7 @@
               :key="zone"
               :value="zone"
             >
-              {{ zoneLabel(zone) }}
+              {{ labelZone(zone) }}
             </Select.Item>
           </Select.Content>
         </Select>

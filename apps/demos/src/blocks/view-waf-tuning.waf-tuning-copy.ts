@@ -2,7 +2,7 @@ export const WAF_TUNING_COPY = {
   title: 'Tuning',
   description:
     'Requests this rule set matched, grouped by rule. Review them, then allow the ones that are legitimate.',
-  exportCsv: 'Export to CSV',
+  downloadCsv: 'Download CSV',
   allowSelected: 'Allow selected',
   allowSelectedCount: (count: number) => `Allow ${count} selected`,
 
@@ -15,9 +15,11 @@ export const WAF_TUNING_COPY = {
   rangeLast24HoursNoun: 'last 24 hours',
   rangeLast7DaysNoun: 'last 7 days',
   minimumHits: 'Minimum hits',
-  searchPlaceholder: 'Search by rule, IP, country or path',
-  searchAriaLabel: 'Search matched requests',
-  searchShortcut: 'Focus search',
+  searchPlaceholder: 'Filter by rule, threat, IP address, country or path',
+  searchAriaLabel: 'Filter matched requests',
+  filterIp: 'IP address',
+  filterCountry: 'Country',
+  filterPath: 'Path',
   refresh: 'Refresh',
   refreshAriaLabel: 'Refresh matched requests',
   retry: 'Retry',
@@ -37,9 +39,8 @@ export const WAF_TUNING_COPY = {
     `This rule set matched no request in the ${range}. Widen the time range, or come back as traffic arrives.`,
   showRange: (range: string) => `Show the ${range}`,
   noMatchingRulesTitle: 'No matching rules',
-  noMatchingRulesDescription: (search: string) =>
-    `No rule, IP address, country or path matches “${search}”.`,
-  clearSearch: 'Clear search',
+  noMatchingRulesDescription: 'Nothing matches these filters.',
+  clearFilters: 'Clear filters',
   belowMinimumTitle: 'No rule reaches the minimum',
   belowMinimumDescription: (hits: string, range: string) =>
     `No rule matched ${hits} times or more in the ${range}. Lower the minimum hits or widen the time range.`,

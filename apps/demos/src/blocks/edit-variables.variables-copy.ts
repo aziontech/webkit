@@ -11,19 +11,18 @@ export const VARIABLES_COPY = {
   variablesCreated: (total: number) => `${count(total, 'variable', 'variables')} created.`,
   variableUpdated: (key: string) => `${key} updated.`,
   variableDeleted: (key: string) => `${key} deleted.`,
-  variableCloned: (key: string, cloneKey: string) => `${key} cloned as ${cloneKey}.`,
 
-  deleteTitle: 'Delete variable',
-  deleteConfirm: 'Delete variable',
+  noun: 'variable',
+  deleteAction: (noun: string) => `Delete ${noun}`,
   deleteWarning: "Once confirmed, this action can't be reversed.",
-  deleteConsequence:
-    'The selected variable will be deleted, and services in its scope stop reading it on their next deployment.',
+  deleteConsequence: (noun: string) =>
+    `The selected ${noun} will be deleted, and services that read it stop on their next deployment.`,
+  retry: 'Retry',
 
   filterPlaceholder: 'Filter variables',
   columnKey: 'Key',
   columnId: 'ID',
   columnValue: 'Value',
-  columnScope: 'Scope',
   columnLastModified: 'Last modified',
   filterAuthor: 'Author',
   filterType: 'Type',
@@ -41,9 +40,9 @@ export const VARIABLES_COPY = {
 
   createDrawerTitle: 'Create variable',
   editDrawerTitle: 'Edit variable',
-  createDrawerDescription: 'Create one or more variables and define where they are available.',
+  createDrawerDescription: 'Create one or more variables.',
   editSecretDescription: 'Leave the value empty to keep the saved secret.',
-  editDescription: 'Change the key, value or scope of this variable.',
+  editDescription: 'Change the key or value of this variable.',
   saveShortcut: 'Save variable',
   shortcutGroup: 'Drawer',
   cancel: 'Cancel',
@@ -74,6 +73,8 @@ export const VARIABLES_COPY = {
       : 'For example, the key API_URL with the value https://api.example.com.',
   jsonAriaLabel: 'Variables JSON',
   jsonFormatHint: 'Use a JSON object format, for example:',
+  keepSecretPlaceholder: 'Leave empty to keep',
+  keepSecretHint: 'Leave the value empty to keep the saved secret; type a new one to replace it.',
   secretHint:
     'Secret values are hidden and write-only after saving. Once saved as a secret, this behavior cannot be changed.',
   noVariables: 'Add at least one variable.',
@@ -85,27 +86,6 @@ export const VARIABLES_COPY = {
   valueRequired: 'Value is required.',
   jsonNotObject: 'Variables must be a JSON object with key/value pairs.',
   jsonInvalid: 'Variables must be valid JSON.',
-
-  scopeSection: 'Scope',
-  scopeHint:
-    'Global covers the entire account and turns off when you enable a specific scope. Each scope starts with every resource selected. Scope cannot be changed after the variable is created.',
-  scopeGlobal: 'Global',
-  scopeEnvironment: 'Environment',
-  scopeProject: 'Project',
-  scopeService: 'Service',
-  scopePolicy: 'Policy',
-  scopeEnvironments: 'environments',
-  scopeProjects: 'projects',
-  scopeServices: 'services',
-  scopePolicies: 'policies',
-  scopeEntireAccount: 'The entire account',
-  scopeGlobalHint: 'Turns off by itself when another scope is on.',
-  scopeMissing: 'Select at least one resource for this scope.',
-  scopeSearch: 'Search',
-  scopeEnable: (scope: string) => `Enable ${scope} scope`,
-  scopePlaceholder: (plural: string) => `Select ${plural}`,
-  scopeSelected: (total: number, plural: string) => `Selected ${total} ${plural}`,
-  scopeCount: (total: number, plural: string) => `${total} ${plural}`,
 
   lineList: (count: number, lines: string) =>
     count === 1 ? `Line ${lines} is` : `Lines ${lines} are`,

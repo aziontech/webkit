@@ -1,0 +1,308 @@
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import Tag from '@aziontech/ui/tag'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './detail-resource.resource-copy'
+  import {
+    buildApplication as APP,
+    buildApplicationDeployments as deployments,
+    buildApplicationVersions as versions,
+    buildDeploymentSeverity as deploymentSeverity,
+    buildSettingsSample
+  } from './detail-resource.sample'
+  import ApplicationBuildForm, { type ApplicationBuildSettings } from './detail-resource-application-build-form.vue'
+  import ApplicationBuildOverview from './detail-resource-application-build-overview.vue'
+  import ApplicationDeploymentsTab from './detail-resource-application-deployments-tab.vue'
+  import ApplicationVersionsTab from './detail-resource-application-versions-tab.vue'
+  import DeployDrawer from './detail-resource-deploy-drawer.vue'
+  import ProjectDropTarget from './detail-resource-project-drop-target.vue'
+  import ResourceTabBar from './detail-resource-resource-tab-bar.vue'
+  import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
+
+  export interface ApplicationBuildPageProps {
+    /** A save is in flight; the parent sets it while it stores the settings, and they count as saved when it turns false. */
+    saving?: boolean
+    /** The save failed with this message; the settings stay unsaved and the leave guard holds. */
+    saveError?: string
+    /** A deploy is in flight; Deploy on the tab row shows its loading state. */
+    deploying?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ApplicationBuildPageProps>(), {
+    saving: false,
+    saveError: '',
+    deploying: false,
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** Disconnect was pressed on the connected repository. */
+    disconnect: [event: MouseEvent]
+    /** Save was pressed or the save shortcut ran, with the settings to store. */
+    save: [event: Event | undefined, settings: ApplicationBuildSettings]
+    /** Deploy was pressed in the deploy drawer, with the source it names. */
+    deploy: [event: MouseEvent, source: string]
+  }>()
+
+  /** The open tab. */
+  const currentTab = defineModel<string>('tab', { default: 'overview' })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const tabs = computed(() => resourceTabsOf(copy.value))
+
+  const build = reactive<ApplicationBuildSettings>({ ...buildSettingsSample })
+  const saving = computed(() => props.saving)
+  let pending: ApplicationBuildSettings | null = null
+
+  const settle = () => {
+    if (!pending) return
+    const saved = pending
+    pending = null
+    if (!props.saveError) guard.commit(saved)
+  }
+
+  const settled = () =>
+    nextTick().then(
+      () =>
+        new Promise<void>((resolve) => {
+          if (!saving.value) {
+            settle()
+            return resolve()
+          }
+          const stop = watch(saving, (now) => {
+            if (now) return
+            stop()
+            resolve()
+          })
+        })
+    )
+
+  const commitSave = (event?: Event) => {
+    if (saving.value) return settled()
+    pending = { ...build }
+    emit('save', event, { ...pending })
+    return settled()
+  }
+
+  watch(saving, (now, before) => {
+    if (before && !now) settle()
+  })
+
+  const guard = useLeaveGuard(() => build, {
+    onDiscard: (baseline) => Object.assign(build, baseline),
+    onSave: commitSave
+  })
+  guard.commit()
+  const dirty = guard.isDirty
+  const onSaveShortcut = () => {
+    if (!dirty.value || saving.value) return
+    void commitSave()
+  }
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+
+  const activeTab = computed({
+    get: () => currentTab.value,
+    set: async (value) => {
+      if (!value || value === currentTab.value) return
+      if (currentTab.value === 'build' && !(await guard.confirmLeave())) return
+      currentTab.value = value
+    }
+  })
+
+  const dragDepth = ref(0)
+  const dragging = computed(() => dragDepth.value > 0)
+  const dropped = ref('')
+
+  const hasFiles = (event: DragEvent) =>
+    Array.from(event.dataTransfer?.types ?? []).includes('Files')
+
+  const onDragenter = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    event.preventDefault()
+    dragDepth.value += 1
+  }
+
+  const onDragover = (event: DragEvent) => {
+    if (hasFiles(event)) event.preventDefault()
+  }
+
+  const onDragleave = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    dragDepth.value = Math.max(0, dragDepth.value - 1)
+  }
+
+  const deployOpen = ref(false)
+
+  const onDrop = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    event.preventDefault()
+    dragDepth.value = 0
+    const [first] = Array.from(event.dataTransfer?.files ?? [])
+    const path = (first as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath
+    dropped.value = path?.split('/')[0] || first?.name || copy.value.droppedFiles
+    deployOpen.value = true
+  }
+
+  const dropZoneEl = ref<HTMLElement | null>(null)
+  onMounted(() => {
+    dropZoneEl.value?.addEventListener('dragenter', onDragenter)
+    dropZoneEl.value?.addEventListener('dragover', onDragover)
+    dropZoneEl.value?.addEventListener('dragleave', onDragleave)
+    dropZoneEl.value?.addEventListener('drop', onDrop)
+  })
+  onBeforeUnmount(() => {
+    dropZoneEl.value?.removeEventListener('dragenter', onDragenter)
+    dropZoneEl.value?.removeEventListener('dragover', onDragover)
+    dropZoneEl.value?.removeEventListener('dragleave', onDragleave)
+    dropZoneEl.value?.removeEventListener('drop', onDrop)
+  })
+
+  const openDeploy = () => {
+    dropped.value = ''
+    deployOpen.value = true
+  }
+
+  const deploySource = computed(
+    () => dropped.value || copy.value.branchSource(build.productionBranch)
+  )
+
+  const runDeploy = (event: MouseEvent) => {
+    deployOpen.value = false
+    emit('deploy', event, deploySource.value)
+  }
+</script>
+
+<template>
+  <div
+    data-block="detail/detail-resource"
+    ref="dropZoneEl"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <ResourceTabBar
+      v-model="activeTab"
+      :heading="APP.name"
+      :tabs="tabs"
+      :dirty-tab="dirty ? 'build' : ''"
+    >
+      <template #actions>
+        <Button
+          :label="copy.deploy"
+          variant="outline"
+          size="medium"
+          icon="az az-cloud-upload"
+          :loading="props.deploying"
+          @click="openDeploy"
+        />
+      </template>
+    </ResourceTabBar>
+
+    <section class="relative flex min-h-0 flex-1 flex-col">
+      <ProjectDropTarget
+        :name="APP.name"
+        :dragging="dragging"
+        :labels="labels"
+      />
+
+      <ApplicationBuildForm
+        v-if="activeTab === 'build'"
+        :form="build"
+        :repository="APP.repository"
+        :dirty="dirty"
+        :saving="saving"
+        @save="(event: Event) => void commitSave(event)"
+        @save-shortcut="onSaveShortcut"
+        @discard="guard.discard()"
+        :labels="labels"
+        @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+      />
+
+      <TabRouteEmpty
+        v-else-if="activeTab === 'settings'"
+        :label="copy.tabSettings"
+        :href="`/applications/${APP.name}?tab=settings`"
+        :labels="labels"
+      />
+
+      <div
+        v-else
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
+      >
+        <ApplicationBuildOverview
+          v-if="activeTab === 'overview'"
+          :branch="build.productionBranch"
+          :labels="labels"
+        />
+
+        <ApplicationVersionsTab
+          v-else-if="activeTab === 'versions'"
+          :versions="versions"
+          :latest="APP.version"
+          :labels="labels"
+        />
+
+        <ApplicationDeploymentsTab
+          v-else
+          :deployments="deployments"
+          :severity="deploymentSeverity"
+          :labels="labels"
+        />
+      </div>
+    </section>
+
+    <DeployDrawer
+      v-model:open="deployOpen"
+      :title="copy.deployTitle(APP.name)"
+      :labels="labels"
+      @deploy="runDeploy"
+    >
+      <template #description>
+        {{ copy.deployDrawerDescription(APP.name, deploySource) }}
+      </template>
+      <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-(--spacing-md) gap-y-(--spacing-xs)">
+        <dt class="text-label-sm text-(--text-muted)">{{ copy.source }}</dt>
+        <dd class="m-0 truncate text-body-sm text-(--text-default)">{{ deploySource }}</dd>
+        <dt class="text-label-sm text-(--text-muted)">{{ copy.environment }}</dt>
+        <dd class="m-0">
+          <Tag
+            :label="copy.production"
+            severity="neutral"
+            size="small"
+          />
+        </dd>
+      </dl>
+    </DeployDrawer>
+
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          :disabled="leaveDialog.loading"
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="outline"
+          size="medium"
+          :disabled="leaveDialog.loading"
+          @click="guard.discardAndLeave"
+        />
+        <Button
+          :label="leaveLabels.save"
+          variant="primary"
+          size="medium"
+          :loading="leaveDialog.loading"
+          @click="guard.saveAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
+  </div>
+</template>

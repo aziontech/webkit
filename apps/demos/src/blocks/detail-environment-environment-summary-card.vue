@@ -2,9 +2,9 @@
   import Card from '@aziontech/ui/card'
   import CopyText from '@aziontech/ui/copy-text'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
@@ -93,10 +93,11 @@
           :aria-label="copy.details"
         >
           <KeyValueList.Item :label="copy.service">
-            <Link
+            <TableCellLink
               :label="environment?.service.name ?? ''"
-              :href="`/workloads/${environment?.service.id ?? ''}`"
-              size="small"
+              :to="`/services/${environment?.service.id ?? ''}`"
+              :destination="copy.services"
+              icon="az az-server"
             />
           </KeyValueList.Item>
           <KeyValueList.Item :label="copy.deploymentPolicy">
@@ -150,12 +151,13 @@
             >
           </KeyValueList.Item>
           <KeyValueList.Item :label="copy.deploymentSetting">
-            <Link
+            <TableCellLink
               v-if="environment?.deploymentSetting"
               key="setting"
               :label="environment.deploymentSetting.name"
-              href="/settings/build-deployment"
-              size="small"
+              to="/settings/build-deployment"
+              :destination="copy.settingsDestination"
+              icon="az az-deploy-pillar"
             />
             <span
               v-else

@@ -6,7 +6,67 @@ const appHref = (href: string) => (href === '/' ? '/app' : `/app${href}`)
 
 const DEMO_ITEMS: Record<string, ConsoleLayoutNavItem[]> = {
   overview: [{ id: 'copilot', label: 'Agent', icon: 'az az-ask-azion', href: '/assistant' }],
-  Build: [{ id: 'resources', label: 'Resources', icon: 'az az-box', href: '/resources' }]
+  Build: [{ id: 'resources', label: 'Resources', icon: 'az az-box', href: '/resources' }],
+  Secure: [
+    {
+      id: 'secure-overview',
+      label: 'Security overview',
+      icon: 'az az-shield',
+      href: '/secure/overview'
+    },
+    {
+      id: 'secure-waf-tuning',
+      label: 'WAF tuning',
+      icon: 'az az-firewall',
+      href: '/secure/waf-tuning'
+    },
+    { id: 'secure-scans', label: 'Scan results', icon: 'az az-shield-check', href: '/secure/scans' }
+  ],
+  Observe: [
+    {
+      id: 'observe-dashboards',
+      label: 'Dashboards',
+      icon: 'az az-layout-grid',
+      href: '/observe/dashboards'
+    },
+    {
+      id: 'observe-analytics',
+      label: 'Analytics',
+      icon: 'az az-chart-line',
+      href: '/observe/analytics'
+    },
+    { id: 'observe-alerts', label: 'Alerts', icon: 'az az-bell', href: '/observe/alerts' },
+    {
+      id: 'observe-events',
+      label: 'Events',
+      icon: 'az az-real-time-events',
+      href: '/observe/events'
+    },
+    {
+      id: 'observe-experience',
+      label: 'Experience score',
+      icon: 'az az-gauge',
+      href: '/observe/experience'
+    },
+    {
+      id: 'observe-service-monitoring',
+      label: 'Service monitoring',
+      icon: 'az az-real-time-metrics',
+      href: '/observe/service-monitoring'
+    },
+    {
+      id: 'observe-traffic',
+      label: 'Traffic overview',
+      icon: 'az az-chart-bar',
+      href: '/observe/traffic'
+    },
+    {
+      id: 'observe-executive-summary',
+      label: 'Executive summary',
+      icon: 'az az-chart-pie',
+      href: '/observe/executive-summary'
+    }
+  ]
 }
 
 const DEMO_LABELS: Record<string, string> = { 'settings-sessions': 'Sign-in history' }

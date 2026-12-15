@@ -37,33 +37,31 @@
 
 <template>
   <aside
-    class="flex w-full shrink-0 flex-col"
+    class="w-full min-w-0 shrink-0"
     :aria-label="copy.usage"
   >
-    <div class="min-w-0">
-      <div
-        v-if="error"
-        data-slot="unavailable-band"
-        aria-hidden="true"
-        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
-      />
-      <StatTileGroup v-else>
-        <StatTile
-          v-for="metric in tiles"
-          :key="metric.label"
-          :label="metric.label"
-          :value="metric.value"
-          :unit="metric.unit"
-          :delta="metric.delta"
-          :delta-label="comparison"
-          :loading="loading"
-          :error="error"
-        >
-          <template #aside>
-            <Hint :content="metric.hint" />
-          </template>
-        </StatTile>
-      </StatTileGroup>
-    </div>
+    <div
+      v-if="error"
+      data-slot="unavailable-band"
+      aria-hidden="true"
+      class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+    />
+    <StatTileGroup v-else>
+      <StatTile
+        v-for="metric in tiles"
+        :key="metric.label"
+        :label="metric.label"
+        :value="metric.value"
+        :unit="metric.unit"
+        :delta="metric.delta"
+        :delta-label="comparison"
+        :loading="loading"
+        :error="error"
+      >
+        <template #aside>
+          <Hint :content="metric.hint" />
+        </template>
+      </StatTile>
+    </StatTileGroup>
   </aside>
 </template>

@@ -1,14 +1,6 @@
-import { toast } from '@aziontech/ui/toast'
-import {
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  nextTick,
-  onScopeDispose,
-  reactive,
-  toValue
-} from 'vue'
+import { useAsyncRun } from '@aziontech/ui/use-async-run'
+import { type ComputedRef, nextTick, reactive } from 'vue'
 
-import type { ResourceCopy } from './edit-resource.resource-copy'
 import { useSettingsDraft, type UseSettingsDraftReturn } from './edit-resource.use-settings-draft'
 
 /** What is wrong with one field, shown under it. */
@@ -43,8 +35,10 @@ export interface SettingsRequest<T> {
 }
 
 export interface UseDeployOnSaveOptions {
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
+  /** The resource the deployment acts on, as people read it; the run store lists the run under it. */
+  label: () => string
   /** Prefix of the field ids: a field is `<prefix>-<key>`. */
   fieldPrefix: string
   /** The field keys in reading order; the first invalid one takes focus, and Edit returns to the first. */
@@ -55,8 +49,6 @@ export interface UseDeployOnSaveOptions {
   loading: () => DeployToastText
   /** The toast once the deployment is live. */
   success: () => DeployToastText
-  /** The block copy; the toast actions read their labels from it. */
-  copy: MaybeRefOrGetter<ResourceCopy>
 }
 
 export interface UseDeployOnSaveReturn<T> {
@@ -76,24 +68,6 @@ export interface UseDeployOnSaveReturn<T> {
   discard: () => void
   /** The leave guard of the form. */
   leave: UseSettingsDraftReturn<T>['leave']
-}
-
-function showLive(
-  options: UseDeployOnSaveOptions,
-  edit: () => void,
-  redeploy: (event: MouseEvent) => void
-): void {
-  const { title, description } = options.success()
-  toast.success(title, {
-    id: options.toastId,
-    description,
-    duration: 0,
-    closable: true,
-    actions: [
-      { label: toValue(options.copy).edit, onClick: edit },
-      { label: toValue(options.copy).redeploy, onClick: redeploy }
-    ]
-  })
 }
 
 export function useDeployOnSave<T extends object>(
@@ -118,30 +92,34 @@ export function useDeployOnSave<T extends object>(
   }
 
   const editAgain = () => {
-    toast.dismiss(options.toastId)
     const [firstField] = options.fieldOrder
     if (firstField) focusField(firstField)
   }
+
+  const { startRun, settleRun } = useAsyncRun()
 
   const draft = useSettingsDraft(request.record, {
     loading: request.loading,
     error: request.error,
     submit: request.submit,
     validate,
-    onFailed: () => toast.dismiss(options.toastId),
-    onStart: () => {
-      const { title, description } = options.loading()
-      toast.loading(title, { id: options.toastId, description })
-    },
-    onSaved: () => showLive(options, editAgain, (event) => draft.commit(event))
+    onStart: () =>
+      startRun({
+        id: options.toastId,
+        kind: 'deploy',
+        label: options.label(),
+        running: options.loading(),
+        onEdit: editAgain,
+        onRestart: () => draft.commit()
+      }),
+    onFailed: (message) => settleRun(options.toastId, { status: 'failed', error: message }),
+    onSaved: () => settleRun(options.toastId, { status: 'succeeded', message: options.success() })
   })
 
   const discard = () => {
     draft.discard()
     clearAll()
   }
-
-  onScopeDispose(() => toast.dismiss(options.toastId))
 
   return {
     form: draft.form,

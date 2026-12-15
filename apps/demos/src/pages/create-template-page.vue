@@ -4,7 +4,7 @@
 
   import CreateDeployTemplate from '../blocks/create-deploy-template.vue'
   import DeployForm, {
-    type DeployFormValues
+    type DeployFormSubmission
   } from '../blocks/create-deploy-template-deploy-form.vue'
   import { findRepository, findTemplate, repositoryToDeploy, templateToDeploy } from '../lib/create'
   import { deployRun } from '../lib/deploy-run'
@@ -25,7 +25,7 @@
 
   const toHub = () => router.push('/app/create')
 
-  const onDeploy = (_event: Event, values: DeployFormValues) => {
+  const onDeploy = (_event: Event, values: DeployFormSubmission) => {
     const resource = createResource({
       name: values.repoName,
       domain: `${values.repoName}.example.com`,

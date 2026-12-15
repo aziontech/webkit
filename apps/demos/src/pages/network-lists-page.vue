@@ -2,7 +2,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { useRouter } from 'vue-router'
 
-  import NetworkLists, { type NetworkList } from '../blocks/network-lists.vue'
+  import NetworkLists, { type NetworkList } from '../blocks/view-network-lists.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { cloneNetworkList, deleteNetworkList, networkLists } from '../lib/network-lists'
 
@@ -20,7 +20,7 @@
 
   const onDelete = (_event: Event, list: NetworkList) => {
     deleteNetworkList(list.id)
-    toast.success(`${list.name} was deleted.`, { closable: true })
+    toast.success(`${list.name} deleted.`, { closable: true })
   }
 </script>
 

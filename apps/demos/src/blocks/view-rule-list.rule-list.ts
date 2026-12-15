@@ -148,14 +148,6 @@ export const pinnedCount = (list: RuleListRule[]) => {
   return count
 }
 
-export const matchesSearch = (item: RuleListRule, search: string) => {
-  const term = search.trim().toLowerCase()
-  if (!term) return true
-  return [item.name, item.description, item.author].some((field) =>
-    field.toLowerCase().includes(term)
-  )
-}
-
 const editableColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
   const nameColumn: TableColumn = {
     accessorKey: 'name',
@@ -187,7 +179,13 @@ const readonlyColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => 
   ) as [TableColumn, TableColumn, TableColumn, TableColumn, TableColumn]
   return narrow
     ? [nameColumn, { ...statusColumn, width: 112, frozen: 'end' }]
-    : [nameColumn, descriptionColumn, statusColumn, modifiedColumn]
+    : [
+        { id: 'position', header: copy.columnPosition, width: 96 },
+        nameColumn,
+        descriptionColumn,
+        { ...statusColumn, width: 120 },
+        modifiedColumn
+      ]
 }
 
 export const ruleColumns = (

@@ -21,7 +21,7 @@
     setTimeout(() => {
       zone.value = { ...zone.value, ...values }
       saving.value = false
-      toast.success(`${values.name} was saved.`, { closable: true })
+      toast.success(`${values.name} saved.`, { closable: true })
     }, 600)
   }
 
@@ -39,7 +39,7 @@
   ) => {
     if (value === 'delete') {
       records.value = records.value.filter((item) => item.id !== record.id)
-      toast.success(`The ${record.type} record ${record.name} was deleted.`, { closable: true })
+      toast.success(`${record.type} record ${record.name} deleted.`, { closable: true })
     }
   }
 </script>

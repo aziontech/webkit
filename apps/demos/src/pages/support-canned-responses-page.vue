@@ -32,7 +32,7 @@
   }
 
   const onCreate = (_event: Event, values: CannedResponsesValues) =>
-    save(() => `${createResponse(values).title} was created.`)
+    save(() => `${createResponse(values).title} created.`)
 
   const onUpdate = (
     _event: Event,
@@ -41,17 +41,17 @@
   ) =>
     save(() => {
       updateResponse(response.id, values)
-      return `${values.title} was saved.`
+      return `${values.title} saved.`
     })
 
   const onDuplicate = (_event: Event, response: CannedResponsesResponse) => {
     const copy = duplicateResponse(response.id)
-    if (copy) toast.success(`${copy.title} was created.`, { closable: true })
+    if (copy) toast.success(`${copy.title} created.`, { closable: true })
   }
 
   const onRemove = (_event: Event, response: CannedResponsesResponse) => {
     removeResponse(response.id)
-    toast.success(`${response.title} was deleted.`, { closable: true })
+    toast.success(`${response.title} deleted.`, { closable: true })
   }
 </script>
 

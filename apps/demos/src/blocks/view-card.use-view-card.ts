@@ -1,4 +1,5 @@
 import {
+  type CollectionView,
   type FilteringProperty,
   useCollection,
   type UseCollectionReturn
@@ -12,9 +13,23 @@ import type { CardViewApplication, CardViewProps } from './view-card.vue'
 /** A field a card can show, as label and value. */
 export interface CardViewField {
   /** The application key the field reads. */
-  id: Exclude<keyof CardViewApplication, 'id' | 'name'>
+  id: Exclude<keyof CardViewApplication, 'id' | 'name' | 'framework'>
   /** The field label. */
   header: string
+}
+
+/** A column of the list, and the card field of the same key. */
+export interface CardViewColumn {
+  /** The application key the column reads. */
+  id: 'name' | CardViewField['id']
+  /** The key the table reads the cell from. */
+  accessorKey: string
+  /** The column header and the card field label. */
+  header: string
+  /** Sorts the list on header click. */
+  sortable: boolean
+  /** Whether the preferences can hide it; the name always shows. */
+  hideable: boolean
 }
 
 const FIELD_KEYS = {
@@ -31,12 +46,25 @@ const fieldsOf = (copy: CardCopy) =>
     header: copy[FIELD_KEYS[id]]
   }))
 
+const columnsOf = (copy: CardCopy): CardViewColumn[] => [
+  { id: 'name', accessorKey: 'name', header: copy.fieldName, sortable: true, hideable: false },
+  ...fieldsOf(copy).map((field) => ({
+    ...field,
+    accessorKey: field.id,
+    sortable: field.id !== 'domain',
+    hideable: true
+  }))
+]
+
 const propertiesOf = (copy: CardCopy): FilteringProperty[] => [
   { key: 'name', label: copy.fieldName },
   {
     key: 'status',
     label: copy.fieldStatus,
-    options: [{ value: 'Active' }, { value: 'Degraded' }, { value: 'Inactive' }]
+    options: (['Active', 'Degraded', 'Inactive'] as const).map((value) => ({
+      value,
+      label: copy.statusLabel(value)
+    }))
   },
   {
     key: 'region',
@@ -48,11 +76,13 @@ const propertiesOf = (copy: CardCopy): FilteringProperty[] => [
 
 export interface UseViewCardReturn {
   /** The filter, page, preferences and selection over the applications. */
-  collection: UseCollectionReturn<CardViewApplication, CardViewField>
+  collection: UseCollectionReturn<CardViewApplication, CardViewColumn>
   /** The first load or a failure: the controls are disabled. */
   blocked: ComputedRef<boolean>
   /** The fields every card shows, in order. */
   shownFields: ComputedRef<CardViewField[]>
+  /** The saved layout: a list, or cards. */
+  view: ComputedRef<CollectionView>
   /** Drops the selected applications from the list and returns them. */
   removeSelected: () => CardViewApplication[]
 }
@@ -60,6 +90,7 @@ export interface UseViewCardReturn {
 export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
   const fields = computed(() => fieldsOf(copy()))
   const properties = computed(() => propertiesOf(copy()))
+  const columns = computed(() => columnsOf(copy()))
   const applications = computed<CardViewApplication[]>(
     () => source().applications ?? (source().loading || source().error ? [] : sampleApplications)
   )
@@ -79,7 +110,7 @@ export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): 
   const defaultText = source().defaultText
   const collection = useCollection({
     items,
-    columns: fields,
+    columns,
     filtering: { fields: ['name', 'domain', 'owner'] },
     propertyFiltering: {
       properties,
@@ -91,7 +122,7 @@ export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): 
     pagination: { pageSize: 12, pageSizeOptions: [12, 24, 48] },
     selection: { mode: 'multiple' },
     preferences: {
-      storageKey: 'applications-cards',
+      storageKey: 'applications',
       defaults: { columns: [{ id: 'owner', visible: false }] }
     },
     url: true
@@ -112,5 +143,7 @@ export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): 
     return deleted
   }
 
-  return { collection, blocked, shownFields, removeSelected }
+  const view = computed<CollectionView>(() => collection.preferences.value.view)
+
+  return { collection, blocked, shownFields, view, removeSelected }
 }

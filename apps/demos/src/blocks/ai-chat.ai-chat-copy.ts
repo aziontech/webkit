@@ -69,9 +69,9 @@ export const AI_CHAT_COPY = {
   unpinProject: (project: string) => `Unpin ${project}`,
   noMatchingProjects: 'No matching projects.',
 
-  thinkingLevel: 'Thinking Level',
-  responseSpeed: 'Response speed',
-  ultracode: 'Ultracode',
+  effort: 'Effort',
+  effortDescription:
+    'More effort gives more complete answers, but takes longer and uses your limits faster.',
   chooseProject: 'Choose project',
 
   reconnecting: 'Reconnecting',
@@ -94,7 +94,7 @@ export const AI_CHAT_COPY = {
 
   artifact: 'Artifact',
   resizeArtifact: 'Resize the artifact',
-  artifactMeta: (lines: number) => `SQL · ${lines} lines`,
+  artifactMeta: (lines: number) => `SQL, ${lines} lines`,
 
   metricsRequests: 'Requests',
   metricsCacheHitRatio: 'Cache hit ratio',

@@ -37,8 +37,8 @@ export const PAGE_COPY = {
   tagsHint:
     'Labels for ownership, cost and search. The same keys across resources keep them easy to find.',
   domainTags: 'Domain tags',
-  domainDnssecDescription:
-    "Signs this domain's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider.",
+  dnssecDescription: 'Signs answers so resolvers can detect spoofing.',
+  dnssecHint: 'After you enable it, add the key tag and digest to your domain provider.',
   domainActiveDescription:
     'When active, the domain answers authoritative DNS queries for its hostname.',
 
@@ -203,7 +203,7 @@ export const PAGE_COPY = {
   recordsHint: (source: string) =>
     `Read from ${source} and created with the zone, except the SOA and the nameservers, which the provider keeps.`,
   importedRecords: 'Imported records',
-  recordTtl: (ttl: number) => `· TTL ${ttl}`,
+  recordTtl: (ttl: number) => `, TTL ${ttl}`,
   removeRecord: (type: string, name: string) => `Remove ${type} record ${name}`,
   moreRecords: (count: number) => `and ${count} more`,
   recordsToCreate: (count: number) =>
@@ -211,8 +211,6 @@ export const PAGE_COPY = {
   discardImport: 'Discard import',
   importLabel: 'Import',
   pasteHint: 'or paste zone file contents in Domain name',
-  zoneDnssecDescription:
-    "Signs this zone's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider.",
   zoneActiveDescription: 'When active, the zone answers authoritative DNS queries for the domain.',
   importedFromSource: (count: number, source: string) =>
     count === 1 ? `Imported 1 record from ${source}.` : `Imported ${count} records from ${source}.`,

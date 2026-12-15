@@ -38,6 +38,7 @@ export const ENVIRONMENT_COPY = {
   deploying: (version: string) => `Deploying ${version}`,
   details: 'Environment details',
   service: 'Service',
+  services: 'Services',
   deploymentPolicy: 'Deployment policy',
   robotsPolicy: 'Robots policy',
   access: 'Access',
@@ -47,6 +48,7 @@ export const ENVIRONMENT_COPY = {
   branchTracking: 'Branch tracking',
   off: 'Off',
   deploymentSetting: 'Deployment Setting',
+  settingsDestination: 'Build and deployment settings',
   none: 'None',
   id: 'ID',
   copyId: 'Copy environment ID',
@@ -118,6 +120,7 @@ export const ENVIRONMENT_COPY = {
   deleteEnvironment: 'Delete environment',
   deleteDescription: (name: string) =>
     `Removes ${name} from its service. Domains that route to it stop resolving.`,
+  deleted: (name: string) => `${name} deleted.`,
   deleteWarning: "Once confirmed, this action can't be reversed.",
   deleteConsequence: (name: string, domains: string) =>
     domains

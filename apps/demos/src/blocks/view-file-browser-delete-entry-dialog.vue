@@ -28,7 +28,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
-    size="medium"
     :confirm-label="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"

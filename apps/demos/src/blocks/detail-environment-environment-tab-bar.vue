@@ -28,7 +28,7 @@
 </script>
 
 <template>
-  <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+  <div class="sticky top-0 z-10 bg-(--bg-canvas)">
     <PageTabs v-model="tab">
       <Tabs.Trigger
         v-for="item in tabs"

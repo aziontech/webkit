@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
+  import { toast } from '@aziontech/ui/toast'
   import { computed, ref, watch } from 'vue'
 
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from './detail-environment.environment-copy'
@@ -138,6 +139,8 @@
     deleting?: boolean
     /** Why the delete was refused. */
     deleteError?: string
+    /** Raises the success toast, the environment name and deleted, when the delete lands; pass false when the app raises its own. */
+    notify?: boolean
     /** Replaces any string of the copy catalog, key by key, to translate or reword the page. */
     labels?: DetailEnvironmentLabels
   }
@@ -157,6 +160,7 @@
     deleteDisabledReason: '',
     deleting: false,
     deleteError: '',
+    notify: true,
     labels: () => ({})
   })
 
@@ -200,7 +204,10 @@
   watch(
     () => props.deleting,
     (now, before) => {
-      if (before && !now && !props.deleteError) deleteOpen.value = false
+      if (!before || now || props.deleteError || !deleteOpen.value) return
+      deleteOpen.value = false
+      if (props.notify && record.value)
+        toast.success(copy.value.deleted(record.value.name), { id: 'delete-environment-result' })
     }
   )
 
@@ -226,9 +233,9 @@
         :dirty="dirty"
         :labels="labels"
       />
-      <div class="layout-column layout-boundary flex min-w-0 flex-col">
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <section
-          class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
         >
           <Alert
             v-if="error"

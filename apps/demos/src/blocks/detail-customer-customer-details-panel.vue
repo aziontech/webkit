@@ -2,9 +2,9 @@
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import Rating from '@aziontech/ui/rating'
   import Skeleton from '@aziontech/ui/skeleton'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -107,14 +107,11 @@
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.organization">
           <template v-if="customer">
-            <Link
-              v-if="customer.organizationHref"
+            <TableCellLink
+              :label="customer.organization"
               :href="customer.organizationHref"
-              inline
-            >
-              <bdi>{{ customer.organization }}</bdi>
-            </Link>
-            <bdi v-else>{{ customer.organization }}</bdi>
+              :destination="copy.organizationDestination"
+            />
           </template>
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.tags">

@@ -2,6 +2,7 @@
   import Drawer from '@aziontech/ui/drawer'
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref, watch } from 'vue'
+  import { useRouter } from 'vue-router'
 
   import {
     sampleInvoices,
@@ -56,6 +57,8 @@
   const addingCard = ref(false)
   const upgrading = ref(false)
   const chosenPlan = ref('')
+
+  const router = useRouter()
 
   const onRefresh = () => {
     loading.value = true
@@ -163,7 +166,7 @@
       ]
       addingCard.value = false
       addCardOpen.value = false
-      toast.success(`${brand} ending in ${last4} was added.`, { closable: true })
+      toast.success(`${brand} ending in ${last4} added.`, { closable: true })
     }, 700)
   }
 </script>
@@ -178,6 +181,8 @@
     :loading="loading"
     :pending="methodPending"
     @refresh="onRefresh"
+    @retry="onRefresh"
+    @view-usage="router.push('/app/settings/usage')"
     @set-default="onSetDefault"
     @remove="onRemove"
     @change-plan="changePlanOpen = true"

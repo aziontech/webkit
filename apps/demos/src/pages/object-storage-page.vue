@@ -23,7 +23,7 @@
   const onCreate = () => {
     const name = `bucket-${buckets.value.length + 1}`
     createBucket(name)
-    toast.success(`The bucket ${name} was created.`, { closable: true })
+    toast.success(`Bucket ${name} created.`, { closable: true })
   }
 
   const onOpen = (_event: Event, bucket: StorageBucket) => {
@@ -35,7 +35,7 @@
     setTimeout(() => {
       removeBucket(bucket.name)
       deleting.value = false
-      toast.success(`The bucket ${bucket.name} was deleted.`, { closable: true })
+      toast.success(`Bucket ${bucket.name} deleted.`, { closable: true })
     }, 600)
   }
 </script>

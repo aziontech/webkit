@@ -1,6 +1,13 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Skeleton from '@aziontech/ui/skeleton'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage,
+    toResourceError
+  } from '@aziontech/ui/utils/resource-error'
   import { computed } from 'vue'
 
   import { FUNCTION_COPY, type FunctionCopy } from './edit-function.function-copy'
@@ -9,8 +16,8 @@
   export interface FunctionLoadStateProps {
     /** The tab the skeleton stands in for. */
     tab: FunctionEditorTab
-    /** Why the function could not load; set, a danger alert with Retry replaces the skeleton. */
-    error?: string
+    /** Why the function could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FunctionCopy>
   }
@@ -25,6 +32,21 @@
   }>()
 
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
+  const failed = computed(() => !!toResourceError(props.error))
+  const kind = computed(() => resourceErrorKind(props.error))
+  const blocked = computed(() =>
+    kind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: copy.value.noAccess,
+          description: copy.value.noAccessDescription
+        }
+      : {
+          icon: 'az az-search',
+          title: copy.value.notFound,
+          description: copy.value.notFoundDescription
+        }
+  )
 
   const codeLines = ['40%', '64%', '52%', '0', '72%', '48%', '80%', '36%', '0', '56%', '68%', '28%']
 </script>
@@ -32,15 +54,29 @@
 <template>
   <section class="flex min-h-0 flex-1 flex-col overflow-auto">
     <div
-      v-if="error"
+      v-if="failed"
       class="layout-column-form layout-boundary flex min-w-0 flex-col"
     >
       <div class="layout-section-start">
         <Alert
+          v-if="kind === 'generic'"
           severity="danger"
-          :label="error"
+          :title="copy.loadFailed"
+          :label="resourceErrorMessage(error) || copy.notLoaded"
           :action-label="copy.retry"
+          data-testid="edit-function__load-error"
           @action="(event: MouseEvent) => emit('retry', event)"
+        />
+        <EmptyState
+          v-else
+          size="small"
+          bordered
+          :heading-level="2"
+          :icon="blocked.icon"
+          :title="blocked.title"
+          :description="blocked.description"
+          :data-type="kind"
+          data-testid="edit-function__blocked"
         />
       </div>
     </div>

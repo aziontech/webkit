@@ -17,6 +17,7 @@
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
   import {
     type DeployableDomainRow,
+    sampleDeployableDomains,
     sampleDeployableResource,
     sampleDeployableTabs as tabs
   } from './edit-resource.sample'
@@ -24,50 +25,49 @@
     type DeployableResourceRecord,
     provideDeployableSettings
   } from './edit-resource.use-deployable-settings'
+  import DeployableAddDomainDrawer from './edit-resource-deployable-add-domain-drawer.vue'
   import DeployableAdvancedGroup from './edit-resource-deployable-advanced-group.vue'
   import DeployableDomainsGroup from './edit-resource-deployable-domains-group.vue'
   import DeployableEnvironmentSwitcher from './edit-resource-deployable-environment-switcher.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
 
   export interface DeployableSettingsPageProps {
-    /** The saved resource the form opens on. Left out, the sample renders. */
+    /** The saved resource the form opens on, domains included. Left out, the sample renders. */
     record?: DeployableResourceRecord
-    /** The domains the resource answers on. Left out, the sample renders. */
-    domains?: DeployableDomainRow[]
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
     error?: string
     /** The delete request is in flight: Delete resource spins; the dialog closes when it ends. */
     deleting?: boolean
+    /** Draws the tab bar and the hidden h1; false renders the page body alone, inside the app's own tabs. */
+    pageTabs?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
     record: undefined,
-    domains: undefined,
     loading: false,
     error: '',
     deleting: false,
+    pageTabs: true,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** A valid resource to save. */
+    /** A valid resource to save, domains included. */
     submit: [event: Event, values: DeployableResourceRecord]
     /** Delete resource was confirmed with the typed name. */
     delete: [event: MouseEvent]
-    /** Delete domain was confirmed for this row. */
-    'domain-remove': [event: MouseEvent, row: DeployableDomainRow]
   }>()
 
   const activeTab = ref('settings')
-  const record = props.record ?? sampleDeployableResource
+  const record = props.record ?? { ...sampleDeployableResource, domains: sampleDeployableDomains }
   const nameId = useId()
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
-  const { form, saving, dirty, save, discard, nameError, removeDomain, leave } =
+  const { form, saving, dirty, save, discard, nameError, removeDomain, addDomain, domains, leave } =
     provideDeployableSettings(
       {
         record,
@@ -75,9 +75,9 @@
         error: () => props.error,
         submit: (event, values) => emit('submit', event, values)
       },
-      () => props.domains,
       () => nameEl.value?.focus()
     )
+  const addOpen = ref(false)
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -111,12 +111,11 @@
     domainDeleteOpen.value = true
   }
 
-  const confirmDomainDelete = (event: MouseEvent) => {
+  const confirmDomainDelete = () => {
     const removed = pendingDomain.value
     if (!removed) return
-    if (!props.domains) removeDomain(removed.id)
+    removeDomain(removed.id)
     domainDeleteOpen.value = false
-    emit('domain-remove', event, removed)
   }
 </script>
 
@@ -129,8 +128,16 @@
       :name="record.name"
       :labels="labels"
     />
-    <h1 class="sr-only">{{ record.name }}</h1>
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <h1
+      v-if="pageTabs"
+      class="sr-only"
+    >
+      {{ record.name }}
+    </h1>
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -151,9 +158,7 @@
 
     <section class="min-h-0 flex-1">
       <div>
-        <div
-          class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-        >
+        <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
           <PageHeader
             :title="copy.settingsTitle"
             :description="copy.deployableDescription"
@@ -222,6 +227,7 @@
               <DeployableDomainsGroup
                 :labels="labels"
                 @remove="onDomainRemove"
+                @add="addOpen = true"
               />
 
               <DeployableAdvancedGroup :labels="labels" />
@@ -235,16 +241,15 @@
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        :title="copy.deleteResourceRowTitle"
-                        :description="copy.deleteResourceRowDescription"
+                        :title="copy.deleteRowTitle(copy.resourceNoun)"
+                        :description="copy.deleteRowDescription(copy.resourceNoun)"
                         variant="compact"
                         stackable
                       >
                         <ConfirmDialog
                           v-model:open="deleteOpen"
-                          :title="copy.deleteResource"
-                          size="medium"
-                          :confirm-label="copy.deleteResource"
+                          :title="copy.deleteAction(copy.resourceNoun)"
+                          :confirm-label="copy.deleteAction(copy.resourceNoun)"
                           :confirmation-phrase="record.name"
                           :loading="deleting"
                           @confirm="confirmDelete"
@@ -252,7 +257,7 @@
                           <template #trigger>
                             <Button
                               type="button"
-                              :label="copy.deleteResource"
+                              :label="copy.deleteAction(copy.resourceNoun)"
                               variant="danger"
                               size="medium"
                               icon="az az-trash"
@@ -265,7 +270,7 @@
                               :label="copy.deleteWarning"
                             />
                             <p class="m-0 text-body-sm text-(--text-muted)">
-                              {{ copy.deleteResourceConsequence }}
+                              {{ copy.deleteConsequence(copy.resourceNoun) }}
                             </p>
                           </div>
                         </ConfirmDialog>
@@ -292,14 +297,19 @@
     </SettingsSaveBar>
     <ConfirmDialog
       v-model:open="domainDeleteOpen"
-      :title="copy.deleteDomain"
-      size="medium"
-      :confirm-label="copy.deleteDomain"
+      :title="copy.deleteAction(copy.domainNoun)"
+      :confirm-label="copy.deleteAction(copy.domainNoun)"
       @confirm="confirmDomainDelete"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
         {{ copy.deleteDomainConsequence(pendingDomain?.domain ?? '') }}
       </p>
     </ConfirmDialog>
+    <DeployableAddDomainDrawer
+      v-model:open="addOpen"
+      :taken="domains.map((row) => row.domain)"
+      :labels="labels"
+      @add="(_event, domain) => addDomain(domain)"
+    />
   </div>
 </template>

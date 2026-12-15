@@ -3,8 +3,8 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import type { UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
   import { computed } from 'vue'
 
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from './detail-environment.environment-copy'
@@ -16,7 +16,7 @@
     saving?: boolean
     /** The leave guard of the form, which drives the unsaved-changes dialog. */
     guard: Pick<
-      UseUnsavedChangesReturn<unknown>,
+      UseLeaveGuardReturn<unknown>,
       'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
     /** Replaces any string of the copy catalog, key by key. */

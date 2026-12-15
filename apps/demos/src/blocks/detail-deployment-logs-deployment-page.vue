@@ -1,13 +1,17 @@
 <script setup lang="ts">
   import Alert, { type AlertSeverity } from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
-  import type { DeploymentDetailsLink } from './detail-deployment-logs.deployment-details'
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from './detail-deployment-logs.deployment-logs-copy'
-  import DeploymentDetailsCard from './detail-deployment-logs-deployment-details-card.vue'
+  import { sampleDeploymentTarget, sampleStorageVersion } from './detail-deployment-logs.sample'
+  import DeploymentDetailsCard, {
+    type DeploymentTarget,
+    type DeploymentTargetLink
+  } from './detail-deployment-logs-deployment-details-card.vue'
   import DeploymentLogsCard from './detail-deployment-logs-deployment-logs-card.vue'
 
   export interface DeploymentPageProps {
@@ -21,8 +25,8 @@
     live?: boolean
     /** Who started the deployment. */
     author: string
-    /** The full date and time the deployment was created at. */
-    createdAt: string
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When the deployment was created, as an ISO date; the page shows it as a relative time. */
     createdOn: string
     /** The status of the deployment, in the details and beside an unfinished log. */
@@ -33,16 +37,14 @@
     environment: string
     /** What started the deployment: its name, its icon and the command behind it. */
     trigger: { label: string; icon: string; command: string }
-    /** The storage prefix the assets were uploaded under. */
-    storagePrefix: string
-    /** The service the deployment serves, linked to its page; left out, the sample's. */
-    service?: DeploymentDetailsLink
-    /** The resource the deployment was built from, linked to its page; left out, the sample's. */
-    resource?: DeploymentDetailsLink
-    /** Where the Deployment Settings band links; left out, the sample's. */
-    settingsHref?: string
-    /** The steps of the run; left empty, the logs card reads not started. */
+    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version; left out, the sample's. */
+    storageVersion?: DeploymentTargetLink
+    /** Where the deployment went and what it was built from, each record linked to its page; left out, the sample's. */
+    target?: DeploymentTarget
+    /** The steps of the run; left empty, the log has no lines yet. */
     steps?: LogViewerStep[]
+    /** The run waits for a runner, so the empty log shows its loading state. */
+    queued?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
@@ -50,17 +52,20 @@
   const props = withDefaults(defineProps<DeploymentPageProps>(), {
     redeployable: false,
     live: false,
+    authorAvatar: '',
     duration: '',
-    service: undefined,
-    resource: undefined,
-    settingsHref: undefined,
+    storageVersion: () => sampleStorageVersion('20260722112530'),
+    target: () => sampleDeploymentTarget,
     steps: () => [],
+    queued: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     /** Redeploy was pressed on the failed deployment. */
     redeploy: [event: MouseEvent]
+    /** An item of the deployment actions menu was picked: logs, requests or redeploy. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
@@ -96,23 +101,23 @@
       <DeploymentDetailsCard
         :live="live"
         :author="author"
-        :created-at="createdAt"
+        :author-avatar="authorAvatar"
         :created-on="createdOn"
         :status="status"
         :duration="duration"
         :environment="environment"
         :trigger="trigger"
-        :storage-prefix="storagePrefix"
-        :service="service"
-        :resource="resource"
-        :settings-href="settingsHref"
+        :storage-version="storageVersion"
+        :target="target"
         :labels="labels"
+        @select="(event, value) => emit('select', event, value)"
       />
 
       <DeploymentLogsCard
         :status="status"
         :duration="duration"
         :steps="steps"
+        :queued="queued"
         :labels="labels"
       />
     </section>

@@ -5,6 +5,7 @@
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
@@ -21,6 +22,7 @@
   } from './view-query-editor.types'
   import { useQueryEditorDeletes } from './view-query-editor.use-query-editor-deletes'
   import { useQueryEditorHistory } from './view-query-editor.use-query-editor-history'
+  import { useQueryEditorTables } from './view-query-editor.use-query-editor-tables'
   import EditorToolbar from './view-query-editor-editor-toolbar.vue'
   import HistorySidebar from './view-query-editor-history-sidebar.vue'
   import NoTablesState from './view-query-editor-no-tables-state.vue'
@@ -133,26 +135,20 @@
     { value: 'tables', label: copy.value.tabTables },
     { value: 'editor', label: copy.value.tabEditor }
   ])
+  const { enterFrom } = useEnterFrom(
+    tabs.value.map((tab) => tab.value),
+    activeTab
+  )
 
   const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
-  const tableSource = computed<QueryEditorTable[]>(() =>
-    tablesUnavailable.value
-      ? []
-      : (props.tables ?? (props.loading || props.error ? [] : sampleTables))
-  )
   const tableList = ref<QueryEditorTable[]>([])
-  watch(
-    tableSource,
-    (next) => {
-      tableList.value = next.map((table) => ({ ...table, rows: [...table.rows] }))
-    },
-    { immediate: true }
-  )
-  const selectedTable = computed(
+  const selectedTable = useQueryEditorTables(
     () =>
-      tableList.value.find((table) => table.id === selectedTableId.value) ??
-      tableList.value[0] ??
-      null
+      tablesUnavailable.value
+        ? []
+        : (props.tables ?? (props.loading || props.error ? [] : sampleTables)),
+    tableList,
+    selectedTableId
   )
   const selectTable = (id: string) => {
     selectedTableId.value = id
@@ -263,10 +259,15 @@
 
     <Transition
       mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
+      enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
     >
       <section
         v-if="activeTab === 'tables'"
+        :data-enter-from="enterFrom ?? undefined"
         key="tables"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -371,6 +372,7 @@
 
       <section
         v-else
+        :data-enter-from="enterFrom ?? undefined"
         key="history"
         class="relative flex min-h-0 flex-1 overflow-hidden"
       >
@@ -428,7 +430,6 @@
       :title="copy.deleteRowsTitle(rowsDeleteCount)"
       :description="copy.deleteRowsDescription(rowsDeleteCount, selectedTable?.name)"
       :confirm-label="copy.deleteRowsConfirm(rowsDeleteCount)"
-      size="small"
       @confirm="confirmRowsDelete"
     />
 
@@ -438,7 +439,6 @@
       :description="copy.deleteTableDescription(tablePendingDelete)"
       :confirm-label="copy.deleteTable"
       :confirmation-phrase="tablePendingDelete?.name ?? ''"
-      size="medium"
       @confirm="confirmTableDelete"
     />
   </div>
