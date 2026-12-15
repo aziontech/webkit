@@ -136,10 +136,24 @@ describe('InputGroup', () => {
         }
       })
 
-      const children = Array.from(getByTestId('input-group').children)
+      const children = Array.from(getByTestId('input-group').children).filter(
+        (child) => child.getAttribute('data-slot') !== 'touch-target'
+      )
       expect(children).toHaveLength(3)
       expect(children[0]).toBe(getByTestId('first'))
       expect(children[2]).toBe(getByTestId('last'))
+    })
+
+    it('ends with a hidden 44 px hit area on a coarse pointer that focuses the field', async () => {
+      const { getByTestId, getByRole } = render(InputGroup, { slots: { default: LABELLED_INPUT } })
+      const root = getByTestId('input-group')
+      const layer = root.lastElementChild as HTMLElement
+      expect(layer.getAttribute('data-slot')).toBe('touch-target')
+      expect(layer.getAttribute('aria-hidden')).toBe('true')
+      expect(layer.classList).toContain('pointer-coarse:block')
+      expect(layer.classList).toContain('inset-y-[min(0rem,calc(50%-22px))]')
+      await fireEvent.mouseDown(layer)
+      expect(document.activeElement).toBe(getByRole('textbox'))
     })
 
     it('does not clip its children, so their touch targets reach past the frame', () => {

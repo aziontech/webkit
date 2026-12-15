@@ -86,6 +86,10 @@
     }
   )
 
+  const TOUCH_TARGET_CLASS =
+    'absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block pointer-fine:group-data-[variant=link]/button:block ' +
+    'pointer-fine:group-data-[variant=link]/button:inset-[min(0rem,calc(50%-12px))]'
+
   const ROOT_CLASS =
     'group/button relative inline-flex items-center justify-center whitespace-nowrap rounded-(--shape-button) ' +
     'forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:data-[disabled]:border-[GrayText] ' +
@@ -191,7 +195,7 @@
     <span
       aria-hidden="true"
       data-slot="touch-target"
-      class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+      :class="TOUCH_TARGET_CLASS"
     />
   </Root>
 </template>

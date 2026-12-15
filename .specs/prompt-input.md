@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: c3ba0c0efbfdbde2d157dd23db521954ee3608d2c1e6f8d40502fe5f9791c33b
+checksum: 53eb4971843bbc628d1670852608418623f6d45cb2cd7d4285600bbbc32f75ad
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -409,7 +409,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows for an input with an action button), described by the disabled reason (while it shows), the counter (while it shows) and the hint, in that order, `aria-invalid` over the limit; Submit, Stop and Start voice conversation are named icon buttons.
 - The placeholder never carries required information (it disappears on typing); why the composer is disabled goes in `disabledReason`, never in the placeholder.
 - Disabled with a reason: one tab stop (the text area, `aria-disabled`, read-only) carries the reason through `aria-describedby`, before the counter and the hint; the reason is visible text, so it also reaches sighted touch and pointer users, and it is not announced when it appears (the app announces a change of availability if it needs to).
-- Touch target: `IconButton` medium (44 px on coarse pointers); the small picker `Button`s get the 44 px hit area on coarse pointers from `Button`.
+- Touch target: `IconButton` medium (44 px on coarse pointers); the small picker `Button`s get the 44 px hit area on coarse pointers from `Button`; the text area is at least 44 px tall on coarse pointers.
 - Model picker favorites: each star is a `button` with `aria-pressed`, named with its model (`Add to favorites: Gemini 4 Neon`), reachable by `Tab` and shown while focused. The rail group is `Providers`.
 - Model picker on a phone: the trigger is named `Model: <model>, <mode>`; the `Dialog` starts focus on the chosen model.
 - Access picker: the trigger is named `Permissions: <mode>`; the modes are a `radiogroup` named by the title, each radio named by its label (visually hidden text); a change announces the chosen label and description through the page's one polite live region (`useAnnouncer`).

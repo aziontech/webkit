@@ -69,8 +69,17 @@
     return typeof id === 'string' ? id : 'input-group'
   })
 
+  const onMousedown = (event: globalThis.MouseEvent) => {
+    const layer = event.currentTarget
+    if (isDisabled.value || !(layer instanceof globalThis.Element)) return
+    const field = layer.parentElement?.querySelector<globalThis.HTMLElement>('input, textarea')
+    if (!field) return
+    event.preventDefault()
+    field.focus()
+  }
+
   const ROOT_CLASS =
-    'relative inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'relative isolate inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 [&>*]:max-h-full ' +
     '[&_[role=combobox]]:-my-px [&_[role=combobox]]:bg-clip-padding ' +
@@ -85,8 +94,9 @@
     '[&>*_:where(:has(button,a,[role=combobox],[data-slot=input]))]:rounded-[inherit] ' +
     '[&_[data-mode]]:!w-auto ' +
     '[&_:where([data-slot=input])]:border-0! ' +
-    '[&>*:not(:last-child)]:!border-e [&>*:not(:last-child)]:!border-e-(color:--border-default) [&>*:first-child]:rounded-s-(--shape-control)! [&>*:not(:first-child)]:rounded-s-none! ' +
-    '[&>*:last-child]:rounded-e-(--shape-control)! [&>*:not(:last-child)]:rounded-e-none!'
+    '[&>*:not(:nth-last-child(-n+2))]:!border-e [&>*:not(:nth-last-child(-n+2))]:!border-e-(color:--border-default) ' +
+    '[&>*:first-child]:rounded-s-(--shape-control)! [&>*:not(:first-child)]:rounded-s-none! ' +
+    '[&>*:nth-last-child(2)]:rounded-e-(--shape-control)! [&>*:not(:nth-last-child(-n+2))]:rounded-e-none!'
 </script>
 
 <template>
@@ -103,5 +113,11 @@
     :class="ROOT_CLASS"
   >
     <slot />
+    <span
+      aria-hidden="true"
+      data-slot="touch-target"
+      class="absolute -z-1 hidden max-h-none! inset-x-0 inset-y-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+      @mousedown="onMousedown"
+    />
   </div>
 </template>

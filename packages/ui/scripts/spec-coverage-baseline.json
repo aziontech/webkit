@@ -400,7 +400,6 @@
   "image-gallery::key:Tab",
   "image-gallery::state:data-state",
   "input-group::key:Tab",
-  "input-group::state:data-slot",
   "input::key:Tab",
   "integration-card::key:Space",
   "integration-card::key:Tab",

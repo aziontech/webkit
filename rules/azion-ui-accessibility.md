@@ -47,7 +47,7 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
 - Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at
-  **44 × 44 px** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
+  **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
   The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries
   an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with
   `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a

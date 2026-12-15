@@ -36,14 +36,16 @@ describe('Timestamp', () => {
     expect(time?.textContent).toMatch(/UTC/)
   })
 
-  it('gives the trigger a 40 px hit area on a coarse pointer, before and after it arms', async () => {
+  it('gives the trigger a 24 px hit area, 44 px on a coarse pointer, before and after it arms', async () => {
     render(inProvider({ value: VALUE }))
     const trigger = () => screen.getByTestId('timestamp__text')
     const pin = () => {
       const layer = trigger().querySelector('[data-slot="touch-target"]')
       expect(layer?.getAttribute('aria-hidden')).toBe('true')
-      expect(layer?.classList.contains('pointer-coarse:block')).toBe(true)
-      expect(layer?.classList.contains('inset-y-[min(0rem,calc(50%-20px))]')).toBe(true)
+      expect(layer?.classList.contains('inset-y-[min(0rem,calc(50%-12px))]')).toBe(true)
+      expect(layer?.classList.contains('pointer-coarse:inset-y-[min(0rem,calc(50%-22px))]')).toBe(
+        true
+      )
       expect(trigger().classList.contains('relative')).toBe(true)
     }
     pin()

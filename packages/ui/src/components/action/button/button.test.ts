@@ -549,6 +549,16 @@ describe('Button', () => {
       expect(target?.className).toContain('pointer-coarse:block')
       expect(target?.className).toContain('inset-[min(0rem,calc(50%-22px))]')
     })
+
+    it('gives the boxless link variant a 24px hit area with a mouse', () => {
+      const view = render(Button, { props: { label: 'Held deliveries', variant: 'link' } })
+      const target = view.getByRole('button').querySelector('[data-slot="touch-target"]')
+
+      expect(target?.className).toContain('pointer-fine:group-data-[variant=link]/button:block')
+      expect(target?.className).toContain(
+        'pointer-fine:group-data-[variant=link]/button:inset-[min(0rem,calc(50%-12px))]'
+      )
+    })
   })
 
   it('keeps a title passed by the consumer', () => {

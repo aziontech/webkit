@@ -19,7 +19,7 @@ export const DROP_CLASS =
   "text-(--text-default) before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-selected) before:content-['']"
 
 export const TEXTAREA_CLASS =
-  'min-w-40 flex-1 basis-0 resize-none bg-transparent px-(--spacing-xs) py-(--spacing-2xs) text-body-md text-(--text-default) ' +
+  'min-w-40 flex-1 basis-0 resize-none bg-transparent px-(--spacing-xs) py-(--spacing-2xs) text-body-md text-(--text-default) pointer-coarse:min-h-11 ' +
   'placeholder:text-(--text-muted) outline-none disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
   'aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled) ' +
   'group-data-[multiline]/prompt-input-box:order-first group-data-[multiline]/prompt-input-box:basis-full ' +

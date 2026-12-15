@@ -99,12 +99,12 @@ describe('Table', () => {
       expect(view.getByRole('button', { name: 'Copy shop.example.com' })).toBeTruthy()
     })
 
-    it('CellLink: a link takes a 24px hit area, 44px on a coarse pointer, plain text none', () => {
+    it('CellLink: a link takes a 24px hit area, 44 x 44px on a coarse pointer, plain text none', () => {
       const view = render(TableCellLink, { props: { label: 'storefront', to: '/workloads/1' } })
       const target = view.getByRole('link').querySelector('[data-slot="touch-target"]')
       expect(target?.getAttribute('aria-hidden')).toBe('true')
       expect(target?.className).toContain('inset-y-[min(0rem,calc(50%-12px))]')
-      expect(target?.className).toContain('pointer-coarse:inset-y-[min(0rem,calc(50%-22px))]')
+      expect(target?.className).toContain('pointer-coarse:inset-[min(0rem,calc(50%-22px))]')
       cleanup()
       const plain = render(TableCellLink, { props: { label: 'storefront' } })
       expect(plain.container.querySelector('[data-slot="touch-target"]')).toBeNull()

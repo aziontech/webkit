@@ -3,7 +3,7 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: e97efa961c1bf5cbaa6a87cd259410a097d30fa70b44917489369bd10503b10e
+checksum: 5abc24a2a0ca27f833c792d79f5ee27f5df9031705b2913a9326d27d0cd0d3f4
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-11
@@ -248,7 +248,7 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 - Reading order follows source order: row by row across the grid, top to bottom inside a group.
 - Contrast: `var(--text-muted)` keys and `var(--text-default)` values at ≥4.5:1 on `var(--bg-surface)` and `var(--bg-canvas)` in both themes.
 - No motion of its own; the composed `Skeleton` carries `motion-reduce:animate-none`.
-- Touch targets belong to the composed interactive values; the component adds none.
+- Touch targets belong to the composed interactive values; the component adds none, but on a coarse pointer a value that holds a link, button or field grows to 44 px (`pointer-coarse:min-h-11`), so the 44 px hit areas of neighbouring values never overlap (F13-RF-S-1).
 
 ## Right-to-left
 

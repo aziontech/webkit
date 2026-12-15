@@ -139,6 +139,15 @@ describe('KeyValueList', () => {
       expect(items[0].querySelector('dd')?.textContent).toContain('1752167890')
     })
 
+    it('grows a value that holds a control to 44 px on a coarse pointer', () => {
+      const view = render(Default)
+      const values = view
+        .getAllByTestId('key-value-list-item')
+        .map((item) => item.querySelector('dd') as HTMLElement)
+      for (const value of values)
+        expect(value.classList.contains('pointer-coarse:has-[a,button,input]:min-h-11')).toBe(true)
+    })
+
     it('renders the info slot inside the term after the label', () => {
       const view = render(Facts)
       const info = view.getByRole('button', { name: 'About region' })

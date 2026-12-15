@@ -43,6 +43,7 @@
 
   const VALUE_CLASS =
     'flex min-w-0 flex-wrap items-center gap-(--spacing-xs) break-words text-body-sm text-(--text-default) ' +
+    'pointer-coarse:has-[a,button,input]:min-h-11 ' +
     'data-[variant=split]:ms-auto data-[variant=split]:justify-end data-[variant=split]:text-end'
 </script>
 
