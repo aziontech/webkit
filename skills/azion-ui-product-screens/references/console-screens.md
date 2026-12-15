@@ -58,33 +58,33 @@ Any first-level resource without a row of its own below takes these four.
 
 ### Build
 
-| Console screen                               | Block and variant                                                                                                     | Names the product |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Workload: page and Overview                  | `detail/detail-resource` `Service`, `ServiceOverview`                                                                 | by shape          |
-| Workload: Settings tab                       | `edit/edit-resource` `DeployableSettings` (General, the Domains table, Advanced)                                      | by shape          |
-| Workload: protocols and mutual TLS           | `edit/edit-resource` `Protocols`                                                                                      | yes               |
-| Workload: the domains of a settings tab      | `detail/detail-domains-card`                                                                                          | by shape          |
-| Application: page, Overview, Topology        | `detail/detail-resource` `Application` (`ApplicationBuild` with a Build tab, `NoDeployment`, `FirstDeploy`)           | yes               |
-| Application: Versions tab                    | `detail/detail-resource` `ResourceVersions`                                                                           | by shape          |
-| Application: one version                     | `detail/detail-version`, with `Deployed`, `VersionHistory`, `Revert`, `Creating`, `NotFound`                          | by shape          |
-| Application: device groups of a version      | `detail/detail-version` `DeviceGroups`                                                                                | yes               |
-| Application: cache settings of a version     | `detail/detail-version` `CacheSettings`; one cache setting as a page: `edit/edit-resource` `CacheSettings`            | yes               |
-| Application: function instances of a version | `detail/detail-version` `FunctionsInstances`; the add or edit drawer: `create/create-drawer` `FunctionInstance`       | yes               |
-| Application: rules (request and response)    | `view/view-rule-list` (both phases on one list), `EditRule`, `ReviewChanges`; the rule form: `edit/edit-rule-builder` | yes               |
-| Function: code, arguments, settings          | `edit/edit-function` with `Arguments`, `NoArguments`, `Settings`, `TestRun`, `Saving`                                 | yes               |
-| Function: one invocation                     | `detail/detail-invocations`                                                                                           | yes               |
-| Variables                                    | `edit/edit-variables`, `Create`, `PasteEnv` (the list and its drawer; variables have no create page)                  | yes               |
-| Deploy from a workload or an application     | `create/create-deploy-drawer`; the run: `create/create-deploy-progress-dialog`, `detail/detail-deployment-logs`       | by shape          |
-| A release of several resources               | `create/create-release-impact`                                                                                        | by shape          |
-| Connectors list                              | `view/view-connectors` with `Loading`, `Error`, `Empty`, `NoMatch`                                                    | yes               |
-| A connector: create and settings             | `view/view-connectors` `Create`, `Settings`, `StorageSettings`, `SettingsLoading`, `SaveError`                        | yes               |
-| Custom Pages list                            | `view/view-custom-pages` with `Loading`, `Error`, `Empty`, `NoMatch`                                                  | yes               |
-| A custom page: create and settings           | `view/view-custom-pages` `Create`, `Settings`, `SettingsLoading`, `SaveError`                                         | yes               |
-| Deployments list                             | `view/view-table` `Deployments`                                                                                       | yes               |
-| One deployment                               | `detail/detail-deployment-logs` `DeploymentDetail`, `DeploymentError`, `DeploymentQueued`                             | yes               |
-| Deployment Settings (the account defaults)   | `account/account-deployment-settings`; creating one: `create/create-drawer` `DeploymentSettings`                      | yes               |
-| An environment                               | `detail/detail-environment` (Overview, `Settings`); create: `create/create-drawer` `CreateEnvironment`                | yes               |
-| A new project from a template or Git         | `create/create-hub`, `create/create-deploy-template`, `view/view-template-browser`                                    | yes               |
+| Console screen                               | Block and variant                                                                                                                                  | Names the product |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Workload: page and Overview                  | `detail/detail-resource` `Service`, `ServiceOverview`                                                                                              | by shape          |
+| Workload: Settings tab                       | `edit/edit-resource` `DeployableSettings` (General, the Domains table, Advanced)                                                                   | by shape          |
+| Workload: protocols and mutual TLS           | `edit/edit-resource` `Protocols`                                                                                                                   | yes               |
+| Workload: the domains of a settings tab      | `detail/detail-domains-card`                                                                                                                       | by shape          |
+| Application: page, Overview, Topology        | `detail/detail-resource` `Application` (`ApplicationBuild` with a Build tab, `NoDeployment`, `FirstDeploy`)                                        | yes               |
+| Application: Versions tab                    | `detail/detail-resource` `ResourceVersions`                                                                                                        | by shape          |
+| Application: one version                     | `detail/detail-version`, with `Deployed`, `VersionHistory`, `Revert`, `Creating`, `NotFound`                                                       | by shape          |
+| Application: device groups of a version      | `detail/detail-version` `DeviceGroups`                                                                                                             | yes               |
+| Application: cache settings of a version     | `detail/detail-version` `CacheSettings`; one cache setting as a page: `edit/edit-resource` `CacheSettings`                                         | yes               |
+| Application: function instances of a version | `detail/detail-version` `FunctionsInstances`; the add or edit drawer: `create/create-drawer` `FunctionInstance`                                    | yes               |
+| Application: rules (request and response)    | `view/view-rule-list` (both phases on one list), `EditRule`, `ReviewChanges`; the rule form: `edit/edit-rule-builder`                              | yes               |
+| Function: code, arguments, settings          | `edit/edit-function` with `Arguments`, `NoArguments`, `Settings`, `TestRun`, `Saving`                                                              | yes               |
+| Function: one invocation                     | `detail/detail-invocations`                                                                                                                        | yes               |
+| Variables                                    | `edit/edit-variables`, `Create`, `PasteEnv` (the list and its drawer; variables have no create page)                                               | yes               |
+| Deploy from a workload or an application     | `create/create-deploy-drawer`; the run: `create/create-deploy-progress-dialog`, `detail/detail-deployment-logs`                                    | by shape          |
+| A release of several resources               | `create/create-release-impact`                                                                                                                     | by shape          |
+| Connectors list                              | `view/view-connectors` with `Loading`, `Error`, `Empty`, `NoMatch`                                                                                 | yes               |
+| A connector: create and settings             | `view/view-connectors` `Create`, `Settings`, `StorageSettings`, `SettingsLoading`, `SaveError`                                                     | yes               |
+| Custom Pages list                            | `view/view-custom-pages` with `Loading`, `Error`, `Empty`, `NoMatch`                                                                               | yes               |
+| A custom page: create and settings           | `view/view-custom-pages` `Create`, `Settings`, `SettingsLoading`, `SaveError`                                                                      | yes               |
+| Deployments list                             | `view/view-table` `Deployments`                                                                                                                    | yes               |
+| One deployment                               | `detail/detail-deployment-logs` `DeploymentDetail`, `DeploymentError`, `DeploymentQueued`                                                          | yes               |
+| Deployment Settings (the account defaults)   | `account/account-deployment-settings`; creating one: `create/create-drawer` `DeploymentSettings`                                                   | yes               |
+| An environment                               | `detail/detail-environment` (Overview, `Settings`); create: `create/create-drawer` `CreateEnvironment`, `AddEnvironment` from the environment menu | yes               |
+| A new project from a template or Git         | `create/create-hub`, `create/create-deploy-template`, `view/view-template-browser`                                                                 | yes               |
 
 ### Secure
 
