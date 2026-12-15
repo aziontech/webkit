@@ -4656,6 +4656,9 @@
       "use-enter-from": [
         "./types/composables/use-enter-from/index.d.ts"
       ],
+      "use-content-height": [
+        "./types/composables/use-content-height/index.d.ts"
+      ],
       "use-bottom-bar-inset": [
         "./types/composables/use-bottom-bar-inset/index.d.ts"
       ],

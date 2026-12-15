@@ -67,6 +67,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [AccountPaymentMethodCard (account/account-payment-method-card)](blocks/account/account-payment-method-card.md): The Payment method card of the Upgrade to Pro drawer.
 - [AccountPersonalTokens (account/account-personal-tokens)](blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
 - [AccountTeamPermissions (account/account-team-permissions)](blocks/account/account-team-permissions.md): Who can do what in the account.
+- [AccountUsage (account/account-usage)](blocks/account/account-usage.md): Preview. The Usage page of an organization: what its plan includes each month and how much the current billing cycle used, one amount per row.
 - [AccountUserProfile (account/account-user-profile)](blocks/account/account-user-profile.md): Preview. One page for an Azion user's profile and every personal setting: their platform activity and how their account is set up.
 - [AccountUsers (account/account-users)](blocks/account/account-users.md): Who can sign in to the account, with which role and through which teams.
 
@@ -129,7 +130,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [EditFunction (edit/edit-function)](blocks/edit/edit-function.md): The editing page of a service whose behavior lives in source code.
 - [EditResource (edit/edit-resource)](blocks/edit/edit-resource.md): The settings page of one existing resource.
 - [EditRuleBuilder (edit/edit-rule-builder)](blocks/edit/edit-rule-builder.md): A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match.
-- [EditSchema (edit/edit-schema)](blocks/edit/edit-schema.md): The table schema of a SQL database: the definition of one table and the drawers and dialogs that change it.
+- [EditSchema (edit/edit-schema)](blocks/edit/edit-schema.md): The table schema of a SQL database: the definition of one table and the drawers that change it, with one dialog to confirm emptying it.
 - [EditVariables (edit/edit-variables)](blocks/edit/edit-variables.md): A list of key and value pairs and the drawer that edits them, here environment variables.
 
 ## Blocks: Page
@@ -142,9 +143,10 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: Settings
 
-- [SettingsApiKey (settings/settings-api-key)](blocks/settings/settings-api-key.md): The place a reader connects an external service or platform integration with an API key — such as GitHub, an AI model provider (bring your own key), an observability tool, or any future third-party integration.
+- [SettingsApiKey (settings/settings-api-key)](blocks/settings/settings-api-key.md): The place a reader connects the external services the workspace uses with their own API keys: AI model providers (bring your own key), source control, observability tools, or any other third-party integration.
 - [SettingsCannedResponses (settings/settings-canned-responses)](blocks/settings/settings-canned-responses.md): Preview. The admin page for the saved replies support agents insert into a ticket.
 - [SettingsForm (settings/settings-form)](blocks/settings/settings-form.md): The place the user goes to change how an account or a project behaves.
+- [SettingsGeneral (settings/settings-general)](blocks/settings/settings-general.md): Preview. The general settings page of an organization: what it is called, how the console looks for the person reading it, and how times and dates read.
 
 ## Blocks: Shell
 
@@ -166,7 +168,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: Top Bar
 
 - [TopBarAuth (top-bar/top-bar-auth)](blocks/top-bar/top-bar-auth.md): The top bar of every signed-out and first-run screen: sign in, sign up, password recovery and the onboarding steps.
-- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, edit and deploy flows that run without the navigation rail.
+- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, import and deploy-template flows that run without the navigation rail.
 
 ## Blocks: View
 
@@ -514,6 +516,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useCollection](composables/use-collection.md): `useCollection` and 37 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
+- [useContentHeight](composables/use-content-height.md): `useContentHeight` and 1 more exports (options, return, helpers and types).
 - [useControllable](composables/use-controllable.md): `useControllable` and 2 more exports (options, return, helpers and types).
 - [useDirection](composables/use-direction.md): `useDirection` and 4 more exports (options, return, helpers and types).
 - [useEnterFrom](composables/use-enter-from.md): `useEnterFrom` and 2 more exports (options, return, helpers and types).
