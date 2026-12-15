@@ -11,8 +11,8 @@
     removeApplications(removed)
     toast.success(
       removed.length === 1
-        ? `${removed[0]?.name} was deleted.`
-        : `${removed.length} applications were deleted.`,
+        ? `${removed[0]?.name} deleted.`
+        : `${removed.length} applications deleted.`,
       { closable: true }
     )
   }

@@ -5,7 +5,7 @@
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+  import type { UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
   import { computed } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from './create-page.page-copy'
@@ -39,7 +39,7 @@
     submitButton: { type: 'submit'; loading: boolean; 'aria-keyshortcuts': string | undefined }
     /** The unsaved-changes guard, for the discard dialog. */
     guard: Pick<
-      UseUnsavedChangesReturn<unknown>,
+      UseLeaveGuardReturn<unknown>,
       'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
     /** Receives the form element, which the submit shortcut belongs to. */

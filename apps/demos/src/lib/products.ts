@@ -17,10 +17,9 @@ import {
   applicationDeployments,
   applicationFacts,
   resourceVersions,
-  sampleResource
-} from '../blocks/resource-detail.sample'
-import type { Deployment } from '../blocks/table-view.deployments'
-import { sampleDeployments } from '../blocks/table-view.sample'
+  sampleResource,
+  webAppResource
+} from '../blocks/detail-resource.sample'
 import { sampleApplications } from '../blocks/view-card.sample'
 import type { CardViewApplication } from '../blocks/view-card.vue'
 import {
@@ -35,6 +34,8 @@ import type { ViewCustomPagesRecord } from '../blocks/view-custom-pages.vue'
 import type { ViewCustomPagesFormValues } from '../blocks/view-custom-pages-custom-page-form.vue'
 import { sampleSolution, sampleSolutionInstalls } from '../blocks/view-marketplace.sample'
 import type { SolutionInstall } from '../blocks/view-marketplace-parts-solution-page.vue'
+import type { Deployment } from '../blocks/view-table.deployments'
+import { sampleDeployments } from '../blocks/view-table.sample'
 import { account } from './store'
 
 const APPLICATION_STATUS: Record<string, Deployment['status']> = {
@@ -54,6 +55,18 @@ const ENVIRONMENT_STATUS: Record<EnvironmentDeploymentStatus, Deployment['status
 const activeVersion = resourceVersions.find((row) => row.state === 'active')
 
 const linkedDeployments: Deployment[] = [
+  {
+    id: webAppResource.deploymentId,
+    version: webAppResource.deploymentId,
+    current: true,
+    status: 'Ready',
+    duration: '58s',
+    project: webAppResource.name,
+    projectId: '1784552864',
+    environment: webAppResource.environment,
+    author: webAppResource.createdBy,
+    deployedAt: new Date(webAppResource.createdAt)
+  },
   {
     id: sampleResource.deploymentId,
     version: activeVersion?.name ?? '',

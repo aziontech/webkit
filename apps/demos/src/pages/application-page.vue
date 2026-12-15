@@ -2,8 +2,8 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { application as sampleApplication } from '../blocks/resource-detail.sample'
-  import ResourceDetailApplication from '../blocks/resource-detail-application.vue'
+  import { application as sampleApplication } from '../blocks/detail-resource.sample'
+  import ResourceDetailApplication from '../blocks/detail-resource-application.vue'
   import { findApplication } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 

@@ -6,6 +6,7 @@
   import Field from '@aziontech/ui/field'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -21,7 +22,7 @@
   export interface RulePhaseGroup extends RuleListPhaseOption {
     /** How many rules the phase has. */
     total: number
-    /** The rules the search keeps. */
+    /** The rules the filter keeps. */
     items: RuleListRule[]
   }
 
@@ -36,8 +37,8 @@
     saving: boolean
     /** The narrow layout. */
     narrow: boolean
-    /** The search text. */
-    search: string
+    /** A filter narrows the list. */
+    filtered: boolean
     /** The rules cannot change: names read as text and status as a status dot. */
     readonly?: boolean
     /** Moving rules within their phase. */
@@ -56,7 +57,7 @@
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
     'set-active': [rule: RuleListRule, value: boolean]
-    'clear-search': []
+    'clear-filters': []
   }>()
 
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
@@ -103,6 +104,9 @@
         @cancel="cancelPosition"
       />
     </template>
+    <template #cell-position="{ row }">
+      <span class="text-body-sm tabular-nums">{{ position(group.value, row) + 1 }}</span>
+    </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
         <span
@@ -111,13 +115,12 @@
           data-rule-name
           >{{ row.name }}</span
         >
-        <Button
+        <TableCellLink
           v-else
-          variant="link"
           :label="row.name"
+          clickable
           data-rule-name
-          :aria-label="copy.editRuleAriaLabel(row.name)"
-          class="min-w-0"
+          class="min-w-0 max-w-fit"
           @click="(event: MouseEvent) => emit('edit', event, row)"
         />
         <Tag
@@ -168,15 +171,16 @@
       <EmptyState
         :heading-level="3"
         size="small"
-        icon="az az-search"
-        :title="copy.noMatchTitle(phaseNoun(group.value, copy), search.trim())"
+        icon="az az-filter-off"
+        :title="copy.noMatchTitle(phaseNoun(group.value, copy))"
+        :description="copy.noMatchDescription"
       >
         <template #actions>
           <Button
-            :label="copy.clearSearch"
+            :label="copy.clearFilters"
             variant="outline"
             size="small"
-            @click="emit('clear-search')"
+            @click="emit('clear-filters')"
           />
         </template>
       </EmptyState>

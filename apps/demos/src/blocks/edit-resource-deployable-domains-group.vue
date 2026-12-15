@@ -4,6 +4,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -27,6 +28,7 @@
 
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
+    add: [event: MouseEvent]
   }>()
 
   const { saving, domains } = useDeployableSettingsContext()
@@ -34,7 +36,7 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
-    if (value === 'delete') emit('remove', event, row)
+    if (value === 'remove') emit('remove', event, row)
   }
 </script>
 
@@ -53,8 +55,9 @@
             row-key="id"
             :bordered="false"
           >
-            <template #cell-environment="{ value }">
+            <template #cell-environment="{ row, value }">
               <TableCellCategory
+                v-if="row.environment"
                 icon="az az-layers"
                 :label="value"
               />
@@ -63,12 +66,19 @@
               <template v-if="row.environment">{{ value }}</template>
             </template>
             <template #cell-certificate="{ value }">
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <i
-                  class="az az-verified shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
+              <span
+                class="inline-flex min-w-0 items-center gap-(--spacing-xs)"
+                :data-empty="value ? null : ''"
+              >
+                <OutcomeIcon
+                  :severity="value ? 'success' : 'neutral'"
+                  size="small"
+                  :aria-label="value ? copy.certificateVerified : undefined"
+                  :aria-hidden="value ? undefined : 'true'"
                 />
-                <span class="min-w-0 truncate">{{ value }}</span>
+                <span class="min-w-0 truncate in-data-[empty]:text-(--text-muted)">{{
+                  value || copy.noCertificate
+                }}</span>
               </span>
             </template>
             <template #cell-actions="{ row }">
@@ -103,13 +113,13 @@
                 </DropdownMenu.Group>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
-                    value="delete"
-                    :label="copy.delete"
+                    value="remove"
+                    :label="copy.remove"
                     severity="danger"
                   >
                     <template #leading
                       ><i
-                        class="az az-trash"
+                        class="az az-circle-minus"
                         aria-hidden="true"
                     /></template>
                   </DropdownMenu.Item>
@@ -131,6 +141,7 @@
               size="medium"
               icon="az az-plus"
               :disabled="saving"
+              @click="(event: MouseEvent) => emit('add', event)"
             />
           </div>
         </div>

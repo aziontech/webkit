@@ -172,7 +172,7 @@ test('create --template app carries the console pages, their blocks and the mani
   for (const file of [
     'src/pages/console-shell-page.vue',
     'src/pages/table-view-page.vue',
-    'src/blocks/table-view.vue',
+    'src/blocks/view-table.vue',
     'src/lib/store.ts'
   ]) {
     assert.ok(existsSync(join(target, file)), file)

@@ -6,26 +6,39 @@
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
-  import { HOME_COPY, type HomeCopy, metricCopy } from './dashboard-home.home-copy'
-  import { homeMetricDefinitions } from './dashboard-home.home-metrics'
+  import { HOME_COPY, type HomeCopy } from './dashboard-home.home-copy'
+  import { homeMetricTiles, MAX_HOME_TILES } from './dashboard-home.home-metrics'
   import {
+    sampleApplications,
     sampleDomains,
     sampleMetrics,
-    sampleProjects,
     sampleRecents,
-    sampleResources,
-    sampleUserName
+    sampleUserName,
+    sampleWorkloads
   } from './dashboard-home.sample'
   import HomeFirstAccess from './dashboard-home-home-first-access.vue'
   import HomePanels from './dashboard-home-home-panels.vue'
   import HomeUsageBand from './dashboard-home-home-usage-band.vue'
 
-  /** The four tiles of the usage band, in the order they render. */
+  /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
   export type HomeDashboardMetricId =
     | 'data-transferred'
     | 'requests-per-second'
     | 'bandwidth-saving'
     | 'data-offload'
+    | (string & {})
+
+  /** The fixed part of one usage tile: what it measures, not its figure. */
+  export interface HomeDashboardTile {
+    /** The key its figure goes under in metrics. */
+    id: HomeDashboardMetricId
+    /** The tile label, in sentence case. */
+    label: string
+    /** The unit after the figure. */
+    unit: string
+    /** One sentence that defines the figure, shown in the tile's Hint. */
+    hint: string
+  }
 
   /** The measured part of one usage tile. */
   export interface HomeDashboardMetric {
@@ -48,10 +61,8 @@
     href: string
     /** The kind of resource, shown before the name in Recents. */
     typeLabel?: string
-    /** Icon class of the project preset, shown before the name in Projects. */
-    presetIcon?: string
-    /** Name of the project preset, the icon's title. */
-    presetLabel?: string
+    /** Icon class of the resource's product, shown before the name. Left out, the panel's product icon renders. The Recents panel always shows its history icon. */
+    icon?: string
   }
 
   /** The availability answer for a domain the reader typed. */
@@ -70,20 +81,24 @@
     userName?: string
     /** Time-of-day greeting before the name. */
     greeting?: string
+    /** The usage band tiles, in order: four or five. Left out, Data transferred, Requests per second, Bandwidth saving and Data offload; tiles past the fifth are not drawn. */
+    tiles?: HomeDashboardTile[]
     /** The usage band figures. Left out, the sample renders. */
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
-    /** Rows of the Projects panel; null hides the panel when the app has no source for it. */
-    projects?: HomeDashboardResource[] | null
-    /** Rows of the Resources panel; null hides the panel when the app has no source for it. */
-    resources?: HomeDashboardResource[] | null
+    /** Rows of the Workloads panel; null hides the panel when the app has no source for it. */
+    workloads?: HomeDashboardResource[] | null
+    /** Rows of the Applications panel; null hides the panel when the app has no source for it. */
+    applications?: HomeDashboardResource[] | null
     /** Rows of the Domains panel; null hides the panel when the app has no source for it. */
     domains?: HomeDashboardResource[] | null
     /** Rows of the Recents panel, most recent first; null hides the panel when the app has no source for it. */
     recents?: HomeDashboardResource[] | null
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
     /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
     agentConnection?: AgentSetupCardConnection
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
@@ -97,13 +112,15 @@
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
     greeting: '',
+    tiles: undefined,
     metrics: undefined,
     comparison: '',
-    projects: undefined,
-    resources: undefined,
+    workloads: undefined,
+    applications: undefined,
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    checkingDomain: false,
     agentConnection: undefined,
     loading: false,
     error: '',
@@ -113,7 +130,7 @@
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
     'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
@@ -122,13 +139,18 @@
   /** Whether the agent setup card shows (v-model:agent-setup); Dismiss sets it to false, so persist it (the `ui.onboarding` preference). */
   const agentSetup = defineModel<boolean>('agentSetup', { default: true })
 
-  type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
+  defineSlots<{
+    /** A page section under the resource panels, such as a traffic dashboard. Filled, Home scrolls as one page instead of fitting the viewport. */
+    default(): unknown
+  }>()
 
-  const panelDefinitions: { key: PanelKey; path: string; recent: boolean; marked: boolean }[] = [
-    { key: 'projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', path: '', recent: false, marked: false },
-    { key: 'recents', path: '', recent: true, marked: false }
+  type PanelKey = 'workloads' | 'applications' | 'domains' | 'recents'
+
+  const panelDefinitions: { key: PanelKey; path: string; recent: boolean; icon: string }[] = [
+    { key: 'workloads', path: '/workloads', recent: false, icon: 'az az-workloads' },
+    { key: 'applications', path: '/applications', recent: false, icon: 'az az-applications' },
+    { key: 'domains', path: '', recent: false, icon: 'az az-domains' },
+    { key: 'recents', path: '', recent: true, icon: 'az az-history' }
   ]
 
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
@@ -143,9 +165,8 @@
   const comparisonText = computed(() => props.comparison || copy.value.comparison)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
-    homeMetricDefinitions.map((definition) => ({
+    (props.tiles ?? homeMetricTiles(copy.value)).slice(0, MAX_HOME_TILES).map((definition) => ({
       ...definition,
-      ...metricCopy(copy.value, definition.id),
       ...(metricValues.value[definition.id] ?? { value: null, delta: null })
     }))
   )
@@ -156,8 +177,8 @@
   ) => (value === undefined ? fallback(value, sample, []) : value)
 
   const lists = computed<Record<PanelKey, HomeDashboardResource[] | null>>(() => ({
-    projects: listOf(props.projects, sampleProjects),
-    resources: listOf(props.resources, sampleResources),
+    workloads: listOf(props.workloads, sampleWorkloads),
+    applications: listOf(props.applications, sampleApplications),
     domains: listOf(props.domains, sampleDomains),
     recents: listOf(props.recents, sampleRecents)
   }))
@@ -201,8 +222,8 @@
     />
 
     <div
-      :data-agent-setup="agentSetup || null"
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1 xl:data-[agent-setup]:min-h-auto xl:data-[agent-setup]:flex-none"
+      :data-fit="$slots['default'] || agentSetup ? null : ''"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:data-[fit]:min-h-0 xl:data-[fit]:flex-1"
     >
       <AgentSetupCard
         v-model:open="agentSetup"
@@ -225,6 +246,13 @@
         :labels="labels"
       />
     </div>
+    <div
+      v-if="$slots['default']"
+      data-testid="dashboard-home__section"
+      class="layout-section-start min-w-0 shrink-0"
+    >
+      <slot />
+    </div>
   </div>
 
   <HomeFirstAccess
@@ -235,9 +263,10 @@
     :labels="labels"
     v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
     :agent-connection="agentConnection"
     @create-project="(event) => emit('create-project', event)"
-    @check-domain="(value) => emit('check-domain', value)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
     @copy-command="(event, agent) => emit('copy-command', event, agent)"
     @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"

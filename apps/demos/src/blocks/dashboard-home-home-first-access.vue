@@ -21,6 +21,8 @@
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight. */
+    checkingDomain?: boolean
     /** What the app knows about the coding agent's first call. */
     agentConnection?: AgentSetupCardConnection
     /** Copy that replaces the English defaults, key by key. */
@@ -29,13 +31,14 @@
 
   const props = withDefaults(defineProps<HomeFirstAccessProps>(), {
     domainAvailability: undefined,
+    checkingDomain: false,
     agentConnection: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
     'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
@@ -122,8 +125,9 @@
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
+                    :checking="checkingDomain"
                     :labels="labels"
-                    @check-domain="(value) => emit('check-domain', value)"
+                    @check-domain="(event, value) => emit('check-domain', event, value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />
                 </div>

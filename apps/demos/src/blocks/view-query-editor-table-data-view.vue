@@ -6,9 +6,10 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import SelectionBar from '@aziontech/ui/selection-bar'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
   import type { QueryEditorRow, QueryEditorTable } from './view-query-editor.types'
@@ -52,6 +53,13 @@
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+  const gridEl = ref<HTMLElement | null>(null)
+
+  const clearSelection = async () => {
+    selectedKeys.value = []
+    await nextTick()
+    gridEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
+  }
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref(props.defaultFilter)
@@ -82,6 +90,7 @@
         )
     )
   })
+  const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
   const dataColumns = computed<TableColumn[]>(() => [
     ...(props.table?.columns ?? []).map((column) => ({
       accessorKey: column.name,
@@ -148,29 +157,6 @@
     </div>
 
     <div
-      v-if="selectedKeys.length && !error"
-      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-    >
-      <span class="text-label-sm text-(--text-default)">{{
-        copy.selectedCount(selectedKeys.length)
-      }}</span>
-      <Button
-        :label="copy.clearSelection"
-        variant="ghost"
-        size="small"
-        @click="selectedKeys = []"
-      />
-      <div class="ms-auto flex items-center gap-(--spacing-xs)">
-        <Button
-          :label="copy.deleteSelectedRows(selectedKeys.length)"
-          variant="outline"
-          size="small"
-          icon="az az-trash"
-          @click="emit('delete-selected')"
-        />
-      </div>
-    </div>
-    <div
       v-if="error"
       class="p-(--spacing-md)"
     >
@@ -183,7 +169,9 @@
     </div>
     <div
       v-else
-      class="min-h-0 flex-1 overflow-auto"
+      ref="gridEl"
+      :data-empty="noRows || undefined"
+      class="min-h-0 flex-1 overflow-auto data-[empty]:flex data-[empty]:flex-col"
     >
       <DataTable
         v-model:selected-keys="selectedKeys"
@@ -300,5 +288,21 @@
         </template>
       </DataTable>
     </div>
+    <SelectionBar
+      v-if="selectedKeys.length && !error"
+      :count="selectedKeys.length"
+      :aria-label="copy.rowActionsAriaLabel"
+      @clear="clearSelection"
+    >
+      <template #actions>
+        <Button
+          :label="copy.deleteSelectedRows(selectedKeys.length)"
+          variant="outline"
+          size="small"
+          icon="az az-trash"
+          @click="emit('delete-selected')"
+        />
+      </template>
+    </SelectionBar>
   </div>
 </template>

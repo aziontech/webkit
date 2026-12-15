@@ -15,9 +15,9 @@ export const CHAT_DRAWER_COPY = {
     'The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses.',
   disclaimer:
     'The AI assistant can make mistakes. Check important information before you act on it.',
-  thinkingLevel: 'Thinking Level',
-  responseSpeed: 'Response speed',
-  ultracode: 'Ultracode',
+  effort: 'Effort',
+  effortDescription:
+    'More effort gives more complete answers, but takes longer and uses your limits faster.',
   chooseProject: 'Choose project',
 
   reconnecting: 'Reconnecting',

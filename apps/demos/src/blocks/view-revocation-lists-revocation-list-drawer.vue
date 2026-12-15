@@ -15,13 +15,13 @@
   import Textarea from '@aziontech/ui/textarea'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { parsePemRevocationList } from '@aziontech/ui/utils/pem'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -99,7 +99,7 @@
       : {}
   )
 
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     enabled: () => open.value && !props.loading
   })
@@ -111,7 +111,7 @@
       Object.assign(form, blank())
       submitted.value = false
       uploadError.value = ''
-      nextTick(() => guard.commit())
+      guard.commit()
     },
     { immediate: true }
   )
@@ -316,27 +316,26 @@
           </Button>
         </PanelFooter>
       </form>
+      <ConfirmDialog
+        data-block="view/view-revocation-lists"
+        v-bind="guard.dialogProps.value"
+      >
+        <template #actions>
+          <Button
+            :label="guard.labels.value.keepEditing"
+            variant="ghost"
+            size="medium"
+            data-autofocus
+            @click="guard.keepEditing"
+          />
+          <Button
+            :label="guard.labels.value.discard"
+            variant="danger"
+            size="medium"
+            @click="guard.discardAndLeave"
+          />
+        </template>
+      </ConfirmDialog>
     </DrawerContent>
   </Drawer>
-
-  <ConfirmDialog
-    data-block="view/view-revocation-lists"
-    v-bind="guard.dialogProps.value"
-  >
-    <template #actions>
-      <Button
-        :label="guard.labels.value.keepEditing"
-        variant="ghost"
-        size="medium"
-        data-autofocus
-        @click="guard.keepEditing"
-      />
-      <Button
-        :label="guard.labels.value.discard"
-        variant="danger"
-        size="medium"
-        @click="guard.discardAndLeave"
-      />
-    </template>
-  </ConfirmDialog>
 </template>

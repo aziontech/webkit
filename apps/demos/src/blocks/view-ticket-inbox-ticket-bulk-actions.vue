@@ -7,6 +7,7 @@
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import RadioGroup from '@aziontech/ui/radio-group'
+  import SelectionBar from '@aziontech/ui/selection-bar'
   import { computed, ref, watch } from 'vue'
 
   import { statusLabel } from './view-ticket-inbox.ticket-fields'
@@ -72,32 +73,25 @@
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
-    role="group"
+  <SelectionBar
+    :count="selectedCount"
     :aria-label="copy.bulkAriaLabel"
+    @clear="(event: MouseEvent) => emit('clear', event)"
   >
-    <span
-      class="text-label-sm text-(--text-default)"
-      role="status"
-      >{{ copy.selectedCount(selectedCount) }}</span
-    >
-    <Button
+    <template
       v-if="canSelectAll"
-      :label="copy.selectAll(totalCount)"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('select-all', event)"
-    />
-    <Button
-      :label="copy.clearSelection"
-      variant="ghost"
-      size="small"
-      @click="(event: MouseEvent) => emit('clear', event)"
-    />
-    <div class="ms-auto flex flex-wrap items-center gap-(--spacing-xs)">
+      #start
+    >
+      <Button
+        :label="copy.selectAll(totalCount)"
+        variant="ghost"
+        size="small"
+        @click="(event: MouseEvent) => emit('select-all', event)"
+      />
+    </template>
+    <template #actions>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('assign')"
       >
@@ -118,6 +112,7 @@
         >
           <template #leading>
             <Avatar
+              :src="agent.avatar"
               :label="agent.name"
               :alt="agent.name"
               :presence="agent.presence"
@@ -128,7 +123,7 @@
         </DropdownMenuItem>
       </DropdownMenuRoot>
       <DropdownMenuRoot
-        side="bottom"
+        side="top"
         align="end"
         @select="pick('status')"
       >
@@ -200,6 +195,6 @@
           />
         </template>
       </ConfirmDialog>
-    </div>
-  </div>
+    </template>
+  </SelectionBar>
 </template>

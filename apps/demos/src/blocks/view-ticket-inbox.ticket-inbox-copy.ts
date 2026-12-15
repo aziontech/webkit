@@ -49,9 +49,7 @@ export const TICKET_INBOX_COPY = {
   clearFilters: 'Clear filters',
 
   bulkAriaLabel: 'Bulk actions',
-  selectedCount: (count: number) => `${count} selected`,
   selectAll: (count: number) => `Select all ${count} tickets`,
-  clearSelection: 'Clear selection',
   assign: (count: number) => `Assign (${count})`,
   changeStatus: (count: number) => `Change status (${count})`,
   merge: (count: number) => `Merge (${count})`,

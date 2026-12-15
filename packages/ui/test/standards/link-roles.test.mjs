@@ -85,13 +85,7 @@ function findings() {
 
 const found = findings()
 
-const PENDING = new Set([
-  'apps/demos/src/blocks/detail-customer-customer-details-panel.vue',
-  'apps/demos/src/blocks/detail-environment-environment-summary-card.vue',
-  'apps/demos/src/blocks/resource-detail-resource-summary-card.vue',
-  'apps/demos/src/blocks/view-revocation-lists-revocation-list-facts.vue',
-  'apps/demos/src/pages/demo-index-page.vue',
-])
+const PENDING = new Set(['apps/demos/src/pages/demo-index-page.vue'])
 const pendingFindings = []
 const pending = (entries) => {
   pendingFindings.push(...entries)

@@ -1,20 +1,17 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import type { TableColumn } from '@aziontech/ui/data-table'
-  import DrawerContent from '@aziontech/ui/drawer-content'
-  import Drawer from '@aziontech/ui/drawer-root'
-  import DrawerTitle from '@aziontech/ui/drawer-title'
   import type { FilterMenuModel, FilterMenuValue } from '@aziontech/ui/filter-menu'
   import IconButton from '@aziontech/ui/icon-button'
-  import PanelHeader from '@aziontech/ui/panel-header'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import { useEventsExplorerColumns } from './view-events-explorer.use-events-explorer-columns'
   import { useEventsExplorerDocument } from './view-events-explorer.use-events-explorer-document'
+  import { useEventsExplorerFilter } from './view-events-explorer.use-events-explorer-filter'
   import { useEventsExplorerFormat } from './view-events-explorer.use-events-explorer-format'
   import {
     defaultFieldsWidth,
@@ -24,12 +21,12 @@
   import { useEventsExplorerSelection } from './view-events-explorer.use-events-explorer-selection'
   import { useEventsExplorerVolume } from './view-events-explorer.use-events-explorer-volume'
   import { useFieldsFold } from './view-events-explorer.use-fields-fold'
+  import DocumentPanel from './view-events-explorer-document-panel.vue'
+  import EventsError from './view-events-explorer-events-error.vue'
   import EventsTable from './view-events-explorer-events-table.vue'
   import EventsToolbar from './view-events-explorer-events-toolbar.vue'
   import FieldsPanel from './view-events-explorer-fields-panel.vue'
-  import FilterChips from './view-events-explorer-filter-chips.vue'
   import LogSummary from './view-events-explorer-log-summary.vue'
-  import EventDocument from './view-events-explorer-parts-event-document.vue'
 
   /** Severity of an event; it colors the level tag and stacks the volume chart. */
   export type EventsExplorerEventLevel = 'Error' | 'Warning' | 'Info' | 'Debug'
@@ -109,6 +106,9 @@
     avgRequestTimeMs: number | null
   }
 
+  /** How the log reaches older events: numbered pages, or one growing list that loads more at its end. */
+  export type EventsExplorerPaging = 'pages' | 'more'
+
   /** Applied values per filter field; period holds the time range. */
   export type EventsExplorerFilters = FilterMenuModel
 
@@ -130,9 +130,9 @@
   export type EventsExplorerLabels = Partial<EventsExplorerCopy>
 
   export interface EventsExplorerProps {
-    /** The events. Left out, the sample renders. Filtered, searched and paged in the browser unless total is set. */
+    /** The events. Left out, the sample loads and renders. Filtered, searched and paged in the browser unless total is set. */
     events?: EventsExplorerEvent[]
-    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields. */
+    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields load. */
     fields?: EventsExplorerField[]
     /** The categories of the fields panel, in order. Left out, derived from the fields. */
     categories?: EventsExplorerFieldCategory[]
@@ -142,16 +142,18 @@
     summary?: EventsExplorerSummary
     /** Every event that matches on the server: events is then one page the server already filtered, and the pages follow page and pageSize. */
     total?: number
-    /** The moment relative periods end at. Left out, the sample clock. */
+    /** The moment relative periods end at. Left out, the real time, or the sample clock with the sample events. */
     now?: Date
-    /** More events exist after the last one; the table offers to load more. */
+    /** How the log reaches older events: `pages` shows the pagination footer (page and pageSize), `more` one growing list that emits load-more at its end (moreRows and loadingMore). Never both. */
+    paging?: EventsExplorerPaging
+    /** With paging more: more events exist after the last one; the table offers to load more. */
     moreRows?: boolean
-    /** The next events are loading. */
+    /** With paging more: the next events are loading. */
     loadingMore?: boolean
     /** A request is in flight: skeletons hold the numbers and the chart, and the table shows its loading rows. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the log. */
-    error?: string
+    /** Why the events could not load, a message or a typed API error: 401/403 shows a permission state, 404 a not-found state, anything else a danger alert with Retry in place of the log. */
+    error?: ResourceErrorInput
     /** IANA time zone the times, the chart and the period are written in. */
     timeZone?: string
     /** An extra test every event must pass besides the filters, such as a typed query. */
@@ -168,10 +170,11 @@
     summary: undefined,
     total: undefined,
     now: undefined,
+    paging: 'pages',
     moreRows: false,
     loadingMore: false,
     loading: false,
-    error: '',
+    error: undefined,
     timeZone: 'UTC',
     match: undefined,
     labels: () => ({})
@@ -210,8 +213,25 @@
 
   const format = useEventsExplorerFormat(() => props.timeZone, readCopy)
   const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format, readCopy)
-  const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
+  const { matchedEvents, eventFields, eventFieldCategories } = log
+  const {
+    query: filterQuery,
+    properties: filterProperties,
+    filtered: filterActive,
+    clear: clearFilters
+  } = useEventsExplorerFilter(
+    { filters, exclusions, search },
+    eventFields,
+    log.sourceEvents,
+    format,
+    readCopy
+  )
+  const customPeriodLabel = computed(() => {
+    const [period] = filters.value.period ?? []
+    return period && typeof period === 'object' ? format.formatPeriod(period) : ''
+  })
   const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
+  const busy = computed(() => props.loading || log.samplePending.value)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)
@@ -267,23 +287,16 @@
       >
         <EventsToolbar
           v-model:filters="filters"
-          v-model:search="search"
-          :menu-fields="menuFields"
+          v-model:query="filterQuery"
+          :properties="filterProperties"
+          :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
-          :loading="loading"
+          :loading="busy"
           :export-disabled="!tableEl"
-          :disabled="error !== ''"
+          :disabled="!!error"
           :labels="labels"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
-        />
-
-        <FilterChips
-          v-model:filters="filters"
-          :menu-fields="menuFields"
-          :exclusion-chips="exclusionChips"
-          :labels="labels"
-          @remove-exclusion="log.removeExclusion"
         />
       </slot>
     </header>
@@ -297,36 +310,55 @@
         :aria-label="copy.explorerAriaLabel"
         class="min-h-0 min-w-0 flex-1"
       >
+        <Resizable.Pane
+          v-if="showFieldsPanel"
+          v-model:basis="fieldsWidth"
+          v-model:open="fieldsOpen"
+          collapsible
+          :min="200"
+          :max="480"
+          :aria-label="copy.fieldsAriaLabel"
+        >
+          <FieldsPanel
+            v-model:filters="filters"
+            v-model:open="fieldsOpen"
+            :fields="eventFields"
+            :categories="eventFieldCategories"
+            :events="matchedEvents"
+            :shown-columns="shownColumns"
+            :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
+            :labels="labels"
+            @toggle-column="toggleColumn"
+          />
+        </Resizable.Pane>
+        <Resizable.Handle
+          v-if="showFieldsPanel && fieldsOpen"
+          key="fields-handle"
+          :aria-label="copy.resizeFieldsAriaLabel"
+        />
         <Resizable.Pane :aria-label="copy.eventsPaneAriaLabel">
           <div class="flex h-full min-h-0 min-w-0 flex-1">
-            <div
-              v-if="showFieldsPanel"
-              key="fields-panel"
-              class="contents [--sidebar-width:var(--container-2xs)]"
-            >
-              <FieldsPanel
-                v-model:filters="filters"
-                v-model:open="fieldsOpen"
-                v-model:width="fieldsWidth"
-                :fields="eventFields"
-                :categories="eventFieldCategories"
-                :events="matchedEvents"
-                :shown-columns="shownColumns"
-                :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
-                :labels="labels"
-                @toggle-column="toggleColumn"
-              />
-            </div>
-
             <div
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
-              <Alert
-                severity="danger"
-                :label="error"
-                :action-label="copy.retry"
-                @action="(event: MouseEvent) => emit('retry', event)"
+              <Tooltip
+                v-if="showFieldsPanel && !fieldsOpen"
+                :content="copy.showFieldsAriaLabel"
+                class="mb-(--spacing-sm) self-start"
+              >
+                <IconButton
+                  icon="az az-panel-left-open"
+                  variant="ghost"
+                  size="small"
+                  :aria-label="copy.showFieldsAriaLabel"
+                  @click="fieldsOpen = true"
+                />
+              </Tooltip>
+              <EventsError
+                :error="error"
+                :labels="labels"
+                @retry="(event: MouseEvent) => emit('retry', event)"
               />
             </div>
             <div
@@ -334,7 +366,7 @@
               class="flex min-w-0 flex-1 flex-col overflow-hidden"
             >
               <LogSummary
-                :loading="loading"
+                :loading="busy"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
@@ -343,7 +375,25 @@
                 :format-label="format.formatEventClock"
                 :chart-label="volume.chartLabel.value"
                 @select-range="volume.selectVolume"
-              />
+              >
+                <template
+                  v-if="showFieldsPanel"
+                  #leading
+                >
+                  <Tooltip
+                    :content="fieldsOpen ? copy.hideFieldsAriaLabel : copy.showFieldsAriaLabel"
+                  >
+                    <IconButton
+                      :icon="fieldsOpen ? 'az az-panel-left-close' : 'az az-panel-left-open'"
+                      variant="ghost"
+                      size="small"
+                      :aria-label="fieldsOpen ? copy.hideFieldsAriaLabel : copy.showFieldsAriaLabel"
+                      :aria-pressed="fieldsOpen"
+                      @click="fieldsOpen = !fieldsOpen"
+                    />
+                  </Tooltip>
+                </template>
+              </LogSummary>
 
               <EventsTable
                 ref="tableEl"
@@ -356,22 +406,24 @@
                 :selected-key="selectedKey"
                 :compact="compactLog"
                 :total="total"
+                :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
-                :loading="loading"
+                :loading="busy"
                 :no-traffic="noTraffic"
-                :searching="Boolean(search.trim())"
+                :filtered="filterActive"
                 :format-clock="format.formatEventClockSeconds"
                 :labels="labels"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
-                @clear-search="search = ''"
+                @clear-filters="clearFilters"
               />
             </div>
           </div>
         </Resizable.Pane>
         <Resizable.Handle
           v-if="documentPaneExpanded"
+          key="document-handle"
           :aria-label="copy.resizeDocumentAriaLabel"
         />
         <Resizable.Pane
@@ -382,82 +434,16 @@
           :max="512"
           :aria-label="copy.documentPaneAriaLabel"
         >
-          <aside
-            :inert="!documentPaneExpanded"
-            aria-labelledby="event-document-title"
-            class="flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)"
-          >
-            <div
-              class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-            >
-              <h2
-                id="event-document-title"
-                class="min-w-0 truncate text-title-sm text-(--text-default)"
-              >
-                {{ copy.documentTitle }}
-              </h2>
-              <Tooltip :content="copy.close">
-                <IconButton
-                  icon="az az-x"
-                  variant="ghost"
-                  size="small"
-                  :aria-label="copy.closeDocumentAriaLabel"
-                  @click="closeDocument"
-                />
-              </Tooltip>
-            </div>
-            <div class="min-h-0 flex-1 overflow-y-auto">
-              <div
-                v-if="documentEvent"
-                class="min-w-0"
-              >
-                <EventDocument
-                  v-model:trace-view="traceView"
-                  :event="documentEvent"
-                  :fields="documentFields"
-                  :rows="documentRows"
-                  :tabs="documentTabs"
-                  :labels="labels"
-                >
-                  <template
-                    v-if="$slots['document-fields']"
-                    #document-fields="fieldsSlot"
-                  >
-                    <slot
-                      name="document-fields"
-                      v-bind="fieldsSlot"
-                    />
-                  </template>
-                </EventDocument>
-              </div>
-            </div>
-          </aside>
-        </Resizable.Pane>
-      </Resizable>
-    </section>
-
-    <Drawer
-      v-model:open="documentDrawerOpen"
-      size="large"
-      side="end"
-    >
-      <DrawerContent>
-        <PanelHeader class="w-full">
-          <DrawerTitle>{{ copy.documentTitle }}</DrawerTitle>
-        </PanelHeader>
-        <div
-          class="min-h-0 flex-1 overflow-auto outline-none"
-          tabindex="-1"
-          data-autofocus
-        >
-          <EventDocument
-            v-if="documentEvent"
+          <DocumentPanel
             v-model:trace-view="traceView"
+            variant="pane"
+            :collapsed="!documentPaneExpanded"
             :event="documentEvent"
             :fields="documentFields"
             :rows="documentRows"
             :tabs="documentTabs"
             :labels="labels"
+            @close="closeDocument"
           >
             <template
               v-if="$slots['document-fields']"
@@ -468,9 +454,30 @@
                 v-bind="fieldsSlot"
               />
             </template>
-          </EventDocument>
-        </div>
-      </DrawerContent>
-    </Drawer>
+          </DocumentPanel>
+        </Resizable.Pane>
+      </Resizable>
+    </section>
+
+    <DocumentPanel
+      v-model:open="documentDrawerOpen"
+      v-model:trace-view="traceView"
+      variant="drawer"
+      :event="documentEvent"
+      :fields="documentFields"
+      :rows="documentRows"
+      :tabs="documentTabs"
+      :labels="labels"
+    >
+      <template
+        v-if="$slots['document-fields']"
+        #document-fields="fieldsSlot"
+      >
+        <slot
+          name="document-fields"
+          v-bind="fieldsSlot"
+        />
+      </template>
+    </DocumentPanel>
   </div>
 </template>

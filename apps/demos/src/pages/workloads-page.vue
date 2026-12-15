@@ -2,25 +2,18 @@
   import { toast } from '@aziontech/ui/toast'
   import { useRouter } from 'vue-router'
 
-  import TableView, { type TableViewLabels, type TableViewResource } from '../blocks/table-view.vue'
+  import TableView, {
+    type TableViewLabels,
+    type TableViewNoun,
+    type TableViewResource
+  } from '../blocks/view-table.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { deleteResource, resources } from '../lib/store'
 
+  const NOUN: TableViewNoun = { singular: 'workload', plural: 'workloads' }
   const LABELS: TableViewLabels = {
-    title: 'Workloads',
-    description: 'The workloads that serve your domains, and where each one stands.',
-    createResource: 'Create workload',
-    filterResources: 'Filter workloads',
     loadError: 'The workloads could not load.',
-    resourceDestination: 'Workloads',
-    resourceNoun: 'workload',
-    emptyTitle: 'No workloads yet',
-    emptyDescription: 'Create a workload to start serving traffic on your domains.',
-    noMatchTitle: 'No matching workloads',
-    noMatchDescription: 'No workload matches these filters.',
-    deleteTitle: 'Delete workload',
-    deleteConfirm: 'Delete workload',
-    deleteConsequence: 'The selected workload will be deleted, along with its domains and settings.'
+    emptyDescription: () => 'Create a workload to start serving traffic on your domains.'
   }
 
   const router = useRouter()
@@ -37,13 +30,17 @@
 
   const onDelete = (_event: Event, resource: TableViewResource) => {
     deleteResource(resource.id)
-    toast.success(`${resource.name} was deleted.`, { closable: true })
+    toast.success(`${resource.name} deleted.`, { closable: true })
   }
 </script>
 
 <template>
   <TableView
     :resources="resources"
+    title="Workloads"
+    description="The workloads that serve your domains, and where each one stands."
+    :noun="NOUN"
+    base-path="/app/resources"
     :loading="loading"
     :labels="LABELS"
     @create="router.push('/app/resources/new')"

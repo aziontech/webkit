@@ -163,7 +163,7 @@
       ]
       addingCard.value = false
       addCardOpen.value = false
-      toast.success(`${brand} ending in ${last4} was added.`, { closable: true })
+      toast.success(`${brand} ending in ${last4} added.`, { closable: true })
     }, 700)
   }
 </script>

@@ -21,7 +21,7 @@
   const now = new Date(sampleReferenceTime)
 
   const downloadPem = (list: RevocationList) =>
-    toast.success(`${downloadRevocationList(list)} was downloaded.`, { closable: true })
+    toast.success(`${downloadRevocationList(list)} downloaded.`, { closable: true })
 
   const loading = ref(false)
   const saving = ref(false)
@@ -43,7 +43,7 @@
   const onCreate = (_event: Event, values: RevocationListValues) =>
     after(saving, () => {
       createRevocationList(values)
-      toast.success(`${values.name} was created.`, { closable: true })
+      toast.success(`${values.name} created.`, { closable: true })
     })
 
   const onReplace = (
@@ -58,7 +58,7 @@
   const onDelete = (_event: Event, list: RevocationList) =>
     after(deleting, () => {
       deleteRevocationList(list.id)
-      toast.success(`${list.name} was deleted.`, { closable: true })
+      toast.success(`${list.name} deleted.`, { closable: true })
     })
 
   const onRowAction = (

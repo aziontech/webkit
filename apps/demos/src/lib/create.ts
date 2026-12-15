@@ -1,7 +1,7 @@
 import type { DeployTemplateTemplate } from '../blocks/create-deploy-template.vue'
 import { sampleRepositories, sampleTemplates } from '../blocks/create-hub.sample'
 import type { CreateHubRepository, CreateHubTemplate } from '../blocks/create-hub.vue'
-import { sampleProjects } from '../blocks/dashboard-home.sample'
+import { sampleApplications, sampleWorkloads } from '../blocks/dashboard-home.sample'
 import type { HomeDashboardResource } from '../blocks/dashboard-home.vue'
 
 export function findTemplate(slug: unknown): CreateHubTemplate | undefined {
@@ -40,5 +40,5 @@ export function repositoryToDeploy(repository: CreateHubRepository): DeployTempl
 }
 
 export function findProject(id: unknown): HomeDashboardResource | undefined {
-  return sampleProjects.find((project) => project.id === String(id))
+  return [...sampleWorkloads, ...sampleApplications].find((project) => project.id === String(id))
 }

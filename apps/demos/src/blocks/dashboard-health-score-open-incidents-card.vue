@@ -90,9 +90,9 @@
             />
           </Item.Media>
           <Item.Content>
-            <Item.Title>{{ incident.name }} · {{ incident.cause }}</Item.Title>
+            <Item.Title>{{ incident.name }}: {{ incident.cause }}</Item.Title>
             <Item.Description>
-              {{ incident.scope }} · {{ copy.incidentImpact(incident.devices, incident.share) }} ·
+              {{ incident.scope }}, {{ copy.incidentImpact(incident.devices, incident.share) }}.
               {{ copy.opened }}
               <time :datetime="incident.opened">{{ incident.openedLabel }}</time>
             </Item.Description>

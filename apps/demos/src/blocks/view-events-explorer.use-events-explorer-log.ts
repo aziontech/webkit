@@ -1,5 +1,5 @@
-import type { FilterMenuField, FilterMenuValue } from '@aziontech/ui/filter-menu'
-import { computed, type ComputedRef, type Ref, watch } from 'vue'
+import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
+import { computed, type ComputedRef, type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 
 import {
   eventLevelOptions,
@@ -13,7 +13,6 @@ import {
   searchEvents
 } from './view-events-explorer.event-log'
 import type { EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
-import { sampleCategories, sampleEvents, sampleFields, sampleNow } from './view-events-explorer.sample'
 import type { UseEventsExplorerFormatReturn } from './view-events-explorer.use-events-explorer-format'
 import type {
   EventsExplorerEvent,
@@ -35,20 +34,6 @@ export interface EventsExplorerLogModels {
   page: Ref<number>
 }
 
-/** One exclusion as its chip writes it. */
-export interface EventsExplorerExclusionChip {
-  /** Stable key of the chip. */
-  key: string
-  /** Id of the field. */
-  id: string
-  /** The excluded value. */
-  value: FilterMenuValue
-  /** Label of the field. */
-  label: string
-  /** The value as written. */
-  text: string
-}
-
 /** The events, the fields and the filters of the log. */
 export interface UseEventsExplorerLogReturn {
   /** The moment relative periods end at. */
@@ -63,25 +48,36 @@ export interface UseEventsExplorerLogReturn {
   optionalFields: ComputedRef<EventsExplorerField[]>
   /** Finds a field by id. */
   eventField: (id: string) => EventsExplorerField | undefined
+  /** The sample is still loading; the block shows its loading state meanwhile. */
+  samplePending: ComputedRef<boolean>
   /** The events given, or the sample. */
   sourceEvents: ComputedRef<EventsExplorerEvent[]>
   /** The events that match the filters, the exclusions, the match test and the search. */
   matchedEvents: ComputedRef<EventRow[]>
-  /** The fields of the filter menu. */
-  menuFields: ComputedRef<FilterMenuField[]>
-  /** One chip per exclusion. */
-  exclusionChips: ComputedRef<EventsExplorerExclusionChip[]>
-  /** Removes one exclusion. */
-  removeExclusion: (id: string, value: FilterMenuValue) => void
   /** The server pages the events. */
   serverMode: ComputedRef<boolean>
 }
 
-const fieldsOf = (props: EventsExplorerProps) => {
-  const eventFields = computed(() => props.fields ?? sampleFields)
+type Sample = typeof import('./view-events-explorer.sample')
+
+const sampleOf = (props: EventsExplorerProps) => {
+  const sample = shallowRef<Sample>()
+  if (props.events === undefined || props.fields === undefined)
+    import('./view-events-explorer.sample').then((module) => (sample.value = module))
+  const samplePending = computed(() => props.events === undefined && !sample.value)
+  const mountedAt = new Date()
+  const nowDate = computed(
+    () =>
+      props.now ?? (props.events === undefined ? sample.value?.sampleNow : undefined) ?? mountedAt
+  )
+  return { sample, samplePending, nowDate }
+}
+
+const fieldsOf = (props: EventsExplorerProps, sample: ShallowRef<Sample | undefined>) => {
+  const eventFields = computed(() => props.fields ?? sample.value?.sampleFields ?? [])
   const eventFieldCategories = computed<EventsExplorerFieldCategory[]>(() => {
     if (props.categories) return props.categories
-    if (!props.fields) return sampleCategories
+    if (!props.fields) return sample.value?.sampleCategories ?? []
     const ids = [...new Set(props.fields.map((field) => field.category ?? ''))].filter(Boolean)
     return ids.map((category) => ({ label: category, id: category }))
   })
@@ -154,56 +150,18 @@ const filterFieldsOf = (
     })
   ])
 
-  const menuFields = computed<FilterMenuField[]>(() =>
-    filterFields.value.map((field) => ({
-      label: field.label,
-      id: field.id,
-      type: field.kind === 'range' ? 'date' : 'multiple',
-      options: (field.options ?? [])
-        .filter((option) => !option.custom)
-        .map((option) => ({ value: option.value as string | number, label: option.label }))
-    }))
-  )
-
-  return { filterFields, menuFields }
-}
-
-const exclusionsOf = (
-  exclusions: Ref<EventsExplorerFilters>,
-  eventField: (id: string) => EventsExplorerField | undefined,
-  format: UseEventsExplorerFormatReturn
-) => {
-  const exclusionChips = computed(() =>
-    Object.entries(exclusions.value).flatMap(([id, values]) => {
-      const field = eventField(id)
-      return values.map((value) => ({
-        key: `${id}:${String(value)}`,
-        id,
-        value,
-        label: field?.label ?? id,
-        text: format.formatEventValue(field, value)
-      }))
-    })
-  )
-
-  const removeExclusion = (id: string, value: FilterMenuValue) => {
-    exclusions.value = {
-      ...exclusions.value,
-      [id]: (exclusions.value[id] ?? []).filter((item) => item !== value)
-    }
-  }
-
-  return { exclusionChips, removeExclusion }
+  return { filterFields }
 }
 
 const rowsOf = (
   props: EventsExplorerProps,
   format: UseEventsExplorerFormatReturn,
+  sample: ShallowRef<Sample | undefined>,
   copy: () => EventsExplorerCopy
 ) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(
-    () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+    () => props.events ?? (props.loading || props.error ? [] : (sample.value?.sampleEvents ?? []))
   )
   const eventRows = computed<EventRow[]>(() => {
     const sources = eventSourcesOf(copy())
@@ -223,20 +181,13 @@ export function useEventsExplorerLog(
   copy: () => EventsExplorerCopy
 ): UseEventsExplorerLogReturn {
   const { filters, exclusions, search, page } = models
-  const nowDate = computed(() => props.now ?? sampleNow)
-  const fields = fieldsOf(props)
+  const { sample, samplePending, nowDate } = sampleOf(props)
+  const fields = fieldsOf(props, sample)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, copy)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, sample, copy)
 
-  const { filterFields, menuFields } = filterFieldsOf(
-    filters,
-    eventRows,
-    eventField,
-    nowDate,
-    format,
-    copy
-  )
+  const { filterFields } = filterFieldsOf(filters, eventRows, eventField, nowDate, format, copy)
 
   const passesFilters = (event: EventRow) =>
     filterFields.value.every((field) => {
@@ -256,8 +207,6 @@ export function useEventsExplorerLog(
     )
   )
 
-  const { exclusionChips, removeExclusion } = exclusionsOf(exclusions, eventField, format)
-
   watch([filters, exclusions], () => {
     page.value = 1
   })
@@ -274,12 +223,10 @@ export function useEventsExplorerLog(
 
   return {
     nowDate,
+    samplePending,
     ...fields,
     sourceEvents,
     matchedEvents,
-    menuFields,
-    exclusionChips,
-    removeExclusion,
     serverMode
   }
 }

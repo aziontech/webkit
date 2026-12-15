@@ -27,10 +27,10 @@
     saving: boolean
     /** The narrow layout. */
     narrow: boolean
-    /** The search text. */
-    search: string
-    /** A search narrows the list. */
+    /** A filter narrows the list. */
     searching: boolean
+    /** No phase has a rule: the card grows to fill the page. */
+    empty?: boolean
     /** The rules cannot change: no order controls, no switches, no edit or add. */
     readonly: boolean
     /** Moving rules within their phase. */
@@ -41,13 +41,16 @@
     labels?: Partial<RuleListCopy>
   }
 
-  const props = withDefaults(defineProps<RulePhasesCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<RulePhasesCardProps>(), {
+    empty: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
     create: [event: MouseEvent, phase: RuleListPhase]
     'set-active': [rule: RuleListRule, value: boolean]
-    'clear-search': []
+    'clear-filters': []
   }>()
 
   /** The phases that are open, by value. */
@@ -58,88 +61,109 @@
 </script>
 
 <template>
-  <Card :padded="false">
-    <template #default>
-      <Accordion
-        v-model="openPhases"
-        type="multiple"
-        size="large"
-        icon-position="leading"
-      >
-        <Accordion.Item
-          v-for="group in groups"
-          :key="group.value"
-          :value="group.value"
+  <section
+    :data-empty="empty || undefined"
+    class="flex min-h-0 flex-col data-[empty]:flex-1"
+  >
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
+      <template #default>
+        <Accordion
+          v-model="openPhases"
+          type="multiple"
+          size="large"
+          icon-position="leading"
+          class="flex-1"
         >
-          <Accordion.Trigger :heading-level="2">
-            <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-              <span class="truncate">{{ copy.phaseTitle(group.label) }}</span>
-              <span
-                class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
-                :data-loading="loading || null"
-                :data-testid="`rule-list__count-${group.value}`"
-              >
-                <Skeleton
-                  v-if="loading"
-                  width="var(--size-12)"
-                  height="var(--size-3)"
-                />
-                <span class="in-data-[loading]:sr-only">{{
-                  phaseCount(group.items.length, group.total, searching, copy, loading)
-                }}</span>
-              </span>
-            </span>
-          </Accordion.Trigger>
-          <Accordion.Content :padded="false">
-            <div>
-              <RulePhaseTable
-                v-if="loading || group.total"
-                :group="group"
-                :columns="columns"
-                :loading="loading"
-                :saving="saving"
-                :narrow="narrow"
-                :search="search"
-                :readonly="readonly"
-                :reorder="reorder"
-                :positioning="positioning"
-                :labels="labels"
-                @edit="(event, rule) => emit('edit', event, rule)"
-                @set-active="(rule, value) => emit('set-active', rule, value)"
-                @clear-search="emit('clear-search')"
-              />
-              <EmptyState
-                v-else
-                :heading-level="3"
-                size="small"
-                :title="
-                  readonly
-                    ? copy.phaseEmptyReadonlyTitle(phaseNoun(group.value, copy))
-                    : copy.phaseEmptyTitle(phaseNoun(group.value, copy))
-                "
-                :description="
-                  readonly
-                    ? copy.phaseEmptyReadonlyDescription(phaseNoun(group.value, copy))
-                    : copy.phaseEmptyDescription(phaseNoun(group.value, copy), subjectName)
-                "
-              >
-                <template
-                  v-if="!readonly"
-                  #actions
+          <Accordion.Item
+            v-for="group in groups"
+            :key="group.value"
+            :value="group.value"
+            class="flex-1"
+          >
+            <Accordion.Trigger :heading-level="2">
+              <span class="flex min-w-0 items-center gap-(--spacing-sm)">
+                <span class="truncate">{{ copy.phaseTitle(group.label) }}</span>
+                <span
+                  class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
+                  :data-loading="loading || null"
+                  :data-testid="`rule-list__count-${group.value}`"
                 >
-                  <Button
-                    :label="copy.addRule"
-                    icon="az az-plus"
-                    variant="outline"
-                    size="medium"
-                    @click="(event: MouseEvent) => emit('create', event, group.value)"
+                  <Skeleton
+                    v-if="loading"
+                    width="var(--size-12)"
+                    height="var(--size-3)"
                   />
-                </template>
-              </EmptyState>
-            </div>
-          </Accordion.Content>
-        </Accordion.Item>
-      </Accordion>
-    </template>
-  </Card>
+                  <span class="in-data-[loading]:sr-only">{{
+                    phaseCount(group.items.length, group.total, searching, copy, loading)
+                  }}</span>
+                </span>
+              </span>
+            </Accordion.Trigger>
+            <Accordion.Content
+              key="phase-table"
+              v-if="loading || group.total"
+              :padded="false"
+            >
+              <div>
+                <RulePhaseTable
+                  :group="group"
+                  :columns="columns"
+                  :loading="loading"
+                  :saving="saving"
+                  :narrow="narrow"
+                  :filtered="searching"
+                  :readonly="readonly"
+                  :reorder="reorder"
+                  :positioning="positioning"
+                  :labels="labels"
+                  @edit="(event, rule) => emit('edit', event, rule)"
+                  @set-active="(rule, value) => emit('set-active', rule, value)"
+                  @clear-filters="emit('clear-filters')"
+                />
+              </div>
+            </Accordion.Content>
+            <Accordion.Content
+              key="phase-empty"
+              v-else
+              :padded="false"
+              class="flex-1"
+            >
+              <div class="flex h-full flex-col justify-center">
+                <EmptyState
+                  :heading-level="3"
+                  size="small"
+                  :title="
+                    readonly
+                      ? copy.phaseEmptyReadonlyTitle(phaseNoun(group.value, copy))
+                      : copy.phaseEmptyTitle(phaseNoun(group.value, copy))
+                  "
+                  :description="
+                    readonly
+                      ? copy.phaseEmptyReadonlyDescription(phaseNoun(group.value, copy))
+                      : copy.phaseEmptyDescription(phaseNoun(group.value, copy), subjectName)
+                  "
+                >
+                  <template
+                    v-if="!readonly"
+                    #actions
+                  >
+                    <Button
+                      :label="copy.addRule"
+                      icon="az az-plus"
+                      variant="outline"
+                      size="medium"
+                      @click="(event: MouseEvent) => emit('create', event, group.value)"
+                    />
+                  </template>
+                </EmptyState>
+              </div>
+            </Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
+      </template>
+    </Card>
+  </section>
 </template>

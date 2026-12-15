@@ -20,7 +20,7 @@
     setTimeout(() => {
       addDomain(values.domain)
       saving.value = false
-      toast.success(`${values.domain} was added.`, { closable: true })
+      toast.success(`${values.domain} added.`, { closable: true })
       router.push('/app/domains')
     }, 600)
   }

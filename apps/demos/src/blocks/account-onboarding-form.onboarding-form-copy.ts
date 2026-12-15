@@ -2,6 +2,7 @@ export const ONBOARDING_FORM_COPY = {
   headerLabel: 'Console',
   homeLabel: 'Azion home',
   documentation: 'Documentation',
+  cancelSetup: 'Cancel setup',
 
   heading: 'Set up your organization',
   createOrganization: 'Create organization',

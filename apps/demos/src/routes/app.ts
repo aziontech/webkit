@@ -801,6 +801,11 @@ const routes: RouteRecordRaw[] = [
   { path: '/home', redirect: '/app' },
   ...CONSOLE_SEGMENTS.map(shortPath),
   { path: '/tickets', redirect: '/app/support' },
+  { path: '/activity', redirect: '/app/settings/activity' },
+  {
+    path: '/customers/:id',
+    redirect: (to) => `/app/support/customers/${String(to.params.id)}`
+  },
   { path: '/tickets/:id', redirect: (to) => `/app/support/tickets/${String(to.params.id)}` }
 ]
 

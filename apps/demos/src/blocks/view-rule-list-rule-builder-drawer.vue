@@ -17,12 +17,13 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import {
     builderPhasesOf,
@@ -40,6 +41,7 @@
   import type { RuleListPhase } from './view-rule-list.vue'
   import RuleBehaviorsCard from './view-rule-list-rule-behaviors-card.vue'
   import RuleCriteriaEditor from './view-rule-list-rule-criteria-editor.vue'
+  import RuleListLeaveDialog from './view-rule-list-rule-list-leave-dialog.vue'
 
   export interface RuleBuilderDrawerProps {
     /** The rule being edited, or nothing for a new one. */
@@ -101,6 +103,23 @@
     },
     copy
   )
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  watch(open, (isOpen) => {
+    if (isOpen) nextTick(() => guard.commit())
+  })
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (before && !now && !props.saveError) guard.commit()
+    }
+  )
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await guard.confirmLeave()) open.value = false
+  }
   const behaviorList = useRuleBehaviors(form, newBehavior, () => lookup.value)
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => lookup.value.variablesFor(form.phase))
@@ -119,9 +138,10 @@
 <template>
   <Drawer
     data-block="view/view-rule-list"
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -284,7 +304,7 @@
             variant="outline"
             size="medium"
             :disabled="submitting"
-            @click="open = false"
+            @click="requestOpen(false)"
           />
           <Button
             variant="primary"
@@ -303,6 +323,7 @@
           </Button>
         </PanelFooter>
       </form>
+      <RuleListLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>

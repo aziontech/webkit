@@ -13,7 +13,7 @@
     defineProps<{
       /** Icon-only controls with tooltips, for a compact header. */
       compact?: boolean
-      /** Where Create links when it has no menu. */
+      /** Where Create links when it has no menu; empty keeps it a button that only emits `create`. */
       createHref?: string
       /** Where Agent links; empty leaves Agent out. */
       agentHref?: string
@@ -32,7 +32,8 @@
   )
 
   const emit = defineEmits<{
-    'create-select': [event: MouseEvent | KeyboardEvent, value: string | number]
+    create: [event: MouseEvent | KeyboardEvent]
+    'create-select': [event: MouseEvent | KeyboardEvent, value: string]
   }>()
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
@@ -42,7 +43,7 @@
 <template>
   <DropdownMenu
     v-if="hasMenu"
-    @select="(event, value) => emit('create-select', event, value)"
+    @select="(event, value) => emit('create-select', event, String(value))"
   >
     <DropdownMenu.Trigger>
       <IconButton
@@ -88,7 +89,8 @@
         variant="primary"
         size="medium"
         :aria-label="copy.create"
-        :href="createHref"
+        :href="createHref || undefined"
+        @click="(event: MouseEvent) => emit('create', event)"
       />
     </Tooltip>
   </template>
@@ -98,7 +100,8 @@
     variant="primary"
     size="medium"
     icon="az az-circle-plus"
-    :href="createHref"
+    :href="createHref || undefined"
+    @click="(event: MouseEvent) => emit('create', event)"
   />
 
   <template v-if="agentHref">

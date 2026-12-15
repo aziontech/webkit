@@ -2,15 +2,13 @@
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
 
-  import { sampleFields, sampleService } from '../blocks/edit-function.sample'
+  import { sampleService } from '../blocks/edit-function.sample'
   import EditFunction, {
-    type FunctionEditorField,
     type FunctionEditorService,
     type FunctionEditorValues
   } from '../blocks/edit-function.vue'
 
   const service = ref<FunctionEditorService>({ ...sampleService })
-  const fields = ref<FunctionEditorField[]>([...sampleFields])
   const saving = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -18,11 +16,9 @@
     saving.value = true
     clearTimeout(timer)
     timer = setTimeout(() => {
-      const { fields: savedFields, ...savedService } = values
-      service.value = savedService
-      fields.value = savedFields
+      service.value = { ...values }
       saving.value = false
-      toast.success(`${values.name} was saved.`, { closable: true })
+      toast.success(`${values.name} saved.`, { closable: true })
     }, 700)
   }
 </script>
@@ -30,7 +26,6 @@
 <template>
   <EditFunction
     :service="service"
-    :fields="fields"
     :saving="saving"
     @submit="onSubmit"
   />

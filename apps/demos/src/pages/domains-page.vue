@@ -16,7 +16,7 @@
     if (value === 'edit') router.push('/app/workloads/storefront')
     if (value === 'delete') {
       removeDomain(domain.id)
-      toast.success(`${domain.domain} was removed.`, { closable: true })
+      toast.success(`${domain.domain} removed.`, { closable: true })
     }
   }
 </script>

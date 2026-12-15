@@ -22,8 +22,8 @@
     domainNamePlaceholder: 'my-resource',
     domainHostDescription: 'The hostname the resource serves, such as example.com.',
     domainTags: 'Resource tags',
-    domainDnssecDescription:
-      "Signs the DNS answers for the resource's domain so a resolver can detect spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider.",
+    dnssecDescription:
+      "Signs the DNS answers for the resource's domain so a resolver can detect spoofing.",
     domainActiveDescription: 'When active, the resource serves traffic on its domain.'
   }
 
@@ -35,7 +35,7 @@
     setTimeout(() => {
       const resource = createResource(values)
       saving.value = false
-      toast.success(`${resource.name} was created.`, { closable: true })
+      toast.success(`${resource.name} created.`, { closable: true })
       router.push(`/app/resources/${resource.id}`)
     }, 600)
   }

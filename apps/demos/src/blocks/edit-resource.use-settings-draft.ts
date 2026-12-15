@@ -1,4 +1,4 @@
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import {
   computed,
   type ComputedRef,
@@ -41,8 +41,8 @@ export interface UseSettingsDraftReturn<T> {
   commit: (event?: Event) => void
   /** Puts the last saved record back. */
   discard: () => void
-  /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
-  leave: UseUnsavedChangesReturn<T>
+  /** The leave guard, scoped to the settings tab: warns on reload, asks before a tab or route change, and drives the leave dialog while the form is dirty. */
+  leave: UseLeaveGuardReturn<T>
 }
 
 const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -64,7 +64,8 @@ export function useSettingsDraft<T extends object>(
       })
     })
 
-  const leave = useUnsavedChanges(() => form as T, {
+  const leave = useLeaveGuard(() => form as T, {
+    scope: 'tab',
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()

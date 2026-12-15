@@ -3,10 +3,14 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { asyncSubmitServiceLabels } from '../blocks/async-submit.async-submit-run'
-  import { sampleError, sampleFailedSteps, sampleRunningSteps } from '../blocks/async-submit.sample'
-  import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/async-submit.vue'
-  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
+  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
+  import { asyncSubmitServiceLabels } from '../blocks/state-async-submit.async-submit-run'
+  import {
+    sampleError,
+    sampleFailedSteps,
+    sampleRunningSteps
+  } from '../blocks/state-async-submit.sample'
+  import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/state-async-submit.vue'
   import { deployRun } from '../lib/deploy-run'
   import { findResource } from '../lib/store'
 

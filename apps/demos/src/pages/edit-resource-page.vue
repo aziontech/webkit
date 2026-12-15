@@ -4,12 +4,12 @@
   import { computed, ref } from 'vue'
   import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
+  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
   import { sampleProject } from '../blocks/edit-resource.sample'
   import EditResource, {
     type EditResourceProject,
     type EditResourceTab
   } from '../blocks/edit-resource.vue'
-  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { findResource, updateResource } from '../lib/store'
 
   const route = useRoute()
@@ -51,7 +51,7 @@
         name: values.name.trim(),
         status: values.active ? 'Live' : 'Inactive'
       })
-      toast.success(`${values.name.trim()} was saved.`, { closable: true })
+      toast.success(`${values.name.trim()} saved.`, { closable: true })
       router.push(`/app/resources/${record.id}`)
     }, 900)
   }

@@ -1,8 +1,9 @@
 import { reactive, ref } from 'vue'
 
-import { serviceTopology, webAppResource } from '../blocks/resource-detail.sample'
-import { sampleResources } from '../blocks/table-view.sample'
-import type { TableViewResource } from '../blocks/table-view.vue'
+import { sampleApplications, sampleWorkloads } from '../blocks/dashboard-home.sample'
+import { serviceTopology, webAppResource } from '../blocks/detail-resource.sample'
+import { sampleResources } from '../blocks/view-table.sample'
+import type { TableViewResource } from '../blocks/view-table.vue'
 import { uniqueCopyName } from './copy-name'
 
 export type Resource = TableViewResource & {
@@ -28,7 +29,7 @@ const topologyResource: Resource = {
   deployed: true
 }
 
-export const resources = ref<Resource[]>([
+const seeded: Resource[] = [
   ...sampleResources.map((resource, index) => ({
     ...resource,
     domains: [...resource.domains],
@@ -37,6 +38,32 @@ export const resources = ref<Resource[]>([
     deployed: true
   })),
   topologyResource
+]
+
+const homeResource = (id: string, name: string): Resource => ({
+  id,
+  name,
+  domain: `${name}.example.com`,
+  domains: [`${name}.example.com`],
+  status: 'Live',
+  owner: webAppResource.createdBy,
+  modifiedAt: webAppResource.createdAt,
+  createdAt: webAppResource.createdAt,
+  dnssec: false,
+  deployed: true
+})
+
+const homeRecords = [
+  ...sampleWorkloads,
+  ...sampleApplications,
+  { id: '1020880', name: 'analytics-app' }
+]
+
+export const resources = ref<Resource[]>([
+  ...seeded,
+  ...homeRecords
+    .filter((record) => !seeded.some((item) => item.id === record.id))
+    .map((record) => homeResource(record.id, record.name))
 ])
 
 const SEEDED_IDS = new Set(resources.value.map((item) => item.id))
@@ -68,7 +95,8 @@ const services: Service[] = [
   {
     id: serviceTopology.service.fields.find((field) => field.label === 'ID')?.value ?? '',
     name: serviceTopology.service.title
-  }
+  },
+  { id: '1784675753', name: 'web-app' }
 ]
 
 export function findService(key: unknown): Service | undefined {

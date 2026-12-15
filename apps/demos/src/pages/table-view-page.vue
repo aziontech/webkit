@@ -3,7 +3,7 @@
   import { nextTick, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import TableView, { type TableViewResource } from '../blocks/table-view.vue'
+  import TableView, { type TableViewResource } from '../blocks/view-table.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { focusLink } from '../lib/pages'
   import { cloneResource, deleteResource, resources } from '../lib/store'
@@ -32,7 +32,7 @@
       deleteResource(resource.id)
       const next = resources.value[index] ?? resources.value[index - 1]
       deleting.value = false
-      toast.success(`${resource.name} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(`${resource.name} deleted.`, { id: 'delete-resource-result' })
       await nextTick()
       focusLink(next ? `/resources/${next.id}` : '')
     }, 600)

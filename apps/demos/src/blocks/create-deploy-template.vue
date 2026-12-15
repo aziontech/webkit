@@ -41,6 +41,8 @@
     template?: DeployTemplateTemplate
     /** The signed-in account, the avatar label. Left out, the sample renders. */
     account?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
     /** Where Manage connected providers leads. */
     providersHref?: string
     /** The way the page was reached, the first crumb. */
@@ -56,6 +58,7 @@
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
+    accountSrc: '',
     providersHref: 'https://example.com/settings/integrations',
     crumb: '',
     service: '',
@@ -130,6 +133,7 @@
       <AppHeader.End>
         <AppHeaderAccount
           :name="currentAccount"
+          :src="accountSrc"
           :aria-label="copy.account"
           @click="(event: MouseEvent) => emit('account', event)"
         />
@@ -140,7 +144,7 @@
       class="animate-page-enter motion-reduce:animate-none relative min-w-0 flex-1 overflow-auto"
     >
       <div
-        class="layout-column-focused layout-boundary-inline relative flex min-h-full flex-col items-center gap-(--spacing-xl) py-(--spacing-2xl)"
+        class="layout-column-content layout-boundary-inline relative flex min-h-full flex-col items-center gap-(--spacing-xl) py-(--spacing-2xl)"
       >
         <Card class="w-full">
           <template #default>

@@ -6,7 +6,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
-  import type { Deployment } from '../blocks/table-view.deployments'
+  import type { Deployment } from '../blocks/view-table.deployments'
   import { deploymentSteps, findDeployment, redeployDeployment } from '../lib/products'
   import { findResource } from '../lib/store'
   import NotFoundPage from './not-found-page.vue'

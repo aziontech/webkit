@@ -29,7 +29,8 @@ export const DEPLOY_TEMPLATE_COPY = {
 
   scopeLabel: 'Scope',
   scopePlaceholder: 'Select a scope',
-  repoNameLabel: 'Repository name',
+  publicRepoName: 'Public repository name',
+  privateRepoName: 'Private repository name',
   repoNamePlaceholder: 'my-repository',
   repoNameRequired: 'Repository name is required.',
   fieldRequired: (label: string) => `${label} is required.`,

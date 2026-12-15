@@ -100,7 +100,10 @@ const LOOP_OWNERS = {
   ],
   'progress-indeterminate': ['packages/ui/src/components/feedback/progress/'],
   'progress-indeterminate-short': ['packages/ui/src/components/feedback/progress/'],
-  'flow-dash': ['packages/ui/blocks/detail/detail-deployment-logs/parts/cloning-wire.vue'],
+  'flow-dash': [
+    'packages/ui/blocks/detail/detail-deployment-logs/parts/cloning-wire.vue',
+    'apps/demos/src/blocks/detail-deployment-logs-cloning-wire.vue'
+  ],
   'brand-marquee': ['packages/ui/src/components/marketing/marquee/']
 }
 const SHOWCASE = 'apps/docs/src/components/tokens/motion-sample.vue'
@@ -202,12 +205,7 @@ const transitions = (source) => {
 const SWAPS_BY_TAB =
   /(\b(activeTab|tab|shownTab)\.?(value)?\s*[!=]==)|:key="(activeTab|tab)"|v-show="(activeTab|tab)\b/
 
-const TAB_SWITCH_PENDING = new Set([
-  'apps/demos/src/blocks/detail-dns-zone.vue',
-  'apps/demos/src/blocks/edit-function.vue',
-  'apps/demos/src/blocks/resource-detail.vue',
-  'apps/demos/src/blocks/view-query-editor.vue'
-])
+const TAB_SWITCH_PENDING = new Set([])
 const tabSwitchWrong = []
 
 test('a tab switch slides its content by the tab order', () => {

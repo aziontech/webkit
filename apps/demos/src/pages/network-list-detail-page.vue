@@ -5,9 +5,9 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import type { NetworkList } from '../blocks/network-lists.vue'
-  import NetworkListDetail from '../blocks/network-lists-network-list-detail.vue'
   import StateErrorPage from '../blocks/state-error-page.vue'
+  import type { NetworkList } from '../blocks/view-network-lists.vue'
+  import NetworkListDetail from '../blocks/view-network-lists-network-list-detail.vue'
   import { deleteNetworkList, findNetworkList } from '../lib/network-lists'
 
   const route = useRoute()
@@ -21,7 +21,7 @@
 
   const onDelete = (_event: Event, deleted: NetworkList) => {
     deleteNetworkList(deleted.id)
-    toast.success(`${deleted.name} was deleted.`, { closable: true })
+    toast.success(`${deleted.name} deleted.`, { closable: true })
     router.push('/app/network-lists')
   }
 </script>

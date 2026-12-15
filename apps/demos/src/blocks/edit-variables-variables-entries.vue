@@ -66,6 +66,14 @@
 
   const fieldId = (entry: VariablesEntry, part: string) => `${formId}-${part}-${entry.id}`
   const messageId = (entry: VariablesEntry, part: string) => `${fieldId(entry, part)}-message`
+  const valuePlaceholder = (entry: VariablesEntry) => {
+    if (props.secretLocked) return copy.value.keepSecretPlaceholder
+    return entry.secret ? SECRET_MASK : ''
+  }
+  const valueDescribedBy = (entry: VariablesEntry) => {
+    if (valueError(entry)) return messageId(entry, 'value')
+    return props.secretLocked ? messageId(entry, 'keep') : undefined
+  }
   const secretTooltip = (entry: VariablesEntry) =>
     entry.secret ? copy.value.secretOnTooltip : copy.value.markSecret
   const secretAriaLabel = (entry: VariablesEntry) =>
@@ -163,11 +171,11 @@
                     :id="fieldId(item, 'value')"
                     v-model="item.value"
                     :type="item.secret && !item.visible ? 'password' : 'text'"
-                    :placeholder="item.secret ? SECRET_MASK : ''"
+                    :placeholder="valuePlaceholder(item)"
                     autocomplete="off"
                     spellcheck="false"
                     :invalid="!!valueError(item)"
-                    :aria-describedby="valueError(item) ? messageId(item, 'value') : undefined"
+                    :aria-describedby="valueDescribedBy(item)"
                   />
                   <Tooltip
                     v-if="item.secret"
@@ -214,6 +222,12 @@
               key="value-error"
               :id="messageId(item, 'value')"
               >{{ valueError(item)?.message }}</FieldError
+            >
+            <FieldDescription
+              v-else-if="secretLocked"
+              key="keep-secret"
+              :id="messageId(item, 'keep')"
+              >{{ copy.keepSecretHint }}</FieldDescription
             >
           </template>
           <template #limit>{{ copy.editLimit }}</template>

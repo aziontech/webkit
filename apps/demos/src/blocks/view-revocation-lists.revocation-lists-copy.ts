@@ -59,6 +59,7 @@ export const REVOCATION_LISTS_COPY = {
   nextUpdate: 'Next update',
   crlNumber: 'CRL number',
   usedBy: 'Used by',
+  workloadsDestination: 'Workloads',
   noExpiry: 'No expiry',
   expiredAgo: (days: string) => `Expired ${days} ago`,
   expiresToday: 'Expires today',

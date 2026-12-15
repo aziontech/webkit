@@ -3,6 +3,7 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Link from '@aziontech/ui/link'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
@@ -29,8 +30,8 @@
     span: number
     /** The card title. */
     title: string
-    /** One sentence that defines the metric. */
-    hint: string
+    /** One sentence that defines the metric, shown in a Hint beside the title; empty hides the Hint. */
+    hint?: string
     /** The aggregation, written as muted text beside the title. */
     aggregation?: string
     /** The change tag; null hides it. */
@@ -58,6 +59,7 @@
   }
 
   const props = withDefaults(defineProps<MetricCardProps>(), {
+    hint: '',
     aggregation: '',
     variation: null,
     forms: () => [],
@@ -89,7 +91,10 @@
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-auto items-center gap-(--spacing-2xs)">
         <ChartCard.Title>{{ title }}</ChartCard.Title>
-        <Hint :content="hint" />
+        <Hint
+          v-if="hint"
+          :content="hint"
+        />
       </span>
       <ChartCard.Action>
         <span
@@ -117,44 +122,51 @@
             :aria-label="copy.chartFormFor(title)"
           />
         </span>
-        <Tooltip
-          v-if="expandable"
-          :content="copy.expand"
-        >
-          <IconButton
-            icon="az az-app-window"
-            variant="ghost"
-            size="small"
-            :aria-label="copy.expandCard(title)"
-            :disabled="blank"
-            @click="(event: MouseEvent) => emit('expand', event)"
-          />
-        </Tooltip>
-        <DropdownMenu
-          side="bottom"
-          align="end"
-          @select="(event, value) => emit('select', event, value)"
-        >
-          <DropdownMenu.Trigger>
-            <IconButton
-              icon="az az-ellipsis"
-              variant="ghost"
-              size="small"
-              :aria-label="copy.moreOptionsFor(title)"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              value="query"
-              :label="copy.copyQuery"
-            />
-            <DropdownMenu.Item
-              value="export"
-              :label="copy.exportCsv"
-              :disabled="exportDisabled"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
+        <div class="shrink-0">
+          <component
+            :is="expandable ? InputGroup : 'div'"
+            v-bind="expandable ? { size: 'small' } : {}"
+          >
+            <Tooltip
+              v-if="expandable"
+              :content="copy.expand"
+            >
+              <IconButton
+                icon="az az-app-window"
+                variant="ghost"
+                size="small"
+                :aria-label="copy.expandCard(title)"
+                :disabled="blank"
+                @click="(event: MouseEvent) => emit('expand', event)"
+              />
+            </Tooltip>
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => emit('select', event, value)"
+            >
+              <DropdownMenu.Trigger>
+                <IconButton
+                  icon="az az-ellipsis"
+                  :variant="expandable ? 'ghost' : 'outline'"
+                  size="small"
+                  :aria-label="copy.moreOptionsFor(title)"
+                />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="query"
+                  :label="copy.copyQuery"
+                />
+                <DropdownMenu.Item
+                  value="export"
+                  :label="copy.exportCsv"
+                  :disabled="exportDisabled"
+                />
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </component>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>

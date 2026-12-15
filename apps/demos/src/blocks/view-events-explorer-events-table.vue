@@ -6,6 +6,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -16,7 +17,11 @@
     statusSeverity
   } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
-  import type { EventsExplorerEventLevel, EventsExplorerField } from './view-events-explorer.vue'
+  import type {
+    EventsExplorerEventLevel,
+    EventsExplorerField,
+    EventsExplorerPaging
+  } from './view-events-explorer.vue'
 
   export interface EventsTableProps {
     /** The matching events. */
@@ -33,6 +38,8 @@
     compact: boolean
     /** Every event that matches on the server. */
     total?: number
+    /** Pages with a pagination footer, or one list that loads more at its end. */
+    paging: EventsExplorerPaging
     /** More events exist after the last one. */
     moreRows: boolean
     /** The next events are loading. */
@@ -41,8 +48,8 @@
     loading: boolean
     /** No event exists at all. */
     noTraffic: boolean
-    /** A search is typed. */
-    searching: boolean
+    /** A filter or a search is set. */
+    filtered: boolean
     /** Writes the clock time of the folded Event cell. */
     formatClock: (date: unknown) => string
     /** Copy that replaces the English defaults, key by key. */
@@ -58,7 +65,7 @@
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
     'load-more': [event: Event]
-    'clear-search': [event: MouseEvent]
+    'clear-filters': [event: MouseEvent]
   }>()
 
   const page = defineModel<number>('page', { required: true })
@@ -105,15 +112,17 @@
         </template>
 
         <template #cell-detail="{ row }">
-          <IconButton
-            :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
-            variant="ghost"
-            size="small"
-            :aria-label="copy.openEventAriaLabel(row.message, row.time)"
-            :aria-expanded="row.id === selectedKey"
-            :data-open-event="row.id === selectedKey || undefined"
-            @click.stop="emit('open', $event, row)"
-          />
+          <Tooltip :content="copy.openEvent">
+            <IconButton
+              :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
+              variant="ghost"
+              size="small"
+              :aria-label="copy.openEventAriaLabel(row.message, row.time)"
+              :aria-expanded="row.id === selectedKey"
+              :data-open-event="row.id === selectedKey || undefined"
+              @click.stop="emit('open', $event, row)"
+            />
+          </Tooltip>
         </template>
 
         <template #cell-time="{ value }">
@@ -193,19 +202,19 @@
             :description="copy.noTrafficDescription"
           />
           <EmptyState
-            v-else-if="searching"
+            v-else-if="filtered"
             key="no-match"
             size="small"
-            icon="az az-search"
+            icon="az az-filter-off"
             :title="copy.noMatchTitle"
             :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                :label="copy.clearSearch"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
-                @click="(event: MouseEvent) => emit('clear-search', event)"
+                @click="(event: MouseEvent) => emit('clear-filters', event)"
               />
             </template>
           </EmptyState>
@@ -218,7 +227,10 @@
             :description="copy.noEventsDescription"
           />
         </template>
-        <template #load-more>
+        <template
+          v-if="paging === 'more'"
+          #load-more
+        >
           <DataTableLoadMore
             :more-rows="moreRows"
             :loading-more="loadingMore"
@@ -226,7 +238,7 @@
           />
         </template>
         <template
-          v-if="(total ?? events.length) > 0"
+          v-if="paging === 'pages' && (total ?? events.length) > 0"
           #pagination
         >
           <DataTablePagination
