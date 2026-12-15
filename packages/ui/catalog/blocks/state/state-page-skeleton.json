@@ -29,6 +29,11 @@
    "name": "VersionDetail",
    "summary": "The version page while it loads: heading and description bands in the form column, then two sections, each a title band over a flush Card whose rows hold a label and a description band and end in a switch-sized band; one status region, aria-busy, no tabs.",
    "file": "blocks/state/state-page-skeleton/variants/version-detail.vue"
+  },
+  {
+   "name": "ResourcePage",
+   "summary": "A resource or version page while it loads: a strip of tab bands under a bottom border, then in the data column a heading and a description band over a flush Card of five rows, each a label band and a value band; one status region, aria-busy. detail/detail-resource and detail/detail-version draw the same wire for their `loading` prop.",
+   "file": "blocks/state/state-page-skeleton/variants/resource-page.vue"
   }
  ],
  "sfcFile": "blocks/state/state-page-skeleton/state-page-skeleton.vue",
