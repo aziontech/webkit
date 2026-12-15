@@ -88,7 +88,7 @@ describe('account/account-usage labels', () => {
         labels: {
           title: 'Uso',
           changePlan: 'Mudar plano',
-          nearLimit: (count: number) => `${count} perto do limite`,
+          nearLimit: (count: number) => `${count} quase no teto`,
           usedAriaLabel: (label: string) => `${label} usado`
         }
       }
@@ -96,7 +96,7 @@ describe('account/account-usage labels', () => {
     expect(view.getByRole('heading', { name: 'Uso' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Mudar plano' })).toBeTruthy()
     expect(view.getAllByTestId('usage-bands__near-count')[0]?.textContent).toContain(
-      '1 perto do limite'
+      '1 quase no teto'
     )
     expect(view.getByRole('progressbar', { name: 'Object Storage usado' })).toBeTruthy()
     expect(view.container.querySelector('[data-block="account/account-usage"]')).not.toBeNull()
