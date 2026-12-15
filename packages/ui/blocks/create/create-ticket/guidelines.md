@@ -55,7 +55,7 @@ A danger `Alert` under the page title, above the bands, scrolled into view when 
 
 ### Leaving — `ConfirmDialog`
 
-`parts/ticket-discard-dialog.vue` with `useUnsavedChanges`: Cancel, Back and Escape (`useEscapeToCancel`) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed.
+`parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed.
 
 ### Result — through `toast`
 
@@ -145,7 +145,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 - **Attachments:** `Attach files`; the list is named `Attachments`.
 - **Failure:** title `The ticket wasn't created.`, the page's message, `Retry`.
 - **Success:** `Ticket #4840 was created.`, the subject, `Open ticket`.
-- **Commit:** `Cancel`, `Save and add another`, `Save`. The discard dialog uses the built-in `useUnsavedChanges` labels.
+- **Commit:** `Cancel`, `Save and add another`, `Save`. The discard dialog uses the built-in `useLeaveGuard` labels.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
