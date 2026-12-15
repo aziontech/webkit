@@ -80,7 +80,8 @@
       "name": "NoSubscription",
       "summary": "An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.",
       "file": "variants/no-subscription.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "NoMatch",

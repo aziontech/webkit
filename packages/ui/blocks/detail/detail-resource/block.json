@@ -190,19 +190,22 @@
       "name": "Loading",
       "summary": "The first paint of a resource page (`loading` with no `resource`): a full-page wire of the tab bar, the summary card and Get started as `Skeleton` shapes inside a busy status region, named for screen readers; the sample never shows.",
       "file": "variants/loading.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "Error",
       "summary": "A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Retry that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.",
       "file": "variants/error.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "NotFound",
       "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Couldn't find, saying it may have been deleted or the link may be out of date, with View resources back to the list.",
       "file": "variants/not-found.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     }
   ]
 }

@@ -81,7 +81,8 @@
     {
       "name": "ScopedCredentials",
       "summary": "Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.",
-      "file": "variants/scoped-credentials.vue"
+      "file": "variants/scoped-credentials.vue",
+      "stability": "preview"
     }
   ]
 }

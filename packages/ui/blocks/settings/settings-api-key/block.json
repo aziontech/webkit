@@ -63,7 +63,8 @@
       "name": "NoAccess",
       "summary": "The keys did not load with a 403: the permission state replaces the sections.",
       "file": "variants/no-access.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     }
   ]
 }

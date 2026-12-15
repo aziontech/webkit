@@ -110,7 +110,8 @@
       "name": "UnknownState",
       "summary": "A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the StatusIndicator reads Unknown state, and the version bar offers no action.",
       "file": "variants/unknown-state.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "VersionHistory",
@@ -135,7 +136,8 @@
     {
       "name": "Building",
       "summary": "The draft while its build runs (`building`): the Settings tab read-only with the build notice, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.",
-      "file": "variants/building.vue"
+      "file": "variants/building.vue",
+      "stability": "preview"
     },
     {
       "name": "NotFound",
@@ -147,13 +149,15 @@
       "name": "Loading",
       "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps Resources and the resource, and the resource page wire (`Skeleton` tabs, a heading and a card of rows) stands in for the workspace while the announcer reads Loading version.; the sample never shows.",
       "file": "variants/loading.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "Error",
       "summary": "A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Retry, which emits `retry`.",
       "file": "variants/error.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "Source",
@@ -181,7 +185,8 @@
     {
       "name": "LiveUnknown",
       "summary": "The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a `ConfirmDialog`, never Revert or a Deployed StatusIndicator.",
-      "file": "variants/live-unknown.vue"
+      "file": "variants/live-unknown.vue",
+      "stability": "preview"
     }
   ]
 }

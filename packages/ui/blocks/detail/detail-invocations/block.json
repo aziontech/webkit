@@ -55,13 +55,15 @@
       "name": "Loading",
       "summary": "The invocations are loading: under the heading, skeletons hold the summary, the request path and the logs; the sample never shows.",
       "file": "variants/loading.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "LoadError",
       "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Retry, which emits retry.",
       "file": "variants/load-error.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     }
   ]
 }

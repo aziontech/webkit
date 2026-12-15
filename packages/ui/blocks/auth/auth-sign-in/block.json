@@ -210,19 +210,22 @@
       "name": "Locked",
       "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.",
       "file": "variants/locked.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "RateLimited",
       "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.",
       "file": "variants/rate-limited.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "LinkExpired",
       "summary": "A password reset link that expired or was already used (`notice=\"link-expired\"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.",
       "file": "variants/link-expired.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "EmailAlreadyRegistered",
@@ -270,13 +273,15 @@
       "name": "Invite",
       "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Retry) or its own redirect.",
       "file": "variants/invite.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "InviteExpired",
       "summary": "`invitation.expired`: the same screen with no form. A warning message names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the one action.",
       "file": "variants/invite-expired.vue",
-      "visual": true
+      "visual": true,
+      "stability": "preview"
     }
   ]
 }

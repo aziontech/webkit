@@ -44,7 +44,8 @@
     {
       "name": "WithMethods",
       "summary": "The full first-use page: the sample methods (Import from GitHub as the one primary, the Via CLI command with its copy button, Create from scratch) under the empty state, and the Catalog template and coding-agent promos below.",
-      "file": "variants/with-methods.vue"
+      "file": "variants/with-methods.vue",
+      "stability": "preview"
     },
     {
       "name": "Loading",
@@ -55,7 +56,8 @@
     {
       "name": "SingleMethod",
       "summary": "One way in and no promotion: `methods` holds only the From scratch record, marked `primary`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.",
-      "file": "variants/single-method.vue"
+      "file": "variants/single-method.vue",
+      "stability": "preview"
     }
   ]
 }
