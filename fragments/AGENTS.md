@@ -1,25 +1,25 @@
 ## @aziontech/ui design system
 
 This project uses the Azion design system. Any coding agent (Claude Code, Codex, Cursor, …) follows
-this block. Its guidance is organized in four layers — know which layer you're in, because only one of
-them is optional:
+this block. Its guidance is organized in four layers (know which layer you're in, because only one of
+them is optional):
 
-1. **Invariants (always-on, below)** — the non-negotiables. Follow them in every UI change.
-2. **Enforcement (the machine — non-optional)** — ESLint blocks the mechanical invariants at lint/CI;
+1. **Invariants (always-on, below)**: the non-negotiables. Follow them in every UI change.
+2. **Enforcement (the machine, non-optional)**: ESLint blocks the mechanical invariants at lint/CI;
    the `azion-ui` MCP grounds every screen and component choice; `npx @aziontech/ui check` and the
    `azion-ui-verify` skill check the rest (axe, both themes, states). If lint or the check fails, the
    change is not done.
-3. **Patterns and skills (on-demand guidance)** — `.agents/skills/<name>/SKILL.md` (the same files
+3. **Patterns and skills (on-demand guidance)**: `.agents/skills/<name>/SKILL.md` (the same files
    as `node_modules/@aziontech/ui/skills/`). Read the pattern for the job before composing a screen.
-4. **Reference (depth)** — `.agents/rules/azion-ui-*.md` (the same files as
+4. **Reference (depth)**: `.agents/rules/azion-ui-*.md` (the same files as
    `node_modules/@aziontech/ui/rules/`) carry the full standards behind the invariants.
 
 ### Compose the app layout once, then every screen is a page body
 
-The chrome of an app is one layout component, composed once — in the app's root (`App.vue`, around
+The chrome of an app is one layout component, composed once, in the app's root (`App.vue`, around
 `RouterView`), or in one parent route component around the routes that share it when other routes
 (sign-in, a focused create) render without it, as the `create --template app` starter does in
-`src/pages/console-shell-page.vue` — never copied into a page:
+`src/pages/console-shell-page.vue`, and never copied into a page:
 
 | Surface                     | Layout                                           | What it gives the pages                                                                                                                                                                                                                                                                                                                              |
 | --------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,12 +35,12 @@ that renders inside the layout's default slot: it renders no `<main>`, `AppLayou
 `AppHeader`, `SiteHeaderSection`, `SiteFooterSection`, `Command` or navigation data of its own. If a block you
 copied still carries an inline shell (some platform blocks wrap their body in a `AppHeader` and a
 rail), keep only what is inside its `<main>` and drop the rest. The one exception is a screen with
-no rail — a create flow (`create/*`, headed by `top-bar/top-bar-creation`) or
+no rail, a create flow (`create/*`, headed by `top-bar/top-bar-creation`) or
 a signed-out screen (`auth/auth-sign-in`): route it outside the layout; it keeps its own bar and `<main>`.
 
 ### Start every screen from a block
 
-A whole screen — login, signup, settings, a list, a create flow, a detail page — is never built from
+A whole screen (login, signup, settings, a list, a create flow, a detail page) is never built from
 scratch. For an Azion console screen, take its block and variant from the map in the
 `azion-ui-product-screens` skill (`references/console-screens.md`): block names are generic (`Service`, `Policy`, `DeployableSettings`)
 and the map says which Azion product each draws, and which products have no block yet. For any
@@ -115,7 +115,7 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   resources on level 1 when it has 3 or fewer, a drill level when it has more); a page has only its
   `PageTabs` and no menu; a destination appears once per screen; the rail never routes into a resource (rule `azion-ui-navigation-levels`).
 - **A drawer is never the way in.** Opening, configuring or editing a product or a resource goes to
-  its page (Configure → the resource page, opened on its Settings tab, which stays the last tab after
+  its page (Configure opens the resource page on its Settings tab, which stays the last tab after
   Overview); a drawer opens only over the screen
   that owns its item (a tab of that page). The first drawer is `size="large"`, at most one
   `size="medium"` drawer stacks on it, never a third (`/azion-ui-navigation`, Drawers).
@@ -140,7 +140,7 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   form opens, after a save and on focus; records are typed from the API contract, with one formatter
   per shape; codes become text through the API or one typed map (rule `azion-ui-api-data`).
 - **Blocks, then components.** Screens start from a block (above). Pieces reach for an
-  `@aziontech/ui` component before writing custom UI — find one via the `azion-ui` MCP
+  `@aziontech/ui` component before writing custom UI: find one via the `azion-ui` MCP
   (`suggest_component`), `node_modules/@aziontech/ui/llms/llms.txt` or
   `node_modules/@aziontech/ui/catalog.json`.
 - **The component follows the kind of value.** A plain `Input` is for free text only. A date or a
@@ -155,12 +155,12 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   page sections too (`@aziontech/ui/pricing-plans-section`). Never category-prefixed, `/src/`,
   deep-internal, or a bare-package barrel.
 - **Tokens only.** Color, typography, shape, spacing come from `@aziontech/theme`
-  (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`) — never hex, `rgb`, `hsl`, or Tailwind palette.
-- **Never restyle an Azion UI component.** No `class`/`:class`/`style` on its tag — compose inside its
+  (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`), never hex, `rgb`, `hsl`, or Tailwind palette.
+- **Never restyle an Azion UI component.** No `class`/`:class`/`style` on its tag: compose inside its
   slots or use its props. The only exception is a static `class` of layout utilities (where the
   box sits: size, flex and grid placement, order, logical margins; a `sm:`…`2xl:` prefix is fine):
   `w-full`, `h-full`, `max-w-*`, `min-w-*`, `max-h-*`, `min-h-*`, `flex-1`, `flex-auto`, `flex-initial`, `flex-none`, `grow`, `grow-*`, `basis-*`, `shrink-0`, `self-*`, `justify-self-*`, `place-self-*`, `order-*`, `col-span-*`, `col-start-*`, `col-end-*`, `row-span-*`, `row-start-*`, `row-end-*`, `m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`.
-- **Styles + theme.** Load `src/azion-ui.css` once at the app entry — it `@import`s the theme's
+- **Styles + theme.** Load `src/azion-ui.css` once at the app entry: it `@import`s the theme's
   Tailwind v4 stylesheet (tokens + `@import "tailwindcss"`), the fonts, and `./azion-ui.sources.css`,
   the list of Azion UI files this app imports, so Tailwind compiles only their classes. Import
   `azion-ui.css`, not `@aziontech/theme` bare (without the list no component class compiles). Keep
@@ -200,8 +200,8 @@ component · a physical left/right utility (`ml-`, `pr-`, `left-`, `text-right`�
 element where an Azion UI component exists · a hand-rolled `modelValue`+`update`
 instead of `defineModel` · a deprecated component · a whole-icon-set import · an app header without `SearchTrigger` or a hand-rolled ⌘K field · missing the
 tree-shakeable root · and the static a11y set (alt-text, aria-props, aria-role, click-without-key,
-label-has-for, no-autofocus). The rest — states, motion-reduce, contrast/behavioral a11y, both
-themes, microcopy — is verified at runtime by `/azion-ui-verify` (the `azion-ui-verifier` agent
+label-has-for, no-autofocus). The rest (states, motion-reduce, contrast/behavioral a11y, both
+themes, microcopy) is verified at runtime by `/azion-ui-verify` (the `azion-ui-verifier` agent
 runs axe + screenshots), and taste is a review concern.
 
 - **Search in every app header.** A header that navigates (console, demo, docs, site) puts
@@ -210,10 +210,10 @@ runs axe + screenshots), and taste is a review concern.
   (rule `azion-ui-header-search`).
 - **Docs home.** Start from `shell/shell-docs` variant `Landing`: `DocHero` with `Get started`
   and `CopyPromptButton` (the "Copy prompt" chip with the AI-agent marks), then `DocAgentCard`
-  above the Console / CLI / API cards — never `DocPageHeader` + `DocPrompt` on the home.
+  above the Console / CLI / API cards, never `DocPageHeader` + `DocPrompt` on the home.
 - **Page layout.** One container class per band (`.layout-column`, `-form`, `-focused`,
   `.layout-form-create`, `-content`, `-site`) and two rhythm steps (`--layout-section-gap`,
-  `--layout-group-gap`) — never a hand-rolled `max-w-*` page cap (rule `azion-ui-page-layout`).
+  `--layout-group-gap`), never a hand-rolled `max-w-*` page cap (rule `azion-ui-page-layout`).
 - **Code samples in docs.** `DocCodeGroup` with a `language` on every sample (the label header
   names it: Shell, JavaScript); a command block holds only what the reader runs, and what it prints
   goes in the sample's `output` (a muted "Output" block), never as a `# HTTP/2 200` comment (rule
@@ -232,11 +232,11 @@ that follows it. Before composing a screen, read its pattern (a `SKILL.md` in
 `node_modules/@aziontech/ui/skills/`, the same file as its `/patterns/<name>` docs page), then
 start from its block. `azion-ui-usage` lists every pattern by job.
 
-- **End to end:** `azion-ui-product-screens` (a product screen, with the problem → pattern → enforcement routing table) with its reference `references/console-screens.md` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
+- **End to end:** `azion-ui-product-screens` (a product screen, with the routing table from problem to pattern to enforcement) with its reference `references/console-screens.md` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
 - **Forms and create flows:** `azion-ui-form` · `azion-ui-create-surface` (where a create lives: page vs drawer, Advanced, the commit bar)
 - **Data:** `azion-ui-tables` (data-driven `<Table>` + cell recipes) · `azion-ui-lists` (the index page around it + the filter system) · `azion-ui-data-viz` · `azion-ui-architecture-maps` (a whole architecture, an attack path, a topology) · `azion-ui-api-data` (references by name, remote pickers that keep the selected values, revalidated lookups, typed records and one formatter per shape, server-owned lists)
 - **Feedback and states:** `azion-ui-states` (state surface + async behavior) · `azion-ui-errors` (where a failure goes: field, section Alert, toast, auth card) · `azion-ui-in-product-help` (a description first, a `Hint` that opens a short note on click, an Info trigger + `HelpPanel` for a page; a `Tooltip` only names a control)
-- **Navigation and layout:** `azion-ui-navigation` (shells, navigation levels, breadcrumb, and when a drawer may open: never as the way into a resource, `large` then one `medium`) · `azion-ui-layout` (the page container system: measure, boundary, rhythm — a page never writes its own `mx-auto max-w-*`)
+- **Navigation and layout:** `azion-ui-navigation` (shells, navigation levels, breadcrumb, and when a drawer may open: never as the way into a resource, `large` then one `medium`) · `azion-ui-layout` (the page container system: measure, boundary, rhythm; a page never writes its own `mx-auto max-w-*`)
 - **Words:** `azion-ui-microcopy` (Azion product copy: punctuation, sentence case, label vs message, one word per concept)
 - **AI:** `azion-ui-ai-surfaces` (chat, streamed responses, citations, feedback, actions the reader approves) · `azion-ui-generative-ui` (a model answers with Azion UI components: the generative catalog, the tree, validation, actions through the app's allow-list; a catalog component meets rule `azion-ui-generative-ready`)
 - **Azion API:** `azion-ui-azion-api` (CORS, the Vite dev proxy and a same-origin edge proxy, the personal token kept in memory or `sessionStorage`) · `azion-ui-query-explorer` (a Metrics or Events GraphQL explorer: `DateRangePicker` + `useTimeRange`, `PropertyFilter`, `Chart`, `DataTable`, `CodeBlock`)
@@ -257,7 +257,7 @@ Mechanics of consuming the package (imports, tokens, tree-shaking) live in `/azi
 
 `azion-ui-advisor` (which component + how) · `azion-ui-adopter` (the init/adoption flow) · `azion-ui-reviewer`
 (review a diff for correct/performant usage) · `azion-ui-verifier` (drive the screen: both themes,
-widths, console, axe, states) · `azion-ui-adoption-auditor` (coverage scorecard: custom → Azion UI).
+widths, console, axe, states) · `azion-ui-adoption-auditor` (coverage scorecard: custom against Azion UI).
 Each is a Markdown role file in `.agents/agents/`; a tool with subagents can run it as one, any other
 agent reads it as instructions.
 

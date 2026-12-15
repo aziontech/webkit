@@ -44,7 +44,7 @@ Never guess a duration, curve, or utility name. Resolve them the same way every 
 
 ### Use only the catalogued utilities
 
-The `animate-*` utilities from the animation token catalog (listed by the Azion UI MCP) — they ship with
+The `animate-*` utilities from the animation token catalog (listed by the Azion UI MCP); they ship with
 `motion-safe` / `motion-reduce` variants:
 
 | Utility                                                                                             | Behavior                                                                                       |
@@ -63,7 +63,7 @@ For `animate-popup-scale-in/out`, set `--popup-origin` per instance to match the
 
 ### The panel recipe (sidebar / drawer / any v-if region)
 
-A conditionally rendered region never animates by itself — wrap the `v-if` in a Vue `Transition`
+A conditionally rendered region never animates by itself: wrap the `v-if` in a Vue `Transition`
 and hand the phases to the catalogued pair:
 
 ```vue app-layout.vue
@@ -83,7 +83,7 @@ the `Accordion` component.
 A box whose content changes (a form that swaps steps, a chip that gains a value, a panel that
 drills into a sub-level) **snaps** to its new size. That snap is the glitch: it reads as one
 element being replaced by a different one rather than as the same element answering. Neither case
-has a catalogued `animate-*` — a keyframe cannot know the two heights — so both are transitions,
+has a catalogued `animate-*` (a keyframe cannot know the two heights), so both are transitions,
 and both are allowed only in the exact shapes below.
 
 #### A. Height — the box follows its content
@@ -144,8 +144,8 @@ requestAnimationFrame(() =>
 // move can never leave the height pinned
 ```
 
-Order is load-bearing. The obvious shortcut — pin the old height first, _then_ read
-`scrollHeight` — silently breaks every **shrink**: with a height pinned, `scrollHeight` returns
+Order is load-bearing. The obvious shortcut (pin the old height first, _then_ read
+`scrollHeight`) silently breaks every **shrink**: with a height pinned, `scrollHeight` returns
 the greater of content and box, so a step that got shorter reports the old height and never moves.
 Measure while still `auto` and growing and shrinking behave the same.
 
@@ -179,12 +179,12 @@ element's own `auto` width follow.
 ```
 
 It only reads as growth if the element **keeps its DOM position**. A list that reorders when the
-value is applied re-inserts the node, which discards the pending transition — see the glitch
+value is applied re-inserts the node, which discards the pending transition; see the glitch
 catalog.
 
 ### Entrance choreography (first-paint screens)
 
-A screen that is a composition — a form beside an illustration, a card beside a panel — assembles
+A screen that is a composition (a form beside an illustration, a card beside a panel) assembles
 from its parts instead of fading in as one flat block: each part travels in from **its own outer
 edge**, one leading and the other a beat behind.
 
@@ -212,12 +212,12 @@ onMounted(() => {
 
 - **`slow-01` + `expressive-entrance`, not the interaction budget.** A card- or console-sized object
   crossing real distance reads as confident at 400ms and as a twitch at 150. The ≤150ms rule governs
-  _feedback_; this is a scene arriving. Keep it to first paint — never replay it on a step change.
+  _feedback_; this is a scene arriving. Keep it to first paint, never replay it on a step change.
 - **Stagger, don't synchronise.** One `fast-01` between lead and follow. Simultaneous arrival reads
   as a slide transition; the offset reads as choreography.
 - **Timing rides `style`, states ride `data-*`.** Tailwind cannot emit a per-state duration/easing
-  from theme tokens, so the two `transition` declarations are inline (read from `duration` / `curve`
-  — still never a literal) while the offsets and opacities stay in `data-[entered]:` classes.
+  from theme tokens, so the two `transition` declarations are inline (read from `duration` / `curve`,
+  still never a literal) while the offsets and opacities stay in `data-[entered]:` classes.
 - **Scale the offset to the element's relationship with the page edge.** A panel that _is_ the right
   edge travels a short step (a longer one opens a visible strip of bare canvas beside it on the way
   in); an element that runs off-page can travel further.
@@ -227,7 +227,7 @@ onMounted(() => {
   `motion-reduce:translate-x-0 motion-reduce:opacity-100` landing classes, so the from-state is
   never what the user is left looking at.
 - **The entrance belongs to the LAYOUT, not the screen.** If three steps share a shell, put the
-  shell (and the entrance) on the parent route so it mounts once — the chrome holds still and only
+  shell (and the entrance) on the parent route so it mounts once: the chrome holds still and only
   the card swaps. Give each step its own copy and every step change replays the 400ms slide, so the
   user reads three page loads where they only changed step.
 
@@ -258,18 +258,18 @@ content zone of a shell you own (the focused creation shell):
 ```
 
 - **`--content-enter-delay`** is the stagger knob (default `0s`). One `fast-01` between lead and
-  follow — simultaneous arrival reads as a swap, the offset reads as choreography.
+  follow: simultaneous arrival reads as a swap, the offset reads as choreography.
 - **`--page-enter-distance`** is the travel (default: one `--layout-boundary-inline`). Retune it per
   shell, not per page.
 - **Neither fills forwards, on purpose.** A filled entrance leaves a `translate` on the element,
-  which makes it a containing block for any `position: fixed` descendant — and the page-enter box is
+  which makes it a containing block for any `position: fixed` descendant, and the page-enter box is
   usually the scroll container, so its sticky children would start measuring against it.
 - **`motion-reduce:animate-none` on both**, always.
 
 ### A page arrives once
 
 The route transition **is** the page's entrance. Anything inside that page which also animates **on
-mount** runs concurrently with it — and because both usually take their timing from the same tokens,
+mount** runs concurrently with it, and because both usually take their timing from the same tokens,
 they run in lockstep, which does not read as two animations. It reads as one element travelling on a
 diagonal.
 
@@ -280,7 +280,7 @@ The signature, sampled across `requestAnimationFrame` on a real navigation:
  91ms   block: opacity 0.63, rising 2.96px     page: opacity 0.63, sliding -8.88px
 ```
 
-**Identical opacities frame for frame is the tell** — one entrance, played twice, on two axes. Fix it
+**Identical opacities frame for frame is the tell**: one entrance, played twice, on two axes. Fix it
 so the page lands first (`opacity 1`, `translate none`) and only then does anything inside it move.
 
 A content-settle entrance is earned only when the content changes inside a page that is **already
@@ -294,11 +294,11 @@ standing**. Three shapes this goes wrong in:
 
 - **A wire is per shape, not per route.** If one URL resolves to two different layouts, each needs a
   wire of **its own** shape. A wire that resolves into a different layout is the jump it exists to
-  prevent. Verify by measuring the block's top and height in the wire and after it settles — a couple
+  prevent. Verify by measuring the block's top and height in the wire and after it settles: a couple
   of px is a settle, tens of px is a jump.
 - **Measure, never eyeball.** A snap and a 240ms ease are indistinguishable by eye in review. Sample
   the animated property across `requestAnimationFrame` and assert there are interpolated frames
-  between the two ends — and that the page's own frames are finished before the content's begin.
+  between the two ends, and that the page's own frames are finished before the content's begin.
 
 ### Route and step transitions
 
@@ -323,7 +323,7 @@ standing**. Three shapes this goes wrong in:
   `moderate-01`: the old card is gone before the new one commits, which is what makes a step change
   read as a step change rather than as a change of screen.
 - **`out-in` between siblings of different heights**, so the two never fight for the same column.
-  But **never `out-in` inside a box that is resizing** — the field area collapses to nothing in
+  But **never `out-in` inside a box that is resizing**: the field area collapses to nothing in
   between and the box dips on the way. There, cross-fade with the leaving block taken out of flow
   (`leave-active-class="absolute inset-x-0 top-0"`) so the incoming one owns the layout immediately
   and the box has a single height to travel to.
@@ -333,7 +333,7 @@ standing**. Three shapes this goes wrong in:
 
 ### The glitch catalog
 
-Every entry here compiles, lints, and passes type-check. They fail **silently** — that is what makes
+Every entry here compiles, lints, and passes type-check. They fail **silently**, and that is what makes
 them expensive. When motion "doesn't work" and nothing is red, start here.
 
 | Symptom                                                      | Cause                                                                                                                                     | Fix                                                                                      |
@@ -363,31 +363,31 @@ them expensive. When motion "doesn't work" and nothing is red, start here.
   `ease-expressive-entrance` / `ease-expressive-exit` (prominent surfaces), and the generic
   `ease-in` / `ease-out` / `ease-in-out`.
 - **NEVER** a hardcoded `duration-[180ms]` / `transition: opacity 200ms`, and **NEVER** an inline
-  `ease-[cubic-bezier(...)]` — use the `duration-*` / `ease-*` tokens (the Azion UI MCP lists them; they
+  `ease-[cubic-bezier(...)]`: use the `duration-*` / `ease-*` tokens (the Azion UI MCP lists them; they
   ship in `@aziontech/theme`).
 
 ### Property discipline
 
 - **MUST** animate compositor props only: `transform` and `opacity`.
-- **NEVER** animate layout props (`width`, `height`, `top`, `left`, `margin`, `padding`) — they
+- **NEVER** animate layout props (`width`, `height`, `top`, `left`, `margin`, `padding`): they
   thrash layout. Two exceptions, and only two: the recipes in **Size transitions** below (a box that follows its
   own content's height, a value that grows into a `0fr → 1fr` grid track). Anything else that
-  wants to resize is a `transform` in disguise — find it.
+  wants to resize is a `transform` in disguise: find it.
 - **Name the property the utility actually sets.** Tailwind v4 compiles `translate-x-*` to the
   standalone `translate` property and `scale-*` to `scale`, **not** to `transform`. So
-  `transition-[transform]` beside a `translate-x-*` compiles, lints, emits CSS — and animates
+  `transition-[transform]` beside a `translate-x-*` compiles, lints, emits CSS, and animates
   nothing. Write `transition-[translate,opacity]`, `transition-[scale,opacity]`. A
   `<TransitionGroup>` sets an inline `transform` for its own move, so its `move-class` names all
   three: `transition-[transform,translate,scale,opacity]`.
 - **SHOULD** avoid animating paint props (`background`, `color`) except small, local UI (a single
   icon, a chip). For hover/active surface fills use the `::before`/`::after` ghost-layer pattern from
-  the Interactive states catalog (listed by the Azion UI MCP) — fade `opacity` on the pseudo-layer, not
+  the Interactive states catalog (listed by the Azion UI MCP): fade `opacity` on the pseudo-layer, not
   `background` on the root.
 
 ### Feel
 
-- **Interaction feedback ≤ `duration-moderate-01` (150ms)** — use `fast-01`/`fast-02` for hover/active.
-- **`ease-out` (decelerate) on entrance, `ease-in` (accelerate) on exit** — or the productive/
+- **Interaction feedback ≤ `duration-moderate-01` (150ms)**: use `fast-01`/`fast-02` for hover/active.
+- **`ease-out` (decelerate) on entrance, `ease-in` (accelerate) on exit**, or the productive/
   expressive entrance/exit pair.
 - **NEVER** introduce a custom easing curve unless explicitly requested.
 
@@ -401,7 +401,7 @@ inline; defer unmount until the longest close duration elapses.
 
 - **MUST** pair every motion-bearing class with a `motion-reduce:*` escape on the same class string:
   `motion-reduce:transition-none`, `motion-reduce:transform-none`, `motion-reduce:animate-none`. This
-  is the consumer-facing rule — no motion class ships without its reduced-motion escape.
+  is the consumer-facing rule: no motion class ships without its reduced-motion escape.
 - **MUST** `aria-hidden="true"` on decorative spinning/looping elements; pause loops off-screen;
   nothing looping > 5s without being pausable.
 - **NEVER** animate large `blur()` / `backdrop-filter` surfaces; **NEVER** `will-change` outside an
@@ -410,7 +410,7 @@ inline; defer unmount until the longest close duration elapses.
 ### Forbidden
 
 - **NEVER** a component-local `@keyframes`, inline `cubic-bezier`, or hardcoded ms literal.
-- **NEVER** an external animation library — use the animate tokens + Vue `<Transition>` /
+- **NEVER** an external animation library: use the animate tokens + Vue `<Transition>` /
   `<TransitionGroup>`.
 
 ## Review output

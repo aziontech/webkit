@@ -20,8 +20,8 @@ on a phone and with a screen reader, and nothing the model writes can run code i
 
 ## How to use
 
-- [Generative UI](../azion-ui-generative-ui/SKILL.md) — apply these rules when a model answers with components, or when you build the app side that draws its tree.
-- `/azion-ui-generative-ui <file>` — review a prompt, a tool definition or the code that draws a tree, and report each gap with the rule it breaks and the fix.
+- [Generative UI](../azion-ui-generative-ui/SKILL.md): apply these rules when a model answers with components, or when you build the app side that draws its tree.
+- `/azion-ui-generative-ui <file>`: review a prompt, a tool definition or the code that draws a tree, and report each gap with the rule it breaks and the fix.
 
 ## The catalog comes first
 
