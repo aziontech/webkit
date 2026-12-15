@@ -188,3 +188,68 @@ test('content-enter never plays on first paint', () => {
     'Wrap the swap in a Transition without appear (enter-active-class), or trigger it with a data-[…]: variant'
   )
 })
+
+const transitions = (source) => {
+  const found = []
+  const open = /<Transition\b([^>]*)>/g
+  for (const match of source.matchAll(open)) {
+    const close = source.indexOf('</Transition>', match.index)
+    if (close === -1) continue
+    found.push({ attributes: match[1], body: source.slice(match.index + match[0].length, close) })
+  }
+  return found
+}
+const SWAPS_BY_TAB =
+  /(\b(activeTab|tab|shownTab)\.?(value)?\s*[!=]==)|:key="(activeTab|tab)"|v-show="(activeTab|tab)\b/
+
+const TAB_SWITCH_PENDING = new Set([
+  'packages/ui/blocks/account/account-billing/account-billing.vue',
+  'packages/ui/blocks/account/account-user-profile/account-user-profile.vue',
+  'packages/ui/blocks/detail/detail-dns-zone/detail-dns-zone.vue',
+  'packages/ui/blocks/detail/detail-resource/detail-resource.vue',
+  'packages/ui/blocks/detail/detail-version/detail-version.vue',
+  'packages/ui/blocks/edit/edit-function/edit-function.vue',
+  'packages/ui/blocks/view/view-query-editor/view-query-editor.vue',
+  'apps/demos/src/blocks/account-billing.vue',
+  'apps/demos/src/blocks/account-user-profile.vue',
+  'apps/demos/src/blocks/detail-dns-zone.vue',
+  'apps/demos/src/blocks/edit-function.vue',
+  'apps/demos/src/blocks/resource-detail.vue',
+  'apps/demos/src/blocks/view-query-editor.vue'
+])
+const tabSwitchWrong = []
+
+test('a tab switch slides its content by the tab order', () => {
+  const wrong = []
+  for (const file of [
+    ...sources('packages/ui/blocks'),
+    ...sources('packages/ui/examples'),
+    ...APPS
+  ]) {
+    if (!file.endsWith('.vue')) continue
+    const source = readFileSync(file, 'utf8')
+    for (const { attributes, body } of transitions(source)) {
+      if (!/animate-content-enter(?![\w-])/.test(attributes) || !SWAPS_BY_TAB.test(body)) continue
+      const directional =
+        /data-\[enter-from=end\]:animate-content-enter-from-end/.test(attributes) &&
+        /data-\[enter-from=start\]:animate-content-enter-from-start/.test(attributes) &&
+        /:data-enter-from=/.test(body)
+      if (!directional) wrong.push(rel(file))
+    }
+  }
+  tabSwitchWrong.push(...wrong)
+  assert.deepEqual(
+    [...new Set(wrong)].filter((file) => !TAB_SWITCH_PENDING.has(file)),
+    [],
+    'A tab switch enters from the end or the start (useEnterFrom + data-enter-from on the entering element), rules/azion-ui-motion.md § The swap recipe'
+  )
+})
+
+test('the tab switches waiting for their F13 block port only shrink', () => {
+  const fixed = [...TAB_SWITCH_PENDING].filter((file) => !tabSwitchWrong.includes(file))
+  assert.deepEqual(
+    fixed,
+    [],
+    `Remove these fixed files from TAB_SWITCH_PENDING:\n${fixed.join('\n')}`
+  )
+})

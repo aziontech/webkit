@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page — the one shape every resource index takes on @aziontech/ui, and the collection model behind it. Every list runs on `useCollection` (`@aziontech/ui/use-collection`), in client mode (in-memory items) or server mode (a `fetch` that returns one page and the total) — it owns the text and property filters, sorting, pagination, selection across pages, the empty vs no-match states, the filter, sort and page in the URL and the saved preferences, and hands back props to bind on `Table`, `Pagination`, `PropertyFilter`, `CollectionPreferences` and `CardList`. Fixes the page skeleton (shell → page heading carrying the create action → controls row with the PropertyFilter and CollectionPreferences → card-wrapped Table, or CardList), which columns become filter properties, and the two empty states. Use when building or reviewing any resource index, list, card view or "all X" page. The page-level companion to /azion-ui-tables (which owns the Table and its cell recipes).
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-15
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -157,6 +157,19 @@ common version of this page done wrong.
 
 **The card is unpadded and the table is unbordered** (`:padded="false"` + `:bordered="false"`), so the card
 frames the table edge to edge.
+
+**An empty table fills the page.** When the list has no rows to show (`empty` or `no-match`), the card
+reaches the bottom of the page and the empty state centres in it, under the column headers, with the
+pagination band at the foot. A short card over a blank half page reads as a broken page. Every wrapper
+from the page root down to the card is a flex column with `flex-1` (the page root, the column, both
+bands); the section around the card grows only while the list is empty
+(`:data-empty="empty || undefined"` + `class="data-[empty]:flex-1"`) and the card fills it
+(`class="flex-1"`), so a list with three rows stays three rows tall. The condition sits on the plain
+section, because an Azion UI tag takes only bare layout utilities (`azion-ui/no-style-override`). A
+`ConfigProvider` in the chain is a plain wrapper and takes `flex flex-1 flex-col`. `DataTable` does the rest: while a state replaces its rows it sets `data-empty` and
+fills the card. A card that replaces the table with an `EmptyState` (the first-use state) takes
+`class="flex-1"`, and so does its `EmptyState`. A tab inside a detail page follows the same chain from
+the tab panel down.
 
 The canonical blocks are `view/view-table` (rows) and `view/view-card` (cards): copy
 one of them before writing a list from scratch.
@@ -381,6 +394,10 @@ item. Four cards a row in a wide container, one in a narrow one — the grid use
   badged funnel button.
 - `CollectionPreferences` is the **last** control of the row.
 - **`empty` and `no-match` render different states**, and `no-match` always offers Clear filters.
+- **An empty list fills the page**: the card reaches the bottom edge with the state centred in it; with
+  rows, the card is as tall as its rows.
+  The section grows on `empty` **or** `no-match`, and a component of the app that wraps the list is a
+  link of the chain like any wrapper.
 - A list whose state matters after a reload or a shared link sets **`url: true`**; a list with
   preferences sets a **`storageKey`** unique to that list.
 
