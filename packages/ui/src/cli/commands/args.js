@@ -14,7 +14,7 @@ const KNOWN_FLAGS = new Set([
   '--with-guidelines',
   '--no-lint',
   '--claude',
-  '--accept',
+  '--rehash',
   '-h',
   '--help'
 ])
@@ -77,7 +77,7 @@ export function parseArgs(argv) {
     withGuidelines: flags.has('--with-guidelines'),
     noLint: flags.has('--no-lint'),
     claude: flags.has('--claude'),
-    accept: flags.has('--accept'),
+    rehash: flags.has('--rehash'),
     dest: values['--dest'],
     variant: values['--variant'],
     example: values['--example'],

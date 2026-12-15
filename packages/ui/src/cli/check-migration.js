@@ -12,7 +12,7 @@ function migrationWarnings(source, migration) {
   return migrateSource(source, migration, { declaredMajor: MIGRATION_MAJOR }).warnings
 }
 
-export function migrationFindings(rel, source, migration, canonical) {
+export function migrationFindings(rel, source, migration, canonical, typed = false) {
   const { changes, warnings: all } = migrateSource(source, migration, {
     declaredMajor: MIGRATION_MAJOR
   })
@@ -35,6 +35,7 @@ export function migrationFindings(rel, source, migration, canonical) {
       : []),
     ...warnings
       .filter((w) => !/is not an export of v\d/.test(w))
+      .filter((w) => !(typed && REVIEW_WARNING.test(w)))
       .map((w) => ({
         source: 'migration',
         severity:

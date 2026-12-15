@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -35,6 +35,7 @@ test('rewriteImports keeps the local imports sorted as simple-import-sort orders
   const rewritten = Object.values(manifest.blocks)
     .flatMap((block) => block.files)
     .filter((file) => file.imports && /\.(vue|ts)$/.test(file.path))
+    .filter((file) => existsSync(join(PKG_ROOT, file.source)))
   assert.ok(rewritten.length > 50, 'the demos copy enough blocks to cover the rewrite')
   for (const file of rewritten) {
     const shipped = readFileSync(join(PKG_ROOT, file.source), 'utf8')

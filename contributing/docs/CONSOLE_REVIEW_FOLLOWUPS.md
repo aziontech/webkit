@@ -561,7 +561,7 @@ Done (decisions F12-BS2-1 to F12-BS2-5 in `DECISIONS.md`):
   `instance-loading` and `instance-error` and emits `edit` and `retry`: skeletons, or a danger
   alert with Retry, and Save disabled with its reason (variants InstanceLoading, InstanceError).
 - **V2.3 tooling.** `doctor` warns on a `defineProps` type imported through a Nuxt alias; `check`
-  ignores a copy already equal to the canonical block, and `diff --accept` refreshes the recorded
+  ignores a copy already equal to the canonical block, and `diff --rehash` (named `--accept` until F13-RF-CLI-1) refreshes the recorded
   checksums; a variant marked `"visual": true` gets styled baselines at light 1280 and dark 390.
   Left: the baselines of the 28 marked states are recorded only by `/baselines-regenerate` on a
   pushed branch (until then those shots report as pending, not failed), and the other non-default

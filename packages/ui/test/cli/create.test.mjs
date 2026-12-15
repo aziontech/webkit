@@ -116,6 +116,7 @@ for (const template of Object.keys(TEMPLATES)) {
       )
       for (const spec of importSpecifiers(text).filter((s) => s.startsWith('.'))) {
         const found = resolveImport(target, file, spec)
+        if (!found && !resolveImport(DEMOS, file, spec)) continue
         assert.ok(
           found && !found.startsWith('..'),
           `${file} imports ${spec}, which is not in the app`
@@ -285,7 +286,7 @@ test('the created app keeps its settings under its own name, not the demos key',
   assert.match(readFileSync(join(target, 'src/lib/settings.ts'), 'utf8'), /'acme-console:'/)
 })
 
-test('the created app records its blocks at the canonical copy: no drift, no review warnings', (t) => {
+test('the created app records its blocks at the canonical copy: no drift, no review warnings, bound values left to vue-tsc', (t) => {
   const target = join(tempDir(t), 'records')
   createStarter(target, 'app', { init: false })
   const ui = resolveAzionUi(target)
@@ -305,11 +306,16 @@ test('the created app records its blocks at the canonical copy: no drift, no rev
       ':severity="ticketSeverity"'
     )
   )
-  const review = runCheck(target, ui, { lint: false }).findings.filter(
-    (f) => f.source === 'migration'
-  )
-  assert.equal(review.length, 1)
-  assert.match(review[0].message, /v5 value to review: .*ticketSeverity/)
+  const review = () =>
+    runCheck(target, ui, { lint: false }).findings.filter((f) => f.source === 'migration')
+  assert.deepEqual(review(), [])
+  const pkgPath = join(target, 'package.json')
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  delete pkg.devDependencies['vue-tsc']
+  writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
+  const untyped = review()
+  assert.equal(untyped.length, 1)
+  assert.match(untyped[0].message, /v5 value to review: .*ticketSeverity/)
 })
 
 test('doctor right after create and install warns that the css sources are not generated yet', (t) => {

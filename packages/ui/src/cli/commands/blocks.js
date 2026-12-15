@@ -1,11 +1,11 @@
 import {
-  acceptDiff,
   applyAdd,
   applyRemove,
   MANIFEST,
   planAdd,
   planDiff,
-  planRemove
+  planRemove,
+  rehashBlock
 } from '../blocks.js'
 import { planSources, writeSources } from '../css-sources.js'
 import { applyAddFlow, isFlowId, listFlows, planAddFlow } from '../flows.js'
@@ -221,31 +221,26 @@ function printDiffFile(f, result, color) {
   }
 }
 
-function runAccept(projectDir, target, parsed) {
-  const result = acceptDiff(projectDir, resolveAzionUi(projectDir), target)
-  if (!result.ok) {
-    if (parsed.json) json(result)
-    else err(`${result.error}\n`)
-    return 2
+function runRehash(projectDir, target, parsed) {
+  const result = rehashBlock(projectDir, resolveAzionUi(projectDir), target)
+  if (parsed.json) json(result)
+  else if (!result.ok) err(`${result.error}\n`)
+  else if (!result.rehashed.length)
+    out(`${result.id}: every checksum already matches ${result.version}.\n`)
+  else {
+    out(
+      `${result.id}: recorded ${result.rehashed.length} file${result.rehashed.length === 1 ? '' : 's'} as reviewed against ${result.version} in ${MANIFEST}.\n`
+    )
   }
-  if (parsed.json) {
-    json(result)
-    return 0
-  }
-  out(
-    result.accepted.length
-      ? `Recorded the canonical ${result.id} of @aziontech/ui@${result.version} as the baseline of ${result.accepted.join(', ')} in ${MANIFEST}.\n`
-      : `${MANIFEST} already records the canonical ${result.id} of @aziontech/ui@${result.version}.\n`
-  )
-  return 0
+  return result.ok ? 0 : 2
 }
 
 export function runDiff(projectDir, target, parsed) {
   if (!target) {
-    err('Usage: npx @aziontech/ui diff <block-id|path> [--accept]\n')
+    err('Usage: npx @aziontech/ui diff <block-id|path> [--rehash]\n')
     return 2
   }
-  if (parsed.accept) return runAccept(projectDir, target, parsed)
+  if (parsed.rehash) return runRehash(projectDir, target, parsed)
   const result = planDiff(projectDir, resolveAzionUi(projectDir), target)
   if (!result.ok) {
     if (parsed.json) json(result)

@@ -197,7 +197,8 @@ Building a screen or an app with Azion UI? Follow these steps.
    edit or deploy flow, sign-in) is routed outside the layout and keeps its own bar and `<main>`.
 3. A whole screen (login, signup, settings, a list, a create flow): start from a block.
    `npx @aziontech/ui search <the screen in plain words>`, then
-   `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the
+   `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state, with only the files
+   that state reaches). It copies the
    reviewed SFC into your views, checks its imports against the installed version, records it in
    `azion-ui.blocks.json` and prints the route to add. Change only the content. Do not build the
    screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.)
