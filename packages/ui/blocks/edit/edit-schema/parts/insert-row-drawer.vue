@@ -122,7 +122,7 @@
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          :submit-label="copy.insertRow"
+          :submit-label="copy.insertSubmit"
           :labels="labels"
           :submitting="submitting"
           @cancel="open = false"

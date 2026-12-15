@@ -237,7 +237,7 @@
         </PanelBody>
 
         <DrawerFormFooter
-          :submit-label="copy.createTable"
+          :submit-label="copy.createSubmit"
           :labels="labels"
           :submitting="submitting"
           @cancel="open = false"

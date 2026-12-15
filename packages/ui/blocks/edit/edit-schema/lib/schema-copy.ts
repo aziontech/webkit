@@ -12,6 +12,9 @@ export const SCHEMA_COPY = {
   createTable: 'Create table',
   truncateTable: 'Truncate table',
   changeType: 'Change type',
+  createSubmit: 'Create',
+  addSubmit: 'Add',
+  insertSubmit: 'Insert',
   noConstraints: 'None',
 
   tableCreatedToast: (name: string) => `Table ${name} created.`,
@@ -132,6 +135,8 @@ export const SCHEMA_COPY = {
   generatedPlaceholder: 'Automatically generated',
 
   changeTypeTitle: (column: string) => `Change the type of ${column}`,
+  changeTypeDescription: (column: string, table: string) =>
+    `Pick the type ${column} stores; ${table} is rebuilt with it.`,
   changeTypeWarning:
     "Changing a type rebuilds the table and copies every row. It can't be undone, and values that don't fit the new type make it fail.",
   newType: 'New type',

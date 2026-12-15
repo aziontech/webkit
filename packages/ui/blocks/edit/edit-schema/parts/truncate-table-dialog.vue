@@ -30,7 +30,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="copy.truncateTitle(table?.name ?? '')"
-    size="medium"
     :confirm-label="copy.truncateTable"
     :confirmation-phrase="table?.name ?? ''"
     :loading="submitting"

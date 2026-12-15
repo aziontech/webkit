@@ -8,6 +8,7 @@ import AddColumn from '../../../../blocks/edit/edit-schema/variants/add-column.v
 import ChangeType from '../../../../blocks/edit/edit-schema/variants/change-type.vue'
 import ImportCsv from '../../../../blocks/edit/edit-schema/variants/import-csv.vue'
 import InsertRow from '../../../../blocks/edit/edit-schema/variants/insert-row.vue'
+import TruncateTable from '../../../../blocks/edit/edit-schema/variants/truncate-table.vue'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -76,7 +77,7 @@ describe('edit/edit-schema Create table', () => {
     )!
     await fireEvent.click(add)
     const create = Array.from(drawer().querySelectorAll('button')).find(
-      (button) => labelOf(button).trim() === 'Create table'
+      (button) => labelOf(button).trim() === 'Create'
     )!
     await fireEvent.click(create)
     await waitFor(() =>
@@ -118,7 +119,7 @@ describe('edit/edit-schema data contract', () => {
     await waitFor(() => expect(drawer()).not.toBeNull())
     const name = tableNameInput()
     await fireEvent.update(name, 'events')
-    await fireEvent.click(submitButton('Create table'))
+    await fireEvent.click(submitButton('Create'))
     const [[event, table]] = emitted('create-table') as [
       [Event, { name: string; columns: { name: string }[] }]
     ]
@@ -144,7 +145,7 @@ describe('edit/edit-schema data contract', () => {
       props: { tables: [invoices], dialog: 'column', defaultColumn: { name: 'phone' } }
     })
     await waitFor(() => expect(drawer()).not.toBeNull())
-    await fireEvent.click(submitButton('Add column'))
+    await fireEvent.click(submitButton('Add'))
     const [[event, payload]] = emitted('add-column') as [
       [Event, { table: SchemaEditorTable; column: { name: string; type: string } }]
     ]
@@ -165,7 +166,7 @@ describe('edit/edit-schema data contract', () => {
       props: { tables: [invoices], dialog: 'column', defaultColumn: { name: 'phone' } }
     })
     await waitFor(() => expect(drawer()).not.toBeNull())
-    await fireEvent.click(submitButton('Add column'))
+    await fireEvent.click(submitButton('Add'))
     await rerender({ loading: true })
     await rerender({ loading: false, error: 'The database did not answer.' })
     await waitFor(() => expect(document.body.textContent).toContain("The column wasn't added."))
@@ -192,7 +193,7 @@ describe('edit/edit-schema Type picker', () => {
     render(ChangeType)
     const trigger = await waitFor(() => {
       const el = document.querySelector<HTMLElement>(
-        '[role="alertdialog"] [data-testid="select-trigger"], [role="dialog"] [data-testid="select-trigger"]'
+        '[role="dialog"] [data-testid="select-trigger"]'
       )
       expect(el?.textContent?.trim()).toBeTruthy()
       return el!
@@ -204,10 +205,8 @@ describe('edit/edit-schema Type picker', () => {
     render(ChangeType)
     const confirm = await waitFor(() => {
       const el = Array.from(
-        document.querySelectorAll<HTMLButtonElement>(
-          '[role="alertdialog"] button, [role="dialog"] button'
-        )
-      ).find((button) => button.textContent?.trim() === 'Change type')
+        document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')
+      ).find((button) => labelOf(button).trim() === 'Change type')
       expect(el).toBeTruthy()
       return el!
     })
@@ -258,6 +257,90 @@ describe('edit/edit-schema Type picker', () => {
       expect(document.querySelector('input[aria-label="Search types"]')).toBeNull()
     )
     expect(drawer()).not.toBeNull()
+  })
+})
+
+describe('edit/edit-schema Change type and Truncate', () => {
+  it('edits the type in a drawer, not a dialog, and holds the submit until the type differs', async () => {
+    render(EditSchema, {
+      props: { tables: [invoices], dialog: 'alter', defaultAlterColumn: 'amount' }
+    })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(drawer().querySelector('form[aria-label="Change the type of amount"]')).not.toBeNull()
+    expect(drawer().querySelector('[aria-label="Statements that will run"]')).not.toBeNull()
+    expect(submitButton('Change type').disabled).toBe(true)
+  })
+
+  it('emits change-type with the column and the new type once it differs', async () => {
+    const { emitted } = render(EditSchema, {
+      props: { tables: [invoices], dialog: 'none' }
+    })
+    const actions = await waitFor(() => {
+      const trigger = document.querySelector<HTMLElement>('[aria-label="Actions for amount"]')
+      expect(trigger).not.toBeNull()
+      return trigger!
+    })
+    await userEvent.click(actions)
+    const item = await waitFor(() => {
+      const el = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+        (node) => node.textContent?.trim() === 'Change type'
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    await userEvent.click(item)
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    const submit = submitButton('Change type')
+    expect(submit.disabled).toBe(true)
+    await userEvent.click(drawer().querySelector<HTMLElement>('[data-testid="select-trigger"]')!)
+    const text = await waitFor(() => {
+      const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (node) => node.textContent?.trim().startsWith('text')
+      )
+      expect(option).toBeTruthy()
+      return option!
+    })
+    await userEvent.click(text)
+    await waitFor(() => expect(submitButton('Change type').disabled).toBe(false))
+    await fireEvent.click(submitButton('Change type'))
+    const [[event, payload]] = emitted('change-type') as [
+      [Event, { table: SchemaEditorTable; column: { name: string }; type: string }]
+    ]
+    expect(event).toBeInstanceOf(Event)
+    expect(payload.table.name).toBe('invoices')
+    expect(payload.column.name).toBe('amount')
+    expect(payload.type).toBe('text')
+  })
+
+  it('keeps Truncate table a confirmation dialog that names the table', async () => {
+    render(TruncateTable)
+    const dialog = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(dialog.textContent).toContain('Truncate customers')
+    expect(dialog.textContent).toContain('Type customers to confirm.')
+    expect(dialog.querySelector('[aria-label="Statement that will run"]')).not.toBeNull()
+  })
+
+  it('leaves the success toast to the page when notify is false', async () => {
+    const { emitted, rerender } = render(EditSchema, {
+      props: {
+        tables: [invoices],
+        dialog: 'column',
+        defaultColumn: { name: 'phone' },
+        notify: false
+      }
+    })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    await fireEvent.click(submitButton('Add'))
+    expect(emitted('add-column')).toHaveLength(1)
+    await rerender({ loading: true })
+    await rerender({ loading: false })
+    await waitFor(() => expect(drawer()).toBeNull())
+    expect(document.body.textContent).not.toContain('Column phone added to invoices.')
   })
 })
 
