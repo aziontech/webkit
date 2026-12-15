@@ -1,11 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { h } from 'vue'
 
 import CreateResourcePicker from '../../../../blocks/create/create-resource-picker/create-resource-picker.vue'
 import FirewallBinding from '../../../../blocks/create/create-resource-picker/parts/firewall-binding.vue'
 import ResourcePickerEmpty from '../../../../blocks/create/create-resource-picker/variants/empty.vue'
 import OptionalBinding from '../../../../blocks/create/create-resource-picker/variants/optional-binding.vue'
+import OwnCreateFlow from '../../../../blocks/create/create-resource-picker/variants/own-create-flow.vue'
 import { announced, clearAnnouncer } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 
@@ -29,8 +31,8 @@ describe('create-resource-picker', () => {
     const view = render(CreateResourcePicker, {
       props: {
         projects: [
-          { value: 'acme-store', label: 'acme-store', description: 'Nuxt · acme/acme-store' },
-          { value: 'docs-site', label: 'docs-site', description: 'Astro · acme/docs-site' }
+          { value: 'acme-store', label: 'acme-store', description: 'Nuxt, acme/acme-store' },
+          { value: 'docs-site', label: 'docs-site', description: 'Astro, acme/docs-site' }
         ]
       }
     })
@@ -45,8 +47,8 @@ describe('create-resource-picker', () => {
     const view = render(CreateResourcePicker, {
       props: {
         projects: [
-          { value: 'acme-store', label: 'acme-store', description: 'Nuxt · acme/acme-store' },
-          { value: 'docs-site', label: 'docs-site', description: 'Astro · acme/docs-site' }
+          { value: 'acme-store', label: 'acme-store', description: 'Nuxt, acme/acme-store' },
+          { value: 'docs-site', label: 'docs-site', description: 'Astro, acme/docs-site' }
         ]
       }
     })
@@ -161,5 +163,31 @@ describe('create-resource-picker#OptionalBinding', () => {
     expect(screen.getByRole('radio', { name: 'Projeto existente' })).toBeTruthy()
     expect(screen.getByRole('textbox', { name: 'Buscar projetos' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'New project' })).toBeTruthy()
+  })
+
+  it('replaces the Name field with the #create slot, which emits create', async () => {
+    const view = render(CreateResourcePicker, {
+      props: { mode: 'new', error: 'Create a project to continue.' },
+      slots: {
+        create: ({ create, error }: { create: (event: Event) => void; error: string }) =>
+          h('button', { type: 'button', onClick: create }, `Create project (${error})`)
+      }
+    })
+    expect(screen.queryByRole('textbox', { name: /Name/ })).toBeNull()
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Create project (Create a project to continue.)' })
+    )
+    const emitted = view.emitted<[Event]>('create')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('keeps the inline Name field by default and renders the OwnCreateFlow variant', async () => {
+    render(CreateResourcePicker, { props: { mode: 'new' } })
+    expect(screen.getByRole('textbox', { name: /Name/ })).toBeTruthy()
+    cleanup()
+    const view = render(OwnCreateFlow)
+    expect(screen.getByRole('button', { name: 'Create project' })).toBeTruthy()
+    await expectNoA11yViolations(view.container as HTMLElement)
   })
 })
