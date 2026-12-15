@@ -61,14 +61,22 @@ export const WIZARD_COPY = {
   countriesPlaceholder: 'US\nCA',
   countriesHelper: 'One or more countries, one two-letter ISO 3166-1 code per line, such as US.',
 
-  searchPolicies: 'Search policies',
+  choosePolicy: 'Select a policy to continue',
+  findPolicy: 'Find policy',
   policies: 'Policies',
   moduleOffTag: 'IP filtering off',
   morePolicies: (count: number) => `${count} more. Type to narrow the list.`,
   noPolicyMatch: (query: string) => `No policy matches “${query}”.`,
-  policyMissing: 'Select a policy, or continue without one.',
-  createPolicy: 'Create a policy',
+  createPolicy: 'Create policy',
   continueWithoutPolicy: 'Continue without a policy',
+
+  pipeline: 'Progress',
+  stagePending: 'Waiting',
+  stageRunning: 'Running',
+  stageSuccess: 'Done',
+  stageError: 'Failed',
+  stageAnnouncement: (stage: string, status: string) => `${stage}: ${status}`,
+  stagesDone: (done: number, total: number) => `${done} of ${total} done`,
 
   editWhere: 'Edit where it runs',
   unboundAlert:

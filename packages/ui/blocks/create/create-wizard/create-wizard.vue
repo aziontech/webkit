@@ -1,27 +1,27 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import Wizard from '@aziontech/ui/wizard'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { listFieldsFor, typeOptions } from './lib/access-list'
   import { WIZARD_COPY, type WizardCopy } from './lib/wizard-copy'
+  import ModuleStep from './parts/module-step.vue'
+  import PipelineStep from './parts/pipeline-step.vue'
   import PolicyPickerStep from './parts/policy-picker-step.vue'
   import ReviewStep from './parts/review-step.vue'
   import WizardFrame from './parts/wizard-frame.vue'
   import { samplePolicies } from './sample'
   import type {
     CreateWizardPolicy,
+    CreateWizardStage,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -30,6 +30,8 @@
   export type {
     CreateWizardListType,
     CreateWizardPolicy,
+    CreateWizardStage,
+    CreateWizardStageStatus,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -55,8 +57,14 @@
     labels?: CreateWizardLabels
     /** Where the list breadcrumb links. */
     listHref?: string
-    /** Where the Home breadcrumb links. */
+    /** Where the brand in the header links. */
     homeHref?: string
+    /** The provisioning stages; when given, the Review step shows their progress in place of the summary. */
+    stages?: CreateWizardStage[]
+    /** The account shown at the end of the header. Left out, the sample account shows. */
+    accountName?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -82,12 +90,17 @@
     error: '',
     listHref: '/access-lists',
     homeHref: '/home',
+    stages: () => [],
+    accountName: '',
+    leaveDescription: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: MouseEvent, values: CreateWizardSubmission]
     cancel: [event: MouseEvent | KeyboardEvent]
+    /** Create policy was pressed in Where it runs; the page opens policy creation. */
+    'create-policy': [event: MouseEvent]
   }>()
 
   const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
@@ -108,8 +121,6 @@
     ...props.defaultValues
   })
   const errors = reactive<Partial<Record<FieldName, FieldProblem>>>({})
-  const answered = ref(choice.value !== '')
-  const whereMissing = ref(false)
 
   const moduleMissing = computed(
     () => !!choice.value && !policies.value.find((option) => option.value === choice.value)?.ready
@@ -184,9 +195,7 @@
 
   const answer = (value: string) => {
     choice.value = value
-    answered.value = true
     enableModule.value = false
-    whereMissing.value = false
     stepIndex.value = 1
   }
 
@@ -207,11 +216,6 @@
 
   const onNext = (event: MouseEvent, position: number) => {
     const entry = definitions.value[position]
-    if (entry?.value === 'where-it-runs' && !answered.value) {
-      whereMissing.value = true
-      event.preventDefault()
-      return
-    }
     if (entry && !validate(entry.fields)) event.preventDefault()
   }
 
@@ -231,7 +235,7 @@
     })
   }
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({ form, choice: choice.value, enableModule: enableModule.value }),
     {
       enabled: () => !props.loading
@@ -265,6 +269,8 @@
     :labels="labels"
     :loading="loading"
     :guard="guard"
+    :account-name="accountName"
+    :leave-description="leaveDescription"
     @next="onNext"
     @submit="commit"
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
@@ -272,13 +278,15 @@
     <Wizard.Step
       :title="copy.whereTitle"
       :description="byValue('where-it-runs').description"
+      type="choice"
     >
       <PolicyPickerStep
+        :title="copy.title"
         :policies="policies"
         :choice="choice"
-        :missing="whereMissing"
         :labels="labels"
         @answer="answer"
+        @create-policy="(event: MouseEvent) => emit('create-policy', event)"
       />
     </Wizard.Step>
     <Wizard.Step
@@ -286,33 +294,11 @@
       :title="copy.moduleTitle"
       :description="copy.moduleDescription(choice)"
     >
-      <Card :padded="false">
-        <template #default>
-          <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-            <Alert
-              severity="warning"
-              size="small"
-              :label="copy.moduleAlert(choice)"
-            />
-
-            <Field.Label>
-              <Field orientation="horizontal">
-                <Switch v-model="enableModule" />
-                <Field.Content>
-                  <Field.Title>{{ copy.moduleSwitchTitle }}</Field.Title>
-                  <Field.Description>
-                    {{ copy.moduleSwitchDescription(choice) }}
-                  </Field.Description>
-                </Field.Content>
-              </Field>
-            </Field.Label>
-
-            <p class="text-body-sm text-(--text-muted)">
-              {{ copy.moduleNote }}
-            </p>
-          </div>
-        </template>
-      </Card>
+      <ModuleStep
+        v-model="enableModule"
+        :choice="choice"
+        :labels="labels"
+      />
     </Wizard.Step>
     <Wizard.Step
       :title="copy.generalTitle"
@@ -420,7 +406,13 @@
       :title="copy.reviewTitle"
       :description="byValue('review').description"
     >
+      <PipelineStep
+        v-if="stages.length"
+        :stages="stages"
+        :labels="labels"
+      />
       <ReviewStep
+        v-else
         :name="form.name"
         :type-label="typeLabel ?? ''"
         :list-label="listField.label"
