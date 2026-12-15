@@ -135,9 +135,10 @@ describe('view/view-table block', () => {
     expect(headers.some((text) => text?.startsWith('Last modified'))).toBe(false)
     expect(headers.some((text) => text?.startsWith('Status'))).toBe(true)
     view.unmount()
+    const regionRows = [{ id: '1', name: 'one', region: 'sa-east' }]
     const custom = render(ViewTable, {
       props: {
-        resources: [{ id: '1', name: 'one', region: 'sa-east' }],
+        resources: regionRows,
         columns: [
           { accessorKey: 'name', header: 'Name', principal: true, hideable: false },
           { accessorKey: 'region', header: 'Region' }

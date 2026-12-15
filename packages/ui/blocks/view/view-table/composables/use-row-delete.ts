@@ -1,4 +1,4 @@
-import { computed, readonly, type Ref, ref, shallowRef, watch, type WritableComputedRef } from 'vue'
+import { computed, type Ref, ref, shallowRef, watch, type WritableComputedRef } from 'vue'
 
 export interface UseRowDeleteOptions<Row extends { id: string }> {
   items: Ref<Row[]>
@@ -48,5 +48,5 @@ export function useRowDelete<Row extends { id: string }>(
     options.onDeleted()
   })
 
-  return { pending: readonly(pending), open, ask, confirm }
+  return { pending: computed(() => pending.value), open, ask, confirm }
 }
