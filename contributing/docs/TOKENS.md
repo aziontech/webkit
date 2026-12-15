@@ -74,7 +74,7 @@ Reference: `packages/ui/src/components/action/button/button.vue`.
 | `text-label-code-sm` / `text-label-code-md` / `text-label-code-lg` | Monospace code labels (filename bar, code lines, line numbers)                                                                                                                                                                     |
 | `text-body-code-sm`                                                | Monospace prose — a mono paragraph that WRAPS (the `label-code-*` set is `leading-none`, made for one-row-per-line code)                                                                                                           |
 | `text-body-code-lg`                                                | Wrapping or multi-line code at 16px with a 1.5 line height: the touch size of a code field (`pointer-coarse:text-body-code-lg` on the code editor's text area and gutter), so lines never touch                                    |
-| `text-heading-code-md`                                             | A code the reader compares or copies by eye (a device code, a recovery code): 24px mono, 1.375 line height, tabular figures                                                                                                        |
+| `text-heading-code-md`                                             | A code the reader compares or copies by eye (a device code, a recovery code): 24px Proto Mono (the display face), 1.375 line height, tabular figures                                                                               |
 | `text-overline-md` / `text-overline-sm` / `text-overline-xs`       | Overlines (uppercase, tracking baked in)                                                                                                                                                                                           |
 | `text-button-lg` / `text-button-md`                                | Button labels                                                                                                                                                                                                                      |
 | `text-link`                                                        | A link inside body/heading copy, rendered by `Link inline` (inherits parent size; quiet underline at rest, full underline on hover)                                                                                                |
@@ -94,14 +94,7 @@ Data values (stat numbers, amounts, the device code) are data, not headings, and
 
 These classes are **mobile-first**: font sizes can change at `sm`, `md`, etc. Do not duplicate breakpoint logic in components.
 
-Heading tracking is in `em`, so it shrinks with the font: `text-heading-3xl` is `-0.046em` (`--tracking-tighter`) and `text-heading-2xl` is `-0.053em`, the old `-0.16rem` at their desktop size (3.5rem and 3rem). A fixed `rem` tracking on a heading that steps down on phones runs the words together. Below `md` the two display headings open their tracking in two steps, and their word spaces to `0.06em` (`0` from `md`), because the display face's space glyph is narrow and a desktop tracking closes it at phone sizes:
-
-| Class              | Phone (below `sm`)                           | `sm` (640px)                              | `md` (768px) and up                     |
-| ------------------ | -------------------------------------------- | ----------------------------------------- | --------------------------------------- |
-| `text-heading-3xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 48px, `-0.03em` (`--tracking-display-sm`) | 56px, `-0.046em` (`--tracking-tighter`) |
-| `text-heading-2xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 36px, `-0.03em` (`--tracking-display-sm`) | 48px, `-0.053em`                        |
-
-Tracking tightens as the size grows, in two-decimal `em` steps between the body's `0` and the desktop display value. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
+Every text class tracks by its size, in `em`, so the tracking shrinks and grows with the font (decisions TRK-1 and TRK-2): `+0.025em` at 12px, `+0.015em` at 14px, `+0.01em` at 16px, `+0.005em` at 18px, `0` from 20px to 36px, `-0.015em` at 48px and `-0.02em` at 56px. Small text gets more air and only the display headings close in: `text-heading-3xl` and `text-heading-2xl` are `0` on phones and close to `-0.015em` / `-0.02em` at their desktop size. A responsive class takes the step of each size it renders at (`text-heading-sm` is `0.015em` at 14px, `0.01em` at 16px, `0.005em` at 18px). The mono classes (`text-label-code-*`, `text-body-code-*`), the overlines and the amounts (`-0.08em`, from the design) keep their own tracking. A fixed `rem` tracking on a heading that steps down on phones runs the words together. On phones the two display headings also open their word spaces to `0.06em` (`0` from `md`), because the space glyph is narrow at 30px. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
 
 ### Do not declare typography primitives in components
 
@@ -113,11 +106,11 @@ Inside `packages/ui/src/components/`, **never** set:
 - Raw `text-xs`, `text-sm`, `text-base`, `text-lg`, etc.
 - `text-(length:--text-*-font-size)` when a `text-*` class already exists for that role
 
-Weight is part of the role: every role is regular (400) except `text-title-*` (medium 500); never add a `font-medium` / `font-semibold` utility in a component.
+Weight is part of the role: every role is regular (400) except `text-title-*` (medium 500) and `text-title-nested` (600). Never add a weight utility (`font-medium`, `font-semibold`, `font-normal`, `font-[600]`, `[font-weight:500]`) in a component, block, example or app page: when the text needs another weight, it needs another typography class. A `th`, `strong` or `b` that must not take the browser bold gets a typography class or `[font-weight:inherit]`. The `font-weight-raw` token check blocks it (`contributing/rules/styling.md` § The weight comes from the typography class).
 
 Font family, line height, letter spacing, and responsive font size live in `typography.js` and the generated `.text-*` classes. Pick the semantic class that matches the design; if none fits, add a new entry in `typography.js` and rebuild the theme — do not hardcode typography in the component.
 
-**Allowed:** weight or color when not part of the text bundle and required for state (prefer semantic text colors like `text-(--text-muted)`).
+**Allowed:** a text colour for state (`text-(--text-muted)`, `text-(--text-default)`); emphasis inside a sentence is colour, never weight.
 
 **Icons next to text:** inherit size from the parent text style:
 
@@ -284,6 +277,8 @@ When a pseudo-element mirrors the parent radius, use `rounded-[inherit]` on the 
 
 Do not use `rounded-md`, `rounded-lg`, or numeric radius in Azion UI components.
 
+The hairline width of every border and divider is `--border-width-default` (`border-(length:--border-width-default)`), from the same `shape.js`; a spec's Tokens table names it for an outer border or a divider.
+
 ---
 
 ## Shadows (elevation)
@@ -350,7 +345,7 @@ Every fill colour pairs with a `-foreground` text colour of the same role (`--pr
 | Borders       | `--border-default`, `--border-muted`, `--border-strong`, `--border-selected`, `--border-input` (the resting and disabled outline of a value-entry control: text fields, select and multi-select triggers, number, password and OTP boxes, date fields, checkbox, radio, switch track; same value as `--border-default` in light mode; brighter in dark mode so field outlines stay visible while dividers stay quiet)                                                                                                                                                       |
 | Feedback      | `--success`, `--success-border`, `--success-foreground`, `--warning`, `--warning-border`, `--warning-foreground`, `--danger`, `--danger-border` (solid red.400, 3:1 or more on every surface: the invalid field outline), `--danger-foreground`, `--info`, `--info-border`, `--info-foreground`; the soft tint of an `Alert` box: `--success-mask`, `--warning-mask`, `--danger-mask` (an info `Alert` is neutral); marks on the page (status dot, outcome disc): `--success-mark`, `--warning-mark`, `--danger-mark`, `--info-mark`                                        |
 | Code syntax   | `--code-syntax-identifier`, `--code-syntax-line-number`, `--code-syntax-keyword`, `--code-syntax-string`, `--code-syntax-function`, `--code-syntax-type`, `--code-syntax-punctuation`, `--code-syntax-comment`                                                                                                                                                                                                                                                                                                                                                              |
-| Code editor   | `--code-editor-line-height` (16 px line step of code in `CodeEditor`; Monaco reads it when the editor is created)                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Code editor   | `--code-editor-line-height` (20 px line step of code in `CodeEditor`, the same as a `CodeBlock` row; Monaco reads it when the editor is created)                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Charts        | `--chart-series-1` … `--chart-series-8` and `--chart-series-other` (categories), `--chart-sequential-1` … `--chart-sequential-7` (magnitude), `--chart-diverging-negative`, `-negative-2`, `-negative-3`, `-neutral`, `-positive-3`, `-positive-2`, `-positive` (a seven-step scale around a midpoint; three steps use the end and neutral tokens only), `--chart-status-*` (a series that means a state), and the chrome `--chart-grid`, `--chart-axis`, `--chart-label`, `--chart-crosshair`, `--chart-tooltip-*`. Rules in `rules/azion-ui-tokens.md` § "Chart palettes" |
 
 Which token does which job, and which components use each one, is in [`rules/azion-ui-tokens.md`](../../rules/azion-ui-tokens.md) § "Which color token does which job". Update that table when a component starts or stops using a color token. A mock-up, example or proposal draws only variants the component's `variant` / `severity` union lists.
@@ -428,10 +423,10 @@ Use **only** the named utilities below; they ship with `motion-safe` / `motion-r
 | `animate-fade-out`                                  | opacity 1 → 0                                                       | 220ms · `ease-in-out`                                                         |
 | `animate-popup-scale-in`                            | scale 0.9 → 1 + fade in                                             | `moderate-01` · `productive-entrance` (origin: `var(--popup-origin, center)`) |
 | `animate-popup-scale-out`                           | scale 1 → 0.9 + fade out                                            | `fast-02` · `productive-exit`                                                 |
-| `animate-slide-in-start`                            | from the start side → 0                                             | `moderate-02` · `productive-entrance`                                         |
-| `animate-slide-out-start`                           | 0 → the start side                                                  | `moderate-01` · `productive-exit`                                             |
-| `animate-slide-in-end`                              | from the end side → 0                                               | `moderate-02` · `productive-entrance`                                         |
-| `animate-slide-out-end`                             | 0 → the end side                                                    | `moderate-01` · `productive-exit`                                             |
+| `animate-slide-in-start`                            | from the start side → 0                                             | `slow-01` · `expressive-entrance`                                             |
+| `animate-slide-out-start`                           | 0 → the start side                                                  | `moderate-02` · `expressive-exit`                                             |
+| `animate-slide-in-end`                              | from the end side → 0                                               | `slow-01` · `expressive-entrance`                                             |
+| `animate-slide-out-end`                             | 0 → the end side                                                    | `moderate-02` · `expressive-exit`                                             |
 | `animate-shimmer`                                   | `background-position` 200% → -200% sweep                            | 1.6s · `linear` infinite                                                      |
 | `animate-blink`                                     | opacity 1/0 cycle                                                   | 1s · `step-end` infinite                                                      |
 | `animate-progress-indeterminate`                    | indeterminate bar, primary sweep                                    | `slow-04` · `productive-entrance` infinite                                    |
