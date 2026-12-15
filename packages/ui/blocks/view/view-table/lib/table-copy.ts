@@ -28,6 +28,9 @@ export const TABLE_COPY = {
   columnDomains: 'Domains',
   columnModified: 'Last modified',
   domainNoun: { one: 'domain', other: 'domains' },
+  groupGeneral: 'General',
+  groupSettings: 'Settings',
+  groupActivity: 'Activity',
 
   deploy: 'Deploy',
   viewDetails: 'View details',

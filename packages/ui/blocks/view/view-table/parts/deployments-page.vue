@@ -11,6 +11,7 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
+  import { columnGroupsOf } from '../lib/resource-table'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
   import { sampleDeployments } from '../sample'
   import DeploymentsTable from './deployments-table.vue'
@@ -48,6 +49,8 @@
   }>()
 
   const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
+  const columns = computed(() => deploymentColumnsOf(copy.value))
+  const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))
 
   const items = computed<Deployment[]>(
     () => props.deployments ?? (props.loading || props.error ? [] : sampleDeployments)
@@ -63,7 +66,7 @@
     loading: fetching
   } = useCollection({
     items,
-    columns: () => deploymentColumnsOf(copy.value),
+    columns,
     filtering: { fields: ['version', 'id', 'project', 'environment', 'author', 'status'] },
     propertyFiltering: { properties: () => deploymentPropertiesOf(copy.value) },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
@@ -143,6 +146,8 @@
             :label="copy.filterDeployments"
             :loading="loading || fetching"
             :disabled="blocked"
+            preferences-type="menus"
+            :column-groups="columnGroups"
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />

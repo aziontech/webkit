@@ -108,6 +108,52 @@ describe('view/view-table block', () => {
     expect(noMatch.container.textContent).not.toContain('Create your first application')
   })
 
+  it('takes the noun as a plain string, with plural or the singular plus s', async () => {
+    const view = render(ViewTable, {
+      props: { noun: 'DNS zone', plural: 'DNS zones', resources: [{ id: '1', name: 'zone-a' }] }
+    })
+    await waitFor(() => expect(view.getByRole('link', { name: 'Create DNS zone' })).toBeTruthy())
+    expect(view.getByLabelText('Filter DNS zones')).toBeTruthy()
+    view.unmount()
+    const plain = render(ViewTable, {
+      props: { noun: 'certificate', resources: [{ id: '1', name: 'cert-a' }] }
+    })
+    await waitFor(() => expect(plain.getByLabelText('Filter certificates')).toBeTruthy())
+    expect(plain.getByRole('link', { name: 'Create certificate' })).toBeTruthy()
+  })
+
+  it('shows the grouped Columns menu and View settings, not the Preferences dialog, and hides a column', async () => {
+    const view = render(ViewTable)
+    await waitFor(() => expect(view.container.querySelector('tbody tr')).toBeTruthy())
+    expect(view.queryByTestId('collection-controls__preferences')).toBeNull()
+    expect(await view.findByTestId('collection-controls__view-settings')).toBeTruthy()
+    await userEvent.click(await view.findByRole('button', { name: 'Columns' }))
+    const menu = await waitFor(() => {
+      const node = document.body.querySelector<HTMLElement>('[role="menu"]')
+      if (!node?.querySelector('[role="menuitemcheckbox"]')) throw new Error('no menu')
+      return node
+    })
+    const headings = Array.from(
+      menu.querySelectorAll<HTMLElement>('[role="group"][aria-labelledby]')
+    ).map(
+      (group) => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent
+    )
+    expect(headings).toEqual(['General', 'Activity'])
+    const name = within(menu).getByRole('menuitemcheckbox', { name: /Name/ })
+    expect(name.getAttribute('aria-disabled')).toBe('true')
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Status/ }))
+    await waitFor(() => {
+      const headers = Array.from(view.container.querySelectorAll('th')).map((th) =>
+        th.textContent?.trim()
+      )
+      expect(headers.some((text) => text?.startsWith('Status'))).toBe(false)
+    })
+    await userEvent.keyboard('{Escape}')
+    expect(view.container.querySelector('[data-wrap]')).toBeNull()
+    view.unmount()
+    localStorage.clear()
+  })
+
   it('takes its copy, noun, base path and columns from props, with no domains column without domains', async () => {
     const view = render(ViewTable, {
       props: {
@@ -364,6 +410,25 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     Array.from(document.body.querySelectorAll('[data-focus-row]')).filter((row) =>
       row.textContent?.includes('AY3MQWWR')
     )
+
+  it('offers the grouped Columns menu and View settings on the deployments page', async () => {
+    const view = render(DeploymentsPage)
+    expect(view.queryByTestId('collection-controls__preferences')).toBeNull()
+    await userEvent.click(await view.findByRole('button', { name: 'Columns' }))
+    const menu = await waitFor(() => {
+      const node = document.body.querySelector<HTMLElement>('[role="menu"]')
+      if (!node?.querySelector('[role="menuitemcheckbox"]')) throw new Error('no menu')
+      return node
+    })
+    const headings = Array.from(
+      menu.querySelectorAll<HTMLElement>('[role="group"][aria-labelledby]')
+    ).map(
+      (group) => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent
+    )
+    expect(headings).toEqual(['General', 'Settings', 'Activity'])
+    await userEvent.keyboard('{Escape}')
+    view.unmount()
+  })
 
   it('emits redeploy, event first, and adds no row or toast of its own', async () => {
     const view = render(DeploymentsPage, { props: { deployments: sampleDeployments } })

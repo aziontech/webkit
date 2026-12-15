@@ -1,7 +1,8 @@
+import type { CollectionControlsColumnGroup } from '@aziontech/ui/collection-controls'
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
-import type { TableViewRow } from '../view-table.vue'
+import type { TableViewNoun, TableViewRow } from '../view-table.vue'
 import type { TableCopy } from './table-copy'
 
 type RowShape = readonly TableViewRow[] | undefined
@@ -71,3 +72,56 @@ export const nounKey = (plural: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+
+export const resolveNoun = (noun: TableViewNoun | string, plural: string): TableViewNoun =>
+  typeof noun === 'string'
+    ? { singular: noun, plural: plural || `${noun}s` }
+    : { singular: noun.singular, plural: plural || noun.plural }
+
+const GENERAL_COLUMNS = new Set([
+  'name',
+  'key',
+  'id',
+  'version',
+  'description',
+  'domain',
+  'subject',
+  'repository',
+  'email'
+])
+
+const ACTIVITY_COLUMNS = new Set([
+  'status',
+  'state',
+  'modifiedAt',
+  'createdAt',
+  'deployedAt',
+  'expiresAt',
+  'lastUsedAt'
+])
+
+const columnId = (column: TableColumn) => String(column.id ?? column.accessorKey ?? '')
+
+export const columnGroupsOf = (
+  copy: TableCopy,
+  columns: readonly TableColumn[]
+): CollectionControlsColumnGroup[] => {
+  const ids = columns.map(columnId).filter((id) => id !== '')
+  return [
+    {
+      id: 'general',
+      label: copy.groupGeneral,
+      columns: ids.filter((id) => GENERAL_COLUMNS.has(id))
+    },
+    {
+      id: 'settings',
+      label: copy.groupSettings,
+      columns: ids.filter((id) => !GENERAL_COLUMNS.has(id) && !ACTIVITY_COLUMNS.has(id))
+    },
+    {
+      id: 'activity',
+      label: copy.groupActivity,
+      columns: ids.filter((id) => ACTIVITY_COLUMNS.has(id))
+    }
+  ]
+}
