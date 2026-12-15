@@ -1,4 +1,4 @@
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
@@ -66,7 +66,7 @@ export interface UseEnvironmentDraftReturn {
   submitted: Readonly<Ref<boolean>>
   save: () => Promise<void>
   discard: () => void
-  guard: UseUnsavedChangesReturn<EnvironmentForm>
+  guard: UseLeaveGuardReturn<EnvironmentForm>
 }
 
 const toForm = (settings: EnvironmentSettings): EnvironmentForm => ({
@@ -94,7 +94,7 @@ const toSettings = (form: EnvironmentForm): EnvironmentSettings => ({
 
 const followRecord = (
   form: EnvironmentForm,
-  guard: UseUnsavedChangesReturn<EnvironmentForm>,
+  guard: UseLeaveGuardReturn<EnvironmentForm>,
   options: UseEnvironmentDraftOptions
 ) => {
   const applyDraft = () => {
@@ -119,7 +119,7 @@ export function useEnvironmentDraft(
 ): UseEnvironmentDraftReturn {
   const form = reactive(toForm(toValue(options.record)))
   const submitted = ref(false)
-  const guard = useUnsavedChanges(() => form as EnvironmentForm, {
+  const guard = useLeaveGuard(() => form as EnvironmentForm, {
     onDiscard: (baseline) => Object.assign(form, baseline)
   })
 
