@@ -7,10 +7,16 @@
     "accordion-trigger",
     "agent-activity",
     "agent-question",
+    "agent-setup-card",
     "alert",
     "app-header",
     "app-header-account",
+    "app-header-brand",
+    "app-header-center",
+    "app-header-container",
+    "app-header-end",
     "app-header-root",
+    "app-header-start",
     "app-layout",
     "architecture-tabs-section",
     "article-body-section",
@@ -43,6 +49,7 @@
     "assets/arezzo-extended-mono.svg",
     "assets/arezzo-extended-reversed.svg",
     "assets/astro-symbol-mono.svg",
+    "assets/avatar-portrait.svg",
     "assets/aws-extended-color.svg",
     "assets/aws-extended-mono.svg",
     "assets/aws-extended-reversed.svg",
@@ -314,6 +321,7 @@
     "assets/react-symbol-mono.svg",
     "assets/real-time-metrics-error-rate.svg",
     "assets/real-time-metrics-status-codes.svg",
+    "assets/recognition-registry",
     "assets/redis-symbol-color.svg",
     "assets/remix-symbol-mono.svg",
     "assets/renner-extended-color.svg",
@@ -347,7 +355,6 @@
     "assets/sky-extended-mono.svg",
     "assets/sky-extended-reversed.svg",
     "assets/soc-symbol-color.svg",
-    "assets/spinning-globe",
     "assets/sqlite-symbol-mono.svg",
     "assets/stone-extended-color.svg",
     "assets/stripe-extended-color.svg",
@@ -409,7 +416,9 @@
     "brand",
     "breadcrumb",
     "breadcrumb-item",
+    "breadcrumb-list",
     "breadcrumb-root",
+    "breadcrumb-separator",
     "browser-frame",
     "button",
     "button-group",
@@ -467,7 +476,9 @@
     "closing-call-to-action-section",
     "code-block",
     "code-editor",
+    "collection-controls",
     "collection-preferences",
+    "color-swatch-picker",
     "combobox",
     "command",
     "command-empty",
@@ -511,6 +522,7 @@
     "data-table-empty",
     "data-table-load-more",
     "data-table-pagination",
+    "data-table-skeleton",
     "date-picker",
     "date-picker-clear",
     "date-picker-root",
@@ -547,6 +559,7 @@
     "doc-prose",
     "doc-steps",
     "doc-steps-root",
+    "doc-steps-step",
     "doc-table-of-contents",
     "docs/STYLEGUIDE.md",
     "donut-chart",
@@ -594,6 +607,7 @@
     "field-title",
     "file-dropzone",
     "file-preview",
+    "file-size",
     "file-token-group",
     "filter-menu",
     "filter-menu-chip-group",
@@ -694,6 +708,7 @@
     "message-thread-group",
     "message-thread-item",
     "message-thread-root",
+    "meter",
     "module",
     "module-header",
     "multi-select",
@@ -735,6 +750,7 @@
     "password-requirements",
     "password-requirements-root",
     "payment-brand",
+    "payment-card-form",
     "phone-input",
     "photo-marquee-section",
     "plan-comparison-section",
@@ -790,6 +806,7 @@
     "select-item",
     "select-root",
     "select-trigger",
+    "selection-bar",
     "separator",
     "settings-group",
     "settings-row",
@@ -846,6 +863,7 @@
     "table-caption",
     "table-cell",
     "table-cell-actions",
+    "table-cell-category",
     "table-cell-id",
     "table-cell-link",
     "table-cell-status",
@@ -873,6 +891,7 @@
     "template-gallery-section",
     "textarea",
     "texture",
+    "theme-picker",
     "theme-switcher",
     "third-party-logo",
     "timeline",
@@ -905,6 +924,7 @@
     "tutorial-panel-root",
     "upload-progress",
     "use-ai-chat-tools",
+    "use-ai-chat-turn-status",
     "use-ai-chat-versions",
     "use-announcer",
     "use-async-run",
@@ -912,6 +932,7 @@
     "use-collection",
     "use-color-mode",
     "use-console-layout",
+    "use-content-height",
     "use-controllable",
     "use-direction",
     "use-enter-from",
@@ -921,8 +942,11 @@
     "use-heading-navigation",
     "use-leave-guard",
     "use-locale",
+    "use-media-query",
+    "use-model-bindings",
     "use-pinned-row",
     "use-placement",
+    "use-reference-labels",
     "use-router-links",
     "use-shortcuts",
     "use-time-range",
@@ -934,9 +958,12 @@
     "utils/cn",
     "utils/csv",
     "utils/focus-invalid",
+    "utils/format-bytes",
     "utils/generative",
     "utils/leave-link",
+    "utils/pem",
     "utils/radio-list",
+    "utils/resource-definition",
     "utils/resource-error",
     "video-player",
     "vite-plugin",
@@ -955,6 +982,7 @@
     "account/account-payment-method-card",
     "account/account-personal-tokens",
     "account/account-team-permissions",
+    "account/account-usage",
     "account/account-user-profile",
     "account/account-users",
     "ai/ai-action-approval",
@@ -987,6 +1015,7 @@
     "detail/detail-deployment-logs",
     "detail/detail-dns-zone",
     "detail/detail-domains-card",
+    "detail/detail-environment",
     "detail/detail-get-started",
     "detail/detail-invocations",
     "detail/detail-production-checklist",
@@ -1008,11 +1037,13 @@
     "settings/settings-api-key",
     "settings/settings-canned-responses",
     "settings/settings-form",
+    "settings/settings-general",
     "shell/shell-ai-chat",
     "shell/shell-console",
     "shell/shell-docs",
     "shell/shell-site",
     "state/state-async-submit",
+    "state/state-create-unavailable",
     "state/state-edge-error-page",
     "state/state-error-page",
     "state/state-first-use",
@@ -1022,10 +1053,14 @@
     "top-bar/top-bar-auth",
     "top-bar/top-bar-creation",
     "view/view-card",
+    "view/view-connectors",
+    "view/view-custom-pages",
     "view/view-events-explorer",
     "view/view-file-browser",
     "view/view-marketplace",
+    "view/view-network-lists",
     "view/view-query-editor",
+    "view/view-revocation-lists",
     "view/view-rule-list",
     "view/view-table",
     "view/view-template-browser",
@@ -1179,6 +1214,24 @@
       ],
       "timestamp": null
     },
+    "chat-message-actions": {
+      "ariaLabel": null,
+      "branchable": null,
+      "copyable": null,
+      "copyText": null,
+      "disabled": null,
+      "editable": null,
+      "feedback": null,
+      "readAloudText": null,
+      "retryable": null,
+      "shareable": null,
+      "showFeedback": null,
+      "showReadAloud": null
+    },
+    "chat-message-feedback": {
+      "loading": null,
+      "modelValue": null
+    },
     "citation": {
       "indexes": null,
       "sources": null
@@ -1271,6 +1324,47 @@
       ],
       "voice": null,
       "voiceActive": null
+    },
+    "prompt-input-attach-button": {
+      "ariaLabel": null,
+      "icon": null,
+      "modelValue": null,
+      "tools": null
+    },
+    "prompt-input-dictate-button": {
+      "ariaLabel": null,
+      "disabledReason": null,
+      "lang": null,
+      "listening": null,
+      "transcriber": null
+    },
+    "prompt-input-model-picker": {
+      "favoriteKeys": null,
+      "mode": null,
+      "modeDescription": null,
+      "modeLabel": null,
+      "models": null,
+      "modelValue": null,
+      "modes": null,
+      "providers": null,
+      "toggleKeys": null,
+      "toggles": null
+    },
+    "prompt-input-context-picker": {
+      "icon": null,
+      "modelValue": null,
+      "options": null,
+      "placeholder": null
+    },
+    "prompt-input-access-picker": {
+      "modelValue": null,
+      "options": null,
+      "title": null
+    },
+    "prompt-input-tools": {
+      "label": null,
+      "modelValue": null,
+      "tools": null
     },
     "prompt-queue": {
       "ariaLabel": null,
@@ -1402,6 +1496,7 @@
       "ariaLabel": null,
       "copiedLabel": null,
       "disabled": null,
+      "disabledReason": null,
       "icon": null,
       "size": [
         "large",
@@ -1429,6 +1524,7 @@
     "search-trigger": {
       "collapsible": null,
       "disabled": null,
+      "disabledReason": null,
       "label": null,
       "shortcut": null
     },
@@ -1437,6 +1533,7 @@
       "closable": null,
       "copiedLabel": null,
       "disabled": null,
+      "disabledReason": null,
       "label": null,
       "open": null,
       "value": null
@@ -1567,6 +1664,43 @@
       "tableView": null,
       "timeZone": null
     },
+    "chart-area": {
+      "curve": null,
+      "ids": null,
+      "stacked": null
+    },
+    "chart-axis": {
+      "ticks": null,
+      "type": null
+    },
+    "chart-bar": {
+      "ids": null,
+      "showLabels": null,
+      "stacked": null,
+      "type": null
+    },
+    "chart-legend": {
+      "total": null
+    },
+    "chart-line": {
+      "curve": null,
+      "ids": null,
+      "markers": null
+    },
+    "chart-reference": {
+      "from": null,
+      "index": null,
+      "label": null,
+      "severity": null,
+      "to": null,
+      "value": null
+    },
+    "chart-scatter": {
+      "ids": null
+    },
+    "chart-tooltip": {
+      "total": null
+    },
     "chart-card": {
       "ariaLabel": null,
       "draggable": null,
@@ -1588,6 +1722,15 @@
       "minSpan": null,
       "resizable": null,
       "span": null
+    },
+    "chart-card-content": {
+      "padded": null
+    },
+    "chart-card-drag-handle": {
+      "ariaLabel": null
+    },
+    "chart-card-resize-handle": {
+      "ariaLabel": null
     },
     "donut-chart": {
       "activeIndex": null,
@@ -1613,6 +1756,20 @@
         "donut",
         "pie"
       ]
+    },
+    "meter": {
+      "description": null,
+      "formatValue": null,
+      "label": null,
+      "max": null,
+      "min": null,
+      "size": [
+        "large",
+        "medium",
+        "small"
+      ],
+      "thresholds": null,
+      "value": null
     },
     "gauge-chart": {
       "ariaLabel": null,
@@ -1732,6 +1889,7 @@
       "year": null
     },
     "tag": {
+      "href": null,
       "icon": null,
       "label": null,
       "severity": [
@@ -1834,6 +1992,17 @@
         "relative",
         "utc"
       ]
+    },
+    "timeline-item": {
+      "actor": null,
+      "description": null,
+      "icon": null,
+      "severity": null,
+      "time": null,
+      "title": null
+    },
+    "timeline-group": {
+      "label": null
     },
     "countdown": {
       "deadline": null,
@@ -1959,7 +2128,18 @@
         "single"
       ]
     },
+    "accordion-item": {
+      "disabled": null,
+      "value": null
+    },
+    "accordion-trigger": {
+      "headingLevel": null
+    },
+    "accordion-content": {
+      "padded": null
+    },
     "card": {
+      "headingLevel": null,
       "href": null,
       "padded": null,
       "title": null
@@ -2006,6 +2186,16 @@
       "ariaLabel": null,
       "loading": null
     },
+    "help-panel-header": {
+      "description": null,
+      "title": null
+    },
+    "help-panel-group": {
+      "label": null
+    },
+    "help-panel-footer": {
+      "title": null
+    },
     "tutorial-panel": {
       "ariaLabel": null,
       "description": null,
@@ -2017,6 +2207,27 @@
       "description": null,
       "loading": null,
       "title": null
+    },
+    "tutorial-panel-provider": {
+      "activeKey": null,
+      "step": null,
+      "tutorials": null
+    },
+    "tutorial-panel-hotspot": {
+      "hotspotId": null,
+      "side": null
+    },
+    "hero-title": {
+      "align": null,
+      "description": null,
+      "eyebrow": null,
+      "eyebrowPrefix": null,
+      "maxWidth": null,
+      "mobileAlign": null,
+      "size": null,
+      "sticky": null,
+      "title": null,
+      "titleHighlight": null
     },
     "module-header": {
       "align": [
@@ -2071,6 +2282,9 @@
         "option",
         "outline"
       ]
+    },
+    "item-media": {
+      "type": null
     },
     "currency-amount": {
       "prefix": null,
@@ -2146,6 +2360,7 @@
         "bot-manager-rule",
         "bot-manager-traffic",
         "cli-terminal-deploy",
+        "cli-terminal-staging",
         "cli-terminal-start",
         "data-stream-connector",
         "data-stream-sampling",
@@ -2191,6 +2406,7 @@
         "waf-allowed-rule",
         "waf-firewall-rule",
         "waf-threat",
+        "workload-create-template",
         "workload-deploy",
         "workload-deploy-logs",
         "workload-deployments",
@@ -2308,6 +2524,12 @@
         "stacked"
       ]
     },
+    "key-value-list-item": {
+      "label": null
+    },
+    "key-value-list-group": {
+      "label": null
+    },
     "message-thread": {
       "ariaLabel": null,
       "loading": null,
@@ -2318,14 +2540,31 @@
       "loading": null,
       "timestampFormat": null
     },
+    "message-thread-item": {
+      "author": null,
+      "avatarSrc": null,
+      "cc": null,
+      "channel": null,
+      "from": null,
+      "quotedOpen": null,
+      "timestamp": null,
+      "to": null,
+      "type": null
+    },
+    "message-thread-group": {
+      "count": null,
+      "open": null
+    },
     "network-map": {
       "animated": null,
+      "cities": null,
       "density": [
         "high",
         "low",
         "medium",
         "none"
       ],
+      "duration": null,
       "fade": [
         "bottom",
         "edges",
@@ -2334,6 +2573,11 @@
         "right",
         "top",
         "vignette"
+      ],
+      "labels": [
+        "all",
+        "hubs",
+        "none"
       ],
       "offsetX": null,
       "offsetY": null,
@@ -2349,17 +2593,12 @@
         "top-left",
         "top-right"
       ],
-      "region": [
-        "africa",
-        "americas",
-        "asia",
-        "atlantic",
-        "europe",
-        "north-america",
-        "oceania",
-        "south-america",
-        "world"
+      "projection": [
+        "globe",
+        "map"
       ],
+      "region": null,
+      "replaceCities": null,
       "scale": null,
       "traffic": null
     },
@@ -2401,6 +2640,14 @@
       "loadingLabel": null,
       "search": null,
       "searchPlaceholder": null
+    },
+    "log-viewer-steps": {
+      "copyable": null,
+      "openStep": null,
+      "progress": null,
+      "steps": null,
+      "view": null,
+      "viewSwitch": null
     },
     "code-block": {
       "animateLines": null,
@@ -2493,6 +2740,25 @@
       "virtual": null,
       "wrapLines": null
     },
+    "data-table-pagination": {
+      "manual": null,
+      "page": null,
+      "pageSize": null,
+      "pageSizeOptions": null,
+      "total": null
+    },
+    "data-table-load-more": {
+      "loadingMore": null,
+      "moreRows": null
+    },
+    "data-table-empty": {
+      "emptyDescription": null,
+      "emptyTitle": null,
+      "noMatch": null
+    },
+    "data-table-skeleton": {
+      "rows": null
+    },
     "data-grid": {
       "ariaLabel": null,
       "columns": null,
@@ -2503,6 +2769,110 @@
       "rowKey": null,
       "selectable": null,
       "selectedKeys": null
+    },
+    "table-header": {
+      "density": null,
+      "frozen": null
+    },
+    "table-row": {
+      "frozen": null,
+      "selected": null
+    },
+    "table-head-cell": {
+      "align": null,
+      "divided": null,
+      "frozen": null,
+      "grow": null,
+      "movable": null,
+      "principal": null,
+      "resizable": null,
+      "resizeHandler": null,
+      "resizing": null,
+      "sortable": null,
+      "sortDirection": null,
+      "type": null
+    },
+    "table-cell": {
+      "align": null,
+      "clickable": null,
+      "divided": null,
+      "frozen": null,
+      "grow": null,
+      "principal": null,
+      "type": null
+    },
+    "table-cell-status": {
+      "label": null,
+      "loading": null,
+      "severity": null
+    },
+    "table-cell-category": {
+      "icon": null,
+      "label": null
+    },
+    "table-cell-link": {
+      "active": null,
+      "clickable": null,
+      "copyable": null,
+      "copyValue": null,
+      "description": null,
+      "destination": null,
+      "href": null,
+      "icon": null,
+      "label": null,
+      "more": null,
+      "noun": null,
+      "to": null,
+      "wrapLines": null
+    },
+    "table-cell-id": {
+      "resource": null,
+      "value": null
+    },
+    "table-cell-time": {
+      "author": null,
+      "avatarSrc": null,
+      "value": null
+    },
+    "table-cell-tags": {
+      "icon": null,
+      "items": null,
+      "noun": null
+    },
+    "table-cell-actions": {
+      "disabled": null,
+      "name": null
+    },
+    "table-sort-button": {
+      "sortDirection": null
+    },
+    "table-search": {
+      "ariaLabel": null,
+      "modelValue": null,
+      "placeholder": null
+    },
+    "table-filter": {
+      "fields": null,
+      "modelValue": null,
+      "title": null,
+      "type": null
+    },
+    "table-export-button": {
+      "disabled": null,
+      "disabledReason": null,
+      "filename": null,
+      "rows": null,
+      "scope": null
+    },
+    "table-refresh-button": {
+      "disabled": null,
+      "disabledReason": null,
+      "loading": null
+    },
+    "table-live-button": {
+      "disabled": null,
+      "disabledReason": null,
+      "modelValue": null
     },
     "property-filter": {
       "ariaLabel": null,
@@ -2524,6 +2894,27 @@
       "totalCount": null,
       "validate": null
     },
+    "collection-controls": {
+      "disabled": null,
+      "downloadScope": [
+        "filtered",
+        "none",
+        "page"
+      ],
+      "filterableKeys": null,
+      "label": null,
+      "loading": null,
+      "preferencesProps": null,
+      "preferencesType": [
+        "dialog",
+        "menus"
+      ],
+      "propertyFilterProps": null,
+      "showClear": null,
+      "showDownload": null,
+      "showRefresh": null,
+      "showView": null
+    },
     "collection-preferences": {
       "columns": null,
       "container": [
@@ -2544,6 +2935,7 @@
       "itemKey": null,
       "items": null,
       "loading": null,
+      "loadingFields": null,
       "selectedKeys": null,
       "selectionMode": [
         "multiple",
@@ -2577,6 +2969,10 @@
         "previous"
       ]
     },
+    "pagination-page-size": {
+      "modelValue": null,
+      "options": null
+    },
     "flow-diagram": {
       "align": [
         "center",
@@ -2596,7 +2992,8 @@
       "selectedKey": null,
       "showControls": null,
       "showPorts": null,
-      "uniform": null
+      "uniform": null,
+      "zoom": null
     },
     "flow-diagram-root": {
       "align": [
@@ -2617,7 +3014,39 @@
       "selectedKey": null,
       "showControls": null,
       "showPorts": null,
-      "uniform": null
+      "uniform": null,
+      "zoom": null
+    },
+    "flow-diagram-node": {
+      "dashed": null,
+      "disabled": null,
+      "terminal": null,
+      "unstyled": null,
+      "value": null
+    },
+    "flow-diagram-group": {
+      "label": null
+    },
+    "flow-diagram-anchor": {
+      "side": null
+    },
+    "flow-diagram-header": {
+      "eyebrow": null,
+      "icon": null,
+      "severity": null,
+      "status": null
+    },
+    "flow-diagram-title": {
+      "href": null
+    },
+    "flow-diagram-item": {
+      "label": null
+    },
+    "flow-diagram-bind": {
+      "label": null,
+      "options": null,
+      "removable": null,
+      "value": null
     },
     "transfer-list": {
       "disabled": null,
@@ -2634,6 +3063,26 @@
       "moveOnDoubleClick": null,
       "options": null,
       "targetKeys": null
+    },
+    "transfer-list-source": {
+      "emptyDescription": null,
+      "emptyTitle": null,
+      "error": null,
+      "loading": null,
+      "loadingMore": null,
+      "moreRows": null,
+      "noMatch": null,
+      "title": null
+    },
+    "transfer-list-target": {
+      "emptyDescription": null,
+      "emptyTitle": null,
+      "error": null,
+      "loading": null,
+      "loadingMore": null,
+      "moreRows": null,
+      "noMatch": null,
+      "title": null
     },
     "tree": {
       "ariaLabel": null,
@@ -2705,7 +3154,7 @@
       "title": null
     },
     "doc-layout": {
-      "activeId": null,
+      "activeKey": null,
       "ariaLabel": null,
       "home": null,
       "navigation": null,
@@ -2721,7 +3170,7 @@
       "source": null
     },
     "doc-table-of-contents": {
-      "activeId": null,
+      "activeKey": null,
       "groups": null,
       "items": null,
       "title": null
@@ -2752,6 +3201,18 @@
       "description": null,
       "title": null
     },
+    "agent-setup-card": {
+      "agent": null,
+      "closable": null,
+      "connection": null,
+      "description": null,
+      "mcpUrl": null,
+      "open": null,
+      "prompt": null,
+      "title": null,
+      "token": null,
+      "tokenHref": null
+    },
     "doc-agent-card": {
       "actionHref": null,
       "actionLabel": null,
@@ -2776,6 +3237,9 @@
     },
     "doc-steps-root": {
       "headingLevel": null
+    },
+    "doc-steps-step": {
+      "title": null
     },
     "doc-changelog-entry": {
       "anchor": null,
@@ -2895,6 +3359,13 @@
         "top-end",
         "top-start"
       ]
+    },
+    "toast-item": {
+      "loading": null,
+      "severity": null
+    },
+    "toast-action": {
+      "label": null
     },
     "skeleton": {
       "animated": null,
@@ -3069,6 +3540,16 @@
         "small"
       ]
     },
+    "input-group-input": {
+      "autocomplete": null,
+      "disabled": null,
+      "invalid": null,
+      "modelValue": null,
+      "placeholder": null,
+      "readonly": null,
+      "required": null,
+      "type": null
+    },
     "number-input": {
       "disabled": null,
       "invalid": null,
@@ -3109,6 +3590,27 @@
       "readonly": null,
       "required": null
     },
+    "field-label": {
+      "hint": null,
+      "required": null
+    },
+    "field-legend": {
+      "hint": null,
+      "type": null
+    },
+    "payment-card-form": {
+      "countryOptions": null,
+      "disabled": null,
+      "errors": null,
+      "legend": null,
+      "modelValue": null,
+      "showCountry": null,
+      "size": [
+        "large",
+        "medium",
+        "small"
+      ]
+    },
     "phone-input": {
       "countries": null,
       "country": null,
@@ -3131,8 +3633,8 @@
     "language-select": {
       "ariaLabel": null,
       "disabled": null,
-      "emptyTitle": null,
       "modelValue": null,
+      "noMatch": null,
       "options": null,
       "placeholder": null,
       "searchPlaceholder": null,
@@ -3191,6 +3693,10 @@
       "placeholder": null,
       "readonly": null,
       "required": null,
+      "size": [
+        "large",
+        "medium"
+      ],
       "toggleable": null
     },
     "file-dropzone": {
@@ -3245,6 +3751,10 @@
         "small"
       ]
     },
+    "filter-menu-chip-group": {
+      "fields": null,
+      "modelValue": null
+    },
     "password-requirements": {
       "requirements": null,
       "title": null,
@@ -3271,6 +3781,13 @@
         "card",
         "default"
       ]
+    },
+    "radio-group-item": {
+      "ariaLabel": null,
+      "description": null,
+      "disabled": null,
+      "icon": null,
+      "value": null
     },
     "radio-group-root": {
       "disabled": null,
@@ -3355,6 +3872,12 @@
       "ticks": null,
       "unit": null
     },
+    "theme-picker": {
+      "ariaLabel": null,
+      "disabled": null,
+      "modelValue": null,
+      "name": null
+    },
     "theme-switcher": {
       "ariaLabel": null,
       "disabled": null,
@@ -3433,6 +3956,29 @@
       "side": null,
       "sideOffset": null
     },
+    "dropdown-menu-group": {
+      "label": null
+    },
+    "dropdown-menu-item": {
+      "command": null,
+      "description": null,
+      "disabled": null,
+      "disabledReason": null,
+      "href": null,
+      "label": null,
+      "selected": null,
+      "severity": null,
+      "target": null,
+      "type": null,
+      "value": null
+    },
+    "dropdown-menu-sub": {
+      "defaultOpen": null
+    },
+    "dropdown-menu-sub-trigger": {
+      "disabled": null,
+      "label": null
+    },
     "multi-select": {
       "allowCustom": null,
       "chipLimit": null,
@@ -3485,6 +4031,23 @@
         "summary"
       ]
     },
+    "multi-select-content": {
+      "emptyDescription": null,
+      "emptyTitle": null,
+      "error": null,
+      "loading": null,
+      "loadingMore": null,
+      "moreRows": null,
+      "noMatch": null
+    },
+    "multi-select-group": {
+      "label": null
+    },
+    "multi-select-item": {
+      "disabled": null,
+      "icon": null,
+      "value": null
+    },
     "select": {
       "defaultOpen": null,
       "disabled": null,
@@ -3529,6 +4092,30 @@
         "outline"
       ]
     },
+    "select-trigger": {
+      "valueDir": [
+        "auto",
+        "ltr",
+        "rtl"
+      ]
+    },
+    "select-content": {
+      "emptyDescription": null,
+      "emptyTitle": null,
+      "error": null,
+      "loading": null,
+      "loadingMore": null,
+      "moreRows": null,
+      "noMatch": null
+    },
+    "select-group": {
+      "label": null
+    },
+    "select-item": {
+      "disabled": null,
+      "icon": null,
+      "value": null
+    },
     "separator": {
       "decorative": null,
       "label": null,
@@ -3556,6 +4143,12 @@
         "content",
         "site"
       ]
+    },
+    "footer-column": {
+      "title": null
+    },
+    "footer-link": {
+      "href": null
     },
     "registration-frame": {
       "borders": null,
@@ -3586,11 +4179,14 @@
     },
     "console-layout": {
       "account": null,
-      "activeId": null,
+      "activeKey": null,
+      "activityBar": null,
+      "activityKey": null,
       "ariaLabel": null,
       "breadcrumbs": null,
       "home": null,
       "navigation": null,
+      "navigationCollapsible": null,
       "navigationOpen": null,
       "searchOpen": null,
       "searchPlaceholder": null,
@@ -3599,16 +4195,26 @@
     },
     "console-layout-root": {
       "account": null,
-      "activeId": null,
+      "activeKey": null,
+      "activityBar": null,
+      "activityKey": null,
       "ariaLabel": null,
       "breadcrumbs": null,
       "home": null,
       "navigation": null,
+      "navigationCollapsible": null,
       "navigationOpen": null,
       "searchOpen": null,
       "searchPlaceholder": null,
       "toolsLabel": null,
       "toolsOpen": null
+    },
+    "console-layout-breadcrumb": {
+      "items": null
+    },
+    "console-layout-tools-trigger": {
+      "ariaLabel": null,
+      "label": null
     },
     "site-layout": {
       "footer": null,
@@ -3637,6 +4243,10 @@
       "minHeight": null,
       "minSpan": null
     },
+    "dashboard-grid-item": {
+      "itemId": null,
+      "label": null
+    },
     "resizable": {
       "ariaLabel": null,
       "orientation": [
@@ -3651,6 +4261,18 @@
         "vertical"
       ]
     },
+    "resizable-handle": {
+      "ariaLabel": null,
+      "disabled": null
+    },
+    "resizable-pane": {
+      "ariaLabel": null,
+      "basis": null,
+      "collapsible": null,
+      "max": null,
+      "min": null,
+      "open": null
+    },
     "scroll-area": {
       "ariaLabel": null,
       "fade": null,
@@ -3662,6 +4284,7 @@
     },
     "page-header": {
       "description": null,
+      "headingLevel": null,
       "size": [
         "large",
         "medium",
@@ -3716,6 +4339,10 @@
         "plain"
       ]
     },
+    "selection-bar": {
+      "ariaLabel": null,
+      "count": null
+    },
     "app-header": {
       "ariaLabel": null,
       "variant": [
@@ -3729,6 +4356,16 @@
         "content",
         "site"
       ]
+    },
+    "app-header-account": {
+      "ariaLabel": null,
+      "name": null,
+      "src": null
+    },
+    "app-header-brand": {
+      "ariaLabel": null,
+      "href": null,
+      "label": null
     },
     "sidebar": {
       "ariaLabel": null,
@@ -3810,6 +4447,13 @@
       "flush": null,
       "mobileColumns": null
     },
+    "bento-grid-cell": {
+      "href": null,
+      "padded": null,
+      "rows": null,
+      "span": null,
+      "variant": null
+    },
     "call-to-action": {
       "description": null,
       "eyebrow": null,
@@ -3868,6 +4512,15 @@
     "carousel-root": {
       "ariaLabel": null,
       "variant": null
+    },
+    "carousel-item": {
+      "size": null
+    },
+    "carousel-previous": {
+      "ariaLabel": null
+    },
+    "carousel-next": {
+      "ariaLabel": null
     },
     "backdrop": {
       "animated": null,
@@ -3980,6 +4633,15 @@
       "columns": null,
       "mobileColumns": null
     },
+    "link-directory-column": {
+      "title": null
+    },
+    "link-directory-item": {
+      "description": null,
+      "href": null,
+      "icon": null,
+      "title": null
+    },
     "breadcrumb": {
       "ariaLabel": null,
       "items": null
@@ -4017,7 +4679,7 @@
       "label": null
     },
     "sidebar-menu": {
-      "activeId": null,
+      "activeKey": null,
       "ariaLabel": null,
       "enterOnMount": null,
       "groups": null,
@@ -4025,12 +4687,47 @@
       "path": null
     },
     "sidebar-menu-root": {
-      "activeId": null,
+      "activeKey": null,
       "ariaLabel": null,
       "enterOnMount": null,
       "groups": null,
       "openKeys": null,
       "path": null
+    },
+    "sidebar-menu-group": {
+      "ariaLabel": null,
+      "label": null
+    },
+    "sidebar-menu-sub": {
+      "defaultOpen": null,
+      "open": null
+    },
+    "sidebar-menu-sub-trigger": {
+      "disabled": null,
+      "href": null,
+      "icon": null,
+      "label": null,
+      "lang": null,
+      "type": null
+    },
+    "sidebar-menu-back": {
+      "href": null,
+      "label": null
+    },
+    "sidebar-menu-item": {
+      "active": null,
+      "disabled": null,
+      "href": null,
+      "icon": null,
+      "label": null,
+      "lang": null,
+      "tagSeverity": null,
+      "tagValue": null,
+      "tagVariant": null,
+      "target": [
+        "_blank",
+        "_self"
+      ]
     },
     "tabs": {
       "activationMode": [
@@ -4047,6 +4744,19 @@
       ],
       "defaultValue": null,
       "modelValue": null
+    },
+    "tabs-list": {
+      "align": null
+    },
+    "tabs-trigger": {
+      "closable": null,
+      "dirty": null,
+      "disabled": null,
+      "label": null,
+      "value": null
+    },
+    "tabs-content": {
+      "value": null
     },
     "page-tabs": {
       "align": [
@@ -4069,6 +4779,13 @@
       "ariaLabel": null,
       "modelValue": null
     },
+    "stepper-step": {
+      "description": null,
+      "disabled": null,
+      "status": null,
+      "title": null,
+      "value": null
+    },
     "wizard": {
       "ariaLabel": null,
       "loading": null,
@@ -4081,7 +4798,15 @@
       "modelValue": null,
       "submitLabel": null
     },
+    "wizard-step": {
+      "description": null,
+      "invalid": null,
+      "optional": null,
+      "title": null,
+      "type": null
+    },
     "navigation-menu": {
+      "activeKey": null,
       "ariaLabel": null,
       "closeDelay": null,
       "defaultValue": null,
@@ -4090,12 +4815,56 @@
       "orientation": null
     },
     "navigation-menu-root": {
+      "activeKey": null,
       "ariaLabel": null,
       "closeDelay": null,
       "defaultValue": null,
       "delay": null,
       "modelValue": null,
       "orientation": null
+    },
+    "navigation-menu-list": {
+      "href": null,
+      "label": null,
+      "prefix": null,
+      "showHighlight": null
+    },
+    "navigation-menu-item": {
+      "active": null,
+      "closeOnClick": null,
+      "description": null,
+      "featured": null,
+      "href": null,
+      "layout": null,
+      "value": null
+    },
+    "navigation-menu-trigger": {
+      "active": null,
+      "closeOnClick": null,
+      "href": null
+    },
+    "navigation-menu-content": {
+      "keepMounted": null
+    },
+    "navigation-menu-link": {
+      "active": null,
+      "closeOnClick": null,
+      "href": null
+    },
+    "navigation-menu-viewport": {
+      "align": null,
+      "alignOffset": null,
+      "arrow": null,
+      "arrowPadding": null,
+      "backdrop": null,
+      "collisionPadding": null,
+      "container": null,
+      "keepMounted": null,
+      "side": null,
+      "sideOffset": null,
+      "sticky": null,
+      "trackAnchor": null,
+      "variant": null
     },
     "tooltip": {
       "align": [
@@ -4148,6 +4917,25 @@
       "pageKey": null,
       "shortcut": null
     },
+    "command-input": {
+      "ariaLabel": null,
+      "placeholder": null
+    },
+    "command-group": {
+      "label": null
+    },
+    "command-item": {
+      "disabled": null,
+      "disabledReason": null,
+      "keywords": null,
+      "page": null,
+      "shortcut": null,
+      "value": null
+    },
+    "command-page": {
+      "name": null,
+      "title": null
+    },
     "dialog": {
       "closable": null,
       "defaultOpen": null,
@@ -4161,6 +4949,9 @@
       "dismissible": null,
       "open": null,
       "size": null
+    },
+    "dialog-close": {
+      "ariaLabel": null
     },
     "confirm-dialog": {
       "cancelLabel": null,
@@ -4198,6 +4989,9 @@
       "open": null,
       "side": null,
       "size": null
+    },
+    "drawer-close": {
+      "ariaLabel": null
     },
     "panel": {
       "size": null,
@@ -4246,6 +5040,9 @@
       "side": null,
       "sideOffset": null,
       "size": null
+    },
+    "popover-close": {
+      "ariaLabel": null
     },
     "spinner": {
       "ariaLabel": null
@@ -4586,6 +5383,7 @@
       "anchor": null,
       "columns": null,
       "data": null,
+      "defaultQuery": null,
       "emptyActionLabel": null,
       "emptyDescription": null,
       "emptyTitle": null,
@@ -4695,6 +5493,7 @@
       "languages": null,
       "socials": null,
       "statusLabel": null,
+      "statusSeverity": null,
       "variant": null
     },
     "site-header-section": {
@@ -4786,6 +5585,10 @@
       "mobileColumns": null,
       "variant": null
     },
+    "card-grid-cell": {
+      "padded": null,
+      "variant": null
+    },
     "texture": {
       "fade": [
         "bottom",
@@ -4870,6 +5673,9 @@
       "mimeType": null,
       "src": null
     },
+    "file-size": {
+      "bytes": null
+    },
     "audio-player": {
       "ariaLabel": null,
       "disabled": null,
@@ -4945,6 +5751,15 @@
         "outline"
       ],
       "visibleCount": null
+    },
+    "color-swatch-picker": {
+      "disabled": null,
+      "invalid": null,
+      "modelValue": null,
+      "name": null,
+      "options": null,
+      "readonly": null,
+      "required": null
     },
     "combobox": {
       "allowCustom": null,
@@ -5034,6 +5849,7 @@
   "preview": [
     "agent-activity",
     "agent-question",
+    "agent-setup-card",
     "artifact-canvas",
     "artifact-preview",
     "chat-message",
@@ -5041,10 +5857,13 @@
     "chat-message-feedback",
     "chat-message-root",
     "citation",
+    "collection-controls",
+    "color-swatch-picker",
     "contribution-graph",
     "conversation",
     "countdown",
     "feedback-reason-dialog",
+    "file-size",
     "generative-view",
     "list-state",
     "markdown-editor",
@@ -5053,17 +5872,21 @@
     "message-thread-group",
     "message-thread-item",
     "message-thread-root",
+    "meter",
+    "payment-card-form",
     "priority-tag",
     "prompt-queue",
     "rating",
     "reasoning",
     "response-branches",
     "response-loading",
+    "selection-bar",
     "sources",
     "steps-list-section",
     "streaming-response",
     "subagent-card",
     "suggestion-group",
+    "theme-picker",
     "timeline",
     "timeline-group",
     "timeline-item",
@@ -5072,16 +5895,24 @@
     "tool-call"
   ],
   "previewBlocks": [
+    "account/account-usage",
     "account/account-user-profile",
     "ai/ai-action-approval",
     "ai/ai-chat",
     "ai/ai-chat-drawer",
     "create/create-ticket",
     "detail/detail-customer",
+    "detail/detail-environment",
     "detail/detail-source",
     "detail/detail-ticket",
     "settings/settings-canned-responses",
+    "settings/settings-general",
     "shell/shell-ai-chat",
+    "state/state-create-unavailable",
+    "view/view-connectors",
+    "view/view-custom-pages",
+    "view/view-network-lists",
+    "view/view-revocation-lists",
     "view/view-ticket-inbox"
   ]
 }
