@@ -6,14 +6,14 @@ status: implemented
 spec_version: 2
 created: 2026-11-05
 last_updated: 2026-11-16
-checksum: d89f61d5cc13055e9c71c6675860e58e8d103634824a2bf6f81ce74b749735b2
+checksum: 2c7aaef56106f777deb374fceab6e5de30c1145597efe81137d843cbd279eda8
 ---
 
 # FaqSection — Component Spec
 
 ## Purpose
 
-The frequently asked questions band near the end of a landing page: the heading in the left column and the questions on the right, each answer closed until the reader opens it, one at a time. It is a page section (the site places it from a `{ _id: 'faq-section', props }` entry and binds `props` straight onto it) and it composes `module` and `faq`. An answer is a markdown string, so it can run to several paragraphs (split by a blank line) and `- ` bullet lists, and a sentence can carry a link, bold or italic text, all without a slot or `v-html`.
+The frequently asked questions band near the end of a landing page: the heading in the left column and the questions on the right, each answer closed until the reader opens it, one at a time. It is a page section: the site places it from a `{ _id: 'faq-section', props }` entry and binds `props` straight onto it, and it composes `module` and `faq`. An answer is a markdown string, so it can run to several paragraphs (split by a blank line) and `- ` bullet lists, and a sentence can carry a link, bold or italic text, all without a slot or `v-html`.
 
 ## When to use
 

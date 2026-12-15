@@ -7,14 +7,14 @@ spec_version: 12
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-15
-checksum: 681779ad1a5c7db7dbce9f0f3a5eedebd29dd4c8ec9d9ec9f9abcdca21bafd64
+checksum: 1cd35d26eea65f30afe619b20990cd8baf1985c0e280942021aa8dd45a480b83
 ---
 
 # MediaSplitStackSection — Component Spec
 
 ## Purpose
 
-A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with an outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do. It is a page section (the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
+A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with an outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do. It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
 
 ## When to use
 
@@ -82,7 +82,7 @@ A run of large media-split bands that pile up under the site header as the page 
 ## States
 
 - Visual states: `default`; hovering a linked band reveals its link affordance (owned by `media-split`)
-- Empty: when `bands` is empty the run renders nothing — not the header, not the stack
+- Empty: when `bands` is empty the run renders nothing, not the header, not the stack
 - The header renders only when `title` is set; a band renders its button only when it has an `action`, links as a whole to its `href` (or its action's when it has none and the action does not open a new tab, so the band never opens the button's destination in a different tab), the button opening in a new tab, with `rel="noopener noreferrer"` and a new-tab note in its name, when the action's `target` is `_blank`, and renders its media cell only when it has a picture; a band's `eyebrow` sits above its headline
 - Band headlines are `h2` when the run has no header and `h3` under the section title, so the outline never repeats a level
 - Media precedence per band: `scene`, then `widget`, then `illustration`. A widget is inset from the cell's edges (`media-split`'s `mediaPadded`); a scene runs flush; an illustration runs flush too, drawn at four fifths of the cell's width and centred (`data-fit`, owner request 2026-12-10), so the drawing keeps its proportion to the band instead of a small figure in the middle of the texture; a band with `illustrationFill` draws its illustration across the whole width of the cell instead, for a map or another full-bleed drawing

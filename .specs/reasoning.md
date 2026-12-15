@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: b948e04ad0d1c7358430695f14671b65100ece17a706b868fac283c28cc760aa
+checksum: 400ed57896d7c2f072f89ce724616dfa7009b0e8dd7b47c02e12583021b5e8ff
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -28,15 +28,15 @@ for the response now.
 
 ## When NOT to use
 
-- Ordinary loading with no reasoning → `response-loading`.
-- Agent actions with side effects (calls, commands) → `tool-call` and `tool-approval`.
-- Progressive steps of a long task → a `stepper` or a list of `tool-call`s.
+- Ordinary loading with no reasoning: `response-loading`.
+- Agent actions with side effects (calls, commands): `tool-call` and `tool-approval`.
+- Progressive steps of a long task: a `stepper` or a list of `tool-call`s.
 
 ## Related
 
-- `response-loading` — loading without a trace.
-- `tool-call` — what the agent did, rather than what it thought.
-- `streaming-response` — renders a Markdown trace inside the slot.
+- `response-loading`: loading without a trace.
+- `tool-call`: what the agent did, rather than what it thought.
+- `streaming-response`: renders a Markdown trace inside the slot.
 
 ## Best practices
 

@@ -7,14 +7,14 @@ spec_version: 9
 template: 2
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: 3e7a67ff9f0f4ff7f905f136a21a5f5733588cd7fa89fc232c685f65678162be
+checksum: a90f3dedc8223bc68289aab0231616487806bc228a8d39a9a488322174d0006b
 ---
 
 # LogoWallSection — Component Spec
 
 ## Purpose
 
-The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section (the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
+The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section: the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
 
 ## When to use
 

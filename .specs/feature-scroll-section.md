@@ -6,14 +6,14 @@ status: implemented
 spec_version: 9
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: 301ed29c593f978f530e0957e2dde07251822e85e4b764d03a3f3ab1e458b5d5
+checksum: 9de3bb2fad723dfd9e084b4bf4a86a8e03793b1a85d4e6ca94335326a4f67e4e
 ---
 
 # FeatureScrollSection — Component Spec
 
 ## Purpose
 
-The walkthrough band of a product page: a large section title over one screen per feature. From the large breakpoint up the features scroll through a sticky stack — the copy advances while the feature's live scene or illustration stays pinned in a framed, textured stage with one small action under each step (a step may pin a one-file code sample instead, for a code-led walkthrough); below it the same features are a three-column grid of media tiles, each with its step's action under it at the large size. It is a page section — the site places it from a `{ _id: 'feature-scroll-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `illustration`, `code-block`, `media-scroll`, `texture`, `button` and the Azion UI scene assets (a `ConsoleMockup` console fragment, most often).
+The walkthrough band of a product page: a large section title over one screen per feature. From the large breakpoint up the features scroll through a sticky stack: the copy advances while the feature's live scene or illustration stays pinned in a framed, textured stage with one small action under each step (a step may pin a one-file code sample instead, for a code-led walkthrough); below it the same features are a three-column grid of media tiles, each with its step's action under it at the large size. It is a page section: the site places it from a `{ _id: 'feature-scroll-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `illustration`, `code-block`, `media-scroll`, `texture`, `button` and the Azion UI scene assets (a `ConsoleMockup` console fragment, most often).
 
 ## When to use
 
@@ -123,7 +123,7 @@ _none_
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the step headings are `media-scroll`'s and `media-tile`'s; the texture layer and the pinned illustration are decorative; a scene carries its own semantics (a `ConsoleMockup` is a decorative console picture). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the step transition belongs to `media-scroll`, which carries its own fallback; this band adds no motion.
-- Touch target ≥40×40 px — the per-step action shows in both layouts: a small `button` under the step copy on the large layout, where pointer precision is available, and a large `button` under each tile of the small-screen grid.
+- Touch target ≥40×40 px: the per-step action shows in both layouts: a small `button` under the step copy on the large layout, where pointer precision is available, and a large `button` under each tile of the small-screen grid.
 
 ## Examples
 

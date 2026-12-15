@@ -7,14 +7,14 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-15
-checksum: b95a79b67aefaf627ec0774b97c1b3087604eb69c7fc392b1c280c72b10144f6
+checksum: 502714252454295280268149bafeb7c333d73e30f5c71777b1f0b899387b6280
 ---
 
 # CompetitorComparisonSection — Component Spec
 
 ## Purpose
 
-The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor logo) stays pinned while the page scrolls. Each category opens with a heading row; each cell is a support glyph (full, partial or none) named by a tooltip and by screen-reader text and keyed in a one-line legend above the table (each glyph with its label, for touch and keyboard readers who never see the tooltip), and a capability with a definition carries a `hint` glyph that opens it as a short note. It is a page section (the site places it from a `{ _id: 'competitor-comparison-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `brand`, `hint` and `tooltip`.
+The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor logo) stays pinned while the page scrolls. Each category opens with a heading row; each cell is a support glyph (full, partial or none) named by a tooltip and by screen-reader text and keyed in a one-line legend above the table (each glyph with its label, for touch and keyboard readers who never see the tooltip), and a capability with a definition carries a `hint` glyph that opens it as a short note. It is a page section: the site places it from a `{ _id: 'competitor-comparison-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `brand`, `hint` and `tooltip`.
 
 ## When to use
 

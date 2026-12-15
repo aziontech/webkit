@@ -6,14 +6,14 @@ status: implemented
 spec_version: 8
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 95030cd0617a6322d05b1813cb10f1c6f04c6ac2065c7575ca0fc12602fcea2c
+checksum: ab835335f03dde2ee26ca27032bfa7fae6fd3c87fa22aac8ea8df0df302a5d43
 ---
 
 # CliTerminalSection — Component Spec
 
 ## Purpose
 
-The Azion CLI band of a product page: a horizontal section title with one outlined button, over a terminal on the pixelate texture that runs off the frame's bottom rule. The terminal is either a recorded Azion CLI session typed live by a `console-mockup` (`script`), in a fixed-height stage that rises in when it scrolls into view, or a static session whose lines enter one after another (`session`). It is a page section (the site places it from a `{ _id: 'cli-terminal-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `button`, `registration-frame`, `texture`, `console-mockup` and `code-block`.
+The Azion CLI band of a product page: a horizontal section title with one outlined button, over a terminal on the pixelate texture that runs off the frame's bottom rule. The terminal is either a recorded Azion CLI session typed live by a `console-mockup` (`script`), in a fixed-height stage that rises in when it scrolls into view, or a static session whose lines enter one after another (`session`). It is a page section: the site places it from a `{ _id: 'cli-terminal-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `button`, `registration-frame`, `texture`, `console-mockup` and `code-block`.
 
 ## When to use
 

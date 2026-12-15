@@ -7,30 +7,30 @@ spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 2758cfbc6922e7598c1b011b0a34c579bec7f18fdabb7536e701e999bbc9373b
+checksum: 6ebe0213e1d6e7373c0f0802879455685422f029034c26fe589c02c1fc1d25d9
 ---
 
 # SiteFooterSection — Component Spec
 
 ## Purpose
 
-The footer under every marketing page: the link columns, then the social row beside the status indicator and the language select. It is a page section — the site places it from a `{ _id: 'site-footer-section', props }` entry and binds `props` straight onto it — and it composes `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`. The bottom bar is one row, as azion.com draws it: the Azion mark (the footer's `brand` slot) and the small social icon buttons at the start, the status indicator (`status`) and the compact language switcher, a `LanguageSelect` with `variant="ghost"` (round flag and country code, `language`), at the end; below `md` it stacks, the mark and icons over the status and language. In the `site` placement the footer spans the page like `site-header-section`, opening on a full-width rule with a corner mark at each end, with no side rules. The layout is CSS only, so the server HTML and the hydrated page are the same tree. The language select keeps its own value unless the page binds `v-model:language`; its options are BCP 47 tags (`EN`, `PT-BR`, `ES`), each shown with its round flag and its name in its own language.
+The footer under every marketing page: the link columns, then the social row beside the status indicator and the language select. It is a page section: the site places it from a `{ _id: 'site-footer-section', props }` entry and binds `props` straight onto it, and it composes `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`. The bottom bar is one row, as azion.com draws it: the Azion mark (the footer's `brand` slot) and the small social icon buttons at the start, the status indicator (`status`) and the compact language switcher, a `LanguageSelect` with `variant="ghost"` (round flag and country code, `language`), at the end; below `md` it stacks, the mark and icons over the status and language. In the `site` placement the footer spans the page like `site-header-section`, opening on a full-width rule with a corner mark at each end, with no side rules. The layout is CSS only, so the server HTML and the hydrated page are the same tree. The language select keeps its own value unless the page binds `v-model:language`; its options are BCP 47 tags (`EN`, `PT-BR`, `ES`), each shown with its round flag and its name in its own language.
 
 ## When to use
 
 - Use SiteFooterSection for the marketing site footer from page JSON.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`site-footer-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`footer`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`site-footer-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`footer`).
 - As the last block of every marketing page.
 
 ## When NOT to use
 
-- Inside the product console or the docs → compose `footer` directly.
-- For a closing ask above the footer → use `closing-call-to-action-section`.
+- Inside the product console or the docs: compose `footer` directly.
+- For a closing ask above the footer: use `closing-call-to-action-section`.
 
 ## Related
 
-- `footer` — the composition footer this section fills.
-- `closing-call-to-action-section` — the band that sits right above it.
+- `footer`: the composition footer this section fills.
+- `closing-call-to-action-section`: the band that sits right above it.
 
 ## Best practices
 
@@ -102,7 +102,7 @@ The footer under every marketing page: the link columns, then the social row bes
 - The status indicator, the language select and the Azion mark each render only when their prop is set
 - The status line draws its coloured dot only when `statusSeverity` is set (the page knows the live status); without it the line leads with a neutral pulse glyph in `var(--text-muted)` and claims no status, never a hard-wired green (as `contact-hub-section`, decision L08-2)
 - A link whose `target` is `_blank` sets `rel="noopener noreferrer"` and `data-external`, draws the `az az-external-link` glyph after its label in the label's own colour (hidden from assistive tech) and appends the catalog's “(opens in a new tab)” as screen-reader text
-- Server render and hydration: one mark, placed by CSS only, so the server HTML, the first client render and every later render are the same tree — nothing moves on mount.
+- Server render and hydration: one mark, placed by CSS only, so the server HTML, the first client render and every later render are the same tree, nothing moves on mount.
 
 ## Motion & Animations
 
@@ -132,7 +132,7 @@ The footer under every marketing page: the link columns, then the social row bes
 - ARIA: the `footer` is the `contentinfo` landmark named by `ariaLabel`; each column is titled; the mark link is named by `homeAriaLabel`, each social button by its `label`, the select by `languageAriaLabel`; an external link's name ends with “(opens in a new tab)” from the locale catalog.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none` on the mark link's opacity transition.
-- Touch target ≥24×24 px — the social buttons are small `icon-button`s (28 px, above the 24 px WCAG 2.5.8 minimum; the design keeps the social row quiet), the language select follows `language-select` (32 px, `medium`); the column links and the Azion mark link rely on the WCAG 2.5.8 spacing exception (see Responsive).
+- Touch target ≥24×24 px: the social buttons are small `icon-button`s (28 px, above the 24 px WCAG 2.5.8 minimum; the design keeps the social row quiet), the language select follows `language-select` (32 px, `medium`); the column links and the Azion mark link rely on the WCAG 2.5.8 spacing exception (see Responsive).
 
 ## Internationalization
 
@@ -155,7 +155,7 @@ The footer under every marketing page: the link columns, then the social row bes
 ## Responsive
 
 - Container queries: none; the bottom bar switches at the `md` viewport breakpoint.
-- Narrow (below `md`, 768 px; the footer reads the viewport, not its container): the bottom bar stacks — the Azion mark and the social icons first, then the status indicator and the language select at its two ends — and the columns fold to two as `footer` lays them out.
+- Narrow (below `md`, 768 px; the footer reads the viewport, not its container): the bottom bar stacks (the Azion mark and the social icons first, then the status indicator and the language select at its two ends) and the columns fold to two as `footer` lays them out.
 - Touch: the small social buttons (28 px) and the select follow `icon-button` and `language-select`; the column links (26 px apart) and the Azion mark link (16 px tall, clear of the social buttons) are smaller than 24 px and rely on the WCAG 2.5.8 spacing exception; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
@@ -167,8 +167,8 @@ The footer under every marketing page: the link columns, then the social row bes
 
 ## Examples
 
-- Default — four link columns, one of them with an external link.
-- Language — justification: `v-model:language` is behaviour no other example shows; the page reads the chosen language and names it under the footer.
+- Default: four link columns, one of them with an external link.
+- Language: justification: `v-model:language` is behaviour no other example shows; the page reads the chosen language and names it under the footer.
 
 ## Constraints — DO NOT
 

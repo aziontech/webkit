@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: 0fd933b5088d94153d681e4ac5ec498392a21c5ca8e0d061d884734919986d5d
+checksum: 1514b07a0555e5ebd7e1f1dc51962ecff338e1902e14743955128b9b25cd8440
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section (the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header` and `registration-frame`.
+The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section: the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header` and `registration-frame`.
 
 ## When to use
 

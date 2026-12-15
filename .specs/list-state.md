@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 841e4d4a5a17d079dcc5dd46518ab5afaf3f4cf937e7413e689d1270e14ced32
+checksum: 4dbe5289e7e560884b0d3a06484b56ac407ed1c07f0b87d7570e66b12d777611
 created: 2026-11-27
 last_updated: 2026-12-13
 ---
@@ -23,7 +23,7 @@ rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7
 and announces it through the page's one live region (`useAnnouncer`, through the shared
 `useListState` composable in `src/composables/use-list-state`, delivered with this part:
 `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only
-`view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again
+`view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again
 (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear
 search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more
 button (`load-more`). It fetches nothing: the app owns the data and answers the two events.
@@ -49,17 +49,17 @@ one load-more part a virtual table uses.
 
 ## When NOT to use
 
-- A whole page or section with nothing in it yet and a first action → use `empty-state`.
-- An inline warning about content that is present → use `alert`.
-- Placeholder rows that keep the list's shape while it loads → use `skeleton` (a table puts them in
+- A whole page or section with nothing in it yet and a first action: use `empty-state`.
+- An inline warning about content that is present: use `alert`.
+- Placeholder rows that keep the list's shape while it loads: use `skeleton` (a table puts them in
   the `loading` slot).
 
 ## Related
 
-- `empty-state` — the block the `medium` size renders for no data, no match and failed loads.
-- `spinner` — the loading and loading-more indicator.
-- `button` — Try again and Load more.
-- `skeleton` — placeholder rows a table passes in the `loading` slot.
+- `empty-state`: the block the `medium` size renders for no data, no match and failed loads.
+- `spinner`: the loading and loading-more indicator.
+- `button`: Try again and Load more.
+- `skeleton`: placeholder rows a table passes in the `loading` slot.
 
 ## Best practices
 
@@ -196,7 +196,7 @@ _None._
   and they draw the ring token on focus. Keyboard map: no keys of its own.
 - The spinner and the error glyph are `aria-hidden`; the words carry the state.
 - Contrast: `--text-muted` and `--text-default` on the surfaces the lists sit on, `--danger-mark` for the
-  glyph — documented pairs in both themes.
+  glyph: documented pairs in both themes.
 - Touch target: the buttons are `Button size="small"` with their 44 px hit area on a coarse pointer.
 - The component that hosts it keeps it outside its `listbox` or `menu` element, so the buttons are
   never children of an options list.
@@ -246,17 +246,17 @@ _None._
   waits for it. A host that already bundles `EmptyState` pays about 0.2 KB for the async wrapper.
 - Bundle budget: `list-state` 6 KB gzip for the entry (with `Button`, `Spinner`, the announcer
   and the locale runtime), plus the `EmptyState` chunk (1.44 KB) when a `medium` state shows.
-- Runtime budget: none of its own — one computed state and one watcher.
+- Runtime budget: none of its own, one computed state and one watcher.
 - Heavy parts: none.
 
 ## Examples
 
-- Default — the first example, file `default.vue`: a medium no-data state with a description.
-- Sizes — `sizes.vue`: the no-match state at `small` and `medium` side by side; the medium one has
+- Default: the first example, file `default.vue`: a medium no-data state with a description.
+- Sizes: `sizes.vue`: the no-match state at `small` and `medium` side by side; the medium one has
   `noMatchDescription` and Clear search in `no-match-actions`.
-- Loading — `loading.vue`: `loading` on.
-- Error — `error.vue`: a failed load with Try again; justified because the failed state is the part's own state with its own event.
-- Load more — `with-load-more.vue`: rows above with Load more, and the loading-more row after a click; justified because `load-more` and `loadingMore` are shown nowhere else.
+- Loading: `loading.vue`: `loading` on.
+- Error: `error.vue`: a failed load with Try again; justified because the failed state is the part's own state with its own event.
+- Load more: `with-load-more.vue`: rows above with Load more, and the loading-more row after a click; justified because `load-more` and `loadingMore` are shown nowhere else.
 
 ## Constraints — DO NOT
 

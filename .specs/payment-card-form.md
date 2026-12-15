@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: aedcdc2079404cade0da563f4cb2905a3ca17585385634360fb992898946f965
+checksum: 41f4bde4f1c65e851cf20721fcbf53a7bfc80274d446eabc4b1556b7bd615005
 created: 2026-12-12
 last_updated: 2026-12-12
 ---
@@ -25,19 +25,19 @@ The fields a person fills to add or replace a payment card: card number, expirat
 
 ## When NOT to use
 
-- Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields) → render the partner's fields; keep `Field` for their labels and layout.
-- Showing the card on file (brand and last four digits) → `PaymentBrand` beside the text, in a row with a Change button.
-- A billing address → `Input`, `Select` and `Field` in the form's own fieldset.
-- A one-time code or a PIN → `OtpInput`.
-- A phone number → `PhoneInput`.
+- Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields): render the partner's fields; keep `Field` for their labels and layout.
+- Showing the card on file (brand and last four digits): `PaymentBrand` beside the text, in a row with a Change button.
+- A billing address: `Input`, `Select` and `Field` in the form's own fieldset.
+- A one-time code or a PIN: `OtpInput`.
+- A phone number: `PhoneInput`.
 
 ## Related
 
-- `payment-brand` — the network plate the number field shows; reach for it alone to show a saved card.
-- `field` — label, description and error of each field; the form builds every field on it.
-- `input` — the text field behind the number, date, code and name.
-- `select` — the searchable country list.
-- `phone-input` — the other formatted input; the form reads its digit-mask helpers and its region list.
+- `payment-brand`: the network plate the number field shows; reach for it alone to show a saved card.
+- `field`: label, description and error of each field; the form builds every field on it.
+- `input`: the text field behind the number, date, code and name.
+- `select`: the searchable country list.
+- `phone-input`: the other formatted input; the form reads its digit-mask helpers and its region list.
 
 ## Best practices
 
@@ -139,7 +139,7 @@ The three functions exist because the checks run on a submit the parent owns and
 
 ## Motion & Animations
 
-_none_ — motion is owned by `Input` (colour transitions) and `Select` (the list opening and closing).
+_none_: motion is owned by `Input` (colour transitions) and `Select` (the list opening and closing).
 
 ## Tokens
 
@@ -217,10 +217,10 @@ _none_ — motion is owned by `Input` (colour transitions) and `Select` (the lis
 
 ## Examples
 
-- Default — the form inside a `Card` with a Cancel and an Update button below it, the submit calling `validate()`; file `default.vue`.
-- Sizes — the three sizes stacked, one form per size.
-- Disabled — the form with `disabled` set, as while a card is saved.
-- Error — the invalid state on a half-filled card, its messages passed in `errors` (a declined number from the payment partner, a missing date, a short code), so the example does not move focus on load as `validate()` would; file `error.vue`.
+- Default: the form inside a `Card` with a Cancel and an Update button below it, the submit calling `validate()`; file `default.vue`.
+- Sizes: the three sizes stacked, one form per size.
+- Disabled: the form with `disabled` set, as while a card is saved.
+- Error: the invalid state on a half-filled card, its messages passed in `errors` (a declined number from the payment partner, a missing date, a short code), so the example does not move focus on load as `validate()` would; file `error.vue`.
 
 ## Constraints — DO NOT
 

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 71c9f620201541f1b64fd036fcdb77d9cc6f8cb5f8899da183947dbe2c110cde
+checksum: 7959079dd3aac4f7992314c38068ef1c9eb0af0ccabb4b72844663c73d392490
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -29,18 +29,18 @@ a step only when it has been the current one for a second, and the outcome once,
 
 ## When NOT to use
 
-- Nothing to report but that an answer is coming → `response-loading`.
-- The model's free-text thinking trace → `reasoning`.
-- A call with side effects, its input and output → `tool-call`; one asking for approval → `tool-approval`.
-- A build or deploy run with log lines per step → `log-viewer-steps`.
-- Moving through the pages of a form or wizard → `stepper`.
+- Nothing to report but that an answer is coming: `response-loading`.
+- The model's free-text thinking trace: `reasoning`.
+- A call with side effects, its input and output: `tool-call`; one asking for approval: `tool-approval`.
+- A build or deploy run with log lines per step: `log-viewer-steps`.
+- Moving through the pages of a form or wizard: `stepper`.
 
 ## Related
 
-- `response-loading` — the waiting state before the first step arrives.
-- `reasoning` — thinking, not doing.
-- `tool-call` — one call in detail; an activity step can summarize it.
-- `chat-message` — the bubble the activity sits in.
+- `response-loading`: the waiting state before the first step arrives.
+- `reasoning`: thinking, not doing.
+- `tool-call`: one call in detail; an activity step can summarize it.
+- `chat-message`: the bubble the activity sits in.
 
 ## Best practices
 
@@ -168,7 +168,7 @@ _None._
 
 ## Responsive
 
-- Container queries: none — a single column whose rows wrap, the same at every container width.
+- Container queries: none: a single column whose rows wrap, the same at every container width.
 - Hover: only the toggle's colour changes on hover; nothing is hover-only.
 - Narrow: titles and descriptions wrap; nothing truncates.
 - Touch: the toggle is text-sized with a 24 px minimum height (44 px on coarse pointers).

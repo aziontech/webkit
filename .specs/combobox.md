@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 0f224bf58ee51408b18231eb6768edb02604a4c8a28339306b8a8bbedd0f2578
+checksum: 7f0defb518c85d5bbb6371dfe4fe1d6f7ff638c2ed56973093de7dcccb59509b
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -26,19 +26,19 @@ A text field with a list of suggestions under it: typing filters the options, pi
 
 ## When NOT to use
 
-- The value must be one of a short fixed list → use `select` (or `radio-group` for two to seven visible choices).
-- Several values at once → use `multi-select`.
-- Searching and running commands or jumping to a page → use `command`.
-- Filtering a collection by properties → use `property-filter`.
-- Key/value pairs or tags → use `attribute-editor` or `tag-editor` (their key cells may hold a Combobox).
+- The value must be one of a short fixed list: use `select` (or `radio-group` for two to seven visible choices).
+- Several values at once: use `multi-select`.
+- Searching and running commands or jumping to a page: use `command`.
+- Filtering a collection by properties: use `property-filter`.
+- Key/value pairs or tags: use `attribute-editor` or `tag-editor` (their key cells may hold a Combobox).
 
 ## Related
 
-- `select` — closed list, button trigger, no free entry.
-- `input` — the field Combobox is built on; use it alone when there are no suggestions.
-- `field` — label, description and error around the Combobox; it reads id, invalid, disabled and required from it.
-- `command` — palette of actions, not a form value.
-- `property-filter` — token-based filtering with the same listbox look.
+- `select`: closed list, button trigger, no free entry.
+- `input`: the field Combobox is built on; use it alone when there are no suggestions.
+- `field`: label, description and error around the Combobox; it reads id, invalid, disabled and required from it.
+- `command`: palette of actions, not a form value.
+- `property-filter`: token-based filtering with the same listbox look.
 
 ## Best practices
 
@@ -81,7 +81,7 @@ A text field with a list of suggestions under it: typing filters the options, pi
 
 ## Sub-components
 
-_none_ — one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
+_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
 
 ## Props
 
@@ -224,11 +224,11 @@ _none_ — one public `.vue` file. The list is rendered by the component itself 
 
 ## Examples
 
-- Default — a Field-wrapped Combobox of variable names with descriptions and free entry.
-- Groups — options with `group` (Recent / Suggested).
-- Server — `filter: false`, `search` and `loading` driving a fake request.
-- States — `disabled`, `invalid` and `loading` side by side (the state examples for those props).
-- List states — a failed load with Try again (`error`, `retry`) and a paged list with Load more (`moreRows`, `loadingMore`, `load-more`); the list state contract shown on one page.
+- Default: a Field-wrapped Combobox of variable names with descriptions and free entry.
+- Groups: options with `group` (Recent / Suggested).
+- Server: `filter: false`, `search` and `loading` driving a fake request.
+- States: `disabled`, `invalid` and `loading` side by side (the state examples for those props).
+- List states: a failed load with Try again (`error`, `retry`) and a paged list with Load more (`moreRows`, `loadingMore`, `load-more`); the list state contract shown on one page.
 
 Justification: Combobox has no `variant`; `size` is shown in Default's controls. Grouped and Server show the two data shapes a consumer must wire differently. List states shows the failed and paged states, which need the app to answer `retry` and `load-more`.
 

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: 0feffe057eaead7d860aca2816a0b0194ec609ad4a10caf3900d7af4de13158a
+checksum: 9fdefa807aa64d986a164bc795258a633d4bf9b73ba272e7198ebddc69421bb3
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -26,15 +26,15 @@ Use CapabilityGridSection for any grid of claims or links on a marketing page. I
 
 ## When NOT to use
 
-- For capabilities with art — use `FeatureTilesSection` or `BentoGrid`.
-- For use cases whose band title sits in the first grid cell with one action — use `CustomerUseCasesSection`.
-- For the use cases of a product page — not on product pages; use `CustomerUseCasesSection` with exactly four items. The linked use-case grid belongs on hub and landing pages.
-- For cells that each carry their own action or copy button — use `FeatureWidgetsSection`.
+- For capabilities with art: use `FeatureTilesSection` or `BentoGrid`.
+- For use cases whose band title sits in the first grid cell with one action: use `CustomerUseCasesSection`.
+- For the use cases of a product page, not on product pages; use `CustomerUseCasesSection` with exactly four items. The linked use-case grid belongs on hub and landing pages.
+- For cells that each carry their own action or copy button: use `FeatureWidgetsSection`.
 
 ## Related
 
-- `FeatureItem`, `CardGrid`, `RegistrationFrame`, `ModuleHeader` — the parts.
-- `FeatureTilesSection` — tiles with illustrations.
+- `FeatureItem`, `CardGrid`, `RegistrationFrame`, `ModuleHeader`: the parts.
+- `FeatureTilesSection`: tiles with illustrations.
 
 ## Best practices
 
@@ -150,10 +150,10 @@ _none_
 
 ## Examples
 
-- Default — three capabilities with a title and an action.
-- Points — six capabilities with bullet points at four columns.
-- Left title — `titleAlign: 'start'` sets the header at the start edge over the grid.
-- Links — use cases without points, each cell linking to its page.
+- Default: three capabilities with a title and an action.
+- Points: six capabilities with bullet points at four columns.
+- Left title: `titleAlign: 'start'` sets the header at the start edge over the grid.
+- Links: use cases without points, each cell linking to its page.
 
 ## Constraints — DO NOT
 

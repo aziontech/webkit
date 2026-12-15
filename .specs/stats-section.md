@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-05
-checksum: 3fbca47814dc4130e675dc09be99f25e59f0ea6fcc58ac07c4752cd936561919
+checksum: 04f85059ee9356d4420ce75cff140f76d876cd3dfad5087c68f27ba813f01055
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section (the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it) and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
+The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section: the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
 
 ## When to use
 
@@ -104,7 +104,7 @@ _none_
 - ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion.
-- Touch target ≥40×40 px — the header buttons are large `Button`s.
+- Touch target ≥40×40 px: the header buttons are large `Button`s.
 
 ## Internationalization
 

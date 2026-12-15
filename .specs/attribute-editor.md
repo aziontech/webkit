@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 44e297284dfbc518a6a3657c2608f7ef6403e209e88dc05013513ece7a1f9e4d
+checksum: 319261ec4eb29847a16ff597688806b262fb259b0a0b77ed82219d99911e8269
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -26,20 +26,20 @@ An editable list of rows with the same fields, after Cloudscape's attribute edit
 
 ## When NOT to use
 
-- Key and value tags with limits, reserved prefixes and removal of saved tags → use `tag-editor`, which is built on this component.
-- A fixed set of named settings on one resource → use `field` controls in a form.
-- Many records the user browses, filters and acts on → use `data-table` with row actions.
-- Many cells of many records edited in place, spreadsheet-style → use `data-grid`.
-- An ordered list of actions whose argument fields change per type → compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
+- Key and value tags with limits, reserved prefixes and removal of saved tags: use `tag-editor`, which is built on this component.
+- A fixed set of named settings on one resource: use `field` controls in a form.
+- Many records the user browses, filters and acts on: use `data-table` with row actions.
+- Many cells of many records edited in place, spreadsheet-style: use `data-grid`.
+- An ordered list of actions whose argument fields change per type: compose it by hand as in the behaviors of the `edit/edit-rule-builder` block.
 
 ## Related
 
-- `tag-editor` — key and value tags with limits and validation, on top of AttributeEditor.
-- `field` — every cell is a `Field` with its label, control and error.
-- `input` — the default control of a cell; any control can replace it through `cell-<key>`.
-- `button`, `icon-button` — Add and Remove.
-- `separator` — the "or" between groups in grouped mode.
-- `edit/edit-rule-builder` (block) — its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
+- `tag-editor`: key and value tags with limits and validation, on top of AttributeEditor.
+- `field`: every cell is a `Field` with its label, control and error.
+- `input`: the default control of a cell; any control can replace it through `cell-<key>`.
+- `button`, `icon-button`: Add and Remove.
+- `separator`: the "or" between groups in grouped mode.
+- `edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
 
 ## Best practices
 
@@ -222,11 +222,11 @@ Rows appear and leave without animation; the controls keep their own transitions
 
 ## Examples
 
-- Default — key and value rows with an error and a limit.
-- Groups — rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
-- CustomCells — a `Select` and a `Switch` in place of the default inputs through `cell-<key>`; justified because replacing a control is the main extension point.
-- Reorderable — request headers whose order matters, moved with the grip, the buttons or Alt+Arrow keys; justified because `reorderable` adds controls and keyboard behavior the other examples do not show.
-- EmptyAndDisabled — the `empty` state and the `disabled` state side by side (the state examples for those props).
+- Default: key and value rows with an error and a limit.
+- Groups: rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
+- CustomCells: a `Select` and a `Switch` in place of the default inputs through `cell-<key>`; justified because replacing a control is the main extension point.
+- Reorderable: request headers whose order matters, moved with the grip, the buttons or Alt+Arrow keys; justified because `reorderable` adds controls and keyboard behavior the other examples do not show.
+- EmptyAndDisabled: the `empty` state and the `disabled` state side by side (the state examples for those props).
 
 ## Constraints — DO NOT
 

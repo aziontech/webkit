@@ -6,14 +6,14 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-07
-checksum: 9d54222d3632d1b2ec679579fa4a5ce11b2056c1d4b2d62d669e74a58474e6a8
+checksum: d63fc410ea425ce3012e71286dcc47d96b3311dbd52505323541de55973278aa
 ---
 
 # FeatureTilesSection — Component Spec
 
 ## Purpose
 
-The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product's console UI drawn from real components, which plays its beat while the pointer is over its tile) or a registry illustration. It is a page section (the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `console-mockup` and `illustration`. Illustrations are deprecated, so a new tile takes a `widget`. `variant` picks the layout only: `artwork` is four columns with marks on every corner, `illustrated` is three columns with marks on the bottom rule; the tiles keep the same shape in both.
+The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product's console UI drawn from real components, which plays its beat while the pointer is over its tile) or a registry illustration. It is a page section: the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `console-mockup` and `illustration`. Illustrations are deprecated, so a new tile takes a `widget`. `variant` picks the layout only: `artwork` is four columns with marks on every corner, `illustrated` is three columns with marks on the bottom rule; the tiles keep the same shape in both.
 
 ## When to use
 

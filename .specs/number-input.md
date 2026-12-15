@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: d594f10d79030c94886801266ba05a64387d0a3f9e5accc3c594390ffd90f2e2
+checksum: ed57207778be8a737f7b9f622f5e2a1572d03f2ba00371d76ffc27fc8db18626
 created: 2026-06-22
 last_updated: 2026-12-11
 ---
@@ -24,12 +24,12 @@ Numeric input field with optional increment/decrement spinner buttons. Use when 
 
 ## When NOT to use
 
-- The value is free text → use `input`.
-- The user picks from a fixed set of numbers → use `select`.
+- The value is free text: use `input`.
+- The user picks from a fixed set of numbers: use `select`.
 
 ## Related
 
-- `input` — free-text sibling with the same field API.
+- `input`: free-text sibling with the same field API.
 
 ## Best practices
 
@@ -178,10 +178,10 @@ An optional field binds a `number | null` model and sets `nullable`:
 ## Examples
 
 - Default
-- Sizes — composite story rendering every `size` value side-by-side.
+- Sizes: composite story rendering every `size` value side-by-side.
 - Disabled
-- Invalid — justified: invalid is a primary visual state in Figma (8 of 27 variants) and the consumer needs a copy-pasteable example with the danger border applied.
-- Optional — justified: `nullable` changes the model contract (a cleared field emits `null`), and an optional port needs a copy-pasteable example of that contract.
+- Invalid: justified: invalid is a primary visual state in Figma (8 of 27 variants) and the consumer needs a copy-pasteable example with the danger border applied.
+- Optional: justified: `nullable` changes the model contract (a cleared field emits `null`), and an optional port needs a copy-pasteable example of that contract.
 
 ## Constraints — DO NOT
 

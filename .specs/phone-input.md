@@ -7,7 +7,7 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 9b1ea80cc1dd155f6dee43a995c6f64155cb8149af5250fb95430e539bcfdd53
+checksum: 62fe4868c6954d46a0ed882293a59f3f35bf390595d36415b85c903a8fd54ff7
 created: 2026-11-10
 last_updated: 2026-12-11
 ---
@@ -25,14 +25,14 @@ International phone-number control: an `InputGroup` with a searchable country `S
 
 ## When NOT to use
 
-- The value may include characters the masks reject (extensions, free-form notes) → use `input`.
-- The input needs addons other than the dial code → use `input-group` and compose it yourself.
+- The value may include characters the masks reject (extensions, free-form notes): use `input`.
+- The input needs addons other than the dial code: use `input-group` and compose it yourself.
 
 ## Related
 
-- `field` — wraps the control with its label, description and error.
-- `input-group` — the container this control renders around the dial-code select and the input.
-- `select` — the dial-code picker inside the group.
+- `field`: wraps the control with its label, description and error.
+- `input-group`: the container this control renders around the dial-code select and the input.
+- `select`: the dial-code picker inside the group.
 
 ## Best practices
 
@@ -84,9 +84,9 @@ International phone-number control: an `InputGroup` with a searchable country `S
 | `searchPlaceholder` | `string`                         | `''`                        | false    | Placeholder of the search box that filters the dial-code list. Empty uses the locale catalog (`Search country`).                                                                                                                                            |
 | `noMatch`           | `string`                         | `''`                        | false    | Shown in the dial-code list, and announced, when no country matches the search. Empty uses the locale catalog (`No country found.`).                                                                                                                        |
 
-Notes on the built-in `countries` list: it offers every country and territory with a calling code — the 245 regions of Google's libphonenumber metadata (libphonenumber-js 1.13.16) — with the dial code each one uses (several share one: `+1` for the United States, Canada and the Caribbean numbering plan, `+44` for the United Kingdom, Guernsey, Jersey and the Isle of Man, `+7` for Russia and Kazakhstan). Every region, Brazil and the United States included, sits in English alphabetical order of its name; there is no pinned shortlist, so a scan from the top always reads A to Z. Names are plain English (`and`, never `&`; `Saint`, never `St.`; `Congo (DRC)` and `Congo`). The masks of the 34 countries the list had before 6.0 are kept as reviewed; every other region takes its national number lengths for mobile and fixed-line numbers from libphonenumber, formatted like its example mobile number where libphonenumber gives one and in groups of three or four digits otherwise. Consumers who need a different set pass a custom `countries` array. The list lives in a co-located `countries.ts` inside the component folder; it is data, not a public export. Every region has a flag in the sprite (`src/images/country-flags.webp`, drawn from the MIT-licensed `country-flag-icons` 3x2 set), which also backs `@aziontech/ui/styles/country-flags`.
+Notes on the built-in `countries` list: it offers every country and territory with a calling code, the 245 regions of Google's libphonenumber metadata (libphonenumber-js 1.13.16), with the dial code each one uses (several share one: `+1` for the United States, Canada and the Caribbean numbering plan, `+44` for the United Kingdom, Guernsey, Jersey and the Isle of Man, `+7` for Russia and Kazakhstan). Every region, Brazil and the United States included, sits in English alphabetical order of its name; there is no pinned shortlist, so a scan from the top always reads A to Z. Names are plain English (`and`, never `&`; `Saint`, never `St.`; `Congo (DRC)` and `Congo`). The masks of the 34 countries the list had before 6.0 are kept as reviewed; every other region takes its national number lengths for mobile and fixed-line numbers from libphonenumber, formatted like its example mobile number where libphonenumber gives one and in groups of three or four digits otherwise. Consumers who need a different set pass a custom `countries` array. The list lives in a co-located `countries.ts` inside the component folder; it is data, not a public export. Every region has a flag in the sprite (`src/images/country-flags.webp`, drawn from the MIT-licensed `country-flag-icons` 3x2 set), which also backs `@aziontech/ui/styles/country-flags`.
 
-Masks: `#` is a digit slot and every other character is a literal. Digits are always the **national significant number** — no dial code, no trunk prefix (`0`) — so `dialCode + digits` is the E.164 number. What is typed, pasted or autofilled is read that way: a leading `+` or `00` followed by the selected country's dial code is dropped (`+44 7911 123456` and `0044 7911 123456` give `7911123456`), then one leading trunk `0` (`07911 123456`), except in the countries whose numbers themselves start with 0 (Italy, San Marino, Vatican City, Côte d'Ivoire, Republic of the Congo, Gabon). With several masks, the field formats with the shortest mask whose slot count covers the digits typed so far, caps input at the longest mask's slot count, and treats the number as complete when its digit count equals one of the masks' slot counts. The mask formats the number as it is typed; it is never shown as a placeholder.
+Masks: `#` is a digit slot and every other character is a literal. Digits are always the **national significant number**, no dial code, no trunk prefix (`0`), so `dialCode + digits` is the E.164 number. What is typed, pasted or autofilled is read that way: a leading `+` or `00` followed by the selected country's dial code is dropped (`+44 7911 123456` and `0044 7911 123456` give `7911123456`), then one leading trunk `0` (`07911 123456`), except in the countries whose numbers themselves start with 0 (Italy, San Marino, Vatican City, Côte d'Ivoire, Republic of the Congo, Gabon). With several masks, the field formats with the shortest mask whose slot count covers the digits typed so far, caps input at the longest mask's slot count, and treats the number as complete when its digit count equals one of the masks' slot counts. The mask formats the number as it is typed; it is never shown as a placeholder.
 
 ## v-model
 
@@ -121,7 +121,7 @@ Masks: `#` is a digit slot and every other character is a literal. Digits are al
 
 ## Motion & Animations
 
-_none_ — motion is owned by `InputGroup` (colour transitions) and `Select` (dropdown open/close).
+_none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropdown open/close).
 
 ## Tokens
 
@@ -155,8 +155,8 @@ _none_ — motion is owned by `InputGroup` (colour transitions) and `Select` (dr
 
 The examples in `packages/ui/examples/phone-input/` render on the docs site (`/components/<name>`):
 
-- Default — inside a `Field` with a label and description.
-- DefaultCountry — the field starting on another country with `default-country`; justified because `defaultCountry` changes which country and mask the field opens with.
+- Default: inside a `Field` with a label and description.
+- DefaultCountry: the field starting on another country with `default-country`; justified because `defaultCountry` changes which country and mask the field opens with.
 
 ## Constraints — DO NOT
 

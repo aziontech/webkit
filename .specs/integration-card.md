@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 1b1103467219eaa54cc15ad249b24cf6ce563b8ba45b11d5637c915eb230c2f8
+checksum: a375247ca93adc212427757fb3a6616f40b4e8fad8658fc01c8274d0b28fb624
 created: 2026-11-16
 last_updated: 2026-12-11
 ---
@@ -26,18 +26,18 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## When NOT to use
 
-- A bordered box of related content with a title, a body and a footer → use `card`.
-- One record of a resource list shown as cards, with selection and fields → use `card-list` (with `useCollection`).
-- One tier of a pricing comparison → use `pricing-card`.
-- A single row of title, description, media and actions → use `item`.
+- A bordered box of related content with a title, a body and a footer: use `card`.
+- One record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- One tier of a pricing comparison: use `pricing-card`.
+- A single row of title, description, media and actions: use `item`.
 
 ## Related
 
-- `card` — the content box this tile was split from; shares its surface tokens.
-- `tag` — renders the badges and the Installed state.
-- `third-party-logo` — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
-- `card-list` — the resource list in card form, with selection.
-- `view/view-marketplace` — the block that lays these tiles out in a filtered grid.
+- `card`: the content box this tile was split from; shares its surface tokens.
+- `tag`: renders the badges and the Installed state.
+- `third-party-logo`: draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
+- `card-list`: the resource list in card form, with selection.
+- `view/view-marketplace`: the block that lays these tiles out in a filtered grid.
 
 ## Best practices
 
@@ -177,12 +177,12 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## Examples
 
-- Default — a tile with a vendor, a badge and an Install action
-- Installed — `installed` with a Configure action (justified: the installed state is the tile's second state)
-- Featured — a row of three `featured` tiles (justified: `featured` is a boolean layout of the tile)
-- Vendor logo — `logoName="github"` draws the vendor logo through `ThirdPartyLogo`.
-- Markdown — the Default content as a `<IntegrationCard>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
-- Page JSON — the Default card as an `IntegrationCard` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Default: a tile with a vendor, a badge and an Install action
+- Installed: `installed` with a Configure action (justified: the installed state is the tile's second state)
+- Featured: a row of three `featured` tiles (justified: `featured` is a boolean layout of the tile)
+- Vendor logo: `logoName="github"` draws the vendor logo through `ThirdPartyLogo`.
+- Markdown: the Default content as a `<IntegrationCard>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Page JSON: the Default card as an `IntegrationCard` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

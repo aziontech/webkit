@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: c17b43fc1a468f10da7a7241966cd13fdfeedd0797747717198426f53eaf7546
+checksum: 4401022c2ffa3f1cf849924804f423b59e2aa0762484a3dabc07062a11a5acb5
 created: 2026-11-11
 last_updated: 2026-12-15
 ---
@@ -243,13 +243,13 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Examples
 
-- Default — the plain editor with a loader-less value and markers.
-- Monaco — the same with `loader` set (the monaco-editor 0.56+ worker wiring), plus a JavaScript function editor with `padLineNumbers` and coloured calls; justified because the lazy path is the main use in the console.
-- WithToolbar — the console's function editor: the Code / Arguments switch in `toolbar`, `padLineNumbers`, and Run on `⌘ Enter` through `submit`.
-- Diff — `diff` with `original`; justified as a distinct mode.
-- Readonly — the `readonly` state.
-- Schema — a JSON document checked against `schema` with Monaco loaded; `markers-change` shows the first schema warning in the `Field.Description` (errors go to `Field.Error`). Justified: schema checking and the `markers-change` event only run in Monaco.
-- Borderless — `:bordered="false"` filling a framed pane under its own toolbar, as the console's full-page function editor sits. Justified as a distinct look of the `bordered` prop.
+- Default: the plain editor with a loader-less value and markers.
+- Monaco: the same with `loader` set (the monaco-editor 0.56+ worker wiring), plus a JavaScript function editor with `padLineNumbers` and coloured calls; justified because the lazy path is the main use in the console.
+- WithToolbar: the console's function editor: the Code / Arguments switch in `toolbar`, `padLineNumbers`, and Run on `⌘ Enter` through `submit`.
+- Diff: `diff` with `original`; justified as a distinct mode.
+- Readonly: the `readonly` state.
+- Schema: a JSON document checked against `schema` with Monaco loaded; `markers-change` shows the first schema warning in the `Field.Description` (errors go to `Field.Error`). Justified: schema checking and the `markers-change` event only run in Monaco.
+- Borderless: `:bordered="false"` filling a framed pane under its own toolbar, as the console's full-page function editor sits. Justified as a distinct look of the `bordered` prop.
 
 ## Decisions and open questions
 

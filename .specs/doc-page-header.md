@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 61573071e0feb69f3352f8313980e60f0fbf77a85c4c6dcf060deea22bfd7a08
+checksum: 9a76f1e42b1851db2a5dd9f5ec1c305a823567124ae0f9de2e4975d2c0e69f2d
 created: 2026-08-22
 last_updated: 2026-12-11
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-12-11
 
 ## Purpose
 
-The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool — or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
+The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool: or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
 
 ## When to use
 
@@ -22,20 +22,20 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 
 ## When NOT to use
 
-- For an application screen's title — that is `PageHeader`, which carries console actions rather than a Copy Page control.
-- For a section heading inside a page — the content's own `h2` does that, and the masthead's `h1` is chrome.
-- The documentation home → use `DocHero` (display title, `Get started` and `CopyPromptButton`), then `DocAgentCard`.
+- For an application screen's title: that is `PageHeader`, which carries console actions rather than a Copy Page control.
+- For a section heading inside a page: the content's own `h2` does that, and the masthead's `h1` is chrome.
+- The documentation home: use `DocHero` (display title, `Get started` and `CopyPromptButton`), then `DocAgentCard`.
 
 ## Related
 
-- `DocProse` — the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.
-- `DocTableOfContents` — the rail beside the body, which lists those `h2`s.
-- `Button` / `Tooltip` / `Separator` — the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them.
+- `DocProse`: the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.
+- `DocTableOfContents`: the rail beside the body, which lists those `h2`s.
+- `Button` / `Tooltip` / `Separator`: the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them.
 
 ## Best practices
 
 - Give every `metaActions` entry a `tip`: two or three words name a control, and only a sentence says what it does.
-- Give an entry an `href` when it has a destination, so it is a real link — then prevent the default in `action-click` if the app routes in-page.
+- Give an entry an `href` when it has a destination, so it is a real link: then prevent the default in `action-click` if the app routes in-page.
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
@@ -137,7 +137,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: inherited from `Breadcrumb`, `Button` and `Tooltip`; the masthead adds no focusable element of its own.
-- Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden` — three announced separators on the way to three controls is noise.
+- Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden`: three announced separators on the way to three controls is noise.
 - ARIA: the root is a `header`. The title is the page's single `h1`, so authored content must start at `h2`. The "last updated" glyph is decorative (`aria-hidden`) because the words "Last updated" sit beside it, and an ISO date is wrapped in `<time datetime>` after the words "Last updated" so the machine-readable value survives formatting; a ready-made string ("Updated this morning") renders alone, with neither the prefix nor a `time` element.
 - The ISO date is parsed and rendered in **UTC** on purpose: read as local time, a bare `2026-06-30` becomes the 29th for every reader west of Greenwich.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
@@ -146,10 +146,10 @@ _none_
 
 ## Examples
 
-- Default — the full masthead: breadcrumb, title, deck and the meta line.
-- Actions — composite story of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single-arg story shows.
-- Undated — the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
-- Slots — the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
+- Default: the full masthead: breadcrumb, title, deck and the meta line.
+- Actions: composite story of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single-arg story shows.
+- Undated: the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
+- Slots: the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
 
 ## Constraints — DO NOT
 

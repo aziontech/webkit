@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 1c6d22121a73db2f4b36e4d986596cbeb620a249c32f119db7e182a2f5e7271b
+checksum: 2e8b056cfceb73a667f688ef5331d7cf2bba764c9bff545d5754332bac0611e4
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a "visit website" line. It is a page section — the site places it from a `{ _id: 'investor-marks-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame` and `bento-grid`.
+The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a "visit website" line. It is a page section: the site places it from a `{ _id: 'investor-marks-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame` and `bento-grid`.
 
 ## When to use
 
@@ -22,11 +22,11 @@ The investors band: a centered section title over a two-column bento grid where 
 
 ## When NOT to use
 
-- For client marks → use `client-mosaic-section` or `logo-wall-section`.
+- For client marks: use `client-mosaic-section` or `logo-wall-section`.
 
 ## Related
 
-- `bento-grid` — the grid the marks are laid in.
+- `bento-grid`: the grid the marks are laid in.
 
 ## Best practices
 
@@ -122,7 +122,7 @@ The investors band: a centered section title over a two-column bento grid where 
 - ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)", or "`name` (opens in a new tab)" when `linkLabel` is empty; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
-- Touch target ≥40×40 px — each link is a full 12rem-tall cell.
+- Touch target ≥40×40 px: each link is a full 12rem-tall cell.
 
 ## Internationalization
 

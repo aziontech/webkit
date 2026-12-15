@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 588986e22749e96f4e2cf43d97d920bdc902257cbece9ec8f64e8cdab7c34204
+checksum: 85584a1ef4ea2044ff85334061dea494930982c137b0af6331035f81aaed9db8
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -35,17 +35,17 @@ never uses.
 
 ## When NOT to use
 
-- One tool or command the agent called → `tool-call`.
-- Asking the reader to allow an action → `tool-approval`.
-- The model's own reasoning → `reasoning`.
-- A long job outside a chat → `progress` or `status-indicator` on the resource.
+- One tool or command the agent called: `tool-call`.
+- Asking the reader to allow an action: `tool-approval`.
+- The model's own reasoning: `reasoning`.
+- A long job outside a chat: `progress` or `status-indicator` on the resource.
 
 ## Related
 
-- `tool-call` — the same row for a single tool call; a helper's tool calls go in this card's slot.
-- `status-indicator` — the status the row shows.
-- `streaming-response` — the helper's text in the slot.
-- `reasoning` — same elapsed time and skip pattern for thinking.
+- `tool-call`: the same row for a single tool call; a helper's tool calls go in this card's slot.
+- `status-indicator`: the status the row shows.
+- `streaming-response`: the helper's text in the slot.
+- `reasoning`: same elapsed time and skip pattern for thinking.
 
 ## Best practices
 

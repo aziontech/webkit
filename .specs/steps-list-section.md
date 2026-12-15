@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: ed77b643fe68d28f63b51310a1d4fac8f9c92b10ede029d8cd310271b63d0796
+checksum: a7eb71d07e8ee0d9a9c9702deb32aab1fe2c7c63f9bda0a8d25cf9b0e222fff8
 created: 2026-12-05
 last_updated: 2026-12-05
 ---
@@ -20,20 +20,20 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 ## When to use
 
 - Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`steps-list-section`). Building an SFC by hand: compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
 - Three to six stages that each fit one sentence, with an optional scene filling the other half.
 
 ## When NOT to use
 
-- For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.
-- For steps a reader follows in a document, with code under each step → use `doc-steps`.
-- For unordered capabilities or benefits → use `capability-grid-section`.
+- For stages that each carry a picture or a long text and should scroll sideways as tall cards: use `process-scroll-section`.
+- For steps a reader follows in a document, with code under each step: use `doc-steps`.
+- For unordered capabilities or benefits: use `capability-grid-section`.
 
 ## Related
 
-- `process-scroll-section` — the stages as tall cards on a horizontal track.
-- `capability-grid-section` — a grid of capabilities with no order.
-- `doc-steps` — numbered steps in a documentation page.
+- `process-scroll-section`: the stages as tall cards on a horizontal track.
+- `capability-grid-section`: a grid of capabilities with no order.
+- `doc-steps`: numbered steps in a documentation page.
 
 ## Best practices
 
@@ -123,8 +123,8 @@ _none_
 - Keyboard map: none.
 - ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name as an `h3`. The two-digit number is `aria-hidden`, since the list already announces the position.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): muted text on canvas and default text on canvas meet AA in both themes.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion.
+- Touch target ≥40×40 px, not applicable, nothing is interactive.
 
 ## Internationalization
 
@@ -154,8 +154,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Examples
 
-- Default — four stages with a header and no scene.
-- Site JSON `site-careers.json` / `site-careers.vue` — the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`). The sample's `GridLightsScene` is not in the scene registry and is not ported here.
+- Default: four stages with a header and no scene.
+- Site JSON `site-careers.json` / `site-careers.vue`: the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`). The sample's `GridLightsScene` is not in the scene registry and is not ported here.
 
 ## Constraints — DO NOT
 

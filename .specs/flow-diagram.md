@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 18
 template: 2
-checksum: 811fa9ef6da3f9c18cabc5301efaff46dfed7a1a75aa0b191e7d4489c72309d4
+checksum: e64f108ce75ec6f3aec2ff2505740c3900aa7d62927a7fa6d6d3d9eca732eb01
 created: 2026-06-25
 last_updated: 2026-12-09
 ---
@@ -252,7 +252,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Performance
 
-- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — 20.8 KB and 23.55 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` 22.35 KB (dropdown-menu, tooltip); `flow-diagram-node` 11.25 KB; the other card parts under 2.6 KB each.
+- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly`: 20.8 KB and 23.55 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` 22.35 KB (dropdown-menu, tooltip); `flow-diagram-node` 11.25 KB; the other card parts under 2.6 KB each.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
 - The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass). Data mode does the same on the map part (`data-row`), then measures the cards once and routes every connector in the same frame.
 - Data mode (the map layout, its card, its connector routing and the diagram menu) is a lazy chunk, so a composed diagram never downloads it. Layout is pure CSS columns ranked from the edges; no layout library.
@@ -260,13 +260,13 @@ The bind events live on the `flow-diagram-bind` companion.
 ## Examples
 
 - Default: the rich data-driven default (all fields, labelled edges, parallel column).
-- Architecture — a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
-- Edit the architecture — + and remove buttons in the `actions` and `group-actions` slots, a `badge` and a dashed outline on what is new. Justified: the product screens add and remove resources on the diagram.
-- Arrange — `movable` and `v-model:positions` saved in `localStorage`, with Reset the layout. Justified: people arrange their own architecture and find it the same on the next visit.
-- Highlight — `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
-- Attack path, Multi cloud — a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
-- Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability — the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
-- Node types — every `type` and its icon. Justified: the icon reference.
+- Architecture: a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
+- Edit the architecture: + and remove buttons in the `actions` and `group-actions` slots, a `badge` and a dashed outline on what is new. Justified: the product screens add and remove resources on the diagram.
+- Arrange: `movable` and `v-model:positions` saved in `localStorage`, with Reset the layout. Justified: people arrange their own architecture and find it the same on the next visit.
+- Highlight: `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
+- Attack path, Multi cloud: a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
+- Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability: the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
+- Node types: every `type` and its icon. Justified: the icon reference.
 - Composed: the naked root composed by hand. Justified: the composition is the second half of the API.
 - Request path: `uniform` and the responsive rail. Justified: the edge error page's request path, the old Uniform example.
 - Topology: the bind companion. Justified: replaces the removed TopologyDiagram's Default and Binding examples.

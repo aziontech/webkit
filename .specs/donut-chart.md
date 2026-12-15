@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: be87f0bb25cd891ff210f4f3a1fbb715b561fea05875137094308a58475353eb
+checksum: bc848eb9b5e51c380152ddf26fdfe36de7a16fd10d6a30745006746a32e04852
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-11
@@ -22,15 +22,15 @@ A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per ser
 
 ## When NOT to use
 
-- Comparing close values or more than six slices → use `chart` with horizontal bars; angles are hard to compare.
-- Two slices → use `stat-tile` with the ratio; a two-slice pie says less than the number.
-- Change over time → use `chart`.
+- Comparing close values or more than six slices: use `chart` with horizontal bars; angles are hard to compare.
+- Two slices: use `stat-tile` with the ratio; a two-slice pie says less than the number.
+- Change over time: use `chart`.
 
 ## Related
 
-- `chart` — the cartesian sibling; same series model, so a dataset moves between them without reshaping.
-- `chart-card` — the box a dashboard donut sits in.
-- `stat-tile` — the total alone, with a delta.
+- `chart`: the cartesian sibling; same series model, so a dataset moves between them without reshaping.
+- `chart-card`: the box a dashboard donut sits in.
+- `stat-tile`: the total alone, with a delta.
 
 ## Best practices
 
@@ -168,14 +168,14 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Examples
 
-- Default — donut of the top countries with the total in the center.
-- Types — composite: `donut` and `pie` side by side.
-- Sizes — composite: `small`, `medium`, `large`.
-- Loading — `loading`.
-- Empty — composite: every slice zero, once with the default copy and once filtered to nothing with a Clear filters action.
-- Error — `error` set; Try again shows because the example listens to `retry`.
-- Markdown — the same data as a `<DonutChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON — the same data as a `DonutChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Default: donut of the top countries with the total in the center.
+- Types: composite: `donut` and `pie` side by side.
+- Sizes: composite: `small`, `medium`, `large`.
+- Loading: `loading`.
+- Empty: composite: every slice zero, once with the default copy and once filtered to nothing with a Clear filters action.
+- Error: `error` set; Try again shows because the example listens to `retry`.
+- Markdown: the same data as a `<DonutChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
+- Page JSON: the same data as a `DonutChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 
 ## Constraints — DO NOT
 

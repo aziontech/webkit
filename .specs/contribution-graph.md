@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 66193920ddb158fd797a218dfd50b39b1a32f592c4a3d59a24d50599f282be2a
+checksum: cf49da7823b53bd6612b6c755292d40bcaa057fd8a46092011665d7c22bf931b
 created: 2026-11-24
 last_updated: 2026-12-11
 ---
@@ -27,17 +27,17 @@ Unlike `Tracker` (a 1D status strip of discrete severities for uptime) or `Chart
 
 ## When NOT to use
 
-- Uptime or pass/fail severity history across discrete periods → use `tracker`.
-- A continuous measured trend over time (requests/sec, latency, bandwidth) → use `chart` or `spark-chart`.
-- Comparing totals across named categories → use `bar-list`.
-- Picking a single date or date range in a form → use `date-picker` or `date-range-picker`.
+- Uptime or pass/fail severity history across discrete periods: use `tracker`.
+- A continuous measured trend over time (requests/sec, latency, bandwidth): use `chart` or `spark-chart`.
+- Comparing totals across named categories: use `bar-list`.
+- Picking a single date or date range in a form: use `date-picker` or `date-range-picker`.
 
 ## Related
 
-- `tracker` — 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.
-- `timeline` — chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.
-- `stat-tile-group` — summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).
-- `card` — the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome.
+- `tracker`: 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.
+- `timeline`: chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.
+- `stat-tile-group`: summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).
+- `card`: the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome.
 
 ## Best practices
 
@@ -189,12 +189,12 @@ _No slots._
 
 ## Examples
 
-- Default — full year of Azion platform contributions with selectable days.
-- Loading — Skeleton placeholder while contributions load.
-- Empty — empty `items` array showing the no-activity state.
-- Error — the failed placeholder when contributions fail to load, with Try again through `retry`.
-- Markdown — the same graph as a `<ContributionGraph>` tag in a docs page.
-- Page JSON — the same graph as a scene in the marketing site's page JSON.
+- Default: full year of Azion platform contributions with selectable days.
+- Loading: Skeleton placeholder while contributions load.
+- Empty: empty `items` array showing the no-activity state.
+- Error: the failed placeholder when contributions fail to load, with Try again through `retry`.
+- Markdown: the same graph as a `<ContributionGraph>` tag in a docs page.
+- Page JSON: the same graph as a scene in the marketing site's page JSON.
 
 ## Constraints — DO NOT
 

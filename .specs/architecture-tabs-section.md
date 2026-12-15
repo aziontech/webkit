@@ -6,14 +6,14 @@ status: implemented
 spec_version: 8
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 9268573a2051f02e42e968bf4a875f4a71492f2cac332982721ebcbb3eabced2
+checksum: d5e27daead02bc0df0119660427dcef6ecea121371ca317fe57133c8ab4f38d0
 ---
 
 # ArchitectureTabsSection — Component Spec
 
 ## Purpose
 
-The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section (the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
+The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame. It is a page section: the site places it from a `{ _id: 'architecture-tabs-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `button`, `registration-frame`, `media-tabs` and `diagram`. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
 
 ## When to use
 

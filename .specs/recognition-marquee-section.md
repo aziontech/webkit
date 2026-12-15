@@ -6,7 +6,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-10
-checksum: e87e8339105c3ee5cae73adc02a84eae969a6ac735669fc99ff07fee14e131c7
+checksum: 5de3be739bcc646e7e7e19b2115510c2667ead369e66e90bd5ee87ae6e11e7de
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
+The analyst-recognition band: a section title over a framed strip of signed quotes (one per report, marked by the firm's logo) that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section: the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
 
 ## When to use
 
@@ -23,13 +23,13 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 
 ## When NOT to use
 
-- For office photos → use `photo-marquee-section`.
-- For customer quotes → use `client-quotes-section`.
+- For office photos: use `photo-marquee-section`.
+- For customer quotes: use `client-quotes-section`.
 
 ## Related
 
-- `quote` — the signed card each recognition renders with.
-- `photo-marquee-section` — the sibling strip of pictures with the same loop.
+- `quote`: the signed card each recognition renders with.
+- `photo-marquee-section`: the sibling strip of pictures with the same loop.
 
 ## Best practices
 
@@ -130,7 +130,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `inert`, so assistive technology skips it and none of its action links takes focus; an action with `target: '_blank'` says it opens a new tab in its accessible name; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.
 - `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
-- Touch target ≥40×40 px — not applicable beyond the focusable region.
+- Touch target ≥40×40 px, not applicable beyond the focusable region.
 
 ## Internationalization
 

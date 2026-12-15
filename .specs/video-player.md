@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: b593f0fdf191d8d85e1d28dbec561a795d719e61ff022020697f264cb7f11220
+checksum: dd2a090102b9ce369298ea667b1242ac3aeb7b4f99ce1cfba746b93fa790cd5a
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -23,14 +23,14 @@ A native video player with play and pause, seek with time, mute and volume, capt
 
 ## When NOT to use
 
-- A third-party player page (YouTube, Vimeo) → use `embed`.
-- A docs clip → use `doc-frame`.
-- A stored file of any type → use `file-preview`.
+- A third-party player page (YouTube, Vimeo): use `embed`.
+- A docs clip: use `doc-frame`.
+- A stored file of any type: use `file-preview`.
 
 ## Related
 
-- `embed` — third-party players.
-- `file-preview` — stored files of any type.
+- `embed`: third-party players.
+- `file-preview`: stored files of any type.
 
 ## Best practices
 
@@ -171,8 +171,8 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 The component has no `variant` or `size`; its axis is `status`, so one composite Statuses example shows the generating and error states side by side next to the Default (ready) example.
 
-- Default — a ready video with a poster and an English caption track.
-- Statuses — the pending, running (with a percentage) and error (with Try again) states side by side.
+- Default: a ready video with a poster and an English caption track.
+- Statuses: the pending, running (with a percentage) and error (with Try again) states side by side.
 
 ## Constraints — DO NOT
 

@@ -7,14 +7,14 @@ status: implemented
 spec_version: 6
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 94b22db84774a999e2fbaff059e660b9b6f1c73266c5ea2bcb724e23fb4b438e
+checksum: 7e559a344cc9e4b297e85328c4bdcbdf0187f59d6d5e4b379458d283fbcd1f11
 ---
 
 # PricingPlansSection — Component Spec
 
 ## Purpose
 
-The plan cards at the top of Pricing: a billing-period toggle over a framed row of pricing cards, each with its plan name, its price for the picked period, what it includes and one button. The recommended plan sits on a raised surface and carries a tag. It is a page section (the site places it from a `{ _id: 'pricing-plans-section', props }` entry and binds `props` straight onto it) and it composes `registration-frame`, `toggle-group`, `card-grid`, `pricing-card` and `button`; the picked period is local state. The band runs full bleed (the page's inline inset only, closed by a bottom rule) and centres its frame at the site measure, with rules on its sides.
+The plan cards at the top of Pricing: a billing-period toggle over a framed row of pricing cards, each with its plan name, its price for the picked period, what it includes and one button. The recommended plan sits on a raised surface and carries a tag. It is a page section: the site places it from a `{ _id: 'pricing-plans-section', props }` entry and binds `props` straight onto it, and it composes `registration-frame`, `toggle-group`, `card-grid`, `pricing-card` and `button`; the picked period is local state. The band runs full bleed (the page's inline inset only, closed by a bottom rule) and centres its frame at the site measure, with rules on its sides.
 
 ## When to use
 
