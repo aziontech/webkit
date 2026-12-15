@@ -87,7 +87,7 @@
             "./sample": "./account-activity-history.sample",
             "./use-account-activity-history": "./account-activity-history.use-account-activity-history"
           },
-          "checksum": "sha256:5c114c053630ef345868233ea0617eadc0a83505f85512690c6f388a6561cfad"
+          "checksum": "sha256:3c2587b52db47d3aaa9cbf4859d3d7ac73f973890dfe9cf768eaf0625c6bad41"
         }
       ]
     },
@@ -656,12 +656,6 @@
           "checksum": "sha256:aa8b6fcfd140a429c3941961344846c20cc824192f2d061820c564385271e11f"
         },
         {
-          "path": "src/blocks/account-onboarding-form.use-card-height.ts",
-          "source": "blocks/account/account-onboarding-form/composables/use-card-height.ts",
-          "variant": "Data",
-          "checksum": "sha256:e436b3457b1716b2cd1e3a46e1dc7980a0e932e82838fc4571b8e4f23ac0ef94"
-        },
-        {
           "path": "src/blocks/account-onboarding-form.use-create-outcome.ts",
           "source": "blocks/account/account-onboarding-form/composables/use-create-outcome.ts",
           "variant": "Data",
@@ -672,7 +666,6 @@
           "source": "blocks/account/account-onboarding-form/account-onboarding-form.vue",
           "variant": "Organization",
           "imports": {
-            "./composables/use-card-height": "./account-onboarding-form.use-card-height",
             "./composables/use-create-outcome": "./account-onboarding-form.use-create-outcome",
             "./onboarding-form-copy": "./account-onboarding-form.onboarding-form-copy",
             "./onboarding-form-data": "./account-onboarding-form.onboarding-form-data",
@@ -684,7 +677,7 @@
             "./parts/upgrade-payment-card.vue": "./account-onboarding-form-upgrade-payment-card.vue",
             "./sample": "./account-onboarding-form.sample"
           },
-          "checksum": "sha256:e4317a17422cb4b6a1fdae13d98fa2772db57e7beff4133ae0ba2899480f20e7"
+          "checksum": "sha256:0d98d8f83f9a1f7292503109a70bc83a732461bcd7444ea381efcf128da6c880"
         },
         {
           "path": "src/blocks/onboarding-form-organization-preview.vue",
@@ -798,12 +791,6 @@
           "checksum": "sha256:44616c62994d9d899aaeffc67ac160d015de3bae19ab423b23a744a10fd8a008"
         },
         {
-          "path": "src/blocks/onboarding-form.use-card-height.ts",
-          "source": "blocks/account/account-onboarding-form/composables/use-card-height.ts",
-          "variant": "Data",
-          "checksum": "sha256:e436b3457b1716b2cd1e3a46e1dc7980a0e932e82838fc4571b8e4f23ac0ef94"
-        },
-        {
           "path": "src/blocks/onboarding-form.use-create-outcome.ts",
           "source": "blocks/account/account-onboarding-form/composables/use-create-outcome.ts",
           "variant": "Data",
@@ -814,7 +801,6 @@
           "source": "blocks/account/account-onboarding-form/account-onboarding-form.vue",
           "variant": "Organization",
           "imports": {
-            "./composables/use-card-height": "./onboarding-form.use-card-height",
             "./composables/use-create-outcome": "./onboarding-form.use-create-outcome",
             "./onboarding-form-copy": "./onboarding-form.onboarding-form-copy",
             "./onboarding-form-data": "./onboarding-form.onboarding-form-data",
@@ -826,7 +812,7 @@
             "./parts/upgrade-payment-card.vue": "./onboarding-form-upgrade-payment-card.vue",
             "./sample": "./onboarding-form.sample"
           },
-          "checksum": "sha256:539b47f06edc3e2ded5c78a0b6b4066ca94bc7ab4850066b9ec824c2220b8669"
+          "checksum": "sha256:666e80ef1dc368af699551e68103cdd64c8fe2abc2b9a744707d98c32d54ad5a"
         }
       ]
     },
@@ -1271,9 +1257,10 @@
           "imports": {
             "../account-users.vue": "./account-users.vue",
             "../account-users-format": "./account-users.account-users-format",
-            "../users-copy": "./account-users.users-copy"
+            "../users-copy": "./account-users.users-copy",
+            "./users-leave-dialog.vue": "./account-users-users-leave-dialog.vue"
           },
-          "checksum": "sha256:e63f789d338537a181b37933c933d3368f8672dd20fe3e2701eb5fe016a19120"
+          "checksum": "sha256:f5b0726f6f1b473ed338eb2de525c6d427f164336b105d64490fbc9aa4a8c7d3"
         },
         {
           "path": "src/blocks/account-users-user-profile-dialog.vue",
@@ -1293,9 +1280,16 @@
           "imports": {
             "../account-users.vue": "./account-users.vue",
             "../account-users-format": "./account-users.account-users-format",
-            "../users-copy": "./account-users.users-copy"
+            "../users-copy": "./account-users.users-copy",
+            "./users-leave-dialog.vue": "./account-users-users-leave-dialog.vue"
           },
-          "checksum": "sha256:3e3e78500571046a4b6853ec9440054d626c57b981047f885ca69aee50adef39"
+          "checksum": "sha256:5b217b32ad2259f27b41e1370ed1a0e62a8363984873493d1e733dd535a3140a"
+        },
+        {
+          "path": "src/blocks/account-users-users-leave-dialog.vue",
+          "source": "blocks/account/account-users/parts/users-leave-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:39a815fabff5304996f7dc452ce165c479e3fd6261a68df187c02fba590ad00a"
         },
         {
           "path": "src/blocks/account-users-users-load-error.vue",
@@ -1931,10 +1925,7 @@
           "path": "src/blocks/auth-sign-in-sign-in-card.vue",
           "source": "blocks/auth/auth-sign-in/parts/sign-in-card.vue",
           "variant": "Data",
-          "imports": {
-            "../composables/use-card-height": "./auth-sign-in.use-card-height"
-          },
-          "checksum": "sha256:a93fc9f2c13f20dde1cf9b1502ad2735e3c0654da71b8bb7098a208db8b878fb"
+          "checksum": "sha256:c24e6b3a23b44dcbb10fd2af62094c3af75b30ba97d521f58886973aa05e244d"
         },
         {
           "path": "src/blocks/auth-sign-in-sign-in-footer.vue",
@@ -2069,12 +2060,6 @@
           "source": "blocks/auth/auth-sign-in/lib/token-sign-in-copy.ts",
           "variant": "Data",
           "checksum": "sha256:6eff3407e4acdb283fa0eb07c281365774ea2b37945a62420963b48c4c932197"
-        },
-        {
-          "path": "src/blocks/auth-sign-in.use-card-height.ts",
-          "source": "blocks/auth/auth-sign-in/composables/use-card-height.ts",
-          "variant": "Data",
-          "checksum": "sha256:e436b3457b1716b2cd1e3a46e1dc7980a0e932e82838fc4571b8e4f23ac0ef94"
         },
         {
           "path": "src/blocks/auth-sign-in.use-code-check.ts",

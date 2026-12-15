@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -41,7 +41,7 @@ Documentation in the bar. The step's actions sit at the bottom of the card: Back
 
 ### D. Step card — `Card` (required)
 
-Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`composables/use-card-height.ts`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
+Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`useContentHeight` from `@aziontech/ui/use-content-height`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
 
 ### E. Progress — `Progress` (required)
 
@@ -203,7 +203,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-onboarding-form/sample.ts`
 - `blocks/account/account-onboarding-form/onboarding-form-copy.ts`
 - `blocks/account/account-onboarding-form/onboarding-form-data.ts`
-- `blocks/account/account-onboarding-form/composables/use-card-height.ts`
 - `blocks/account/account-onboarding-form/parts/organization-preview.vue`
 - `blocks/account/account-onboarding-form/parts/organization-step.vue`
 - `blocks/account/account-onboarding-form/parts/plan-step.vue`

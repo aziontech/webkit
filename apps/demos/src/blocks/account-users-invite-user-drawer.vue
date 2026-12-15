@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -24,6 +23,7 @@
   import { roleHintOf, teamsLabelOf, USERS_ROLES } from './account-users.account-users-format'
   import { USERS_COPY, type UsersCopy } from './account-users.users-copy'
   import type { UsersInvitation, UsersRole, UsersTeam } from './account-users.vue'
+  import UsersLeaveDialog from './account-users-users-leave-dialog.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -213,24 +213,5 @@
       </form>
     </DrawerContent>
   </Drawer>
-  <ConfirmDialog
-    v-bind="leaveGuard.dialogProps.value"
-    data-testid="unsaved-changes-dialog"
-  >
-    <template #actions>
-      <Button
-        :label="leaveGuard.labels.value.keepEditing"
-        variant="ghost"
-        size="medium"
-        data-autofocus
-        @click="leaveGuard.keepEditing"
-      />
-      <Button
-        :label="leaveGuard.labels.value.discard"
-        variant="danger"
-        size="medium"
-        @click="leaveGuard.discardAndLeave"
-      />
-    </template>
-  </ConfirmDialog>
+  <UsersLeaveDialog :guard="leaveGuard" />
 </template>

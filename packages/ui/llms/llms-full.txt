@@ -3102,7 +3102,7 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4244,7 +4244,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-locale`
+- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-content-height`, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -38274,6 +38274,33 @@ The context, or null when `optional` is true and no ConsoleLayout is above the c
 ```ts
 type UseConsoleLayoutReturn<Optional extends boolean = false> = Optional extends true ? ConsoleLayoutContext | null : ConsoleLayoutContext
 ```
+
+---
+
+<!-- composables/use-content-height.md -->
+
+# useContentHeight
+
+Composable `@aziontech/ui/use-content-height`. The signatures and option tables below are read from its typed source, [`src/composables/use-content-height/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-content-height/index.ts).
+
+```ts
+import { useContentHeight } from '@aziontech/ui/use-content-height'
+import type { UseContentHeightReturn } from '@aziontech/ui/use-content-height'
+```
+
+## `useContentHeight`
+
+```ts
+function useContentHeight(contentEl: MaybeRefOrGetter<HTMLElement | null>): UseContentHeightReturn
+```
+
+## `UseContentHeightReturn`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `height` | `Readonly<Ref<number>>` | yes | The content's measured height in pixels; 0 before the first measure. |
+| `resizing` | `Readonly<Ref<boolean>>` | yes | The height changed after the first measure and the container is easing to it. |
+| `onTransitionend` | `() => void` | yes | Bind to the container's transitionend: the resize is over. |
 
 ---
 

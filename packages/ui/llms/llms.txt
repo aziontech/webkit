@@ -515,6 +515,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
+- [useContentHeight](composables/use-content-height.md): `useContentHeight` and 1 more exports (options, return, helpers and types).
 - [useControllable](composables/use-controllable.md): `useControllable` and 2 more exports (options, return, helpers and types).
 - [useDirection](composables/use-direction.md): `useDirection` and 4 more exports (options, return, helpers and types).
 - [useEnterFrom](composables/use-enter-from.md): `useEnterFrom` and 2 more exports (options, return, helpers and types).
