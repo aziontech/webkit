@@ -88,6 +88,12 @@
     { value: 'Preview', label: copy.value.preview }
   ])
   const fields: FormValidationField[] = ['key', 'value', 'environment', 'description']
+  const loadingHints = computed(() => [
+    copy.value.keyDescription,
+    copy.value.valueDescription,
+    copy.value.environmentDescription,
+    copy.value.descriptionHint(DESCRIPTION_LIMIT)
+  ])
   const fieldIds = Object.fromEntries(
     fields.map((field) => [field, `variable-${field}`])
   ) as Record<FormValidationField, string>
@@ -243,8 +249,8 @@
             :aria-label="copy.loadingForm"
           >
             <div
-              v-for="row in 4"
-              :key="row"
+              v-for="(hint, index) in loadingHints"
+              :key="index"
               class="flex flex-col gap-(--spacing-xs)"
             >
               <div class="flex h-lh items-center text-label-sm">
@@ -253,12 +259,20 @@
                   height="var(--size-3)"
                 />
               </div>
-              <Skeleton :height="row === 4 ? 'var(--size-20)' : 'var(--size-8)'" />
-              <div class="flex h-lh items-center text-label-sm">
-                <Skeleton
-                  width="60%"
-                  height="var(--size-3)"
-                />
+              <Skeleton
+                :height="index === loadingHints.length - 1 ? 'var(--size-20)' : 'var(--size-8)'"
+              />
+              <div
+                class="relative text-label-sm"
+                aria-hidden="true"
+              >
+                <span class="invisible">{{ hint }}</span>
+                <div class="absolute inset-x-0 top-0 flex h-lh items-center">
+                  <Skeleton
+                    width="60%"
+                    height="var(--size-3)"
+                  />
+                </div>
               </div>
             </div>
           </div>
