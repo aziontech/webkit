@@ -7,12 +7,23 @@ import CreateTeamPage from '../../../../blocks/account/account-team-permissions/
 import EditTeamPage from '../../../../blocks/account/account-team-permissions/parts/edit-team-page.vue'
 import CreateTeam from '../../../../blocks/account/account-team-permissions/variants/create-team.vue'
 import EditTeam from '../../../../blocks/account/account-team-permissions/variants/edit-team.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 
-afterEach(() => cleanup())
+const uninstalls: (() => void)[] = []
+afterEach(() => {
+  cleanup()
+  uninstalls.splice(0).forEach((uninstall) => uninstall())
+})
+
+const leaveVia = () => {
+  const hooks: LeaveGuardHook[] = []
+  uninstalls.push(installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) }))
+  return () => hooks[0]!({ path: '/account/teams' }, { path: '/account/teams/1' })
+}
 
 const visibleText = (element: HTMLElement) => {
   const copy = element.cloneNode(true) as HTMLElement
@@ -26,8 +37,8 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 
 const memberNames = () =>
-  Array.from(document.querySelectorAll('ul[aria-label="Members"] li')).map((item) =>
-    item.querySelector('[data-member-name]')?.textContent?.trim()
+  Array.from(document.querySelectorAll('ul[aria-label="Members"] [data-member-name]')).map((name) =>
+    name.textContent?.trim()
   )
 describe('account-team-permissions', () => {
   it('rewords the list and the team pages through labels', async () => {
@@ -134,17 +145,16 @@ describe('account-team-permissions#CreateTeam', () => {
     )
   })
 
-  it('asks before a link leaves Create team with unsaved changes', async () => {
+  it('asks before the router leaves Create team with unsaved changes', async () => {
+    const leave = leaveVia()
     const view = render(CreateTeam)
-    const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
     await fireEvent.update(view.getByRole('textbox', { name: /Name/ }), 'Platform')
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    back.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+    const leaving = leave()
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).not.toBeNull()
     )
     await fireEvent.click(buttonByText('Keep editing'))
+    expect(await leaving).toBe(false)
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
     )
@@ -193,12 +203,12 @@ describe('account-team-permissions#CreateTeam', () => {
 })
 
 describe('account/account-team-permissions EditTeam', () => {
-  it('starts from the saved team with Save changes disabled', () => {
+  it('starts from the saved team with no SaveBar until something changes', () => {
     const view = render(EditTeam)
     expect(view.getByRole('heading', { name: 'Edit team' })).toBeTruthy()
     expect((view.getByLabelText(/^Name\b/) as HTMLInputElement).value).toBe('Developers')
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
-    expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    expect(view.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(view.getByRole('checkbox', { name: 'Edit applications' })).toBeChecked()
   })
 
@@ -214,7 +224,7 @@ describe('account/account-team-permissions EditTeam', () => {
     await waitFor(() =>
       expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park', 'Dylan Ross'])
     )
-    expect(view.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+    expect(await view.findByRole('button', { name: 'Save' })).toBeEnabled()
   })
 
   it('removes a member, moves focus to the next Remove, and Discard restores them', async () => {
@@ -228,26 +238,23 @@ describe('account/account-team-permissions EditTeam', () => {
     expect(view.getByTestId('save-bar__message').textContent).toContain('You have unsaved changes.')
     await userEvent.click(view.getByRole('button', { name: 'Discard' }))
     await waitFor(() => expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park']))
-    expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Save' })).toBeNull())
   })
 
-  it('asks before a link leaves Edit team with unsaved changes, and lets it go when unchanged', async () => {
+  it('asks before the router leaves Edit team with unsaved changes, and lets it go when unchanged', async () => {
+    const leave = leaveVia()
     const view = render(EditTeam)
-    const breadcrumb = view.getByRole('link', { name: 'Teams and permissions' })
-    const clean = new MouseEvent('click', { bubbles: true, cancelable: true })
-    breadcrumb.dispatchEvent(clean)
+    expect(await leave()).toBe(true)
     expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
 
     await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
-    const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    back.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+    const leaving = leave()
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).not.toBeNull()
     )
     expect(document.body.textContent).toContain('Unsaved changes')
     await fireEvent.click(buttonByText('Keep editing'))
+    expect(await leaving).toBe(false)
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
     )
@@ -291,15 +298,14 @@ describe('account/account-team-permissions keyboard', () => {
 
   it('saves Edit team on Command S only once it has changes', async () => {
     const view = render(EditTeam)
-    const save = view.getByRole('button', { name: 'Save changes' })
+    expect(pressShortcut('s').defaultPrevented).toBe(false)
+    const name = view.getByLabelText(/^Name\b/) as HTMLInputElement
+    await fireEvent.update(name, 'Developers and QA')
+    const save = await view.findByRole('button', { name: 'Save' })
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')
     expect(save.querySelector('[data-testid="kbd"]')?.classList).toContain(
       'pointer-coarse:in-[button]:hidden'
     )
-    pressShortcut('s')
-    expect(save.getAttribute('aria-busy')).not.toBe('true')
-    const name = view.getByLabelText(/^Name\b/) as HTMLInputElement
-    await fireEvent.update(name, 'Developers and QA')
     name.focus()
     expect(pressShortcut('s', name).defaultPrevented).toBe(true)
     await waitFor(() => expect(save.getAttribute('aria-busy')).toBe('true'))
@@ -310,7 +316,7 @@ describe('account/account-team-permissions parts are props in, events out (A7-R6
   it('EditTeam emits the values and delete, and says nothing itself', async () => {
     const view = render(EditTeamPage)
     await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
-    await userEvent.click(view.getByRole('button', { name: 'Save changes' }))
+    await userEvent.click(await view.findByRole('button', { name: 'Save' }))
     expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('Platform')
     await userEvent.click(await view.findByRole('button', { name: 'Delete team' }))
     const dialog = await view.findByRole('alertdialog', { name: 'Delete team' })
