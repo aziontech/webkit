@@ -139,8 +139,9 @@ describe('edit-resource#DangerZone', () => {
       return el!
     })
     const confirm = Array.from(dialog.querySelectorAll('button')).find(
-      (el) => el.textContent?.trim() === 'Delete project'
+      (el) => el.textContent?.trim() === 'Delete web-app'
     )!
+    expect(view.getByTestId('danger-zone-delete').textContent?.trim()).toBe('Delete project')
     expect(confirm.hasAttribute('disabled')).toBe(true)
     expect(dialog.textContent).toContain(
       'The project will be deleted, along with its domains and deployments.'
@@ -597,7 +598,7 @@ describe('edit-resource settings pages data contract', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Delete resource' }))
     const dialog = await screen.findByRole('alertdialog')
     await fireEvent.update(within(dialog).getByRole('textbox'), 'acme-api')
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Delete resource' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Delete acme-api' }))
     expect(view.emitted('delete')).toHaveLength(1)
     await view.rerender({ deleting: true })
     await new Promise((resolve) => setTimeout(resolve, 1000))
