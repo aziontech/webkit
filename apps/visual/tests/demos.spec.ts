@@ -59,16 +59,18 @@ test.describe('demo flows', () => {
 
   test('list → create → detail', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources`)
-    await page.getByRole('button', { name: 'Create resource' }).first().click()
+    await page.getByRole('link', { name: 'Create resource' }).first().click()
     await expect(page).toHaveURL(/\/resources\/new$/)
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('shop-api')
     await page.getByRole('textbox', { name: 'Domain name', exact: true }).fill('shop.example.com')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page).toHaveURL(/\/resources\/\d+$/)
-    await expect(toastTitle(page, 'shop-api was created.')).toBeVisible()
+    await expect(toastTitle(page, 'shop-api created.')).toBeVisible()
     await expect(page.getByRole('heading', { level: 1, name: 'shop-api' })).toBeVisible()
     await expect(page.getByText('Not deployed yet')).toBeVisible()
-    await expect(page.getByText(/^now by Amy Chen$/)).toBeVisible()
+    const created = page.getByTestId('resource-detail__created')
+    await expect(created).toContainText('Amy Chen')
+    await expect(created.getByRole('time')).toHaveText('just now')
   })
 
   test('detail → edit → save', async ({ page }) => {
@@ -77,7 +79,7 @@ test.describe('demo flows', () => {
     await name.fill('resource-01-renamed')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
-    await expect(toastTitle(page, 'resource-01-renamed was saved.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01-renamed saved.')).toBeVisible()
   })
 
   test('list → delete with confirmation', async ({ page }) => {
@@ -87,11 +89,11 @@ test.describe('demo flows', () => {
     await expect(
       dialog.getByRole('textbox', { name: 'Type resource-01 to confirm.' })
     ).toBeVisible()
-    await expect(dialog.getByRole('button', { name: /^Copy/ })).toHaveCount(0)
+    await expect(dialog.getByRole('button', { name: /^Copy/ })).toHaveCount(1)
     await dialog.getByRole('textbox').fill('resource-01')
     await dialog.getByRole('button', { name: 'Delete resource' }).click()
     await expect(page).toHaveURL(/\/resources$/)
-    await expect(toastTitle(page, 'resource-01 was deleted.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01 deleted.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toHaveCount(0)
   })
 
@@ -107,7 +109,7 @@ test.describe('demo flows', () => {
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('resource-01-keyboard')
     await page.keyboard.press('Control+S')
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
-    await expect(toastTitle(page, 'resource-01-keyboard was saved.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01-keyboard saved.')).toBeVisible()
   })
 
   test('the row menu opens the same delete dialog over the list and deletes', async ({ page }) => {
@@ -122,7 +124,7 @@ test.describe('demo flows', () => {
     await dialog.getByRole('textbox').fill('resource-01')
     await dialog.getByRole('button', { name: 'Delete resource' }).click()
     await expect(dialog).toBeHidden()
-    await expect(toastTitle(page, 'resource-01 was deleted.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01 deleted.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'resource-02', exact: true })).toBeFocused()
   })
@@ -172,9 +174,9 @@ test.describe('demo flows', () => {
 
   test('leaving the account settings with unsaved edits asks first', async ({ page }) => {
     await page.goto(`${DEMOS}/app/settings`)
-    const socialLogin = page.getByRole('switch', { name: 'Allow social login' })
-    await expect(socialLogin).toBeChecked()
-    await socialLogin.click()
+    const organization = page.getByRole('textbox', { name: 'Organization name' })
+    await expect(organization).toHaveValue('Acme Inc.')
+    await organization.fill('Acme Labs')
     await page
       .getByRole('button', { name: /account menu/i })
       .first()
@@ -183,7 +185,7 @@ test.describe('demo flows', () => {
     await expect(page.getByRole('alertdialog', { name: 'Unsaved changes' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep editing' }).click()
     await expect(page).toHaveURL(/\/app\/settings$/)
-    await expect(socialLogin).not.toBeChecked()
+    await expect(organization).toHaveValue('Acme Labs')
   })
 
   test('the account settings hold no personal name or email: they stay on Profile', async ({
@@ -320,16 +322,16 @@ test.describe('demo flows', () => {
     await page.getByRole('menuitem', { name: 'Delete ticket' }).click()
     await dialog.getByRole('button', { name: 'Delete ticket' }).click()
     await expect(page).toHaveURL(/\/support$/)
-    await expect(toastTitle(page, `Ticket #${TICKET} was deleted.`)).toBeVisible()
+    await expect(toastTitle(page, `Ticket #${TICKET} deleted.`)).toBeVisible()
   })
 
   test('onboarding → plan', async ({ page }) => {
     await page.goto(`${DEMOS}/app/onboarding`)
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page).toHaveURL(/\/onboarding$/)
     await page.getByRole('textbox').nth(0).fill('Alex Doe')
     await page.getByRole('textbox').nth(1).fill('Acme')
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page).toHaveURL(/\/onboarding\/plan$/)
   })
 
@@ -363,14 +365,14 @@ test.describe('demo flows', () => {
     await page.goto(`${DEMOS}/app/resources`)
     const menu = page.getByRole('button', { name: /account menu/i }).first()
     await menu.click()
-    await page.getByRole('menuitemradio', { name: 'System' }).click()
+    const system = page
+      .getByRole('radiogroup', { name: 'Theme' })
+      .getByRole('radio', { name: 'System' })
+    await system.click()
     await menu.click()
-    await expect(page.getByRole('menuitemradio', { name: 'System' })).toBeHidden()
+    await expect(system).toBeHidden()
     await menu.click()
-    await expect(page.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
+    await expect(system).toBeChecked()
   })
 
   test('one name per place: Agent, Credentials, General', async ({ page }) => {
@@ -394,9 +396,11 @@ test.describe('demo flows', () => {
 
   test('in right to left the author line keeps its own direction', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources/${FIRST}?dir=rtl`)
-    const created = page.getByTestId('resource-detail__created')
-    await expect(created).toHaveAttribute('dir', 'auto')
-    expect(await created.evaluate((el) => getComputedStyle(el).direction)).toBe('ltr')
+    const parts = page.getByTestId('resource-detail__created').locator('[dir="auto"]')
+    await expect(parts).toHaveCount(2)
+    expect(
+      await parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).direction))
+    ).toEqual(['ltr', 'ltr'])
   })
 
   test('assistant answers a prompt', async ({ page }) => {

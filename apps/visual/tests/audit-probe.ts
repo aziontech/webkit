@@ -464,14 +464,40 @@ export function probeAudit(rules: string[]): AuditHit[] {
       return false
     })
     const rects: { rect: DOMRect; owner: Element }[] = []
+    const clipOf = (owner: Element) => {
+      const clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity }
+      for (
+        let node = owner.parentElement;
+        node && node !== document.body;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node)
+        if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+          const box = node.getBoundingClientRect()
+          clip.left = Math.max(clip.left, box.left)
+          clip.top = Math.max(clip.top, box.top)
+          clip.right = Math.min(clip.right, box.right)
+          clip.bottom = Math.min(clip.bottom, box.bottom)
+        }
+        if (style.position === 'fixed') break
+      }
+      return clip
+    }
     if (floating.length > 0)
       for (const node of textNodes()) {
         const owner = node.parentElement as Element
         if (owner.closest(CONTROLS)) continue
+        const clip = clipOf(owner)
         const range = document.createRange()
         range.selectNodeContents(node)
-        for (const rect of range.getClientRects())
-          if (rect.width > 2 && rect.height > 2) rects.push({ rect, owner })
+        for (const rect of range.getClientRects()) {
+          const left = Math.max(rect.left, clip.left)
+          const top = Math.max(rect.top, clip.top)
+          const right = Math.min(rect.right, clip.right)
+          const bottom = Math.min(rect.bottom, clip.bottom)
+          if (right - left > 2 && bottom - top > 2)
+            rects.push({ rect: new DOMRect(left, top, right - left, bottom - top), owner })
+        }
       }
     for (const el of floating) {
       const box = visible(el)

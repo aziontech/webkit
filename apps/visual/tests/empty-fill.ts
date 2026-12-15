@@ -6,7 +6,7 @@ export type ShortEmptyState = {
 
 export function findShortEmptyStates(): ShortEmptyState[] {
   const STATES =
-    '[data-slot="data-table"][data-empty], [data-testid="data-table"][data-empty], [data-slot="empty-state"], [data-testid="empty-state"], [data-testid="list-state"]'
+    '[data-slot="data-table"][data-empty], [data-testid="data-table"][data-empty], [data-slot="empty-state"], [data-testid="empty-state"], [data-testid="list-state"]:is([data-type="empty"], [data-type="no-match"], [data-type="error"])'
   const LAYERS =
     '[role="dialog"], [role="alertdialog"], [popover], [data-slot="drawer"], [data-slot="popover-content"]'
   const MAX_GAP = 80

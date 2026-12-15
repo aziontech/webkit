@@ -116,8 +116,9 @@ const SOUND = `
   <a href="https://example.com" target="_blank" style="display: inline-block; height: 48px">Docs <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">(opens in a new tab)</span> <i class="az-external-link" style="display: inline-block; width: 12px; height: 12px"></i></a>
   <div dir="rtl"><bdi>+10.5%</bdi> <span dir="ltr">110 GB</span> <span>42</span></div>
   <div style="position: relative; width: 300px; padding-inline-end: 56px"><pre style="margin: 0">npm i</pre><button style="position: absolute; top: 0; right: 0; width: 48px; height: 48px">Copy</button></div>
+  <div style="position: relative; height: 112px"><div style="height: 56px; overflow: auto"><div style="height: 64px"></div><p style="margin: 0">Scrolled out</p></div><button style="position: absolute; bottom: 0; left: 0; width: 48px; height: 48px">Hide</button></div>
   <span style="position: relative; display: inline-flex; height: 30px"><span data-slot="touch-target" style="position: absolute; inset: -7px 0"></span><input aria-label="Key" style="position: relative; height: 30px; padding: 0; border: 0; font-size: 16px"></span>
-  <div style="height: 460px"></div>
+  <div style="height: 348px"></div>
   <button style="position: relative; width: 48px; height: 28px; padding: 0">Copy<span data-slot="touch-target" style="position: absolute; inset: -8px 0"></span></button>
   <div style="height: 900px"></div>
   <div style="width: 120px; overflow: auto"><span style="white-space: nowrap">jane.doe@example.com</span></div>

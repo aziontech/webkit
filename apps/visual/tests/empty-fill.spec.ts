@@ -8,8 +8,11 @@ const MODE: Mode = { theme: 'light', width: 1280 }
 const CENTRED_ON_PURPOSE: Record<string, string> = {
   'account/account-users/only-owner': 'the list has a row; the nudge below it keeps its height',
   'detail/detail-domains-card/empty': 'a card placed inside a detail page, not a page of its own',
+  'detail/detail-domains-card/error': 'a card placed inside a detail page, not a page of its own',
   'detail/detail-version/not-found': 'a whole-page state, centred in the page',
   'view/view-query-editor/no-tables': 'centred in the editor pane on purpose',
+  'view/view-query-editor/tables-unavailable':
+    'the no-tables state of the editor pane, centred in it on purpose',
   'view/view-query-editor/templates': 'the results pane of the editor, behind the templates drawer',
   'view/view-rule-list/no-match':
     'two phases stack their no-match tables inside Accordion panels that do not grow'
@@ -38,3 +41,26 @@ for (const block of probedBlocks().filter((item) => !item.id.startsWith('page/')
     })
   }
 }
+
+const FIXTURE = (type: string) => `
+<style>body { margin: 0 }</style>
+<main style="height: 100vh; font: 16px/1.5 sans-serif">
+  <section data-slot="card" style="width: 1000px; height: 300px">
+    <div data-testid="list-state" data-slot="list-state" data-type="${type}" style="height: 40px">State</div>
+  </section>
+</main>`
+
+test('empty fill reports only an empty, no-match or error list state', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  for (const type of ['load-more', 'loading']) {
+    await page.setContent(FIXTURE(type))
+    expect(await page.evaluate(findShortEmptyStates), type).toEqual([])
+  }
+  for (const type of ['empty', 'no-match', 'error']) {
+    await page.setContent(FIXTURE(type))
+    expect(
+      (await page.evaluate(findShortEmptyStates)).map((state) => state.state),
+      type
+    ).toEqual(['list-state'])
+  }
+})
