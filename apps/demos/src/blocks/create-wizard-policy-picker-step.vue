@@ -93,6 +93,8 @@
         class="w-full"
         :placeholder="copy.findPolicy"
         :aria-label="copy.findPolicy"
+        role="searchbox"
+        enterkeyhint="search"
         autocomplete="off"
         @keydown.enter.prevent="onSearchEnter"
       >

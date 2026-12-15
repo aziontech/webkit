@@ -32,6 +32,7 @@
   >
     <template #default>
       <EmptyState
+        class="flex-1"
         size="medium"
         icon="az az-network-lists"
         :title="copy.emptyTitle"

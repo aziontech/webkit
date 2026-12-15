@@ -130,7 +130,7 @@
             <IconButton
               icon="az az-ellipsis"
               :aria-label="copy.moreActions"
-              variant="outline"
+              variant="ghost"
               :disabled="empty"
             />
           </DropdownMenuTrigger>

@@ -228,7 +228,10 @@
     data-block="dashboard/dashboard-alerts"
     class="layout-boundary flex flex-1 flex-col"
   >
-    <ConfigProvider :now="clock">
+    <ConfigProvider
+      :now="clock"
+      class="flex flex-1 flex-col"
+    >
       <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
         <PageHeader
           :title="copy.title"

@@ -136,7 +136,7 @@
             "../billing-copy": "./account-billing.billing-copy",
             "../billing-format": "./account-billing.billing-format"
           },
-          "checksum": "sha256:b1aa9b3d3be71d263f4168cc43de1052e071ba22053c8a9bfd2c32f71c39f627"
+          "checksum": "sha256:e00493c7c63386072ae607bf05f284ab31fba68bb78acbc064a9529a8c7bde4a"
         },
         {
           "path": "src/blocks/account-billing-billing-load-error.vue",
@@ -255,7 +255,7 @@
             "./parts/billing-plan-upgrade.vue": "./account-billing-billing-plan-upgrade.vue",
             "./sample": "./account-billing.sample"
           },
-          "checksum": "sha256:3d30e2b87d975233fb6dfd33e0551bf7ee9a313f6a54bb568ec2f8bc9a054ead"
+          "checksum": "sha256:bfc5d4c0e74089a0a7f4d3469f2dba63005747b4ad992749c41e6169d54ebbc4"
         }
       ]
     },
@@ -697,7 +697,7 @@
           "imports": {
             "../onboarding-form-copy": "./account-onboarding-form.onboarding-form-copy"
           },
-          "checksum": "sha256:03fbeb3737cc8c8fcecfdc0515f019cd4cfd21e10d2ee83da77a77ebbc1829df"
+          "checksum": "sha256:b720fc254483875d2bb9bee2fd59c3009ee53d379f3398c5d84cbff129f8c914"
         },
         {
           "path": "src/blocks/account-onboarding-form-organization-preview.vue",
@@ -1096,7 +1096,7 @@
             "../usage-copy": "./account-usage.usage-copy",
             "../usage-format": "./account-usage.usage-format"
           },
-          "checksum": "sha256:f0eef67d5d0dfc88a6f0cb671c8732766af1f1e67e5b718cf1af714225fff1ef"
+          "checksum": "sha256:ceffd9bbf024be4542b09494e8a0f47a1af219b3597d6b8fc038d8c57cceca9c"
         },
         {
           "path": "src/blocks/account-usage.sample.ts",
@@ -1125,7 +1125,7 @@
             "./sample": "./account-usage.sample",
             "./usage-copy": "./account-usage.usage-copy"
           },
-          "checksum": "sha256:487af2003b751769fb10d68d19340977193877e80d878927bc16c592d842d83d"
+          "checksum": "sha256:ccba94b1bf3fab87ded1728ab40bd6c6e8970331d0f573fb38af9d64750a1c63"
         }
       ]
     },
@@ -1444,7 +1444,7 @@
             "../lib/ai-chat-copy": "./ai-chat.ai-chat-copy",
             "../lib/ai-chat-history": "./ai-chat.ai-chat-history"
           },
-          "checksum": "sha256:659d69d8d6e7df31948ec474474756f49d753ef6fb3805125c5fc5fdd4f882c7"
+          "checksum": "sha256:de82a32a69b88fdbcf5dffc328372e712c1f80b6757fc173e829c759c330e94d"
         },
         {
           "path": "src/blocks/ai-chat-history-actions.vue",
@@ -2362,7 +2362,7 @@
             "../lib/deploy-success-copy": "./create-deploy-success.deploy-success-copy",
             "../types": "./create-deploy-success.types"
           },
-          "checksum": "sha256:4d13aa44195c1f4d33c5caffa875c28af474ae920b7db444f392fbcbf658d6db"
+          "checksum": "sha256:419ebea4922db5cba84992559173a21e1bf395ee2a7a822b3d76ce42e80464d2"
         },
         {
           "path": "src/blocks/create-deploy-success.connect-paths.ts",
@@ -2981,7 +2981,7 @@
             "../lib/wizard-copy": "./create-wizard.wizard-copy",
             "../types": "./create-wizard.types"
           },
-          "checksum": "sha256:830c8adb646b8e5316cf0079152951cccdef4821b3977f1238ebdd9148b4071e"
+          "checksum": "sha256:f5db846f98aa69e0de1f6a783c6420fafb91f6c9447572a8b95dfa3369de5855"
         },
         {
           "path": "src/blocks/create-wizard-review-step.vue",
@@ -3122,7 +3122,7 @@
             "./parts/open-by-severity.vue": "./dashboard-alerts-open-by-severity.vue",
             "./sample": "./dashboard-alerts.sample"
           },
-          "checksum": "sha256:9ce596206dc618665fb99c460a7562129b687974aa58b0637c625fafd4c44764"
+          "checksum": "sha256:683a8c73bd03f471b06fd52449ccf1fe2f41bcefc12e087eb88a432462686291"
         }
       ]
     },
@@ -3525,7 +3525,7 @@
           "path": "src/blocks/dashboard-home.sample.ts",
           "source": "blocks/dashboard/dashboard-home/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:bf1cdfb40c7f28d4ba3ea86efbc2bf311cebcb9276acde6feadc3a5e0b65f9df"
+          "checksum": "sha256:1ca3b6a51bb67458ddb93af51a62153b93ef9f9cf632627bbc0f28d313877496"
         },
         {
           "path": "src/blocks/dashboard-home.vue",
@@ -4143,7 +4143,7 @@
           "imports": {
             "../lib/environment-copy": "./detail-environment.environment-copy"
           },
-          "checksum": "sha256:6774a741f5df20ca319f59608db642e3249e64b1569ada3b247640e96839b3b3"
+          "checksum": "sha256:75e043710027f9477f8548832b955c3f129194536b2a11c81c8741ee429b0a15"
         },
         {
           "path": "src/blocks/detail-environment-environment-save-bar.vue",
@@ -4860,7 +4860,7 @@
             "../detail-source.vue": "./detail-source.vue",
             "../lib/source-copy": "./detail-source.source-copy"
           },
-          "checksum": "sha256:5239f0a3bcfc1f7ca8c860d31a453775d0449c55064cae059c97edd60befda97"
+          "checksum": "sha256:e7815862c4df7d598f2219f2babd874abc0402e9d0d460a4737ff4822f939f7d"
         },
         {
           "path": "src/blocks/detail-source-source-files-pane.vue",
@@ -4933,7 +4933,7 @@
             "./parts/source-folder-list.vue": "./detail-source-source-folder-list.vue",
             "./sample": "./detail-source.sample"
           },
-          "checksum": "sha256:8b7d13665d5df5f16037a0afbe7e25a031776bf342dadde2906422a8fc3f6e66"
+          "checksum": "sha256:cf088c1e44080f33377e1fb97b7c440e6cfc98d8442354f330bde7da85ac6cd3"
         }
       ]
     },
@@ -5118,7 +5118,7 @@
             "../edit-function.vue": "./edit-function.vue",
             "../lib/function-copy": "./edit-function.function-copy"
           },
-          "checksum": "sha256:c7a3390bd727cc73c401903c0813d320f498107757515847274c8915fa9f3a24"
+          "checksum": "sha256:076b86e8d4b5a03a7a3cd1866652830d36f5588e3f502e70e3d4b67359330d47"
         },
         {
           "path": "src/blocks/edit-function-function-save-bar.vue",
@@ -6254,7 +6254,7 @@
             "./parts/provider-row.vue": "./settings-api-key-provider-row.vue",
             "./sample": "./settings-api-key.sample"
           },
-          "checksum": "sha256:dc4f8cb39c14cb307aa898c85dd03543908d7460d230d1bc29a8598ef3db2559"
+          "checksum": "sha256:f7581b5b143341b398c6965f6152cb49ff10b8b639fbfeaaf8a7256e5ef6e9ea"
         }
       ]
     },
@@ -6451,7 +6451,7 @@
             "./sample": "./shell-ai-chat.sample",
             "./shell-ai-chat-copy": "./shell-ai-chat.shell-ai-chat-copy"
           },
-          "checksum": "sha256:2fdcbb9a4f3e7e586a8410516ddd45e0aacbe2dfd83efb9e8c2d9a36a0c3a593"
+          "checksum": "sha256:6ac5bc66a01d206671afa2290a89996d50ab67efd920562853b7d94f3f78239d"
         }
       ]
     },
@@ -6520,7 +6520,7 @@
           "imports": {
             "../console-copy": "./shell-console.console-copy"
           },
-          "checksum": "sha256:db40fedc13c4e418bffa9213e8ea0e51930eefda0c2f17030672ac905e945dfe"
+          "checksum": "sha256:be962aaae63309f75ef784a81c0c3fa65cb0ee3e0fcb958196dee1eba2ddfda4"
         },
         {
           "path": "src/blocks/shell-console-sidebar-limit-row.vue",
@@ -6568,7 +6568,7 @@
           "path": "src/blocks/shell-console.sample.ts",
           "source": "blocks/shell/shell-console/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:0128cc5f17f997b1bac4f053de0141047b23a6fa61e164dc7bd54c09fd182567"
+          "checksum": "sha256:16472258882a5eabc1fbcf62465378b530858bf85d056245a19528f8063fb622"
         },
         {
           "path": "src/blocks/shell-console.vue",
@@ -7305,7 +7305,7 @@
             "./parts/connector-row-actions.vue": "./view-connectors-connector-row-actions.vue",
             "./sample": "./view-connectors.sample"
           },
-          "checksum": "sha256:22ac404c995baf20aa771f9e920a25cf5749f69ae3a1dd482cce4e9885eaadb0"
+          "checksum": "sha256:c7b86f9139a1c370c3b68beeedb23ba66626a1399b57ebd92623f809ca78c16e"
         }
       ]
     },
@@ -7377,7 +7377,7 @@
             "./parts/custom-page-row-actions.vue": "./view-custom-pages-custom-page-row-actions.vue",
             "./sample": "./view-custom-pages.sample"
           },
-          "checksum": "sha256:efa514a2c959aa69ce15b367e1080ba4f4e8d8f97c51cf7f5d777bb36349cbe8"
+          "checksum": "sha256:d072a1a95ff7f2545b71211272a840e7daefb216fbf1218f301428b48937ba21"
         }
       ]
     },
@@ -7613,7 +7613,7 @@
           "imports": {
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:5235086a5c62eb506ef40a7ef25a8ee1792a73439282c57b2d5cf2035b1a00e5"
+          "checksum": "sha256:cf0288471223382fc94df953f4d0f5fd5f3974d987c913e5f84985e026cda239"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-document.ts",
@@ -8144,7 +8144,7 @@
           "imports": {
             "../lib/network-lists-copy": "./view-network-lists.network-lists-copy"
           },
-          "checksum": "sha256:e9d2a12699ee879af3603ab7c85df200fdaab7641aca1583737a48cb1e466a4b"
+          "checksum": "sha256:01bb2af4e01f393d87fe2a48a3c97e6fd517326a9085aebf7abd5fb4469ecd97"
         },
         {
           "path": "src/blocks/view-network-lists.network-list-table.ts",
@@ -8180,7 +8180,7 @@
             "./parts/network-lists-empty.vue": "./view-network-lists-network-lists-empty.vue",
             "./sample": "./view-network-lists.sample"
           },
-          "checksum": "sha256:c1d4322ba478d31d05c121cc1320f6e5f755b31c9896e2580bdaa7f285911c90"
+          "checksum": "sha256:6835787424766ad76b8244cb1ac5a1519eae655e3c3c80a988d30d1220444e78"
         }
       ]
     },
@@ -8470,7 +8470,7 @@
           "imports": {
             "../lib/revocation-lists-copy": "./view-revocation-lists.revocation-lists-copy"
           },
-          "checksum": "sha256:1b4a4c20a08d1ec6663db9eea1e8fd15dd9fbfbb9e6c7fd2c6a4f7bd67f5b158"
+          "checksum": "sha256:f4488c23569c32efc1a6505ceaa94373dc89ee55898cb7986b9e5f46ffc76bea"
         },
         {
           "path": "src/blocks/view-revocation-lists-revoked-certificates-table.vue",
@@ -8579,7 +8579,7 @@
             "./parts/revocation-lists-empty.vue": "./view-revocation-lists-revocation-lists-empty.vue",
             "./sample": "./view-revocation-lists.sample"
           },
-          "checksum": "sha256:bb2b87eca866b6741b561f9ba2f6dd2237bb2451f6428be2f6830084328c5427"
+          "checksum": "sha256:d767a32eedd3b9f3a0bb48bb8a7827686242fae56a2ba72c36bd299de4f7605e"
         }
       ]
     },

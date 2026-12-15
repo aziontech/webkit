@@ -91,8 +91,8 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - Disabled: `bg-(--bg-disabled)`, `text-(--text-disabled)`, `cursor-not-allowed`, hover ignored, focus-within ring suppressed
 - Child seams (applied by the root via Tailwind child selectors):
   - `[&>*:first-child]:rounded-l-(--shape-control)` and `[&>*:not(:first-child)]:rounded-l-none`
-  - `[&>*:last-child]:rounded-r-(--shape-control)` and `[&>*:not(:last-child)]:rounded-r-none`
-  - `[&>*:not(:last-child)]:border-r-(color:--border-default) [&>*:not(:last-child)]:border-r` — a single vertical seam between adjacent children, drawn on the left child so child components keep their own left border intact
+  - `[&>*:nth-last-child(2)]:rounded-r-(--shape-control)` and `[&>*:not(:nth-last-child(-n+2))]:rounded-r-none` (the last child is the root's own touch-target layer, so the last slot child is the second to last)
+  - `[&>*:not(:nth-last-child(-n+2))]:border-r-(color:--border-default) [&>*:not(:nth-last-child(-n+2))]:border-r` — a single vertical seam between adjacent children, drawn on the left child so child components keep their own left border intact
   - Child components' own outer borders remain — the root's outer border sits on top, so double lines are avoided by the child selector removing the _inner-facing_ border only
 - No clip: the root does not set `overflow`, so the `aria-hidden` touch-target layers of the controls inside (`data-slot="touch-target"`, shown under `pointer-coarse:`) reach the 44 px hit height past the frame. Instead of being clipped to the rounded frame, fills stay inside it by rounding: the outer corners of the first and last child are the frame's `--shape-control` radius (`!` so a child `Button` cannot override them), and every control inside a child (`button`, `a`, `[role=combobox]`, `[data-slot=input]`) and every wrapper between them takes `rounded-[inherit]`, so a hover or selected fill follows the frame's corner.
 
@@ -105,7 +105,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
 - Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
-- Touch target ≥32×32 px for interactive children (matches root height `h-8`).
+- Touch target: the root ends with an `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends the group's hit area to at least 44 px tall without moving the frame; it sits under the children (`isolate` on the root, `-z-1` on the layer), so it answers only past the frame, and a press on it focuses the field inside (F13-RF-S-1). Buttons inside keep their own 44 px layers.
 
 ## Responsive
 

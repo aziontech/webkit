@@ -380,7 +380,7 @@
     </div>
 
     <section
-      class="layout-column layout-boundary @container/bands flex min-w-0 flex-col gap-(--layout-section-gap)"
+      class="layout-column layout-boundary @container/bands flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
     >
       <Transition
         mode="out-in"
@@ -423,7 +423,7 @@
         <div
           v-else-if="activeTab === 'invoices'"
           :data-enter-from="enterFrom ?? undefined"
-          class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
         >
           <BillingInvoices
             :invoices="invoiceSource"

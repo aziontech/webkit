@@ -31,7 +31,7 @@ The source files of a version or a deployment, laid out like a code host. The us
 
 ### A. Workspace — `ResizableRoot`, `ResizablePane`, `ResizableHandle` (required)
 
-A horizontal `Resizable` named "Source": the files pane (`basis` 288px, from 200px to 480px, collapsible, named "Files"), a handle named "Resize the files pane", and the file pane named "File". The files pane opens by default and closes below md, where picking a file closes it again.
+A horizontal `Resizable` named "Source": the files pane (`basis` 288px, from 200px to 480px, collapsible, named "Files"), a handle named "Resize the files pane", and the file pane named "File". The files pane opens by default and closes below md, where picking a file closes it again; below md the panes take turns (the files toggle switches them), so the handle is not drawn there and its 44 px touch area never covers the files toggle.
 
 ### B. Files pane — `Tree`, `Input`, `ScrollArea` (required)
 

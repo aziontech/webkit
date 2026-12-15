@@ -106,7 +106,7 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 - Reading order follows source order: row by row across the grid, top to bottom inside a group.
 - Contrast: `var(--text-muted)` keys and `var(--text-default)` values at ≥4.5:1 on `var(--bg-surface)` and `var(--bg-canvas)` in both themes.
 - No motion of its own; the composed `Skeleton` carries `motion-reduce:animate-none`.
-- Touch targets belong to the composed interactive values; the component adds none.
+- Touch targets belong to the composed interactive values; the component adds none, but on a coarse pointer a value that holds a link, button or field grows to 44 px (`pointer-coarse:min-h-11`), so the 44 px hit areas of neighbouring values never overlap (F13-RF-S-1).
 
 ## Right-to-left
 

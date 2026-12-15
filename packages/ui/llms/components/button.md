@@ -95,7 +95,7 @@
 - `inline` with `variant="link"`: the root is a native `<button>` with `data-inline`, styled by the `text-link` class (inherits the size and line height of its sentence, `var(--text-link)`, underline at rest at 40 % of the link colour, a 2px underline on hover, a 2px outline focus ring); it draws no icon, spinner or touch-target layer, as an inline target is exempt from the 24 px target size (WCAG 2.5.8). While inert the label takes `--text-disabled`. `inline` has no effect on any other variant.
 - The root is one element: an anchor when `href` is set, otherwise a button. Its inner parts carry `data-slot`: `content`, `icon`, `label`, `touch-target`.
 - With `type="submit"`, `disabled` (native) and `loading` (the click is cancelled) both stop the form from submitting, including implicit submission on `Enter`
-- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button.
+- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button. `variant="link"` has no box (its line is 20 px), so with a mouse the same span extends it to at least 24 px tall (F13-RF-S-1).
 
 ## Accessibility
 

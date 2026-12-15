@@ -150,13 +150,15 @@
       </div>
       <div
         v-else-if="noSubscription"
-        class="layout-section-start"
+        class="layout-section-start flex flex-1 flex-col"
       >
         <Card
           :padded="false"
+          class="flex-1"
           data-testid="account-usage__no-subscription"
         >
           <EmptyState
+            class="flex-1"
             size="medium"
             icon="az az-gauge"
             :title="copy.noPlanTitle"
@@ -174,13 +176,15 @@
       </div>
       <div
         v-else-if="!limitSource.length"
-        class="layout-section-start"
+        class="layout-section-start flex flex-1 flex-col"
       >
         <Card
           :padded="false"
+          class="flex-1"
           data-testid="account-usage__empty"
         >
           <EmptyState
+            class="flex-1"
             size="medium"
             icon="az az-gauge"
             :title="copy.emptyTitle"

@@ -401,7 +401,7 @@ export const sampleAgentChats: ConversationHistoryItem[] = [
   },
   {
     id: 'h2',
-    title: 'Purge the cache after a deploy',
+    title: 'Purge the cache on deploy',
     updatedAt: '2026-11-19T09:40:00Z',
     pinned: true
   },

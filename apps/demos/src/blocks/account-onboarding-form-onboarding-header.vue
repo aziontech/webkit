@@ -33,7 +33,7 @@
         icon="az az-chevron-left"
         :aria-label="copy.cancelSetup"
         variant="outline"
-        size="small"
+        size="medium"
         :disabled="creating"
         @click="(event: MouseEvent) => emit('cancel', event)"
       />

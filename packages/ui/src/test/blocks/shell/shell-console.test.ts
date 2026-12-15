@@ -678,7 +678,7 @@ describe('shell/shell-console#AgentHistory', () => {
     const view = at(AgentHistory, 1280)
     const rail = view.getByTestId('console-layout__activity-panel')
     const history = within(rail).getByLabelText('Agent chats')
-    await waitFor(() => expect(history.textContent).toContain('Purge the cache after a deploy'))
+    await waitFor(() => expect(history.textContent).toContain('Purge the cache on deploy'))
     expect(view.queryByRole('link', { name: 'Applications' })).toBeNull()
     await expectNoA11yViolations(rail)
   })
@@ -697,7 +697,7 @@ describe('shell/shell-console#AgentHistory', () => {
       })
     )
     const pin = await waitFor(() =>
-      view.getByRole('button', { name: 'Unpin Purge the cache after a deploy' })
+      view.getByRole('button', { name: 'Unpin Purge the cache on deploy' })
     )
     await fireEvent.click(pin)
     await waitFor(() => expect(items.value.find((item) => item.id === 'h2')?.pinned).toBe(false))

@@ -133,6 +133,9 @@
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const tableEl = ref<TableExposed<NetworkListRow> | null>(null)
   const exportCsv = () => tableEl.value?.exportCsv({ filename: 'network-lists.csv' })
@@ -172,9 +175,9 @@
 <template>
   <div
     data-block="view/view-network-lists"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -201,7 +204,10 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section
+        :data-empty="empty || undefined"
+        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+      >
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
@@ -221,6 +227,7 @@
         />
         <NetworkListsEmpty
           v-else-if="status === 'empty' && !loading"
+          class="flex-1"
           key="lists-empty"
           :create-disabled-reason="createDisabledReason"
           :labels="labels"
@@ -230,6 +237,7 @@
           v-else
           key="lists-table"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <DataTable

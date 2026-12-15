@@ -203,6 +203,9 @@
       (props.loading && !items.value.length) || (fetching.value && !tableProps.value.data.length)
   )
   const blocked = computed(() => firstLoad.value || failure.value !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const loadedRows = computed<RevocationList[]>(() => [...items.value, ...tableProps.value.data])
   const takenNames = computed(() => [...new Set(loadedRows.value.map((list) => list.name))])
   const picked = ref<RevocationList | null>(null)
@@ -290,9 +293,9 @@
   <div
     ref="rootEl"
     data-block="view/view-revocation-lists"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -317,7 +320,10 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section
+        :data-empty="empty || undefined"
+        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+      >
         <RevocationListControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
@@ -338,6 +344,7 @@
         />
         <RevocationListsEmpty
           v-else-if="status === 'empty' && !loading"
+          class="flex-1"
           key="lists-empty"
           :labels="labels"
           @create="createOpen = true"
@@ -346,6 +353,7 @@
           v-else
           key="lists-table"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <ConfigProvider :now="relativeNow">

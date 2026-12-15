@@ -175,6 +175,9 @@
       (fetching.value && !tableProps.value.data.length)
   )
   const blocked = computed(() => firstLoad.value || failure.value !== '')
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
     if (props.fetch) void refresh()
@@ -225,9 +228,9 @@
 <template>
   <div
     data-block="view/view-custom-pages"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -252,7 +255,10 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section
+        :data-empty="empty || undefined"
+        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+      >
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
@@ -275,9 +281,11 @@
           key="empty"
           v-else-if="status === 'empty' && !loading"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <EmptyState
+              class="flex-1"
               size="medium"
               icon="az az-custom-pages"
               :title="copy.emptyTitle"
@@ -299,6 +307,7 @@
           key="table"
           v-else
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <DataTable

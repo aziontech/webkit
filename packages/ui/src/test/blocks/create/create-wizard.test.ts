@@ -132,7 +132,7 @@ describe('create-wizard', () => {
     })
     await nextTick()
     expect(view.getByRole('heading', { level: 1, name: 'Criar lista de acesso' })).toBeTruthy()
-    expect(view.getByRole('textbox', { name: 'Buscar política' })).toBeTruthy()
+    expect(view.getByRole('searchbox', { name: 'Buscar política' })).toBeTruthy()
     expect(view.getAllByText('Filtro de IP desligado').length).toBeGreaterThan(0)
     expect(view.getByRole('button', { name: 'Continue without a policy' })).toBeTruthy()
   })
@@ -328,7 +328,7 @@ describe('create-wizard keyboard', () => {
     const unmount = mountAttached(MultipageCreate)
     await waitFor(
       () =>
-        expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Find policy' })),
+        expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Find policy' })),
       wait
     )
     unmount()

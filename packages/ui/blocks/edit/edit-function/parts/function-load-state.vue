@@ -55,9 +55,9 @@
   <section class="flex min-h-0 flex-1 flex-col overflow-auto">
     <div
       v-if="failed"
-      class="layout-column-form layout-boundary flex min-w-0 flex-col"
+      class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col"
     >
-      <div class="layout-section-start">
+      <div class="layout-section-start flex flex-1 flex-col">
         <Alert
           v-if="kind === 'generic'"
           severity="danger"
@@ -69,6 +69,7 @@
         />
         <EmptyState
           v-else
+          class="flex-1"
           size="small"
           bordered
           :heading-level="2"

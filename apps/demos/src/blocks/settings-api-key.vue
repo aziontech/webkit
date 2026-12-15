@@ -232,7 +232,10 @@
         :title-id="titleId"
       />
 
-      <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
+      <div
+        :data-empty="(loadFailed && errorKind !== 'generic') || undefined"
+        class="layout-section-start flex flex-col gap-(--layout-section-gap) data-[empty]:flex-1"
+      >
         <template v-if="loadFailed">
           <Alert
             v-if="errorKind === 'generic'"
@@ -251,10 +254,12 @@
           <Card
             v-else
             :padded="false"
+            class="flex-1"
             data-testid="settings-api-key__blocked"
             :data-type="errorKind"
           >
             <EmptyState
+              class="flex-1"
               size="medium"
               :icon="blockedState.icon"
               :title="blockedState.title"

@@ -223,7 +223,7 @@
         <div
           v-if="compact || !navigationOpen"
           data-testid="shell-ai-chat__bar"
-          class="flex items-center gap-(--spacing-2xs) px-(--spacing-xs) py-(--spacing-xs)"
+          class="flex items-center gap-(--spacing-2xs) px-(--spacing-xs) py-(--spacing-xs) pointer-coarse:gap-(--spacing-sm)"
         >
           <IconButton
             icon="az az-menu"

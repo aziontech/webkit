@@ -26,6 +26,7 @@
     class="layout-boundary layout-column flex min-h-full flex-1 flex-col items-center justify-center py-(--layout-section-gap)"
   >
     <EmptyState
+      class="flex-1"
       size="medium"
       icon="az az-server"
       :heading-level="1"

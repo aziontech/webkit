@@ -279,7 +279,7 @@
         </SourceFilesPane>
       </ResizablePane>
       <ResizableHandle
-        v-if="!filesOnly"
+        v-if="!compact"
         :aria-label="copy.resizeFiles"
       />
       <ResizablePane

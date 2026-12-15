@@ -90,13 +90,13 @@
               <p
                 class="text-end text-label-md whitespace-nowrap text-(--text-default) tabular-nums"
               >
-                {{ row.usedLabel
-                }}<span
+                <bdi>{{ row.usedLabel }}</bdi
+                ><span
                   class="px-(--spacing-2xs) text-(--text-muted)"
                   aria-hidden="true"
                   >/</span
-                ><span class="sr-only">{{ copy.usedOf }}</span>{{ row.includedLabel }}
-                <span class="ms-(--spacing-xs) text-(--text-muted)">{{ row.percent }}%</span>
+                ><span class="sr-only">{{ copy.usedOf }}</span><bdi>{{ row.includedLabel }}</bdi>
+                <bdi class="ms-(--spacing-xs) text-(--text-muted)">{{ row.percent }}%</bdi>
               </p>
               <Progress
                 :value="Math.min(row.percent, 100)"

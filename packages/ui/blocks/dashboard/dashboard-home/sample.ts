@@ -47,7 +47,7 @@ const resourceOne: HomeDashboardResource = {
 
 const appDomain: HomeDashboardResource = {
   id: 'domain-1020655',
-  name: 'resource-01.example.com',
+  name: 'app.example.com',
   href: '/resources/1020655',
   typeLabel: 'Domain',
   icon: DOMAIN_ICON
@@ -94,9 +94,9 @@ export const sampleApplications: HomeDashboardResource[] = [
 export const sampleDomains: HomeDashboardResource[] = [
   appDomain,
   ...[
-    ['1020828', 'resource-02.example.com'],
-    ['1021001', 'resource-03.example.com'],
-    ['1021174', 'resource-04.example.com']
+    ['1020828', 'api.example.com'],
+    ['1021001', 'docs.example.com'],
+    ['1021174', 'shop.example.com']
   ].map(([id, name]) => ({
     id: `domain-${id}`,
     name: name ?? '',
