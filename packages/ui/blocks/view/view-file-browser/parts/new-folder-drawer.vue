@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Kbd from '@aziontech/ui/kbd'
@@ -72,7 +72,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: copy.value.createFolder,
-    group: copy.value.dialogShortcutGroup,
+    group: copy.value.drawerShortcutGroup,
     element: contentEl,
     when: () => open.value,
     handler: (event) => submit(event)
@@ -80,19 +80,19 @@
 </script>
 
 <template>
-  <Dialog
+  <Drawer
     v-model:open="open"
-    size="small"
+    size="medium"
   >
-    <DialogContent>
+    <DrawerContent>
       <div
         ref="contentEl"
         class="contents"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DialogTitle>{{ copy.newFolderTitle }}</DialogTitle>
-            <DialogDescription>{{ copy.newFolderDescription(path || rootName) }}</DialogDescription>
+            <DrawerTitle>{{ copy.newFolderTitle }}</DrawerTitle>
+            <DrawerDescription>{{ copy.newFolderDescription(path || rootName) }}</DrawerDescription>
           </div>
         </PanelHeader>
         <PanelBody>
@@ -149,6 +149,6 @@
           </div>
         </PanelFooter>
       </div>
-    </DialogContent>
-  </Dialog>
+    </DrawerContent>
+  </Drawer>
 </template>

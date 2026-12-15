@@ -3,7 +3,7 @@
   "name": "ViewFileBrowser",
   "title": "Blocks/View/ViewFileBrowser",
   "surface": "app",
-  "summary": "The file browser a storage resource opens on. A header row carries the folder path as a `Breadcrumb` that starts at the storage name, with the primary Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned to it; below it the controls row every list uses: the table's `PropertyFilter`, the Refresh and Download CSV IconButtons, the Columns menu and the view settings, all on `useCollection` preferences. Then one flush `Card` holding a borderless `DataTable`. Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a filter that matches nothing shows No matching files with Clear filters; inside a folder the .. row always remains. New folder opens a one-field dialog that names the folder and reports a create error under the field. Selected files show a `SelectionBar` docked at the bottom of the page. Built from `Card`, `DataTable`, `PropertyFilter`, `IconButton`, `Tooltip`, `DropdownMenu`, `Popover`, `Breadcrumb`, `SplitButton`, `SelectionBar`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its Buckets part is the Object Storage list page a bucket is opened from: a `PageHeader` with Create bucket, the `CollectionControls` row and a `DataTable` of buckets with name (a link to the bucket's files), size, region and created date, a row menu with Open and Delete behind a `ConfirmDialog`, and the no-match and empty states.",
+  "summary": "The file browser a storage resource opens on. A header row carries the folder path as a `Breadcrumb` that starts at the storage name, with the primary Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned to it; below it the controls row every list uses: the table's `PropertyFilter`, the Refresh and Download CSV IconButtons, the Columns menu and the view settings, all on `useCollection` preferences. Then one flush `Card` holding a borderless `DataTable`. Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a filter that matches nothing shows No matching files with Clear filters; inside a folder the .. row always remains. New folder opens a medium drawer with one field that names the folder and reports a create error under the field. Selected files show a `SelectionBar` docked at the bottom of the page. Built from `Card`, `DataTable`, `PropertyFilter`, `IconButton`, `Tooltip`, `DropdownMenu`, `Popover`, `Breadcrumb`, `SplitButton`, `SelectionBar`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its Buckets part is the Object Storage list page a bucket is opened from: a `PageHeader` with Create bucket, the `CollectionControls` row and a `DataTable` of buckets with name (a link to the bucket's files), size, region and created date, a row menu with Open and Delete behind a `ConfirmDialog`, and the no-match and empty states.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -54,7 +54,7 @@
     "parts/folder-error-card.vue",
     "parts/folder-search-row.vue",
     "parts/move-dialog.vue",
-    "parts/new-folder-dialog.vue",
+    "parts/new-folder-drawer.vue",
     "parts/transfer-card.vue",
     "parts/upload-dialog.vue",
     "parts/page-drop-zone.vue",
@@ -67,6 +67,8 @@
     "parts/columns-menu.vue",
     "parts/path-header.vue",
     "parts/view-settings.vue",
+    "composables/use-add-to-files.ts",
+    "composables/use-file-filter.ts",
     "composables/use-file-table-view.ts",
     "parts/move-selection-bar.vue"
   ],

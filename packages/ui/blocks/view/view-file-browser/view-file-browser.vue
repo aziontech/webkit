@@ -6,16 +6,12 @@
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import FileSize from '@aziontech/ui/file-size'
-  import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
-  import {
-    type FilteringProperty,
-    matchesQuery,
-    type PropertyFilterQuery
-  } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
+  import { useAddToFiles } from './composables/use-add-to-files'
+  import { fileFilterOf, useFileFilter } from './composables/use-file-filter'
   import { useFileTableView } from './composables/use-file-table-view'
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from './lib/file-browser-copy'
   import type { FileRow } from './lib/file-rows'
@@ -27,7 +23,7 @@
   import FolderSearchRow from './parts/folder-search-row.vue'
   import MoveDialog from './parts/move-dialog.vue'
   import MoveSelectionBar from './parts/move-selection-bar.vue'
-  import NewFolderDialog from './parts/new-folder-dialog.vue'
+  import NewFolderDrawer from './parts/new-folder-drawer.vue'
   import PageDropZone from './parts/page-drop-zone.vue'
   import PathHeader from './parts/path-header.vue'
   import TransferCard from './parts/transfer-card.vue'
@@ -117,8 +113,6 @@
     labels?: FileBrowserLabels
   }
 
-  type UploadMode = 'files' | 'folder'
-
   const props = withDefaults(defineProps<FileBrowserProps>(), {
     storageName: undefined,
     entries: undefined,
@@ -155,27 +149,7 @@
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const sorting = ref<FileBrowserSort[]>([])
-  const query = ref<PropertyFilterQuery>({
-    tokens: props.defaultSearch ? [{ operator: ':', value: props.defaultSearch }] : [],
-    operation: 'and'
-  })
-  const filterProperties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: copy.value.columnName },
-    {
-      key: 'kind',
-      label: copy.value.filterType,
-      options: [
-        { value: 'folder', label: copy.value.kindFolder },
-        { value: 'file', label: copy.value.kindFile }
-      ]
-    },
-    { key: 'modifiedAt', label: copy.value.columnModified, type: 'date' }
-  ])
-  const filtered = computed(
-    () =>
-      query.value.tokens.length > 0 ||
-      (query.value.groups ?? []).some((group) => group.tokens.length > 0)
-  )
+  const query = ref(fileFilterOf(props.defaultSearch))
   const tableEl = ref<TableExposed<FileRow> | null>(null)
   const headerEl = ref<InstanceType<typeof PathHeader> | null>(null)
   const controlsEl = ref<HTMLElement | null>(null)
@@ -263,20 +237,8 @@
     filesSectionEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
   }
 
-  const uploadOpen = ref(false)
-  const uploadMode = ref<UploadMode>('files')
-  const folderOpen = ref(false)
-
-  const openUpload = (mode: UploadMode = 'files') => {
-    uploadMode.value = mode
-    uploadOpen.value = true
-  }
+  const { uploadOpen, uploadMode, folderOpen, openUpload, onAddItem } = useAddToFiles()
   const onAddClick = () => openUpload()
-  const onAddItem = (_event: MouseEvent | KeyboardEvent, item: SplitButtonItem) => {
-    if (item.value === 'upload') openUpload()
-    if (item.value === 'upload-folder') openUpload('folder')
-    if (item.value === 'folder') folderOpen.value = true
-  }
 
   const startUpload = (event: MouseEvent, files: File[]) => {
     emit('upload', event, { files, path: path.value })
@@ -297,20 +259,7 @@
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
 
-  const filteredRows = computed(() =>
-    filtered.value
-      ? sortedRows.value.filter(
-          (row) =>
-            row.kind !== 'parent' &&
-            matchesQuery(
-              { ...row, bytes: String(row.bytes) },
-              query.value,
-              filterProperties.value,
-              ['name', 'bytes', 'modifiedAt']
-            )
-        )
-      : sortedRows.value
-  )
+  const { filterProperties, filtered, filteredRows } = useFileFilter(query, sortedRows, copy)
   const hasListedRows = computed(() => filteredRows.value.some((row) => row.kind !== 'parent'))
   const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
 </script>
@@ -485,7 +434,7 @@
       :root-name="rootName"
       @upload="startUpload"
     />
-    <NewFolderDialog
+    <NewFolderDrawer
       v-model:open="folderOpen"
       :path="path"
       :root-name="rootName"

@@ -407,14 +407,14 @@ describe('view/view-file-browser New folder', () => {
 
   it('validates the name on submit and emits create-folder with the open path', async () => {
     const view = render(ViewFileBrowser, { props: { path: 'site/' } })
-    const dialog = await openNewFolder(view)
-    const create = within(dialog).getByRole('button', { name: 'Create folder' })
+    const drawer = await openNewFolder(view)
+    const create = within(drawer).getByRole('button', { name: 'Create folder' })
     await userEvent.click(create)
-    expect(within(dialog).getByText('Enter a folder name.')).toBeTruthy()
-    const input = within(dialog).getByRole('textbox', { name: 'Folder name' })
+    expect(within(drawer).getByText('Enter a folder name.')).toBeTruthy()
+    const input = within(drawer).getByRole('textbox', { name: 'Folder name' })
     await userEvent.type(input, 'a/b')
     await userEvent.click(create)
-    expect(within(dialog).getByText("A folder name can't contain a slash.")).toBeTruthy()
+    expect(within(drawer).getByText("A folder name can't contain a slash.")).toBeTruthy()
     expect(view.emitted('create-folder')).toBeUndefined()
     await userEvent.clear(input)
     await userEvent.type(input, ' images ')
@@ -425,15 +425,15 @@ describe('view/view-file-browser New folder', () => {
     })
   })
 
-  it('keeps the dialog open with folderError and closes it on a clean end', async () => {
+  it('keeps the drawer open with folderError and closes it on a clean end', async () => {
     const view = render(ViewFileBrowser)
-    const dialog = await openNewFolder(view)
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Folder name' }), 'logs')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Create folder' }))
+    const drawer = await openNewFolder(view)
+    await userEvent.type(within(drawer).getByRole('textbox', { name: 'Folder name' }), 'logs')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Create folder' }))
     await view.rerender({ creatingFolder: true })
     await view.rerender({ creatingFolder: false, folderError: 'A folder named logs exists.' })
     await waitFor(() =>
-      expect(within(dialog).getByText('A folder named logs exists.')).toBeTruthy()
+      expect(within(drawer).getByText('A folder named logs exists.')).toBeTruthy()
     )
     await view.rerender({ creatingFolder: true, folderError: '' })
     await view.rerender({ creatingFolder: false })

@@ -89,6 +89,7 @@ export const FILE_BROWSER_COPY = {
   destinationGoesUp: 'A destination cannot go up with "..". Type the full path.',
   destinationSameFolder: 'The files are already in this folder. Pick another one.',
   dialogShortcutGroup: 'Dialog',
+  drawerShortcutGroup: 'Drawer',
 
   openFolder: 'Open folder',
 
