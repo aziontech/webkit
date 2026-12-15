@@ -87,16 +87,17 @@
               :label="fillEmail(copy.resent, address)"
             />
 
-            <div class="flex items-center gap-(--spacing-xs)">
-              <p class="text-body-sm text-(--text-default)">{{ copy.didNotReceive }}</p>
+            <p class="text-body-sm text-(--text-default)">
+              {{ copy.didNotReceive }}
               <Button
                 type="button"
                 :label="copy.resendEmail"
                 variant="link"
+                inline
                 :loading="loading"
                 @click="resend"
               />
-            </div>
+            </p>
 
             <Button
               :label="copy.returnToSignIn"
