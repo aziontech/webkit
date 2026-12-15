@@ -20,7 +20,8 @@
     "src/components/workspace-switch-dialog.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Select a workspace dialog the shell opens from the Organization menu and Cmd+O, built on the account-hierarchy table.",
     "src/components/organization-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create organization drawer of the account menu and Manage resources.",
     "src/components/group-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create group drawer of Manage resources.",
-    "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources."
+    "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources.",
+    "src/lib/docs-demos.ts": "Demo chrome: when the docs site serves the demos under /demos/, the index route and the demo bar's All demos link go to the docs page /product-ui/demos (one flow anchor per flow) instead of the demos' own index. Never ships in a flow or a starter."
   },
   "glue": {
     "src/lib/certificates.ts": "Mock Certificate Manager store: the revocation lists and their revoked certificates, seeded from the view-revocation-lists sample; no UI.",
