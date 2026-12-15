@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { nextTick } from 'vue'
 
+import { sampleMethods, samplePromos } from '../../../../blocks/state/state-first-use/sample'
 import StateFirstUse from '../../../../blocks/state/state-first-use/state-first-use.vue'
 import StateFormValidation from '../../../../blocks/state/state-form-validation/state-form-validation.vue'
 import SessionHome from '../../../../blocks/state/state-page-skeleton/variants/session-home.vue'
@@ -51,7 +52,9 @@ describe('state skeletons keep the footprint of the screen they stand in for', (
     async (width, height) => {
       await page.viewport(width, height)
       document.body.style.margin = '0'
-      const view = render(StateFirstUse, { props: { loading: true } })
+      const view = render(StateFirstUse, {
+        props: { loading: true, methods: sampleMethods, promos: samplePromos }
+      })
       await settle()
       const root = () => view.container.firstElementChild
       const cards = () =>
