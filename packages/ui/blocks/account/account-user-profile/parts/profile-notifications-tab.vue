@@ -178,6 +178,27 @@
               :aria-label="copy.tokenAlerts"
             />
           </SettingsRow>
+        </Item.List>
+      </Card>
+    </SettingsGroup>
+
+    <SettingsGroup
+      :label="copy.productNews"
+      :hint="copy.productNewsHint"
+      anchor="product-news"
+    >
+      <Card :padded="false">
+        <Item.List>
+          <SettingsRow
+            :title="copy.productUpdates"
+            :description="copy.productUpdatesDescription"
+            variant="compact"
+          >
+            <Switch
+              v-model="form.productUpdates"
+              :aria-label="copy.productUpdates"
+            />
+          </SettingsRow>
           <SettingsRow
             :title="copy.releaseNotes"
             :description="copy.releaseNotesDescription"

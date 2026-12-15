@@ -181,14 +181,22 @@ export const USER_PROFILE_COPY = {
   agentSessionsChannel: 'Agent sessions channel',
   tokenAlerts: 'Personal token alerts',
   tokenAlertsDescription: 'An email as soon as a token is created or is about to expire.',
+  productNews: 'Product news',
+  productNewsHint: "What's new at Azion, by email and inside the console.",
+  productUpdates: 'Product updates',
+  productUpdatesDescription: 'Occasional emails about new features and changes.',
   releaseNotes: 'Release notes and tips',
   releaseNotesDescription: 'New features and tips inside the console.',
 
-  appearance: 'Appearance and keyboard',
-  appearanceHint:
-    'The theme applies the moment you pick it; the keyboard shortcuts switch saves with the profile.',
+  appearance: 'Appearance',
+  appearanceHint: 'Applies the moment you pick it, on this browser.',
   theme: 'Theme',
   themeDescription: 'Follow your system, or keep the console light or dark.',
+  motionKeyboard: 'Motion and keyboard',
+  motionKeyboardHint: 'How the console moves and responds to the keyboard. Saves with the profile.',
+  reduceMotion: 'Reduce motion',
+  reduceMotionDescription:
+    'Cut animations and transitions to an instant. On by default when your system asks for less motion.',
   keyboardShortcuts: 'Keyboard shortcuts',
   keyboardShortcutsDescription:
     'Turn on console shortcuts and show their keys on buttons and menus. Off, the keys are hidden everywhere.'

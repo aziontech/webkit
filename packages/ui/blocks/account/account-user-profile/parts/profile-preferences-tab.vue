@@ -24,36 +24,59 @@
 </script>
 
 <template>
-  <SettingsGroup
-    :label="copy.appearance"
-    :hint="copy.appearanceHint"
-    anchor="appearance"
-  >
-    <Card :padded="false">
-      <Item.List>
-        <SettingsRow
-          :title="copy.theme"
-          :description="copy.themeDescription"
-          stackable
-        >
-          <ThemePicker
-            v-model="theme"
-            class="w-full"
-            name="theme"
-            :aria-label="copy.theme"
-          />
-        </SettingsRow>
-        <SettingsRow
-          :title="copy.keyboardShortcuts"
-          :description="copy.keyboardShortcutsDescription"
-          variant="compact"
-        >
-          <Switch
-            v-model="form.keyboardShortcuts"
-            :aria-label="copy.keyboardShortcuts"
-          />
-        </SettingsRow>
-      </Item.List>
-    </Card>
-  </SettingsGroup>
+  <div class="flex flex-col">
+    <SettingsGroup
+      :label="copy.appearance"
+      :hint="copy.appearanceHint"
+      anchor="appearance"
+    >
+      <Card :padded="false">
+        <Item.List>
+          <SettingsRow
+            :title="copy.theme"
+            :description="copy.themeDescription"
+            stackable
+          >
+            <ThemePicker
+              v-model="theme"
+              class="w-full"
+              name="theme"
+              :aria-label="copy.theme"
+            />
+          </SettingsRow>
+        </Item.List>
+      </Card>
+    </SettingsGroup>
+
+    <SettingsGroup
+      :label="copy.motionKeyboard"
+      :hint="copy.motionKeyboardHint"
+      anchor="motion-and-keyboard"
+    >
+      <Card :padded="false">
+        <Item.List>
+          <SettingsRow
+            :title="copy.reduceMotion"
+            :description="copy.reduceMotionDescription"
+            variant="compact"
+          >
+            <Switch
+              v-model="form.reduceMotion"
+              :aria-label="copy.reduceMotion"
+            />
+          </SettingsRow>
+          <SettingsRow
+            :title="copy.keyboardShortcuts"
+            :description="copy.keyboardShortcutsDescription"
+            variant="compact"
+          >
+            <Switch
+              v-model="form.keyboardShortcuts"
+              :aria-label="copy.keyboardShortcuts"
+            />
+          </SettingsRow>
+        </Item.List>
+      </Card>
+    </SettingsGroup>
+  </div>
 </template>

@@ -81,11 +81,13 @@ export const sampleNotifications: UserProfileNotificationSettings = {
   deployAlertsChannel: 'failures',
   copilotSessionsChannel: 'both',
   tokenAlerts: true,
-  releaseNotes: true
+  releaseNotes: true,
+  productUpdates: true
 }
 
 export const samplePreferences: UserProfilePreferences = {
-  keyboardShortcuts: true
+  keyboardShortcuts: true,
+  reduceMotion: false
 }
 
 const sampleYearsSource: UserProfileYearActivity[] = [

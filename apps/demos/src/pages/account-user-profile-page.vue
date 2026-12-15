@@ -35,7 +35,8 @@
   const notifications = ref<UserProfileNotificationSettings>({ ...sampleNotifications })
   const preferences = ref<UserProfilePreferences>({
     ...samplePreferences,
-    keyboardShortcuts: settings.shortcuts
+    keyboardShortcuts: settings.shortcuts,
+    reduceMotion: settings.reduceMotion
   })
   const securityPolicy = ref<UserProfileSecurityPolicy>({ ...sampleSecurityPolicy })
   const route = useRoute()
@@ -56,6 +57,7 @@
     notifications.value = { ...payload.notifications }
     preferences.value = { ...payload.preferences }
     settings.shortcuts = payload.preferences.keyboardShortcuts
+    settings.reduceMotion = payload.preferences.reduceMotion
     account.name = `${payload.profile.firstName} ${payload.profile.lastName}`.trim()
     account.email = payload.profile.email.trim()
     toast.success('Profile saved.', { closable: true })

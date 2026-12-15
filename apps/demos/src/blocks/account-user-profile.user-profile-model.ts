@@ -183,12 +183,16 @@ export interface UserProfileNotificationSettings {
   tokenAlerts: boolean
   /** Show release notes and tips in the console. */
   releaseNotes: boolean
+  /** Occasional emails about new features and changes. */
+  productUpdates: boolean
 }
 
-/** Keyboard shortcut preferences, saved with the profile. */
+/** Motion and keyboard preferences, saved with the profile. */
 export interface UserProfilePreferences {
   /** Keyboard shortcuts on, and their hints shown on buttons and menus. */
   keyboardShortcuts: boolean
+  /** Animations and transitions cut to an instant across the console. */
+  reduceMotion: boolean
 }
 
 /** The password fields of the security tab. */
