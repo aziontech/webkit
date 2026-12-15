@@ -152,8 +152,9 @@ const TOKEN_CHECKS = [
     message:
       'A truncating line in a text-label-code-* class. The code label roles have line-height 1, so ' +
       'the overflow clip of truncate or line-clamp cuts the descenders (g, p, y, the underscore) ' +
-      'off a single line. A truncating code value uses a code role with a real line height ' +
-      '(text-body-code-sm), or does not truncate (contributing/rules/styling.md).'
+      'off a single line. Keep the truncate and swap the role for the code body role of the same ' +
+      'size (text-label-code-sm to text-body-code-sm, -md to text-body-code-md, -lg to ' +
+      'text-body-code-lg), which has a real line height (contributing/rules/styling.md).'
   },
   {
     id: 'off-brand-orange',
