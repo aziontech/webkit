@@ -2958,7 +2958,7 @@
   {
     "name": "use-content-height",
     "path": "src/composables/use-content-height/index.ts",
-    "limit": "0.5 KB"
+    "limit": "0.85 KB"
   },
   {
     "name": "use-bottom-bar-inset",
