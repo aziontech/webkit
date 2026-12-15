@@ -829,7 +829,7 @@
             "./parts/upgrade-payment-card.vue": "./account-onboarding-form-upgrade-payment-card.vue",
             "./sample": "./account-onboarding-form.sample"
           },
-          "checksum": "sha256:19f8fb2cd6376da34024eb211e91a5d997df896a3cd265b9ce7077eca42ca378"
+          "checksum": "sha256:65d225b064c7bee1de1ee6c0d57b48e60ef6c122efbdfaa7d667558651d596eb"
         }
       ]
     },

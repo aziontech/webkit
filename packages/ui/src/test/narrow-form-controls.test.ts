@@ -43,9 +43,13 @@ describe('Wizard footer in the blocks at narrow widths', () => {
     const view = render(Profile)
     const create = await view.findByRole('button', { name: 'Create organization' })
     await frame()
-    const footer = footerOf(view.container)
-    expect(inside(create.getBoundingClientRect(), footer.getBoundingClientRect())).toBe(true)
-    for (const button of buttonsOf(footer)) {
+    const form = create.closest('form') as HTMLElement
+    expect(inside(create.getBoundingClientRect(), form.getBoundingClientRect())).toBe(true)
+    const label = [...create.querySelectorAll('span')].find(
+      (span) => !span.children.length && span.textContent?.trim() === 'Create organization'
+    ) as HTMLElement
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+    for (const button of buttonsOf(create.parentElement as HTMLElement)) {
       const rect = button.getBoundingClientRect()
       expect(rect.left).toBeGreaterThanOrEqual(-1)
       expect(rect.right).toBeLessThanOrEqual(width + 1)

@@ -429,7 +429,7 @@
                     </template>
                   </div>
 
-                  <div class="flex items-center gap-(--spacing-sm)">
+                  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
                     <Button
                       v-if="step > 0"
                       :label="copy.back"
@@ -442,7 +442,7 @@
                       :label="lastStep ? copy.createOrganization : copy.continue"
                       size="large"
                       type="submit"
-                      class="flex-1"
+                      class="shrink-0 grow"
                       :loading="creating"
                     />
                   </div>
