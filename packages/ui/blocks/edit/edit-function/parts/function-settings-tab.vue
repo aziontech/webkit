@@ -25,7 +25,10 @@
 
   const props = withDefaults(defineProps<FunctionSettingsTabProps>(), { labels: () => ({}) })
 
-  const form = defineModel<FunctionEditorService>('form', { required: true })
+  const form = defineModel<Pick<FunctionEditorService, 'name' | 'executionEnvironment' | 'active'>>(
+    'form',
+    { required: true }
+  )
   const nameError = defineModel<string>('nameError', { required: true })
 
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))

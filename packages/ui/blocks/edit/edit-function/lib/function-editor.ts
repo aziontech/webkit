@@ -1,6 +1,6 @@
 import type { CodeEditorMonacoModule } from '@aziontech/ui/code-editor'
 
-import type { FunctionEditorField, FunctionEditorService } from '../edit-function.vue'
+import type { FunctionEditorService } from '../edit-function.vue'
 import type { FunctionCopy } from './function-copy'
 
 export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
@@ -28,72 +28,23 @@ export const documents = (copy: FunctionCopy) => [
   { label: copy.documentSource, value: 'code' },
   { label: copy.documentArguments, value: 'arguments' }
 ]
-export const fieldTypes = (copy: FunctionCopy) => [
-  { value: 'string', label: copy.fieldTypeText },
-  { value: 'integer', label: copy.fieldTypeInteger },
-  { value: 'number', label: copy.fieldTypeNumber },
-  { value: 'boolean', label: copy.fieldTypeBoolean },
-  { value: 'select', label: copy.fieldTypeChoice },
-  { value: 'array', label: copy.fieldTypeList }
-]
-export const itemTypes = (copy: FunctionCopy) => [
-  { value: 'string', label: copy.fieldTypeText },
-  { value: 'integer', label: copy.fieldTypeInteger },
-  { value: 'number', label: copy.fieldTypeNumber }
-]
+export const argumentsText = (args: Record<string, unknown>) => JSON.stringify(args, null, 2)
 
-export const cleanSchema = JSON.stringify({ type: 'object', properties: {} }, null, 2)
+export const parseArguments = (text: string): Record<string, unknown> | null => {
+  try {
+    const value: unknown = JSON.parse(text.trim() || '{}')
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null
+  } catch {
+    return null
+  }
+}
+
 export const emptyService: FunctionEditorService = {
   name: '',
   executionEnvironment: 'request',
   active: true,
   code: '',
-  schema: cleanSchema
+  defaultArgs: {}
 }
-
-export const fieldTypeLabel = (copy: FunctionCopy, type: string) =>
-  fieldTypes(copy).find((option) => option.value === type)?.label ?? type
-export const itemTypeLabel = (copy: FunctionCopy, type: string) =>
-  itemTypes(copy).find((option) => option.value === type)?.label ?? type
-export const summary = (copy: FunctionCopy, field: FunctionEditorField) =>
-  field.type === 'array'
-    ? copy.listOfType(itemTypeLabel(copy, field.itemType))
-    : fieldTypeLabel(copy, field.type)
-export const fieldName = (copy: FunctionCopy, field: FunctionEditorField) =>
-  field.key || copy.thisField
-
-export const linesToList = (text: string) =>
-  text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-export const listToLines = (list: unknown) => (Array.isArray(list) ? list.join('\n') : '')
-
-export const resetForType = (field: FunctionEditorField) => {
-  for (const constraint of ['minLength', 'maxLength', 'pattern', 'minimum', 'maximum'] as const) {
-    field[constraint] = ''
-  }
-  if (field.type !== 'select') field.options = []
-  if (field.type === 'boolean') field.default = false
-  else if (field.type === 'array') field.default = []
-  else field.default = typeof field.default === 'string' ? field.default : ''
-}
-
-export const emptyField = (id: string): FunctionEditorField => ({
-  id,
-  key: '',
-  type: 'string',
-  title: '',
-  description: '',
-  required: false,
-  default: '',
-  minLength: '',
-  maxLength: '',
-  pattern: '',
-  minimum: '',
-  maximum: '',
-  options: [],
-  itemType: 'string'
-})
-
-export const plainCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
