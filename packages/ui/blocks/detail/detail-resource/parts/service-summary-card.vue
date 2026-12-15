@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
@@ -9,12 +8,12 @@
   import Popover from '@aziontech/ui/popover'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { sampleService } from '../sample'
   import ServiceDeploymentSettings from './service-deployment-settings.vue'
+  import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
@@ -31,6 +30,8 @@
     environments: string[]
     /** Who created the service. */
     author: string
+    /** Their photo URL; empty shows the initials. */
+    authorAvatar?: string
     /** When the service was created, as an ISO string or a Date. */
     createdAt: string | Date
   }
@@ -65,10 +66,6 @@
 
   const service = computed(() => props.service ?? sampleService)
   const domains = computed(() => service.value.domains)
-  const { formatDate } = useLocale()
-  const created = computed(() =>
-    formatDate(service.value.createdAt, { month: 'short', day: 'numeric', timeZone: 'UTC' })
-  )
 
   const onEnvironmentSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     if (value === '__add-environment__') emit('add-environment', event)
@@ -255,15 +252,10 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.created">
-          <span class="truncate text-body-sm text-(--text-default)">
-            {{ copy.byline(created, service.author) }}
-          </span>
-          <Avatar
-            :alt="service.author"
-            :label="service.author"
-            size="small"
-            variant="square"
-            class="shrink-0"
+          <SummaryCreated
+            :by="service.author"
+            :by-avatar="service.authorAvatar"
+            :at="service.createdAt"
           />
         </SummaryFact>
       </SummaryFacts>

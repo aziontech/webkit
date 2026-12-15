@@ -5,55 +5,79 @@
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import {
     type ResourceVersionRow,
-    resourceVersions,
-    resourceVersionStates as versionStates
+    resourceVersions as sampleVersions,
+    resourceVersionStates as sampleStates
   } from '../sample'
+  import ResourceVersionsControls from './resource-versions-controls.vue'
+
+  /** How a version state reads as a status. */
+  export interface ResourceVersionState {
+    /** Status label, also the Status filter value. */
+    label: string
+    /** Status severity. */
+    severity?: TagSeverity
+    /** Tag variant, kept for callers that style a state as a tag. */
+    variant?: TagVariant
+  }
 
   export interface ResourceVersionsTableProps {
-    /** The versions; left out, the sample. */
+    /** The versions, newest first; left out, the sample versions render, except while loading. */
     versions?: ResourceVersionRow[]
-    /** The id of the newest version, marked Latest; left out, the first row. */
+    /** The status of each state key; left out, Deployed, Ready and Archived. */
+    states?: Record<string, ResourceVersionState>
+    /** Id of the latest version, marked Latest; left out, the first row. */
     latestId?: string
-    /** The list is loading; the parent sets it while a refresh runs. */
+    /** State keys a version can be deployed from. */
+    deployableStates?: string[]
+    /** The list is reloading: the table shows its loading rows. The parent sets it while a refresh runs. */
     loading?: boolean
-    /** The file name of the CSV export. */
-    exportFilename?: string
+    /** Name of the Download CSV file. */
+    exportName?: string
+    /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
+    versionHref?: (version: ResourceVersionRow) => string
+    /** With no `versionHref`, the name is a button that emits `open`. */
+    openable?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
     versions: undefined,
-    latestId: '',
+    states: undefined,
+    latestId: undefined,
+    deployableStates: () => ['ready', 'active'],
     loading: false,
-    exportFilename: 'versions.csv',
+    exportName: 'versions.csv',
+    versionHref: undefined,
+    openable: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** Filter was pressed; the parent opens its filter. */
-    filter: [event: MouseEvent]
     /** Refresh was pressed; the parent reloads the versions and sets loading. */
     refresh: [event: MouseEvent]
-    /** Columns was pressed; the parent opens its column picker. */
-    columns: [event: MouseEvent]
-    /** An action of a row menu was picked: open or deploy. */
-    'row-action': [
-      event: MouseEvent | KeyboardEvent,
-      payload: { value: DropdownMenuItemValue; version: ResourceVersionRow }
-    ]
+    /** The name or Open configuration was activated. */
+    open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
+    /** Deploy was picked on a row a version can be deployed from. */
+    deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
@@ -74,106 +98,85 @@
     { accessorKey: 'createdAt', header: copy.value.created, sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
   ])
+  const hideableColumns = computed(() =>
+    columns.value.flatMap((column) =>
+      column.hideable !== false && column.accessorKey
+        ? [{ value: column.accessorKey, label: String(column.header) }]
+        : []
+    )
+  )
 
-  const versionState = (value: string) => versionStates[value] ?? { label: value }
+  const versions = computed(() => props.versions ?? (props.loading ? [] : sampleVersions))
+  const versionStates = computed(() => props.states ?? sampleStates)
+  const stateOptions = computed(() =>
+    Object.entries(versionStates.value).map(([value, state]) => ({ value, label: state.label }))
+  )
+  const latestId = computed(() => props.latestId ?? versions.value[0]?.id)
+  const stateOf = (key: string): ResourceVersionState => versionStates.value[key] ?? { label: key }
 
-  const deployable = ['ready', 'active']
-  const versions = computed(() => props.versions ?? (props.loading ? [] : resourceVersions))
-  const latestId = computed(() => props.latestId || versions.value[0]?.id || '')
-
-  const search = ref('')
+  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.version },
+    { key: 'description', label: copy.value.description },
+    { key: 'state', label: copy.value.status, options: stateOptions.value },
+    { key: 'createdAt', label: copy.value.created, type: 'date' }
+  ])
   const page = ref(1)
   const tableEl = ref<TableExposed | null>(null)
-  const columnVisibility = ref({})
+  const columnVisibility = ref<Record<string, boolean>>({})
+  const hidden = computed({
+    get: () =>
+      Object.entries(columnVisibility.value).flatMap(([key, shown]) => (shown ? [] : [key])),
+    set: (keys: string[]) => {
+      columnVisibility.value = Object.fromEntries(keys.map((key) => [key, false]))
+    }
+  })
 
   const matchingVersions = computed(() =>
     versions.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingVersions.value.length === 0)
+
+  const rowAction = (
+    event: MouseEvent | KeyboardEvent,
+    value: string | number,
+    row: ResourceVersionRow
+  ) => (value === 'deploy' ? emit('deploy', event, row) : emit('open', event, row))
 </script>
 
 <template>
-  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-    <header class="flex items-center gap-(--layout-group-gap)">
-      <div class="flex min-w-0 grow items-center gap-(--spacing-xs)">
-        <div class="flex shrink-0 items-center">
-          <Button
-            :label="copy.filter"
-            variant="outline"
-            size="medium"
-            icon="az az-filter"
-            @click="(event: MouseEvent) => emit('filter', event)"
-          />
-        </div>
-        <div class="flex min-w-36 grow basis-(--container-2xs)">
-          <Input
-            v-model="search"
-            size="medium"
-            :placeholder="copy.searchVersions"
-            :aria-label="copy.searchVersions"
-            class="w-full"
-          >
-            <template #leading>
-              <i
-                class="az az-search"
-                aria-hidden="true"
-              />
-            </template>
-          </Input>
-        </div>
-      </div>
-      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-        <Tooltip
-          :content="copy.refresh"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-refresh"
-            variant="outline"
-            size="medium"
-            :loading="loading"
-            :aria-label="copy.refresh"
-            @click="(event: MouseEvent) => emit('refresh', event)"
-          />
-        </Tooltip>
-        <Tooltip
-          :content="copy.downloadCsv"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-download"
-            variant="outline"
-            size="medium"
-            :disabled="!tableEl"
-            :aria-label="copy.downloadCsv"
-            @click="tableEl?.exportCsv({ filename: exportFilename })"
-          />
-        </Tooltip>
-        <Tooltip
-          :content="copy.columns"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-columns-3"
-            variant="outline"
-            size="medium"
-            :aria-label="copy.columns"
-            @click="(event: MouseEvent) => emit('columns', event)"
-          />
-        </Tooltip>
-      </div>
-    </header>
+  <section
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
+    <ResourceVersionsControls
+      v-model:query="query"
+      v-model:hidden="hidden"
+      :properties="properties"
+      :columns="hideableColumns"
+      :loading="loading"
+      :can-export="!!tableEl"
+      :labels="labels"
+      @refresh="(event) => emit('refresh', event)"
+      @export="tableEl?.exportCsv({ filename: exportName })"
+    />
 
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           ref="tableEl"
-          v-model:columnVisibility="columnVisibility"
+          v-model:column-visibility="columnVisibility"
           :data="matchingVersions"
           :columns="columns"
           row-key="id"
@@ -183,13 +186,27 @@
         >
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-code-sm text-(--text-default)">{{ value }}</span>
-              <span
+              <TableCellLink
+                v-if="versionHref || !openable"
+                :label="value"
+                :href="versionHref?.(row)"
+              />
+              <Button
+                v-else
+                variant="link"
+                size="small"
+                :label="value"
+                class="min-w-0"
+                @click="(event: MouseEvent) => emit('open', event, row)"
+              />
+              <Tag
                 v-if="row.id === latestId"
-                class="shrink-0 text-body-sm text-(--text-muted)"
-              >
-                {{ copy.latest }}
-              </span>
+                :label="copy.latest"
+                severity="info"
+                size="small"
+                icon="az az-circle-arrow-up"
+                class="shrink-0"
+              />
             </div>
           </template>
 
@@ -198,11 +215,10 @@
           </template>
 
           <template #cell-state="{ value }">
-            <Tag
-              :label="versionState(value).label"
-              :variant="versionState(value).variant"
-              :severity="versionState(value).severity"
-              size="medium"
+            <StatusIndicator
+              :label="stateOf(value).label"
+              :severity="stateOf(value).severity"
+              :loading="value === 'building' || value === 'deploying'"
             />
           </template>
 
@@ -210,6 +226,7 @@
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Tooltip :content="row.author">
                 <Avatar
+                  :src="row.authorAvatar"
                   :alt="row.author"
                   :label="row.author"
                   size="small"
@@ -226,10 +243,7 @@
             <DropdownMenu
               side="bottom"
               align="end"
-              @select="
-                (event, value) =>
-                  emit('row-action', event, { value, version: row as ResourceVersionRow })
-              "
+              @select="(event, value) => rowAction(event, value, row)"
             >
               <DropdownMenu.Trigger>
                 <Tooltip :content="copy.versionActions">
@@ -256,7 +270,7 @@
                 <DropdownMenu.Item
                   value="deploy"
                   :label="copy.deploy"
-                  :disabled="!deployable.includes(row.state)"
+                  :disabled="!deployableStates.includes(row.state)"
                 >
                   <template #leading>
                     <i

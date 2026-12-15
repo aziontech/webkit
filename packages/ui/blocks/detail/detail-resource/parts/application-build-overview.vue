@@ -1,14 +1,15 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildApplication as APP } from '../sample'
+  import SummaryCreated from './summary-created.vue'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
   import SummaryStateBand from './summary-state-band.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
@@ -23,17 +24,10 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
-
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
     [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
   ])
-
-  const CREATED_AT = '2026-11-10T09:00:00Z'
-  const AUTHOR = 'Priya Patel'
-  const FRAMEWORK = 'Vue'
 </script>
 
 <template>
@@ -52,87 +46,81 @@
           :labels="labels"
         />
 
-        <div
-          class="grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
-        >
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.deployment }}</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Link
-                :label="APP.deployment"
-                :href="`/deployments/${APP.deployment}`"
-                size="small"
-              />
-              <Tag
-                :label="copy.production"
-                severity="neutral"
-                size="small"
-                class="shrink-0"
-              />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.domains }}</span>
-            <div class="flex min-h-7 min-w-0 items-center">
-              <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.status }}</span>
-            <div class="flex min-h-7 min-w-0 items-center">
-              <StatusIndicator
-                severity="success"
-                :label="copy.ready"
-              />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.created }}</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-sm text-(--text-default)">{{
-                copy.byline(ago(CREATED_AT), AUTHOR)
-              }}</span>
-              <Avatar
-                :alt="AUTHOR"
-                :label="AUTHOR"
-                size="small"
-                variant="square"
-                class="shrink-0"
-              />
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.source }}</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-sm)">
-              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <i
-                  class="az az-github shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
-                />
-                <span class="truncate text-body-sm text-(--text-default)">{{
-                  APP.repository
-                }}</span>
-              </span>
-              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <i
-                  class="az az-git-branch shrink-0 text-(--text-muted)"
-                  aria-hidden="true"
-                />
-                <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
-              </span>
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">{{ copy.framework }}</span>
-            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+        <SummaryFacts>
+          <SummaryFact
+            :label="copy.deployment"
+            class="lg:col-span-2"
+          >
+            <TableCellLink
+              :label="APP.deployment"
+              :href="APP.deploymentHref"
+              :destination="copy.deployments"
+            />
+            <Tag
+              :label="copy.production"
+              severity="neutral"
+              size="small"
+              class="shrink-0"
+            />
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.domains"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.status"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <StatusIndicator
+              severity="success"
+              :label="copy.ready"
+            />
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.created"
+            class="lg:col-span-2"
+          >
+            <SummaryCreated
+              :by="APP.createdBy"
+              :by-avatar="APP.createdByAvatar"
+              :at="APP.createdAt"
+            />
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.source"
+            value-class="gap-(--spacing-sm)"
+            class="lg:col-span-2"
+          >
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
-                class="az-color az-vue shrink-0 text-body-lg"
+                class="az az-github shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">{{ FRAMEWORK }}</span>
-            </div>
-          </div>
-        </div>
+              <span class="truncate text-body-sm text-(--text-default)">{{ APP.repository }}</span>
+            </span>
+            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+              <i
+                class="az az-git-branch shrink-0 text-(--text-muted)"
+                aria-hidden="true"
+              />
+              <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
+            </span>
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.framework"
+            class="lg:col-span-2"
+          >
+            <i
+              class="az-color az-vue shrink-0 text-body-lg"
+              aria-hidden="true"
+            />
+            <span class="truncate text-body-sm text-(--text-default)">{{ APP.framework }}</span>
+          </SummaryFact>
+        </SummaryFacts>
 
         <SummaryStateBand
           docs="https://example.com/docs/cli"

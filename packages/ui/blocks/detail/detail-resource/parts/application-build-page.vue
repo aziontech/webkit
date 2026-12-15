@@ -2,7 +2,7 @@
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Tag from '@aziontech/ui/tag'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
@@ -10,9 +10,10 @@
     buildApplication as APP,
     buildApplicationDeployments as deployments,
     buildApplicationVersions as versions,
-    buildDeploymentSeverity as deploymentSeverity
+    buildDeploymentSeverity as deploymentSeverity,
+    buildSettingsSample
   } from '../sample'
-  import ApplicationBuildForm from './application-build-form.vue'
+  import ApplicationBuildForm, { type ApplicationBuildSettings } from './application-build-form.vue'
   import ApplicationBuildOverview from './application-build-overview.vue'
   import ApplicationDeploymentsTab from './application-deployments-tab.vue'
   import ApplicationVersionsTab from './application-versions-tab.vue'
@@ -20,18 +21,6 @@
   import ProjectDropTarget from './project-drop-target.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
-
-  /** The build settings the Build tab edits. */
-  export interface ApplicationBuildSettings {
-    /** The branch that deploys to Production. */
-    productionBranch: string
-    /** The branch that deploys to Preview. */
-    previewBranch: string
-    /** The command that builds the project. */
-    buildCommand: string
-    /** The command that deploys the build. */
-    deployCommand: string
-  }
 
   export interface ApplicationBuildPageProps {
     /** A save is in flight; the parent sets it while it stores the settings, and they count as saved when it turns false. */
@@ -67,12 +56,7 @@
 
   const tabs = computed(() => resourceTabsOf(copy.value))
 
-  const build = reactive<ApplicationBuildSettings>({
-    productionBranch: 'main',
-    previewBranch: 'develop',
-    buildCommand: 'platform build',
-    deployCommand: 'platform deploy --local'
-  })
+  const build = reactive<ApplicationBuildSettings>({ ...buildSettingsSample })
   const saving = computed(() => props.saving)
   let pending: ApplicationBuildSettings | null = null
 
@@ -110,7 +94,7 @@
     if (before && !now) settle()
   })
 
-  const guard = useUnsavedChanges(() => build, {
+  const guard = useLeaveGuard(() => build, {
     onDiscard: (baseline) => Object.assign(build, baseline),
     onSave: commitSave
   })
@@ -219,7 +203,7 @@
       </template>
     </ResourceTabBar>
 
-    <section class="relative min-h-0 flex-1">
+    <section class="relative flex min-h-0 flex-1 flex-col">
       <ProjectDropTarget
         :name="APP.name"
         :dragging="dragging"
@@ -248,7 +232,7 @@
 
       <div
         v-else
-        class="layout-column layout-boundary flex min-w-0 flex-col"
+        class="layout-column layout-boundary flex min-w-0 flex-1 flex-col"
       >
         <ApplicationBuildOverview
           v-if="activeTab === 'overview'"

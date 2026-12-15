@@ -3,5 +3,10 @@
 </script>
 
 <template>
-  <DetailResource error="Couldn't load the resource. Check your connection and retry." />
+  <DetailResource
+    :error="{
+      status: 503,
+      detail: 'Couldn\'t load the resource. Check your connection and retry.'
+    }"
+  />
 </template>

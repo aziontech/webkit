@@ -99,7 +99,7 @@ describe('detail blocks layout', () => {
   it('sets Connect Git repository at the size of the value beside it', async () => {
     const view = render(FirstDeploy)
     await settle()
-    const link = view.getByRole('link', { name: 'Connect Git repository' })
+    const link = view.getByRole('button', { name: 'Connect Git repository' })
     const upload = view.getByText('Project upload')
     const label = link.querySelector('[data-testid$="__label"]') ?? link
     expect(getComputedStyle(label).fontSize).toBe(getComputedStyle(upload).fontSize)
@@ -159,7 +159,9 @@ describe('detail blocks layout', () => {
     const name = view.container.querySelector<HTMLElement>(
       '[data-slot="settings-row"] span.break-words'
     )!
-    const status = view.container.querySelector<HTMLElement>('[data-slot="status-indicator"]')!
+    const status = view.container.querySelector<HTMLElement>(
+      '[data-slot="settings-row"] [data-slot="status-indicator"]'
+    )!
     expect(getComputedStyle(name).fontSize).toBe('14px')
     expect(Math.round(box(name).right)).toBe(Math.round(box(status).right))
     expect(view.container.textContent).toContain('or deploy this one')

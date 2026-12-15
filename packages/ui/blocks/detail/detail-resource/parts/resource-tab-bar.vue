@@ -18,7 +18,7 @@
 
 <template>
   <h1 class="sr-only">{{ heading }}</h1>
-  <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+  <div class="sticky top-0 z-10 bg-(--bg-canvas)">
     <PageTabs v-model="model">
       <Tabs.Trigger
         v-for="tab in tabs"

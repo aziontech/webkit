@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { type Component, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
+import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
 import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
 import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
@@ -25,6 +27,19 @@ import ServiceOverview from '../../../../blocks/detail/detail-resource/variants/
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const sampleResourceLike = {
+  name: 'analytics-app',
+  domain: 'analytics.example.com',
+  deploymentId: '1',
+  environment: 'Production',
+  status: 'Ready',
+  statusSeverity: 'success' as const,
+  createdAt: new Date(Date.UTC(2026, 10, 1)),
+  createdBy: 'Jane Doe',
+  framework: 'Astro',
+  frameworkIcon: 'az-color az-astro'
+}
 
 useToastRegion()
 
@@ -93,6 +108,7 @@ describe('detail/detail-resource', () => {
           name: 'acme-store',
           domain: 'store.example.com',
           deploymentId: '4410022',
+          deploymentHref: '/deployments/4410022',
           environment: 'Staging',
           status: 'Building',
           statusSeverity: 'info',
@@ -106,11 +122,15 @@ describe('detail/detail-resource', () => {
     expect(view.getByRole('link', { name: /Visit/ }).getAttribute('href')).toBe(
       'https://store.example.com'
     )
-    expect(view.getByRole('link', { name: '4410022' }).getAttribute('href')).toBe(
+    expect(view.getByRole('link', { name: /4410022/ }).getAttribute('href')).toBe(
       '/deployments/4410022'
     )
     expect(view.container.textContent).toContain('Astro')
-    expect(view.container.textContent).toContain('by Jane Doe')
+    const created = within(view.getByTestId('resource-detail__created'))
+    expect(created.getByText('Jane Doe')).toBeTruthy()
+    expect(created.getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-11-01T00:00:00.000Z'
+    )
     expect(view.container.textContent).not.toContain('analytics-app')
     await fireEvent.click(view.getByRole('button', { name: 'Connect Git repository' }))
     const connect = view.emitted('connect-repository') as [MouseEvent][]
@@ -158,6 +178,28 @@ describe('detail/detail-resource', () => {
   it('adds a custom domain from an IconButton', () => {
     const view = render(Service)
     expect(view.getByRole('button', { name: 'Add a custom domain' })).toBeTruthy()
+  })
+
+  it('shows who created the service and when, as a relative Timestamp', () => {
+    const view = render(Service)
+    const created = within(view.getByTestId('resource-detail__created'))
+    expect(created.getByText('Ethan Brooks')).toBeTruthy()
+    expect(created.getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-09-22T14:30:00.000Z'
+    )
+  })
+
+  it.each([
+    ['Application', Application, '2026-10-27T12:00:00.000Z'],
+    ['ApplicationBuild', ApplicationBuild, '2026-11-10T09:00:00.000Z'],
+    ['FirstDeploy', FirstDeploy, '2026-11-12T10:00:00.000Z']
+  ] as const)('%s shows Created as a relative Timestamp', (_name, page, iso) => {
+    const view = render(page)
+    const created = view.getAllByTestId('resource-detail__created')
+    const times = created.map((fact) =>
+      within(fact).getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')
+    )
+    expect(times).toContain(iso)
   })
 
   it('holds Visit back with a reason on a service still deploying or inactive', () => {
@@ -268,6 +310,86 @@ describe('detail-resource#ResourceVersions', () => {
   })
 })
 
+describe('detail-resource ResourceVersionsTable', () => {
+  const rows = [
+    {
+      id: 'V2',
+      name: 'V2',
+      state: 'ready',
+      description: 'Tune cache',
+      author: 'Jane Doe',
+      createdAt: '2026-11-02T10:00:00Z'
+    },
+    {
+      id: 'V1',
+      name: 'V1',
+      state: 'archived',
+      description: 'First',
+      author: 'Sam Lee',
+      createdAt: '2026-11-01T10:00:00Z'
+    }
+  ]
+  const menuRow = (name: string) =>
+    waitFor(() => {
+      const row = Array.from(
+        document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+      ).find((item) => item.textContent?.includes(name))
+      if (!row) throw new Error(`No ${name} menu row`)
+      return row
+    })
+
+  it('renders the versions it is given, filters them and hides a column', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(view.getAllByRole('row')).toHaveLength(3)
+    expect(view.container.textContent).not.toContain('ANWDC7RA')
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter versions' }), 'First{Enter}')
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
+    expect(view.container.querySelector('table')?.textContent).toContain('First')
+    await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    await fireEvent.click(await menuRow('Description'))
+    await waitFor(() =>
+      expect(view.container.querySelector('table')?.textContent).not.toContain('First')
+    )
+  })
+
+  it('links each name with versionHref, a button when openable, text otherwise', async () => {
+    const linked = render(ResourceVersionsTable, {
+      props: { versions: rows, versionHref: (version: { id: string }) => `/v/${version.id}` }
+    })
+    expect(linked.getByRole('link', { name: /V2/ }).getAttribute('href')).toBe('/v/V2')
+    linked.unmount()
+    const plain = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(plain.queryByRole('link', { name: /V2/ })).toBeNull()
+    expect(plain.queryByRole('button', { name: 'V2' })).toBeNull()
+    expect(plain.getByText('V2')).toBeTruthy()
+    plain.unmount()
+    const opened: [Event, { id: string }][] = []
+    const button = render(ResourceVersionsTable, {
+      props: {
+        versions: rows,
+        openable: true,
+        onOpen: (event: Event, version: { id: string }) => opened.push([event, version])
+      }
+    })
+    const name = button.getByRole('button', { name: 'V2' })
+    expect(name.tagName).toBe('BUTTON')
+    await fireEvent.click(name)
+    expect(opened[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(opened[0]?.[1].id).toBe('V2')
+  })
+
+  it('emits deploy from the row menu and refresh from the toolbar', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+    await fireEvent.click(view.getAllByRole('button', { name: 'Version actions' })[0]!)
+    await fireEvent.click(await menuRow('Deploy'))
+    const [[, version]] = view.emitted('deploy') as [[Event, { id: string }]]
+    expect(version.id).toBe('V2')
+  })
+})
+
 describe('detail-resource#Policy', () => {
   it('reads Last modified from the sample clock, so a prerendered page hydrates the same text', () => {
     const modified = () => screen.getByText(/by Ethan Brooks/).textContent?.trim()
@@ -323,9 +445,13 @@ describe('detail-resource ApplicationBuildPage requests', () => {
   it('has the build form emit save with the DOM event first and the settings second', async () => {
     const form = {
       productionBranch: 'main',
+      productionBranchMatch: 'is' as const,
       previewBranch: 'develop',
-      buildCommand: 'platform build',
-      deployCommand: 'platform deploy --local'
+      previewBranchMatch: 'is' as const,
+      buildCommand: '',
+      buildCommandOverride: false,
+      deployCommand: '',
+      deployCommandOverride: false
     }
     const view = render(ApplicationBuildForm, {
       props: { form, repository: 'acme/storefront', dirty: true, saving: false }
@@ -391,6 +517,39 @@ describe('detail-resource Disconnect', () => {
   })
 })
 
+describe('detail-resource build settings', () => {
+  it('keeps a command on its default until Override enables the field', async () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const field = view.getByRole('textbox', { name: 'Build command' }) as HTMLInputElement
+    expect(field.disabled).toBe(true)
+    expect(field.value).toBe('')
+    expect(field.placeholder).toBe('platform build')
+    const override = view.getByRole('switch', { name: 'Override the build command' })
+    expect(override).toHaveAttribute('aria-checked', 'false')
+    await fireEvent.click(override)
+    expect(override).toHaveAttribute('aria-checked', 'true')
+    await waitFor(() => expect(field.disabled).toBe(false))
+    await fireEvent.update(field, 'npm run build')
+    expect(field.value).toBe('npm run build')
+    expect(view.getByText('You have unsaved changes.')).toBeTruthy()
+  })
+
+  it('pairs each branch with its match rule in one group', () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    for (const name of ['Production branch', 'Preview branch']) {
+      const field = view.getByRole('textbox', { name }) as HTMLInputElement
+      const group = field.closest('[role="group"]') as HTMLElement
+      expect(group).toBeTruthy()
+      expect(
+        within(group).getByRole('combobox', { name: `${name}: how a branch matches` })
+      ).toHaveTextContent('Branch is')
+    }
+    expect(
+      (view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement).value
+    ).toBe('main')
+  })
+})
+
 describe('detail-resource drop hint', () => {
   it('offers drag and drop only on a fine pointer, never on a phone', () => {
     const { container } = render(DetailsPage)
@@ -405,27 +564,13 @@ describe('detail-resource drop hint', () => {
   })
 })
 
-describe('detail-resource#Loading, Error and NotFound', () => {
-  it('draws a busy skeleton while the resource loads', () => {
-    const view = render(DetailsPage, { props: { loading: true } })
-    const status = view
-      .getAllByRole('status')
-      .find((region) => region.getAttribute('aria-busy') === 'true')
-    expect(status).toBeTruthy()
-    expect(status?.textContent).toContain('Loading the resource.')
-    expect(view.queryByRole('link', { name: /Visit/ })).toBeNull()
-  })
-
-  it('shows the error with Retry and emits retry', async () => {
-    const view = render(DetailsPage, { props: { error: 'Could not load.' } })
-    expect(view.getByText('Could not load.')).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
-    expect(view.emitted('retry')).toHaveLength(1)
-  })
-
-  it('renders the not-found heading', () => {
+describe('detail-resource#NotFound', () => {
+  it('names the missing resource in the h1 and the 404 state', () => {
     render(inConsoleLayout(ResourceNotFound))
-    expect(screen.getByRole('heading', { level: 1, name: 'Resource not found' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'checkout-api' })).toBeTruthy()
+    const state = screen.getByTestId('resource-error-state')
+    expect(state.dataset['type']).toBe('not-found')
+    expect(state.textContent).toContain("Couldn't find checkout-api")
   })
 
   it('points the trail and View resources at resourcesHref', async () => {
@@ -503,7 +648,6 @@ describe('useTopologyStaging deploy', () => {
         bound: {},
         name: 'acme-store',
         toastId: 'staging-test',
-        dismissOnLeave: true,
         onEdit: () => undefined,
         request
       })
@@ -553,13 +697,13 @@ describe('useTopologyStaging deploy', () => {
     expect(staging.stagedCount.value).toBe(1)
     expect(await screen.findByText("Couldn't deploy acme-store.", {}, wait)).toBeTruthy()
     expect(screen.getByText('Quota reached')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Redeploy' })).toBeTruthy()
     scope.stop()
   })
 })
 
 describe('detail-resource controls report to the parent', () => {
-  it('reads the version states from the catalog and reports Add version', async () => {
+  it('reads the version states from the catalog and reports New version', async () => {
     const view = render(ApplicationVersionsTab, {
       props: {
         versions: [
@@ -584,33 +728,19 @@ describe('detail-resource controls report to the parent', () => {
     })
     expect(view.getByText('Live now')).toBeTruthy()
     expect(view.getByText('Unsaved')).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Add version' }))
+    await fireEvent.click(view.getByRole('button', { name: 'New version' }))
     expect(view.emitted<unknown[]>('add-version')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
-  })
-
-  it('reports Filter, Refresh, Columns and the row actions of the versions table', async () => {
-    const view = render(ResourceVersionsTable)
-    await fireEvent.click(view.getByRole('button', { name: 'Filter' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
-    expect(view.emitted('filter')).toHaveLength(1)
-    expect(view.emitted('refresh')).toHaveLength(1)
-    expect(view.emitted('columns')).toHaveLength(1)
-    await fireEvent.click(
-      view.getAllByRole('button', { name: 'Version actions' })[0] as HTMLElement
-    )
-    await fireEvent.click(await screen.findByRole('menuitem', { name: 'Open configuration' }))
-    const action = view.emitted<unknown[]>('row-action')?.[0]
-    expect(action?.[1]).toMatchObject({ value: 'open', version: { id: 'ANWDC7RA' } })
   })
 
   it('emits Save with the settings and keeps the save bar until the parent finishes saving', async () => {
     const view = render(ResourceBuildPage)
+    await fireEvent.click(view.getByRole('switch', { name: 'Override the build command' }))
     const command = view.getByRole('textbox', { name: 'Build command' })
+    await waitFor(() => expect(command).not.toBeDisabled())
     await fireEvent.update(command, 'npm run build')
     await fireEvent.click(await view.findByRole('button', { name: /^Save/ }))
     const saved = view.emitted<unknown[]>('save')?.[0]
-    expect(saved?.[1]).toMatchObject({ buildCommand: 'npm run build' })
+    expect(saved?.[1]).toMatchObject({ buildCommand: 'npm run build', buildCommandOverride: true })
     await view.rerender({ saving: true })
     await view.rerender({ saving: false })
     await waitFor(() => expect(view.queryByRole('button', { name: /^Save/ })).toBeNull())
@@ -636,7 +766,7 @@ describe('detail-resource controls report to the parent', () => {
     })
     expect(view.getByText('777')).toBeTruthy()
     expect(view.getByText('www.example.com')).toBeTruthy()
-    expect(view.getByText(/by Jane Doe/)).toBeTruthy()
+    expect(within(view.getByTestId('resource-detail__created')).getByText('Jane Doe')).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Add a custom domain' }))
     expect(view.emitted<unknown[]>('add-domain')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
@@ -657,5 +787,127 @@ describe('detail-resource controls report to the parent', () => {
     )
     expect(hint.querySelector('code')?.textContent).toBe('platform deploy')
     expect(hint.textContent).toContain('drop a folder here, or connect Git.')
+  })
+})
+
+describe('detail-resource DeployAction', () => {
+  it('reads Deploy by default and takes the label the version policy needs', async () => {
+    const view = render(DeployAction)
+    expect(view.getByRole('button', { name: 'Deploy' })).toBeTruthy()
+    await view.rerender({ label: 'Build and deploy' })
+    await fireEvent.click(view.getByRole('button', { name: 'Build and deploy' }))
+    expect(view.emitted<unknown[]>('deploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+})
+
+describe('detail-resource loading and errors', () => {
+  it('shows the resource page wire while loading, never the sample', () => {
+    const view = render(DetailsPage, { props: { loading: true, error: 'ignored' } })
+    const status = view.getByTestId('resource-page-skeleton')
+    expect(status).not.toHaveAttribute('aria-live')
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    expect(status).toHaveAttribute('data-block', 'detail/detail-resource')
+    expect(status.textContent).toContain('Loading the resource.')
+    expect(view.queryByTestId('resource-error-state')).toBeNull()
+    expect(view.queryByRole('tab')).toBeNull()
+  })
+
+  it('renders the permission state with the request ID for a 403', () => {
+    const view = render(DetailsPage, {
+      props: { error: { status: 403, requestId: 'req_42' } }
+    })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['type']).toBe('permission')
+    expect(state.textContent).toContain("You don't have access to this resource")
+    expect(state.textContent).toContain('req_42')
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('renders not found for a 404', () => {
+    const view = render(DetailsPage, { props: { error: { status: 404 } } })
+    expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
+    expect(view.container.textContent).toContain("Couldn't find this resource")
+  })
+
+  it('renders any other failure with Retry, emitted as retry', async () => {
+    const view = render(DetailsPage, { props: { error: 'The service is unavailable.' } })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['type']).toBe('generic')
+    expect(state.textContent).toContain('The service is unavailable.')
+    expect(view.queryByText(/ID/)).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    const [[event]] = view.emitted('retry') as [[MouseEvent]]
+    expect(event).toBeInstanceOf(MouseEvent)
+  })
+})
+
+describe('detail-resource fail by status', () => {
+  it('links View resources on a 404 to resourcesHref', () => {
+    const view = render(DetailsPage, {
+      props: { error: { status: 404 }, resourcesHref: '/app/resources' }
+    })
+    expect(view.getByRole('link', { name: 'View resources' }).getAttribute('href')).toBe(
+      '/app/resources'
+    )
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('names the resource it asked for in the error title', () => {
+    const view = render(DetailsPage, {
+      props: { error: { status: 500 }, resource: { ...sampleResourceLike, name: 'acme-store' } }
+    })
+    expect(view.getByTestId('resource-error-state').textContent).toContain(
+      "Couldn't load acme-store"
+    )
+  })
+})
+
+describe('detail-resource labels on the new parts', () => {
+  it('rewords the error state through labels', () => {
+    const view = render(DetailsPage, {
+      props: {
+        error: { status: 403 },
+        labels: {
+          errorPermissionTitle: (name: string) => `Sem acesso a ${name}`,
+          thisResource: 'este recurso'
+        }
+      }
+    })
+    expect(view.getByTestId('resource-error-state').textContent).toContain(
+      'Sem acesso a este recurso'
+    )
+  })
+
+  it('rewords the versions controls through labels', () => {
+    const view = render(ResourceVersionsTable, {
+      props: {
+        labels: {
+          refresh: 'Atualizar',
+          downloadCsv: 'Baixar CSV',
+          filterVersions: 'Filtrar versões'
+        }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Atualizar' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Baixar CSV' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar versões' })).toBeTruthy()
+  })
+
+  it('rewords the build rows through labels', () => {
+    const view = render(ResourceBuildPage, {
+      props: {
+        connected: true,
+        labels: {
+          override: 'Substituir',
+          overrideBuildCommand: 'Substituir o comando de build',
+          connectedWith: (account: string) => `Conectado com ${account}`,
+          branchIs: 'Branch é'
+        }
+      }
+    })
+    expect(view.getByRole('switch', { name: 'Substituir o comando de build' })).toBeTruthy()
+    expect(view.getAllByText('Substituir').length).toBeGreaterThan(0)
+    expect(view.getByText('Conectado com acme')).toBeTruthy()
+    expect(view.getAllByText('Branch é').length).toBeGreaterThan(0)
   })
 })

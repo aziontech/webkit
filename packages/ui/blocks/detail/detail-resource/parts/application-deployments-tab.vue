@@ -37,11 +37,12 @@
   const props = withDefaults(defineProps<ApplicationDeploymentsTabProps>(), { labels: () => ({}) })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const empty = computed<boolean>(() => props.deployments.length === 0)
 
   const deploymentColumns = computed<TableColumn[]>(() => [
     { accessorKey: 'id', header: copy.value.deployment, principal: true, hideable: false },
-    { accessorKey: 'version', header: copy.value.version },
-    { accessorKey: 'environment', header: copy.value.environment },
+    { accessorKey: 'version', header: copy.value.version, minWidth: 96 },
+    { accessorKey: 'environment', header: copy.value.environment, minWidth: 104 },
     { accessorKey: 'status', header: copy.value.status, minWidth: 104 },
     { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
   ])
@@ -49,13 +50,17 @@
 
 <template>
   <section
-    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
     <Subheader
       :title="copy.deployments"
       size="small"
     />
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           :data="deployments"

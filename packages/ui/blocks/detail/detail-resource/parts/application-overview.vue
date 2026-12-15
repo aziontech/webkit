@@ -1,15 +1,16 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { application as sampleApplication, applicationFacts } from '../sample'
+  import SummaryCreated from './summary-created.vue'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
   /** The application the page shows. */
@@ -22,6 +23,8 @@
     deployment: string
     /** The active version. */
     version: string
+    /** The link of that deployment; left out, the deployment's console path. */
+    deploymentHref?: string
   }
 
   export interface ApplicationOverviewProps {
@@ -50,9 +53,6 @@
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
     [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
   ])
-
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 </script>
 
 <template>
@@ -73,56 +73,53 @@
           :container="false"
         />
 
-        <dl
-          class="m-0 grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) p-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
-        >
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">{{ copy.deployment }}</dt>
-            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Link
-                :label="current.deployment"
-                :href="`/deployments/${current.deployment}`"
-                size="small"
-              />
-              <Tag
-                :label="copy.production"
-                severity="neutral"
-                size="small"
-                class="shrink-0"
-              />
-            </dd>
-          </div>
-          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">{{ copy.status }}</dt>
-            <dd class="m-0 flex min-h-7 items-center">
-              <StatusIndicator
-                severity="success"
-                :label="copy.ready"
-              />
-            </dd>
-          </div>
-          <div
+        <SummaryFacts>
+          <SummaryFact
+            :label="copy.deployment"
+            class="lg:col-span-2"
+          >
+            <TableCellLink
+              :label="current.deployment"
+              :href="current.deploymentHref || `/deployments/${current.deployment}`"
+              :destination="copy.deployments"
+            />
+            <Tag
+              :label="copy.production"
+              severity="neutral"
+              size="small"
+              class="shrink-0"
+            />
+          </SummaryFact>
+          <SummaryFact
+            :label="copy.status"
+            value-class=""
+            class="lg:col-span-2"
+          >
+            <StatusIndicator
+              severity="success"
+              :label="copy.ready"
+            />
+          </SummaryFact>
+          <SummaryFact
             v-for="fact in facts"
             :key="fact.label"
-            class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2"
+            :label="fact.label"
+            class="lg:col-span-2"
           >
-            <dt class="text-label-sm text-(--text-muted)">{{ fact.label }}</dt>
-            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <Avatar
-                v-if="fact.author"
-                :label="fact.author"
-                size="small"
-              />
-              <span
-                class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
-                :data-code="fact.code || null"
-                >{{
-                  fact.createdAt ? copy.byline(ago(fact.createdAt), fact.author ?? '') : fact.value
-                }}</span
-              >
-            </dd>
-          </div>
-        </dl>
+            <SummaryCreated
+              v-if="fact.createdAt"
+              :by="fact.author ?? ''"
+              :by-avatar="fact.authorAvatar"
+              :at="fact.createdAt"
+            />
+            <span
+              v-else
+              class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
+              :data-code="fact.code || null"
+              >{{ fact.value }}</span
+            >
+          </SummaryFact>
+        </SummaryFacts>
 
         <div
           class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"

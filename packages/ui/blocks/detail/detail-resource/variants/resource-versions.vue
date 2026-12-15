@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { computed, onScopeDispose, ref } from 'vue'
 
@@ -12,17 +11,10 @@
   import { type ResourceVersionRow, resourceVersions, sampleNow, sampleResource } from '../sample'
 
   const emit = defineEmits<{
-    /** Add version was pressed. */
+    /** New version was pressed. */
     'add-version': [event: MouseEvent]
-    /** Filter was pressed on the versions table. */
-    filter: [event: MouseEvent]
-    /** Columns was pressed on the versions table. */
-    columns: [event: MouseEvent]
-    /** An action of a version row menu was picked. */
-    'row-action': [
-      event: MouseEvent | KeyboardEvent,
-      payload: { value: DropdownMenuItemValue; version: ResourceVersionRow }
-    ]
+    /** Deploy was picked on a version row. */
+    deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
   }>()
 
   const tabs = resourceTabsOf(RESOURCE_COPY)
@@ -45,9 +37,9 @@
   <ConfigProvider
     data-block="detail/detail-resource"
     :now="sampleNow"
-    class="min-h-0 flex-1"
+    class="flex min-h-0 flex-1 flex-col"
   >
-    <div class="flex h-full min-h-0 flex-col">
+    <div class="flex min-h-0 flex-1 flex-col">
       <ResourceTabBar
         v-model="activeTab"
         :heading="sampleResource.name"
@@ -58,9 +50,9 @@
         v-if="activeTab === 'versions'"
         class="relative flex min-h-0 flex-1 flex-col"
       >
-        <section class="min-h-0 flex-1">
-          <div class="flex min-h-full flex-col">
-            <div class="layout-column layout-boundary flex min-w-0 flex-col">
+        <section class="flex min-h-0 flex-1 flex-col">
+          <div class="flex min-h-full flex-1 flex-col">
+            <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
               <PageHeader
                 title="Versions"
                 description="Each version is an isolated snapshot of this resource's configuration. Open one to view it, or deploy a Ready version."
@@ -69,7 +61,7 @@
               >
                 <template #actions>
                   <Button
-                    label="Add version"
+                    label="New version"
                     icon="az az-plus"
                     variant="outline"
                     size="medium"
@@ -81,11 +73,10 @@
               <ResourceVersionsTable
                 :versions="resourceVersions"
                 :loading="loading"
-                export-filename="analytics-app-versions.csv"
+                export-name="analytics-app-versions.csv"
+                :version-href="(version) => `/resources/analytics-app/versions/${version.id}`"
                 @refresh="refresh"
-                @filter="(event) => emit('filter', event)"
-                @columns="(event) => emit('columns', event)"
-                @row-action="(event, payload) => emit('row-action', event, payload)"
+                @deploy="(event, version) => emit('deploy', event, version)"
               />
             </div>
           </div>

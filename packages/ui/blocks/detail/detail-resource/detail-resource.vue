@@ -2,11 +2,13 @@
   import Button from '@aziontech/ui/button'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed } from 'vue'
 
+  import ResourceErrorState from './parts/resource-error-state.vue'
   import ResourceGetStarted from './parts/resource-get-started.vue'
-  import ResourceLoadState from './parts/resource-load-state.vue'
+  import ResourcePageSkeleton from './parts/resource-page-skeleton.vue'
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
@@ -22,8 +24,10 @@
     name: string
     /** The live address, without the scheme; Visit and both address links open it. */
     domain: string
-    /** The deployment that serves the address, linked to its page; empty when it was never deployed, which shows the Not deployed yet state. */
+    /** The deployment that serves the address; empty when it was never deployed, which shows the Not deployed yet state. */
     deploymentId: string
+    /** The link of that deployment's page, from the app; empty shows the ID as text. */
+    deploymentHref?: string
     /** The environment of that deployment, shown as a tag. */
     environment: string
     /** The status label. */
@@ -34,6 +38,8 @@
     createdAt: Date
     /** Who created it, shown with an avatar. */
     createdBy: string
+    /** The creator's photo URL; empty shows the initials. */
+    createdByAvatar?: string
     /** The framework preset label. */
     framework: string
     /** The framework icon class, a colored icon such as az-color az-nextjs. */
@@ -55,10 +61,12 @@
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
-    /** The resource is loading; with no resource yet, the page draws its skeleton. */
+    /** True while the resource loads; with no resource yet, the resource page wire stands in for the page. */
     loading?: boolean
-    /** The message the failed state shows, with Retry; empty when the load did not fail. */
-    error?: string
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. Empty when the load did not fail. */
+    error?: ResourceErrorInput
+    /** The address of the resources list the not-found state links back to. */
+    resourcesHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ResourceDetailLabels
   }
@@ -67,6 +75,7 @@
     resource: undefined,
     loading: false,
     error: '',
+    resourcesHref: '/resources',
     labels: () => ({})
   })
 
@@ -83,18 +92,12 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const blocked = computed(() => props.error !== '' || (props.loading && !props.resource))
+  const skeleton = computed(() => props.loading && !props.resource)
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
-  const heading = computed(
-    () => props.resource?.name ?? (blocked.value ? copy.value.resource : resource.value.name)
-  )
-
-  const { formatRelativeTime } = useLocale()
-  const created = computed(() =>
-    copy.value.byline(formatRelativeTime(resource.value.createdAt), resource.value.createdBy)
-  )
 
   const resourceTabs = computed(() => resourceTabsOf(copy.value))
+  const { enterFrom } = useEnterFrom(() => resourceTabs.value.map((tab) => tab.value), activeTab)
+
   const tabLabel = computed(
     () => resourceTabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
@@ -105,92 +108,100 @@
     data-block="detail/detail-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
-    <ResourceTabBar
-      v-model="activeTab"
-      :heading="heading"
-      :tabs="resourceTabs"
+    <ResourcePageSkeleton
+      v-if="skeleton"
+      :label="copy.loadingResource"
     />
+    <ResourceErrorState
+      v-else-if="error"
+      :error="error"
+      :name="props.resource?.name ?? ''"
+      :resources-href="resourcesHref"
+      :labels="labels"
+      @retry="(event) => emit('retry', event)"
+    />
+    <template v-else>
+      <ResourceTabBar
+        v-model="activeTab"
+        :heading="resource.name"
+        :tabs="resourceTabs"
+      />
 
-    <Transition
-      mode="out-in"
-      enter-active-class="animate-content-enter motion-reduce:animate-none"
-    >
-      <div
-        v-if="blocked"
-        :key="error ? 'error' : 'loading'"
-        class="relative flex min-h-0 flex-1 flex-col"
+      <Transition
+        mode="out-in"
+        enter-active-class="
+        data-[enter-from=end]:animate-content-enter-from-end
+        data-[enter-from=start]:animate-content-enter-from-start
+        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+      "
       >
-        <ResourceLoadState
-          :error="error"
-          :labels="labels"
-          @retry="(event) => emit('retry', event)"
-        />
-      </div>
-      <div
-        v-else-if="activeTab === 'overview'"
-        class="relative flex min-h-0 flex-1 flex-col"
-      >
-        <section class="min-h-0 flex-1">
-          <div class="flex min-h-full flex-col">
-            <div class="layout-column layout-boundary flex min-w-0 flex-col">
-              <section
-                class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
-              >
-                <ResourceSummaryCard
-                  :resource="resource"
-                  :created="created"
-                  :labels="labels"
-                  @action="(event, value) => emit('resource-action', event, value)"
+        <div
+          v-if="activeTab === 'overview'"
+          :data-enter-from="enterFrom ?? undefined"
+          class="relative flex min-h-0 flex-1 flex-col"
+        >
+          <section class="min-h-0 flex-1">
+            <div class="flex min-h-full flex-col">
+              <div class="layout-column layout-boundary flex min-w-0 flex-col">
+                <section
+                  class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
                 >
-                  <template #source>
-                    <Button
-                      variant="link"
-                      :label="copy.connectRepository"
-                      @click="(event: MouseEvent) => emit('connect-repository', event)"
-                    />
-                  </template>
-                  <p
-                    class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
+                  <ResourceSummaryCard
+                    :resource="resource"
+                    :labels="labels"
+                    @action="(event, value) => emit('resource-action', event, value)"
                   >
-                    <template
-                      v-for="(segment, index) in hintSegments(copy.deployHint)"
-                      :key="index"
-                    >
-                      <span
-                        v-if="segment.slot === 'drop'"
-                        class="hidden pointer-fine:inline"
-                        >{{ copy.deployHintDrop }}</span
-                      >
-                      <code
-                        v-else-if="segment.slot === 'command'"
-                        class="text-body-code-sm text-(--text-default)"
-                        >platform deploy</code
-                      >
-                      <template v-else>{{ segment.text }}</template>
+                    <template #source>
+                      <Button
+                        variant="link"
+                        :label="copy.connectRepository"
+                        @click="(event: MouseEvent) => emit('connect-repository', event)"
+                      />
                     </template>
-                  </p>
-                </ResourceSummaryCard>
+                    <p
+                      class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
+                    >
+                      <template
+                        v-for="(segment, index) in hintSegments(copy.deployHint)"
+                        :key="index"
+                      >
+                        <span
+                          v-if="segment.slot === 'drop'"
+                          class="hidden pointer-fine:inline"
+                          >{{ copy.deployHintDrop }}</span
+                        >
+                        <code
+                          v-else-if="segment.slot === 'command'"
+                          class="text-body-code-sm text-(--text-default)"
+                          >platform deploy</code
+                        >
+                        <template v-else>{{ segment.text }}</template>
+                      </template>
+                    </p>
+                  </ResourceSummaryCard>
 
-                <ResourceGetStarted
-                  :name="resource.name"
-                  :labels="labels"
-                />
-              </section>
+                  <ResourceGetStarted
+                    :name="resource.name"
+                    :labels="labels"
+                  />
+                </section>
+              </div>
             </div>
-          </div>
-        </section>
-      </div>
-      <div
-        v-else
-        :key="activeTab"
-        class="relative flex min-h-0 flex-1 flex-col"
-      >
-        <TabRouteEmpty
-          :label="tabLabel"
-          :href="`/resources/${resource.name}?tab=${activeTab}`"
-          :labels="labels"
-        />
-      </div>
-    </Transition>
+          </section>
+        </div>
+        <div
+          v-else
+          :key="activeTab"
+          :data-enter-from="enterFrom ?? undefined"
+          class="relative flex min-h-0 flex-1 flex-col"
+        >
+          <TabRouteEmpty
+            :label="tabLabel"
+            :href="`/resources/${resource.name}?tab=${activeTab}`"
+            :labels="labels"
+          />
+        </div>
+      </Transition>
+    </template>
   </div>
 </template>

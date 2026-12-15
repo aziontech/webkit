@@ -3,8 +3,8 @@ import type {
   FlowDiagramNodeData,
   FlowDiagramNodeField
 } from '@aziontech/ui/flow-diagram-root'
-import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref } from 'vue'
+import { type AsyncRunMessage, useAsyncRun } from '@aziontech/ui/use-async-run'
+import { computed, type ComputedRef, reactive, readonly, type Ref, ref } from 'vue'
 
 import { RESOURCE_COPY, type ResourceCopy } from './resource-copy'
 
@@ -47,10 +47,8 @@ export interface UseTopologyStagingOptions {
   bound: Record<string, string>
   /** The name of what is deployed, used in the toasts. */
   name: string
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
-  /** Dismisses the toast when the page is left. */
-  dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
   /** Sends the staged changes to the deployment API; the bindings apply and the live toast shows only once it resolves, and a rejection keeps them staged. */
@@ -123,38 +121,27 @@ function topologySlotNode(
   }
 }
 
-function announceLive(
+function liveMessage(
   copy: ResourceCopy,
   options: UseTopologyStagingOptions,
-  changes: number,
-  onEdit: () => void,
-  onRedeploy: () => void
-): void {
-  toast.success(copy.liveToast(options.name), {
-    id: options.toastId,
-    description: changes ? copy.topologyChangesLive(changes) : copy.liveActiveVersion,
-    duration: 0,
-    closable: true,
-    actions: [
-      { label: copy.edit, onClick: onEdit },
-      { label: copy.redeploy, onClick: onRedeploy }
-    ]
-  })
+  changes: unknown
+): AsyncRunMessage {
+  const count = typeof changes === 'number' ? changes : 0
+  return {
+    title: copy.liveToast(options.name),
+    description: count ? copy.topologyChangesLive(count) : copy.liveActiveVersion
+  }
 }
 
-function announceFailed(
+function failedMessage(
   copy: ResourceCopy,
   options: UseTopologyStagingOptions,
-  error: unknown,
-  onRetry: () => void
-): void {
-  toast.error(copy.deployFailedToast(options.name), {
-    id: options.toastId,
-    description: error instanceof Error && error.message ? error.message : copy.deployFailedHint,
-    duration: 0,
-    closable: true,
-    actions: [{ label: copy.retry, onClick: onRetry }]
-  })
+  error: unknown
+): AsyncRunMessage {
+  return {
+    title: copy.deployFailedToast(options.name),
+    description: error instanceof Error && error.message ? error.message : copy.deployFailedHint
+  }
 }
 
 function listStaged(
@@ -209,7 +196,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const stagedCount = computed(() => Object.keys(staged).length)
   const stagedNote = ref('')
   const deploying = ref(false)
-  let disposed = false
+  const { startRun } = useAsyncRun()
 
   const slotNode = (key: string): FlowDiagramNodeData =>
     topologySlotNode(copy, key, targetOf(targets, key), staged[key], deployed[key])
@@ -218,38 +205,40 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
 
   const { bind, unbind, createTarget } = stagingEdits(copy, targets, deployed, staged, stagedNote)
 
-  const editStaged = () => {
-    toast.dismiss(options.toastId)
-    options.onEdit()
-  }
-
-  const deploy = async () => {
-    if (deploying.value) return
+  const deploy = () => {
+    if (deploying.value) return Promise.resolve()
     deploying.value = true
     const changes = stagedChanges.value
-    toast.loading(copy.deployingToast(options.name), {
-      id: options.toastId,
-      description: copy.deployingToastDescription
+    return new Promise<void>((settle) => {
+      const work = async () => {
+        try {
+          await options.request(changes)
+          applyStaged(deployed, staged)
+          stagedNote.value = ''
+          return changes.length
+        } finally {
+          deploying.value = false
+          settle()
+        }
+      }
+      startRun(
+        {
+          id: options.toastId,
+          kind: 'deploy',
+          label: options.name,
+          running: {
+            title: copy.deployingToast(options.name),
+            description: copy.deployingToastDescription
+          },
+          success: (count) => liveMessage(copy, options, count),
+          failure: (error) => failedMessage(copy, options, error),
+          onEdit: options.onEdit,
+          onRestart: () => void deploy()
+        },
+        work
+      )
     })
-    try {
-      await options.request(changes)
-    } catch (error) {
-      if (disposed) return
-      deploying.value = false
-      announceFailed(copy, options, error, () => void deploy())
-      return
-    }
-    if (disposed) return
-    applyStaged(deployed, staged)
-    deploying.value = false
-    stagedNote.value = ''
-    announceLive(copy, options, changes.length, editStaged, () => void deploy())
   }
-
-  onScopeDispose(() => {
-    disposed = true
-    if (options.dismissOnLeave) toast.dismiss(options.toastId)
-  })
 
   return {
     stagedCount,

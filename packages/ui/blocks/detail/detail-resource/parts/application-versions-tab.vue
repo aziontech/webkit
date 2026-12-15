@@ -5,6 +5,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
@@ -41,11 +42,12 @@
   const props = withDefaults(defineProps<ApplicationVersionsTabProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
-    /** Add version was pressed. */
+    /** New version was pressed. */
     'add-version': [event: MouseEvent]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const empty = computed<boolean>(() => props.versions.length === 0)
 
   const versionColumns = computed<TableColumn[]>(() => [
     { accessorKey: 'name', header: copy.value.version, principal: true, hideable: false },
@@ -64,7 +66,8 @@
 
 <template>
   <section
-    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+    :data-empty="empty || undefined"
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
     <Subheader
       :title="copy.versions"
@@ -72,7 +75,7 @@
     >
       <template #actions>
         <Button
-          :label="copy.addVersion"
+          :label="copy.newVersion"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -80,7 +83,10 @@
         />
       </template>
     </Subheader>
-    <Card :padded="false">
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
       <template #default>
         <DataTable
           :data="versions"
@@ -95,18 +101,20 @@
           <template #cell-name="{ value }">
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <span class="truncate text-body-code-sm">{{ value }}</span>
-              <span
+              <Tag
                 v-if="value === latest"
-                class="shrink-0 text-body-sm text-(--text-muted)"
-                >{{ copy.latest }}</span
-              >
+                :label="copy.latest"
+                severity="info"
+                size="small"
+                icon="az az-circle-arrow-up"
+                class="shrink-0"
+              />
             </span>
           </template>
           <template #cell-state="{ value }">
-            <Tag
+            <StatusIndicator
               :label="versionLabel(value as ApplicationVersionState)"
               :severity="versionSeverity[value as ApplicationVersionState]"
-              size="small"
             />
           </template>
           <template #empty>

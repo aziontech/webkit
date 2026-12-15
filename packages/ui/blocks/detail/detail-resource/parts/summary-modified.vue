@@ -10,11 +10,16 @@
     at: string
     /** Who changed it. */
     by: string
+    /** Their photo URL; empty shows the initials. */
+    byAvatar?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<SummaryModifiedProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<SummaryModifiedProps>(), {
+    byAvatar: '',
+    labels: () => ({})
+  })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -25,6 +30,7 @@
 <template>
   <span class="truncate text-body-sm text-(--text-default)"> {{ copy.byline(ago, by) }} </span>
   <Avatar
+    :src="byAvatar"
     :alt="by"
     :label="by"
     size="small"
