@@ -1,6 +1,6 @@
 # Design guidelines for `@aziontech/ui`
 
-How to style components under `packages/ui/src/components/` using tokens from `@aziontech/theme`. The theme compiles tokens into CSS custom properties and utility classes; components consume those outputs — they do not redefine typography or raw visual values.
+How to style components under `packages/ui/src/components/` using tokens from `@aziontech/theme`. The theme compiles tokens into CSS custom properties and utility classes; components consume those outputs; they do not redefine typography or raw visual values.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ How to style components under `packages/ui/src/components/` using tokens from `@
 
 ### Tailwind v4 (CSS-first)
 
-`@aziontech/ui` targets **Tailwind v4 only**. `packages/theme/scripts/build-tokens.mjs` emits a single output — `packages/theme/dist/globals.{css,scss}` — and consumers import it directly:
+`@aziontech/ui` targets **Tailwind v4 only**. `packages/theme/scripts/build-tokens.mjs` emits a single output (`packages/theme/dist/globals.{css,scss}`) and consumers import it directly:
 
 ```css
 @import '@aziontech/theme/globals.css';
@@ -108,7 +108,7 @@ Inside `packages/ui/src/components/`, **never** set:
 
 Weight is part of the role: every role is regular (400) except `text-title-*` (medium 500) and `text-title-nested` (600). Never add a weight utility (`font-medium`, `font-semibold`, `font-normal`, `font-[600]`, `[font-weight:500]`) in a component, block, example or app page: when the text needs another weight, it needs another typography class. A `th`, `strong` or `b` that must not take the browser bold gets a typography class or `[font-weight:inherit]`. The `font-weight-raw` token check blocks it (`contributing/rules/styling.md` § The weight comes from the typography class).
 
-Font family, line height, letter spacing, and responsive font size live in `typography.js` and the generated `.text-*` classes. Pick the semantic class that matches the design; if none fits, add a new entry in `typography.js` and rebuild the theme — do not hardcode typography in the component.
+Font family, line height, letter spacing, and responsive font size live in `typography.js` and the generated `.text-*` classes. Pick the semantic class that matches the design; if none fits, add a new entry in `typography.js` and rebuild the theme; do not hardcode typography in the component.
 
 **Allowed:** a text colour for state (`text-(--text-muted)`, `text-(--text-default)`); emphasis inside a sentence is colour, never weight.
 
@@ -176,7 +176,7 @@ Breakpoint growth is baked into the CSS variables; you do not duplicate responsi
 | `spacing-xs`  | `--spacing-xs`  | `0.5rem`   | —                   |
 | `spacing-2xs` | `--spacing-2xs` | `0.25rem`  | —                   |
 
-If none of these fit the design, add a new entry in `spacing.js` and rebuild the theme — do not hardcode spacing in the component.
+If none of these fit the design, add a new entry in `spacing.js` and rebuild the theme; do not hardcode spacing in the component.
 
 ### Do not
 
@@ -184,7 +184,7 @@ If none of these fit the design, add a new entry in `spacing.js` and rebuild the
 - Use arbitrary pixel/rem values or Tailwind’s default scale (`p-4`, `gap-3`, `m-6`) in Azion UI components.
 - Use legacy `spacing-elements-*` names; map to `spacing-*` keys from `spacing.js`.
 
-Example from Button — horizontal padding and inner gap:
+Example from Button, horizontal padding and inner gap:
 
 ```js
 'px-(--spacing-md)' // size large
@@ -210,18 +210,18 @@ _payload_ is. `.layout-column` is the default; the others are all narrower:
 | `.layout-column-form-single` | Create (single column) | `--layout-measure-form-single` | 644px  | A single-column create form: one stack of fields, label over control (OD-1129-7) |
 | `.layout-column-content`     | Content                | `--layout-measure-content`     | 876px  | Prose columns — documentation, blog (capped by line length, not by payload)      |
 
-The marketing site is measured by two more tokens. `--layout-measure-site` (1388px) is the page's frame — the hero, every
+The marketing site is measured by two more tokens. `--layout-measure-site` (1388px) is the page's frame (the hero, every
 section, the docs home and the footer share it, which is the only reason the border-x running down
-the page is continuous — and `--layout-measure-site-header` (1620px) is the top bar's own column,
+the page is continuous), and `--layout-measure-site-header` (1620px) is the top bar's own column,
 one rung wider, since a bar's payload is chrome held apart at the two ends of the window rather than
 content read across it. `AppHeader variant="site"` is the one consumer of the header token. The page
 frame has its own column class, `.layout-column-site`, whose `min()` cap hands off from the measure to
-a window-less-boundary inset below it — so the frame stays inset on a phone, where a bare
+a window-less-boundary inset below it, so the frame stays inset on a phone, where a bare
 `max-w-(--layout-measure-site)` would land its rules on the window edges.
 
 Full-bleed is the **absence** of all six, never a `w-full`. The unit that picks a class is the **band**,
 not the file: a tab showing a table is measured as data even when the tab beside it is a form. Within one
-band the class is the same everywhere it must align — the scrolling body _and_ its sticky action bar — or
+band the class is the same everywhere it must align (the scrolling body _and_ its sticky action bar), or
 the footer's buttons drift right of the form they submit.
 
 **The boundary is not part of the measure.** `.layout-boundary` (all three insets) and
@@ -232,9 +232,9 @@ Rhythm is two steps and no more: `--layout-section-gap` between the sections of 
 `--layout-group-gap` between the parts inside one section. `.layout-section-start` /
 `.layout-group-start` are the margin form, for a band whose parent cannot carry a `gap`.
 
-Every layout token is a `var()` reference to `--spacing-*` / `--container-*` — never a literal length —
+Every layout token is a `var()` reference to `--spacing-*` / `--container-*`, never a literal length,
 which is what lets the layout scale inherit the spacing scale's breakpoints instead of restating them.
-Full catalog: **Foundations → Layout and devices** on the docs site.
+Full catalog: **Foundations > Layout and devices** on the docs site.
 
 ### Fixed content widths
 
@@ -250,7 +250,7 @@ Defined in `packages/theme/src/tokens/primitives/shape/container.js` (`3xs` … 
 
 ## Shapes (border radius)
 
-> Radii, border weights, and border colors combine into one visual language — bordered containers
+> Radii, border weights, and border colors combine into one visual language: bordered containers
 > and hairline rules. How to compose them (and the six roles a rule plays) is catalogued in
 > [`CONTAINERS.md`](./CONTAINERS.md).
 
@@ -291,7 +291,7 @@ Use **primitive shadow** variables from `packages/theme/src/tokens/primitives/ef
 shadow-(--shadow-sm) shadow-(--shadow-md) shadow-(--shadow-lg)
 ```
 
-Apply on the element that should cast elevation (panel shell, floating surface, popover). Pair with semantic surface tokens (`bg-(--bg-surface)`, borders) — shadows do not replace surface color.
+Apply on the element that should cast elevation (panel shell, floating surface, popover). Pair with semantic surface tokens (`bg-(--bg-surface)`, borders); shadows do not replace surface color.
 
 ### Scale
 
@@ -313,7 +313,7 @@ Reference: `packages/ui/src/components/overlay/panel/panel.vue` (`shadow-(--shad
 
 ### Do not
 
-- Use legacy theme vars such as `--card-shadow` in `packages/ui/src/components/` — they are legacy SCSS aliases, not the primitive scale.
+- Use legacy theme vars such as `--card-shadow` in `packages/ui/src/components/`: they are legacy SCSS aliases, not the primitive scale.
 - Hardcode `box-shadow` values or Tailwind default shadows (`shadow-md`, `shadow-lg` without `var(--shadow-*)`).
 - Use `rgb(...)` / `rgba(...)` / hex in component class strings for elevation.
 
@@ -360,7 +360,7 @@ The theme's base layer paints selected text with the brand tint behind the defau
 
 A loading placeholder (skeleton, image stand-in, lazy block) does **not** use a surface token. Surface tokens
 are opaque and tuned for one background, so a placeholder built from one is only legible on the surface it was
-picked against — `--bg-surface-overlay` (`#FAFAFA`) on a `--bg-surface` card (`#FFFFFF`) is a contrast ratio of
+picked against: `--bg-surface-overlay` (`#FAFAFA`) on a `--bg-surface` card (`#FFFFFF`) is a contrast ratio of
 **1.02**, effectively invisible. Use the placeholder pair instead:
 
 | Token                        | light                   | dark                    | Role                                               |
@@ -368,7 +368,7 @@ picked against — `--bg-surface-overlay` (`#FAFAFA`) on a `--bg-surface` card (
 | `--bg-placeholder`           | `#00000014` (8% black)  | `#FFFFFF1A` (10% white) | The fill that reserves the content's space.        |
 | `--bg-placeholder-highlight` | `#FFFFFF99` (60% white) | `#FFFFFF1A` (10% white) | The sweep that passes over the fill while loading. |
 
-Both are **translucent by design** — that is what makes one value per mode correct everywhere. The fill
+Both are **translucent by design**: that is what makes one value per mode correct everywhere. The fill
 composites over whatever sits behind it, so the same token holds its contrast on `--bg-canvas`, `--bg-surface`,
 `--bg-surface-raised` and `--bg-surface-overlay` alike (ratio `1.19`–`1.32` across all eight combinations)
 instead of being tuned for a single card color.
@@ -391,8 +391,8 @@ Reference: `skeleton.vue`. The sweep pairs with `--animate-shimmer` (see § Moti
 
 - Hardcode hex/rgb/hsl in component class strings.
 - Use Tailwind palette names (`bg-gray-500`, `text-violet-600`) in `packages/ui/src/components/`.
-- Use external/legacy color utilities (`text-color`, `surface-*`) in new Azion UI components — map to `var(--*)` tokens instead.
-- Build a loading placeholder from an opaque surface token (`--bg-surface-overlay`, `--bg-surface-raised`) — it only reads on the one surface it was picked against. Use `--bg-placeholder` / `--bg-placeholder-highlight`.
+- Use external/legacy color utilities (`text-color`, `surface-*`) in new Azion UI components; map to `var(--*)` tokens instead.
+- Build a loading placeholder from an opaque surface token (`--bg-surface-overlay`, `--bg-surface-raised`): it only reads on the one surface it was picked against. Use `--bg-placeholder` / `--bg-placeholder-highlight`.
 
 Reference: `button.vue` variants (`bg-(--secondary)`, `text-(--secondary-foreground)`, etc.).
 
@@ -400,16 +400,16 @@ Reference: `button.vue` variants (`bg-(--secondary)`, `text-(--secondary-foregro
 
 ## Checklist for new or updated components
 
-1. **Typography** — Pick a class from `typography.js`; no local font/line-height/letter-spacing.
-2. **Spacing** — `padding` / `margin` / `gap` via `p-(--spacing-*)`, `gap-(--spacing-*)`, `m-(--spacing-*)`, etc. from `spacing.js`.
-3. **Sizing** — `size-*` for equal width+height; `h-*` for height (theme scale from `size.js` / `height.js`).
-4. **Container** — A page band carries one of the layout container classes (§ Layout containers), never its own `max-w-*`. `max-w-(--container-<size>)` (`3xs` … `7xl` from `primitives/shape/container.js`) is only for fixed content: cards, modals, columns.
-5. **Radius** — `rounded-(--shape-*)`.
-6. **Shadow** — `shadow-(--shadow-*)` from `primitives/effects/shadow.js` when the surface elevates.
-7. **Color** — `bg-(--…)`, `text-(--…)`, `border-(--…)`.
-8. **Interactive states** — `::before` / `::after` ghost layers for `--bg-hover` / `--bg-active`; the `focus-ring`, `focus-ring-offset` or `focus-ring-inset` utility (never the long form); `duration-fast-02` + `ease-productive-*` (see § Interactive states).
-9. **Motion** — `duration` / `curve` from `animate.js` only; `data-state` overlays use a `presets/transitions.ts` module (see § Motion — reference: Drawer).
-10. **Examples** — Add or update examples under `packages/ui/examples/<name>/` for new states and sizes.
+1. **Typography**: pick a class from `typography.js`; no local font/line-height/letter-spacing.
+2. **Spacing**: `padding` / `margin` / `gap` via `p-(--spacing-*)`, `gap-(--spacing-*)`, `m-(--spacing-*)`, etc. from `spacing.js`.
+3. **Sizing**: `size-*` for equal width+height; `h-*` for height (theme scale from `size.js` / `height.js`).
+4. **Container**: a page band carries one of the layout container classes (§ Layout containers), never its own `max-w-*`. `max-w-(--container-<size>)` (`3xs` … `7xl` from `primitives/shape/container.js`) is only for fixed content: cards, modals, columns.
+5. **Radius**: `rounded-(--shape-*)`.
+6. **Shadow**: `shadow-(--shadow-*)` from `primitives/effects/shadow.js` when the surface elevates.
+7. **Color**: `bg-(--…)`, `text-(--…)`, `border-(--…)`.
+8. **Interactive states**: `::before` / `::after` ghost layers for `--bg-hover` / `--bg-active`; the `focus-ring`, `focus-ring-offset` or `focus-ring-inset` utility (never the long form); `duration-fast-02` + `ease-productive-*` (see § Interactive states).
+9. **Motion**: `duration` / `curve` from `animate.js` only; `data-state` overlays use a `presets/transitions.ts` module (see § Motion — reference: Drawer).
+10. **Examples**: add or update examples under `packages/ui/examples/<name>/` for new states and sizes.
 
 ---
 
@@ -440,11 +440,11 @@ Use **only** the named utilities below; they ship with `motion-safe` / `motion-r
 | `animate-status-pulse`                              | opacity pulse while a status is live                                | 2s · infinite                                                                 |
 | `animate-spin`                                      | one turn per second, the Spinner mark                               | 1s · `linear` infinite                                                        |
 
-**Stop within 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).** Motion that starts by itself, runs beside other content and only decorates must end on its own within 5 seconds, unless the component offers a pause control. Decorative loops use a `*-settle` utility, which runs a fixed number of times and rests on a still frame. The infinite utilities (`animate-spin`, `animate-status-pulse`, `animate-blink`, `animate-flow-dash`, `animate-shimmer`) are for loading and live status only — a spinner, a skeleton, a caret while text streams, a dot that shows a live tail is running — where the motion is the signal and stops when the state does.
+**Stop within 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).** Motion that starts by itself, runs beside other content and only decorates must end on its own within 5 seconds, unless the component offers a pause control. Decorative loops use a `*-settle` utility, which runs a fixed number of times and rests on a still frame. The infinite utilities (`animate-spin`, `animate-status-pulse`, `animate-blink`, `animate-flow-dash`, `animate-shimmer`) are for loading and live status only (a spinner, a skeleton, a caret while text streams, a dot that shows a live tail is running), where the motion is the signal and stops when the state does.
 
-`animate-shimmer` drives a gradient sweep and expects a `background-image` gradient plus `bg-[length:200%_100%]` — see § Loading placeholders for the canonical class string.
+`animate-shimmer` drives a gradient sweep and expects a `background-image` gradient plus `bg-[length:200%_100%]`; see § Loading placeholders for the canonical class string.
 
-`animate-flow-dash` animates an **SVG stroke** and expects a `stroke-dasharray` whose cycle **divides 24** (`4 4` = 8, `2 4` = 6, `8 4` = 12), because 24 is the keyframe's travel: the pattern lands exactly where it started and the loop has no visible seam. A cycle that does not divide 24 (`5 5` = 10) jumps on every repeat. Like `animate-shimmer` and `animate-spin` it is `linear` — an endlessly looping animation must not accelerate, or the seam between repeats becomes visible.
+`animate-flow-dash` animates an **SVG stroke** and expects a `stroke-dasharray` whose cycle **divides 24** (`4 4` = 8, `2 4` = 6, `8 4` = 12), because 24 is the keyframe's travel: the pattern lands exactly where it started and the loop has no visible seam. A cycle that does not divide 24 (`5 5` = 10) jumps on every repeat. Like `animate-shimmer` and `animate-spin` it is `linear`: an endlessly looping animation must not accelerate, or the seam between repeats becomes visible.
 
 ### Easing primitives — `primitives/animations/ease.js`
 
@@ -456,7 +456,7 @@ Generic curves for simple Tailwind transitions when no productive/expressive pai
 | `ease.out`    | `ease-out`       | Decelerating in (enter) |
 | `ease.in-out` | `ease-in-out`    | Symmetric state changes |
 
-Productive and expressive curves live in `animate.js` — see § Motion primitives below.
+Productive and expressive curves live in `animate.js`; see § Motion primitives below.
 
 ### Motion primitives — `primitives/animations/animate.js`
 
@@ -484,7 +484,7 @@ Productive and expressive curves live in `animate.js` — see § Motion primitiv
 | `expressive-entrance` | `ease-expressive-entrance` | Prominent surface entering (drawer panel open) |
 | `expressive-exit`     | `ease-expressive-exit`     | Prominent surface exiting (drawer panel close) |
 
-Named keyframe bundles in the same file (`popup-scale-in`, `popup-scale-out`, …) already pair these tokens — do not duplicate their duration/curve literals elsewhere.
+Named keyframe bundles in the same file (`popup-scale-in`, `popup-scale-out`, …) already pair these tokens; do not duplicate their duration/curve literals elsewhere.
 
 ### Motion — reference: Drawer (`presets/transitions.ts`)
 
@@ -492,11 +492,11 @@ Canonical pattern for **`data-state`** / open-close motion. Read values **only**
 
 **Reference:** `packages/ui/src/components/overlay/drawer/presets/transitions.ts`
 
-1. **Import primitives** — `import { curve, duration } from '…/animate.js'`.
-2. **Declare a preset map** — per target (`panel`, `overlay`, …) and phase (`open`, `close`), pick `duration[…]` + `curve[…]`.
-3. **Expose a style helper** — build inline `transition` for the active state (Tailwind cannot emit dynamic `duration-[…]` per `data-state`).
-4. **Keep transform/opacity in classes** — only timing goes inline; always add `motion-reduce:transition-none` (and `motion-reduce:transform-none` when transforming).
-5. **Defer unmount** — export the longest **close** duration in ms (see `DRAWER_EXIT_MS`) so the portal waits for exit motion to finish.
+1. **Import primitives**: `import { curve, duration } from '…/animate.js'`.
+2. **Declare a preset map**: per target (`panel`, `overlay`, …) and phase (`open`, `close`), pick `duration[…]` + `curve[…]`.
+3. **Expose a style helper**: build inline `transition` for the active state (Tailwind cannot emit dynamic `duration-[…]` per `data-state`).
+4. **Keep transform/opacity in classes**: only timing goes inline; always add `motion-reduce:transition-none` (and `motion-reduce:transform-none` when transforming).
+5. **Defer unmount**: export the longest **close** duration in ms (see `DRAWER_EXIT_MS`) so the portal waits for exit motion to finish.
 
 **Drawer preset map** (copy the shape for Dialog and the other overlays):
 
@@ -536,7 +536,7 @@ export const getDrawerTransitionStyle = (state: 'open' | 'closed', target: 'pane
 
 ### Interactive states (hover, active, focus-visible)
 
-Use semantic surface tokens from `theme/background.js` — never swap the root `background-color` on hover/active when the base fill must stay (brand buttons, tinted surfaces).
+Use semantic surface tokens from `theme/background.js`, never swap the root `background-color` on hover/active when the base fill must stay (brand buttons, tinted surfaces).
 
 | State             | Token          | How to apply                                           |
 | ----------------- | -------------- | ------------------------------------------------------ |
@@ -544,7 +544,7 @@ Use semantic surface tokens from `theme/background.js` — never swap the root `
 | **active**        | `--bg-active`  | `::after` ghost layer                                  |
 | **focus-visible** | `--ring-color` | a `focus-ring` utility on the interactive root (below) |
 
-**Ghost layers** — stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
+**Ghost layers**: stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
 
 ```html
 relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit]
@@ -554,7 +554,7 @@ hover:before:opacity-100 active:after:opacity-100 focus-ring focus-visible:ring-
 focus-visible:ring-offset-(--bg-canvas) disabled:before:hidden disabled:after:hidden
 ```
 
-**Focus ring and popup utilities** — the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
+**Focus ring and popup utilities**: the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
 
 | Utility             | Stands for                                                                           | Use on                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -568,7 +568,7 @@ A ring without `focus-visible:outline-none` (the browser's own outline stays) ke
 
 Set `before:transition-opacity` / `after:transition-opacity` on the pseudo-elements (not a blanket `transition-colors` on the root).
 
-**Timing** — `duration-fast-02` + `ease-productive-entrance` on both pseudo layers (§ Motion primitives). Same tokens as `popup-scale-out` / drawer overlay close.
+**Timing**: `duration-fast-02` + `ease-productive-entrance` on both pseudo layers (§ Motion primitives). Same tokens as `popup-scale-out` / drawer overlay close.
 
 ```html
 before:transition-opacity before:duration-fast-02 before:ease-productive-entrance
@@ -600,9 +600,9 @@ For `animate-popup-scale-in/out`, set `--popup-origin` per instance to match the
 
 ### Forbidden in animations
 
-- Custom `@keyframes` declared inside a component `.vue` — keyframes live in `primitives/animations/keyframes.js`.
-- Hardcoded durations (`duration-[180ms]`, `transition: opacity 200ms`) — use `duration` from `animate.js`, Tailwind `duration-*` utilities, or a `presets/transitions.ts` helper (Drawer pattern).
-- Inline easing (`ease-[cubic-bezier(...)]`) — use `curve` from `animate.js` or `ease-productive-*` / `ease-expressive-*` / `ease.in` · `ease.out` · `ease.in-out`.
+- Custom `@keyframes` declared inside a component `.vue`: keyframes live in `primitives/animations/keyframes.js`.
+- Hardcoded durations (`duration-[180ms]`, `transition: opacity 200ms`): use `duration` from `animate.js`, Tailwind `duration-*` utilities, or a `presets/transitions.ts` helper (Drawer pattern).
+- Inline easing (`ease-[cubic-bezier(...)]`): use `curve` from `animate.js` or `ease-productive-*` / `ease-expressive-*` / `ease.in` · `ease.out` · `ease.in-out`.
 - `data-state` / overlay motion without importing `duration` / `curve` from `animate.js` (no ad-hoc ms or bezier literals in `.vue` files).
 - Motion-bearing classes without a `motion-reduce:*` escape on the same class string.
 - Spinning / rotating decorative elements without `aria-hidden="true"`.
@@ -619,7 +619,7 @@ The `validate-tokens.mjs` PreToolUse hook enforces these at write time. If a hoo
 - **Typography:** `font-family`, `font-proto-mono`, `font-rubik`, `leading-*` (except `leading-none` on icons), `tracking-*`, `text-xs|sm|base|lg`, `text-(length:--text-*-font-size)` when a generated class exists.
 - **Spacing:** primitive `--spacing-1` … `--spacing-96`, legacy `spacing-elements-*`, arbitrary `p-4` / `gap-3` when a `spacing.js` token applies.
 - **Container:** Tailwind scale (`max-w-md`, `max-w-5xl`), arbitrary lengths (`max-w-[768px]`). Use `max-w-(--container-<size>)` only (`3xs` … `7xl` from `primitives/shape/container.js`).
-- **Page layout:** a hand-rolled page cap (`max-w-*` on a page root) instead of one of the six container types, a `w-full` standing in for full-bleed, a third rhythm step beside `--layout-section-gap` / `--layout-group-gap`, and a literal length in `semantic/layout.js` — every layout token is a `var()` reference to the spacing or container scale.
+- **Page layout:** a hand-rolled page cap (`max-w-*` on a page root) instead of one of the six container types, a `w-full` standing in for full-bleed, a third rhythm step beside `--layout-section-gap` / `--layout-group-gap`, and a literal length in `semantic/layout.js`; every layout token is a `var()` reference to the spacing or container scale.
 - **Shape:** `rounded-md`, `rounded-lg`, any numeric radius.
 - **Shadow:** legacy `--card-shadow` (SCSS alias), bare Tailwind `shadow-md` without `var(--shadow-*)`, HEX/RGB in elevation.
 - **Animations:** see § Animations § Forbidden in animations.

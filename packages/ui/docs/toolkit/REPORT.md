@@ -29,16 +29,16 @@ Markdown goes to **stdout**, progress and warnings to **stderr**, so a CI step c
 | `[patterns…]` | `.`        | ESLint file patterns to lint |
 
 Exit codes: `0` (clean, or `--fail-on never`), `1` (violations exist and `--fail-on any`),
-`2` (the run itself failed — ESLint could not be resolved/spawned, or no `.vue`/`.astro`
+`2` (the run itself failed: ESLint could not be resolved/spawned, or no `.vue`/`.astro`
 file was reached at all).
 
 ### The score counts clean files, not violations
 
 `score = clean UI files ÷ all UI files`, over `.vue` and `.astro`. A file with twenty
 findings weighs the same as a file with one, so the number moves when a **file is
-finished** — not when the cheapest findings across the repo are cleared. It is the same
+finished**, not when the cheapest findings across the repo are cleared. It is the same
 shape the `azion-console-kit` architecture report uses, so the two are comparable. A file
-that failed to parse (a fatal ESLint error) is never counted as clean either — it was
+that failed to parse (a fatal ESLint error) is never counted as clean either: it was
 never actually checked, so it cannot count as evidence of adoption. It is called out by
 name in the "Coverage" section instead.
 
@@ -46,12 +46,12 @@ name in the "Coverage" section instead.
 
 `collect()` also returns `keys`: a flat `"<relative-path>::<rule>"` list, one entry per
 occurrence (not deduplicated). This PR does not ship `--baseline`/`--update`/
-`--fail-on new` — only `never`/`any` — but the multiset shape means a later PR can add
+`--fail-on new` (only `never`/`any`), but the multiset shape means a later PR can add
 baseline diffing without changing what `collect()` returns.
 
 ### Why the shim
 
-The report spawns the project's own **`node_modules/.bin/eslint`** shim — not the ESLint
+The report spawns the project's own **`node_modules/.bin/eslint`** shim, not the ESLint
 Node API, and not `node node_modules/.../eslint/bin/eslint.js`. That is not the obvious
 choice, so here is the measurement behind it, taken on a pnpm + Astro consumer:
 
@@ -75,15 +75,15 @@ shim itself is missing (an unusual install layout).
 Every run ends with a coverage section, because a report that hides its own blind spots is
 worse than no report:
 
-- **`no-style-override` cannot run on `.astro`** — it needs vue-eslint-parser's template
+- **`no-style-override` cannot run on `.astro`**: it needs vue-eslint-parser's template
   visitor, which `astro-eslint-parser` does not provide. A restyled component inside an
   Astro file is invisible to this report.
 - **Raw HTML where an Azion UI component exists** (`<button>`, `<input>`, a hand-rolled
-  modal) is caught by no rule yet — `prefer-azion-ui-component` matches imports from a
+  modal) is caught by no rule yet; `prefer-azion-ui-component` matches imports from a
   foreign package, not markup.
-- **Files with a fatal parse error** are listed by path — they were never actually
+- **Files with a fatal parse error** are listed by path: they were never actually
   checked, and are excluded from `uiFilesClean`.
-- **An unresolved catalog disables the catalog-backed rules** — the report checks for
+- **An unresolved catalog disables the catalog-backed rules**: the report checks for
   this and leads with a warning, because otherwise "clean" and "blind" look identical.
 
 ## `azion-ui canary`
@@ -104,8 +104,8 @@ OK    azion-ui/no-hardcoded-color hardcoded-color.astro
 4 of 4 required canaries fired — the rules reach this project.
 ```
 
-The fixtures are written into `.azion-ui-canary/` under the project root — so the project's
-own flat config applies to them — and removed afterwards, even when the run fails or
+The fixtures are written into `.azion-ui-canary/` under the project root (so the project's
+own flat config applies to them) and removed afterwards, even when the run fails or
 throws.
 
 ### Why canary exists
@@ -124,9 +124,9 @@ working, which is why it should gate CI ahead of trusting anything `report` prin
 
 The `.astro` fixture is **required** whenever `astro-eslint-parser` and
 `eslint-plugin-astro` resolve from the project (meaning it lints `.astro` at all);
-otherwise it is reported as `SKIP`, naming the reason — visible, never silent. A red
+otherwise it is reported as `SKIP`, naming the reason: visible, never silent. A red
 canary (any `FAIL` line, exit code `1`) means the design-system rules are **not** reaching
-this project — fix the wiring (`azion-ui doctor` is the first stop) before trusting any
+this project; fix the wiring (`azion-ui doctor` is the first stop) before trusting any
 `azion-ui report` output.
 
 ## CLI contract summary
