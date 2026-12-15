@@ -44,7 +44,8 @@ follows the nearest container.
   scroll mode and marquees scroll sideways, inside their own box.
 - Ultra-wide screens add margin, not line length: the container classes above already cap every
   band, so never widen a page past its measure.
-- Touch targets are at least 24 × 24 px, and 44 × 44 px on a coarse pointer (`pointer-coarse:`);
+- Touch targets (the hit area, not the drawn size) are at least 24 × 24 px, and 44 × 44 px on a
+  coarse pointer (`pointer-coarse:`);
   nothing is revealed only on hover.
 
 ## Do

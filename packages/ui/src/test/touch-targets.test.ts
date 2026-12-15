@@ -17,6 +17,7 @@ import CliTerminalDefault from '../../examples/cli-terminal-section/default.vue'
 import ClientQuotesDefault from '../../examples/client-quotes-section/default.vue'
 import ClosingAudiences from '../../examples/closing-call-to-action-section/audiences.vue'
 import CodeBlockUnevenTabs from '../../examples/code-block/uneven-tabs.vue'
+import ColorSwatchPickerDefault from '../../examples/color-swatch-picker/default.vue'
 import CompetitorComparisonDefault from '../../examples/competitor-comparison-section/default.vue'
 import ConsoleMockupLibrary from '../../examples/console-mockup/library.vue'
 import ConsoleShowcaseDefault from '../../examples/console-showcase-section/default.vue'
@@ -31,6 +32,7 @@ import FooterDefault from '../../examples/footer/default.vue'
 import HighlightButtonSizes from '../../examples/highlight-button/sizes.vue'
 import HoverCardDefault from '../../examples/hover-card/default.vue'
 import InputDefault from '../../examples/input/default.vue'
+import MarkdownEditorDefault from '../../examples/markdown-editor/default.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import NumberInputDefault from '../../examples/number-input/default.vue'
 import OverflowCountDefault from '../../examples/overflow-count/default.vue'
@@ -194,6 +196,29 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const trigger = byTestId(view.container as HTMLElement, 'overflow-count__trigger')[0]!
       expect(trigger.getBoundingClientRect().height).toBeLessThan(44)
       expect(hitSpan(trigger, 'y')).toBeGreaterThanOrEqual(44)
+    })
+
+    it('ColorSwatchPicker swatches answer a tap across 44 x 44', async () => {
+      await touch()
+      const view = await mount(ColorSwatchPickerDefault)
+      const swatches = byTestId(view.container as HTMLElement, 'color-swatch-picker__swatch')
+      expect(swatches.length).toBeGreaterThan(0)
+      for (const swatch of swatches) {
+        expect(hitSpan(swatch, 'x')).toBeGreaterThanOrEqual(44)
+        expect(hitSpan(swatch, 'y')).toBeGreaterThanOrEqual(44)
+      }
+    })
+
+    it('MarkdownEditor toolbar buttons keep their drawn size and answer across 44px of height', async () => {
+      await touch()
+      const view = await mount(MarkdownEditorDefault)
+      const toolbar = byTestId(view.container as HTMLElement, 'markdown-editor__toolbar')[0]!
+      const buttons = Array.from(toolbar.querySelectorAll<HTMLElement>('button'))
+      expect(buttons.length).toBeGreaterThan(0)
+      for (const button of buttons) {
+        expect(button.getBoundingClientRect().height).toBeLessThan(44)
+        expect(hitSpan(button, 'y')).toBeGreaterThanOrEqual(44)
+      }
     })
 
     it('Tree folders open from a 44 x 44 chevron target', async () => {

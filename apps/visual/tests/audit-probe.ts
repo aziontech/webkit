@@ -145,9 +145,9 @@ export const AUDIT_PASSES: Record<
 
 export const AUDIT_RULE_HELP: Record<AuditRule, string> = {
   'tap-target':
-    'a control is under 24 x 24px (WCAG 2.5.8): give it the size of its row or a touch-target hit area',
+    "a control's hit area is under 24 x 24px (WCAG 2.5.8): give it the size of its row or a touch-target hit area",
   'tap-target-touch':
-    'a control is under 40px on a coarse pointer: add the hidden data-slot="touch-target" hit area or grow the row with pointer-coarse:min-h-11 (TT01)',
+    'a control answers a tap across less than 40px on a coarse pointer (the target is 44px): add the hidden data-slot="touch-target" hit area or grow the row with pointer-coarse:min-h-11 (TT01, F13-RF-S-1)',
   'page-overflow':
     'the page scrolls sideways: the named element is wider than the viewport; let it wrap, shrink or scroll in its own box',
   'offscreen-control': 'a control sits outside the viewport where nothing can scroll to it',

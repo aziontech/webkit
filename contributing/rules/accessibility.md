@@ -25,6 +25,21 @@ A component in this package is accessible **by construction**, not by the consum
 - **`focus-visible`** ring using the ring token through the theme utilities (`focus-ring`, `focus-ring-offset`, `focus-ring-inset`, which stand for `focus-visible:ring-2 focus-visible:ring-(--ring-color)` and its offset or inset form), never a raw color and never the long form, which the `long-form-focus-ring` token check blocks (see [`styling.md`](./styling.md) and TOKENS.md § Interactive states).
 - **Overlays trap focus and restore it**: focus moves into the overlay on open, is trapped while open, and returns to the trigger on close — via the focus-trap composable (VueUse primitive, per [`dependencies.md`](./dependencies.md)), not a hand-written trap.
 
+### Touch targets
+
+- **Fine pointer (mouse, pen): every control's hit area is at least 24 × 24 px** (WCAG 2.5.8 AA). A
+  dense desktop control may draw at 24 to 32 px; that is the market's desktop range, and a smaller
+  floor for icon-only controls is not set.
+- **Coarse pointer (touch): the hit area is at least 44 × 44 px** (Apple HIG, Fluent, WCAG 2.5.5
+  AAA). The drawn control does not grow: it carries the TT01 pattern, an `aria-hidden` span with
+  `data-slot="touch-target"` and `absolute hidden inset-[min(0rem,calc(50%-22px))]
+  pointer-coarse:block`. Where that span would be clipped or overlap a neighbour (menu rows, tabs,
+  stacked headers), the row grows on a coarse pointer only (`pointer-coarse:min-h-11`); joined
+  segments grow 44 px tall and `pointer-coarse:min-w-11` wide.
+- **No minimum** for a link inside a sentence (WCAG inline exception), a native browser control, a
+  control hidden on a coarse pointer (the column grip), and anything that is not a control.
+- Two hit areas never overlap: a spacing gap, not a bigger drawn control, keeps neighbours apart.
+
 ### Motion
 
 - Every motion-bearing class pairs with **`motion-reduce:`** (`motion-reduce:transition-none` / `motion-reduce:animate-none`). No animation is exempt (see [`styling.md`](./styling.md) and the animation catalog in [`tokens.md`](../docs/TOKENS.md)).
@@ -70,6 +85,11 @@ checks it, and the `keyboard` check of the styled visual suite drives it over ev
 - **`eslint-plugin-vuejs-accessibility`** runs in the flat config ([`eslint.config.js`](../../eslint.config.js)) at `error` — today `alt-text`, `aria-props`, `aria-role`, and `click-events-have-key-events` are **blocking** in CI (`lint` job, zero warnings). Expanding to the full `flat/recommended` a11y set is a **ratchet**: enable the rest, fix the violations they surface, then keep them at `error`.
 - **Automated a11y (`axe`)** runs in every component test (`expectNoA11yViolations`), in the a11y harness over every block and example (`src/test/a11y-blocks-*.test.ts`, `src/test/a11y-known.json` stays empty; owner-accepted brand exceptions in `src/test/a11y-accepted.json`) and on a sample of docs routes (`pnpm test:docs:smoke`). Contrast and focus rings are checked with the theme in the styled visual suite (`apps/visual`). Behavioural a11y (focus, keyboard, restore) is still also checked in review.
 - **`azion-ui/require-accessible-name`** (ESLint, `error` in both presets) flags an `IconButton` or `ButtonGroup` with neither `aria-label` nor `aria-labelledby`; `test/copyable/fixtures/icon-button-name.vue` and `button-group-name.vue` proves the kebab form type-checks under create-vue compiler options; `scripts/codemod-kebab-aria-label.mjs` rewrites camelCase `ariaLabel=` attributes to the kebab form.
+- **Touch targets**: `packages/ui/src/test/touch-targets.test.ts` (styled, touch emulated) measures
+  the real hit area with `elementFromPoint` and holds each component at 44 px on a coarse pointer;
+  the `tap-target` and `tap-target-touch` rules of the audit probe (`apps/visual/tests/audit-probe.ts`)
+  sweep every docs page, example and block at 24 px with a mouse and 40 px on touch (the probe's
+  measuring floor, R1-L2-3; its armed baseline only shrinks).
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** enforces the `ariaLabel` naming; the spec's a11y section (role + keyboard map) is required by [`.specs/_template.md`](../../.specs/_template.md).
 
 - **APCA** — [`packages/theme/test/apca-contrast.test.mjs`](../../packages/theme/test/apca-contrast.test.mjs) computes APCA 0.0.98G-4g Lc for every documented token pair (text on the surfaces, `-foreground` on its fill, icons, marks, borders) in both themes, in the theme tests of the `governance.yml` build job. It fails a pair below target that is not in the exceptions table, an exception that now passes, and an exception missing from `rules/azion-ui-tokens.md`. WCAG 3:1 for chart and severity marks is `chart-role.test.mjs` / `severity-role.test.mjs`.
