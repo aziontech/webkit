@@ -7417,3 +7417,7 @@ Budget-raise: config-provider 17.45 KB → 17.6 KB (measured 17.56 KB): the Engl
 Budget-raise: locales-pt-BR 15.9 KB → 16 KB (measured 15.98 KB): the same 17 Columns menu and View settings strings in Portuguese.
 
 Budget-raise: locales-es 16.05 KB → 16.15 KB (measured 16.14 KB): the same 17 Columns menu and View settings strings in Spanish.
+
+## F13 integration, the console CSS fixture (2026-12-15)
+
+Budget-raise: css-console 27.05 KB → 27.95 KB (measured 27.90 KB): the refinements table design merged into ai adds column move, column resize and the head-cell grip to `DataTable` and `Table` (`use-data-table-column-move`, `use-data-table-resize`, `table-head-cell-grip.vue`), whose classes every app that imports `data-table` now compiles.
