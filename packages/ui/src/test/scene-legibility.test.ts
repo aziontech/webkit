@@ -15,7 +15,9 @@ describe('a live console scene in a feature scroll pane stays legible', () => {
     await vi.waitFor(
       () => {
         const shown = [...container.querySelectorAll<HTMLElement>('[style*="scale("]')].filter(
-          (frame) => frame.getBoundingClientRect().width > 0
+          (frame) =>
+            frame.getBoundingClientRect().width > 0 &&
+            !frame.closest('[data-claim]:not([data-active])')
         )
         expect(shown.length).toBeGreaterThan(0)
         for (const frame of shown) {

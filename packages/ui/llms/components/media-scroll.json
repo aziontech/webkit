@@ -82,12 +82,12 @@
   {
    "name": "media",
    "scope": "{ item: MediaScrollItem, index: number, active: boolean }",
-   "notes": "The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size."
+   "notes": "The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size."
   },
   {
    "name": "actions",
    "scope": "{ item: MediaScrollItem, index: number, active: boolean }",
-   "notes": "The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty."
+   "notes": "The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty."
   },
   {
    "name": "backdrop",

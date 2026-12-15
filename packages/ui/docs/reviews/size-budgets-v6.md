@@ -7421,3 +7421,9 @@ Budget-raise: locales-es 16.05 KB → 16.15 KB (measured 16.14 KB): the same 17 
 ## F13 integration, the console CSS fixture (2026-12-15)
 
 Budget-raise: css-console 27.05 KB → 27.95 KB (measured 27.90 KB): the refinements table design merged into ai adds column move, column resize and the head-cell grip to `DataTable` and `Table` (`use-data-table-column-move`, `use-data-table-resize`, `table-head-cell-grip.vue`), whose classes every app that imports `data-table` now compiles.
+
+## F13 integration, MediaScroll keyboard order (2026-12-15)
+
+Budget-raise: media-scroll 6.05 KB → 6.15 KB (measured 6.11 KB): every claim's medium stays mounted in the media frame (one panel per claim, `inert` while closed) and the new `useMediaScrollFocusOrder` composable moves `Tab` from a claim's actions into its own medium, so a keyboard reader reaches every claim's code sample (decision F13-RF-VIS-27).
+
+Budget-raise: feature-scroll-section 24.05 KB → 25.05 KB (measured 25.01 KB): the same MediaScroll panels and focus order, and the shared `tabbable` helper they read, which the section's entry now carries.

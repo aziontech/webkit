@@ -262,7 +262,7 @@
                 <SectionCodeWindow
                   v-else-if="items[index].code"
                   :tabs="sampleTabs(items[index].code)"
-                  animated
+                  :animated="active"
                   :copy-aria-label="items[index].code.copyAriaLabel"
                   class="w-full"
                 />

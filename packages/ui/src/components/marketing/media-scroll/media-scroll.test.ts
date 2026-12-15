@@ -1,6 +1,6 @@
 import { render } from '@testing-library/vue'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -211,15 +211,43 @@ describe('MediaScroll', () => {
     expect(container.querySelector('ol a')).toBeNull()
   })
 
-  it('mounts only the pinned copy of the media from lg once mounted', async () => {
+  it('mounts one pinned medium per claim from lg, and leaves only the open one interactive', async () => {
+    const actives: Record<number, boolean> = {}
     const { container } = render(MediaScroll, {
       props: { items: ITEMS },
-      slots: { media: ({ index }: { index: number }) => h('p', { 'data-scene': index }) }
+      slots: {
+        media: ({ index, active }: { index: number; active: boolean }) => {
+          actives[index] = active
+          return h('p', { 'data-scene': index })
+        }
+      }
     })
     await nextTick()
     await nextTick()
-    expect(container.querySelectorAll('[data-scene]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-scene]')).toHaveLength(ITEMS.length)
     expect(container.querySelector('ol [data-scene]')).toBeNull()
+    expect(actives).toEqual({ 0: true, 1: false, 2: false })
+    const media = ITEMS.map((_, index) => container.querySelector(`[data-scene="${index}"]`)!)
+    expect(media.map((scene) => scene.closest('[inert]') === null)).toEqual([true, false, false])
+  })
+
+  it('keeps each medium mounted as the open claim changes, so focus inside it is never dropped', async () => {
+    const release = pinGeometry()
+    try {
+      const { container } = render(MediaScroll, {
+        props: { items: ITEMS },
+        slots: { media: ({ index }: { index: number }) => h('p', { 'data-scene': index }) }
+      })
+      await nextTick()
+      const first = container.querySelector('[data-scene="0"]')
+      rowsOf(container)[2].querySelector('button')?.click()
+      await scrollTo(globalThis.scrollY)
+      rowsOf(container)[0].querySelector('button')?.click()
+      await scrollTo(globalThis.scrollY)
+      expect(container.querySelector('[data-scene="0"]')).toBe(first)
+    } finally {
+      release()
+    }
   })
 
   it('probes the actions slot once per claim per render', () => {
@@ -351,6 +379,59 @@ describe('MediaScroll', () => {
       await scrollTo(globalThis.scrollY)
       expect(activeTitle(container)).toBe(ITEMS[2].title)
       expect(emitted('active-index-change')).toEqual([[2]])
+    } finally {
+      release()
+    }
+  })
+
+  it('tabs from a claim to its actions, then to its own medium, then to the next claim', async () => {
+    const release = pinGeometry()
+    try {
+      const { container } = render(MediaScroll, {
+        props: { items: ITEMS },
+        slots: {
+          actions: ({ index }: { index: number }) => h('a', { href: '#docs' }, `Docs ${index}`),
+          media: ({ index }: { index: number }) =>
+            h('button', { type: 'button', 'aria-label': `Copy sample ${index}` }, 'Copy')
+        }
+      })
+      await nextTick()
+      const name = () => {
+        const el = document.activeElement
+        return el?.getAttribute('aria-label') || el?.textContent?.trim() || ''
+      }
+      rowsOf(container)[0].querySelector('button')?.focus()
+      await nextTick()
+      expect(rowsOf(container).map((row) => row.querySelector('[inert] a') === null)).toEqual([
+        true,
+        false,
+        false
+      ])
+      const forward = [name()]
+      for (let step = 0; step < 8; step += 1) {
+        await userEvent.keyboard('{Tab}')
+        await nextTick()
+        forward.push(name())
+      }
+      expect(forward).toEqual([
+        ITEMS[0].title,
+        'Docs 0',
+        'Copy sample 0',
+        ITEMS[1].title,
+        'Docs 1',
+        'Copy sample 1',
+        ITEMS[2].title,
+        'Docs 2',
+        'Copy sample 2'
+      ])
+
+      rowsOf(container)[1].querySelector('button')?.focus()
+      await nextTick()
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      await vi.waitFor(() => expect(name()).toBe('Copy sample 0'))
+      expect(activeTitle(container)).toBe(ITEMS[0].title)
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      expect(name()).toBe('Docs 0')
     } finally {
       release()
     }

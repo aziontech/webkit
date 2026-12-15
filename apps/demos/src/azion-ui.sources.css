@@ -1110,6 +1110,7 @@
 @source "../node_modules/@aziontech/ui/src/components/marketing/marquee/composables/use-marquee-mark-symbols.ts";
 @source "../node_modules/@aziontech/ui/src/components/marketing/marquee/marquee-loop.vue";
 @source "../node_modules/@aziontech/ui/src/components/marketing/marquee/marquee.vue";
+@source "../node_modules/@aziontech/ui/src/components/marketing/media-scroll/composables/use-media-scroll-focus-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/marketing/media-scroll/media-scroll.vue";
 @source "../node_modules/@aziontech/ui/src/components/marketing/media-split/media-split.vue";
 @source "../node_modules/@aziontech/ui/src/components/marketing/media-tabs/composables/use-media-tabs-aria.ts";

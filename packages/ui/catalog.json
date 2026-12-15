@@ -140,7 +140,7 @@
     "value": "fadeIn 220ms ease-in-out",
     "useWhen": "Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter).",
     "usedBy": {
-     "components": ["ClosingCallToActionSection","ConsoleApplicationScene","DatePicker","DocFrame","FileDropzone","MediaScroll","NetworkSection","PricingCard","Sidebar","StreamingResponse","SubagentCard","Tabs","UploadProgress"],
+     "components": ["ClosingCallToActionSection","ConsoleApplicationScene","DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","StreamingResponse","SubagentCard","Tabs","UploadProgress"],
      "blocks": ["dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-resource","state/state-async-submit","state/state-page-skeleton","state/state-project-intake"]
     }
    },
@@ -148,7 +148,7 @@
     "value": "fadeOut 220ms ease-in-out",
     "useWhen": "The exit of fade-in: a backdrop, banner or overlay leaving in place. Use it as the leave-active-class of the same Transition.",
     "usedBy": {
-     "components": ["DatePicker","DocFrame","FileDropzone","MediaScroll","NetworkSection","PricingCard","Sidebar","SubagentCard","Tabs"],
+     "components": ["DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","SubagentCard","Tabs"],
      "blocks": ["dashboard/dashboard-home","detail/detail-resource","state/state-async-submit","state/state-project-intake"]
     }
    },

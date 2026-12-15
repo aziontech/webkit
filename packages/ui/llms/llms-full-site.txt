@@ -4571,8 +4571,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
-| `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
+| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
+| `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
 | `backdrop` | — | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty. |
 
 ## Assets
@@ -4586,8 +4586,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-completed` marks every claim already read; they collapse to their title and rest at the muted text tone (`--text-muted`, never faded with opacity, so the title keeps its contrast), stacked above the open one
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
-- The media frame shows exactly one medium: the outgoing one leaves as the incoming one mounts
-- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's one…
+- The media frame shows exactly one medium: every claim's medium stays mounted, stacked in the frame, and only the open claim's is opaque; the others are transparent and `inert`, so they take no pointer, no focus and no…
+- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's med…
 - The backdrop is not part of the medium: it stays mounted across every change, under the medium that is leaving and the one arriving
 - A claim's description is held to `var(--container-sm)` so the measure stays short however wide the column is
 - Below `lg` the band does not pin: every claim is open, each with its own medium under it, and nothing moves

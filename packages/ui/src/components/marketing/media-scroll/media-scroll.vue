@@ -14,6 +14,7 @@
   import { useMediaQuery } from '../../../composables/use-media-query'
   import { hasRenderedContent } from '../../../utils/rendered-content'
   import Texture from '../../content/texture/texture.vue'
+  import { useMediaScrollFocusOrder } from './composables/use-media-scroll-focus-order'
 
   defineOptions({
     name: 'MediaScroll',
@@ -72,6 +73,16 @@
 
   const trackEl = ref<globalThis.HTMLElement | null>(null)
   const frameEl = ref<globalThis.HTMLElement | null>(null)
+  const listEl = ref<globalThis.HTMLElement | null>(null)
+  const mediaEl = ref<globalThis.HTMLElement | null>(null)
+  const hydrated = ref(false)
+  useMediaScrollFocusOrder({
+    rootEl: trackEl,
+    listEl,
+    mediaEl,
+    enabled: () => pinned.value,
+    open: goTo
+  })
   const activeIndex = ref(0)
   const sliceProgress = ref(0)
   let pending: number | null = null
@@ -84,7 +95,7 @@
   const hasItems = computed(() => count.value > 0)
   const dense = computed(() => count.value >= DENSE_FROM)
   const span = computed(() => 1 + count.value * props.dwell)
-  const activeItem = computed<MediaScrollItem | null>(() => props.items[activeIndex.value] ?? null)
+  const showPanels = computed(() => pinned.value || !hydrated.value)
 
   useEventListener(
     typeof globalThis.window !== 'undefined' ? globalThis.window : null,
@@ -105,7 +116,10 @@
     sliceProgress.value = 0
   })
 
-  onMounted(measure)
+  onMounted(() => {
+    hydrated.value = true
+    measure()
+  })
 
   onScopeDispose(() => {
     if (pending === null) return
@@ -210,8 +224,12 @@
 
   const ITEM_ACTIONS_CLASS =
     'mt-(--spacing-xl) flex items-center gap-(--spacing-sm) transition-[opacity,translate] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none lg:invisible lg:mt-auto lg:translate-y-(--spacing-sm) lg:pt-(--spacing-xl) lg:opacity-0 lg:group-data-[active]:visible ' +
+    'motion-reduce:transition-none lg:mt-auto lg:translate-y-(--spacing-sm) lg:pt-(--spacing-xl) lg:opacity-0 ' +
     'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:[transition-delay:var(--transition-duration-moderate-02)]'
+
+  const MEDIUM_CLASS =
+    'absolute inset-0 flex items-center justify-center p-(--spacing-xl) opacity-0 *:max-h-full *:w-full ' +
+    'pointer-events-none transition-opacity duration-moderate-01 ease-in-out data-[active]:pointer-events-auto data-[active]:opacity-100 motion-reduce:transition-none'
 </script>
 
 <template>
@@ -238,11 +256,13 @@
       </div>
       <div :class="GRID_CLASS">
         <ol
+          ref="listEl"
           class="m-0 flex list-none flex-col p-0 lg:min-w-0 lg:[align-self:var(--media-scroll-align,start)]"
         >
           <li
             v-for="(item, index) in items"
             :key="`${item.title}-${index}`"
+            :data-claim="index"
             :data-active="isActive(index) || null"
             :data-completed="index < activeIndex || null"
             :data-actions="hasActions(item, index) || null"
@@ -271,6 +291,7 @@
 
                 <div
                   v-if="hasActions(item, index)"
+                  :inert="(pinned && !isActive(index)) || undefined"
                   :class="ITEM_ACTIONS_CLASS"
                 >
                   <slot
@@ -312,6 +333,7 @@
         </ol>
 
         <div
+          ref="mediaEl"
           class="relative hidden bg-(--bg-canvas) lg:block lg:h-full lg:min-w-0 lg:border-s lg:border-(--border-default)"
         >
           <div
@@ -321,30 +343,30 @@
           >
             <slot name="backdrop" />
           </div>
-          <Transition
-            enter-active-class="animate-fade-in motion-reduce:animate-none"
-            leave-active-class="animate-fade-out motion-reduce:animate-none"
-          >
+          <template v-if="showPanels">
             <div
-              v-if="activeItem"
-              :key="activeIndex"
-              class="absolute inset-0 flex items-center justify-center p-(--spacing-xl) *:max-h-full *:w-full"
+              v-for="(item, index) in items"
+              :key="`${item.title}-${index}`"
+              :data-claim="index"
+              :data-active="isActive(index) || null"
+              :inert="!isActive(index) || undefined"
+              :class="MEDIUM_CLASS"
             >
               <slot
                 name="media"
-                :item="activeItem"
-                :index="activeIndex"
-                :active="true"
+                :item="item"
+                :index="index"
+                :active="isActive(index)"
               >
                 <img
-                  v-if="activeItem.src"
-                  :src="activeItem.src"
-                  :alt="activeItem.alt ?? ''"
+                  v-if="item.src"
+                  :src="item.src"
+                  :alt="item.alt ?? ''"
                   class="max-h-full w-full object-contain"
                 />
               </slot>
             </div>
-          </Transition>
+          </template>
         </div>
       </div>
 

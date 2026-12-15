@@ -3,10 +3,10 @@ name: media-scroll
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: 1f2c36f5f87b2924b69086cc962a28dcecb6be9c849571fdf167072e2c3c1b0c
+spec_version: 6
+checksum: 47f335bcf01317f400520392471e6b000bb4eac5cff98d69a2a3ea1fbd617c04
 created: 2026-09-25
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # MediaScroll — Component Spec
@@ -114,8 +114,8 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 | Slot       | Scope                                                       | Notes                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `media`    | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
-| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty.         |
+| `media`    | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
+| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty.         |
 | `backdrop` | —                                                           | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty.                                               |
 
 ## States
@@ -125,8 +125,8 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 - `data-completed` marks every claim already read; they collapse to their title and rest at the muted text tone (`--text-muted`, never faded with opacity, so the title keeps its contrast), stacked above the open one
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
-- The media frame shows exactly one medium: the outgoing one leaves as the incoming one mounts
-- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's one medium stays mounted
+- The media frame shows exactly one medium: every claim's medium stays mounted, stacked in the frame, and only the open claim's is opaque; the others are transparent and `inert`, so they take no pointer, no focus and no place in the accessibility tree
+- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's media stay mounted, one per claim
 - The backdrop is not part of the medium: it stays mounted across every change, under the medium that is leaving and the one arriving
 - A claim's description is held to `var(--container-sm)` so the measure stays short however wide the column is
 - Below `lg` the band does not pin: every claim is open, each with its own medium under it, and nothing moves
@@ -140,8 +140,7 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 | a claim dims as it is read past                        | `transition-colors duration-moderate-01 ease-out`                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | the open claim's description arrives, after its title  | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 | the open claim's actions arrive, after its description | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the medium for the newly open claim arrives            | `animate-fade-in`                                                                                                                   | semantic (fade-in)                                     | `motion-reduce:animate-none`    |
-| the medium for the claim just closed leaves            | `animate-fade-out`                                                                                                                  | semantic (fade-out)                                    | `motion-reduce:animate-none`    |
+| the medium for the newly open claim fades in, and the one for the claim just closed fades out | `transition-opacity duration-moderate-01 ease-in-out` on `data-active`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -165,8 +164,8 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on every claim's title control
-- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own — the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
+- Visible focus: the theme utility `focus-ring-offset` (the `--ring-color` ring, offset from the canvas) on every claim's title control
+- Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle, then the controls inside the claim's own medium (a code sample's copy button), then the next claim's title. `Shift+Tab` walks the same order back: from a claim's title it opens the claim before it and lands on the last control of that claim's medium. Every claim's medium is reached this way, although the media frame comes after the whole list in the document; the closed claims' media are `inert`, so `Tab` never lands in a medium that is not showing. There is no key that scrolls the page other than the reader's own — the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
 - ARIA: the claim list is an `<ol>` (the run is ordered); the open claim's control carries `aria-current="true"`; the progress hairline is `aria-hidden="true"`
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at

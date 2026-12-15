@@ -390,7 +390,7 @@
   {
     "name": "media-scroll",
     "path": "src/components/marketing/media-scroll/media-scroll.vue",
-    "limit": "6.05 KB"
+    "limit": "6.15 KB"
   },
   {
     "name": "texture",
@@ -618,7 +618,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "24.05 KB",
+    "limit": "25.05 KB",
     "entryOnly": true
   },
   {
