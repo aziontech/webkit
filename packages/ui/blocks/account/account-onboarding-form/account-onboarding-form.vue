@@ -7,11 +7,11 @@
   import { type PlanFeatureListItem } from '@aziontech/ui/plan-feature-list'
   import Progress from '@aziontech/ui/progress'
   import { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import { useContentHeight } from '@aziontech/ui/use-content-height'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
-  import { useCardHeight } from './composables/use-card-height'
   import { useCreateOutcome } from './composables/use-create-outcome'
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form-copy'
   import {
@@ -223,7 +223,7 @@
   )
   const titleEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
-  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(formEl)
+  const { height: cardHeight, resizing, onTransitionend } = useContentHeight(formEl)
 
   const goTo = async (next: number) => {
     step.value = next

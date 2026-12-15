@@ -39,7 +39,6 @@
     "sample.ts",
     "onboarding-form-copy.ts",
     "onboarding-form-data.ts",
-    "composables/use-card-height.ts",
     "parts/organization-preview.vue",
     "parts/organization-step.vue",
     "parts/plan-step.vue",

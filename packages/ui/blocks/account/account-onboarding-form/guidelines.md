@@ -29,7 +29,7 @@ Documentation in the bar. The step's actions sit at the bottom of the card: Back
 
 ### D. Step card — `Card` (required)
 
-Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`composables/use-card-height.ts`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
+Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`useContentHeight` from `@aziontech/ui/use-content-height`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
 
 ### E. Progress — `Progress` (required)
 

@@ -49,7 +49,8 @@
     "parts/user-profile-dialog.vue",
     "parts/user-role-drawer.vue",
     "parts/users-table.vue",
-    "parts/users-load-error.vue"
+    "parts/users-load-error.vue",
+    "parts/users-leave-dialog.vue"
   ],
   "variants": [
     {
