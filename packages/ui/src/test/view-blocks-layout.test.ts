@@ -111,15 +111,15 @@ describe('view blocks, styled layout', () => {
     expect(triage!.getBoundingClientRect().height).toBe(0)
   })
 
-  it('keeps the search row one height, the column settings included (file browser)', async () => {
+  it('keeps the filter row one height, the Columns and View settings buttons included (file browser)', async () => {
     await atWidth(1280)
     const view = render(FileBrowserInsideAFolder)
     const refresh = await waitFor(() => view.getByRole('button', { name: 'Refresh' }))
     await settle()
     const height = (el: Element) => Math.round(el.getBoundingClientRect().height)
-    const settings = view.getByTestId('collection-preferences__trigger')
-    const search = view.getByRole('textbox', { name: /search/i })
-    expect(height(settings)).toBe(height(refresh))
+    const search = view.container.querySelector<HTMLElement>('[aria-label="Filter files"]')!
+    expect(height(view.getByRole('button', { name: 'Columns' }))).toBe(height(refresh))
+    expect(height(view.getByRole('button', { name: 'View settings' }))).toBe(height(refresh))
     expect(height(view.getByRole('button', { name: 'Download CSV' }))).toBe(height(refresh))
     expect(height(search.closest('[data-size]') ?? search)).toBe(height(refresh))
   })

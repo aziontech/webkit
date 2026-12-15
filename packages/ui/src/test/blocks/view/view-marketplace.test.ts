@@ -112,7 +112,7 @@ describe('view/view-marketplace block', () => {
     ).toBeGreaterThan(0)
     expect(within(drawer).getByRole('link', { name: 'Configure' })).toBeTruthy()
     expect(
-      within(drawer).getByRole('button', { name: 'Install Waiting Room on another application' })
+      within(drawer).getByRole('button', { name: 'Install on another application: Waiting Room' })
     ).toBeTruthy()
   })
 
@@ -120,7 +120,7 @@ describe('view/view-marketplace block', () => {
     const view = render(ViewMarketplace, { props: { activeKey: 'waiting-room' } })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await userEvent.click(
-      within(drawer).getByRole('button', { name: 'Install Waiting Room on another application' })
+      within(drawer).getByRole('button', { name: 'Install on another application: Waiting Room' })
     )
     const storefront = await waitFor(() =>
       within(document.body).getByRole('menuitem', { name: /storefront/ })

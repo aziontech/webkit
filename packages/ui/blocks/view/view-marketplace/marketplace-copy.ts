@@ -46,7 +46,7 @@ export const MARKETPLACE_COPY = {
 
   installAriaLabel: (name: string) => `Install ${name}`,
   installOnAnother: 'Install on another',
-  installOnAnotherAriaLabel: (name: string) => `Install ${name} on another application`,
+  installOnAnotherAriaLabel: (name: string) => `Install on another application: ${name}`,
   installingAriaLabel: (name: string) => `Installing ${name}`,
   installingOn: (application: string) => `Installing on ${application}`,
   alreadyInstalled: 'Already installed',
