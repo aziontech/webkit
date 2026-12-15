@@ -10,7 +10,11 @@
   import { onBeforeUnmount, ref } from 'vue'
 
   import EditResource from '../edit-resource.vue'
+  import { RESOURCE_COPY as copy } from '../lib/resource-copy'
   import { sampleProject } from '../sample'
+
+  const noun = copy.projectNoun
+  const [docsBefore, docsAfter] = copy.deleteDocs.split('{link}')
 
   const saving = ref(false)
   const deleteOpen = ref(false)
@@ -48,22 +52,22 @@
   >
     <template #sections>
       <SettingsGroup
-        label="Danger zone"
-        hint="Actions that cannot be undone."
+        :label="copy.dangerZoneLabel"
+        :hint="copy.dangerZoneHint"
         anchor="danger-zone"
       >
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Delete this project"
-                description="Once deleted, the project, its domains and its deployments cannot be recovered."
+                :title="copy.deleteRowTitle(noun)"
+                :description="copy.deleteRowDescription(noun)"
                 variant="compact"
                 stackable
               >
                 <Button
                   type="button"
-                  label="Delete project"
+                  :label="copy.deleteAction(noun)"
                   variant="danger"
                   size="medium"
                   icon="az az-trash"
@@ -78,9 +82,8 @@
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        title="Delete project"
-        size="medium"
-        confirm-label="Delete project"
+        :title="copy.deleteAction(noun)"
+        :confirm-label="copy.deleteAction(noun)"
         :confirmation-phrase="sampleProject.name"
         :loading="deleting"
         @confirm="confirmDelete"
@@ -88,17 +91,16 @@
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
             severity="warning"
-            label="Once confirmed, this action can't be reversed."
+            :label="copy.deleteWarning"
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            The project will be deleted, along with its domains and every deployment it has
-            published. Traffic to its domains stops. Check the
-            <Link
+            {{ copy.deleteConsequence(noun) }}
+            {{ docsBefore
+            }}<Link
               href="https://example.com/docs/projects/delete"
               inline
-              >Help Center</Link
-            >
-            for more details.
+              >{{ copy.helpCenter }}</Link
+            >{{ docsAfter }}
           </p>
         </div>
       </ConfirmDialog>

@@ -56,7 +56,7 @@ export function provideCacheSettings(
     toastId: 'cache-settings-deploy',
     fieldPrefix: 'cache',
     fieldOrder: ['name', 'edgeMaxAge', 'queryStringFields', 'cookieNames'],
-    copy,
+    label: () => settings.form.name,
     check: (problems) => checkCacheSetting(settings.form, problems, toValue(copy)),
     loading: (): DeployToastText => ({
       title: toValue(copy).cacheDeployingTitle(settings.form.name),

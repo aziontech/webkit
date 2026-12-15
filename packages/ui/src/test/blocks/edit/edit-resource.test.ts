@@ -9,7 +9,10 @@ import DeployableSettingsPage from '../../../../blocks/edit/edit-resource/parts/
 import PolicySettingsPage from '../../../../blocks/edit/edit-resource/parts/policy-settings-page.vue'
 import ResourceSettingsPage from '../../../../blocks/edit/edit-resource/parts/resource-settings-page.vue'
 import WafSettingsPage from '../../../../blocks/edit/edit-resource/parts/waf-settings-page.vue'
-import { sampleDeployableResource } from '../../../../blocks/edit/edit-resource/sample'
+import {
+  sampleDeployableDomains,
+  sampleDeployableResource
+} from '../../../../blocks/edit/edit-resource/sample'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
 import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
 import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stream.vue'
@@ -60,18 +63,16 @@ describe('edit-resource locked modules', () => {
     ['primary', EditResource],
     ['StaleRecord', StaleRecord],
     ['DangerZone', DangerZone]
-  ])('%s links Contact sales beside the locked switch in a new tab', (_name, block) => {
+  ])('%s tags the locked module title with Upgrade to Pro', (_name, block) => {
     const view = render(block)
-    const links = Array.from(
-      view.container.querySelectorAll<HTMLAnchorElement>(
-        'a[href="https://example.com/contact-sales"]'
+    const tags = Array.from(
+      view.container.querySelectorAll<HTMLElement>(
+        '[data-testid="settings-row__title"] [data-slot="tag"]:not([data-testid$="__required"])'
       )
     )
-    expect(links.length).toBeGreaterThan(0)
-    for (const link of links) {
-      expect(link.target).toBe('_blank')
-      expect(link.rel).toContain('noopener')
-    }
+    expect(tags.length).toBeGreaterThan(0)
+    for (const tag of tags) expect(tag.textContent?.trim()).toBe('Upgrade to Pro')
+    expect(view.container.textContent).not.toContain('Contact sales')
   })
 })
 
@@ -141,6 +142,10 @@ describe('edit-resource#DangerZone', () => {
       (el) => el.textContent?.trim() === 'Delete project'
     )!
     expect(confirm.hasAttribute('disabled')).toBe(true)
+    expect(dialog.textContent).toContain(
+      'The project will be deleted, along with its domains and deployments.'
+    )
+    expect(within(dialog).getByRole('link', { name: 'Help Center' })).toBeTruthy()
     await fireEvent.update(dialog.querySelector('input')!, 'web-app')
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
   })
@@ -510,7 +515,7 @@ describe('edit-resource subscription modules (A7-R6-10)', () => {
     await fireEvent.focusIn(proxy)
     await waitFor(() =>
       expect(screen.getByRole('tooltip').textContent).toContain(
-        'Contact sales to activate this module.'
+        'Upgrade to Pro to activate this module.'
       )
     )
   })
@@ -587,7 +592,7 @@ describe('edit-resource settings pages data contract', () => {
 
   it('emits delete from the deployable page and closes the dialog when the app is done', async () => {
     const view = render(DeployableSettingsPage, {
-      props: { record: { ...sampleDeployableResource, name: 'acme-api' } }
+      props: { record: { ...sampleDeployableResource, name: 'acme-api', domains: [] } }
     })
     await fireEvent.click(screen.getByRole('button', { name: 'Delete resource' }))
     const dialog = await screen.findByRole('alertdialog')
@@ -599,6 +604,53 @@ describe('edit-resource settings pages data contract', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeNull()
     await view.rerender({ deleting: false })
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
+  })
+
+  it('adds a domain in a drawer, checks it, and sends the domains with the save', async () => {
+    const view = render(DeployableSettingsPage, { props: { pageTabs: false } })
+    expect(view.queryByRole('tablist')).toBeNull()
+    expect(view.queryByRole('heading', { level: 1 })).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Add domain' })
+    expect(within(drawer).getByTestId('deployable-add-domain-drawer')).toBeTruthy()
+    const submit = within(drawer).getByRole('button', { name: /^Add domain/ })
+    await fireEvent.click(submit)
+    await waitFor(() => expect(drawer.textContent).toContain('Enter a domain.'))
+    const field = within(drawer).getByRole('textbox')
+    await fireEvent.update(field, 'not a domain')
+    await fireEvent.click(submit)
+    await waitFor(() => expect(drawer.textContent).toContain('Enter a domain such as'))
+    await fireEvent.update(field, 'www.example.com')
+    await fireEvent.click(submit)
+    await waitFor(() =>
+      expect(drawer.textContent).toContain('This resource already answers on this domain.')
+    )
+    await fireEvent.update(field, 'Store.Example.org')
+    await fireEvent.click(submit)
+    await waitFor(() => expect(view.container.textContent).toContain('store.example.org'))
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    const [[, values]] = view.emitted('submit') as [[Event, { domains: { domain: string }[] }]]
+    expect(values.domains.map((row) => row.domain)).toContain('store.example.org')
+  })
+
+  it('removes a domain from the form and saves without it', async () => {
+    const view = render(DeployableSettingsPage, {
+      props: { record: { ...sampleDeployableResource, domains: sampleDeployableDomains } }
+    })
+    const certificates = Array.from(
+      view.container.querySelectorAll<HTMLElement>('[data-slot="outcome-icon"]')
+    )
+    expect(certificates.length).toBe(sampleDeployableDomains.length)
+    expect(view.container.textContent).toContain('No certificate')
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for www.example.com' }))
+    await fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('www.example.com is removed from the form.')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Delete domain' }))
+    await waitFor(() => expect(view.container.textContent).not.toContain('www.example.com'))
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    const [[, values]] = view.emitted('submit') as [[Event, { domains: { domain: string }[] }]]
+    expect(values.domains.map((row) => row.domain)).not.toContain('www.example.com')
   })
 })
 
@@ -623,5 +675,11 @@ describe('edit-resource tab set (A6-W7-4)', () => {
     expect(view.emitted('update:tab')).toEqual([['versions']])
     await fireEvent.click(within(detailEl).getByRole('tab', { name: 'Settings' }))
     expect(detail.emitted('update:tab')).toEqual([['settings']])
+  })
+  it('leaves its own tabs and h1 out when the app draws the tabs', () => {
+    const view = render(EditResource, { props: { pageTabs: false } })
+    expect(view.queryByRole('tablist')).toBeNull()
+    expect(view.queryByRole('heading', { level: 1 })).toBeNull()
+    expect(view.getByRole('heading', { level: 2, name: 'Settings' })).toBeTruthy()
   })
 })

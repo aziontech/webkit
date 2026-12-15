@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
@@ -38,40 +38,24 @@
             v-for="mod in sampleSubscriptionModules"
             :key="mod.key"
             :title="mod.title"
+            :description="mod.description"
             variant="compact"
           >
-            <template #description>
-              <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                <span>{{ mod.description }}</span>
-                <span class="sm:hidden">
-                  <Link
-                    :label="copy.contactSales"
-                    href="https://example.com/contact-sales"
-                    target="_blank"
-                    size="small"
-                    :aria-label="copy.contactSalesAbout(mod.title)"
-                  />
-                </span>
-              </span>
+            <template #title>
+              {{ mod.title }}
+              <Tag
+                :label="copy.upgradeToPro"
+                variant="accent"
+                size="small"
+              />
             </template>
-            <div class="flex items-center gap-(--spacing-sm)">
-              <span class="max-sm:hidden">
-                <Link
-                  :label="copy.contactSales"
-                  href="https://example.com/contact-sales"
-                  target="_blank"
-                  size="small"
-                  :aria-label="copy.contactSalesAbout(mod.title)"
-                />
-              </span>
-              <Tooltip :content="copy.contactSalesHint">
-                <Switch
-                  v-model="modules[mod.key]"
-                  readonly
-                  :aria-label="mod.title"
-                />
-              </Tooltip>
-            </div>
+            <Tooltip :content="copy.upgradeToProHint">
+              <Switch
+                v-model="modules[mod.key]"
+                readonly
+                :aria-label="mod.title"
+              />
+            </Tooltip>
           </SettingsRow>
         </Item.List>
       </template>
