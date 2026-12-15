@@ -127,7 +127,7 @@
             :label="error"
           >
             <template #actions>
-              <div class="flex items-center gap-(--spacing-xs)">
+              <div class="flex flex-wrap items-center gap-(--spacing-xs)">
                 <Button
                   :label="copy.edit"
                   variant="ghost"
@@ -156,7 +156,7 @@
             :label="copy.live(REPO.name, deployment.domain, deployment.attempts)"
           >
             <template #actions>
-              <div class="flex items-center gap-(--spacing-xs)">
+              <div class="flex flex-wrap items-center gap-(--spacing-xs)">
                 <Button
                   :label="copy.edit"
                   variant="ghost"
