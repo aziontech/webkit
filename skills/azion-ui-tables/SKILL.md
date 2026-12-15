@@ -422,7 +422,7 @@ short list never stretches ([List pages](../azion-ui-lists/SKILL.md)):
 >
   <Card :padded="false" class="flex-1">
     <template #default>
-      <DataTable v-bind="tableProps" :bordered="false">…</DataTable>
+      <DataTable v-bind="tableProps" :bordered="false" />
     </template>
   </Card>
 </section>
