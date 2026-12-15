@@ -111,7 +111,7 @@
       Object.assign(form, blank())
       submitted.value = false
       uploadError.value = ''
-      nextTick(() => guard.commit())
+      guard.commit()
     },
     { immediate: true }
   )
@@ -316,27 +316,26 @@
           </Button>
         </PanelFooter>
       </form>
+      <ConfirmDialog
+        data-block="view/view-revocation-lists"
+        v-bind="guard.dialogProps.value"
+      >
+        <template #actions>
+          <Button
+            :label="guard.labels.value.keepEditing"
+            variant="ghost"
+            size="medium"
+            data-autofocus
+            @click="guard.keepEditing"
+          />
+          <Button
+            :label="guard.labels.value.discard"
+            variant="danger"
+            size="medium"
+            @click="guard.discardAndLeave"
+          />
+        </template>
+      </ConfirmDialog>
     </DrawerContent>
   </Drawer>
-
-  <ConfirmDialog
-    data-block="view/view-revocation-lists"
-    v-bind="guard.dialogProps.value"
-  >
-    <template #actions>
-      <Button
-        :label="guard.labels.value.keepEditing"
-        variant="ghost"
-        size="medium"
-        data-autofocus
-        @click="guard.keepEditing"
-      />
-      <Button
-        :label="guard.labels.value.discard"
-        variant="danger"
-        size="medium"
-        @click="guard.discardAndLeave"
-      />
-    </template>
-  </ConfirmDialog>
 </template>

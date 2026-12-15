@@ -256,14 +256,14 @@ describe('view blocks — states', () => {
     )
   })
 
-  it('view/view-marketplace puts the configure form in the form column, on one edge', async () => {
+  it('view/view-marketplace puts the configure form in the form column, its settings rows on one edge', async () => {
     const view = render(ConfigurePage)
     await settle()
     const form = view.container.querySelector<HTMLElement>('form')!
     expect(form.getBoundingClientRect().width).toBeLessThan(1100)
     const switchEl = view.getByRole('switch', { name: 'Queue visitors' })
     const capacity = view.getByRole('textbox', { name: /Capacity/ })
-    const fieldOf = (el: HTMLElement) => el.closest<HTMLElement>('[data-slot="field"]')!
+    const fieldOf = (el: HTMLElement) => el.closest<HTMLElement>('[data-slot="settings-row"]')!
     expect(Math.round(fieldOf(switchEl).getBoundingClientRect().left)).toBe(
       Math.round(fieldOf(capacity).getBoundingClientRect().left)
     )

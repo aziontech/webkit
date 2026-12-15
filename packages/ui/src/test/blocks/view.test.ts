@@ -64,8 +64,8 @@ describe('the load-error state of the view blocks', () => {
     ['view-table', TableError, 'Filter resources'],
     ['view-card', CardError, 'Filter applications'],
     ['view-template-browser', TemplateBrowserError, 'Search templates'],
-    ['view-file-browser', FileBrowserError, 'Search the table'],
-    ['view-events-explorer', EventsExplorerError, 'Search events']
+    ['view-file-browser', FileBrowserError, 'Filter files'],
+    ['view-events-explorer', EventsExplorerError, 'Filter events']
   ])(
     '%s keeps its filter in place and disabled, Download CSV disabled and Refresh live',
     async (_name, variant, filter) => {
@@ -91,10 +91,15 @@ describe('the no-match state of the view blocks', () => {
   it.each([
     ['view-card', CardNoMatch, 'No matching applications', 'Clear filters'],
     ['view-table', TableNoMatch, 'No matching resources', 'Clear filters'],
-    ['view-waf-tuning', WafTuningNoMatch, 'No matching rules', 'Clear search'],
-    ['view-rule-list', RuleListNoMatch, 'rule matches “kubernetes”', 'Clear search'],
-    ['view-events-explorer', EventsExplorerNoMatch, 'No events match this search', 'Clear search'],
-    ['view-file-browser', FileBrowserNoMatch, 'No matching files', 'Clear search'],
+    ['view-waf-tuning', WafTuningNoMatch, 'No matching rules', 'Clear filters'],
+    ['view-rule-list', RuleListNoMatch, 'rule matches these filters', 'Clear filters'],
+    [
+      'view-events-explorer',
+      EventsExplorerNoMatch,
+      'No events match these filters',
+      'Clear filters'
+    ],
+    ['view-file-browser', FileBrowserNoMatch, 'No matching files', 'Clear filters'],
     ['view-query-editor', QueryEditorNoMatch, 'No tables match “kubernetes”', 'Clear search']
   ])(
     '%s says nothing matches in a status region, never empty or failed, and offers the way back',
@@ -124,7 +129,7 @@ describe('the no-match state of the view blocks', () => {
   it('view-file-browser keeps its toolbar and marks the table busy on the first load', async () => {
     const view = render(FileBrowserLoading)
     await waitFor(() => expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull())
-    expect(view.container.querySelector('[aria-label="Search the table"]')).not.toBeNull()
+    expect(view.container.querySelector('[aria-label="Filter files"]')).not.toBeNull()
     expect(view.container.textContent).not.toContain('This folder is empty')
     expect(view.container.querySelector('[role="alert"]')).toBeNull()
   })

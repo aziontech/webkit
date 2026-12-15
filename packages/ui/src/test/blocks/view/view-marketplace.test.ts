@@ -106,10 +106,10 @@ describe('view/view-marketplace block', () => {
     const view = render(AlreadyInstalled)
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(
-      within(drawer).getByText('Installed', {
-        selector: '[data-testid="tag"] *, [data-testid="tag"]'
-      })
-    ).toBeTruthy()
+      within(drawer).getAllByText('Installed', {
+        selector: '[data-testid="status-indicator"] *, [data-testid="status-indicator"]'
+      }).length
+    ).toBeGreaterThan(0)
     expect(within(drawer).getByRole('link', { name: 'Configure' })).toBeTruthy()
     expect(
       within(drawer).getByRole('button', { name: 'Install Waiting Room on another application' })

@@ -283,8 +283,8 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
       await fireEvent.update(field, 'partners-2026-11')
       const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
       const ask = await waitFor(() => {
-        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
-        expect(found).toBeTruthy()
+        const found = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+        expect(found).not.toBeNull()
         return found!
       })
       const keep = Array.from(ask.querySelectorAll('button')).find(
