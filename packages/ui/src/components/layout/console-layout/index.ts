@@ -17,6 +17,7 @@ export default ConsoleLayout
 export { ConsoleLayoutBreadcrumb, ConsoleLayoutToolsTrigger }
 
 export type { DropdownMenuItemValue } from '../../navigation/dropdown-menu/injection-key'
+export type { SidebarCollapsible } from '../sidebar/sidebar.vue'
 export { useConsoleLayout } from './composables/use-console-layout'
 export type {
   BreadcrumbItemData,
