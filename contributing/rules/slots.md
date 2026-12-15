@@ -31,8 +31,8 @@ Slots are the **anatomy** surface of a component (where the consumer puts conten
 
 - **`defineSlots` is typed**, so the consumer's editor knows a slot exists and what a scoped slot yields. An untyped slot is invisible to tooling and to the spec check.
 - **Named slots are kebab-case** (`leading`, `header-actions`), matching how the consumer writes `<template #header-actions>`.
-- **Scoped-slot payload is an object** with named keys (`{ item, index }`) — never positional. It follows the same "smallest thing that identifies the subject" logic as [`event-payloads.md`](./event-payloads.md).
-- **Fallback content goes inside the `<slot>`**. Do not add a `label`/`text` prop _as a substitute_ for a default slot; the slot with fallback content covers both cases. (A prop whose only role is slot-fallback display text uses `label` — see [`prop-vocabulary.md`](./prop-vocabulary.md) — but the slot is still the primary path.)
+- **Scoped-slot payload is an object** with named keys (`{ item, index }`), never positional. It follows the same "smallest thing that identifies the subject" logic as [`event-payloads.md`](./event-payloads.md).
+- **Fallback content goes inside the `<slot>`**. Do not add a `label`/`text` prop _as a substitute_ for a default slot; the slot with fallback content covers both cases. (A prop whose only role is slot-fallback display text uses `label`, see [`prop-vocabulary.md`](./prop-vocabulary.md), but the slot is still the primary path.)
 - **Only slots the spec lists.** No extra slots (see [`no-invention.md`](./no-invention.md)); the count is top-level `defineSlots` entries (scoped-slot props do not count as slots).
 
 ## Never walk the slot
@@ -52,10 +52,10 @@ writing the style from a `watchEffect` brought it to 0 (decision F12-PF-1,
 
 ## Hard prohibitions
 
-- Do not leave slots undeclared or untyped — use `defineSlots<{…}>()`.
-- Do not name a slot in camelCase (`headerActions`) — kebab (`header-actions`).
-- Do not pass scoped-slot payload positionally — use a named-key object.
-- Do not add a prop to stand in for a slot's content (config-array / text-prop anti-pattern — see [`compound-api.md`](./compound-api.md)).
+- Do not leave slots undeclared or untyped: use `defineSlots<{…}>()`.
+- Do not name a slot in camelCase (`headerActions`): kebab (`header-actions`).
+- Do not pass scoped-slot payload positionally: use a named-key object.
+- Do not add a prop to stand in for a slot's content (config-array / text-prop anti-pattern; see [`compound-api.md`](./compound-api.md)).
 - Do not add a slot the spec's Slots table does not list.
 - Do not bind a style that changes on every hover, scroll or drag (a width, a transform, a scroll position) in the template of a component that renders a slot; write it on the element outside the render (a CSS variable or a style set through a template ref).
 - Do not forward a slot behind `v-if="$slots.x"` on a component rendered in a list or recursively: the conditional slot makes every row's slots dynamic, so every row re-renders on any parent update. Pass the slot always, and tell the child with a boolean prop (or render through a functional outlet) when it must know the slot is there.
@@ -71,4 +71,4 @@ writing the style from a `watchEffect` brought it to 0 (decision F12-PF-1,
 
 ## Why this rule exists
 
-Slots were the one part of the component surface with no typing discipline — several components rendered `<slot />` with no `defineSlots`, so the consumer's editor and the spec check were both blind to them, and scoped slots passed payloads positionally that the consumer had to reverse-engineer. Typing every slot (and putting fallback where it belongs, inside the slot) makes the anatomy legible to tooling the same way props already are.
+Slots were the one part of the component surface with no typing discipline: several components rendered `<slot />` with no `defineSlots`, so the consumer's editor and the spec check were both blind to them, and scoped slots passed payloads positionally that the consumer had to reverse-engineer. Typing every slot (and putting fallback where it belongs, inside the slot) makes the anatomy legible to tooling the same way props already are.

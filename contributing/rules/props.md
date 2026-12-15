@@ -1,6 +1,6 @@
 # Rule: props — typed interface, `withDefaults`, JSDoc, exported variant unions
 
-Props are the **data + scalar configuration** surface of a component (anatomy is elements, not props — see [`compound-api.md`](./compound-api.md)). This rule fixes how that surface is _typed and defaulted_; the **naming** of each prop is fixed separately by [`prop-vocabulary.md`](./prop-vocabulary.md), and whether a prop is allowed at all by [`no-invention.md`](./no-invention.md) (only props the spec lists).
+Props are the **data + scalar configuration** surface of a component (anatomy is elements, not props; see [`compound-api.md`](./compound-api.md)). This rule fixes how that surface is _typed and defaulted_; the **naming** of each prop is fixed separately by [`prop-vocabulary.md`](./prop-vocabulary.md), and whether a prop is allowed at all by [`no-invention.md`](./no-invention.md) (only props the spec lists).
 
 ## The rule
 
@@ -35,17 +35,17 @@ Props are the **data + scalar configuration** surface of a component (anatomy is
 
 ### Typing
 
-- **Named, exported `interface <Component>Props`** + `defineProps<ButtonProps>()`, on every root and public part. Not the runtime object form (`defineProps({ variant: { type: String } })`), not an inline literal, never a bare exported `Props` — a named interface is what `vue-tsc` and the consumer's tooling read, and a consumer wrapping the component imports it (see [`naming.md`](./naming.md)). A generic component (`<script setup generic>`) keeps its inline `defineProps<{ … }>()`.
+- **Named, exported `interface <Component>Props`** + `defineProps<ButtonProps>()`, on every root and public part. Not the runtime object form (`defineProps({ variant: { type: String } })`), not an inline literal, never a bare exported `Props`: a named interface is what `vue-tsc` and the consumer's tooling read, and a consumer wrapping the component imports it (see [`naming.md`](./naming.md)). A generic component (`<script setup generic>`) keeps its inline `defineProps<{ … }>()`.
 - **No `any`** and no `@ts-ignore` (blocked by [`validate-tokens.mjs`](../hooks/validate-tokens.mjs)). Use generics or precise unions.
-- **Never declare `class` in `defineProps`** — consumer classes flow through `useAttrs()` (see [`root-element.md`](./root-element.md) and [`styling.md`](./styling.md)).
+- **Never declare `class` in `defineProps`**: consumer classes flow through `useAttrs()` (see [`root-element.md`](./root-element.md) and [`styling.md`](./styling.md)).
 
 ### Defaults
 
-- **`withDefaults`** is the single place defaults live — not scattered `??` fallbacks in the template.
-- **Optional text props default to `''`, not `undefined`** — so the template never renders the string `"undefined"` and bindings stay stable.
-- **Booleans default to `false`** and carry **positive polarity, no `is`/`has` prefix** (`disabled`, `loading`, `open` — see [`prop-vocabulary.md`](./prop-vocabulary.md)).
-- The default in `withDefaults` must match the spec's Props "Default" column — [`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs) blocks drift.
-- A two-way value is **not** a prop — it is `defineModel` (see [`v-model.md`](./v-model.md)).
+- **`withDefaults`** is the single place defaults live, not scattered `??` fallbacks in the template.
+- **Optional text props default to `''`, not `undefined`**, so the template never renders the string `"undefined"` and bindings stay stable.
+- **Booleans default to `false`** and carry **positive polarity, no `is`/`has` prefix** (`disabled`, `loading`, `open`; see [`prop-vocabulary.md`](./prop-vocabulary.md)).
+- The default in `withDefaults` must match the spec's Props "Default" column; [`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs) blocks drift.
+- A two-way value is **not** a prop: it is `defineModel` (see [`v-model.md`](./v-model.md)).
 
 ### Exported variant unions
 
@@ -53,7 +53,7 @@ Every variant axis (`variant`, `size`, `severity`) is a **named type exported** 
 
 ## JSDoc
 
-Every public prop gets a one-line JSDoc `/** ... */`. It is the source of the docs site's prop table (`catalog.json`) and the consumer's editor hover. Keep it a plain sentence — **no angle brackets in the comment** (see [`styling.md`](./styling.md) § "no HTML-like tags in `<script>` comments").
+Every public prop gets a one-line JSDoc `/** ... */`. It is the source of the docs site's prop table (`catalog.json`) and the consumer's editor hover. Keep it a plain sentence, **no angle brackets in the comment** (see [`styling.md`](./styling.md) § "no HTML-like tags in `<script>` comments").
 
 ## Hard prohibitions
 
@@ -61,9 +61,9 @@ Every public prop gets a one-line JSDoc `/** ... */`. It is the source of the do
 - Do not use `any` / `@ts-ignore` in a prop type.
 - Do not declare `class` (or `style`) in `defineProps`.
 - Do not default an optional text prop to `undefined`; default it to `''`.
-- Do not inline an unnamed variant union — name and export it.
+- Do not inline an unnamed variant union: name and export it.
 - Do not add a prop the spec does not list (see [`no-invention.md`](./no-invention.md)) or name one off-vocabulary (see [`prop-vocabulary.md`](./prop-vocabulary.md)).
-- Do not turn a slot-shaped concern into a prop (config arrays of UI — see [`compound-api.md`](./compound-api.md)).
+- Do not turn a slot-shaped concern into a prop (config arrays of UI; see [`compound-api.md`](./compound-api.md)).
 
 ## Enforcement
 
@@ -73,4 +73,4 @@ Every public prop gets a one-line JSDoc `/** ... */`. It is the source of the do
 
 ## Why this rule exists
 
-Prop typing was described across `COMPONENT_REQUIREMENTS.md` (§2 Props, §2.1 JSDoc, §2.8 exported variant props) as prose, so it held only where the author remembered it — some components used the runtime object form, some skipped JSDoc, some inlined variant unions the consumer then could not name. Fixing the shape (named interface + `withDefaults` + JSDoc + exported unions) makes the prop table, the type hover, and the examples all derive from one honest source.
+Prop typing was described across `COMPONENT_REQUIREMENTS.md` (§2 Props, §2.1 JSDoc, §2.8 exported variant props) as prose, so it held only where the author remembered it: some components used the runtime object form, some skipped JSDoc, some inlined variant unions the consumer then could not name. Fixing the shape (named interface + `withDefaults` + JSDoc + exported unions) makes the prop table, the type hover, and the examples all derive from one honest source.

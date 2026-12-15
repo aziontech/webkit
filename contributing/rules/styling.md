@@ -122,7 +122,7 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
 Key choices:
 
 - **One `class` attribute on the root.** All utilities live there.
-- **`data-*` attributes mirror props** — `data-variant`, `data-size`, `data-disabled`, `data-state`, `data-orientation`.
+- **`data-*` attributes mirror props**: `data-variant`, `data-size`, `data-disabled`, `data-state`, `data-orientation`.
 - **Tailwind variants do the switching.** `data-[variant=primary]:bg-(--primary)` is one utility, not a JS branch.
 - **`v-bind="$attrs"`** flows consumer-passed `class` (and other attrs) onto the root; Vue merges class strings automatically. No `cn()` needed for the basic case.
 - **No `computed` returning class arrays.** Computed values are reserved for derived state (e.g. `isAnchor`, `testId`), not for styles.
@@ -145,7 +145,7 @@ Some components let the consumer override internal token choices (e.g. `<Card cl
 </template>
 ```
 
-`cn` (clsx + tailwind-merge) is the **only** acceptable helper for class composition. Even then, the string passed to `cn` is a flat literal — not a JS variable holding a class preset.
+`cn` (clsx + tailwind-merge) is the **only** acceptable helper for class composition. Even then, the string passed to `cn` is a flat literal, not a JS variable holding a class preset.
 
 ### Sub-components (Composition Pattern)
 
@@ -153,7 +153,7 @@ The same rule applies to each sub-component. Each renders its own root with its 
 
 ## Token values: the canonical `prop-(--token)` syntax
 
-A design-token value on a utility is written with Tailwind v4's **paren shorthand** — `bg-(--primary)`, not `bg-[var(--primary)]`. This is the **single canonical form** (ENG-47001, decision A): it is what upstream v4 canonicalizes to, so Tailwind IntelliSense no longer flags every styled line with `suggestCanonicalClasses`, and it is what every rule, spec, example, component-scaffolder output and consumer skill or rule (`skills/`, `rules/`) now teaches. The two spellings compile to byte-identical CSS; we standardize on one so the codebase reads one way.
+A design-token value on a utility is written with Tailwind v4's **paren shorthand**: `bg-(--primary)`, not `bg-[var(--primary)]`. This is the **single canonical form** (ENG-47001, decision A): it is what upstream v4 canonicalizes to, so Tailwind IntelliSense no longer flags every styled line with `suggestCanonicalClasses`, and it is what every rule, spec, example, component-scaffolder output and consumer skill or rule (`skills/`, `rules/`) now teaches. The two spellings compile to byte-identical CSS; we standardize on one so the codebase reads one way.
 
 ```html
 <!-- ✅ canonical — paren shorthand -->
@@ -173,10 +173,10 @@ Three shapes:
 | **Typed value**       | `prop-(type:--token)` | `text-(length:--text-body-md)`, `border-(color:--border-default)`, `font-(family-name:--font-sans)`.                                             |
 | **Numeric arbitrary** | `z-1`                 | The bare-number utility, not `z-[1]`.                                                                                                            |
 
-**Two cases stay bracketed — the paren form emits _no CSS_ for them, silently:**
+**Two cases stay bracketed, because the paren form emits _no CSS_ for them, silently:**
 
-- **Custom-property declarations** — `[--table-row-bg:var(--bg-surface)]`, `data-[state=selected]:[--table-row-bg:var(--bg-selected)]`. There is no paren shorthand for _declaring_ a custom property; `(--x:--y)` compiles to nothing.
-- **Expression values** — anything whose arbitrary value is more than a lone `var(--x)`: `w-[calc(var(--a)*2)]`, gradients (`bg-[linear-gradient(...var(--x)...)]`), box-shadows, and a **var with a fallback** (`bg-[var(--x,var(--y))]`, `text-[length:var(--w,1px)]`). These must remain in brackets — converting them drops the style with **no build or lint error**.
+- **Custom-property declarations**: `[--table-row-bg:var(--bg-surface)]`, `data-[state=selected]:[--table-row-bg:var(--bg-selected)]`. There is no paren shorthand for _declaring_ a custom property; `(--x:--y)` compiles to nothing.
+- **Expression values**: anything whose arbitrary value is more than a lone `var(--x)`, such as `w-[calc(var(--a)*2)]`, gradients (`bg-[linear-gradient(...var(--x)...)]`), box-shadows, and a **var with a fallback** (`bg-[var(--x,var(--y))]`, `text-[length:var(--w,1px)]`). These must remain in brackets; converting them drops the style with **no build or lint error**.
 
 ## Transitioning a transform: name `translate` / `scale`, not `transform`
 
@@ -195,7 +195,7 @@ Tailwind v4 does **not** compile the transform utilities to the `transform` prop
 }
 ```
 
-So a transition that names `transform` never animates them. This fails **silently** in the worst way: the class compiles, `vue-tsc` and ESLint pass, the utility is emitted, the element ends up in the right place — and no motion is ever interpolated.
+So a transition that names `transform` never animates them. This fails **silently** in the worst way: the class compiles, `vue-tsc` and ESLint pass, the utility is emitted, the element ends up in the right place, and no motion is ever interpolated.
 
 ```html
 <!-- ❌ compiles, lints, animates NOTHING -->
@@ -217,7 +217,7 @@ motion-reduce:transition-none
 Two related traps in the same family, both silent:
 
 - **An inline `style="transition: …"` beats every class.** A component that sets one (e.g. for its own dismiss animation) discards any `transition-*` a consumer puts on that same element. Do not set `transition` inline on a component root; express it as a utility so the consumer can override it.
-- **Re-inserting a node discards its pending transition.** Reordering a keyed list moves the DOM node, which cancels any transition that was about to start on it or inside it. A list whose items animate their own size or content cannot also reorder on the same interaction — pick one. (Measured: 8 interpolated frames when the item keeps its position, 0 when it moves.)
+- **Re-inserting a node discards its pending transition.** Reordering a keyed list moves the DOM node, which cancels any transition that was about to start on it or inside it. A list whose items animate their own size or content cannot also reorder on the same interaction; pick one. (Measured: 8 interpolated frames when the item keeps its position, 0 when it moves.)
 
 **Verify motion by measuring, not by looking.** Sample the animated property across `requestAnimationFrame` and assert there are interpolated frames between the start and end values; a snap and a 150ms ease are indistinguishable by eye in review.
 
@@ -225,7 +225,7 @@ The guardrail token-checks (`typography-raw-length`, `leading-raw`, `tracking-ra
 
 ### A malformed shorthand is dead, and looks alive
 
-The shorthand has no tolerance: the parens hold **exactly** `--token` or `type:--token`, nothing else. Get it slightly wrong and the style never reaches the element, while the class keeps reading as correct — in a 1000-character root `class` string, forever.
+The shorthand has no tolerance: the parens hold **exactly** `--token` or `type:--token`, nothing else. Get it slightly wrong and the style never reaches the element, while the class keeps reading as correct, in a 1000-character root `class` string, forever.
 
 | Written              | What actually happens                                                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -233,14 +233,14 @@ The shorthand has no tolerance: the parens hold **exactly** `--token` or `type:-
 | `bg-( --bg-surface)` | Same — whitespace anywhere inside the parens.                                                                                            |
 | `min-h-[--(size-4)]` | Bracket/paren inverted. This one _does_ emit a rule — `min-height: --(size-4)`, an invalid value the **browser discards at parse time**. |
 
-Both shipped: chip's `filled` variant was fully transparent in both themes from the day it shipped (the first form), and `popover-header`'s min-height was inert from the v4 sweep until 2026-08-12 (the third). Neither is a lint, type, or build error on its own, and **a visual baseline generated from the broken render encodes the bug as correct** — so nothing downstream fails either.
+Both shipped: chip's `filled` variant was fully transparent in both themes from the day it shipped (the first form), and `popover-header`'s min-height was inert from the v4 sweep until 2026-08-12 (the third). Neither is a lint, type, or build error on its own, and **a visual baseline generated from the broken render encodes the bug as correct**, so nothing downstream fails either.
 
 Two consequences worth internalizing:
 
-- **A dead class is invisible to the unit suite.** Vitest browser mode runs without Tailwind, so a computed-style assertion returns the same value whether the class works or does not exist (see [`testing.md`](./testing.md) § "What a real browser does NOT give this suite"). Verify a fill by sampling the rendered pixel, or probe the class through the v4 compile API — not through `getComputedStyle` in a test.
+- **A dead class is invisible to the unit suite.** Vitest browser mode runs without Tailwind, so a computed-style assertion returns the same value whether the class works or does not exist (see [`testing.md`](./testing.md) § "What a real browser does NOT give this suite"). Verify a fill by sampling the rendered pixel, or probe the class through the v4 compile API, not through `getComputedStyle` in a test.
 - **When a style "does nothing", suspect the class before the cascade.** Probe it (`compile(...).build(['the-class'])`) with a deliberately bogus class in the list as a control; if the bogus one also "emits", the probe is measuring nothing.
 
-The **`dead-token-shorthand`** token-check blocks both spellings at write time and in the CI ratchet. It scans raw file text, so a comment that _quotes_ a malformed class trips it too — describe such a class in prose instead of spelling it out.
+The **`dead-token-shorthand`** token-check blocks both spellings at write time and in the CI ratchet. It scans raw file text, so a comment that _quotes_ a malformed class trips it too; describe such a class in prose instead of spelling it out.
 
 ## A container query never matches its own container
 
@@ -288,7 +288,7 @@ Shipped in `StreamingResponse` until 2026-11-24 (the virtual DataTable's scroll 
 
 ## A directional icon already mirrors — never rotate it under `rtl`
 
-`@aziontech/ui/styles` mirrors every directional glyph (`az-arrow-right`, `az-chevron-left`, `ai-caret-*`, `az-log-in`, `az-reply`, … — the `DIRECTIONAL_ICONS` set in `src/utils/directional-icons.ts`) under `dir="rtl"` with `scale: -1 1`. Adding `rtl:rotate-180` (or `rtl:-rotate-180`) on the same glyph composes a rotation with that scale, which flips it vertically instead of horizontally: the arrow points the wrong way, and nothing errors.
+`@aziontech/ui/styles` mirrors every directional glyph (`az-arrow-right`, `az-chevron-left`, `ai-caret-*`, `az-log-in`, `az-reply`, …: the `DIRECTIONAL_ICONS` set in `src/utils/directional-icons.ts`) under `dir="rtl"` with `scale: -1 1`. Adding `rtl:rotate-180` (or `rtl:-rotate-180`) on the same glyph composes a rotation with that scale, which flips it vertically instead of horizontally: the arrow points the wrong way, and nothing errors.
 
 ```html
 <!-- ❌ mirrored twice — points the wrong way in rtl -->
@@ -485,7 +485,7 @@ Every `text-*` typography class sets its own weight: the roles are regular (400)
 
 ## A zero length carries no unit
 
-A zero is the one value that is identical in every unit, so the unit is pure noise — and it makes the same zero read three different ways across the codebase (`0px` here, `0rem` there, `0em` in a token). **Write `0`.**
+A zero is the one value that is identical in every unit, so the unit is pure noise, and it makes the same zero read three different ways across the codebase (`0px` here, `0rem` there, `0em` in a token). **Write `0`.**
 
 ```js
 // ❌ tokens, arbitrary values, inline styles — the unit says nothing
@@ -499,11 +499,11 @@ node.style.height = '0'
 class="p-0 translate-y-0"
 ```
 
-The rule covers **length** units only — `px`, `rem`, `em`, `ch`, `vw`/`vh`, `cqw`, `cm`/`in`/`pt`, and the rest of the CSS length set. Units that carry meaning (or are required) at zero are untouched: `0%`, `0s` / `0ms`, `0deg`, `0fr`.
+The rule covers **length** units only: `px`, `rem`, `em`, `ch`, `vw`/`vh`, `cqw`, `cm`/`in`/`pt`, and the rest of the CSS length set. Units that carry meaning (or are required) at zero are untouched: `0%`, `0s` / `0ms`, `0deg`, `0fr`.
 
 ### The one place a zero keeps a unit: math functions
 
-Inside `calc()` / `min()` / `max()` / `clamp()` a bare `0` is a **number**, not a length, so the whole expression is invalid — CSS requires the unit there. When the unit is unavoidable it is **`rem`**, the one length unit this system scales in; never `px` / `em`.
+Inside `calc()` / `min()` / `max()` / `clamp()` a bare `0` is a **number**, not a length, so the whole expression is invalid; CSS requires the unit there. When the unit is unavoidable it is **`rem`**, the one length unit this system scales in; never `px` / `em`.
 
 ```css
 /* ✅ the unit is required here, and it is rem */
@@ -524,7 +524,7 @@ padding: 0 var(--spacing-md);
 - Never mix two border colours on outlined controls side by side in one header or toolbar; only a text-entry field keeps the field outline there.
 - Never let controls side by side in one toolbar row differ in height; a bordered wrapper takes the size on its own box, border included.
 - Never write a sibling variant with a universal subject (`[&+*]:`, `[&~*]:`); use `not-last:` / `not-first:` or name the sibling.
-- Never double a line — no two visible borders flush side by side or 1px apart. The container draws the outer frame; the parts inside draw only the dividers between themselves.
+- Never double a line: no two visible borders flush side by side or 1px apart. The container draws the outer frame; the parts inside draw only the dividers between themselves.
 - Never let the fills of two neighbouring list rows touch: inset the fill with `border-y border-transparent bg-clip-padding forced-colors:border-y-0`, keeping the row height.
 - Never build a navigation or menu list row other than the menu row (32px, 44px on touch, the inset fill, no list gap), and never give some of its rows another height.
 - Never stack two page regions (a banner, a card, a framed table, a section heading) closer than `--layout-group-gap`; the stack that holds them carries the gap.
@@ -532,8 +532,8 @@ padding: 0 var(--spacing-md);
 - Never give a sibling variant a universal subject (`[&+*]:`, `[&~*]:`, `[&>*+*]:`); use `gap-*`, `not-first:` / `not-last:`, or name the sibling.
 - Never draw anything but text on a `Texture`: no chart, diagram, map or stat, and no page-JSON content scene. Use `ConsoleShowcaseSection variant="diagram"`, `texture="none"`, or a band without a texture.
 - No weight utility beside a typography class (`font-medium`, `font-semibold`, `font-normal`, `font-[600]`, `[font-weight:500]`): the class owns the weight. Reset a browser bold with a typography class or `[font-weight:inherit]`.
-- No zero with a length unit — `0`, never `0px` / `0rem` / `0em` (in tokens, arbitrary Tailwind values, inline `style`, or authored CSS). The single exception is inside `calc()`/`min()`/`max()`/`clamp()`, where CSS requires a unit and that unit is **`rem`**.
-- No malformed token shorthand — no whitespace inside the parens (`bg-(--token )`, `bg-( --token)`) and never the inverted `[--(token)]`. The style silently never applies; blocked by `dead-token-shorthand`.
+- No zero with a length unit: `0`, never `0px` / `0rem` / `0em` (in tokens, arbitrary Tailwind values, inline `style`, or authored CSS). The single exception is inside `calc()`/`min()`/`max()`/`clamp()`, where CSS requires a unit and that unit is **`rem`**.
+- No malformed token shorthand: no whitespace inside the parens (`bg-(--token )`, `bg-( --token)`) and never the inverted `[--(token)]`. The style silently never applies; blocked by `dead-token-shorthand`.
 - No `const sharedClasses = [...]`, `const variantClasses = {...}`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`. The whole "class map" pattern goes away.
 - No `<style>` blocks (scoped or unscoped).
 - No `.css` / `.scss` files inside a component directory.
@@ -570,7 +570,7 @@ The Vue HTML parser runs **before** JavaScript. **Do not** pass multiline templa
 **Fix (pick one)**
 
 1. **Plain multiline `class` on the root** (no JS quotes) + optional `:class="attrs.class"` for consumer overrides.
-2. **Single-quoted `ROOT_CLASS` in `<script setup>`** + `:class="cn(ROOT_CLASS, attrs.class)"` — one flat literal string, not a `variantClasses` / `sizeClasses` map.
+2. **Single-quoted `ROOT_CLASS` in `<script setup>`** + `:class="cn(ROOT_CLASS, attrs.class)"`, one flat literal string, not a `variantClasses` / `sizeClasses` map.
 
 `pnpm lint:ui` and `vue-tsc` may still pass; only the SFC template compiler (`pnpm dev:docs`, `pnpm build:docs`) catches this.
 
@@ -635,28 +635,28 @@ Use a `data-*` attribute + a Tailwind variant. The decision lives in HTML, not i
 - **`status-fill-as-text`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a status fill (`--danger`, `--success`, `--warning`, `--info`) used as a text or icon colour: an icon on a surface is the `-mark` token, error text `--text-danger`, text on the fill its `-foreground` (`rules/azion-ui-tokens.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`color-logo-interpolated`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a colour logo class built at runtime (`` `az-color az-${name}` ``, `'az-color az-' + name`): the stylesheet compiles only the colour logos whose whole class appears in scanned source, so a built class paints nothing. A logo that only arrives in data (page JSON, an API) is listed with `@source inline("az-react")` in the app's `azion-ui.css` (`rules/azion-ui-performance.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`long-form-focus-ring`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a hand-written focus ring (`focus-visible:ring-2`, `focus-visible:ring-(--ring-color)`, under any variant prefix): a control draws the theme utility `focus-ring`, `focus-ring-offset` or `focus-ring-inset`, which also turns the browser outline off, so it shows one indicator. A deliberate 1px ring (`focus-visible:ring-1`, the table viewport and the tree cell) is a different indicator and stays silent; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
-- **`dead-token-shorthand`** (same shared token-checks engine, so write-time hook **and** the `check-authoring` CI ratchet) blocks a malformed shorthand — whitespace inside the parens, or the inverted `[--(token)]`. It is the only gate that sees this class of defect: the utility never exists, so nothing else in the pipeline has anything to complain about, and the unit suite runs unstyled. Pinned both directions (fires / stays silent on ordinary subtraction and on a nested `var()` fallback) in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
+- **`dead-token-shorthand`** (same shared token-checks engine, so write-time hook **and** the `check-authoring` CI ratchet) blocks a malformed shorthand: whitespace inside the parens, or the inverted `[--(token)]`. It is the only gate that sees this class of defect: the utility never exists, so nothing else in the pipeline has anything to complain about, and the unit suite runs unstyled. Pinned both directions (fires / stays silent on ordinary subtraction and on a nested `var()` fallback) in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`font-weight-raw`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a named weight utility (`font-thin` … `font-black`, under any variant), a `font-[<number>]`, `font-[weight:…]` or `font-(weight:…)` value and a `[font-weight:…]` declaration other than `inherit`; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
-- **Zero-unit** is gated on four surfaces, so no authoring path escapes it: the `zero-with-unit` check in the shared token-checks engine (write-time hook **and** the `check-authoring` CI ratchet, over component sources); `length-zero-no-unit` in [`.stylelintrc.json`](../../.stylelintrc.json) for authored CSS/SCSS/Vue `<style>` — set to plain `true` so the preset's `ignore: ['custom-properties']` does **not** apply, since a design system is authored almost entirely as custom properties; the same rule in the shipped [`stylelint-config.js`](../../packages/ui/src/stylelint-config.js) so consumers inherit it; and a build-time assertion in the theme's `build:tokens`, which is the only gate that sees token values (they are authored in JS and compiled, so no linter reads them). A `length-zero-no-unit` canary fixture keeps the stylelint side from being relaxed.
-- **The `rem`-in-math-function carve-out** is gated by the two engines we own — the `zero-unit-in-calc` token check and the same assertion in `build:tokens`. Stylelint's `length-zero-no-unit` deliberately skips math functions (a unit is required there), so it accepts `calc(100% - 0px)`; the token check is what makes that `0rem`.
-- **Never double a line** is gated by the `visual` CI job: [`apps/visual/tests/doubled-lines.spec.ts`](../../apps/visual/tests/doubled-lines.spec.ts) runs [`findDoubledLines`](../../apps/visual/tests/doubled-lines.ts) once per page in the browser — the first example of every component, the primary state of every block, and the docs home and foundation pages, at 390 and 1280 — and fails listing every pair of visible borders (non-zero width, opaque color, not inside a form control, not hidden or zero-size) that lie flush or 1px apart and overlap along at least 4px. [`apps/visual/scripts/doubled-lines.mjs`](../../apps/visual/scripts/doubled-lines.mjs) runs the same detector over every docs route, example and block state against a built docs site, for a full sweep before a PR.
+- **Zero-unit** is gated on four surfaces, so no authoring path escapes it: the `zero-with-unit` check in the shared token-checks engine (write-time hook **and** the `check-authoring` CI ratchet, over component sources); `length-zero-no-unit` in [`.stylelintrc.json`](../../.stylelintrc.json) for authored CSS/SCSS/Vue `<style>`, set to plain `true` so the preset's `ignore: ['custom-properties']` does **not** apply, since a design system is authored almost entirely as custom properties; the same rule in the shipped [`stylelint-config.js`](../../packages/ui/src/stylelint-config.js) so consumers inherit it; and a build-time assertion in the theme's `build:tokens`, which is the only gate that sees token values (they are authored in JS and compiled, so no linter reads them). A `length-zero-no-unit` canary fixture keeps the stylelint side from being relaxed.
+- **The `rem`-in-math-function carve-out** is gated by the two engines we own: the `zero-unit-in-calc` token check and the same assertion in `build:tokens`. Stylelint's `length-zero-no-unit` deliberately skips math functions (a unit is required there), so it accepts `calc(100% - 0px)`; the token check is what makes that `0rem`.
+- **Never double a line** is gated by the `visual` CI job: [`apps/visual/tests/doubled-lines.spec.ts`](../../apps/visual/tests/doubled-lines.spec.ts) runs [`findDoubledLines`](../../apps/visual/tests/doubled-lines.ts) once per page in the browser (the first example of every component, the primary state of every block, and the docs home and foundation pages, at 390 and 1280) and fails listing every pair of visible borders (non-zero width, opaque color, not inside a form control, not hidden or zero-size) that lie flush or 1px apart and overlap along at least 4px. [`apps/visual/scripts/doubled-lines.mjs`](../../apps/visual/scripts/doubled-lines.mjs) runs the same detector over every docs route, example and block state against a built docs site, for a full sweep before a PR.
 - **One outline per toolbar** is gated by the same `visual` job: [`apps/visual/tests/toolbar-outlines.spec.ts`](../../apps/visual/tests/toolbar-outlines.spec.ts) runs [`findMixedToolbarOutlines`](../../apps/visual/tests/toolbar-outlines.ts) over the docs home (light and dark) and foundation pages, the first example of every component and the primary state of every block, at 390 and 1280. In every `header`, `[role=toolbar]`, `[role=banner]` and toolbar part it takes each visible, enabled control with a four-sided opaque border of one colour (the control or one of its two nearest wrappers), skips text-entry fields, and fails on two of them in the same row (centres within 2px) with the same height (within 1px) and different border colours. [`apps/visual/scripts/toolbar-outlines.mjs`](../../apps/visual/scripts/toolbar-outlines.mjs) sweeps every docs route, example and block state.
 - **One height per toolbar row** is gated by the same `visual` job: [`apps/visual/tests/toolbar-heights.spec.ts`](../../apps/visual/tests/toolbar-heights.spec.ts) runs [`findMixedToolbarHeights`](../../apps/visual/tests/toolbar-heights.ts) over the same pages at the same widths. In every toolbar it takes each visible control's outermost painted box (a border or a fill, the control or one of its two nearest wrappers; checkboxes, radios, switches and sliders skipped) and fails on two of them in the same row (centres within 2px) whose heights differ by more than half a pixel. [`apps/visual/scripts/toolbar-heights.mjs`](../../apps/visual/scripts/toolbar-heights.mjs) sweeps every docs route, example and block state.
 - **Two filled rows never touch** is gated by the styled suite [`list-row-gap.test.ts`](../../packages/ui/src/test/list-row-gap.test.ts): it opens Select, MultiSelect, Combobox, DropdownMenu and ConversationHistory, puts a selected row next to a highlighted one, and measures a visible gap of at least 2px between the two fills, with the row height unchanged (ConversationHistory's chat and folder rows measured at exactly 32px).
-- **Never stack regions flush** is gated by the same `visual` job: [`apps/visual/tests/region-gaps.spec.ts`](../../apps/visual/tests/region-gaps.spec.ts) runs [`findTightRegions`](../../apps/visual/tests/region-gaps.ts) over the same pages at the same widths. For every vertical stack (a block flow, a column flex or a grid) that is not inside a unit — a bordered or filled surface, a fixed or sticky layer, an `article`, a list item, a log or a dialog — it takes each pair of consecutive visible children and fails when the first ends on a surface (bordered on four sides or filled with a radius, at least 120 × 32px, not a control or a field wrapper) and the second starts on a surface or a heading, closer than the resolved `--layout-group-gap`. A heading is measured from its content box, so a heading's own top padding counts as space; two surfaces of the same kind (a list of like cards) are a list, not two regions. [`apps/visual/scripts/region-gaps.mjs`](../../apps/visual/scripts/region-gaps.mjs) sweeps every docs route, example and block state.
+- **Never stack regions flush** is gated by the same `visual` job: [`apps/visual/tests/region-gaps.spec.ts`](../../apps/visual/tests/region-gaps.spec.ts) runs [`findTightRegions`](../../apps/visual/tests/region-gaps.ts) over the same pages at the same widths. For every vertical stack (a block flow, a column flex or a grid) that is not inside a unit (a bordered or filled surface, a fixed or sticky layer, an `article`, a list item, a log or a dialog), it takes each pair of consecutive visible children and fails when the first ends on a surface (bordered on four sides or filled with a radius, at least 120 × 32px, not a control or a field wrapper) and the second starts on a surface or a heading, closer than the resolved `--layout-group-gap`. A heading is measured from its content box, so a heading's own top padding counts as space; two surfaces of the same kind (a list of like cards) are a list, not two regions. [`apps/visual/scripts/region-gaps.mjs`](../../apps/visual/scripts/region-gaps.mjs) sweeps every docs route, example and block state.
 - **Text never sits on a line** is gated by the same `visual` job: [`apps/visual/tests/text-on-line.spec.ts`](../../apps/visual/tests/text-on-line.spec.ts) runs [`findTextOnLines`](../../apps/visual/tests/text-on-line.ts) over the docs home, the component and block indexes and the foundation pages, the first example of every component and the primary state of every block, at 390 and 1280. It takes every visible top or bottom border and separator, and every line box of visible text outside code samples, drawings and `LogViewer` output (dense by design: its lines keep 2px from its frame), and fails when a line box lies closer than the resolved `--spacing-2xs` to a line it overlaps along at least 8px. A line drawn by the text's own control or by a box at most 44px tall around the text is skipped, and so are a box that sits beside the text, the frame of the scroll area the text scrolls in, and a line on another fixed, sticky or absolute layer. [`apps/visual/scripts/text-on-line.mjs`](../../apps/visual/scripts/text-on-line.mjs) sweeps every docs route, example and block state.
 - **A texture is a backdrop for text only** is gated three ways. At write time and in CI, the `texture-backdrop` engine ([`texture-backdrop.js`](../../packages/ui/src/eslint-plugin/lib/texture-backdrop.js), run by [`validate-authoring.mjs`](../hooks/validate-authoring.mjs) and the [`check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs) ratchet over components, blocks and examples) blocks a chart, diagram, map or stat placed next to a `Texture` or in the slot of a section that paints one (`ConsoleShowcaseSection` outside `diagram`, `MediaSplitSection`, `MediaSplit`, `MediaTabs`, `Backdrop`, the copy column or `background` slot of a `Hero` with a `texture`, the `bottom` window of a `Hero` with a `floorTexture`; the hero's `top`, `bottom` and `media` windows pass because `Hero` keeps its backdrop off them), and page JSON that puts any scene but a backdrop scene on a textured `console-showcase-section` or `media-split-section`; pinned both ways in [`texture-backdrop.test.mjs`](../../packages/ui/test/eslint-plugin/texture-backdrop.test.mjs). In the component, the styled suite [`texture-backdrop.test.ts`](../../packages/ui/src/test/texture-backdrop.test.ts) proves `Texture` drops itself beside marked content and the Page JSON examples paint no texture under their scene. In the `visual` job, [`texture-backdrop.spec.ts`](../../apps/visual/tests/texture-backdrop.spec.ts) runs [`findGraphicsOnTexture`](../../apps/visual/tests/texture-backdrop.ts) on every example that composes a band or a texture and every block's primary state, at 390 and 1280, and fails when a painted texture lies under a `[data-plain-ground]` box; [`apps/visual/scripts/texture-backdrop.mjs`](../../apps/visual/scripts/texture-backdrop.mjs) sweeps every example and block state.
-- A future PostToolUse hook may grep `.vue` files for `const \w+Classes\s*=\s*[\{[]` and emit `BLOCKED: forbidden class preset` — until then, `echo-reporter` flags the pattern.
+- A future PostToolUse hook may grep `.vue` files for `const \w+Classes\s*=\s*[\{[]` and emit `BLOCKED: forbidden class preset`; until then, `echo-reporter` flags the pattern.
 - **The data-attribute approach is the canonical pattern for new components** ([`BUILD_GUIDE.md`](../docs/BUILD_GUIDE.md), step 5).
 
 ## Why this rule exists
 
 The old `variantClasses` Record pattern looks clean but rots over time:
 
-- Every new variant adds a JS branch AND a Tailwind class — duplicated edits.
+- Every new variant adds a JS branch AND a Tailwind class: duplicated edits.
 - Tailwind's `data-[attr=value]` variant compiles to the same CSS but reads in one place.
 - Designers can scan a `.vue` and see all states without crossing the script/template boundary.
 - Code Connect can map Figma variants to `data-*` attributes more naturally than to JS dictionaries.
 - Removes the need for `computed` arrays whose only purpose is class composition.
 
-Legacy components (in `contributing/hooks/lib/legacy-components.json`) still use the old pattern — that's fine, they're whitelisted. **Every new component starts with the new pattern.**
+Legacy components (in `contributing/hooks/lib/legacy-components.json`) still use the old pattern; that's fine, they're whitelisted. **Every new component starts with the new pattern.**

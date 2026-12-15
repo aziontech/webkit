@@ -1,6 +1,6 @@
 # Rule: event payloads — activation events emit `(event, item)`
 
-Every **activation event** a component emits — a `click`, an `item-click`, a `select`, a `remove`, a `row-click`, a `step-click`, any event that fires because the user _activated_ something — carries the **DOM event first** and, when the activation targets a specific subject, **that subject second**:
+Every **activation event** a component emits (a `click`, an `item-click`, a `select`, a `remove`, a `row-click`, a `step-click`, any event that fires because the user _activated_ something) carries the **DOM event first** and, when the activation targets a specific subject, **that subject second**:
 
 ```ts
 emit('item-click', event, item) // ✅ event first, subject second
@@ -10,13 +10,13 @@ The consumer must always be able to answer two questions from the payload alone:
 
 ## The rule
 
-> An **activation event** emits `(event: Event, item?)`. The DOM `event` is **always the first argument**. When the activation concerns a specific subject — a row, a menu action, a selected value, a tab, a chip, a crumb — that subject is the **second argument**. The subject is whatever identifies _which_ element was activated: its bound data object, or its `value` / `label` / `href` when there is no richer model. A control with no distinct subject (a lone button) emits `(event)` alone.
+> An **activation event** emits `(event: Event, item?)`. The DOM `event` is **always the first argument**. When the activation concerns a specific subject (a row, a menu action, a selected value, a tab, a chip, a crumb), that subject is the **second argument**. The subject is whatever identifies _which_ element was activated: its bound data object, or its `value` / `label` / `href` when there is no richer model. A control with no distinct subject (a lone button) emits `(event)` alone.
 
 **Model / value events are not activation events** and are unchanged: `update:*` emits the new value, `value-change` / `page-change` / `sort` / `toggle` emit their value or state. They already answer "what is the new value"; they do not take a DOM event.
 
 ## What counts as the `item`
 
-The `item` is a per-component decision — pick the smallest thing that unambiguously says _which_ element was activated, and **never duplicate** the same datum in more than one place:
+The `item` is a per-component decision. Pick the smallest thing that unambiguously says _which_ element was activated, and **never duplicate** the same datum in more than one place:
 
 | Component shape                                                                            | `item`                                                                                             |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
@@ -31,12 +31,12 @@ The `item` is a per-component decision — pick the smallest thing that unambigu
 
 Two shapes are allowed for the second argument, never mixed within one event:
 
-- **`(event, item)`** — the subject is a single value or object. Preferred.
-- **`(event, payload)`** — the activation carries structured context (multiple coordinates). The `payload` object holds the item and its context; do **not** also pass the item positionally, and do **not** keep the `event` inside the object (it is already the first argument).
+- **`(event, item)`**: the subject is a single value or object. Preferred.
+- **`(event, payload)`**: the activation carries structured context (multiple coordinates). The `payload` object holds the item and its context; do **not** also pass the item positionally, and do **not** keep the `event` inside the object (it is already the first argument).
 
 ## Ordering is deliberate — and breaking
 
-`event` goes first so the signature is uniform across the system and reads like a native listener (`(event, …extra)`). There is **no non-breaking way** to move the event to the front of an event that previously emitted `(item)` or `(item, event)` — the argument at position 0 changes. Reshaping an existing event's payload is therefore a **breaking change** (major bump). Do it deliberately, mark the commit `BREAKING CHANGE:`, and update the component's spec Events table, and its examples in the same change.
+`event` goes first so the signature is uniform across the system and reads like a native listener (`(event, …extra)`). There is **no non-breaking way** to move the event to the front of an event that previously emitted `(item)` or `(item, event)`: the argument at position 0 changes. Reshaping an existing event's payload is therefore a **breaking change** (major bump). Do it deliberately, mark the commit `BREAKING CHANGE:`, and update the component's spec Events table, and its examples in the same change.
 
 ## What this means in practice
 
@@ -84,10 +84,10 @@ The examples' `@event` handlers use the `(event, item)` signature, so the code s
 ## Hard prohibitions
 
 - Do not emit an activation event without the DOM `event` as the first argument.
-- Do not put the subject before the event (`(item, event)`) — event is always first.
+- Do not put the subject before the event (`(item, event)`); event is always first.
 - Do not bury the `event` inside a payload object; promote it to the first positional argument.
 - Do not pass the same datum both positionally and inside a payload object (no duplication).
-- Do not add a DOM `event` to a model/value event (`update:*`, `value-change`, `sort`, `toggle`) — those emit their value.
+- Do not add a DOM `event` to a model/value event (`update:*`, `value-change`, `sort`, `toggle`); those emit their value.
 - Do not reshape an event's payload without marking the change breaking and updating the spec's Events table and the examples together.
 
 ## Why this rule exists

@@ -20,9 +20,9 @@ A component named `<name>` in category `<category>` lives at `packages/ui/src/co
 ```
 
 - **One component per `.vue` file**, named in kebab; the file name is the canonical name (see [`naming.md`](./naming.md)).
-- **Category lives in the folder, never in the public import** (`@aziontech/ui/<name>`, flat — see [`imports.md`](./imports.md)).
+- **Category lives in the folder, never in the public import** (`@aziontech/ui/<name>`, flat; see [`imports.md`](./imports.md)).
 - **Co-locate** what only this component uses (its composables, its `injection-key.ts`, its sub-components). Promote to [`src/composables/`](../../packages/ui/src/composables/) only when a second component needs it.
-- **No per-component `package.json`** — exports are declared once in the root `packages/ui/package.json#exports` (see [`compound-api.md`](./compound-api.md)).
+- **No per-component `package.json`**: exports are declared once in the root `packages/ui/package.json#exports` (see [`compound-api.md`](./compound-api.md)).
 
 ## Internal names
 
@@ -86,7 +86,7 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 </script>
 ```
 
-`defineOptions` sets `name` in **PascalCase** (drives the six naming surfaces — [`naming.md`](./naming.md)) and `inheritAttrs: false` so attributes flow explicitly to the root (see [`root-element.md`](./root-element.md)).
+`defineOptions` sets `name` in **PascalCase** (drives the six naming surfaces, [`naming.md`](./naming.md)) and `inheritAttrs: false` so attributes flow explicitly to the root (see [`root-element.md`](./root-element.md)).
 
 ## Hard prohibitions
 
@@ -106,4 +106,4 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 
 ## Why this rule exists
 
-`COMPONENT_REQUIREMENTS.md` described the structure order as prose in a long document; it bound nothing, so new components arranged their scripts however the author happened to. A fixed layout + fixed order is what lets a reader — or `validate-spec-compliance` — find `defineModel` or the `data-testid` fallback in the same place in every file, and what lets the component-scaffolder emit a skeleton that never has to be rearranged in review.
+`COMPONENT_REQUIREMENTS.md` described the structure order as prose in a long document; it bound nothing, so new components arranged their scripts however the author happened to. A fixed layout + fixed order is what lets a reader (or `validate-spec-compliance`) find `defineModel` or the `data-testid` fallback in the same place in every file, and what lets the component-scaffolder emit a skeleton that never has to be rearranged in review.

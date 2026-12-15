@@ -34,7 +34,7 @@ The kebab name is the single source. Six surfaces must agree:
 
 - **English, singular, whole words.** `chip`, not `chips`; `navigation`, not `nav`; `button`,
   not `btn`. A container of many is a different component (`chip-group`), never a plural.
-- **Modifier first, noun last.** `pricing-card`, `highlight-button`, `icon-button` — every card
+- **Modifier first, noun last.** `pricing-card`, `highlight-button`, `icon-button`: every card
   ends in `card`, every button in `button`. This holds for components; a block names its group
   first (§ 3), and every list shows the full name (§ 25).
 - **Every marketing page section ends in `-section`.** Each component in
@@ -87,7 +87,7 @@ Step; `flow-diagram` Node, Anchor and Bind. A new domain part is a one-line entr
 The check reads the part's last word (`table-head-cell` → `cell`, `table-sort-button` →
 `button`).
 
-- **Every part is importable on its own** — `dialog-header` next to `Dialog.Header`.
+- **Every part is importable on its own**: `dialog-header` next to `Dialog.Header`.
 - **`Body` only for the scrolling middle** of `dialog`, `drawer` and `panel`.
 - **Tabs has List, Trigger, Content only.** Select, MultiSelect and DropdownMenu say `Item`.
 - **Removed words:** `Option` → `Item`, `Panel` → `Content` (Tabs) or `Body` (overlays),
@@ -104,11 +104,11 @@ A `Trigger` exists only on a part that opens a paired `Content` (`data-state="op
 see [`compound-api.md`](./compound-api.md).
 
 > Supabase reuses the same dozen part words across Dialog, Drawer and Popover, so knowing one
-> teaches the rest. Material's part names vary per component — the thing we avoid.
+> teaches the rest. Material's part names vary per component, the thing we avoid.
 
 ## 3. Blocks and block groups
 
-"Block" is the only word for a copyable screen — never "pattern" or "template": folder
+"Block" is the only word for a copyable screen, never "pattern" or "template": folder
 `packages/ui/blocks/`, `catalog.json#blocks`, `blockAliases`, `catalog/blocks/`, MCP
 `search_blocks` / `get_block`, titles `Blocks/<Group>/<Name>`.
 
@@ -118,7 +118,7 @@ do). A pattern is read, a block is copied: a pattern links its blocks, and a blo
 word. No MCP tool, catalog key or block title says pattern (`get_pattern` / `search_patterns` stay
 retired, because old agents would expect a block from them).
 
-- **Path:** `blocks/<group>/<block>/` — two levels, no surface level. The surface (`app`,
+- **Path:** `blocks/<group>/<block>/`, two levels, no surface level. The surface (`app`,
   `docs`, `site`) is a `surface` field in `block.json` and the catalog.
 - **Groups are singular job words, from a closed list:** `account`, `ai`, `auth`, `create`,
   `dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar`, `page` (a whole
@@ -201,8 +201,8 @@ The full dictionary (concept → canonical name, banned aliases, values) is
   physical side (`left`, `right`, `top-left`, `bottom-right`, …), whatever the prop is called.
 - **Picture edges are the one exception.** A prop that names an edge of a picture keeps
   `left` / `right`, because the picture does not mirror in right-to-left: its left edge is still
-  its left edge. The allowlist is closed — `NetworkMapFade` and `ConsoleMockupShellFade` (owner
-  decision, 2026-11-16), plus the unions that describe the same pictures: `NetworkMapPosition`
+  its left edge. The allowlist is closed: `NetworkMapFade` and `ConsoleMockupShellFade` (owner
+  decision, 2026-11-16), plus the unions that describe the same pictures, `NetworkMapPosition`
   (where the map parks, paired with its fade) and `TextureFade` (the texture
   `ConsoleMockupShell` fades). A new type joins it only with an owner decision. The list is
   `PHYSICAL_EDGE_TYPES` in [`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs).
@@ -228,7 +228,7 @@ The full dictionary (concept → canonical name, banned aliases, values) is
 
 > Supabase and shadcn both call the look `variant`; people and AI type it by habit, which is
 > why our old check had to ban it. Material splits it four ways (element per look,
-> `appearance`, `color`, `variant`) — the drift we end.
+> `appearance`, `color`, `variant`), the drift we end.
 
 ## 6. Value sets
 
@@ -299,7 +299,7 @@ for plural content (`actions`, `breadcrumbs`).
 ## 9. Types
 
 - **`<Component>Variant`**, **`<Component>Type`**, **`<Component>Size`**,
-  **`<Component>Props`** — every exported type starts with its component's PascalCase name.
+  **`<Component>Props`**: every exported type starts with its component's PascalCase name.
 - Never a `*Kind` type, never a bare exported `Props`.
 
 | ✅                            | ❌                         |
@@ -339,7 +339,7 @@ The `data-testid` fallback is **the component's own kebab name**, no category: `
 | `'dialog-header'`        | the parent's `'dialog'` reused on the part |
 | `` `${testId}__label` `` | `` `${testId}-label` `` (single dash)      |
 
-Moving a component between category folders no longer changes its test id — the same reason
+Moving a component between category folders no longer changes its test id, for the same reason
 imports are flat ([`imports.md`](./imports.md)).
 
 ## 12. Category folders
@@ -381,7 +381,7 @@ keys mirror the props they default (`emptyTitle`, `noMatch`). Locale catalogs li
 | DOM template ref | `xEl` (one) / `xEls` (list)                                       | `triggerEl`, `optionEls`                | `triggerRef`, `trigger`, `options`                             |
 | Private helper   | a module in the component's `lib/`                                | `navigation-menu/lib/css-dimensions.ts` | `_lib/`, `utils/`, `helpers/` inside a component               |
 
-Composables live in the component's `composables/` (or `src/composables/use-x/` when shared) —
+Composables live in the component's `composables/` (or `src/composables/use-x/` when shared);
 see [`composables.md`](./composables.md).
 
 ## 15. CSS variables
@@ -396,7 +396,7 @@ A component's own custom property is **`--<component>-<part>-<property>`**, whol
 
 ## 16. Tokens and utilities
 
-- Scale steps `2xs`, `2xl`, `3xl` — never `xxs`, `xxl`, `xxxl` (`--spacing-2xs`,
+- Scale steps `2xs`, `2xl`, `3xl`, never `xxs`, `xxl`, `xxxl` (`--spacing-2xs`,
   `text-heading-2xs`).
 - Every fill colour has a **`-foreground`** text pair: `--primary` / `--primary-foreground`.
   The `-contrast` suffix is gone.
@@ -436,7 +436,7 @@ SVG, no `icons.json` entry or no glyph in the built font.
 The old `pi` icon set and the `ai` / `ai-cor` / `ai-color` base classes are removed; `v6-icons.json`
 maps every old name and base class.
 
-> Supabase uses Lucide (`x`, `menu`, `settings`); Material says `close` — we follow Lucide
+> Supabase uses Lucide (`x`, `menu`, `settings`); Material says `close`; we follow Lucide
 > because that is the set agents and designers reach for.
 
 ## 18. Files and folders
@@ -661,20 +661,20 @@ One engine checks every rule that a machine can decide, and every rule blocks: t
 
 These cannot be decided by a machine; the reviewer holds them.
 
-- **Look or sort of part** (`variant` vs `type`) — both are string unions; only the meaning
+- **Look or sort of part** (`variant` vs `type`): both are string unions; only the meaning
   tells whether the value changes the look or the kind of part.
-- **Severity or status** — `success` and `error` are valid in both sets; whether the value is a
+- **Severity or status**: `success` and `error` are valid in both sets; whether the value is a
   colour or a job outcome is a meaning question.
-- **`active` or `selected`** — "you are here" and "picked" are both booleans on an item.
-- **A 4th size step** — `tiny` / `xlarge` are allowed tokens; whether the component truly needs
+- **`active` or `selected`**: "you are here" and "picked" are both booleans on an item.
+- **A 4th size step**: `tiny` / `xlarge` are allowed tokens; whether the component truly needs
   one is design judgment.
-- **An example name says what it shows** — the check bans the known bad words, not every vague
+- **An example name says what it shows**: the check bans the known bad words, not every vague
   one.
-- **The subject word of a block variant** (`deploy-error` vs `build-error`) — domain language.
-- **i18n leaf synonyms** (`copiedLink` vs `linkCopied`) — both are valid camelCase.
-- **A new component name's meaning** — a synonym not yet in the near-duplicate list passes
+- **The subject word of a block variant** (`deploy-error` vs `build-error`): domain language.
+- **i18n leaf synonyms** (`copiedLink` vs `linkCopied`): both are valid camelCase.
+- **A new component name's meaning**: a synonym not yet in the near-duplicate list passes
   until someone adds it; add it to the list when review finds one.
-- **Sentence case beyond the heuristic** — proper nouns and acronyms (npm, OSSF, MCP) keep their
+- **Sentence case beyond the heuristic**: proper nouns and acronyms (npm, OSSF, MCP) keep their
   case; the check only flags obvious Title Case.
 
 ## Hard prohibitions
