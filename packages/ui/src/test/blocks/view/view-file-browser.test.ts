@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   type AzionStorageObjectsResponse,
   toFileBrowserEntries
 } from '../../../../blocks/view/view-file-browser/azion-storage'
 import BucketList from '../../../../blocks/view/view-file-browser/parts/bucket-list.vue'
-import SelectionBar from '../../../../blocks/view/view-file-browser/parts/selection-bar.vue'
+import MoveSelectionBar from '../../../../blocks/view/view-file-browser/parts/move-selection-bar.vue'
 import { sampleBuckets } from '../../../../blocks/view/view-file-browser/sample'
 import Buckets from '../../../../blocks/view/view-file-browser/variants/buckets.vue'
 import EmptyFolder from '../../../../blocks/view/view-file-browser/variants/empty.vue'
@@ -29,7 +30,9 @@ const readsLeftToRight = (el: Element, first: string, last: string): boolean => 
 const nameOf = (cell: Element | null) => {
   if (!cell) return ''
   const copy = cell.cloneNode(true) as Element
-  copy.querySelectorAll('[data-slot="narrow-summary"]').forEach((summary) => summary.remove())
+  copy
+    .querySelectorAll('[data-slot="narrow-summary"], [data-testid="table-cell-link__description"]')
+    .forEach((summary) => summary.remove())
   return copy.textContent?.trim() ?? ''
 }
 
@@ -98,13 +101,15 @@ describe('view/view-file-browser block', () => {
         labels: {
           addToFiles: 'Adicionar arquivos',
           columnName: 'Nome',
-          folderPath: 'Caminho da pasta'
+          folderPath: 'Caminho da pasta',
+          filterAriaLabel: 'Filtrar arquivos'
         }
       }
     })
     expect(view.container.textContent).toContain('Adicionar arquivos')
     expect(view.container.textContent).toContain('Nome')
     expect(view.getByRole('navigation', { name: 'Caminho da pasta' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar arquivos' })).toBeTruthy()
     expect(view.container.textContent).toContain('Last modified')
   })
 
@@ -126,18 +131,17 @@ describe('view/view-file-browser block', () => {
     const view = render(ViewFileBrowser)
     await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('access.log'))
-    await fireEvent.click(view.getByRole('button', { name: 'Go up to the parent folder' }))
+    await fireEvent.click(view.getByRole('button', { name: '..' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
   })
 
-  it('tells a search miss apart from an empty folder and clears it', async () => {
+  it('tells a filter miss apart from an empty folder and clears it', async () => {
     const view = render(ViewFileBrowser)
-    const search = view.getByPlaceholderText('Search in folder')
-    await fireEvent.update(search, 'kubernetes')
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter files' }), 'kubernetes{Enter}')
     await waitFor(() => expect(view.getByText('No matching files')).toBeTruthy())
     expect(view.queryByText('This folder is empty')).toBeNull()
     expect(view.queryByTestId('data-table-pagination')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
     expect(view.getByTestId('data-table-pagination')).toBeTruthy()
   })
@@ -201,7 +205,7 @@ describe('view/view-file-browser block', () => {
       const time = view.container.querySelector('time')!
       expect(time.getAttribute('dir')).toBe('auto')
       const folder = view.getAllByRole('button').find((b) => b.textContent?.trim().endsWith('/'))!
-      expect(getComputedStyle(folder).direction).toBe('ltr')
+      expect(getComputedStyle(folder.querySelector('[dir]')!).direction).toBe('ltr')
     } finally {
       document.documentElement.removeAttribute('dir')
     }
@@ -254,7 +258,7 @@ describe('view/view-file-browser block', () => {
 
 describe('view/view-file-browser selection bar (A8-B04-9)', () => {
   it('says why Move is unavailable when the selection holds no file', () => {
-    const view = render(SelectionBar, { props: { selectedCount: 2, movableSelection: false } })
+    const view = render(MoveSelectionBar, { props: { count: 2, movable: false } })
     const move = view.getByRole('button', { name: /Move/ })
     expect(move.getAttribute('aria-disabled')).toBe('true')
     expect(move.getAttribute('title')).toBe("Folders can't be moved. Select one or more files.")
@@ -389,5 +393,50 @@ describe('view/view-file-browser bucket list (decision 21)', () => {
     expect(view.container.querySelector('tr')).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('retry')).toHaveLength(1)
+  })
+})
+
+describe('view/view-file-browser New folder', () => {
+  const openNewFolder = async (view: ReturnType<typeof render>) => {
+    await userEvent.click(
+      view.getAllByRole('button', { name: 'More actions for Add to files' })[0]!
+    )
+    await userEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'New folder' })))
+    return waitFor(() => view.getByRole('dialog', { name: 'New folder' }))
+  }
+
+  it('validates the name on submit and emits create-folder with the open path', async () => {
+    const view = render(ViewFileBrowser, { props: { path: 'site/' } })
+    const dialog = await openNewFolder(view)
+    const create = within(dialog).getByRole('button', { name: 'Create folder' })
+    await userEvent.click(create)
+    expect(within(dialog).getByText('Enter a folder name.')).toBeTruthy()
+    const input = within(dialog).getByRole('textbox', { name: 'Folder name' })
+    await userEvent.type(input, 'a/b')
+    await userEvent.click(create)
+    expect(within(dialog).getByText("A folder name can't contain a slash.")).toBeTruthy()
+    expect(view.emitted('create-folder')).toBeUndefined()
+    await userEvent.clear(input)
+    await userEvent.type(input, ' images ')
+    await userEvent.click(create)
+    expect(view.emitted<[Event, unknown]>('create-folder')?.[0]?.[1]).toEqual({
+      name: 'images',
+      path: 'site/'
+    })
+  })
+
+  it('keeps the dialog open with folderError and closes it on a clean end', async () => {
+    const view = render(ViewFileBrowser)
+    const dialog = await openNewFolder(view)
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Folder name' }), 'logs')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create folder' }))
+    await view.rerender({ creatingFolder: true })
+    await view.rerender({ creatingFolder: false, folderError: 'A folder named logs exists.' })
+    await waitFor(() =>
+      expect(within(dialog).getByText('A folder named logs exists.')).toBeTruthy()
+    )
+    await view.rerender({ creatingFolder: true, folderError: '' })
+    await view.rerender({ creatingFolder: false })
+    await waitFor(() => expect(view.queryByRole('dialog', { name: 'New folder' })).toBeNull())
   })
 })
