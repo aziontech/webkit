@@ -370,6 +370,18 @@ describe('PropertyFilter', () => {
       expect(event.defaultPrevented).toBe(true)
     })
 
+    it('names / on the field with aria-keyshortcuts and keeps a host key after it', async () => {
+      const view = render(PropertyFilter, {
+        props: { properties },
+        attrs: { 'aria-keyshortcuts': 'Control+F' }
+      })
+      const field = view.getByRole('combobox')
+      expect(field.getAttribute('aria-keyshortcuts')).toBe('/ Control+F')
+      expect(view.getByTestId('property-filter').hasAttribute('aria-keyshortcuts')).toBe(false)
+      await view.rerender({ properties, disabled: true })
+      expect(view.getByRole('combobox').hasAttribute('aria-keyshortcuts')).toBe(false)
+    })
+
     it('does not take / while typing in another field', async () => {
       const outside = document.createElement('input')
       outside.setAttribute('aria-label', 'Other')

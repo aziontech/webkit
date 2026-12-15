@@ -36,7 +36,6 @@ export const EVENTS_EXPLORER_COPY = {
   since: (from: string) => `Since ${from}`,
   periodSpan: (from: string, to: string) => `${from} to ${to}`,
 
-  focusSearch: 'Focus the filter',
   filterPlaceholder: 'Filter events, hosts, paths or addresses',
   filterAriaLabel: 'Filter events',
   timesIn: (timeZone: string) => `Times in ${timeZone}`,

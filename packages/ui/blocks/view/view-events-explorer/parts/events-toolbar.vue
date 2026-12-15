@@ -4,8 +4,7 @@
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { type ComponentPublicInstance, computed, ref } from 'vue'
+  import { computed } from 'vue'
 
   import { eventPeriodsOf } from '../lib/event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
@@ -44,18 +43,6 @@
 
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
-  const filterEl = ref<ComponentPublicInstance | null>(null)
-  const filterInput = () =>
-    (filterEl.value?.$el as HTMLElement | undefined)?.querySelector<HTMLInputElement>(
-      '[role=combobox]'
-    ) ?? null
-  useShortcuts({
-    keys: '/',
-    label: () => copy.value.focusSearch,
-    element: filterInput,
-    handler: () => filterInput()?.focus()
-  })
-
   const periodOptions = computed(() =>
     eventPeriodsOf(copy.value)
       .filter((option) => !option.custom || props.customPeriodLabel)
@@ -86,7 +73,6 @@
   <header class="flex flex-wrap items-start gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
     <div class="flex min-w-0 grow basis-(--container-2xs)">
       <PropertyFilter
-        ref="filterEl"
         v-model:query="query"
         :properties="properties"
         :show-clear="false"
