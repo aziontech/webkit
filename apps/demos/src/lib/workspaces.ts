@@ -4,7 +4,7 @@ import { sampleCurrentId, sampleResources } from '../blocks/account-hierarchy.sa
 import type { AccountHierarchyResource } from '../blocks/account-hierarchy.vue'
 import { organizationColors } from './organization-marks'
 
-export const hierarchy = ref<AccountHierarchyResource[]>([...sampleResources])
+const hierarchy = ref<AccountHierarchyResource[]>([...sampleResources])
 
 export const currentWorkspaceId = ref(sampleCurrentId)
 
@@ -73,7 +73,7 @@ export const organizations = computed(() => childrenOf(null))
 const accessedAt = (entry: AccountHierarchyResource) =>
   entry.lastAccessed ? new Date(entry.lastAccessed).getTime() : 0
 
-export const workspacesUnder = (id: string) => {
+const workspacesUnder = (id: string) => {
   const found: AccountHierarchyResource[] = []
   const walk = (parentId: string) => {
     for (const child of childrenOf(parentId)) {
@@ -84,12 +84,6 @@ export const workspacesUnder = (id: string) => {
   walk(id)
   return found
 }
-
-export const recentWorkspaces = computed(() =>
-  coloredHierarchy.value
-    .filter((entry) => entry.type === 'workspace' && entry.lastAccessed)
-    .sort((first, second) => accessedAt(second) - accessedAt(first))
-)
 
 export const switchWorkspace = (id: string) => {
   const target = findAccount(id)
