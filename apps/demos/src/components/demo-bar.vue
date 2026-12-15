@@ -5,12 +5,14 @@
   import LanguageSelect from '@aziontech/ui/language-select'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, useId } from 'vue'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
+  import { docsDemosHref, flowOf, servedByDocs } from '../lib/docs-demos'
   import { LOCALES, resolvedTheme, settings } from '../lib/settings'
   import { liveResourcePath } from '../lib/store'
 
   const router = useRouter()
+  const route = useRoute()
   const expanded = ref(false)
   const panelId = useId()
 
@@ -49,7 +51,11 @@
     items: flow.items
   }))
 
-  const onFlow = (_event: unknown, value: unknown) => router.push(liveResourcePath(String(value)))
+  const onFlow = (_event: unknown, value: unknown) => {
+    const target = String(value)
+    if (target === '/' && servedByDocs) window.location.assign(docsDemosHref(flowOf(route)))
+    else router.push(liveResourcePath(target))
+  }
   const toggleTheme = () => (settings.theme = resolvedTheme.value === 'dark' ? 'light' : 'dark')
   const toggleBar = () => (expanded.value = !expanded.value)
   const toggleDir = () => (settings.dir = settings.dir === 'rtl' ? 'ltr' : 'rtl')

@@ -321,6 +321,15 @@ export const es: Messages = {
   comingSoon: 'Próximamente',
   demosOpen: 'Abrir la demo',
   demosCopyCommand: 'Copiar el comando de instalación',
+  demosConsole: 'Console',
+  demosConsoleSummary:
+    'Pantallas de la Console: listas, creación, detalle, configuración, el agente y el soporte.',
+  demosSite: 'Sitio',
+  demosSiteSummary: 'Páginas de marketing hechas con secciones de página.',
+  demosDocs: 'Documentación',
+  demosDocsSummary: 'Páginas de documentación hechas con el shell de docs.',
+  demosPages: 'Páginas',
+  demosBlocksUsed: 'Bloques usados',
   demosInstallNote:
     'Cada flujo entra en tu app con un comando: las páginas, las copias de los bloques que usan y los datos de ejemplo, exactamente lo que ejecuta la demo.',
   plannedNote:
@@ -349,8 +358,9 @@ export const es: Messages = {
     },
     productUiDemos: {
       title: 'Demos',
-      summary: 'Flujos completos de la Console con datos de ejemplo.',
-      lead: 'Enlaces a la app de demos: flujos completos de la Console, del onboarding, los recursos y la configuración al soporte y al asistente, con datos de ejemplo.'
+      summary:
+        'Flujos completos de la Console, el sitio y la documentación con datos de ejemplo, listos para abrir o instalar.',
+      lead: 'Cada demo es un flujo de páginas reales hechas con bloques de Azion UI, con datos de ejemplo: la Console, el sitio de marketing y el sitio de documentación. Abre uno para recorrerlo o instálalo en tu app.'
     },
     productUiReleases: {
       title: 'Versiones',

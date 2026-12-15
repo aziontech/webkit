@@ -360,6 +360,14 @@ export const en = {
   comingSoon: 'Coming soon',
   demosOpen: 'Open the demo',
   demosCopyCommand: 'Copy the install command',
+  demosConsole: 'Console',
+  demosConsoleSummary: 'Console screens: lists, create, detail, settings, the agent and support.',
+  demosSite: 'Website',
+  demosSiteSummary: 'Marketing pages built from page sections.',
+  demosDocs: 'Docs',
+  demosDocsSummary: 'Documentation pages built from the docs shell.',
+  demosPages: 'Pages',
+  demosBlocksUsed: 'Blocks it is built from',
   demosInstallNote:
     'Each flow installs into your app with one command: its pages, the block copies they import and their sample data, byte for byte what the demo runs.',
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
@@ -425,8 +433,8 @@ export const en = {
     },
     productUiDemos: {
       title: 'Demos',
-      summary: 'Whole Console flows on sample data.',
-      lead: 'Links into the demos app: whole Console flows, from onboarding, resources and settings to support and the assistant, running on sample data.'
+      summary: 'Whole Console, website and docs flows on sample data, ready to open or install.',
+      lead: 'Every demo is a flow of real pages built from Azion UI blocks, on sample data: the Console, the marketing website and the docs site. Open one to click through it, or install it into your app.'
     },
     productUiReleases: {
       title: 'Releases',

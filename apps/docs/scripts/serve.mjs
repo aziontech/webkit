@@ -11,6 +11,8 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 
 const EXAMPLE_FRAME = '/frame/example/'
 
+const DEMOS_APP = /^\/demos(\/|$)/
+
 const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/examples')
 
 const TYPES = {
@@ -106,6 +108,7 @@ function locator(root, spa) {
     if (existsSync(page)) return page
     if (existsSync(`${file}.html`)) return `${file}.html`
     if (pathname.startsWith(EXAMPLE_FRAME)) return locate(EXAMPLE_FRAME)
+    if (DEMOS_APP.test(pathname) && !extname(pathname)) return locate('/demos/')
     if (spa && !extname(pathname)) return join(root, 'index.html')
     return null
   }

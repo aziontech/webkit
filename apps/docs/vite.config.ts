@@ -11,7 +11,7 @@ import {
 } from './plugins/chunk-graph.ts'
 import { buildIndex, exampleFrameRoutes } from './plugins/content.ts'
 import { cssSourcesPlugin, writeDocsSources } from './plugins/css-sources.ts'
-import { copyDemos } from './plugins/demos.ts'
+import { copyDemos, demosDevServer } from './plugins/demos.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
 import { tailwindPerSheet } from './plugins/tailwind-per-sheet.ts'
@@ -75,6 +75,7 @@ writeDocsSources()
 
 export default defineConfig({
   plugins: [
+    demosDevServer(),
     docsPlugin(),
     cssSourcesPlugin(),
     bundlerRuntimePlugin(),

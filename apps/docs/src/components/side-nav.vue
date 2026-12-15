@@ -52,7 +52,7 @@
     }
     let box = item.parentElement
     while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement
-    if (!box) return
+    if (!box || box === document.scrollingElement || box === document.body) return
     const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top
     if (top < 0 || top + item.offsetHeight > box.clientHeight)
       box.scrollTop += top - box.clientHeight / 2
