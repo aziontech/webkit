@@ -7407,3 +7407,13 @@ Budget-raise: console-layout 100.05 KB → 105.15 KB (measured 105.13 KB): ai's 
 Budget-raise: console-layout-root 99.45 KB → 104.55 KB (measured 104.50 KB): ai's router following merged with the refinements design of the console shell, on the root.
 
 Budget-raise: data-table 68.65 KB → 73.1 KB (measured 73.05 KB): ai's router following merged with the refinements table design; its empty, error and no-match states stay eager.
+
+## F13 integration, CollectionControls menus and the filter's key (2026-12-15)
+
+Budget-raise: property-filter 37.2 KB → 37.25 KB (measured 37.24 KB): the field names its `/` key with `aria-keyshortcuts` while the shortcuts switch is on, and carries a host's own key after it (decision F13-RF-INT-7).
+
+Budget-raise: config-provider 17.45 KB → 17.6 KB (measured 17.56 KB): the English catalog gains the 17 strings of the CollectionControls Columns menu and View settings, which moved out of view-card's and view-file-browser's copy catalogs (F13-RF-INT-6).
+
+Budget-raise: locales-pt-BR 15.9 KB → 16 KB (measured 15.98 KB): the same 17 Columns menu and View settings strings in Portuguese.
+
+Budget-raise: locales-es 16.05 KB → 16.15 KB (measured 16.14 KB): the same 17 Columns menu and View settings strings in Spanish.

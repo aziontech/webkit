@@ -139,7 +139,7 @@
   {
     "name": "property-filter",
     "path": "src/components/data/property-filter/property-filter.vue",
-    "limit": "37.2 KB",
+    "limit": "37.25 KB",
     "entryOnly": true
   },
   {
@@ -1210,17 +1210,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "17.45 KB"
+    "limit": "17.6 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "15.9 KB"
+    "limit": "16 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "16.05 KB"
+    "limit": "16.15 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",
