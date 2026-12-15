@@ -1,15 +1,18 @@
 <script setup lang="ts">
   import type { TableExposed } from '@aziontech/ui/data-table'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Tooltip from '@aziontech/ui/tooltip'
+  import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface ListControlsProps {
-    /** The placeholder and accessible name of the search field. */
-    searchLabel: string
+    /** The placeholder and accessible name of the filter. */
+    filterLabel: string
+    /** The properties the filter offers. */
+    properties: FilteringProperty[]
     /** The table the Download CSV button exports; null until it mounts. */
     table: TableExposed | null
     /** The file name of the CSV export. */
@@ -32,28 +35,21 @@
     columns: [event: MouseEvent]
   }>()
 
-  const search = defineModel<string>('search', { required: true })
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
-  <header class="flex items-center gap-(--layout-group-gap)">
-    <div class="flex min-w-36 grow basis-(--container-2xs)">
-      <Input
-        v-model="search"
-        size="medium"
-        :placeholder="searchLabel"
-        :aria-label="searchLabel"
-        class="w-full"
-      >
-        <template #leading>
-          <i
-            class="az az-search"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
+  <header class="flex items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow">
+      <PropertyFilter
+        v-model:query="query"
+        :properties="properties"
+        :show-clear="false"
+        :placeholder="filterLabel"
+        :aria-label="filterLabel"
+      />
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip

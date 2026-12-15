@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
+  import { sampleErrorReference } from '../sample'
   import StateErrorPage from '../state-error-page.vue'
 
   const reload = () => globalThis.location.reload()
@@ -8,6 +9,7 @@
 
 <template>
   <StateErrorPage
+    v-bind="sampleErrorReference"
     :code="429"
     error-code="RATE_LIMITED"
     title="Too many requests"

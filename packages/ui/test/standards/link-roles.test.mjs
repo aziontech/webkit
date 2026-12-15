@@ -93,11 +93,6 @@ const PENDING = new Set([
   'apps/demos/src/blocks/view-revocation-lists-revocation-list-facts.vue',
   'apps/demos/src/pages/demo-index-page.vue',
   'packages/ui/blocks/account/account-user-profile/parts/profile-about.vue',
-  'packages/ui/blocks/detail/detail-customer/parts/customer-details-panel.vue',
-  'packages/ui/blocks/detail/detail-environment/parts/environment-summary-card.vue',
-  'packages/ui/blocks/detail/detail-resource/parts/resource-summary-card.vue',
-  'packages/ui/blocks/detail/detail-resource/variants/first-deploy.vue',
-  'packages/ui/blocks/detail/detail-resource/variants/policy.vue',
   'packages/ui/blocks/view/view-revocation-lists/parts/revocation-list-facts.vue'
 ])
 const pendingFindings = []

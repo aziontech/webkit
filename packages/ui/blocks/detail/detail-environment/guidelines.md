@@ -27,9 +27,9 @@ A visually hidden `h1` with the environment name, then `parts/environment-tab-ba
 
 When `error` is set, a danger `Alert` with the message and Retry takes the body under the tabs.
 
-### C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `Link`, `CopyText`, `Skeleton` (required)
+### C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `TableCellLink`, `CopyText`, `Skeleton` (required)
 
-`parts/environment-summary-card.vue`, a flush `Card`. Its top band holds the name, the description and the status: a `StatusIndicator` with Serving and the current version (success), or No deployment (neutral), and beside it a second one, Deploying and the version with a spinner (info), while a run builds; what serves never hides behind the run. Under it a three-column `KeyValueList`: Service as a `Link` to the service, Deployment policy and Robots policy, each with its meaning in muted text; Access (Public, or "IP allowlist, 2 entries" with the entries in monospace); Branch tracking ("Branch is develop", or Off); Deployment Setting as a link, or None; ID in a `CopyText`; Created with the relative time and the author. While loading, the name is a `Skeleton` and the list shows its skeleton values.
+`parts/environment-summary-card.vue`, a flush `Card`. Its top band holds the name, the description and the status: a `StatusIndicator` with Serving and the current version (success), or No deployment (neutral), and beside it a second one, Deploying and the version with a spinner (info), while a run builds; what serves never hides behind the run. Under it a three-column `KeyValueList`: Service as a `TableCellLink` to the service page (`/services/:id`, destination Services), Deployment policy and Robots policy, each with its meaning in muted text; Access (Public, or "IP allowlist, 2 entries" with the entries in monospace); Branch tracking ("Branch is develop", or Off); Deployment Setting as a `TableCellLink` to the build and deployment settings (`/settings/build-deployment`), or None; ID in a `CopyText`; Created with the relative time and the author. While loading, the name is a `Skeleton` and the list shows its skeleton values.
 
 ### D. Deployments — `Subheader`, `DataTable`, `TableCellLink`, `Tag`, `TableCellTime`, `EmptyState`, `Button` (required)
 
@@ -52,11 +52,11 @@ Errors show after the first Save, under their field with `FieldError` tied by `a
 
 ### G. Save bar — `SaveBar`, `Kbd`, `ConfirmDialog` (required)
 
-`parts/environment-save-bar.vue`: a floating `SaveBar` with "You have unsaved changes.", Discard and Save with ⌘ S as a `Kbd`, up while the form is dirty or saving. Reloading or closing the tab with edits gets the browser's prompt; leaving by route asks with the unsaved-changes `ConfirmDialog` once the app calls the page's exposed `confirmLeave()` from its leave guard (see Data). A save that ends with no `saveError` makes the edits the new baseline and the bar leaves; a refetched `environment` moves the baseline and keeps the edits in progress. ⌘ S from the Overview tab opens Settings before it checks the form. Save does nothing while the form holds no edits.
+`parts/environment-save-bar.vue`: a floating `SaveBar` with "You have unsaved changes.", Discard and Save with ⌘ S as a `Kbd`, up while the form is dirty or saving. Reloading or closing the tab with edits gets the browser's prompt. The draft registers with the shared leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`), so an app that ran `installLeaveGuard(router)` once asks with the unsaved-changes `ConfirmDialog` on any route change; an app without it calls the page's exposed `confirmLeave()` from its own guard (see Data). A save that ends with no `saveError` makes the edits the new baseline and the bar leaves; a refetched `environment` moves the baseline and keeps the edits in progress. ⌘ S from the Overview tab opens Settings before it checks the form. Save does nothing while the form holds no edits.
 
 ### H. Danger zone — `ConfirmDialog` (required)
 
-`parts/environment-danger-zone.vue`: a "Danger zone" band whose row has the danger Delete environment. When the app passes `deleteDisabledReason` (the service's only environment, or the one production serves from), the button stays focusable and says why. Delete opens a medium `ConfirmDialog`: a warning `Alert`, the consequence naming the domains that stop resolving, and the environment's name as the typed phrase. It spins while `deleting`, closes when it ends with no `deleteError`, and shows a refusal in a danger `Alert`.
+`parts/environment-danger-zone.vue`: a "Danger zone" band whose row has the danger Delete environment. When the app passes `deleteDisabledReason` (the service's only environment, or the one production serves from), the button stays focusable and says why. Delete opens a medium `ConfirmDialog`: a warning `Alert`, the consequence naming the domains that stop resolving, and the environment's name as the typed phrase. It spins while `deleting`, closes when it ends with no `deleteError` and raises the success toast "staging deleted." (pass `:notify="false"` when the app raises its own after routing away), and shows a refusal in a danger `Alert`.
 
 ### I. Not found — `EmptyState` (required)
 
@@ -79,6 +79,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `saving`, `saveError`     | `boolean`, `string`            | The save in flight and why it failed.                                          |
 | `deleteDisabledReason`    | `string`                       | Why the environment cannot be deleted; empty when it can.                      |
 | `deleting`, `deleteError` | `boolean`, `string`            | The delete in flight and why it was refused.                                   |
+| `notify`                  | `boolean`                      | Raises the deleted toast when the delete lands (default `true`).               |
 
 | Model                | Type                       | What it holds                    |
 | -------------------- | -------------------------- | -------------------------------- |
@@ -94,7 +95,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `add-domain`       | `(event)`              | Add domain, in the band or its empty card.                        |
 | `deployment-click` | `(event, deployment)`  | A deployment row was clicked or opened with Enter.                |
 
-The page exposes `confirmLeave()`, which asks with the unsaved-changes dialog while the settings hold edits and resolves `true` when the page may be left. Call it from the router: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
+The settings draft registers with the shared leave guard: install it once with `installLeaveGuard(router)` and every route change asks while the settings hold edits. The page also exposes `confirmLeave()`, which asks with the same dialog and resolves `true` when the page may be left, for an app that runs its own guard: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
 
 ## Live on API v6
 
@@ -134,6 +135,7 @@ The gaps (no environment path, no environment filter on deployments and domains)
 - **Bands:** "Deployments" ("The latest runs to staging."), "Domains" ("The addresses that route to staging."), "General", "Settings", "Protection", "Branch tracking", "Danger zone".
 - **Empty:** "Nothing deployed to staging yet"; "No domains route to staging".
 - **Errors:** "Enter a name for the environment.", "The service already has an environment named production.", "192.0.2.300 is not an IPv4 address or CIDR range, such as 203.0.113.0/24.", "Enter the branch to track, such as main."
+- **Delete:** "Delete environment" on the button, the dialog title and its confirm; the toast "staging deleted."
 - **Not found:** "Environment not found", "No environment has the ID 4417299. It may have been deleted, or it belongs to another account."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 - **Translate or reword through `labels`:** every string lives in `lib/environment-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Summary' }`) to replace it.
@@ -160,8 +162,8 @@ The gaps (no environment path, no environment filter on deployments and domains)
 
 ## Related
 
-- `create/create-drawer` — Create environment and Add domain, opened from this page.
-- `detail/detail-resource` — the service the environment belongs to.
-- `view/view-table` — its Deployments state is where View all leads.
-- `account/account-deployment-settings` — the Deployment Settings an environment builds with.
-- `edit/edit-delete-dialog` — the confirmation behind Delete.
+- `create/create-drawer`: Create environment and Add domain, opened from this page.
+- `detail/detail-resource`: the service the environment belongs to.
+- `view/view-table`: its Deployments state is where View all leads.
+- `account/account-deployment-settings`: the Deployment Settings an environment builds with.
+- `edit/edit-delete-dialog`: the confirmation behind Delete.

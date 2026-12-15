@@ -3,6 +3,7 @@
   "name": "StateCreateUnavailable",
   "title": "Blocks/State/StateCreateUnavailable",
   "surface": "app",
+  "stability": "preview",
   "summary": "What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and why, Back to Resources and Documentation, and, when another way in exists, a Via CLI row with the command and a CopyButton. Never a form that cannot submit or an error page. A page body for ConsoleLayout.",
   "preview": {
     "layout": "fullscreen",

@@ -10,6 +10,8 @@
     stagedCount?: number
     /** A deployment is in flight. */
     loading?: boolean
+    /** The button's label, e.g. `Build and deploy` under the latest version policy; empty reads Deploy. */
+    label?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -17,6 +19,7 @@
   const props = withDefaults(defineProps<DeployActionProps>(), {
     stagedCount: 0,
     loading: false,
+    label: '',
     labels: () => ({})
   })
 
@@ -36,7 +39,7 @@
       size="small"
     />
     <Button
-      :label="copy.deploy"
+      :label="label || copy.deploy"
       variant="outline"
       size="medium"
       icon="az az-cloud-upload"

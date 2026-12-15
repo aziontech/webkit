@@ -1,16 +1,14 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
   import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummaryModified from './summary-modified.vue'
@@ -20,8 +18,6 @@
   export interface ResourceSummaryCardProps {
     /** The resource the card sums up. */
     resource: ResourceDetailResource
-    /** When and by whom it was created, already formatted. */
-    created: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -86,18 +82,11 @@
           class="lg:col-span-2"
         >
           <template v-if="deployed">
-            <div class="flex min-w-0">
-              <Tooltip
-                :content="copy.openInDeployments(resource.deploymentId)"
-                class="w-full"
-              >
-                <Link
-                  :label="resource.deploymentId"
-                  :href="`/deployments/${resource.deploymentId}`"
-                  size="small"
-                />
-              </Tooltip>
-            </div>
+            <TableCellLink
+              :label="resource.deploymentId"
+              :href="resource.deploymentHref"
+              :destination="copy.deployments"
+            />
             <Tag
               :label="resource.environment"
               severity="neutral"
@@ -156,19 +145,10 @@
           :label="copy.created"
           class="lg:col-span-2"
         >
-          <span
-            dir="auto"
-            data-testid="resource-detail__created"
-            class="truncate text-body-sm text-(--text-default)"
-          >
-            {{ created }}
-          </span>
-          <Avatar
-            :alt="resource.createdBy"
-            :label="resource.createdBy"
-            size="small"
-            variant="square"
-            class="shrink-0"
+          <SummaryCreated
+            :by="resource.createdBy"
+            :by-avatar="resource.createdByAvatar"
+            :at="resource.createdAt"
           />
         </SummaryFact>
 

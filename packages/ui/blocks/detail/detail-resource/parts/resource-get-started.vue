@@ -168,7 +168,7 @@ jobs:
               <div class="flex min-w-0 flex-col gap-(--spacing-sm) p-(--spacing-lg)">
                 <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                   <span
-                    class="flex size-6 shrink-0 items-center justify-center rounded-full bg-(--bg-surface-overlay) text-label-sm text-(--text-default)"
+                    class="flex size-6 shrink-0 items-center justify-center rounded-(--radius-full) bg-(--secondary) text-label-sm text-(--secondary-foreground)"
                   >
                     {{ index + 1 }}
                   </span>
@@ -183,6 +183,7 @@ jobs:
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
+                    show-label
                     :copy-aria-label="copy.copyStepCommands(step.title)"
                     class="w-full"
                   />

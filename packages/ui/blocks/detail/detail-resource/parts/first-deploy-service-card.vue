@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -7,6 +6,7 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { FirstDeployService } from '../sample'
+  import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
@@ -88,15 +88,10 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.created">
-          <span class="truncate text-body-sm text-(--text-default)">
-            {{ copy.byline(service.createdAt, service.createdBy) }}
-          </span>
-          <Avatar
-            :alt="service.createdBy"
-            :label="service.createdBy"
-            size="small"
-            variant="square"
-            class="shrink-0"
+          <SummaryCreated
+            :by="service.createdBy"
+            :by-avatar="service.createdByAvatar"
+            :at="service.createdAt"
           />
         </SummaryFact>
       </SummaryFacts>

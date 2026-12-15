@@ -4,7 +4,8 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import PageHeader from '@aziontech/ui/page-header'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './async-submit-copy'
@@ -94,18 +95,18 @@
 <template>
   <div
     data-block="state/state-async-submit"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column-focused flex min-h-full flex-col">
+    <div class="layout-column-focused flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title(REPO.name)"
         :description="copy.description(`${REPO.scope}/${REPO.name}`)"
       >
         <template #meta>
-          <Tag
+          <StatusIndicator
             :label="statusTag.label"
             :severity="statusTag.severity"
-            size="medium"
+            :loading="status === 'running'"
             data-testid="state-async-submit__status"
           />
         </template>
@@ -194,10 +195,11 @@
 
       <div
         v-if="status === 'idle'"
-        class="layout-section-start"
+        class="layout-section-start flex flex-1 flex-col"
       >
         <EmptyState
           bordered
+          class="flex-1"
           icon="az az-cloud-upload"
           :title="copy.emptyTitle"
           :description="copy.emptyDescription(REPO.name)"

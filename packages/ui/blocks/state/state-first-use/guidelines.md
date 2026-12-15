@@ -37,7 +37,7 @@ The resource glyph, a headline that names the first action, and one sentence on 
 
 `Documentation`, opening the docs for this resource in a new tab. One link, no button.
 
-### E. Methods — `Item` (required)
+### E. Methods — `Item` (optional)
 
 An `Item.List` under the `EmptyState`, one `Item` per way to create the first resource: the method glyph in `Item.Media type="icon"` (the component draws the frame), `Item.Title` and `Item.Description`, and one action in `Item.Actions`. List the methods in order of how most users start (repository import, CLI, from scratch).
 
@@ -61,35 +61,57 @@ Copies the command, with an `aria-label` (`Copy the Via CLI command`) and a `cop
 
 ### J. Placeholder — `Skeleton` (Loading)
 
-While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band (icon, title, description and the Documentation link, on the same spacing as `EmptyState`), one row per method (with the CLI row's command field) and the two promo cards, each band on the line height of the text it stands for, so nothing moves when the methods load.
+While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band (icon, title, description and the Documentation link, on the same spacing as `EmptyState`), one row per method (with the CLI row's command field) and one card per promo, each band on the line height of the text it stands for, so nothing moves when the methods load.
+
+## First use or no match: one rule
+
+The list page decides which empty moment it is in from what the API says, never from the rows on screen:
+
+| The collection                                    | Renders                                             |
+| ------------------------------------------------- | --------------------------------------------------- |
+| has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
+| has items, but the filter or search matches none  | the table's own empty state, with Clear filters     |
+| is still loading, or failed to load               | the table's skeleton, or its error state with Retry |
+
+So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
+
+```vue
+<StateFirstUse v-if="!loading && !error && total === 0 && !filtered" />
+<TableView v-else :resources="rows" :loading="loading" :error="error" />
+```
 
 ## Data
 
-The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
+The block shows no records and fetches nothing: a real app sets the copy, the methods and the promos for its resource and listens for `select`. `FirstUseProps`, `FirstUseMethod` and `FirstUsePromo` are exported from `state-first-use.vue`; `sample.ts` holds the sample methods and promos the variants pass.
 
-| Prop             | Type               | What it does                                                                                        |
-| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint.                               |
-| `title`          | `string`           | The `EmptyState` title (`Create your first resource`).                                              |
-| `description`    | `string`           | The sentence under it.                                                                              |
-| `docsHref`       | `string`           | Where Documentation goes, in a new tab.                                                             |
-| `command`        | `string`           | The command the Via CLI row shows and copies (`azion deploy`).                                      |
-| `agentSetupHref` | `string`           | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
-| `methods`        | `FirstUseMethod[]` | The ways in (`github`, `cli`, `scratch`); the first with a button is primary.                       |
-| `promos`         | `FirstUsePromo[]`  | `templates`, `agent`; empty hides the promo row.                                                    |
+| Prop          | Type               | What it does                                                          |
+| ------------- | ------------------ | --------------------------------------------------------------------- |
+| `loading`     | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint. |
+| `title`       | `string`           | The `EmptyState` title (`Create your first resource`).                |
+| `description` | `string`           | The sentence under it.                                                |
+| `docsHref`    | `string`           | Where Documentation goes, in a new tab.                               |
+| `methods`     | `FirstUseMethod[]` | The ways to create the first one; empty (the default) hides the list. |
+| `promos`      | `FirstUsePromo[]`  | The promo cards; empty (the default) hides them.                      |
+| `labels`      | `FirstUseLabels`   | Copy that replaces the English defaults, key by key.                  |
 
-| Event    | Payload   | When                     |
-| -------- | --------- | ------------------------ |
-| `import` | `(event)` | Import, on From GitHub.  |
-| `create` | `(event)` | Create, on From scratch. |
+A `FirstUseMethod` is `{ id, icon, title, description, action?, primary?, command? }`: with `action` the row shows a button (`primary` marks the one recommended method), with only `command` it shows the read-only command and its copy button. A `FirstUsePromo` is `{ id, title, description, href, external?, marks? }`: `external` opens a new tab with the external-link glyph, `marks` stacks the `frameworks` or `agents` marks.
+
+| Event    | Payload           | When                            |
+| -------- | ----------------- | ------------------------------- |
+| `select` | `(event, method)` | A method's button is activated. |
 
 To go live, render the block while the list request is pending or returns nothing:
 
 ```vue
 <script setup lang="ts">
+  import type { FirstUseMethod } from './state-first-use.vue'
   import StateFirstUse from './state-first-use.vue'
+  import { sampleMethods, samplePromos } from './sample'
 
   const { data, pending } = useDomains()
+
+  const onSelect = (event: MouseEvent, method: FirstUseMethod) =>
+    method.id === 'import' ? openImport() : openCreate()
 </script>
 
 <template>
@@ -98,8 +120,9 @@ To go live, render the block while the list request is pending or returns nothin
     :loading="pending"
     title="Create your first domain"
     docs-href="https://example.com/docs/domains"
-    @import="openImport"
-    @create="openCreate"
+    :methods="sampleMethods"
+    :promos="samplePromos"
+    @select="onSelect"
   />
 </template>
 ```
@@ -123,7 +146,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ githubTitle: 'Do GitHub' }`) to replace it.
+- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ documentation: 'Documentação' }`) to replace it. The method and promo text arrives with `methods` and `promos`; `sample.ts` builds its records from the catalog.
 - **Headline:** names the first action and the noun: `Create your first resource`.
 - **Lead:** one sentence on the ways in: `Start from scratch, from a template or by importing your code.`
 - **Method title:** two or three words for how: `From GitHub`, `Via CLI`, `From scratch`.
@@ -143,14 +166,15 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## States
 
-- Default: `title` and `description`, three create methods and the two promos.
+- Default: `title`, `description` and the Documentation link; with no `methods` or `promos`, neither section renders.
+- WithMethods: the sample's three create methods and two promos.
 - Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
-- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
+- SingleMethod: `methods` holds only From scratch (`primary`) and no `promos`; one method row, Create as the primary, no promo row.
 
 ## Related
 
-- `view/view-table` — the list this block stands in for once the first item exists, and the home of the no-match state.
-- `create/create-hub` — every create entry point across resource kinds.
-- `create/create-deploy-template` — where the Catalog template promo leads.
-- `state/state-project-intake` — the drop target and upload overlay an empty page can also render.
-- `state/state-page-skeleton` — the skeleton painted before the page knows whether the list is empty.
+- `view/view-table`: the list this block stands in for once the first item exists, and the home of the no-match state.
+- `create/create-hub`: every create entry point across resource kinds.
+- `create/create-deploy-template`: where the Catalog template promo leads.
+- `state/state-project-intake`: the drop target and upload overlay an empty page can also render.
+- `state/state-page-skeleton`: the skeleton painted before the page knows whether the list is empty.

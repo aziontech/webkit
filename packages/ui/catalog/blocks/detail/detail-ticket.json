@@ -22,7 +22,7 @@
   },
   {
    "name": "Solved",
-   "summary": "A solved ticket: the status Tag reads Solved, the SLA countdown is gone and the composer gives way to This ticket is solved with Reopen.",
+   "summary": "A solved ticket: the status reads Solved, the SLA countdown is gone and the composer gives way to This ticket is solved with Reopen.",
    "file": "blocks/detail/detail-ticket/variants/solved.vue"
   },
   {

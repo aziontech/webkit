@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import { ref } from 'vue'
 
+  import { sampleErrorReference } from '../sample'
   import StateErrorPage from '../state-error-page.vue'
 
   const retrying = ref(false)
@@ -14,6 +15,7 @@
 
 <template>
   <StateErrorPage
+    v-bind="sampleErrorReference"
     :code="500"
     error-code="INTERNAL_ERROR"
     title="Something went wrong on our side"

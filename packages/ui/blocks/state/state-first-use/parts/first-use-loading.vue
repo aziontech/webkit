@@ -79,7 +79,7 @@
           <Item.List>
             <Item
               v-for="method in methods"
-              :key="method"
+              :key="method.id"
             >
               <Item.Media>
                 <Skeleton
@@ -110,7 +110,7 @@
                 </div>
               </Item.Content>
               <div
-                v-if="method === 'cli'"
+                v-if="method.command && !method.action"
                 class="flex basis-full justify-end md:max-w-(--container-3xs) md:flex-1 md:basis-auto"
               >
                 <Item.Actions class="w-full">
@@ -136,7 +136,7 @@
     >
       <Card
         v-for="promo in promos"
-        :key="promo"
+        :key="promo.id"
         :padded="false"
         class="w-full"
       >

@@ -12,7 +12,7 @@
   <div
     data-block="state/state-page-skeleton"
     aria-busy="true"
-    class="layout-column-form layout-boundary-inline flex min-w-0 flex-col py-(--layout-section-gap)"
+    class="layout-column-form layout-boundary flex min-w-0 flex-col"
   >
     <span class="sr-only">Loading version.</span>
 

@@ -56,7 +56,7 @@ Two at most, side by side, wrapping on narrow screens. The way out is secondary 
 
 ### D. Reference line — `CopyButton`, `Timestamp`
 
-Under the actions, in muted text and centred: `Code` and the machine-readable error code, then on its own line `ID` and the request ID with a `CopyButton` (a UUID stays whole, never broken mid-value, and no separator is left hanging), and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state.
+Under the actions, in muted text and centred: `Code` and the machine-readable error code, then on its own line `ID` and the request ID with a `CopyButton` (a UUID stays whole, never broken mid-value, and no separator is left hanging), and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state. Each piece shows only when the app passes it: no request ID hides the ID and its copy button, no `time` hides the time, and with neither and no `errorCode` the line is gone. The block never invents a reference.
 
 ## Data
 
@@ -68,10 +68,10 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 | `errorCode`   | `string` | Machine-readable code in the reference line (`NOT_FOUND`). |
 | `title`       | `string` | The `EmptyState` title (`Page not found`).                 |
 | `description` | `string` | The sentence under it: why, and what to do.                |
-| `requestId`   | `string` | The request ID, with its copy button.                      |
-| `time`        | `string` | When the request failed, ISO 8601, shown in UTC.           |
+| `requestId`   | `string` | The request ID, with its copy button; empty hides it.      |
+| `time`        | `string` | When the request failed, ISO 8601, in UTC; empty hides it. |
 | `homeHref`    | `string` | Where Go to home goes (`/`).                               |
-| `docsHref`    | `string` | Where Docs goes, in a new tab.                             |
+| `docsHref`    | `string` | Where Docs goes, in a new tab; empty hides Docs.           |
 
 | Slot      | What it does                                       |
 | --------- | -------------------------------------------------- |
@@ -147,12 +147,12 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 ## Related
 
-- `state/state-edge-error-page` — the error pages Azion's edge serves to visitors of customer sites.
-- `shell/shell-console` — the shell around every state but SessionExpired.
-- `state/state-first-use` — an empty list, which is not an error.
-- `state/state-form-validation` (SectionRejected) — a server rejection scoped to a form section.
-- `state/state-async-submit` — the outcome of a build or deploy.
-- `auth/auth-sign-in` — the sign-in screens.
+- `state/state-edge-error-page`: the error pages Azion's edge serves to visitors of customer sites.
+- `shell/shell-console`: the shell around every state but SessionExpired.
+- `state/state-first-use`: an empty list, which is not an error.
+- `state/state-form-validation` (SectionRejected): a server rejection scoped to a form section.
+- `state/state-async-submit`: the outcome of a build or deploy.
+- `auth/auth-sign-in`: the sign-in screens.
 
 ## Variants
 
@@ -172,3 +172,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/state/state-error-page/state-error-page.vue` (`Default`)
 - `blocks/state/state-error-page/error-page-copy.ts`
+- `blocks/state/state-error-page/sample.ts`

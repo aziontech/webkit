@@ -13,7 +13,7 @@ export const INVOCATIONS_COPY = {
   statusCompleted: 'Completed',
   statusFailed: 'Failed',
   statusRunning: 'Running',
-  openFunction: (name: string) => `Open ${name} in Functions`,
+  functionsDestination: 'Functions',
   copyInvocationId: 'Copy invocation ID',
   replay: 'Replay',
   recent: 'Recent',

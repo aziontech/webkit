@@ -36,7 +36,7 @@
       <div
         role="status"
         aria-busy="true"
-        class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+        class="layout-column-form layout-boundary flex min-w-0 flex-col"
         data-testid="version-detail-wire"
       >
         <span class="sr-only">{{ label || copy.creatingFrom(versionName) }}</span>

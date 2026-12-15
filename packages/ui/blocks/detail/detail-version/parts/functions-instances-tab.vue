@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CodeEditor from '@aziontech/ui/code-editor'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
@@ -13,18 +12,22 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { useReferenceLabels } from '@aziontech/ui/use-reference-labels'
   import { computed, reactive, ref, watch } from 'vue'
 
+  import { useRecordList } from '../composables/use-record-list'
   import {
+    emptyFilter,
+    filterProperties,
     type FunctionInstance,
-    sampleFunctionInstances,
-    sampleFunctionOptions as functionOptions
-  } from '../sample'
+    type FunctionOption,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
+  import { sampleFunctionInstances, sampleFunctionOptions } from '../sample'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -32,14 +35,26 @@
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
-  export interface FunctionsInstancesTabProps {
+  export interface FunctionsInstancesTabProps extends RecordListProps<FunctionInstance> {
+    /** The functions the drawer picks from; left out, the sample functions render. */
+    functions?: FunctionOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), {
+    records: undefined,
+    functions: undefined,
+    loading: false,
+    saving: false,
+    error: '',
+    readonly: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
+    submit: [event: Event, record: FunctionInstance]
+    remove: [event: MouseEvent, record: FunctionInstance]
     /** Refresh was pressed above the list. */
     refresh: [event: MouseEvent]
     /** Columns was pressed above the list. */
@@ -49,8 +64,9 @@
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const CREATE_FUNCTION = '__create-function__'
+  const functionOptions = computed(() => props.functions ?? sampleFunctionOptions)
   const functionLabel = (value: unknown) =>
-    functionOptions.find((option) => option.value === value)?.label ?? ''
+    functionOptions.value.find((option) => option.value === value)?.label ?? ''
 
   const instanceColumns = computed<TableColumn[]>(() => [
     {
@@ -65,22 +81,25 @@
     { accessorKey: 'active', header: copy.value.columnStatus, minWidth: 104 },
     { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
   ])
-  const instances = ref<FunctionInstance[]>(
-    sampleFunctionInstances.map((instance) => ({ ...instance, args: { ...instance.args } }))
-  )
+  const {
+    records: instances,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent
+  } = useRecordList(props, () => sampleFunctionInstances)
 
   const functionNames = useReferenceLabels({
     ids: () => instances.value.map((instance) => instance.functionId),
     noun: copy.value.functionNoun,
-    known: () => functionOptions.map((option) => ({ id: option.value, label: option.label }))
+    known: () => functionOptions.value.map((option) => ({ id: option.value, label: option.label }))
   })
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
-  const drawerOpen = ref(false)
   const functionSelectOpen = ref(false)
-  const editingId = ref('')
   const form = reactive({
     name: '',
     functionId: '',
@@ -88,21 +107,21 @@
     argsJson: '{}'
   })
   const errors = reactive({ name: '', functionId: '', args: '' })
-  const drawerTitle = computed(() =>
-    editingId.value ? copy.value.editFunctionInstance : copy.value.addFunctionInstance
-  )
+  const drawerTitle = computed(() => {
+    if (!editingId.value) return copy.value.addFunctionInstance
+    return props.readonly ? copy.value.functionInstance : copy.value.editFunctionInstance
+  })
   const selectedSchema = computed(
-    () => functionOptions.find((option) => option.value === form.functionId)?.schema ?? null
+    () => functionOptions.value.find((option) => option.value === form.functionId)?.schema ?? null
   )
 
   const openInstance = (instance?: FunctionInstance) => {
-    editingId.value = instance?.id ?? ''
     form.name = instance?.name ?? ''
     form.functionId = instance?.functionId ?? ''
     form.args = { ...(instance?.args ?? {}) }
     form.argsJson = JSON.stringify(instance?.args ?? {}, null, 2)
     Object.assign(errors, { name: '', functionId: '', args: '' })
-    drawerOpen.value = true
+    openRecord(instance)
   }
 
   const onFunction = (value: string) => {
@@ -142,41 +161,39 @@
     return !errors.name && !errors.functionId && !errors.args
   }
 
-  const submit = () => {
+  const submit = (event: Event) => {
     if (!validate()) return
-    const record = {
+    emit('submit', event, {
+      id: editingId.value,
+      active: editing.value?.active ?? true,
+      author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
+      modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       functionId: form.functionId,
       args: parsedArgs() ?? {}
-    }
-    const existing = instances.value.find((instance) => instance.id === editingId.value)
-    if (existing) Object.assign(existing, record, { modifiedAt: new Date().toISOString() })
-    else
-      instances.value = [
-        ...instances.value,
-        {
-          id: String(5200 + instances.value.length + 1),
-          ...record,
-          active: true,
-          author: 'John Smith',
-          modifiedAt: new Date().toISOString()
-        }
-      ]
-    drawerOpen.value = false
-    toast.success(
-      existing ? copy.value.instanceSaved(record.name) : copy.value.instanceAdded(record.name),
-      { description: copy.value.draftChangeNote }
-    )
+    })
+    void sent()
   }
+  const remove = (event: MouseEvent) => {
+    if (!editing.value) return
+    emit('remove', event, editing.value)
+    void sent()
+  }
+  const properties = computed(() => filterProperties(instanceColumns.value, instances.value))
+  const filtered = computed(() => isFiltered(query.value))
   const matchingInstances = computed(() =>
     instances.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         instanceColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingInstances.value.length === 0)
 </script>
 
 <template>
@@ -185,28 +202,33 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <ListTabHeader
           :title="copy.functionsTitle"
           :description="copy.functionsDescription"
-          :action-label="copy.addFunctionInstance"
+          :action-label="readonly ? '' : copy.addFunctionInstance"
           action-icon="az az-plus"
           @action="openInstance()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            :search-label="copy.searchFunctionsInstances"
+            v-model:query="query"
+            :filter-label="copy.filterFunctionsInstances"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-functions-instances.csv"
             :labels="labels"
             @refresh="(event) => emit('refresh', event)"
             @columns="(event) => emit('columns', event)"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -215,17 +237,15 @@
                 row-key="id"
                 sortable
                 :bordered="false"
+                :loading="loading"
                 :aria-label="copy.functionsTableLabel"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openInstance(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-functionId="{ value }">
                   <StatusIndicator
@@ -256,27 +276,27 @@
                   }}</span>
                 </template>
                 <template #cell-active="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? copy.active : copy.inactive"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     :no-match="copy.noMatchingFunctionsInstances"
                     :empty-title="copy.noFunctionsInstances"
                     icon="az az-functions"
-                    :empty-action-label="copy.addFunctionInstance"
+                    :empty-action-label="readonly ? '' : copy.addFunctionInstance"
                     :labels="labels"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openInstance()"
                   />
                 </template>
@@ -291,11 +311,17 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         :description="copy.functionDrawerDescription"
-        :submit-label="editingId ? copy.save : copy.addFunctionInstance"
+        :submit-label="editingId ? copy.save : copy.add"
+        :remove-label="editingId ? copy.remove : ''"
+        :error="error"
+        :saving="saving"
+        :readonly="readonly"
         :labels="labels"
         @submit="submit"
+        @remove="remove"
       >
         <SettingsGroup
           :label="copy.generalGroup"

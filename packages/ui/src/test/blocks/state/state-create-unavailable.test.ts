@@ -21,6 +21,16 @@ describe('state/state-create-unavailable', () => {
     await expectNoA11yViolations(view.container)
   })
 
+  it('fills the page so the explanation sits in the middle and the CLI row at the foot', () => {
+    const view = render(StateCreateUnavailable)
+    const root = view.container.querySelector<HTMLElement>(
+      '[data-block="state/state-create-unavailable"]'
+    )!
+    expect(root.classList.contains('flex-1')).toBe(true)
+    const card = view.getByRole('heading', { name: "Resources can't be created here yet" })
+    expect(card.closest('[data-testid="empty-state"]')?.classList.contains('flex-1')).toBe(true)
+  })
+
   it('renders the copy it is given and emits back', async () => {
     const view = render(StateCreateUnavailable, {
       props: {

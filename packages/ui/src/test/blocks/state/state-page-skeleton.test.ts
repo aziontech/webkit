@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import PageSkeleton from '../../../../blocks/state/state-page-skeleton/state-page-skeleton.vue'
+import ResourcePage from '../../../../blocks/state/state-page-skeleton/variants/resource-page.vue'
 import SessionList from '../../../../blocks/state/state-page-skeleton/variants/session.vue'
 import SessionHome from '../../../../blocks/state/state-page-skeleton/variants/session-home.vue'
 import { announced, clearAnnouncer } from '../../announcer'
@@ -48,5 +49,15 @@ describe('state/state-page-skeleton', () => {
     await nextTick()
     expect(view.container.textContent).toContain('Loading Home.')
     expect(announced()).toBe('Loading Home.')
+  })
+
+  it('ResourcePage: one busy region over tab bands and a card of rows, announced once', async () => {
+    const view = render(ResourcePage)
+    const root = view.container.querySelector('[data-block="state/state-page-skeleton"]')
+    expect(root).toHaveAttribute('aria-busy', 'true')
+    expect(root?.textContent).toContain('Loading resource.')
+    expect(ownLiveRegions(view.container)).toHaveLength(0)
+    expect(announced()).toBe('Loading resource.')
+    await expectNoA11yViolations(view.container as HTMLElement)
   })
 })

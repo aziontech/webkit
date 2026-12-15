@@ -35,7 +35,7 @@
     "name": "Default",
     "file": "state-error-page.vue"
   },
-  "files": ["error-page-copy.ts"],
+  "files": ["error-page-copy.ts", "sample.ts"],
   "variants": [
     {
       "name": "SessionExpired",

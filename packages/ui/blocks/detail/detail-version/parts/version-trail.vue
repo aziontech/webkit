@@ -1,9 +1,11 @@
 <script setup lang="ts">
+  import ConsoleLayout from '@aziontech/ui/console-layout'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type {
+    VersionDetailCrumb,
     VersionDetailEnvironment,
     VersionDetailResource,
     VersionDetailVersion
@@ -12,37 +14,63 @@
   import EnvironmentSwitcher from './environment-switcher.vue'
   import VersionSwitcher from './version-switcher.vue'
 
-  export interface VersionPhoneNavProps {
-    /** The resource the versions belong to. */
+  export interface VersionTrailProps {
+    /** The crumbs before the switchers. */
+    items: VersionDetailCrumb[]
+    /** The resource, for the phone Back link to its Versions tab. */
     resource: VersionDetailResource
-    /** Every version, newest first. */
+    /** Every version the version crumb lists. */
     versions: VersionDetailVersion[]
-    /** Every environment of the resource. */
+    /** The environments; when set, an environment crumb comes before the version. */
     environments: VersionDetailEnvironment[]
-    /** The environment the page is on. */
-    environmentName: string
-    /** Id of the version the page is on. */
+    /** Id of the viewed version. */
     viewedId: string
+    /** Name of the picked environment. */
+    environmentName: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<VersionPhoneNavProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<VersionTrailProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
-    'pick-environment': [value: unknown]
     'pick-version': [value: unknown]
-    'add-environment': [event: MouseEvent | KeyboardEvent]
+    'pick-environment': [value: unknown]
     'add-version': [event: MouseEvent | KeyboardEvent]
+    'add-environment': [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const environmentQuery = defineModel<string>('environmentQuery', { required: true })
-  const query = defineModel<string>('query', { required: true })
+  const query = ref('')
+  const environmentQuery = ref('')
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
+  <ConsoleLayout.Breadcrumb :items="items">
+    <EnvironmentSwitcher
+      v-if="environments.length"
+      v-model:query="environmentQuery"
+      variant="ghost"
+      size="small"
+      :environments="environments"
+      :environment-name="environmentName"
+      :labels="labels"
+      @pick="(value) => emit('pick-environment', value)"
+      @add="(event) => emit('add-environment', event)"
+    />
+    <VersionSwitcher
+      v-model:query="query"
+      variant="ghost"
+      size="small"
+      :versions="versions"
+      :environments="environments"
+      :viewed-id="viewedId"
+      :labels="labels"
+      @pick="(value) => emit('pick-version', value)"
+      @add="(event) => emit('add-version', event)"
+    />
+  </ConsoleLayout.Breadcrumb>
   <nav
     :aria-label="copy.breadcrumbLabel"
     class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"

@@ -1,12 +1,12 @@
 # DetailCustomer (`detail/detail-customer`)
 
-> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization `Link`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `Link`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.
+> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.
 
 - Surface: app
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `alexMorganAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -42,9 +42,9 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Retry in place of the details and tabs.
 
-### D. Details — `Card`, `KeyValueList`, `CopyButton`, `Link`, `Tag`
+### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (an inline `Link` to the organization's tickets, plain text without one: the sample opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the sample opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 
@@ -54,9 +54,9 @@ A second `Card` titled Satisfaction: a small read-only `Rating` of the average, 
 
 `Tabs` bound to `v-model:tab` with Tickets, Activity and Notes, plain words with no count in the label.
 
-### G. Tickets — `DataTable`, `Link`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
+### G. Tickets — `DataTable`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
 
-A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then a small `Link` to the ticket that emits `open-ticket`. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
+A bordered `DataTable` of the customer's tickets, open ones first, with an sr-only caption naming the customer. Subject is the ticket number, muted, then the subject as a `TableCellLink` to the ticket (`destination="Tickets"`) that emits `open-ticket`, so it reads as text and underlines on hover like every name in a table. Status is a `TableCellStatus` (Open info, Pending warning, Solved success, Closed neutral), Priority a small `PriorityTag`, Next reply a small `Countdown` to the due time (paused while the ticket is Pending, because the clock waits on the customer) and a muted dash with "No SLA running" for the screen reader once a ticket is Solved or Closed, Updated a `TableCellTime`. It sets `stackable`: a customer's tickets are a short list read one at a time, so on a phone each ticket becomes a card with its status, priority and next reply under the subject instead of hiding them behind a sideways scroll. While loading the table draws its own skeleton rows. With no ticket the `empty` slot holds a small `EmptyState` with New ticket.
 
 ### H. Activity — `Timeline`
 
@@ -193,11 +193,11 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 
 ## Related
 
-- `account/account-users` — your own team, not the people who contact support.
-- `view/view-table` — the list a customer is opened from.
-- `detail/detail-resource` — the same page shape for a resource.
-- `settings/settings-form` — the edit page Edit leads to.
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
+- `account/account-users`: your own team, not the people who contact support.
+- `view/view-table`: the list a customer is opened from.
+- `detail/detail-resource`: the same page shape for a resource.
+- `settings/settings-form`: the edit page Edit leads to.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; see `skills/azion-ui-layout`.
 
 ## Variants
 

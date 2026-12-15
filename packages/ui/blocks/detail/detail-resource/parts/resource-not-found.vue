@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConsoleLayout from '@aziontech/ui/console-layout'
-  import EmptyState from '@aziontech/ui/empty-state'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import ResourceErrorState from './resource-error-state.vue'
 
   export interface ResourceNotFoundProps {
     /** The resource name the link asked for. */
@@ -29,31 +28,17 @@
 <template>
   <div
     data-block="detail/detail-resource"
-    class="layout-boundary flex min-h-0 flex-1 flex-col"
+    class="flex min-h-0 flex-1 flex-col"
   >
     <ConsoleLayout.Breadcrumb
       v-if="showBreadcrumb"
       :items="[{ label: copy.breadcrumbResources, href: resourcesHref }, { label: name }]"
     />
-    <div
-      class="layout-column-focused flex min-h-0 flex-1 flex-col justify-center py-(--layout-section-gap)"
-    >
-      <h1 class="sr-only">{{ copy.notFoundTitle }}</h1>
-      <EmptyState
-        icon="az az-globe"
-        :title="copy.notFoundTitle"
-        :description="copy.notFoundDescription(name)"
-        bordered
-      >
-        <template #actions>
-          <Button
-            :label="copy.viewResources"
-            variant="outline"
-            size="medium"
-            :href="resourcesHref"
-          />
-        </template>
-      </EmptyState>
-    </div>
+    <ResourceErrorState
+      :error="{ status: 404 }"
+      :name="name"
+      :resources-href="resourcesHref"
+      :labels="labels"
+    />
   </div>
 </template>

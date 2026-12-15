@@ -4,8 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import DetailDeploymentLogs, {
   type DeploymentLogsStep
 } from '../../../../blocks/detail/detail-deployment-logs/detail-deployment-logs.vue'
+import CreateFlowCard from '../../../../blocks/detail/detail-deployment-logs/parts/create-flow-card.vue'
 import DeploymentPage from '../../../../blocks/detail/detail-deployment-logs/parts/deployment-page.vue'
 import {
+  sampleCreateFlowFailedSteps,
+  sampleDeploymentFailedSteps,
+  sampleDeploymentTarget,
   sampleFailedSteps,
   sampleSteps,
   sampleSucceededSteps
@@ -82,10 +86,10 @@ describe('detail/detail-deployment-logs', () => {
     )
   })
 
-  it('tags the [ERROR] and 409 lines of a failed step as errors, never warnings', () => {
+  it('tags the failure lines of a failed step with the error level, never warnings', () => {
     const view = render(DeploymentLogsFailed)
     const failures = [...view.container.querySelectorAll('[data-testid$="__line"]')].filter((row) =>
-      /\[ERROR\]|409 Conflict/.test(row.textContent ?? '')
+      /rejected the configuration|finalized with errors|409 Conflict/.test(row.textContent ?? '')
     )
     expect(failures.length).toBeGreaterThan(0)
     for (const row of failures) expect(row.getAttribute('data-level')).toBe('error')
@@ -116,6 +120,39 @@ describe('detail/detail-deployment-logs', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))
     expect(view.queryByLabelText('Log view')).toBeNull()
     expect(view.container.textContent).toContain('Redeploying')
+  })
+
+  it('InCreateFlow can skip the clone splash and leave out the failure footer (W23)', async () => {
+    const pending = sampleCreateFlowFailedSteps.map((step) => ({
+      ...step,
+      status: 'pending' as const
+    }))
+    const noClone = render(CreateFlowCard, { props: { steps: pending, cloneStep: false } })
+    expect(noClone.container.textContent).not.toContain('Cloning')
+    expect(noClone.container.querySelector('[data-testid="log-viewer-steps"]')).toBeTruthy()
+    expect(noClone.container.textContent).toContain('Building')
+    noClone.unmount()
+
+    const bare = render(CreateFlowCard, {
+      props: { steps: sampleCreateFlowFailedSteps, footerActions: false }
+    })
+    expect(bare.queryByRole('button', { name: 'Redeploy' })).toBeNull()
+    expect(bare.queryByText('Edit')).toBeNull()
+    bare.unmount()
+
+    const emits = render(CreateFlowCard, { props: { steps: sampleCreateFlowFailedSteps } })
+    await fireEvent.click(emits.getByRole('button', { name: 'Edit' }))
+    await fireEvent.click(emits.getByRole('button', { name: 'Redeploy' }))
+    expect(emits.emitted<unknown[]>('edit')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(emits.emitted<unknown[]>('redeploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    emits.unmount()
+
+    const slotted = render(CreateFlowCard, {
+      props: { steps: sampleCreateFlowFailedSteps },
+      slots: { footer: '<button type="button">Back to projects</button>' }
+    })
+    expect(slotted.getByRole('button', { name: 'Back to projects' })).toBeTruthy()
+    expect(slotted.queryByRole('button', { name: 'Redeploy' })).toBeNull()
   })
 
   it('renders the steps it is given instead of the sample and reports the open step', async () => {
@@ -173,43 +210,93 @@ describe('detail/detail-deployment-logs', () => {
     expect(within(header).getByRole('status').textContent).toMatch(/Completed\s*Deployed in 9s/)
   })
 
-  it('DeploymentQueued shows a not-started state with no view switch', () => {
+  it('the deployment page shows the target it is given and reports Redeploy', async () => {
+    const view = render(DeploymentPage, {
+      props: {
+        severity: 'danger',
+        message: 'The deployment failed.',
+        redeployable: true,
+        author: 'Jane Doe',
+        createdOn: '2026-11-10T11:00:00Z',
+        status: { severity: 'danger', label: 'Error' },
+        duration: '48s',
+        environment: 'Preview',
+        trigger: { label: 'Console', icon: 'az az-desktop', command: 'Azion Console' },
+        storageVersion: {
+          label: '20260730140211',
+          to: '/object-storage/storefront-assets?version=20260730140211'
+        },
+        steps: sampleDeploymentFailedSteps,
+        target: {
+          ...sampleDeploymentTarget,
+          domain: 'shop.example.com',
+          service: { label: 'storefront', to: '/services/storefront' },
+          bucket: { label: 'storefront-assets', to: '/object-storage/storefront-assets' },
+          settings: {
+            ...sampleDeploymentTarget.settings,
+            label: 'acme-storefront',
+            sharedWith: ['acme-store', 'image-optimizer']
+          }
+        }
+      }
+    })
+    expect(view.getByText('shop.example.com')).toBeTruthy()
+    expect(view.getByText('storefront')).toBeTruthy()
+    expect(view.getByRole('link', { name: 'storefront-assets' }).getAttribute('href')).toBe(
+      '/object-storage/storefront-assets'
+    )
+    expect(
+      view
+        .getByRole('link', { name: 'Version 20260730140211 of storefront-assets' })
+        .getAttribute('href')
+    ).toBe('/object-storage/storefront-assets?version=20260730140211')
+    expect(view.getByText('storefront').classList.contains('underline')).toBe(false)
+    expect(view.getByText('acme-storefront')).toBeTruthy()
+    expect(view.getByText('Shared by 3 workloads')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: /Deployment Settings/ }))
+    expect(
+      view.getByText(
+        'This setting is shared, so a deploy with it also goes to acme-store and image-optimizer.'
+      )
+    ).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))
+    expect(view.emitted('redeploy')).toHaveLength(1)
+  })
+
+  it('DeploymentQueued shows the log loading state while it waits, with no view switch', () => {
     const view = render(DeploymentQueued)
-    expect(view.container.textContent).toContain('Queued, not started')
+    expect(view.container.textContent).toContain('Waiting for a runner…')
     expect(view.queryByLabelText('Log view')).toBeNull()
   })
 
   it('links the service, the resource and the settings the page is given, else the sample console paths', () => {
     const sample = render(DeploymentDetail)
-    expect(sample.getByRole('link', { name: /storefront/ }).getAttribute('href')).toBe(
-      '/workloads/storefront'
-    )
-    expect(sample.getByRole('link', { name: /resource-01/ }).getAttribute('href')).toBe(
-      '/resources/1020655'
-    )
+    expect(
+      sample.container.querySelector('a[href="/services/1784675753"]'),
+      'the sample service links its service page'
+    ).not.toBeNull()
+    expect(sample.container.querySelector('a[href="/resources/1784552864"]')).not.toBeNull()
+    expect(sample.container.querySelector('a[href="/settings/build-deployment"]')).not.toBeNull()
     sample.unmount()
     const view = render(DeploymentPage, {
       props: {
         severity: 'success',
         message: 'Live.',
         author: 'Jane Doe',
-        createdAt: 'November 3, 2026, 12:00:00 PM',
         createdOn: '2026-11-03T12:00:00Z',
         status: { severity: 'success', label: 'Ready' },
         environment: 'Production',
         trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' },
-        storagePrefix: '20261103120000',
-        service: { label: 'checkout', href: '/workloads/checkout' },
-        resource: { label: 'acme-store', href: '/resources/1020711' },
-        settingsHref: '/settings/deployments'
+        target: {
+          ...sampleDeploymentTarget,
+          service: { label: 'checkout', to: '/services/checkout' },
+          resource: { label: 'acme-store', to: '/resources/1020711' },
+          settings: { ...sampleDeploymentTarget.settings, to: '/settings/deployments' }
+        }
       }
     })
-    expect(view.getByRole('link', { name: /checkout/ }).getAttribute('href')).toBe(
-      '/workloads/checkout'
-    )
-    expect(view.getByRole('link', { name: /acme-store/ }).getAttribute('href')).toBe(
-      '/resources/1020711'
-    )
+    expect(view.container.querySelector('a[href="/services/checkout"]')).not.toBeNull()
+    expect(view.container.querySelector('a[href="/resources/1020711"]')).not.toBeNull()
     expect(view.container.querySelector('a[href="/settings/deployments"]')).not.toBeNull()
   })
 
@@ -220,12 +307,10 @@ describe('detail/detail-deployment-logs', () => {
         message: 'The build failed.',
         redeployable: true,
         author: 'Jane Doe',
-        createdAt: 'November 3, 2026, 12:00:00 PM',
         createdOn: '2026-11-03T12:00:00Z',
         status: { severity: 'danger', label: 'Error' },
         environment: 'Production',
-        trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' },
-        storagePrefix: '20261103120000'
+        trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' }
       }
     })
     await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))

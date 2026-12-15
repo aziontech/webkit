@@ -1,16 +1,22 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import ScrollArea from '@aziontech/ui/scroll-area'
-  import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
+  import { useRecordList } from '../composables/use-record-list'
   import { blankSetting, type CacheSetting, cacheSummary } from '../detail-version-cache'
+  import {
+    emptyFilter,
+    filterProperties,
+    isFiltered,
+    type RecordListProps
+  } from '../detail-version-lists'
   import { sampleCacheSettings } from '../sample'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import CacheBrowserGroup from './cache-browser-group.vue'
@@ -23,14 +29,23 @@
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
-  export interface CacheSettingsTabProps {
+  export interface CacheSettingsTabProps extends RecordListProps<CacheSetting> {
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<CacheSettingsTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<CacheSettingsTabProps>(), {
+    records: undefined,
+    loading: false,
+    saving: false,
+    error: '',
+    readonly: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
+    submit: [event: Event, record: CacheSetting]
+    remove: [event: MouseEvent, record: CacheSetting]
     /** Refresh was pressed above the list. */
     refresh: [event: MouseEvent]
     /** Columns was pressed above the list. */
@@ -52,13 +67,14 @@
     { accessorKey: 'tieredCache', header: copy.value.columnTieredCache, minWidth: 120 },
     { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
   ])
-  const cacheSettings = ref<CacheSetting[]>(
-    sampleCacheSettings.map((setting) => ({
-      ...setting,
-      varyByMethod: [...setting.varyByMethod],
-      deviceGroups: [...setting.deviceGroups]
-    }))
-  )
+  const {
+    records: cacheSettings,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent
+  } = useRecordList(props, () => sampleCacheSettings)
   const rows = computed(() =>
     cacheSettings.value.map((setting) => ({
       ...setting,
@@ -67,27 +83,25 @@
     }))
   )
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
-  const drawerOpen = ref(false)
-  const editingId = ref('')
   const form = reactive(blankSetting())
   const errors = reactive({ name: '' })
-  const drawerTitle = computed(() =>
-    editingId.value ? copy.value.editCacheSettings : copy.value.addCacheSettings
-  )
+  const drawerTitle = computed(() => {
+    if (!editingId.value) return copy.value.addCacheSettings
+    return props.readonly ? copy.value.cacheTableLabel : copy.value.editCacheSettings
+  })
 
   const openSetting = (setting?: CacheSetting) => {
-    editingId.value = setting?.id ?? ''
-    const source = setting ?? blankSetting()
+    const source = cacheSettings.value.find((entry) => entry.id === setting?.id) ?? blankSetting()
     Object.assign(form, blankSetting(), {
       ...source,
       varyByMethod: [...source.varyByMethod],
       deviceGroups: [...source.deviceGroups]
     })
     errors.name = ''
-    drawerOpen.value = true
+    openRecord(setting)
   }
 
   watch(
@@ -95,37 +109,40 @@
     () => (errors.name = '')
   )
 
-  const submit = () => {
+  const submit = (event: Event) => {
     errors.name = form.name.trim() ? '' : copy.value.cacheNameError
     if (errors.name) return
-    const record = { ...form, name: form.name.trim() }
-    const existing = cacheSettings.value.find((setting) => setting.id === editingId.value)
-    if (existing) Object.assign(existing, record, { modifiedAt: new Date().toISOString() })
-    else
-      cacheSettings.value = [
-        ...cacheSettings.value,
-        {
-          ...record,
-          id: String(7100 + cacheSettings.value.length + 1),
-          author: 'John Smith',
-          modifiedAt: new Date().toISOString()
-        }
-      ]
-    drawerOpen.value = false
-    toast.success(
-      existing ? copy.value.cacheSaved(record.name) : copy.value.cacheAdded(record.name),
-      { description: copy.value.draftChangeNote }
-    )
+    emit('submit', event, {
+      ...form,
+      varyByMethod: [...form.varyByMethod],
+      deviceGroups: [...form.deviceGroups],
+      id: editingId.value,
+      author: editing.value?.author ?? '',
+      authorAvatar: editing.value?.authorAvatar ?? '',
+      modifiedAt: editing.value?.modifiedAt ?? '',
+      name: form.name.trim()
+    })
+    void sent()
   }
+  const remove = (event: MouseEvent) => {
+    if (!editing.value) return
+    emit('remove', event, editing.value)
+    void sent()
+  }
+  const properties = computed(() => filterProperties(cacheColumns.value, rows.value))
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         cacheColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
+
+  const empty = computed<boolean>(() => !props.loading && matchingRows.value.length === 0)
 </script>
 
 <template>
@@ -134,28 +151,33 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
         <ListTabHeader
           :title="copy.cacheTitle"
           :description="copy.cacheDescription"
-          :action-label="copy.addCacheSettings"
+          :action-label="readonly ? '' : copy.addCacheSettings"
           action-icon="az az-plus"
           @action="openSetting()"
         />
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          :data-empty="empty || undefined"
+          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+        >
           <ListControls
-            v-model:search="search"
-            :search-label="copy.searchCacheSettings"
+            v-model:query="query"
+            :filter-label="copy.filterCacheSettings"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-cache-settings.csv"
             :labels="labels"
             @refresh="(event) => emit('refresh', event)"
             @columns="(event) => emit('columns', event)"
           />
-          <Card :padded="false">
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
             <template #default>
               <DataTable
                 ref="tableEl"
@@ -164,40 +186,38 @@
                 row-key="id"
                 sortable
                 :bordered="false"
+                :loading="loading"
                 :aria-label="copy.cacheTableLabel"
               >
                 <template #cell-name="{ row }">
-                  <Button
-                    variant="link"
-                    class="min-w-0 max-w-full"
-                    :title="row.name"
+                  <TableCellLink
+                    :label="row.name"
+                    clickable
                     @click="openSetting(row)"
-                  >
-                    <span class="truncate">{{ row.name }}</span>
-                  </Button>
+                  />
                 </template>
                 <template #cell-tieredCache="{ value }">
-                  <Tag
+                  <StatusIndicator
                     :label="value ? copy.enabled : copy.disabled"
                     :severity="value ? 'success' : 'neutral'"
-                    size="medium"
                   />
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <ModifiedBy
                     :author="row.author"
+                    :author-avatar="row.authorAvatar"
                     :modified-at="row.modifiedAt"
                   />
                 </template>
                 <template #empty>
                   <TableEmpty
-                    :search="search"
+                    :filtered="filtered"
                     :no-match="copy.noMatchingCacheSettings"
                     :empty-title="copy.noCacheSettings"
                     icon="az az-database"
-                    :empty-action-label="copy.addCacheSettings"
+                    :empty-action-label="readonly ? '' : copy.addCacheSettings"
                     :labels="labels"
-                    @clear="search = ''"
+                    @clear="query = emptyFilter()"
                     @add="openSetting()"
                   />
                 </template>
@@ -212,11 +232,17 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         :description="copy.cacheDrawerDescription"
-        :submit-label="editingId ? copy.save : copy.addCacheSettings"
+        :submit-label="editingId ? copy.save : copy.add"
+        :remove-label="editingId ? copy.remove : ''"
+        :error="error"
+        :saving="saving"
+        :readonly="readonly"
         :labels="labels"
         @submit="submit"
+        @remove="remove"
       >
         <CacheGeneralGroup
           :form="form"

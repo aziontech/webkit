@@ -12,10 +12,10 @@
 </script>
 
 <template>
-  <div
-    class="@container/band border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) grid grid-cols-1 gap-(--spacing-sm)"
+  <dl
+    class="@container/band m-0 border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) grid grid-cols-1 gap-(--spacing-sm)"
     :class="columns"
   >
     <slot />
-  </div>
+  </dl>
 </template>

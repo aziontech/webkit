@@ -4,9 +4,9 @@ The async-action pattern, and the standard for every build and deploy screen. A 
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
-The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
+The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only reports through the run store. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean; a page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toast to the run, which outlives the page.
+The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Retry for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. A page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toasts to that run.
 
 ## When to use
 
@@ -30,11 +30,11 @@ The toasts are raised through `toast` with one id per run so each state replaces
 
 ### B. Page heading — `PageHeader` (required)
 
-The default size, the page title and one sentence on what the run does. Its `#meta` slot carries the run status as a `Tag` beside the title, at its own width on every screen, so the state of the run is readable from the heading in every state.
+The default size, the page title and one sentence on what the run does. Its `#meta` slot carries the run status as a `StatusIndicator` beside the title, at its own width on every screen, so the state of the run is readable from the heading in every state.
 
-### C. Run status — `Tag` (required)
+### C. Run status — `StatusIndicator` (required)
 
-In the heading: `Idle` (`secondary`), `Deploying` (`info`), `Failed` (`danger`), `Deployed` (`success`). One to two words, never a sentence.
+In the heading: `Idle` (`neutral`), `Deploying` (`info`, with `loading`, so its dot turns to a spinner), `Failed` (`danger`), `Deployed` (`success`). One to two words, never a sentence.
 
 ### D. Nothing running — `EmptyState` (idle only)
 
@@ -46,7 +46,7 @@ Under the heading, with a scale-in entrance: `severity="danger"` with the `error
 
 ### F. Deployment logs — `Card`, `StatusIndicator`, `LogViewer`, `ToggleGroup` (running and error only)
 
-A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop. While the run is in flight the header carries a loading `StatusIndicator` (Building), the logs header counts the finished steps and names the running one, and a progress bar runs along the bottom edge. After a failure the header carries a `ToggleGroup` for the Phased or Complete view, the logs header a danger `Tag` naming the failed step, the failed step opens, and the skipped steps say where the run stopped.
+A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop. While the run is in flight the header carries a loading `StatusIndicator` (Building), the logs header counts the finished steps and names the running one, and a progress bar runs along the bottom edge. After a failure the header carries a `ToggleGroup` for the Phased or Complete view, the logs header a danger `StatusIndicator` naming the failed step, the failed step opens, and the skipped steps say where the run stopped.
 
 ## Data
 
@@ -71,27 +71,38 @@ With none of them set the block is Idle. `loading` wins over `error`, and `error
 | `edit`         | `(event)` | Edit in an outcome `Alert` or toast; the toast closes. |
 | `open-service` | `(event)` | Open service in the success `Alert`.                   |
 
-To go live, keep the run in a store that outlives the page and pass its state:
+To go live, start the run in the package run store, which outlives the page, under the block's run id (`async-submit-run`) and pass its state:
 
 ```vue
 <script setup lang="ts">
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
+  import { computed } from 'vue'
+
   import StateAsyncSubmit from './state-async-submit.vue'
 
-  const run = useDeployRun('web-app')
+  const { startRun, runs } = useAsyncRun()
+  const run = computed(() => runs.value.find((entry) => entry.id === 'async-submit-run'))
+
+  const deploy = () =>
+    startRun(
+      { id: 'async-submit-run', kind: 'deploy', label: 'web-app', href: '/services/web-app' },
+      () => api.deploy('web-app')
+    )
 </script>
 
 <template>
   <StateAsyncSubmit
-    :loading="run.running"
-    :error="run.error ?? ''"
-    :deployment="run.deployment"
-    :steps="run.steps"
-    @deploy="run.start"
-    @redeploy="run.start"
+    :loading="run?.status === 'running'"
+    :error="run?.status === 'failed' ? (run.error ?? '') : ''"
+    :deployment="run?.status === 'succeeded' ? { domain: 'web-app.example.com', attempts: run.attempt } : undefined"
+    @deploy="deploy"
+    @redeploy="deploy"
     @edit="openSettings"
   />
 </template>
 ```
+
+The app installs `installAsyncRuns(router)` once at its root, so the toast's Edit opens the run's `href` even after this page is gone.
 
 Then delete `sample.ts`; the variants are the only files that import it.
 
@@ -145,7 +156,7 @@ It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle wh
 
 ## Do
 
-- Keep the run and its outcome outside the page component (a small module-scope store) and pass its state in, so leaving the page never cancels it or loses the result.
+- Keep the run and its outcome outside the page component, in the package run store (`@aziontech/ui/use-async-run`), and pass its state in, so leaving the page never cancels it or loses the result.
 - Show progress as a `loading` toast (no duration, not closable) that follows the user through the app while the run lasts.
 - Report the end wherever the user is, on success and on failure: inline when they are on the page that started the run, as a toast when they are not. A failure toast is permanent (`duration: 0`) and `closable`; a success toast is `closable` with the default 6 second duration.
 - Raise the toasts through `toast` only; the app mounts the region once (`ToastPlugin` or one `Toaster` at its root), so the page body never renders a `Toaster`.
@@ -153,7 +164,7 @@ It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle wh
 - On the page that started the run, show the outcome inline instead of a toast, with the same two actions the toast would carry: a danger `Alert` with the reason, **Edit** and **Redeploy** over the stopped logs, or a success `Alert` naming the new address with **Edit**, **Redeploy** and **Open service**.
 - Disable Deploy and the controls that would change the run while it is in progress, with Deploy in `loading`.
 - Use one toast id per run, so the progress toast turns into the outcome toast in place, and a Redeploy turns it back into progress.
-- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `Tag` and the outcome `Alert`, and the toast reports wherever the user is.
+- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `StatusIndicator` and the outcome `Alert`, and the toast reports wherever the user is.
 
 ## Don't
 
@@ -167,7 +178,7 @@ It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle wh
 
 - **Translate or reword through `labels`:** every string lives in `async-submit-copy.ts`; pass `labels` with any key (`{ redeploy: 'Reimplantar' }`) to replace it.
 - **Page heading:** names the action and the resource, sentence case: `Deploy web-app`. Lead: the static purpose only, `Builds acme/web-app and publishes it to production.`; the timing and that the user may leave are said once, in the empty state, and the running and outcome states carry their own lines.
-- **Status tag:** one or two words: `Idle`, `Deploying`, `Failed`, `Deployed`.
+- **Status:** one or two words in a `StatusIndicator`: `Idle`, `Deploying`, `Failed`, `Deployed`.
 - **Empty state:** title states the fact, description says what to do: `No deployment running` / `Start one above. It takes about half a minute.`
 - **Progress toast:** present progressive with the single-character ellipsis, names the item: `Deploying web-app…`; description names the source and that the user may leave: `acme/web-app. It keeps running if you leave.`
 - **Failure toast:** what failed and why, then the ways out: `web-app wasn't deployed.` / `The routing rules were refused.` Actions: `Edit`, `Redeploy`.
@@ -178,7 +189,7 @@ It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle wh
 
 ## Accessibility
 
-- The run status is text in the heading's `Tag`, not color alone.
+- The run status is text in the heading's `StatusIndicator`, not color alone.
 - Toasts are announced by the app's `Toaster`, politely except the failure toast (`danger`), which interrupts; the progress toast must not steal focus.
 - The failure toast's actions and close button are reachable by keyboard, and it stays until closed.
 - The logs card (Running and Error) streams into a `LogViewer`; do not announce every log line.
@@ -193,7 +204,7 @@ It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle wh
 
 ## Related
 
-- `state/state-form-validation` — the synchronous counterpart: field, section and toast placement for a save that answers right away.
-- `detail/detail-deployment-logs` — the deployment logs card (`LogViewer.Steps`) the Running and Error states reuse, and the full logs of a run the page Edit or a failure leads into.
-- `create/create-deploy-success` — the confirmation page after a deploy completes.
-- `shell/shell-console` — the layout this body renders in, which the user moves through while the run reports back.
+- `state/state-form-validation`: the synchronous counterpart: field, section and toast placement for a save that answers right away.
+- `detail/detail-deployment-logs`: the deployment logs card (`LogViewer.Steps`) the Running and Error states reuse, and the full logs of a run the page Edit or a failure leads into.
+- `create/create-deploy-success`: the confirmation page after a deploy completes.
+- `shell/shell-console`: the layout this body renders in, which the user moves through while the run reports back.

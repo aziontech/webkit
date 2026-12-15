@@ -22,16 +22,16 @@
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-    <slot name="label">
-      <span class="text-label-sm text-(--text-muted)">{{ label }}</span>
-    </slot>
-    <div
-      class="flex min-h-7 min-w-0 items-center"
+    <dt class="min-w-0 text-label-sm text-(--text-muted)">
+      <slot name="label">{{ label }}</slot>
+    </dt>
+    <dd
+      class="m-0 flex min-h-7 min-w-0 items-center"
       :class="valueClass"
     >
       <slot>
         <span class="truncate text-body-sm text-(--text-muted)">{{ empty }}</span>
       </slot>
-    </div>
+    </dd>
   </div>
 </template>

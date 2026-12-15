@@ -21,7 +21,7 @@
   },
   {
    "name": "ResourceVersions",
-   "summary": "The Versions tab of the same resource: the small Versions heading with Add version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.",
+   "summary": "The Versions tab of the same resource: the small Versions heading with New version, the controls row (a `PropertyFilter` over version, description, status and created, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state as a StatusIndicator, who built it and when, and the Open configuration or Deploy actions. A version name links to its page with `versionHref`, or emits `open` when the table is `openable`.",
    "products": ["Applications"],
    "file": "blocks/detail/detail-resource/variants/resource-versions.vue"
   },
@@ -51,13 +51,13 @@
   },
   {
    "name": "FirstDeploy",
-   "summary": "The summary cards before and during the first deploy: a resource never deployed (Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status, Not yet as its creation, Connect Git repository and Project upload under Source, and the state band naming the three ways to deploy), then two service cards whose Status reads Deploying · Build with a loading `StatusIndicator`, and Inactive.",
+   "summary": "The summary cards before and during the first deploy: a resource never deployed (Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status, Not yet as its creation, Connect Git repository and Project upload under Source, and the state band naming the three ways to deploy), then two service cards whose Status reads Deploying: Build with a loading `StatusIndicator`, and Inactive.",
    "products": ["Applications"],
    "file": "blocks/detail/detail-resource/variants/first-deploy.vue"
   },
   {
    "name": "ResourceBuildConnected",
-   "summary": "The Build tab of a resource with a connected repository: the Git repository band holds the repository link with a danger Disconnect and the Production branch and Preview branch rows, then the Build configuration and Deployment bands. Editing a branch or a command raises the save bar.",
+   "summary": "The Build tab of a resource with a connected repository: the Git repository band holds the repository row (connected with its account) with Disconnect and the Production branch and Preview branch rows, each with how a branch matches (is, starts with, matches), then the Build configuration band, whose commands run the default until Override is on, and the Deployment band. Editing a branch or a command raises the save bar.",
    "file": "blocks/detail/detail-resource/variants/resource-build-connected.vue"
   },
   {
@@ -68,21 +68,21 @@
   },
   {
    "name": "Loading",
-   "summary": "The first paint of a resource page (`loading` with no `resource`): the tab bar stays and the column draws the summary card and Get started as `Skeleton` wires inside a busy status region; the sample never shows.",
+   "summary": "The first paint of a resource page (`loading` with no `resource`): a full-page wire of the tab bar, the summary card and Get started as `Skeleton` shapes inside a busy status region, named for screen readers; the sample never shows.",
    "file": "blocks/detail/detail-resource/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "A resource that failed to load (`error`): the tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`.",
+   "summary": "A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Retry that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.",
    "file": "blocks/detail/detail-resource/variants/error.vue"
   },
   {
    "name": "NotFound",
-   "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is a bordered `EmptyState`, Resource not found, saying it may have been deleted, with View resources back to the list.",
+   "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Couldn't find, saying it may have been deleted or the link may be out of date, with View resources back to the list.",
    "file": "blocks/detail/detail-resource/variants/not-found.vue"
   }
  ],
  "sfcFile": "blocks/detail/detail-resource/detail-resource.vue",
  "guidelinesFile": "blocks/detail/detail-resource/guidelines.md",
- "fileSources": ["sample.ts","use-topology-staging.ts","azion-application.ts","parts/application-deployments-tab.vue","parts/application-versions-tab.vue","parts/application-tab-panels.vue","parts/application-overview.vue","parts/resource-get-started.vue","parts/resource-load-state.vue","parts/resource-not-found.vue","parts/resource-summary-card.vue","parts/summary-modified.vue","parts/resource-tab-bar.vue","parts/summary-fact.vue","parts/summary-facts.vue","parts/summary-state-band.vue","parts/summary-subject-band.vue","parts/tab-route-empty.vue","parts/production-progress-tag.vue","parts/production-checklist-card.vue","parts/production-checklist-drawer.vue","parts/service-overview-tab.vue","parts/service-summary-card.vue","parts/service-deployment-settings.vue","parts/topology-panel.vue","resource-copy.ts"]
+ "fileSources": ["sample.ts","use-topology-staging.ts","azion-application.ts","parts/application-deployments-tab.vue","parts/application-versions-tab.vue","parts/resource-summary-card.vue","parts/summary-modified.vue","parts/resource-tab-bar.vue","parts/summary-fact.vue","parts/summary-facts.vue","parts/summary-state-band.vue","parts/summary-subject-band.vue","parts/tab-route-empty.vue","parts/production-progress-tag.vue","parts/production-checklist-card.vue","parts/production-checklist-drawer.vue","parts/service-overview-tab.vue","parts/service-summary-card.vue","parts/service-deployment-settings.vue","parts/topology-panel.vue","parts/application-tab-panels.vue","parts/application-overview.vue","parts/resource-get-started.vue","parts/resource-not-found.vue","resource-copy.ts","parts/resource-error-state.vue","parts/resource-page-skeleton.vue","parts/application-build-form.vue","parts/build-branch-row.vue","parts/build-command-row.vue","parts/build-repository-row.vue","parts/application-build-overview.vue","parts/application-build-page.vue","parts/deploy-action.vue","parts/deploy-drawer.vue","parts/first-deploy-service-card.vue","parts/project-drop-target.vue","parts/resource-build-page.vue","parts/resource-build-repository.vue","parts/resource-versions-controls.vue","parts/resource-versions-table.vue","parts/service-environment-switch.vue","parts/topology-changes.vue","parts/summary-created.vue"]
 }

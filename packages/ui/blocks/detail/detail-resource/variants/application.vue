@@ -40,7 +40,6 @@
     bound: { firewall: 'edge-guard', function: '' },
     name: current.value.name,
     toastId: 'application-deploy',
-    dismissOnLeave: true,
     onEdit: () => {
       activeTab.value = 'topology'
     },

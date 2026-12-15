@@ -15,7 +15,6 @@ import SessionExpired from '../../../../blocks/state/state-error-page/variants/s
 import { expectNoA11yViolations } from '../../axe'
 
 const STATES: Array<[string, Component, string, string]> = [
-  ['Default', StateErrorPage, '404', 'NOT_FOUND'],
   ['SessionExpired', SessionExpired, '401', 'SESSION_EXPIRED'],
   ['Forbidden', Forbidden, '403', 'FORBIDDEN'],
   ['RateLimited', RateLimited, '429', 'RATE_LIMITED'],
@@ -47,6 +46,16 @@ describe('state/state-error-page', () => {
       await expectNoA11yViolations(view.container)
     }
   )
+
+  it('shows no reference, time or Docs it is not given', () => {
+    const view = render(StateErrorPage)
+    expect(view.getByTestId('status-code__code').textContent).toBe('404')
+    expect(view.getByText('NOT_FOUND')).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Copy the request ID' })).toBeNull()
+    expect(view.queryByTestId('state-error-page__separator')).toBeNull()
+    expect(view.queryByRole('link', { name: /Docs/ })).toBeNull()
+    expect(view.container.querySelector('time')).toBeNull()
+  })
 
   it('renders the copy and links it is given and emits home', async () => {
     const view = render(StateErrorPage, {

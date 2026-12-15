@@ -9,11 +9,37 @@
   import FirstUseMethods from './parts/first-use-methods.vue'
   import FirstUsePromos from './parts/first-use-promos.vue'
 
-  /** A way to create the first resource: import from GitHub, the CLI command, or from scratch. */
-  export type FirstUseMethod = 'github' | 'cli' | 'scratch'
+  export interface FirstUseMethod {
+    /** Identifies the method in the `select` payload. */
+    id: string
+    /** The `az` glyph class in the method's media frame. */
+    icon: string
+    /** Two or three words for how: `From GitHub`. */
+    title: string
+    /** One sentence on what happens. */
+    description: string
+    /** The button's verb; left out, the row shows the command instead. */
+    action?: string
+    /** The one recommended method; its button is primary. */
+    primary?: boolean
+    /** The command the row shows and copies, in place of a button. */
+    command?: string
+  }
 
-  /** A promotion under the methods: the Catalog templates or the coding agent setup. */
-  export type FirstUsePromo = 'templates' | 'agent'
+  export interface FirstUsePromo {
+    /** Identifies the promo. */
+    id: string
+    /** Sentence case, product names capitalized. */
+    title: string
+    /** One sentence on the result. */
+    description: string
+    /** Where the card goes. */
+    href: string
+    /** Opens in a new tab with the external-link glyph. */
+    external?: boolean
+    /** The decorative marks stacked on the card. */
+    marks?: 'frameworks' | 'agents'
+  }
 
   /** Copy that replaces the English defaults, key by key. */
   export type FirstUseLabels = Partial<FirstUseCopy>
@@ -27,13 +53,9 @@
     description?: string
     /** Where Documentation goes; it opens in a new tab. */
     docsHref?: string
-    /** The command the Via CLI row shows and copies. */
-    command?: string
-    /** Where Set up your coding agent goes: Home, whose AgentSetupCard holds the setup. */
-    agentSetupHref?: string
-    /** The ways this resource can be created, in order; leave out the ones it does not support. */
+    /** The ways to create the first resource, in order; empty hides the list. */
     methods?: FirstUseMethod[]
-    /** The promotions that apply to this resource; empty hides the promo row. */
+    /** The promo cards under the frame; empty hides them. */
     promos?: FirstUsePromo[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: FirstUseLabels
@@ -44,16 +66,13 @@
     title: '',
     description: '',
     docsHref: 'https://example.com/docs/resources',
-    command: 'azion deploy',
-    agentSetupHref: '/',
-    methods: () => ['github', 'cli', 'scratch'],
-    promos: () => ['templates', 'agent'],
+    methods: () => [],
+    promos: () => [],
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    import: [event: MouseEvent]
-    create: [event: MouseEvent]
+    select: [event: MouseEvent, method: FirstUseMethod]
   }>()
 
   const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
@@ -73,14 +92,16 @@
     />
     <div
       v-else
-      class="flex flex-col items-start gap-(--spacing-lg)"
+      :data-fill="!promos.length || undefined"
+      class="flex flex-col items-start gap-(--spacing-lg) data-[fill]:flex-1"
     >
       <Card
         :padded="false"
-        class="w-full"
+        class="w-full flex-1"
       >
         <template #default>
           <EmptyState
+            class="flex-1"
             icon="az az-box"
             :title="title || copy.title"
             :description="description || copy.description"
@@ -96,18 +117,15 @@
 
           <FirstUseMethods
             v-if="methods.length"
-            :command="command"
             :methods="methods"
             :labels="labels"
-            @import="(event: MouseEvent) => emit('import', event)"
-            @create="(event: MouseEvent) => emit('create', event)"
+            @select="(event: MouseEvent, method: FirstUseMethod) => emit('select', event, method)"
           />
         </template>
       </Card>
 
       <FirstUsePromos
         v-if="promos.length"
-        :agent-setup-href="agentSetupHref"
         :promos="promos"
         :labels="labels"
       />

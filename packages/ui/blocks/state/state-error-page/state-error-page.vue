@@ -37,12 +37,14 @@
     errorCode: 'NOT_FOUND',
     title: '',
     description: '',
-    requestId: 'req_7f3c91ab',
-    time: '2026-11-18T14:02:11Z',
+    requestId: '',
+    time: '',
     homeHref: '/',
-    docsHref: 'https://example.com/docs',
+    docsHref: '',
     labels: () => ({})
   })
+
+  const hasReference = computed(() => Boolean(props.errorCode || props.requestId || props.time))
 
   const emit = defineEmits<{
     home: [event: MouseEvent]
@@ -82,6 +84,7 @@
                 @click="(event: MouseEvent) => emit('home', event)"
               />
               <Button
+                v-if="docsHref"
                 :label="copy.docs"
                 :aria-label="copy.docsNewTab"
                 variant="outline"
@@ -93,17 +96,20 @@
             </slot>
           </div>
           <div
+            v-if="hasReference"
             class="flex flex-col items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
           >
             <p
+              v-if="errorCode || requestId"
               class="m-0 flex flex-col items-center justify-center gap-(--spacing-2xs)"
               data-testid="state-error-page__reference"
             >
-              <span>
+              <span v-if="errorCode">
                 {{ copy.code }}
                 <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
+                v-if="requestId"
                 class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
               >
                 {{ copy.requestId }}
@@ -119,6 +125,7 @@
               </span>
             </p>
             <Timestamp
+              v-if="time"
               :value="time"
               format="utc"
             />

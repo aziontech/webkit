@@ -11,6 +11,8 @@ import {
 import Loading from '../../../../blocks/detail/detail-environment/variants/loading.vue'
 import NoDeployments from '../../../../blocks/detail/detail-environment/variants/no-deployments.vue'
 import NotFound from '../../../../blocks/detail/detail-environment/variants/not-found.vue'
+import { toastStore } from '../../../components/feedback/toast'
+import { hasUnsavedChanges } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
 const byLabel = (root: Element, label: string) =>
@@ -37,6 +39,13 @@ describe('detail/detail-environment block', () => {
     expect(text()).toContain('acme-store-build')
     expect(text()).toContain('Serving AZ4K2MNB')
     expect(text()).toContain('qa.example.com')
+  })
+
+  it('links the service and the Deployment Setting to their real pages', () => {
+    const view = render(DetailEnvironment)
+    const link = (name: string) => view.getByRole('link', { name: new RegExp(name) })
+    expect(link('acme-store$').getAttribute('href')).toBe('/services/1020655')
+    expect(link('acme-store-build').getAttribute('href')).toBe('/settings/build-deployment')
   })
 
   it('reads the deployment and domain status words from the catalog', async () => {
@@ -161,6 +170,15 @@ describe('detail/detail-environment block', () => {
     expect(await leaving).toBe(false)
   })
 
+  it('registers the settings draft with the shared leave guard', async () => {
+    const view = render(DetailEnvironment, { props: { tab: 'settings' } })
+    expect(hasUnsavedChanges()).toBe(false)
+    await fireEvent.update(byLabel(view.container, 'Name'), 'qa')
+    await waitFor(() => expect(hasUnsavedChanges()).toBe(true))
+    view.unmount()
+    expect(hasUnsavedChanges()).toBe(false)
+  })
+
   it('emits deployment-click when a run is clicked', async () => {
     const view = render(DetailEnvironment)
     const row = await waitFor(() => {
@@ -189,6 +207,32 @@ describe('detail/detail-environment block', () => {
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(confirm)
     expect(view.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('4417203')
+  })
+
+  it('closes the dialog and toasts once the delete lands, unless notify is off', async () => {
+    const deleted = () =>
+      toastStore.toasts.find((entry) => entry.id === 'delete-environment-result')
+    toastStore.dismiss()
+    const view = render(DetailEnvironment, { props: { tab: 'settings', deleteOpen: true } })
+    await view.rerender({ deleting: true })
+    await view.rerender({ deleting: false })
+    expect(view.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
+    expect(deleted()?.message).toBe('staging deleted.')
+    toastStore.dismiss()
+    view.unmount()
+    const quiet = render(DetailEnvironment, {
+      props: { tab: 'settings', deleteOpen: true, notify: false }
+    })
+    await quiet.rerender({ deleting: true })
+    await quiet.rerender({ deleting: false })
+    expect(quiet.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
+    expect(deleted()).toBeUndefined()
+    const refused = render(DetailEnvironment, {
+      props: { tab: 'settings', deleteOpen: true, deleting: true }
+    })
+    await refused.rerender({ deleting: false, deleteError: 'Domains still route here.' })
+    expect(refused.emitted('update:deleteOpen')).toBeUndefined()
+    expect(deleted()).toBeUndefined()
   })
 
   it('keeps Delete focusable with its reason when the app forbids it', () => {

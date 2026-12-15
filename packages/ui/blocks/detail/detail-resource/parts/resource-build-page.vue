@@ -15,21 +15,37 @@
   import { computed, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
-  import { buildToken, sampleResource } from '../sample'
+  import {
+    buildCommandDefaults,
+    buildRepository,
+    buildSettingsSample,
+    buildToken,
+    sampleResource
+  } from '../sample'
+  import type { BuildBranchRowMatch } from './build-branch-row.vue'
+  import BuildCommandRow from './build-command-row.vue'
   import ResourceBuildRepository from './resource-build-repository.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
 
   /** The build settings the page edits. */
   export interface ResourceBuildSettings {
-    /** The command that builds the project. */
+    /** The command that builds the project while it is overridden. */
     buildCommand: string
-    /** The command that deploys the build. */
+    /** The build command replaces the default one. */
+    buildCommandOverride: boolean
+    /** The command that deploys the build while it is overridden. */
     deployCommand: string
-    /** The branch that deploys to Production. */
+    /** The deploy command replaces the default one. */
+    deployCommandOverride: boolean
+    /** Pushes to the matching branches deploy to Production. */
     productionBranch: string
-    /** The branch that deploys to Preview. */
+    /** How a pushed branch is compared with the production branch. */
+    productionBranchMatch: BuildBranchRowMatch
+    /** Pushes to the matching branches deploy a preview. */
     previewBranch: string
+    /** How a pushed branch is compared with the preview branch. */
+    previewBranchMatch: BuildBranchRowMatch
   }
 
   export interface ResourceBuildPageProps {
@@ -68,13 +84,7 @@
   )
   const FRAMEWORK_PRESET = 'Next.js'
 
-  const buildDefaults = { buildCommand: 'platform build', deployCommand: 'platform deploy --local' }
-
-  const settings = reactive<ResourceBuildSettings>({
-    ...buildDefaults,
-    productionBranch: 'main',
-    previewBranch: 'develop'
-  })
+  const settings = reactive<ResourceBuildSettings>({ ...buildSettingsSample })
   const baseline = ref(JSON.stringify(settings))
   const dirty = computed(() => JSON.stringify(settings) !== baseline.value)
   let pending = ''
@@ -123,9 +133,7 @@
       <section class="min-h-0 flex-1">
         <div class="flex min-h-full flex-col">
           <div class="flex min-w-0 flex-col">
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-            >
+            <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
               <PageHeader
                 :title="copy.build"
                 :description="
@@ -148,6 +156,7 @@
               <div class="mt-(--layout-section-gap) flex min-w-0 flex-col">
                 <ResourceBuildRepository
                   :settings="settings"
+                  :repository="buildRepository"
                   :connected="connected"
                   :saving="saving"
                   :labels="labels"
@@ -194,41 +203,25 @@
                               </div>
                             </SettingsRow>
 
-                            <SettingsRow
+                            <BuildCommandRow
+                              v-model="settings.buildCommand"
+                              v-model:override="settings.buildCommandOverride"
                               :title="copy.buildCommand"
-                              :description="copy.resourceBuildCommandDescription"
-                              stackable
-                            >
-                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                                <Input
-                                  v-model="settings.buildCommand"
-                                  size="large"
-                                  :disabled="saving"
-                                  class="w-full"
-                                  :aria-label="copy.buildCommand"
-                                  monospace
-                                  :spellcheck="false"
-                                />
-                              </div>
-                            </SettingsRow>
+                              :hint="copy.resourceBuildCommandDescription"
+                              :default-command="buildCommandDefaults.buildCommand"
+                              :override-label="copy.overrideBuildCommand"
+                              :labels="labels"
+                            />
 
-                            <SettingsRow
+                            <BuildCommandRow
+                              v-model="settings.deployCommand"
+                              v-model:override="settings.deployCommandOverride"
                               :title="copy.deployCommand"
-                              :description="copy.deployCommandDescription"
-                              stackable
-                            >
-                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                                <Input
-                                  v-model="settings.deployCommand"
-                                  size="large"
-                                  :disabled="saving"
-                                  class="w-full"
-                                  :aria-label="copy.deployCommand"
-                                  monospace
-                                  :spellcheck="false"
-                                />
-                              </div>
-                            </SettingsRow>
+                              :hint="copy.deployCommandDescription"
+                              :default-command="buildCommandDefaults.deployCommand"
+                              :override-label="copy.overrideDeployCommand"
+                              :labels="labels"
+                            />
                           </Item.List>
                         </fieldset>
                       </template>
@@ -285,16 +278,8 @@
                 shortcut="meta+s"
                 @save="onSaveShortcut"
               >
-                <template v-if="connected">
-                  {{ copy.buildSettingsChanged }}
-                  <span class="text-(--text-muted)">{{
-                    copy.resourceBuildSettingsChangedHint
-                  }}</span>
-                </template>
-                <template v-else>
-                  {{ copy.buildConfigurationChanged }}
-                  <span class="text-(--text-muted)">{{ copy.buildConfigurationChangedHint }}</span>
-                </template>
+                <template v-if="saving">{{ copy.savingChanges }}</template>
+                <template v-else>{{ copy.unsavedChanges }}</template>
                 <template #actions>
                   <Button
                     type="button"
