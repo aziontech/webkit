@@ -1,4 +1,4 @@
-import type { PersonalTokensToken } from './account-personal-tokens.vue'
+import type { PersonalTokensScopeField, PersonalTokensToken } from './account-personal-tokens.vue'
 
 const DAY = 86_400_000
 const referenceTime = Date.UTC(2026, 10, 10, 12)
@@ -46,5 +46,32 @@ export const sampleTokens: PersonalTokensToken[] = [
     expiresAt: daysFrom(160),
     lastUsedAt: null,
     revoked: true
+  }
+]
+
+export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
+  {
+    id: 'buckets',
+    label: 'Buckets',
+    placeholder: 'All buckets',
+    description: 'Leave empty to reach every bucket of the account.',
+    options: [
+      { value: 'media-assets', label: 'media-assets' },
+      { value: 'backups', label: 'backups' },
+      { value: 'static-site', label: 'static-site' }
+    ]
+  },
+  {
+    id: 'capabilities',
+    label: 'Permissions',
+    placeholder: 'Choose permissions',
+    required: true,
+    options: [
+      { value: 'listBuckets', label: 'List buckets' },
+      { value: 'listFiles', label: 'List files' },
+      { value: 'readFiles', label: 'Read files' },
+      { value: 'writeFiles', label: 'Write files' },
+      { value: 'deleteFiles', label: 'Delete files' }
+    ]
   }
 ]
