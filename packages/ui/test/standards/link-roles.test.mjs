@@ -97,8 +97,7 @@ const PENDING = new Set([
   'packages/ui/blocks/detail/detail-environment/parts/environment-summary-card.vue',
   'packages/ui/blocks/detail/detail-resource/parts/resource-summary-card.vue',
   'packages/ui/blocks/detail/detail-resource/variants/first-deploy.vue',
-  'packages/ui/blocks/detail/detail-resource/variants/policy.vue',
-  'packages/ui/blocks/view/view-revocation-lists/parts/revocation-list-facts.vue'
+  'packages/ui/blocks/detail/detail-resource/variants/policy.vue'
 ])
 const pendingFindings = []
 const pending = (entries) => {

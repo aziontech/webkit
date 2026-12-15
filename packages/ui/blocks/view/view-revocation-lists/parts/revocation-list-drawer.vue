@@ -15,13 +15,13 @@
   import Textarea from '@aziontech/ui/textarea'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { parsePemRevocationList } from '@aziontech/ui/utils/pem'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -99,7 +99,7 @@
       : {}
   )
 
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     enabled: () => open.value && !props.loading
   })

@@ -13,6 +13,7 @@ import Empty from '../../../../blocks/view/view-revocation-lists/variants/empty.
 import Loading from '../../../../blocks/view/view-revocation-lists/variants/loading.vue'
 import ViewRevocationLists from '../../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { ptBR } from '../../../locales/pt-BR'
 
 const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
@@ -268,5 +269,32 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
     const drawer = await dialog()
     await fireEvent.keyDown(drawer, { key: 'Escape' })
     await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it('asks before a route change leaves the create drawer with a typed name', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      render(ViewRevocationLists, {
+        props: { createOpen: true, defaultPem: sampleRevocationListPem }
+      })
+      const drawer = await dialog()
+      const field = drawer.querySelector<HTMLInputElement>('input')!
+      await fireEvent.update(field, 'partners-2026-11')
+      const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found).toBeTruthy()
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect(field.value).toBe('partners-2026-11')
+    } finally {
+      uninstall()
+    }
   })
 })

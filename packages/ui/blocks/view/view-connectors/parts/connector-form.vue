@@ -6,9 +6,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, ref, watch } from 'vue'
 
@@ -136,7 +136,7 @@
     creating.value ? copy.value.createConnector : props.connector?.name || sampleConnector.name
   )
 
-  const guard = useUnsavedChanges(() => form.value, { enabled: () => !props.saving })
+  const guard = useLeaveGuard(() => form.value, { enabled: () => !props.saving })
 
   watch(
     () => props.connector,
@@ -197,10 +197,9 @@
           v-if="!creating && !loading && !error"
           #meta
         >
-          <Tag
+          <StatusIndicator
             :label="connectorLabel(copy, 'status', form.active ? 'active' : 'inactive')"
             :severity="form.active ? 'success' : 'neutral'"
-            size="small"
           />
           <span class="text-body-sm text-(--text-muted)">{{ copy.idLabel(connectorId) }}</span>
         </template>

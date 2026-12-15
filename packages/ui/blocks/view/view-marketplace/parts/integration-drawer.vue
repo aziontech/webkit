@@ -10,7 +10,6 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
@@ -119,17 +118,17 @@
               <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
                 <DrawerTitle>{{ integration.name }}</DrawerTitle>
                 <StatusIndicator
+                  key="status-indicator-1"
                   v-if="running"
                   severity="info"
                   :label="copy.installingOn(run.application)"
                   loading
                 />
-                <Tag
+                <StatusIndicator
+                  key="status-indicator-2"
                   v-else
                   :label="stateTag.label"
                   :severity="stateTag.severity"
-                  size="small"
-                  :icon="installed.length ? 'az az-check' : ''"
                 />
               </div>
               <span class="text-body-xs text-(--text-muted)"

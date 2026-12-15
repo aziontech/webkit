@@ -41,7 +41,7 @@ Loading keeps the heading and shows skeleton rows. A failed load swaps the table
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 
-`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds and its status `Tag` and ID; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useUnsavedChanges`.
+`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds and its status `StatusIndicator` and ID; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard`: Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
 
 ### H. General band — `Input`, `Switch` (required)
 

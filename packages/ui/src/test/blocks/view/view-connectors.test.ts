@@ -16,6 +16,7 @@ import ConnectorsSettings from '../../../../blocks/view/view-connectors/variants
 import ConnectorsSettingsLoading from '../../../../blocks/view/view-connectors/variants/settings-loading.vue'
 import ConnectorsStorage from '../../../../blocks/view/view-connectors/variants/storage-settings.vue'
 import ViewConnectors from '../../../../blocks/view/view-connectors/view-connectors.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
 describe('view/view-connectors block', () => {
@@ -148,5 +149,29 @@ describe('view/view-connectors block', () => {
     const discard = await waitFor(() => view.getByRole('button', { name: 'Discard' }))
     await fireEvent.click(discard)
     await waitFor(() => expect(name.value).toBe('acme-store-origin'))
+  })
+
+  it('asks before a route change leaves an edited connector', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(ConnectorForm)
+      const field = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement
+      await fireEvent.update(field, 'renamed-origin')
+      const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found).toBeTruthy()
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect(field.value).toBe('renamed-origin')
+    } finally {
+      uninstall()
+    }
   })
 })
