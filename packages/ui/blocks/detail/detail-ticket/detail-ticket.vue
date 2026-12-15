@@ -11,7 +11,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import PriorityTag, { type PriorityTagPriority } from '@aziontech/ui/priority-tag'
   import Skeleton from '@aziontech/ui/skeleton'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import type { TimelineItemSeverity } from '@aziontech/ui/timeline'
   import { computed } from 'vue'
 
@@ -119,6 +119,10 @@
     organization: string
     /** How many other tickets the customer opened. */
     otherTickets: number
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
+    /** The link of the customer's profile; View customer profile opens it. Empty makes it a button that only emits open-customer. */
+    profileHref?: string
   }
 
   /** One entry of the ticket's activity. */
@@ -149,6 +153,8 @@
     email: string
     /** Whether the agent is reachable now; empty when unknown. */
     presence: AvatarPresence | ''
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** A saved reply the composer can insert. */
@@ -304,10 +310,9 @@
                 dir="ltr"
                 >#{{ current.id }}</span
               >
-              <Tag
+              <StatusIndicator
                 :label="ticketStatusLabel(copy, current.status)"
                 :severity="statusSeverity[current.status]"
-                size="small"
               />
               <PriorityTag
                 :priority="current.priority"
