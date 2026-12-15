@@ -1932,6 +1932,21 @@
   {
    "area": "site",
    "surface": "site",
+   "path": "/site/azion",
+   "name": "site-azion-home",
+   "title": "Azion home",
+   "url": "/site/azion",
+   "files": ["src/pages/site/site-layout-page.vue","src/pages/site/site-azion-home-page.vue"],
+   "blocks": [
+    {"id":"page/page-home","docs":"/blocks/page/page-home"},
+    {"id":"shell/shell-site","docs":"/blocks/shell/shell-site"}
+   ],
+   "tests": [],
+   "flow": "site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
    "path": "/site/pricing",
    "name": "site-pricing",
    "title": "Pricing",
@@ -2429,16 +2444,17 @@
   {
    "name": "site",
    "title": "Website",
-   "description": "A marketing site: home, pricing, a product, the blog and contact.",
-   "routes": ["/site","/site/pricing","/site/products/sql-database","/site/blog","/site/contact"],
+   "description": "A marketing site: home, the Azion home, pricing, a product, the blog and contact.",
+   "routes": ["/site","/site/azion","/site/pricing","/site/products/sql-database","/site/blog","/site/contact"],
    "items": [
     {"url":"/site","label":"Website"},
+    {"url":"/site/azion","label":"The azion.com home"},
     {"url":"/site/pricing","label":"Pricing"},
     {"url":"/site/products/sql-database","label":"SQL Database"},
     {"url":"/site/blog","label":"Blog"},
     {"url":"/site/contact","label":"Contact"}
    ],
-   "pages": ["src/pages/site/site-blog-page.vue","src/pages/site/site-contact-page.vue","src/pages/site/site-home-page.vue","src/pages/site/site-layout-page.vue","src/pages/site/site-pricing-page.vue","src/pages/site/site-product-page.vue"],
+   "pages": ["src/pages/site/site-azion-home-page.vue","src/pages/site/site-blog-page.vue","src/pages/site/site-contact-page.vue","src/pages/site/site-home-page.vue","src/pages/site/site-layout-page.vue","src/pages/site/site-pricing-page.vue","src/pages/site/site-product-page.vue"],
    "blocks": ["page/page-blog","page/page-contact","page/page-home","page/page-pricing","page/page-product","shell/shell-site"]
   },
   {

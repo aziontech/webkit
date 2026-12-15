@@ -55,7 +55,8 @@
     "src/lib/function-page.ts": "The function pages' shared state: the open tab, the unsaved draft and its leave guard; no UI.",
     "src/lib/people.ts": "Maps the sample owners' names to the placeholder avatars; no UI.",
     "src/lib/workspaces.ts": "Mock account hierarchy store: the current workspace, switching and the create drawers' open state, seeded from the account-hierarchy sample; no UI.",
-    "src/lib/organization-marks.ts": "The organization mark colors by accent, from the account-onboarding-form accents; no UI."
+    "src/lib/organization-marks.ts": "The organization mark colors by accent, from the account-onboarding-form accents; no UI.",
+    "src/lib/azion-home.ts": "The page JSON of the real azion.com home (owner decision F14-OD-7): page sections with Azion's own customers' and analysts' logos, kept inside apps/demos instead of a block sample, since example data elsewhere uses Acme and example.com; no UI."
   },
   "seeds": {
     "settings-team": {

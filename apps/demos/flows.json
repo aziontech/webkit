@@ -218,14 +218,18 @@
     {
       "name": "site",
       "title": "Website",
-      "description": "A marketing site: home, pricing, a product, the blog and contact.",
+      "description": "A marketing site: home, the Azion home, pricing, a product, the blog and contact.",
       "routes": [
         "/site",
+        "/site/azion",
         "/site/pricing",
         "/site/products/sql-database",
         "/site/blog",
         "/site/contact"
-      ]
+      ],
+      "labels": {
+        "/site/azion": "The azion.com home"
+      }
     },
     {
       "name": "docs",
