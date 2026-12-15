@@ -5,15 +5,35 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import { useFormCopy } from '../composables/use-form-copy'
+  import { type CountryOption, countryOptions } from '../countries'
   import type { ProfileGroupProps } from '../lib/profile-group'
-  import { type ProfileAccountForm, profilePlaces as places } from '../sample'
+  import { type ProfileAccountForm, profilePlaces } from '../sample'
 
-  const props = withDefaults(defineProps<ProfileGroupProps>(), { labels: () => ({}) })
+  export interface ProfileAddressGroupProps extends ProfileGroupProps {
+    /** The Country choices; left out, every ISO 3166 country named in the page locale. */
+    countries?: CountryOption[]
+  }
+
+  const props = withDefaults(defineProps<ProfileAddressGroupProps>(), {
+    labels: () => ({}),
+    countries: undefined
+  })
   const form = defineModel<ProfileAccountForm>('form', { required: true })
 
   const copy = useFormCopy(() => props.labels)
+  const { locale } = useLocale()
+  const places = computed(() => [
+    {
+      key: 'country' as const,
+      label: copy.value.country,
+      options: props.countries ?? countryOptions(locale.value)
+    },
+    ...profilePlaces
+  ])
 </script>
 
 <template>

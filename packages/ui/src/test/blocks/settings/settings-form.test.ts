@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, ref } from 'vue'
 
+import { countryCodes, countryOptions } from '../../../../blocks/settings/settings-form/countries'
 import ProfilePage from '../../../../blocks/settings/settings-form/parts/profile-page.vue'
 import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
 import Profile from '../../../../blocks/settings/settings-form/variants/profile.vue'
@@ -16,6 +17,25 @@ useToastRegion()
 
 afterEach(() => cleanup())
 describe('settings/settings-form · Profile', () => {
+  it('names the selected country through Intl and takes a countries prop instead', () => {
+    const view = render(Profile)
+    expect(view.getByRole('combobox', { name: 'Country' }).textContent).toContain('United States')
+    view.unmount()
+    const narrowed = render(ProfilePage, {
+      props: { countries: [{ label: 'Estados Unidos', value: 'us' }] }
+    })
+    expect(narrowed.getByRole('combobox', { name: 'Country' }).textContent).toContain(
+      'Estados Unidos'
+    )
+  })
+
+  it('lists every ISO 3166 country, named by Intl', () => {
+    expect(countryCodes).toHaveLength(249)
+    const options = countryOptions('en')
+    expect(options.find((option) => option.value === 'pt')?.label).toBe('Portugal')
+    expect(options[0]?.label.localeCompare(options[1]?.label ?? '')).toBeLessThan(0)
+  })
+
   it('links to MFA management instead of a second enforcement switch', () => {
     const view = render(Profile)
     expect(view.queryByRole('switch', { name: /multi-factor/i })).toBeNull()
@@ -132,13 +152,14 @@ describe('settings/settings-form', () => {
       expect(view.getByRole('heading', { level: 2, name })).toBeTruthy()
   })
 
-  it('rewords its headings and actions through labels', () => {
+  it('rewords its headings and actions through labels', async () => {
     const view = render(SettingsForm, {
       props: { labels: { general: 'Geral', preferences: 'Preferências', discard: 'Descartar' } }
     })
     expect(view.getByRole('heading', { level: 2, name: 'Geral' })).toBeTruthy()
     expect(view.getByRole('heading', { level: 2, name: 'Preferências' })).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Descartar' })).toBeTruthy()
+    await fireEvent.update(view.getByLabelText('Email'), 'alex.morgan@example.com')
+    expect(await view.findByRole('button', { name: 'Descartar' })).toBeTruthy()
     expect(view.getByRole('heading', { level: 2, name: 'Notifications' })).toBeTruthy()
   })
 
@@ -151,14 +172,13 @@ describe('settings/settings-form', () => {
     expect(view.container.textContent).toContain('Login settings')
   })
 
-  it('keeps Save and Discard disabled until the form changes, then emits and saves', async () => {
+  it('mounts the save bar only once the form changes, then emits and saves', async () => {
     const view = render(SettingsForm)
-    const save = view.getByRole('button', { name: 'Save' }) as HTMLButtonElement
-    const discard = view.getByRole('button', { name: 'Discard' }) as HTMLButtonElement
-    expect(save.disabled).toBe(true)
-    expect(discard.disabled).toBe(true)
+    expect(view.queryByTestId('save-bar')).toBeNull()
     await fireEvent.update(view.getByLabelText('Email'), 'alex.morgan@example.com')
-    await waitFor(() => expect(save.disabled).toBe(false))
+    const save = (await view.findByRole('button', { name: 'Save' })) as HTMLButtonElement
+    const discard = view.getByRole('button', { name: 'Discard' }) as HTMLButtonElement
+    expect(save.disabled).toBe(false)
     await fireEvent.click(save)
     const [event, values] = view.emitted<unknown[]>('submit')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
@@ -166,8 +186,8 @@ describe('settings/settings-form', () => {
     await view.rerender({ loading: true })
     expect(discard.disabled).toBe(true)
     await view.rerender({ loading: false })
-    await waitFor(() => expect(save.disabled).toBe(true))
     await waitFor(() => expect(document.body.textContent).toContain('Profile saved.'))
+    await waitFor(() => expect(view.queryByTestId('save-bar')).toBeNull())
   })
 
   it('opens on the profile it is given instead of the sample', () => {
@@ -216,7 +236,7 @@ describe('settings/settings-form', () => {
     (Variant) => {
       const view = render(Variant)
       expect((view.getByLabelText('Email') as HTMLInputElement).value).toBe('')
-      expect(view.getByText('(UTC-05:00) New York')).toBeTruthy()
+      expect(view.getByText('Eastern Time (New York)')).toBeTruthy()
     }
   )
 })
@@ -235,9 +255,13 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 }
 
 describe('settings/settings-form save shortcut', () => {
-  it('saves on Command S only once the form changes', async () => {
+  it('leaves Command S to the browser while clean and saves on it once the form changes', async () => {
     const view = render(SettingsForm)
-    const save = view.getByRole('button', { name: 'Save' })
+    expect(pressShortcut('s').defaultPrevented).toBe(false)
+    expect(view.emitted('submit')).toBeUndefined()
+    const email = view.getByLabelText('Email') as HTMLInputElement
+    await fireEvent.update(email, 'alex.morgan@example.com')
+    const save = await view.findByRole('button', { name: 'Save' })
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')
     expect(save.querySelector('[data-testid="kbd"]')).not.toBeNull()
     expect(
@@ -245,11 +269,6 @@ describe('settings/settings-form save shortcut', () => {
         .querySelector('[data-testid="shortcut-hint"]')
         ?.classList.contains('pointer-coarse:hidden')
     ).toBe(true)
-    const clean = pressShortcut('s')
-    expect(clean.defaultPrevented).toBe(true)
-    expect(view.emitted('submit')).toBeUndefined()
-    const email = view.getByLabelText('Email') as HTMLInputElement
-    await fireEvent.update(email, 'alex.morgan@example.com')
     email.focus()
     pressShortcut('s', email)
     const [event, values] = view.emitted<unknown[]>('submit')?.[0] ?? []

@@ -67,9 +67,17 @@
   const timezones = computed(() => [
     { label: copy.value.timezoneUtc, value: 'utc' },
     { label: copy.value.timezoneLosAngeles, value: 'america-los_angeles' },
+    { label: copy.value.timezoneDenver, value: 'america-denver' },
+    { label: copy.value.timezoneChicago, value: 'america-chicago' },
     { label: copy.value.timezoneNewYork, value: 'america-new_york' },
     { label: copy.value.timezoneSaoPaulo, value: 'america-sao_paulo' },
-    { label: copy.value.timezoneLondon, value: 'europe-london' }
+    { label: copy.value.timezoneBuenosAires, value: 'america-argentina-buenos_aires' },
+    { label: copy.value.timezoneLondon, value: 'europe-london' },
+    { label: copy.value.timezoneBerlin, value: 'europe-berlin' },
+    { label: copy.value.timezoneKolkata, value: 'asia-kolkata' },
+    { label: copy.value.timezoneSingapore, value: 'asia-singapore' },
+    { label: copy.value.timezoneTokyo, value: 'asia-tokyo' },
+    { label: copy.value.timezoneSydney, value: 'australia-sydney' }
   ])
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
@@ -290,59 +298,67 @@
       </fieldset>
     </div>
 
-    <SaveBar
-      variant="plain"
-      shortcut="meta+s"
-      @save="onSaveShortcut"
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
     >
-      <template
-        v-if="failed"
-        #leading
+      <SaveBar
+        v-if="dirty || submitting || failed"
+        shortcut="meta+s"
+        @save="onSaveShortcut"
       >
-        <i
-          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
-          aria-hidden="true"
-        />
-        <p
-          role="alert"
-          class="min-w-0 text-body-sm text-(--text-default)"
+        <template v-if="!failed">{{ copy.unsavedChanges }}</template>
+        <template
+          v-if="failed"
+          #leading
         >
-          <span class="text-label-md">{{ copy.profileNotSaved }}</span>
-          {{ error }}
-        </p>
-      </template>
-      <template #actions>
-        <Button
-          type="button"
-          :label="copy.discard"
-          variant="outline"
-          size="medium"
-          :disabled="submitting || !dirty"
-          @click="discard"
-        />
-        <Button
-          variant="primary"
-          size="medium"
-          :loading="submitting"
-          :disabled="!dirty"
-          @click="submit"
-          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-        >
-          {{ copy.save }}
-          <span
-            v-if="shortcutsEnabled"
-            class="pointer-coarse:hidden"
+          <i
+            class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
             aria-hidden="true"
-            data-testid="shortcut-hint"
+          />
+          <p
+            role="alert"
+            class="min-w-0 text-body-sm text-(--text-default)"
           >
-            <Kbd
-              meta
-              size="small"
-              >S</Kbd
+            <span class="text-label-md">{{ copy.profileNotSaved }}</span>
+            {{ error }}
+          </p>
+        </template>
+        <template #actions>
+          <Button
+            type="button"
+            :label="copy.discard"
+            variant="outline"
+            size="medium"
+            :disabled="submitting || !dirty"
+            @click="discard"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="submitting"
+            :disabled="!dirty"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+            @click="submit"
+          >
+            {{ copy.save }}
+            <span
+              v-if="shortcutsEnabled"
+              class="pointer-coarse:hidden"
+              aria-hidden="true"
+              data-testid="shortcut-hint"
             >
-          </span>
-        </Button>
-      </template>
-    </SaveBar>
+              <Kbd
+                meta
+                size="small"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
   </form>
 </template>

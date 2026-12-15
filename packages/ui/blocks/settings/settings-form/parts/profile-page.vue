@@ -14,6 +14,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import type { CountryOption } from '../countries'
   import { FORM_COPY, type FormCopy } from '../form-copy'
   import {
     type ProfileAccountErrors,
@@ -42,6 +43,8 @@
     deleting?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FormCopy>
+    /** The Country choices; left out, every ISO 3166 country named in the page locale. */
+    countries?: CountryOption[]
   }
 
   const props = withDefaults(defineProps<ProfileProps>(), {
@@ -51,7 +54,8 @@
     saving: false,
     saveError: '',
     deleting: false,
-    labels: () => ({})
+    labels: () => ({}),
+    countries: undefined
   })
 
   const emit = defineEmits<{
@@ -203,6 +207,7 @@
                   :form="form"
                   :saving="saving"
                   :labels="labels"
+                  :countries="countries"
                 />
                 <SettingsGroup
                   :label="copy.loginSettings"
@@ -326,7 +331,6 @@
       v-model:open="deleteOpen"
       variant="danger"
       :title="copy.deleteAccount"
-      size="medium"
       :confirm-label="copy.deleteAccount"
       :confirmation-phrase="savedName"
       :loading="deleting"

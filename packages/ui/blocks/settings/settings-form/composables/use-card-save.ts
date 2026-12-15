@@ -1,5 +1,5 @@
 import { toast } from '@aziontech/ui/toast'
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import {
   computed,
   type ComputedRef,
@@ -30,7 +30,7 @@ export interface UseCardSaveReturn<T> {
   discard: () => T
   submitting: ComputedRef<boolean>
   submit: (event: Event) => void
-  guard: UseUnsavedChangesReturn<T>
+  guard: UseLeaveGuardReturn<T>
 }
 
 export function useCardSave<T extends object>(
@@ -39,7 +39,7 @@ export function useCardSave<T extends object>(
   const { values } = options
   const toastId = `${options.id}-save`
   const submitting = computed(() => toValue(options.loading))
-  const guard = useUnsavedChanges(() => values, {
+  const guard = useLeaveGuard(() => values, {
     onDiscard: (baseline) => Object.assign(values, baseline)
   })
   const { isDirty: dirty, baseline, commit, discard } = guard
