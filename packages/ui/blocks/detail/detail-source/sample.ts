@@ -166,7 +166,7 @@ jobs:
   <head>
     <meta charset="utf-8" />
     <title>Acme store</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main id="app"></main>
