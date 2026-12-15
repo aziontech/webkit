@@ -6,16 +6,19 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
   import NumberInput from '@aziontech/ui/number-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import PropertyFilter from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
   import TableCellTags from '@aziontech/ui/table-cell-tags'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
   import AllowDialog from './parts/allow-dialog.vue'
@@ -65,7 +68,7 @@
     defaultOpen?: boolean
     /** The reason the allow dialog opens with, as a failed submit keeps it. */
     defaultReason?: string
-    /** The search the table opens with. */
+    /** The free-text filter the table opens with. */
     defaultSearch?: string
     /** The allow request is in flight: the dialog locks and Allow rules spins. */
     allowing?: boolean
@@ -98,7 +101,6 @@
 
   const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const ranges = computed<{ value: WafTuningRange; label: string; noun: string }[]>(() => [
     { value: '1h', label: copy.value.rangeLastHour, noun: copy.value.rangeLastHourNoun },
     { value: '24h', label: copy.value.rangeLast24Hours, noun: copy.value.rangeLast24HoursNoun },
@@ -136,15 +138,19 @@
   const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
 
   const threshold = ref(100)
-  const search = ref(props.defaultSearch)
-  const searchEl = ref<InstanceType<typeof Input> | null>(null)
-  useShortcuts({
-    keys: '/',
-    label: () => copy.value.searchShortcut,
-    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
-    when: () => !props.loading,
-    handler: () => searchEl.value?.focus()
+  const emptyFilter = (text = ''): PropertyFilterQuery => ({
+    tokens: text.trim() ? [{ operator: ':', value: text.trim() }] : [],
+    operation: 'and'
   })
+  const query = ref<PropertyFilterQuery>(emptyFilter(props.defaultSearch))
+  const filtered = computed(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length)
+  )
+  const clearFilters = () => {
+    query.value = emptyFilter()
+  }
   const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
   const sorting = ref([{ id: 'hits', desc: true }])
 
@@ -191,23 +197,47 @@
       })
     }
   )
+  const distinct = (values: string[]) =>
+    [...new Set(values)]
+      .sort((a, b) => a.localeCompare(b))
+      .map((value) => ({ value, label: value }))
+  const filterProperties = computed<FilteringProperty[]>(() => [
+    { key: 'ruleId', label: copy.value.columnRuleId },
+    {
+      key: 'threat',
+      label: copy.value.columnThreat,
+      options: distinct(source.value.map((row) => row.threat))
+    },
+    { key: 'hits', label: copy.value.columnHits, type: 'number' },
+    { key: 'ips', label: copy.value.filterIp },
+    {
+      key: 'countries',
+      label: copy.value.filterCountry,
+      options: distinct(source.value.flatMap((row) => row.countries))
+    },
+    { key: 'paths', label: copy.value.filterPath }
+  ])
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        filterProperties.value,
         columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
+  )
+  const empty = computed<boolean>(
+    () => noMatches.value || (!props.loading && !matchingRows.value.length)
   )
 </script>
 
 <template>
   <div
     data-block="view/view-waf-tuning"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -215,7 +245,7 @@
       >
         <template #actions>
           <Button
-            :label="copy.exportCsv"
+            :label="copy.downloadCsv"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -236,7 +266,7 @@
       <section
         ref="resultsEl"
         tabindex="-1"
-        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
+        class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
         :aria-label="copy.resultsAriaLabel"
       >
         <div class="flex min-w-0 flex-wrap items-end gap-(--spacing-sm)">
@@ -266,35 +296,31 @@
               />
             </Field>
           </div>
-          <div class="min-w-36 grow basis-(--container-2xs)">
-            <Input
-              ref="searchEl"
-              v-model="search"
-              size="medium"
+        </div>
+        <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+          <div class="flex min-w-0 grow">
+            <PropertyFilter
+              v-model:query="query"
+              :properties="filterProperties"
+              :show-clear="false"
+              :disabled="loading || noMatches"
               :placeholder="copy.searchPlaceholder"
-              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
               :aria-label="copy.searchAriaLabel"
               class="w-full"
-              :disabled="loading || noMatches"
-            >
-              <template #leading>
-                <i
-                  class="az az-search"
-                  aria-hidden="true"
-                />
-              </template>
-            </Input>
-          </div>
-          <Tooltip :content="copy.refresh">
-            <IconButton
-              icon="az az-refresh"
-              variant="outline"
-              size="medium"
-              :aria-label="copy.refreshAriaLabel"
-              :disabled="loading"
-              @click="(event: MouseEvent) => emit('refresh', event)"
             />
-          </Tooltip>
+          </div>
+          <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+            <Tooltip :content="copy.refresh">
+              <IconButton
+                icon="az az-refresh"
+                variant="outline"
+                size="medium"
+                :aria-label="copy.refreshAriaLabel"
+                :disabled="loading"
+                @click="(event: MouseEvent) => emit('refresh', event)"
+              />
+            </Tooltip>
+          </div>
         </div>
 
         <Alert
@@ -304,98 +330,105 @@
           :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
-        <Card
+        <div
           v-else
-          :padded="false"
+          :data-empty="empty || undefined"
+          class="flex min-h-0 flex-col data-[empty]:flex-1"
         >
-          <template #default>
-            <EmptyState
-              v-if="noMatches"
-              icon="az az-shield"
-              :title="copy.noMatchesTitle(rangeNoun(range))"
-              :description="copy.noMatchesDescription(rangeNoun(range))"
-            >
-              <template
-                v-if="range !== WIDEST_RANGE"
-                #actions
+          <Card
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <EmptyState
+                v-if="noMatches"
+                class="flex-1"
+                icon="az az-shield"
+                :title="copy.noMatchesTitle(rangeNoun(range))"
+                :description="copy.noMatchesDescription(rangeNoun(range))"
               >
-                <Button
-                  :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
-                  variant="outline"
-                  size="small"
-                  @click="range = WIDEST_RANGE"
-                />
-              </template>
-            </EmptyState>
-            <DataTable
-              v-else
-              ref="tuningTableEl"
-              v-model:selected-keys="selectedKeys"
-              v-model:sorting="sorting"
-              :data="matchingRows"
-              :columns="columns"
-              row-key="ruleId"
-              selectable
-              sortable
-              stackable
-              :bordered="false"
-              :loading="loading"
-            >
-              <template #cell-ruleId="{ value }">
-                <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
-              </template>
-              <template #cell-hits="{ value }">
-                <span class="tabular-nums">{{ formatHits(value) }}</span>
-              </template>
-              <template #cell-ips="{ value }">
-                <TableCellTags
-                  :items="value"
-                  :noun="copy.ipNoun"
-                />
-              </template>
-              <template #cell-countries="{ value }">
-                <TableCellTags
-                  :items="value"
-                  :noun="copy.countryNoun"
-                />
-              </template>
-              <template #cell-paths="{ value }">
-                <TableCellTags
-                  :items="value"
-                  :noun="copy.pathNoun"
-                />
-              </template>
-              <template #empty>
-                <EmptyState
-                  key="empty-state-1"
-                  v-if="search.trim()"
-                  size="small"
-                  icon="az az-search"
-                  :title="copy.noMatchingRulesTitle"
-                  :description="copy.noMatchingRulesDescription(search.trim())"
+                <template
+                  v-if="range !== WIDEST_RANGE"
+                  #actions
                 >
-                  <template #actions>
-                    <Button
-                      :label="copy.clearSearch"
-                      variant="outline"
-                      size="small"
-                      @click="search = ''"
-                    />
-                  </template>
-                </EmptyState>
-                <EmptyState
-                  key="empty-state-2"
-                  v-else
-                  size="small"
-                  :title="copy.belowMinimumTitle"
-                  :description="
-                    copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
-                  "
-                />
-              </template>
-            </DataTable>
-          </template>
-        </Card>
+                  <Button
+                    :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
+                    variant="outline"
+                    size="small"
+                    @click="range = WIDEST_RANGE"
+                  />
+                </template>
+              </EmptyState>
+              <DataTable
+                v-else
+                ref="tuningTableEl"
+                v-model:selected-keys="selectedKeys"
+                v-model:sorting="sorting"
+                :data="matchingRows"
+                :columns="columns"
+                row-key="ruleId"
+                selectable
+                sortable
+                stackable
+                :bordered="false"
+                :loading="loading"
+              >
+                <template #cell-ruleId="{ value }">
+                  <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
+                </template>
+                <template #cell-hits="{ value }">
+                  <span class="tabular-nums">{{ formatHits(value) }}</span>
+                </template>
+                <template #cell-ips="{ value }">
+                  <TableCellTags
+                    :items="value"
+                    :noun="copy.ipNoun"
+                  />
+                </template>
+                <template #cell-countries="{ value }">
+                  <TableCellTags
+                    :items="value"
+                    :noun="copy.countryNoun"
+                  />
+                </template>
+                <template #cell-paths="{ value }">
+                  <TableCellTags
+                    :items="value"
+                    :noun="copy.pathNoun"
+                  />
+                </template>
+                <template #empty>
+                  <EmptyState
+                    key="empty-state-1"
+                    v-if="filtered"
+                    size="small"
+                    icon="az az-filter-off"
+                    :title="copy.noMatchingRulesTitle"
+                    :description="copy.noMatchingRulesDescription"
+                  >
+                    <template #actions>
+                      <Button
+                        :label="copy.clearFilters"
+                        variant="outline"
+                        size="small"
+                        @click="clearFilters"
+                      />
+                    </template>
+                  </EmptyState>
+                  <EmptyState
+                    key="empty-state-2"
+                    v-else
+                    size="small"
+                    :title="copy.belowMinimumTitle"
+                    :description="
+                      copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                    "
+                  />
+                </template>
+              </DataTable>
+            </template>
+          </Card>
+        </div>
       </section>
     </div>
 
