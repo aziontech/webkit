@@ -1,11 +1,7 @@
 <script setup lang="ts">
   import type { TableColumn } from '@aziontech/ui/data-table'
-  import DrawerContent from '@aziontech/ui/drawer-content'
-  import Drawer from '@aziontech/ui/drawer-root'
-  import DrawerTitle from '@aziontech/ui/drawer-title'
   import type { FilterMenuModel, FilterMenuValue } from '@aziontech/ui/filter-menu'
   import IconButton from '@aziontech/ui/icon-button'
-  import PanelHeader from '@aziontech/ui/panel-header'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
@@ -25,7 +21,7 @@
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
   import { useFieldsFold } from './composables/use-fields-fold'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './lib/events-explorer-copy'
-  import EventDocument from './parts/event-document.vue'
+  import DocumentPanel from './parts/document-panel.vue'
   import EventsError from './parts/events-error.vue'
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
@@ -438,82 +434,16 @@
           :max="512"
           :aria-label="copy.documentPaneAriaLabel"
         >
-          <aside
-            :inert="!documentPaneExpanded"
-            aria-labelledby="event-document-title"
-            class="flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)"
-          >
-            <div
-              class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-            >
-              <h2
-                id="event-document-title"
-                class="min-w-0 truncate text-title-sm text-(--text-default)"
-              >
-                {{ copy.documentTitle }}
-              </h2>
-              <Tooltip :content="copy.close">
-                <IconButton
-                  icon="az az-x"
-                  variant="ghost"
-                  size="small"
-                  :aria-label="copy.closeDocumentAriaLabel"
-                  @click="closeDocument"
-                />
-              </Tooltip>
-            </div>
-            <div class="min-h-0 flex-1 overflow-y-auto">
-              <div
-                v-if="documentEvent"
-                class="min-w-0"
-              >
-                <EventDocument
-                  v-model:trace-view="traceView"
-                  :event="documentEvent"
-                  :fields="documentFields"
-                  :rows="documentRows"
-                  :tabs="documentTabs"
-                  :labels="labels"
-                >
-                  <template
-                    v-if="$slots['document-fields']"
-                    #document-fields="fieldsSlot"
-                  >
-                    <slot
-                      name="document-fields"
-                      v-bind="fieldsSlot"
-                    />
-                  </template>
-                </EventDocument>
-              </div>
-            </div>
-          </aside>
-        </Resizable.Pane>
-      </Resizable>
-    </section>
-
-    <Drawer
-      v-model:open="documentDrawerOpen"
-      size="large"
-      side="end"
-    >
-      <DrawerContent>
-        <PanelHeader class="w-full">
-          <DrawerTitle>{{ copy.documentTitle }}</DrawerTitle>
-        </PanelHeader>
-        <div
-          class="min-h-0 flex-1 overflow-auto outline-none"
-          tabindex="-1"
-          data-autofocus
-        >
-          <EventDocument
-            v-if="documentEvent"
+          <DocumentPanel
             v-model:trace-view="traceView"
+            variant="pane"
+            :collapsed="!documentPaneExpanded"
             :event="documentEvent"
             :fields="documentFields"
             :rows="documentRows"
             :tabs="documentTabs"
             :labels="labels"
+            @close="closeDocument"
           >
             <template
               v-if="$slots['document-fields']"
@@ -524,9 +454,30 @@
                 v-bind="fieldsSlot"
               />
             </template>
-          </EventDocument>
-        </div>
-      </DrawerContent>
-    </Drawer>
+          </DocumentPanel>
+        </Resizable.Pane>
+      </Resizable>
+    </section>
+
+    <DocumentPanel
+      v-model:open="documentDrawerOpen"
+      v-model:trace-view="traceView"
+      variant="drawer"
+      :event="documentEvent"
+      :fields="documentFields"
+      :rows="documentRows"
+      :tabs="documentTabs"
+      :labels="labels"
+    >
+      <template
+        v-if="$slots['document-fields']"
+        #document-fields="fieldsSlot"
+      >
+        <slot
+          name="document-fields"
+          v-bind="fieldsSlot"
+        />
+      </template>
+    </DocumentPanel>
   </div>
 </template>

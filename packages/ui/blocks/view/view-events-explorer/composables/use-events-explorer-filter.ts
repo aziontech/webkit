@@ -2,11 +2,11 @@ import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
 import type {
   FilteringProperty,
   PropertyFilterOperator,
-  PropertyFilterQuery,
-  PropertyFilterToken
+  PropertyFilterQuery
 } from '@aziontech/ui/use-collection'
 import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
+import { modelsOfQuery, queryOfModels } from '../lib/event-filter-query'
 import {
   eventLevelOptions,
   type EventRow,
@@ -47,6 +47,39 @@ const OPERATORS: PropertyFilterOperator[] = ['=', '!=']
 const HIDDEN_FIELDS = new Set(['time', 'sourceLabel'])
 const MAX_OPTIONS = 25
 
+function filterPropertiesOf(
+  rows: EventRow[],
+  eventFields: EventsExplorerField[],
+  format: UseEventsExplorerFormatReturn,
+  copy: EventsExplorerCopy
+): FilteringProperty[] {
+  const base: FilteringProperty[] = [
+    {
+      key: 'source',
+      label: copy.sourceField,
+      operators: OPERATORS,
+      options: eventSourceOptionsOf(copy)
+    },
+    { key: 'level', label: copy.levelField, operators: OPERATORS, options: eventLevelOptions }
+  ]
+  const baseKeys = new Set(base.map((property) => property.key))
+  const fields = eventFields
+    .filter((field) => !HIDDEN_FIELDS.has(field.id) && !baseKeys.has(field.id))
+    .map((field) => ({
+      key: field.id,
+      label: field.label,
+      operators: OPERATORS,
+      options: fieldValueCounts(rows, field.id)
+        .slice(0, MAX_OPTIONS)
+        .map(({ value, count }) => ({
+          value: String(value),
+          label: format.formatEventValue(field, value),
+          count
+        }))
+    }))
+  return [...base, ...fields]
+}
+
 export function useEventsExplorerFilter(
   models: EventsExplorerFilterModels,
   eventFields: ComputedRef<EventsExplorerField[]>,
@@ -56,34 +89,9 @@ export function useEventsExplorerFilter(
 ): UseEventsExplorerFilterReturn {
   const { filters, exclusions, search } = models
 
-  const properties = computed<FilteringProperty[]>(() => {
-    const rows = sourceEvents.value as EventRow[]
-    const base: FilteringProperty[] = [
-      {
-        key: 'source',
-        label: copy().sourceField,
-        operators: OPERATORS,
-        options: eventSourceOptionsOf(copy())
-      },
-      { key: 'level', label: copy().levelField, operators: OPERATORS, options: eventLevelOptions }
-    ]
-    const baseKeys = new Set(base.map((property) => property.key))
-    const fields = eventFields.value
-      .filter((field) => !HIDDEN_FIELDS.has(field.id) && !baseKeys.has(field.id))
-      .map((field) => ({
-        key: field.id,
-        label: field.label,
-        operators: OPERATORS,
-        options: fieldValueCounts(rows, field.id)
-          .slice(0, MAX_OPTIONS)
-          .map(({ value, count }) => ({
-            value: String(value),
-            label: format.formatEventValue(field, value),
-            count
-          }))
-      }))
-    return [...base, ...fields]
-  })
+  const properties = computed(() =>
+    filterPropertiesOf(sourceEvents.value as EventRow[], eventFields.value, format, copy())
+  )
 
   const valueOf = (id: string, text: string): FilterMenuValue => {
     const held = sourceEvents.value.find((event) => event[id] !== undefined && event[id] !== null)
@@ -92,62 +100,18 @@ export function useEventsExplorerFilter(
       : text
   }
 
-  const tokensOf = (model: EventsExplorerFilters, operator: PropertyFilterOperator) =>
-    Object.entries(model).flatMap(([id, values]) =>
-      id === 'period'
-        ? []
-        : (values ?? []).map((value): PropertyFilterToken => ({
-            propertyKey: id,
-            operator,
-            value: String(value)
-          }))
-    )
-
-  const anyOf = (tokens: PropertyFilterToken[]) => {
-    const byField = new Map<string, PropertyFilterToken[]>()
-    for (const token of tokens) {
-      const key = token.propertyKey ?? ''
-      byField.set(key, [...(byField.get(key) ?? []), token])
-    }
-    return [...byField.values()]
-  }
-
   const query = computed<PropertyFilterQuery>({
-    get: () => {
-      const fieldTokens = anyOf(tokensOf(filters.value, '='))
-      return {
-        tokens: [
-          ...fieldTokens.filter((tokens) => tokens.length === 1).flat(),
-          ...tokensOf(exclusions.value, '!='),
-          ...(search.value.trim() ? [{ operator: ':' as const, value: search.value.trim() }] : [])
-        ],
-        operation: 'and',
-        groups: fieldTokens
-          .filter((tokens) => tokens.length > 1)
-          .map((tokens) => ({ tokens, operation: 'or' as const }))
-      }
-    },
+    get: () =>
+      queryOfModels({
+        filters: filters.value,
+        exclusions: exclusions.value,
+        search: search.value
+      }),
     set: (next) => {
-      const nextFilters: EventsExplorerFilters = filters.value.period
-        ? { period: filters.value.period }
-        : {}
-      const nextExclusions: EventsExplorerFilters = {}
-      const words: string[] = []
-      for (const token of [
-        ...next.tokens,
-        ...(next.groups ?? []).flatMap((group) => group.tokens)
-      ]) {
-        if (!token.propertyKey) {
-          if (token.operator === ':' && token.value.trim()) words.push(token.value.trim())
-          continue
-        }
-        const target = token.operator === '!=' ? nextExclusions : nextFilters
-        const value = valueOf(token.propertyKey, token.value)
-        target[token.propertyKey] = [...(target[token.propertyKey] ?? []), value]
-      }
-      filters.value = nextFilters
-      exclusions.value = nextExclusions
-      search.value = words.join(' ')
+      const parsed = modelsOfQuery(next, filters.value.period, valueOf)
+      filters.value = parsed.filters
+      exclusions.value = parsed.exclusions
+      search.value = parsed.search
     }
   })
 

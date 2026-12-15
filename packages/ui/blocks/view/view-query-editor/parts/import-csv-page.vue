@@ -408,5 +408,8 @@
       </form>
     </DrawerContent>
   </Drawer>
-  <QueryLeaveDialog :guard="guard" />
+  <QueryLeaveDialog
+    data-block="view/view-query-editor"
+    :guard="guard"
+  />
 </template>
