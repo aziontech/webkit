@@ -52,7 +52,7 @@ export function provideCacheSettings(
   copy: MaybeRefOrGetter<ResourceCopy>,
   request: SettingsRequest<CacheSettingRecord>
 ): CacheSettingsContext {
-  const settings = useDeployOnSave(request, {
+  const settings: CacheSettingsContext = useDeployOnSave(request, {
     toastId: 'cache-settings-deploy',
     fieldPrefix: 'cache',
     fieldOrder: ['name', 'edgeMaxAge', 'queryStringFields', 'cookieNames'],

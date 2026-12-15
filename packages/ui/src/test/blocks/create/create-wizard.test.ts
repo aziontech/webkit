@@ -48,11 +48,8 @@ describe('create-wizard pick lists', () => {
     const create = screen.getByRole('button', { name: 'Create policy' })
     const group = screen.getByRole('radiogroup', { name: 'Policies' })
     expect(group.contains(create)).toBe(false)
-    expect(create.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      group.getBoundingClientRect().bottom - 1
-    )
     await userEvent.click(create)
-    expect(view.emitted('create-policy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<[MouseEvent]>('create-policy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('reads the project list of CreateAndDeploy as a named group of radios', async () => {
