@@ -119,6 +119,19 @@ describe('view/view-ticket-inbox block', () => {
     await waitFor(() => expect(view.container.textContent).not.toContain('3 selected'))
   })
 
+  it('docks the selection in a SelectionBar whose Clear selection returns focus to the table', async () => {
+    const view = render(ViewTicketInbox, {
+      props: { defaultSelectedKeys: ['4812', '4821', '4833'] }
+    })
+    const bar = await waitFor(() => view.getByRole('group', { name: 'Bulk actions' }))
+    expect(bar.closest('[data-slot="selection-bar"]')).not.toBeNull()
+    await fireEvent.click(within(bar).getByRole('button', { name: 'Clear selection' }))
+    await waitFor(() => expect(view.queryByRole('group', { name: 'Bulk actions' })).toBeNull())
+    await waitFor(() =>
+      expect(document.activeElement?.closest('table')).toBe(view.container.querySelector('table'))
+    )
+  })
+
   it('asks which ticket Merge keeps and emits it as the value', async () => {
     const view = render(ViewTicketInbox, {
       props: { defaultSelectedKeys: ['4812', '4821', '4833'] }
