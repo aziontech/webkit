@@ -24,16 +24,16 @@
 
 ## Don’t
 
-- A card that saves on its own → put the actions in the card footer.
-- A drawer or dialog form → use the `PanelFooter` of `drawer` or `dialog`.
-- A one-off confirmation → use `confirm-dialog`.
+- A card that saves on its own: put the actions in the card footer.
+- A drawer or dialog form: use the `PanelFooter` of `drawer` or `dialog`.
+- A one-off confirmation: use `confirm-dialog`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [button](button.md) — the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
-- [settings-group](settings-group.md) — the bands the bar saves.
-- [confirm-dialog](confirm-dialog.md) — the guard shown when someone leaves with unsaved changes.
+- [button](button.md): the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
+- [settings-group](settings-group.md): the bands the bar saves.
+- [confirm-dialog](confirm-dialog.md): the guard shown when someone leaves with unsaved changes.
 
 ## Props
 
@@ -70,7 +70,7 @@
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
-- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus.
+- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus. When the bar unmounts, its last sentence leaves the live region (a `Saving changes…` that ended is never read again).
 - Contrast ≥4.5:1 for the status sentence.
 
 ## Right-to-left

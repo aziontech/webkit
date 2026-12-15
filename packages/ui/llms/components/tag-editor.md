@@ -22,18 +22,18 @@
 
 ## Don’t
 
-- Environment variables, headers or any pairs without tag rules → use `attribute-editor`.
-- Showing tags read-only → use `tag` (or `key-value-list`).
-- Picking from a fixed list of labels → use `multi-select`.
+- Environment variables, headers or any pairs without tag rules: use `attribute-editor`.
+- Showing tags read-only: use `tag` (or `key-value-list`).
+- Picking from a fixed list of labels: use `multi-select`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [attribute-editor](attribute-editor.md) — the rows, Add, Remove, limit text, focus and announcements underneath.
-- [input](input.md) — key and value controls when there is nothing to suggest.
-- [combobox](combobox.md) — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
-- [tag](tag.md) — how the saved tags read outside the editor.
-- `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
+- [attribute-editor](attribute-editor.md): the rows, Add, Remove, limit text, focus and announcements underneath.
+- [input](input.md): key and value controls when there is nothing to suggest.
+- [combobox](combobox.md): key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
+- [tag](tag.md): how the saved tags read outside the editor.
+- `state/state-form-validation` (SectionRejected): the rule for server errors passed through `errors`.
 
 ## Props
 
@@ -68,7 +68,7 @@
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).
-- Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl` — `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
+- Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
 
 ## Right-to-left
 

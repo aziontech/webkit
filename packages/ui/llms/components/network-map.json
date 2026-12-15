@@ -17,14 +17,14 @@
   "When the same artwork has to read with more or less of the network lit, with named cities, or with a custom list of cities, from one component instead of separate exports."
  ],
  "avoidWhen": [
-  "For a real node/edge diagram driven by data → use `flow-diagram`.",
-  "For values by country or by point → use `map-chart`.",
+  "For a real node/edge diagram driven by data: use `flow-diagram`.",
+  "For values by country or by point: use `map-chart`.",
   "As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it."
  ],
  "related": [
-  "`registration-frame` — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.",
-  "`map-chart` — the chart for data by location, on the same continents.",
-  "`backdrop` — the site's ready-made band backdrops, two of which are a NetworkMap."
+  "`registration-frame`: the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.",
+  "`map-chart`: the chart for data by location, on the same continents.",
+  "`backdrop`: the site's ready-made band backdrops, two of which are a NetworkMap."
  ],
  "bestPractices": [
   "Give the layer a positioned ancestor (`relative overflow-hidden`); it fills that box and nothing else.",

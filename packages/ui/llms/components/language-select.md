@@ -17,23 +17,23 @@
 - Name languages in their own language (`Português (Brasil)`, not `Portuguese (Brazil)`): a reader who cannot read the current language still finds theirs.
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
-- A tag with no region takes the flag of its likely region (`en` → `US`, `ar` → `EG`); set `country` when that is not the one you mean (`ar` → `SA`).
+- A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
 - Use `variant="ghost"` in a header, a toolbar or a footer, never the field: a field outline next to the toolbar's buttons draws two border colours in one row. Use the default `outline` in a form, where the field outline is the control's boundary (WCAG 1.4.11).
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
 ## Don’t
 
-- Two or three languages that must stay visible side by side on a toolbar → use `toggle-group`.
-- Picking a country (for a phone number, an address) → use `phone-input` or `select`.
-- Setting the language of Azion UI's own strings → that is `config-provider`'s `locale`; bind this picker's `v-model` to it.
+- Two or three languages that must stay visible side by side on a toolbar: use `toggle-group`.
+- Picking a country (for a phone number, an address): use `phone-input` or `select`.
+- Setting the language of Azion UI's own strings: that is `config-provider`'s `locale`; bind this picker's `v-model` to it.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [config-provider](config-provider.md) — takes the picked tag as `locale` and translates everything below it.
-- [select](select.md) — the picker this component is built on; use it directly for any other list of choices.
-- [phone-input](phone-input.md) — the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws the flags round.
-- [field](field.md) — wraps the picker with a label and a description when it sits in a form.
+- [config-provider](config-provider.md): takes the picked tag as `locale` and translates everything below it.
+- [select](select.md): the picker this component is built on; use it directly for any other list of choices.
+- [phone-input](phone-input.md): the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws the flags round.
+- [field](field.md): wraps the picker with a label and a description when it sits in a form.
 
 ## Props
 

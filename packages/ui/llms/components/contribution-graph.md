@@ -24,18 +24,18 @@
 
 ## Don’t
 
-- Uptime or pass/fail severity history across discrete periods → use `tracker`.
-- A continuous measured trend over time (requests/sec, latency, bandwidth) → use `chart` or `spark-chart`.
-- Comparing totals across named categories → use `bar-list`.
-- Picking a single date or date range in a form → use `date-picker` or `date-range-picker`.
+- Uptime or pass/fail severity history across discrete periods: use `tracker`.
+- A continuous measured trend over time (requests/sec, latency, bandwidth): use `chart` or `spark-chart`.
+- Comparing totals across named categories: use `bar-list`.
+- Picking a single date or date range in a form: use `date-picker` or `date-range-picker`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tracker](tracker.md) — 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.
-- [timeline](timeline.md) — chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.
-- [stat-tile-group](stat-tile-group.md) — summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).
-- [card](card.md) — the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome.
+- [tracker](tracker.md): 1D severity strip for service uptime; `contribution-graph` is a 2D calendar grid of quantitative intensity.
+- [timeline](timeline.md): chronological activity feed commonly paired below `contribution-graph` and filtered by its `v-model:selected-date`.
+- [stat-tile-group](stat-tile-group.md): summary KPI strip placed above `contribution-graph` (total contributions, streaks, deployments).
+- [card](card.md): the surface `contribution-graph` usually sits inside; the graph itself has no outer card chrome.
 
 ## Props
 

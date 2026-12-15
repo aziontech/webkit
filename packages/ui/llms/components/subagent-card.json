@@ -15,16 +15,16 @@
   "The reader may need to stop the helper without stopping the conversation."
  ],
  "avoidWhen": [
-  "One tool or command the agent called → `tool-call`.",
-  "Asking the reader to allow an action → `tool-approval`.",
-  "The model's own reasoning → `reasoning`.",
-  "A long job outside a chat → `progress` or `status-indicator` on the resource."
+  "One tool or command the agent called: `tool-call`.",
+  "Asking the reader to allow an action: `tool-approval`.",
+  "The model's own reasoning: `reasoning`.",
+  "A long job outside a chat: `progress` or `status-indicator` on the resource."
  ],
  "related": [
-  "`tool-call` — the same row for a single tool call; a helper's tool calls go in this card's slot.",
-  "`status-indicator` — the status the row shows.",
-  "`streaming-response` — the helper's text in the slot.",
-  "`reasoning` — same elapsed time and skip pattern for thinking."
+  "`tool-call`: the same row for a single tool call; a helper's tool calls go in this card's slot.",
+  "`status-indicator`: the status the row shows.",
+  "`streaming-response`: the helper's text in the slot.",
+  "`reasoning`: same elapsed time and skip pattern for thinking."
  ],
  "bestPractices": [
   "Name the helper as it is defined (`researcher`) and say what it is doing in the reader's words (`Comparing cache plans`).",

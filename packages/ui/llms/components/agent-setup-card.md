@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- A documentation home that hands the agent the docs → use `DocAgentCard`.
-- Only a prompt to copy, with no setup → use `CopyPromptButton`.
-- Every flag and troubleshooting step for each agent → link the Agent setup article of the docs.
+- A documentation home that hands the agent the docs: use `DocAgentCard`.
+- Only a prompt to copy, with no setup: use `CopyPromptButton`.
+- Every flag and troubleshooting step for each agent: link the Agent setup article of the docs.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `CopyPromptButton` — the Copy first prompt action.
-- `CodeBlock` — the setup command or config file for the picked agent.
-- `RadioGroup` — the agent picker (`variant="card"`).
-- `DocAgentCard` — the docs counterpart, a prompt with no setup steps.
+- `CopyPromptButton`: the Copy first prompt action.
+- `CodeBlock`: the setup command or config file for the picked agent.
+- `RadioGroup`: the agent picker (`variant="card"`).
+- `DocAgentCard`: the docs counterpart, a prompt with no setup steps.
 
 ## Props
 

@@ -20,17 +20,17 @@
 
 ## Don’t
 
-- A size measured against a limit or a quota → use `meter`.
-- A file shown as a card with its name, type and preview → use `file-preview`, which already prints the size.
-- A size that is a headline metric with a trend → use `stat-tile`.
+- A size measured against a limit or a quota: use `meter`.
+- A file shown as a card with its name, type and preview: use `file-preview`, which already prints the size.
+- A size that is a headline metric with a trend: use `stat-tile`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [file-preview](file-preview.md) — a whole file card; prints its size the same way.
-- [meter](meter.md) — a reading against a known limit (storage used of the plan).
-- [currency-amount](currency-amount.md) — the same idea for money.
-- `useLocale().formatFileSize` — the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter).
+- [file-preview](file-preview.md): a whole file card; prints its size the same way.
+- [meter](meter.md): a reading against a known limit (storage used of the plan).
+- [currency-amount](currency-amount.md): the same idea for money.
+- `useLocale().formatFileSize`: the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter).
 
 ## Props
 

@@ -1,6 +1,6 @@
 # Copy Button
 
-> Icon-only control that copies a string to the clipboard and briefly confirms success. Composes `IconButton` for visuals and interaction tokens, and `Tooltip` for its name: an icon-only button is silent to a pointer user until hovered, so the glyph is always labelled on hover/focus. The tooltip text is the same string as the accessible name — `ariaLabel` while idle, `copiedLabel` for the two seconds after a write — so the confirmation is seen as well as announced. It is suppressed with `disabled`.
+> Icon-only control that copies a string to the clipboard and briefly confirms success. Composes `IconButton` for visuals and interaction tokens, and `Tooltip` for its name: an icon-only button is silent to a pointer user until hovered, so the glyph is always labelled on hover/focus. The tooltip text is the same string as the accessible name (`ariaLabel` while idle, `copiedLabel` for the two seconds after a write) so the confirmation is seen as well as announced. It is suppressed with `disabled`.
 
 - Import: `import CopyButton from '@aziontech/ui/copy-button'`
 - Category: action · Surface: app · Structure: monolithic
@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- The action is anything other than copying → use `icon-button`.
-- A labelled "Copy" action in a form or dialog footer → use `button`.
-- A full code sample with its own copy control → use `code-block`.
+- The action is anything other than copying: use `icon-button`.
+- A labelled "Copy" action in a form or dialog footer: use `button`.
+- A full code sample with its own copy control: use `code-block`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [icon-button](icon-button.md) — the control it composes; `variant` and `size` are forwarded to it.
-- [tooltip](tooltip.md) — composed to show `ariaLabel` and then `copiedLabel` on hover and focus.
-- [code-block](code-block.md) — already embeds a copy-button for its content.
+- [icon-button](icon-button.md): the control it composes; `variant` and `size` are forwarded to it.
+- [tooltip](tooltip.md): composed to show `ariaLabel` and then `copiedLabel` on hover and focus.
+- [code-block](code-block.md): already embeds a copy-button for its content.
 
 ## Props
 

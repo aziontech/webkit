@@ -15,15 +15,15 @@
   "Any console screen whose fastest path is \"connect your agent\", with the same agents and commands."
  ],
  "avoidWhen": [
-  "A documentation home that hands the agent the docs → use `DocAgentCard`.",
-  "Only a prompt to copy, with no setup → use `CopyPromptButton`.",
-  "Every flag and troubleshooting step for each agent → link the Agent setup article of the docs."
+  "A documentation home that hands the agent the docs: use `DocAgentCard`.",
+  "Only a prompt to copy, with no setup: use `CopyPromptButton`.",
+  "Every flag and troubleshooting step for each agent: link the Agent setup article of the docs."
  ],
  "related": [
-  "`CopyPromptButton` — the Copy first prompt action.",
-  "`CodeBlock` — the setup command or config file for the picked agent.",
-  "`RadioGroup` — the agent picker (`variant=\"card\"`).",
-  "`DocAgentCard` — the docs counterpart, a prompt with no setup steps."
+  "`CopyPromptButton`: the Copy first prompt action.",
+  "`CodeBlock`: the setup command or config file for the picked agent.",
+  "`RadioGroup`: the agent picker (`variant=\"card\"`).",
+  "`DocAgentCard`: the docs counterpart, a prompt with no setup steps."
  ],
  "bestPractices": [
   "Persist `open` as the `ui.onboarding` preference so Dismiss holds on every device.",

@@ -24,20 +24,20 @@
 
 ## Don’t
 
-- Information needed to fill the field → `field-description`, which stays on screen.
-- Naming a control or expanding an abbreviation → `tooltip`.
-- Help longer than three sentences, steps or several links → `help-panel`.
-- Validation messages → `field-error`.
+- Information needed to fill the field: `field-description`, which stays on screen.
+- Naming a control or expanding an abbreviation: `tooltip`.
+- Help longer than three sentences, steps or several links: `help-panel`.
+- Validation messages: `field-error`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `field-description` — level A, the default: a short muted line under the field that is always visible.
-- [tooltip](tooltip.md) — level B: names a control or expands an abbreviation in a few words (about 80 characters at most).
-- [help-panel](help-panel.md) — level D: page-level help in the console's tools region, opened from an "Info" link after the page title.
-- [popover](popover.md) — the overlay Hint composes; use it for interactive content.
-- `Field.Label`, `settings-row`, `settings-group` — render a Hint from their `hint` prop.
-- `/azion-ui-in-product-help` — the consumer skill that picks the level of help.
+- `field-description`: level A, the default: a short muted line under the field that is always visible.
+- [tooltip](tooltip.md): level B: names a control or expands an abbreviation in a few words (about 80 characters at most).
+- [help-panel](help-panel.md): level D: page-level help in the console's tools region, opened from an "Info" link after the page title.
+- [popover](popover.md): the overlay Hint composes; use it for interactive content.
+- `Field.Label`, `settings-row`, `settings-group`: render a Hint from their `hint` prop.
+- `/azion-ui-in-product-help`: the consumer skill that picks the level of help.
 
 ## Props
 

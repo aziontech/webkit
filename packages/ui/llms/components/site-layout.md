@@ -22,17 +22,17 @@
 
 ## Don’t
 
-- The signed-in console → `ConsoleLayout`. Documentation → `DocLayout`.
-- A one-off landing page with no site navigation (a campaign form) → render the sections on their own.
+- The signed-in console: `ConsoleLayout`. Documentation: `DocLayout`.
+- A one-off landing page with no site navigation (a campaign form): render the sections on their own.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `SiteHeaderSection` — the bar and its mega-menus; `navigation` is bound onto it.
-- `SiteFooterSection` — the footer; `footer` is bound onto it. In `variant="site"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.
-- `Container`, `Spacer` — the frame the page's sections stack in, inside the slot.
-- `Command` — the search palette the bar's search button opens.
-- `shell/shell-site` — the block that shows this layout with the azion.com navigation and footer.
+- `SiteHeaderSection`: the bar and its mega-menus; `navigation` is bound onto it.
+- `SiteFooterSection`: the footer; `footer` is bound onto it. In `variant="site"` it spans the full width like the bar, with no side rules, and opens on a plain full-width rule, the same clean line as the bar's, with no corner marks.
+- `Container`, `Spacer`: the frame the page's sections stack in, inside the slot.
+- `Command`: the search palette the bar's search button opens.
+- `shell/shell-site`: the block that shows this layout with the azion.com navigation and footer.
 
 ## Props
 
@@ -75,7 +75,7 @@
 
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
-- Keyboard map: `Tab` runs skip link → bar → page → footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
+- Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
 - Visible focus and contrast: owned by the composed components; the canvas tokens keep text ≥ 4.5:1 in light and dark.
 
 ## Right-to-left

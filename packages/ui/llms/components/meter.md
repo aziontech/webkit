@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- The progress of a task that ends (an upload, a build) → use `progress`.
-- A reading that leads a dashboard card, with loading, empty and error states → use `gauge-chart`.
-- Shares of a whole across several rows → use `bar-list`.
+- The progress of a task that ends (an upload, a build): use `progress`.
+- A reading that leads a dashboard card, with loading, empty and error states: use `gauge-chart`.
+- Shares of a whole across several rows: use `bar-list`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [progress](progress.md) — the state of work toward completion, announced as a progress bar.
-- [gauge-chart](gauge-chart.md) — the same reading and bands drawn as a dial in the chart family.
-- [bar-list](bar-list.md) — ranked shares of a total.
+- [progress](progress.md): the state of work toward completion, announced as a progress bar.
+- [gauge-chart](gauge-chart.md): the same reading and bands drawn as a dial in the chart family.
+- [bar-list](bar-list.md): ranked shares of a total.
 
 ## Props
 

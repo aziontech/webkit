@@ -16,16 +16,16 @@
   "Labels used for cost allocation, ownership or search, where keys repeat across resources and suggestions help keep them consistent."
  ],
  "avoidWhen": [
-  "Environment variables, headers or any pairs without tag rules → use `attribute-editor`.",
-  "Showing tags read-only → use `tag` (or `key-value-list`).",
-  "Picking from a fixed list of labels → use `multi-select`."
+  "Environment variables, headers or any pairs without tag rules: use `attribute-editor`.",
+  "Showing tags read-only: use `tag` (or `key-value-list`).",
+  "Picking from a fixed list of labels: use `multi-select`."
  ],
  "related": [
-  "`attribute-editor` — the rows, Add, Remove, limit text, focus and announcements underneath.",
-  "`input` — key and value controls when there is nothing to suggest.",
-  "`combobox` — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.",
-  "`tag` — how the saved tags read outside the editor.",
-  "`state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`."
+  "`attribute-editor`: the rows, Add, Remove, limit text, focus and announcements underneath.",
+  "`input`: key and value controls when there is nothing to suggest.",
+  "`combobox`: key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.",
+  "`tag`: how the saved tags read outside the editor.",
+  "`state/state-form-validation` (SectionRejected): the rule for server errors passed through `errors`."
  ],
  "bestPractices": [
   "Mark saved tags with `existing: true`: their key is read-only, and Remove marks them `markedForRemoval` (Undo puts them back) so the save request knows what to delete.",

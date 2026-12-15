@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- A running transfer that should follow the person around the console → use `upload-progress`.
-- Files already stored in a bucket or a repository → use `table` (the file browser block).
-- Free-text tags or labels → use `tag-editor` or `chip`.
+- A running transfer that should follow the person around the console: use `upload-progress`.
+- Files already stored in a bucket or a repository: use `table` (the file browser block).
+- Free-text tags or labels: use `tag-editor` or `chip`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [file-dropzone](file-dropzone.md) — receives dropped files; the group lists them.
-- [upload-progress](upload-progress.md) — the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Retry. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
-- [chip](chip.md) — a removable label without file details.
+- [file-dropzone](file-dropzone.md): receives dropped files; the group lists them.
+- [upload-progress](upload-progress.md): the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Retry. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
+- [chip](chip.md): a removable label without file details.
 
 ## Props
 

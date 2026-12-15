@@ -15,17 +15,17 @@
   "A plan the agent ticks over, step by step, inside a chat message."
  ],
  "avoidWhen": [
-  "Nothing to report but that an answer is coming → `response-loading`.",
-  "The model's free-text thinking trace → `reasoning`.",
-  "A call with side effects, its input and output → `tool-call`; one asking for approval → `tool-approval`.",
-  "A build or deploy run with log lines per step → `log-viewer-steps`.",
-  "Moving through the pages of a form or wizard → `stepper`."
+  "Nothing to report but that an answer is coming: `response-loading`.",
+  "The model's free-text thinking trace: `reasoning`.",
+  "A call with side effects, its input and output: `tool-call`; one asking for approval: `tool-approval`.",
+  "A build or deploy run with log lines per step: `log-viewer-steps`.",
+  "Moving through the pages of a form or wizard: `stepper`."
  ],
  "related": [
-  "`response-loading` — the waiting state before the first step arrives.",
-  "`reasoning` — thinking, not doing.",
-  "`tool-call` — one call in detail; an activity step can summarize it.",
-  "`chat-message` — the bubble the activity sits in."
+  "`response-loading`: the waiting state before the first step arrives.",
+  "`reasoning`: thinking, not doing.",
+  "`tool-call`: one call in detail; an activity step can summarize it.",
+  "`chat-message`: the bubble the activity sits in."
  ],
  "bestPractices": [
   "Title each step `<Verb>ing <what>` in the reader's words, no end punctuation: `Searching the docs`, never a tool identifier.",

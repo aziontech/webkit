@@ -25,20 +25,20 @@
 
 ## Don’t
 
-- The value must be one of a short fixed list → use `select` (or `radio-group` for two to seven visible choices).
-- Several values at once → use `multi-select`.
-- Searching and running commands or jumping to a page → use `command`.
-- Filtering a collection by properties → use `property-filter`.
-- Key/value pairs or tags → use `attribute-editor` or `tag-editor` (their key cells may hold a Combobox).
+- The value must be one of a short fixed list: use `select` (or `radio-group` for two to seven visible choices).
+- Several values at once: use `multi-select`.
+- Searching and running commands or jumping to a page: use `command`.
+- Filtering a collection by properties: use `property-filter`.
+- Key/value pairs or tags: use `attribute-editor` or `tag-editor` (their key cells may hold a Combobox).
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [select](select.md) — closed list, button trigger, no free entry.
-- [input](input.md) — the field Combobox is built on; use it alone when there are no suggestions.
-- [field](field.md) — label, description and error around the Combobox; it reads id, invalid, disabled and required from it.
-- [command](command.md) — palette of actions, not a form value.
-- [property-filter](property-filter.md) — token-based filtering with the same listbox look.
+- [select](select.md): closed list, button trigger, no free entry.
+- [input](input.md): the field Combobox is built on; use it alone when there are no suggestions.
+- [field](field.md): label, description and error around the Combobox; it reads id, invalid, disabled and required from it.
+- [command](command.md): palette of actions, not a form value.
+- [property-filter](property-filter.md): token-based filtering with the same listbox look.
 
 ## Props
 
@@ -88,7 +88,7 @@
 
 ## Sub-components
 
-_none_ — one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
+_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
 
 ## v-model
 

@@ -27,16 +27,16 @@
 
 ## Don’t
 
-- A stand-alone form field with a visible label above it → use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
-- A read-only list of label and value pairs → use `key-value-list`.
-- A navigable list row → use `item` directly.
+- A stand-alone form field with a visible label above it: use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
+- A read-only list of label and value pairs: use `key-value-list`.
+- A navigable list row: use `item` directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [settings-group](settings-group.md) — the band the card of rows sits in.
-- [item](item.md) — the row primitive it renders; place rows in an `Item.List` inside the card.
-- [field](field.md) — wraps a validated control and its `Field.Error` message under it.
+- [settings-group](settings-group.md): the band the card of rows sits in.
+- [item](item.md): the row primitive it renders; place rows in an `Item.List` inside the card.
+- [field](field.md): wraps a validated control and its `Field.Error` message under it.
 
 ## Props
 

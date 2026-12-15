@@ -25,19 +25,19 @@
 
 ## Don’t
 
-- Editing a file — use `CodeEditor`.
-- Highlighted source code with tabs and copy — use `CodeBlock`.
-- A list of files with upload progress — use `FileTokenGroup` or `UploadProgress`.
-- A log stream — use `LogViewer`.
-- Playing audio or video — this component shows those files as a card with Download, not a player.
+- Editing a file: use `CodeEditor`.
+- Highlighted source code with tabs and copy: use `CodeBlock`.
+- A list of files with upload progress: use `FileTokenGroup` or `UploadProgress`.
+- A log stream: use `LogViewer`.
+- Playing audio or video: this component shows those files as a card with Download, not a player.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `CodeBlock` — syntax-highlighted code; heavier, for a code sample rather than a stored object.
-- `EmptyState` — the no-preview and error states inside this component.
-- `Skeleton` — the loading placeholder inside this component.
-- `DataTable` — the file list a preview opens from.
+- `CodeBlock`: syntax-highlighted code; heavier, for a code sample rather than a stored object.
+- `EmptyState`: the no-preview and error states inside this component.
+- `Skeleton`: the loading placeholder inside this component.
+- `DataTable`: the file list a preview opens from.
 
 ## Props
 

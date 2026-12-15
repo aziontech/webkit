@@ -23,22 +23,22 @@
 
 ## Don’t
 
-- The surface sits above the page as a modal or a side sheet → use `dialog` or `drawer`.
-- It is one tier of a pricing comparison → use `pricing-card`.
-- It is a framed cell or band of a marketing page → use `registration-frame` or `card-grid`.
-- It is a single row of title, description, media and actions → use `item`.
-- It is one record of a resource list shown as cards, with selection and fields → use `card-list` (with `useCollection`).
-- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state) → use `integration-card`.
+- The surface sits above the page as a modal or a side sheet: use `dialog` or `drawer`.
+- It is one tier of a pricing comparison: use `pricing-card`.
+- It is a framed cell or band of a marketing page: use `registration-frame` or `card-grid`.
+- It is a single row of title, description, media and actions: use `item`.
+- It is one record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state): use `integration-card`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [item](item.md) — rows inside the card; with `padded` set to false, an `Item` list runs its dividers to the card edges.
-- [integration-card](integration-card.md) — the catalog tile, split out of Card in 6.0.
-- [pricing-card](pricing-card.md) — pricing tier card with its own price hierarchy and action.
-- [card-grid](card-grid.md) — responsive grid of cells for marketing pages.
-- [panel](panel.md) — the layered shell behind overlays, not an in-page card.
-- [empty-state](empty-state.md) — goes in the default slot when the card has no data yet.
+- [item](item.md): rows inside the card; with `padded` set to false, an `Item` list runs its dividers to the card edges.
+- [integration-card](integration-card.md): the catalog tile, split out of Card in 6.0.
+- [pricing-card](pricing-card.md): pricing tier card with its own price hierarchy and action.
+- [card-grid](card-grid.md): responsive grid of cells for marketing pages.
+- [panel](panel.md): the layered shell behind overlays, not an in-page card.
+- [empty-state](empty-state.md): goes in the default slot when the card has no data yet.
 
 ## Props
 

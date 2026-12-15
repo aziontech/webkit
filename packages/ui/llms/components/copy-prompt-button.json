@@ -16,17 +16,17 @@
   "Inside `DocAgentCard`, the \"Your AI agent, fluent in Azion\" card of a docs home (it renders this button by default)."
  ],
  "avoidWhen": [
-  "To show the prompt text itself on the page → use `DocPrompt` (it renders the text with its own copy control).",
-  "To copy a value, a token or a code snippet → use `CopyButton`.",
-  "As a generic dark button → use `Button variant=\"secondary\"`."
+  "To show the prompt text itself on the page: use `DocPrompt` (it renders the text with its own copy control).",
+  "To copy a value, a token or a code snippet: use `CopyButton`.",
+  "As a generic dark button: use `Button variant=\"secondary\"`."
  ],
  "related": [
-  "`DocPrompt` — the prompt rendered in full, with a copy control.",
-  "`DocAgentCard` — the docs-home card that places this button in its left column.",
-  "`DocHero` — the docs-home masthead whose `actions` slot holds `Get started` and this button.",
-  "`CopyButton` — the icon-only copy control; this button shares its clipboard fallback.",
-  "`HighlightButton` — the AI-flow button whose glow, gradient and scrim this chip shares.",
-  "`ThirdPartyLogo` — draws an agent mark from its asset file in the chip's ink."
+  "`DocPrompt`: the prompt rendered in full, with a copy control.",
+  "`DocAgentCard`: the docs-home card that places this button in its left column.",
+  "`DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.",
+  "`CopyButton`: the icon-only copy control; this button shares its clipboard fallback.",
+  "`HighlightButton`: the AI-flow button whose glow, gradient and scrim this chip shares.",
+  "`ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink."
  ],
  "bestPractices": [
   "Put it second, after the primary `Button` (`Get started`), and explain what the prompt does in one line below the row (`DocHero`'s `note` slot).",

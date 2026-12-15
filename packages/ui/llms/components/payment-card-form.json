@@ -16,18 +16,18 @@
   "Use PaymentCardForm when your payment partner accepts card data from your own page (or tokenizes it in the browser from your fields) and you need the number, expiration date, security code, cardholder name and country together."
  ],
  "avoidWhen": [
-  "Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields) → render the partner's fields; keep `Field` for their labels and layout.",
-  "Showing the card on file (brand and last four digits) → `PaymentBrand` beside the text, in a row with a Change button.",
-  "A billing address → `Input`, `Select` and `Field` in the form's own fieldset.",
-  "A one-time code or a PIN → `OtpInput`.",
-  "A phone number → `PhoneInput`."
+  "Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields): render the partner's fields; keep `Field` for their labels and layout.",
+  "Showing the card on file (brand and last four digits): `PaymentBrand` beside the text, in a row with a Change button.",
+  "A billing address: `Input`, `Select` and `Field` in the form's own fieldset.",
+  "A one-time code or a PIN: `OtpInput`.",
+  "A phone number: `PhoneInput`."
  ],
  "related": [
-  "`payment-brand` — the network plate the number field shows; reach for it alone to show a saved card.",
-  "`field` — label, description and error of each field; the form builds every field on it.",
-  "`input` — the text field behind the number, date, code and name.",
-  "`select` — the searchable country list.",
-  "`phone-input` — the other formatted input; the form reads its digit-mask helpers and its region list."
+  "`payment-brand`: the network plate the number field shows; reach for it alone to show a saved card.",
+  "`field`: label, description and error of each field; the form builds every field on it.",
+  "`input`: the text field behind the number, date, code and name.",
+  "`select`: the searchable country list.",
+  "`phone-input`: the other formatted input; the form reads its digit-mask helpers and its region list."
  ],
  "bestPractices": [
   "Keep the submit, Cancel and the card on file in your form; the component draws only the fields.",

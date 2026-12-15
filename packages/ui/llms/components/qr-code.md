@@ -19,15 +19,15 @@
 
 ## Don’t
 
-- The value is only for reading or copying on the same device → show it as text with `CopyButton`.
-- A brand or partner logo → use `Brand` or the partner's asset.
-- A long payload (over a few hundred characters) → link to it; a dense code is hard to scan from a screen.
+- The value is only for reading or copying on the same device: show it as text with `CopyButton`.
+- A brand or partner logo: use `Brand` or the partner's asset.
+- A long payload (over a few hundred characters): link to it; a dense code is hard to scan from a screen.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [copy-button](copy-button.md) — the typed alternative beside the code.
-- [otp-input](otp-input.md) — the 6-digit code the app shows after the scan.
+- [copy-button](copy-button.md): the typed alternative beside the code.
+- [otp-input](otp-input.md): the 6-digit code the app shows after the scan.
 
 ## Props
 
