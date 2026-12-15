@@ -39,14 +39,14 @@ export const principalIndexOf = (columns: TableColumn[]): number => {
 export const contentFloorOf = (c: TableColumn): number | undefined =>
   c.minWidth ?? (c.align === 'end' && c.type !== 'action' && !c.principal ? 0 : undefined)
 
-export const fitsContentOf = (c: TableColumn, principal: boolean): boolean =>
+const fitsContentOf = (c: TableColumn, principal: boolean): boolean =>
   !principal &&
   c.type !== 'action' &&
   contentFloorOf(c) != null &&
   c.width == null &&
   c.grow == null
 
-export const principalGrowOf = (
+const principalGrowOf = (
   columns: TableColumn[],
   principal: number
 ): NonNullable<TableColumn['grow']> => {

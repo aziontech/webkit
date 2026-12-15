@@ -34,7 +34,7 @@ export interface ColumnDrag {
 const isMovableHead = (el: Element | null): el is HTMLElement =>
   el instanceof HTMLElement && el.hasAttribute('data-movable')
 
-export const movableRun = (head: HTMLElement): HTMLElement[] => {
+const movableRun = (head: HTMLElement): HTMLElement[] => {
   const run = [head]
   for (let el = head.previousElementSibling; isMovableHead(el); el = el.previousElementSibling)
     run.unshift(el)

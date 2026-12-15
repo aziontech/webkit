@@ -9,7 +9,7 @@ export interface ResizeRoomHost {
   resizeWidths: { value: Record<string, number> }
 }
 
-export const settleAround = (
+const settleAround = (
   o: ResizeRoomHost,
   headerRow: HTMLElement,
   columnIdToResize: string,
@@ -46,7 +46,7 @@ const scrollBoxOf = (el: HTMLElement): HTMLElement | null => {
   return null
 }
 
-export const maxWidthOf = (
+const maxWidthOf = (
   o: ResizeRoomHost,
   headerRow: HTMLElement,
   resizedId: string,
