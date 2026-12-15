@@ -97,8 +97,6 @@ function elements(source) {
 }
 
 const PENDING = new Set([
-  'blocks/account/account-user-profile/parts/profile-notifications-tab.vue',
-  'blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue',
   'blocks/dashboard/dashboard-executive-summary/parts/goals-card.vue',
   'blocks/dashboard/dashboard-home/parts/summary-zones.vue',
   'blocks/dashboard/dashboard-scan-results/parts/held-flagged-card.vue',
@@ -108,7 +106,6 @@ const PENDING = new Set([
   'blocks/view/view-card/parts/application-fields.vue',
   'blocks/view/view-connectors/parts/connector-form.vue',
   'blocks/view/view-marketplace/parts/solution-page.vue',
-  'src/blocks/account-user-profile-profile-notifications-tab.vue',
   'src/blocks/async-submit-deployment-logs-card.vue',
   'src/blocks/async-submit.vue',
   'src/blocks/detail-deployment-logs-deployment-logs-card.vue',

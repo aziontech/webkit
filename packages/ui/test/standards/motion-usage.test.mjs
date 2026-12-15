@@ -203,15 +203,7 @@ const SWAPS_BY_TAB =
   /(\b(activeTab|tab|shownTab)\.?(value)?\s*[!=]==)|:key="(activeTab|tab)"|v-show="(activeTab|tab)\b/
 
 const TAB_SWITCH_PENDING = new Set([
-  'packages/ui/blocks/account/account-billing/account-billing.vue',
-  'packages/ui/blocks/account/account-user-profile/account-user-profile.vue',
-  'packages/ui/blocks/detail/detail-dns-zone/detail-dns-zone.vue',
-  'packages/ui/blocks/detail/detail-resource/detail-resource.vue',
-  'packages/ui/blocks/detail/detail-version/detail-version.vue',
-  'packages/ui/blocks/edit/edit-function/edit-function.vue',
   'packages/ui/blocks/view/view-query-editor/view-query-editor.vue',
-  'apps/demos/src/blocks/account-billing.vue',
-  'apps/demos/src/blocks/account-user-profile.vue',
   'apps/demos/src/blocks/detail-dns-zone.vue',
   'apps/demos/src/blocks/edit-function.vue',
   'apps/demos/src/blocks/resource-detail.vue',
