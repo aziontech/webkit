@@ -6,22 +6,27 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Spinner from '@aziontech/ui/spinner'
-  import { toast } from '@aziontech/ui/toast'
   import { useLocale } from '@aziontech/ui/use-locale'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
+  import { type ReleaseRunOutcome, useReleaseRun } from './composables/use-release-run'
   import { cloneResource, resolvedVersion } from './lib/release-impact'
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from './lib/release-impact-copy'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
+  import ResourcePicker from './parts/resource-picker.vue'
   import { sampleImpact, sampleResources } from './sample'
-  import type { ReleaseImpactResource, ReleaseImpactSettings } from './types'
+  import type {
+    ReleaseImpactResource,
+    ReleaseImpactResourceOption,
+    ReleaseImpactSettings
+  } from './types'
 
   export type {
     ReleaseImpactDependency,
@@ -29,6 +34,7 @@
     ReleaseImpactEnvironment,
     ReleaseImpactProject,
     ReleaseImpactResource,
+    ReleaseImpactResourceOption,
     ReleaseImpactResourceType,
     ReleaseImpactSettings,
     ReleaseImpactVersion
@@ -58,12 +64,15 @@
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
+    cancelHref?: string
+    /** The resources the release can start from; given, a Resource picker heads the page, bound with `v-model:resource`. */
+    resourceOptions?: ReleaseImpactResourceOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ReleaseImpactLabels
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
-  type Outcome = '' | 'failed' | 'succeeded'
 
   const props = withDefaults(defineProps<ReleaseImpactProps>(), {
     resources: undefined,
@@ -76,6 +85,8 @@
     deployError: '',
     failedResource: '',
     failedReason: '',
+    cancelHref: undefined,
+    resourceOptions: undefined,
     labels: () => ({})
   })
 
@@ -86,14 +97,15 @@
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]
-    /** Cancel was pressed; the app leaves the release. */
+    /** Cancel was pressed; the page goes back to where the release started. */
     cancel: [event: MouseEvent]
   }>()
 
+  /** The resource the release starts from, picked in the Resource picker. */
+  const resource = defineModel<string>('resource', { default: '' })
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
-  const RUN_TOAST = 'release-impact-run'
-  const runToast = (description: string) => ({ id: RUN_TOAST, description })
 
   const cards = ref<ReleaseImpactResource[]>([])
   watch(
@@ -120,7 +132,7 @@
   const resourcesEl = ref<HTMLElement | null>(null)
 
   const deploying = computed(() => props.deploying)
-  const outcome = computed<Outcome>(() => {
+  const outcome = computed<ReleaseRunOutcome>(() => {
     if (dismissed.value || props.deploying) return ''
     if (props.deployError) return 'failed'
     return props.deployed ? 'succeeded' : ''
@@ -186,7 +198,6 @@
   )
 
   const edit = async (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
     dismissed.value = true
     emit('edit', event)
     await nextTick()
@@ -223,28 +234,14 @@
     }
   )
 
-  watch(
-    () => props.deploying,
-    (running) => {
-      if (!running) return
-      toast.loading(
-        copy.value.runToastTitle,
-        runToast(copy.value.runToastDescription(releaseLine.value))
-      )
-    },
-    { immediate: true }
-  )
-
-  watch(
+  useReleaseRun({
+    deploying: () => props.deploying,
     outcome,
-    (next) => {
-      if (next === 'failed' || next === 'succeeded') toast.dismiss(RUN_TOAST)
-    },
-    { immediate: true }
-  )
-
-  onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    deployError: () => props.deployError,
+    releaseLine,
+    copy,
+    onEdit: () => emit('edit', new MouseEvent('click')),
+    onRestart: () => deploy(new MouseEvent('click'))
   })
 </script>
 
@@ -261,6 +258,14 @@
           :title="copy.title"
           :description="copy.description"
           size="large"
+        />
+
+        <ResourcePicker
+          v-if="resourceOptions?.length"
+          v-model="resource"
+          :options="resourceOptions"
+          :disabled="deploying"
+          :labels="labels"
         />
 
         <Alert
@@ -376,6 +381,7 @@
                 :label="copy.cancel"
                 variant="outline"
                 size="medium"
+                :href="cancelHref"
                 :disabled="deploying"
                 @click="(event: MouseEvent) => emit('cancel', event)"
               />

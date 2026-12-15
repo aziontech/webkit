@@ -8,6 +8,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { computed, onMounted, ref, watch } from 'vue'
@@ -16,14 +17,21 @@
   import { type ReleaseImpactDeploymentSetting, sampleSettingsGroups as groups } from '../sample'
 
   export interface ChooseSettingsPageProps {
+    /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
+    cancelHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ReleaseImpactCopy>
   }
 
-  const props = withDefaults(defineProps<ChooseSettingsPageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ChooseSettingsPageProps>(), {
+    cancelHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
-    /** Cancel was pressed; the app leaves the release. */
+    /** Continue was pressed; carries the ids of the selected Deployment Settings. */
+    continue: [event: MouseEvent, settingIds: string[]]
+    /** Cancel was pressed; the page goes back to where the release started. */
     cancel: [event: MouseEvent]
   }>()
 
@@ -259,10 +267,9 @@
                     <span class="truncate text-label-md text-(--text-default)">
                       {{ entry.name }}
                     </span>
-                    <Tag
+                    <StatusIndicator
                       :label="copy.inactive"
                       severity="neutral"
-                      size="small"
                       class="shrink-0"
                     />
                   </span>
@@ -298,6 +305,7 @@
             :label="copy.cancel"
             variant="outline"
             size="medium"
+            :href="cancelHref"
             @click="(event: MouseEvent) => emit('cancel', event)"
           />
           <Button
@@ -308,6 +316,7 @@
             icon-position="trailing"
             :disabled="!selected.length"
             aria-describedby="release-impact-settings-hint"
+            @click="(event: MouseEvent) => emit('continue', event, [...selected])"
           />
         </template>
       </SaveBar>
