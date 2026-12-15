@@ -34,6 +34,10 @@ export interface UseSettingActionsOptions {
   pending: MaybeRefOrGetter<boolean>
   /** Why the last action failed; empty when it succeeded. */
   error: MaybeRefOrGetter<string>
+  /** The page shows the sample: an action applies at once and toasts, instead of waiting for `pending`. */
+  sample: MaybeRefOrGetter<boolean>
+  /** Applies an action to the sample and returns it with the ids it produced. */
+  apply: (action: DeploymentSettingAction) => DeploymentSettingAction
   /** Hands an action to the app. */
   send: (event: Event, action: DeploymentSettingAction) => void
   /** Opens the drawer on a setting to edit. */
@@ -105,17 +109,33 @@ const cloneOf = (source: DeploymentSettingsSetting, author: string): DeploymentS
   }
 })
 
+const describeDelete = (text: DeploymentSettingsCopy, row: SettingsRowData | null) => {
+  const count = row?.services.length ?? 0
+  const name = row?.name ?? ''
+  return count === 0 ? text.deleteUnusedDescription(name) : text.deleteBoundDescription(name, count)
+}
+
 export function useSettingActions(options: UseSettingActionsOptions): UseSettingActionsReturn {
   const copy = () => toValue(options.copy)
   const settingById = (id: string) => toValue(options.settings).find((item) => item.id === id)
   const last = ref<DeploymentSettingAction | null>(null)
 
-  const send = (event: Event, action: DeploymentSettingAction) => {
+  const wait = (event: Event, action: DeploymentSettingAction) => {
     last.value = action
     options.send(event, action)
   }
 
-  watchOutcome(options, last, send)
+  watchOutcome(options, last, wait)
+
+  const send = (event: Event, action: DeploymentSettingAction) => {
+    if (!toValue(options.sample)) {
+      wait(event, action)
+      return
+    }
+    const done = options.apply(action)
+    toastSuccess(copy(), done)
+    options.send(event, done)
+  }
 
   const commitDraft = (event: Event, editingId: string, draft: DeploymentSettingDraftValues) => {
     const values = { ...draft, updatedAt: new Date(), updatedBy: toValue(options.author) }
@@ -132,13 +152,7 @@ export function useSettingActions(options: UseSettingActionsOptions): UseSetting
       dialogOpen.value = open
     }
   })
-  const deleteDescription = computed(() => {
-    const count = deleting.value?.services.length ?? 0
-    const name = deleting.value?.name ?? ''
-    return count === 0
-      ? copy().deleteUnusedDescription(name)
-      : copy().deleteBoundDescription(name, count)
-  })
+  const deleteDescription = computed(() => describeDelete(copy(), deleting.value))
 
   const remove = (event: Event) => {
     const setting = deleting.value ? settingById(deleting.value.id) : undefined

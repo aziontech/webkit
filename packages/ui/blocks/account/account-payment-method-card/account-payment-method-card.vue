@@ -1,13 +1,15 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
-  import { computed, useTemplateRef } from 'vue'
+  import { computed, useTemplateRef, watch } from 'vue'
 
   import CardOnFile from './parts/card-on-file.vue'
   import PaymentMethodForm from './parts/payment-method-form.vue'
   import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from './payment-method-card-copy'
   import { sampleCard } from './sample'
-  import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
+  import { blankPaymentCard, useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
   /** The card on file, as the payment API returns it. */
   export interface PaymentMethodCardCard {
@@ -49,6 +51,8 @@
   }>()
 
   const editingCard = defineModel<boolean>('editing', { default: false })
+  const values = defineModel<PaymentMethodCardValues>({ default: () => blankPaymentCard() })
+  const dirtyModel = defineModel<boolean>('dirty', { default: false })
 
   const copy = computed<PaymentMethodCardCopy>(() => ({
     ...PAYMENT_METHOD_CARD_COPY,
@@ -64,12 +68,21 @@
     ids,
     startEditing,
     cancelEditing,
-    submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading, formEl)
+    submitValues,
+    dirty,
+    leaveGuard
+  } = useAccountPaymentMethodCard(
+    editingCard,
+    values,
+    () => props.disabled || props.loading,
+    formEl
+  )
+
+  watch(dirty, (next) => (dirtyModel.value = next), { immediate: true })
 
   const updateCard = (event: Event) => {
-    const values = submitValues()
-    if (values) emit('submit', event, values)
+    const next = submitValues()
+    if (next) emit('submit', event, next)
   }
 </script>
 
@@ -104,4 +117,25 @@
       </div>
     </template>
   </Card>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-block="account/account-payment-method-card"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

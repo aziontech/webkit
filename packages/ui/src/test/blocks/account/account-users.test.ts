@@ -1,5 +1,6 @@
+import { toast } from '@aziontech/ui/toast'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountUsers from '../../../../blocks/account/account-users/account-users.vue'
@@ -145,11 +146,13 @@ describe('account/account-users', () => {
     expect(button(dialog()!, 'Edit role')).toBeUndefined()
   })
 
-  it('renders the users it is given and emits invite with the values instead of faking a send', async () => {
+  it('renders the users it is given and emits invite with no toast, leaving it to the page', async () => {
+    const success = vi.spyOn(toast, 'success')
     const view = render(AccountUsers, {
       props: {
         defaultInviteOpen: true,
         teams: [{ value: 'ops', label: 'Operations' }],
+        inviteTeams: ['ops'],
         users: [
           {
             id: 'u-9',
@@ -179,8 +182,10 @@ describe('account/account-users', () => {
     expect(values).toEqual({
       email: 'john.smith@example.com',
       role: 'Developer',
-      teams: ['developers']
+      teams: ['ops']
     })
+    expect(success).not.toHaveBeenCalled()
+    success.mockRestore()
   })
 
   it('emits refresh and retry, and shows the error message in place of the table', async () => {
@@ -239,5 +244,44 @@ describe('account/account-users', () => {
     })
     const cells = view.getAllByText('operator@example.com')
     expect(cells.some((cell) => cell.getAttribute('dir') === 'auto')).toBe(true)
+  })
+
+  it('shows the permission state for a 403 instead of the table, without Retry', () => {
+    const view = render(AccountUsers, { props: { error: { status: 403, title: 'Forbidden' } } })
+    expect(view.getByTestId('account-users__blocked').dataset['type']).toBe('permission')
+    expect(view.container.textContent).toContain("You can't view users")
+    expect(view.queryByRole('table')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('asks before Cancel discards a filled invitation', async () => {
+    render(AccountUsers, { props: { defaultInviteOpen: true, users: [] } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await fireEvent.update(dialog()!.querySelector<HTMLInputElement>('#invite-email')!, 'a@b.co')
+    await fireEvent.click(button(dialog()!, 'Cancel'))
+    await waitFor(() => expect(document.body.textContent).toContain('Unsaved changes'))
+    await fireEvent.click(button(document.body, 'Keep editing'))
+    await waitFor(() => expect(document.body.textContent).not.toContain('Unsaved changes'))
+    expect(document.querySelector<HTMLInputElement>('#invite-email')?.value).toBe('a@b.co')
+  })
+
+  it('edits a role in a drawer, never a dialog', async () => {
+    render(EditRole)
+    await waitFor(() => expect(dialog()?.textContent).toContain('Edit role'))
+    expect(dialog()!.getAttribute('data-slot')).toBe('drawer-content')
+  })
+
+  it('deactivates and reactivates a person from the row menu, rewording the toast through labels', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const view = render(AccountUsers, {
+      props: {
+        labels: { deactivate: 'Desativar', deactivated: (name: string) => `${name} desativado.` }
+      }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for Avery Stone' }))
+    await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Desativar' })))
+    await waitFor(() => expect(view.emitted('deactivate')?.length).toBe(1))
+    expect(success.mock.calls.at(-1)?.[0]).toBe('Avery Stone desativado.')
+    success.mockRestore()
   })
 })

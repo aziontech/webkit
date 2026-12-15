@@ -1,6 +1,7 @@
 import type {
   DeploymentSettingsBindingPolicy,
   DeploymentSettingsDeploymentPolicy,
+  DeploymentSettingsEnvironment,
   DeploymentSettingsService,
   DeploymentSettingsSetting,
   DeploymentSettingsStatus
@@ -46,6 +47,11 @@ export const deploymentPolicies = (
     value: 'versioned_urls',
     label: copy.deploymentVersioned,
     description: copy.deploymentVersionedDescription
+  },
+  {
+    value: 'latest',
+    label: copy.deploymentLatest,
+    description: copy.deploymentLatestDescription
   }
 ]
 
@@ -80,6 +86,14 @@ export const statusOptions = (copy: DeploymentSettingsCopy) =>
     value,
     label: copy[statusKeys[value]]
   }))
+
+export const fitsEnvironment = (
+  setting: Pick<DeploymentSettingsSetting, 'deploymentPolicy'>,
+  environment: Pick<DeploymentSettingsEnvironment, 'deploymentPolicy'>
+): boolean =>
+  environment.deploymentPolicy === 'versioned_urls'
+    ? setting.deploymentPolicy === 'versioned_urls'
+    : setting.deploymentPolicy !== 'versioned_urls'
 
 export const settingNameIn = (settings: DeploymentSettingsSetting[], id: unknown): string =>
   settings.find((setting) => setting.id === String(id))?.name ?? ''
@@ -153,3 +167,43 @@ export const withEnvironmentBound = (
           )
         }
   )
+
+export interface AppliedSettingAction {
+  /** The settings after the action. */
+  settings: DeploymentSettingsSetting[]
+  /** The services after the action, with a deleted setting's environments back on Default. */
+  services: DeploymentSettingsService[]
+  /** The setting the action produced, with its id. */
+  setting: DeploymentSettingsSetting
+}
+
+export const applySettingAction = (
+  settings: DeploymentSettingsSetting[],
+  services: DeploymentSettingsService[],
+  type: 'create' | 'update' | 'clone' | 'delete',
+  setting: DeploymentSettingsSetting
+): AppliedSettingAction => {
+  if (type === 'update')
+    return {
+      settings: settings.map((item) => (item.id === setting.id ? setting : item)),
+      services,
+      setting
+    }
+  if (type === 'delete') {
+    const fallback = settings.find((item) => item.system)?.id ?? ''
+    return {
+      settings: settings.filter((item) => item.id !== setting.id),
+      services: services.map((service) => ({
+        ...service,
+        environments: service.environments.map((environment) =>
+          environment.settingId === setting.id
+            ? { ...environment, settingId: fallback, auto: true }
+            : environment
+        )
+      })),
+      setting
+    }
+  }
+  const created = { ...setting, id: `ds-${settings.length + 1}-${setting.name}` }
+  return { settings: [...settings, created], services, setting: created }
+}

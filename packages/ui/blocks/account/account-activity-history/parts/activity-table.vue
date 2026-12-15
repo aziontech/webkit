@@ -15,11 +15,9 @@
   } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
-  import type {
-    ActivityHistoryCategory,
-    ActivityHistoryEvent
-  } from '../account-activity-history.vue'
+  import type { ActivityHistoryEvent } from '../account-activity-history.vue'
   import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
+  import { categoryIconOf } from '../lib/category-icons'
 
   export interface ActivityTableProps {
     /** The table bindings from the collection. */
@@ -41,15 +39,6 @@
   }>()
 
   const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
-
-  const categoryIcons: Record<ActivityHistoryCategory, string> = {
-    'Sign-in': 'az az-log-in',
-    Security: 'az az-shield',
-    Deploy: 'az az-cloud-upload',
-    Users: 'az az-users',
-    Billing: 'az az-credit-card'
-  }
-
   const activityTableEl = ref<TableExposed<ActivityHistoryEvent> | null>(null)
 
   defineExpose({
@@ -72,7 +61,7 @@
         <template #cell-category="{ value }">
           <TableCellCategory
             :label="value"
-            :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
+            :icon="categoryIconOf(value)"
           />
         </template>
         <template #cell-event="{ row, value }">
@@ -90,7 +79,7 @@
               <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <Tag
                   :label="row.category"
-                  :icon="categoryIcons[row.category] ?? 'az az-tag'"
+                  :icon="categoryIconOf(row.category)"
                   severity="neutral"
                   size="small"
                 />

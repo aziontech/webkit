@@ -1,17 +1,25 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import type { DateRangeValue } from '@aziontech/ui/date-range-picker'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { type TableColumn } from '@aziontech/ui/table'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from './activity-history-copy'
   import ActivityControls from './parts/activity-controls.vue'
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
+  import ActivityTimeline from './parts/activity-timeline.vue'
   import { sampleEvents, sampleNow } from './sample'
   import { useAccountActivityHistory } from './use-account-activity-history'
 
@@ -34,6 +42,8 @@
     at: Date
   }
 
+  /** How the events read: a sortable table, or a timeline grouped by day. */
+  export type ActivityHistoryView = 'table' | 'timeline'
   /** The page's own copy; any key replaces the English default. */
   export type ActivityHistoryLabels = Partial<ActivityHistoryCopy>
 
@@ -44,10 +54,12 @@
     now?: Date
     /** A request is in flight: with no events it is the first load, with events a refresh. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the events could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** How the events read: `table` sorts and pages them, `timeline` groups them by day with Load more. */
+    view?: ActivityHistoryView
     /** Copy that replaces the English defaults, key by key. */
     labels?: ActivityHistoryLabels
   }
@@ -58,7 +70,8 @@
     loading: false,
     error: '',
     defaultText: '',
-    labels: () => ({})
+    labels: () => ({}),
+    view: 'table'
   })
 
   const emit = defineEmits<{
@@ -74,6 +87,21 @@
 
   const entries = computed<ActivityHistoryEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+  )
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: copy.value.permissionTitle,
+          description: copy.value.permissionDescription
+        }
+      : {
+          icon: 'az az-search',
+          title: copy.value.notFoundTitle,
+          description: copy.value.notFoundDescription
+        }
   )
   const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
   const clock = computed(
@@ -142,16 +170,28 @@
   })
 
   const activityTableEl = ref<InstanceType<typeof ActivityTable> | null>(null)
-  const exportCsv = () => activityTableEl.value?.exportCsv()
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
+  const activityTimelineEl = ref<InstanceType<typeof ActivityTimeline> | null>(null)
+  const exportCsv = () =>
+    props.view === 'timeline'
+      ? activityTimelineEl.value?.exportCsv()
+      : activityTableEl.value?.exportCsv()
 </script>
 
 <template>
   <ConfigProvider
     data-block="account/account-activity-history"
     :now="clock"
+    :data-layout-fill="view === 'timeline' ? '' : undefined"
+    class="flex h-full flex-1 flex-col"
   >
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+    <div
+      :data-view="view"
+      class="group/page layout-boundary flex flex-1 flex-col data-[view=timeline]:h-full data-[view=timeline]:max-h-dvh"
+    >
+      <div
+        class="layout-column flex flex-1 flex-col group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+      >
         <PageHeader
           :title="copy.title"
           :description="copy.description"
@@ -169,7 +209,9 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section
+          class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) group-data-[view=timeline]/page:min-h-0 group-data-[view=timeline]/page:flex-1"
+        >
           <ActivityControls
             v-model:range="range"
             :property-filter-props="propertyFilterProps"
@@ -178,15 +220,16 @@
             :loading="loading"
             :export-disabled="!matchingItems.length"
             :labels="labels"
+            :show-preferences="view === 'table'"
             @refresh="emit('refresh', $event)"
             @export="exportCsv"
           />
 
           <Alert
-            v-if="error"
+            v-if="error && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 :label="copy.retry"
@@ -196,19 +239,46 @@
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="error"
+            :padded="false"
+            data-testid="account-activity-history__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <ActivityEmptyPeriod
             key="card-1"
             v-else-if="!loading && status === 'empty'"
+            class="flex-1"
             :widen-label="widenLabel"
             :labels="labels"
             @widen="widenRange"
+          />
+
+          <ActivityTimeline
+            key="card-3"
+            v-else-if="view === 'timeline'"
+            ref="activityTimelineEl"
+            :events="matchingItems"
+            :loading="loading"
+            :labels="labels"
+            @clear="clearFilters"
           />
 
           <ActivityTable
             key="card-2"
             v-else
             ref="activityTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"

@@ -26,10 +26,13 @@
     exportDisabled: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ActivityHistoryCopy>
+    /** Shows the table preferences; the timeline has no columns to choose. */
+    showPreferences?: boolean
   }
 
   const props = withDefaults(defineProps<ActivityControlsProps>(), {
-    labels: () => ({})
+    labels: () => ({}),
+    showPreferences: true
   })
 
   const emit = defineEmits<{
@@ -87,6 +90,7 @@
         />
       </Tooltip>
       <CollectionPreferences
+        v-if="showPreferences"
         v-bind="preferencesProps"
         :title="copy.tablePreferences"
       />

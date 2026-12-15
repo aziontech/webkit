@@ -4,6 +4,10 @@ export const ACTIVITY_HISTORY_COPY = {
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   retry: 'Retry',
+  permissionTitle: "You can't view activity",
+  permissionDescription: 'Ask an account owner for access to the activity history.',
+  notFoundTitle: 'Account not found',
+  notFoundDescription: 'This account no longer exists or you followed an old link.',
 
   event: 'Event',
   category: 'Category',
@@ -30,7 +34,8 @@ export const ACTIVITY_HISTORY_COPY = {
   copyIp: 'Copy IP address',
   noMatchTitle: 'No matching events',
   noMatchDescription: 'No event in this period matches these filters.',
-  clearFilters: 'Clear filters'
+  clearFilters: 'Clear filters',
+  loadMore: 'Load more'
 }
 
 export type ActivityHistoryCopy = typeof ACTIVITY_HISTORY_COPY

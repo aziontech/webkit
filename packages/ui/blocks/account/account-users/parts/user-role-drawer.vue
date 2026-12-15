@@ -1,21 +1,23 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
   import { displayName, roleHintOf, USERS_ROLES } from '../account-users-format'
@@ -42,10 +44,24 @@
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
+  const leaveGuard = useLeaveGuard(() => nextRole.value, {
+    enabled: () => open.value,
+    onDiscard: (baseline) => {
+      nextRole.value = baseline
+    }
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+  watch(open, (now) => {
+    if (now) leaveGuard.commit()
+  })
+
   useShortcuts({
     keys: 'meta+enter',
     label: () => copy.value.saveRole,
-    group: () => copy.value.dialogShortcutGroup,
+    group: () => copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -53,11 +69,13 @@
 </script>
 
 <template>
-  <Dialog
-    v-model:open="open"
-    size="small"
+  <Drawer
+    :open="open"
+    side="end"
+    size="medium"
+    @update:open="requestOpen"
   >
-    <DialogContent>
+    <DrawerContent>
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
@@ -66,13 +84,13 @@
         @submit.prevent="emit('save', $event)"
       >
         <PanelHeader class="w-full">
-          <DialogTitle>{{ copy.editRole }}</DialogTitle>
+          <DrawerTitle>{{ copy.editRole }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
-            <DialogDescription>
+            <DrawerDescription>
               {{ copy.editRoleDescription(pending ? displayName(pending) : '') }}
-            </DialogDescription>
+            </DrawerDescription>
             <Field>
               <Field.Label for="user-role">{{ copy.role }}</Field.Label>
               <Select
@@ -101,7 +119,7 @@
             :label="copy.cancel"
             variant="outline"
             size="medium"
-            @click="open = false"
+            @click="requestOpen(false)"
           />
           <Button
             type="submit"
@@ -119,6 +137,26 @@
           </Button>
         </PanelFooter>
       </form>
-    </DialogContent>
-  </Dialog>
+    </DrawerContent>
+  </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

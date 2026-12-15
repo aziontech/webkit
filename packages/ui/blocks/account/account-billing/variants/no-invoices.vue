@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import AccountBilling, { type BillingSubscription } from '../account-billing.vue'
+  import { samplePaymentInformation, samplePaymentMethods, sampleUpdatedAt } from '../sample'
 
   const newSubscription: BillingSubscription = {
     plan: 'Pro',
@@ -11,7 +12,11 @@
 
 <template>
   <AccountBilling
+    tab="invoices"
     :invoices="[]"
     :subscription="newSubscription"
+    :payment-methods="samplePaymentMethods"
+    :payment-information="samplePaymentInformation"
+    :updated-at="sampleUpdatedAt"
   />
 </template>

@@ -25,6 +25,8 @@
     declined: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** The name of the plan the account is on, named when the card is declined. */
+    currentPlanName: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ChangePlanDrawerCopy>
   }
@@ -88,7 +90,7 @@
             v-if="declined"
             severity="danger"
             size="small"
-            :label="copy.declinedAlert"
+            :label="copy.declinedAlert(currentPlanName)"
           />
           <PaymentCardForm
             ref="cardFormEl"
