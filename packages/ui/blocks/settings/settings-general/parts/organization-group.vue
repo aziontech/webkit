@@ -103,7 +103,7 @@
                   id="general-website"
                   v-model="form.website"
                   :aria-label="copy.website"
-                  autocomplete="url"
+                  autocomplete="off"
                   inputmode="url"
                   :aria-describedby="errors.website ? 'general-website-error' : undefined"
                   @update:model-value="errors.website = ''"
