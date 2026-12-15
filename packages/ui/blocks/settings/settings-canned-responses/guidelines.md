@@ -26,7 +26,7 @@ A `PropertyFilter` bound with `v-bind="propertyFilterProps"`: free text searches
 
 ### C. Load failure — `Alert` (conditional)
 
-When the list does not load, a danger `Alert` with the message and a Retry action (`action-label`) takes the place of the search row and the table; the heading and New response stay.
+When the list does not load, the failure shows by status in place of the search row and the table; the heading and New response stay. A 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to canned responses`), a 404 or 410 a search `EmptyState` (`Canned responses not found`), and anything else a danger `Alert` with the message and a Retry action (`action-label`). Pass a message or a `ResourceError` (`{ status, message }`).
 
 ### D. First use — `Card`, `EmptyState` (conditional)
 
@@ -46,7 +46,7 @@ The table's `#empty` slot: `No matching responses` with Clear filters, which emp
 
 ### H. Editor drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `PanelFooter` (required)
 
-A large `Drawer` on the end side with one `form`, titled `New response` or `Edit response`. A failed save shows a danger `Alert` at the top of the body and keeps every value. While `saving` the fields lock (one `fieldset`, and each control also takes `:disabled`, so the reply editor, the visibility radios, the folder and status pickers and Insert placeholder draw the disabled tokens like the inputs), Save response spins, and Cancel, the close button and Escape are disabled (`:closable` and `:dismissible` follow `saving`), so the request cannot be left half-way; when `saving` returns to false with no `saveError`, the drawer closes. Once a value differs from what the drawer opened with, Escape and an overlay tap do nothing (`:dismissible` is also false while dirty) and Cancel or the close button open the unsaved-changes `ConfirmDialog` (`useUnsavedChanges`): Keep editing or Discard changes, so one stray tap never loses a drafted reply. Footer: Cancel and `Save response`.
+A large `Drawer` on the end side with one `form`, titled `New response` or `Edit response`. A failed save shows a danger `Alert` at the top of the body and keeps every value. While `saving` the fields lock (one `fieldset`, and each control also takes `:disabled`, so the reply editor, the visibility radios, the folder and status pickers and Insert placeholder draw the disabled tokens like the inputs), Save response spins, and Cancel, the close button and Escape are disabled (`:closable` and `:dismissible` follow `saving`), so the request cannot be left half-way; when `saving` returns to false with no `saveError`, the drawer closes. Once a value differs from what the drawer opened with, Escape and an overlay tap do nothing (`:dismissible` is also false while dirty) and Cancel or the close button open the unsaved-changes `ConfirmDialog` (`useLeaveGuard`, which also holds an app route change while the drawer is open): Keep editing or Discard changes, so one stray tap never loses a drafted reply. Footer: Cancel and `Save response`.
 
 ### I. Fields — `Field`, `Input`, `Combobox`, `RadioGroup`, `Select` (required)
 
@@ -72,7 +72,7 @@ The block takes its responses through props and emits every action; it fetches n
 | `responses`    | `CannedResponsesResponse[]`    | The rows; search, filters, sort and pages run on them in the browser. Pass `[]` for an account with none.    |
 | `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces. |
 | `loading`      | `boolean`                      | A request is in flight. With no rows it is the first load; with rows Refresh spins.                          |
-| `error`        | `string`                       | Why the load failed, shown in the danger `Alert` with Retry.                                                 |
+| `error`        | `ResourceErrorInput`           | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Retry.   |
 | `saving`       | `boolean`                      | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes.       |
 | `saveError`    | `string`                       | Why the save failed, shown at the top of the drawer; the values stay.                                        |
 | `now`          | `Date`                         | The moment Last used counts from.                                                                            |
@@ -184,6 +184,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 - **Translate or reword through `labels`:** every string lives in `canned-responses-copy.ts`; pass `labels` with any key (`{ newResponse: 'Nova resposta' }`) to replace it.
 - **Title:** `Canned responses`; description `Saved replies agents insert into a ticket, with the requester's details filled in.`
+- **Load failure:** `You don't have access to canned responses` with `Ask an account owner to give your role access to the support settings.`; `Canned responses not found` with `This workspace has no canned responses library. Check the link or pick another workspace.`
 - **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Retry`, `Clear filters`. Verb first, sentence case.
 - **Drawer:** titles `New response`, `Edit response`; one sentence under the title that says where the response is used: `Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.`
 - **Fields:** `Title`, `Folder`, `Visibility`, `Reply`, `Also set the ticket status to`. Each description says how to fill the field, in one sentence: Title `Agents search for it by title, so name what the reply answers.`; Folder `Pick a folder or type a new name to create one. Leave it empty for no folder.`; Reply `Markdown. A placeholder such as the requester's name is written in double braces.`; status `Applied when the agent sends the reply.`; each visibility option says who can insert it (below). Errors say what to do: `Enter a title.`, `A response with this title already exists. Use another title.`, `Write the reply agents insert.`
@@ -191,7 +192,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 - **Table:** `No folder`, `Never used`. The Uses column is the number formatted for the locale (`1,200`); the narrow summary picks the plural form with `plural` from `useLocale` (`1 use`, `12 uses`), never a word glued to a number.
 - **First use:** `No canned responses yet`, then what they are and what they save. **No match:** `No matching responses`, `No canned response matches this search or these filters.`
 - **Errors:** load `The canned responses could not be loaded. Nothing was changed; try again.`; save after an edit `The response wasn't saved. Agents still insert the previous version; save again to apply your changes.`; save of a new response `The response wasn't saved. Save again to create it.`
-- **Delete:** title `Delete response`; description `Agents can no longer insert “<title>”. Replies already sent keep their text. You cannot undo this.`; button `Delete response`.
+- **Delete:** a danger confirmation titled `Delete the “<title>” response?`; description `Agents can no longer insert “<title>”. Replies already sent keep their text. You cannot undo this.`; button `Delete response`.
 - **Toasts (sent by the page):** `Response “<title>” saved.` after a create or an update, `Copy of “<title>” created.` after Duplicate, `Response “<title>” deleted.` after Delete, and `“<title>” wasn't deleted. It is back in the list.` when a delete fails.
 - **Placeholders:** the label says what is filled in (`Requester first name`); the token is code (`{{ticket.requester.first_name}}`) and is never translated.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -213,7 +214,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
 - Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table.
+- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.
 - Editing: the drawer open on one response (`editorOpen` with `editingKey`).
 - Saving: the drawer locked while the save runs (`saving`).
@@ -221,7 +222,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 ## Related
 
-- `view/view-ticket-inbox` — the ticket list; its statuses are the ones a response can set.
-- `account/account-personal-tokens` — the same list, drawer and confirmation pattern.
-- `settings/settings-form` — the other settings pages and their save states.
-- `edit/edit-delete-dialog` — the typed confirmation for a library many teams share.
+- `view/view-ticket-inbox`: the ticket list; its statuses are the ones a response can set.
+- `account/account-personal-tokens`: the same list, drawer and confirmation pattern.
+- `settings/settings-form`: the other settings pages and their save states.
+- `edit/edit-delete-dialog`: the typed confirmation for a library many teams share.
