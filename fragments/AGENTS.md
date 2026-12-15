@@ -119,6 +119,9 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   Overview); a drawer opens only over the screen
   that owns its item (a tab of that page). The first drawer is `size="large"`, at most one
   `size="medium"` drawer stacks on it, never a third (`/azion-ui-navigation`, Drawers).
+- **An edit is never a dialog.** A resource edits on its page, an item inside it in a drawer, even a
+  one-field rename. A dialog holds only a delete, a confirmation or a secret shown once
+  (`/azion-ui-create-surface`).
 - **A form creates what it is missing.** A field that needs a resource that does not exist yet (the
   certificate of a new workload) offers `Create <noun>`, which opens that resource's create form in a
   drawer over the form and selects it on save. Never send the reader away to create it.

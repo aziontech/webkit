@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 enforced_by:
   [
     azion-ui-imports,
@@ -225,7 +225,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Tabs` / `PageTabs`                   | the views switch inside a page region                                                                 | the tabs are the second-level strip of a resource page, under its header, with the resource's actions               |
 | `Tree` / `SidebarMenu`                | the person browses or picks from nested data (files, folders)                                         | the rows are the app's navigation                                                                                   |
 | `Dialog` / `Drawer`                   | a short question or confirmation interrupts the task                                                  | a form or a detail opens over the screen that owns it                                                               |
-| `ConfirmDialog` / `Dialog`            | the person confirms one action, most often a destructive one                                          | the dialog holds anything else                                                                                      |
+| `ConfirmDialog` / `Dialog`            | the person confirms one action (most often a delete), or reads a secret shown once                    | the dialog holds a form: an edit or a rename goes to the page or a drawer                                           |
 | `Tooltip` / `Popover`                 | a short hint shows on hover or focus and holds no control                                             | the panel holds controls or longer content and opens on click                                                       |
 | `Tooltip` / `Hint`                    | an existing control needs a hint                                                                      | a label needs an info glyph that explains it                                                                        |
 | `Alert` / `Toast`                     | the message belongs to the page or a section and stays                                                | the message confirms something that just happened and leaves                                                        |

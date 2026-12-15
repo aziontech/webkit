@@ -2,7 +2,7 @@
 name: azion-ui-create-surface
 description: Where a create or settings form LIVES, and what it is built from. Use whenever you add or review a flow that creates a resource, edits one, or asks a question that commits — a "New X" button, a create route, an "add" affordance inside a detail page, a settings tab. Fixes the surface (a first-level resource creates on a PAGE; anything created inside a resource opens a DRAWER; nothing creates in a dialog), the anatomy every one of them shares (Section band with a Hint glyph over a flush card of rows, control right or stacked when wide), what belongs behind the collapsed Advanced band (the endpoint's not-required, already-defaulted fields), and the commit model (create pages carry a persistent bar; settings pages mount one only once something is edited), and how a flow picks an existing resource (an Existing / New band whose picker carries search past 7 options and Load more).
 status: active
-last_updated: 2026-11-29
+last_updated: 2026-12-15
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-accessibility, azion-ui-prefer-over-custom]
 ---
@@ -38,9 +38,12 @@ already underway. The list behind the drawer is the context, and it has to stay 
 being added is judged against the things already there. A page here would throw that away and make
 the reader navigate back to it.
 
-**Dialogs never create.** A dialog is for a short blocking decision with one answer — a confirmation,
-a destructive guard. The moment it holds a form, it is a drawer with worse ergonomics: no resize, no
-scroll room, and a stray Escape destroys typed work.
+**Dialogs never create, and never edit.** A dialog is for a short blocking decision with one answer
+— a delete, a confirmation, a destructive guard — or a secret shown once (a new token or key the
+person copies before it is gone). The moment it holds a form, even a one-field rename, it is a drawer
+with worse ergonomics: no resize, no scroll room, and a stray Escape destroys typed work. An edit
+lives where its create lives: a resource edits on its page, an item inside it in a drawer (decision
+F13-RF-S-4).
 
 ### The one exception, and how to recognize another
 
@@ -244,7 +247,7 @@ reuses one or makes one, and the form says which in one place.
 - a fixed first batch, a `Load N more` footer while more remain, `Skeleton` rows in the shape of the
   `Item` while a batch loads;
 - a no-match line that offers the other mode: `No firewall matches "api". Create one instead, or
-clear the search.`;
+  clear the search.`;
 - a value chosen beyond the first batch is shown on open, never hidden behind Load more;
 - the count in a `role="status"` region, so the result of every search and load is announced;
 - a required or invalid message sits **above** the rows, under the search, where it is seen before
@@ -269,6 +272,8 @@ would ship without search never exists.
 ## How to check it works
 
 - First-level resource → a page at `/<module>/new`. Inside a resource → a drawer. Never a dialog.
+- An edit or a rename → the resource's page or a drawer, never a dialog. A dialog holds only a delete,
+  a confirmation or a secret shown once.
 - Configure, Settings or Edit on a resource → its page, never a drawer. First drawer `large`, nested
   `medium`, never a third.
 - A first-level drawer passes BOTH halves of the exception test (small tuple **and** normally bulk).

@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput — never a text Input that asks for a format). Use for any field, even one. Also: one Form Layout spacing reference (xs inside a field, lg between fields/rows) shared by five form types (Drawer, nested Drawer, Dialog, ItemGroup settings, Card with independent saves) that differ only in container + save model, with two internal layouts (Cards + ItemGroups / Fields separated) composing inside each. Every field carries a real label (never a placeholder-as-label), errors are tied to the control via aria-describedby, and related fields group in a real <fieldset>/<legend>; validated only on submit with the field's own invalid state as the feedback (required is static and draws no colour) — no custom error-summary block, no Alert callout for field validation. The a11y companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking + toast).
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-15
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -37,8 +37,8 @@ There are **two ways to lay out a form**, and both are first-class:
   **grouped, settings-style, or list-like** forms — an account settings page, a resource's config or
   create page, a create drawer.
 - **Approach B — Fields separated.** Standalone `Field` triads (label, control, description) stacked in a column. This is for
-  **short, focused, single-purpose** forms — a sign-in flow, a rename or delete-confirmation dialog, a
-  short create drawer, a single step in a wizard.
+  **short, focused, single-purpose** forms — a sign-in flow, a delete-confirmation dialog, a short
+  create or rename drawer, a single step in a wizard.
 
 Pick one per form; don't mix row-fields and stacked-fields in the same section.
 
@@ -1621,7 +1621,7 @@ Rules:
 | Situation                                                                | Approach                                                                               |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | Settings page, resource config, many grouped fields, a Create drawer     | **A — Cards + ItemGroups** (`Item.List`, `size="small"`)                               |
-| Login, rename, a short 1–3 field dialog, one wizard step                 | **B — Fields separated** (`Field` stacked)                                             |
+| Login, a rename drawer, a typed delete confirmation, one wizard step     | **B — Fields separated** (`Field` stacked)                                             |
 | A section mixes a couple of simple rows with a radio block               | **A**, with the radio block as a full-width child inside its `Item`                    |
 | A page's field needs a resource not created yet (workload → certificate) | **Missing-resource drawer** — `large`, the resource's own create form, selects it back |
 | A drawer's Select needs a resource or an item not created yet            | **Nested drawer** — quick-add opens a second drawer; each drawer its own scoped save   |
