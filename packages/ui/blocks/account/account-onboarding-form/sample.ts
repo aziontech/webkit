@@ -1,9 +1,11 @@
+import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
 import type { OnboardingFormAccount, OnboardingFormPlan } from './account-onboarding-form.vue'
 
 export const sampleAccount: OnboardingFormAccount = {
   email: 'myemail@example.com',
+  avatar: janeDoeAvatar,
   address: {
     country: 'United States',
     postalCode: '94105',

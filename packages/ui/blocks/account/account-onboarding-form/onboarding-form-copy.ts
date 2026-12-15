@@ -17,6 +17,9 @@ export const ONBOARDING_FORM_COPY = {
   profileStepDescription:
     'Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do.',
   retry: 'Retry',
+  stepOf: (current: number, total: number) => `Step ${current} of ${total}`,
+  back: 'Back',
+  continue: 'Continue',
   created: 'Organization created.',
 
   fullName: 'Your full name',
@@ -61,7 +64,7 @@ export const ONBOARDING_FORM_COPY = {
   previewWorkspace: 'My Workspace',
   previewGreeting: 'Hello',
   previewGreetingName: (name: string) => `Hello, ${name}`,
-  previewWorkspaceStatus: 'My Workspace · no projects yet',
+  previewWorkspaceStatus: 'My Workspace, no projects yet',
 
   upgrade: 'Upgrade',
   upgradeTo: (plan: string) => `Upgrade to ${plan}`,
