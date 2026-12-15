@@ -54,8 +54,8 @@ describe('Sources', () => {
     expect(getByRole('button', { name: 'References' })).toBeTruthy()
   })
 
-  it('stacks up to three marks of the cited sources and counts the rest', () => {
-    const { getAllByTestId, getByTestId } = render(Sources, {
+  it('stacks up to three marks of the cited sources and counts the rest', async () => {
+    const { container, getAllByTestId, getByTestId, getByRole } = render(Sources, {
       props: {
         items: [
           { title: 'Searched only', href: 'https://www.npmjs.com/', cited: false },
@@ -71,7 +71,10 @@ describe('Sources', () => {
     expect(marks[1]).toHaveAttribute('data-letter', 'C')
     expect(marks[2]?.querySelector('i')).toHaveClass('az-github')
     expect(marks[0]?.closest('[aria-hidden="true"]')).not.toBeNull()
-    expect(getByTestId('sources__extra')).toHaveTextContent('+2')
+    expect(getByTestId('sources__extra')).toHaveAttribute('data-extra', '+2')
+    expect(getByTestId('sources__extra').textContent).toBe('')
+    expect(getByRole('button', { name: '5 sources' })).toMatchTextContent('Sources')
+    await expectNoA11yViolations(container)
   })
 
   it('shows no extra count for three sources or fewer', () => {

@@ -69,7 +69,7 @@ Composed DS components: none._
 
 - Visible focus: the toggle shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show an inset ring.
 - Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
-- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`; each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
+- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).

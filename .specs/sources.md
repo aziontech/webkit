@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 6696931bb9cf7fc19e5f9ed31e1ed706d7ef736f4a7546f5956e0d757fe4ff53
+checksum: 349f72ec11af1847c6d31b2797466a617bc28dbbd160740884a81887c1640498
 created: 2026-11-11
-last_updated: 2026-12-03
+last_updated: 2026-12-15
 ---
 
 # Sources — Component Spec
@@ -141,7 +141,7 @@ _None._
 
 - Visible focus: the toggle shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show an inset ring.
 - Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
-- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`; each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
+- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).

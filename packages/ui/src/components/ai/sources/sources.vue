@@ -148,9 +148,9 @@
         v-if="extra > 0"
         aria-hidden="true"
         :data-testid="`${testId}__extra`"
-        class="tabular-nums"
-        >{{ t('sources.extra', { count: extra }) }}</span
-      >
+        :data-extra="t('sources.extra', { count: extra })"
+        class="tabular-nums before:content-[attr(data-extra)]"
+      />
       <span class="truncate">{{ heading }}</span>
       <i
         aria-hidden="true"
