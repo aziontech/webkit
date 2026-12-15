@@ -1,28 +1,28 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 
 import { checksum, planAdd } from '../../src/cli/blocks.js'
-import { rewriteImports } from '../../src/cli/blocks/imports.js'
 import { catalogFor, resolveAzionUi } from '../../src/cli/source.js'
+import {
+  assertBlockCopy,
+  blockMeta,
+  expectedContent,
+  expectedCopies,
+  expectedImports,
+  localImports
+} from './lib/block-copy.mjs'
 import { cleanup, cli, cliJson, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
 
 const BLOCK = 'create/create-hub'
 const canonical = (file) => readFileSync(join(PKG_ROOT, 'blocks', BLOCK, file), 'utf8')
-const PRIMARY_IMPORTS = {
-  './parts/repository-list.vue': './create-hub-repository-list.vue',
-  './parts/template-gallery.vue': './create-hub-template-gallery.vue',
-  './hub-copy': './create-hub.hub-copy',
-  './sample': './create-hub.sample',
-  './types': './create-hub.types'
-}
-const copiedPrimary = () => rewriteImports(canonical('create-hub.vue'), PRIMARY_IMPORTS)
-const copiedVariant = (file) =>
-  rewriteImports(canonical(file), {
-    '../create-hub.vue': './create-hub.vue',
-    '../sample': './create-hub.sample'
-  })
+const copiedPrimary = () => expectedContent(BLOCK, 'create-hub.vue')
+const copiedVariant = (file) => expectedContent(BLOCK, file, { variant: 'Connected' })
+const variantsOf = (dir, id) =>
+  JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
+    .blocks[id].files.map((f) => f.variant)
+    .sort()
 
 test('add copies the primary SFC into src/views and records it in the manifest', () => {
   const dir = makeProject()
@@ -32,35 +32,21 @@ test('add copies the primary SFC into src/views and records it in the manifest',
     const copied = readFileSync(join(dir, 'src/views/create-hub.vue'), 'utf8')
     assert.equal(copied, copiedPrimary())
     const sample = readFileSync(join(dir, 'src/views/create-hub.sample.ts'), 'utf8')
-    assert.equal(sample, canonical('sample.ts'))
+    assert.equal(sample, expectedContent(BLOCK, 'sample.ts'))
     const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
     const entry = manifest.blocks[BLOCK]
     assert.equal(entry.version, JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'))).version)
     const sampleEntry = entry.files.find((f) => f.path === 'src/views/create-hub.sample.ts')
-    assert.deepEqual(sampleEntry, {
-      path: 'src/views/create-hub.sample.ts',
-      source: `blocks/${BLOCK}/sample.ts`,
-      variant: 'Data',
-      checksum: checksum(sample)
-    })
-    assert.deepEqual(
-      entry.files.find((f) => f.path === 'src/views/create-hub.vue'),
-      {
-        path: 'src/views/create-hub.vue',
-        source: `blocks/${BLOCK}/create-hub.vue`,
-        variant: 'Default',
-        imports: PRIMARY_IMPORTS,
-        checksum: checksum(copied)
-      }
-    )
-    assert.deepEqual(entry.files.map((f) => f.path).sort(), [
-      'src/views/create-hub-repository-list.vue',
-      'src/views/create-hub-template-gallery.vue',
-      'src/views/create-hub.hub-copy.ts',
-      'src/views/create-hub.sample.ts',
-      'src/views/create-hub.types.ts',
-      'src/views/create-hub.vue'
-    ])
+    assert.equal(sampleEntry.source, `blocks/${BLOCK}/sample.ts`)
+    assert.equal(sampleEntry.variant, 'Data')
+    assert.equal(sampleEntry.checksum, checksum(sample))
+    const primary = entry.files.find((f) => f.path === 'src/views/create-hub.vue')
+    assert.equal(primary.source, `blocks/${BLOCK}/create-hub.vue`)
+    assert.equal(primary.variant, 'Default')
+    assert.equal(primary.checksum, checksum(copied))
+    const { files } = assertBlockCopy(dir, BLOCK)
+    assert.ok(files.length > 2, `${files.length} files`)
+    assert.ok(files.every((f) => f.variant === 'Data' || f.path === primary.path))
     assert.match(r.stdout, /component: \(\) => import\('\.\/views\/create-hub\.vue'\)/)
     assert.match(r.stderr, /not installed in this project/)
   } finally {
@@ -80,16 +66,12 @@ test('add resolves a short name, copies the chosen variant and the guidelines si
     const guide = readFileSync(join(dir, 'src/views/create-hub.guidelines.md'), 'utf8')
     assert.ok(!guide.startsWith('#'), 'the H1 heading is stripped')
     assert.ok(canonical('guidelines.md').endsWith(guide))
-    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
-    assert.deepEqual(manifest.blocks[BLOCK].files.map((f) => f.variant).sort(), [
-      'Connected',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Default'
-    ])
+    const { files } = assertBlockCopy(dir, BLOCK, { variant: 'Connected' })
+    assert.deepEqual(
+      variantsOf(dir, BLOCK).filter((v) => v !== 'Data'),
+      ['Connected', 'Default']
+    )
+    assert.ok(files.some((f) => f.variant === 'Data'))
   } finally {
     cleanup(dir)
   }
@@ -109,16 +91,15 @@ test('add --variant after the primary was added keeps the primary copy and adds 
       readFileSync(join(dir, 'src/views/create-hub-connected.vue'), 'utf8'),
       copiedVariant('variants/connected.vue')
     )
-    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
-    assert.deepEqual(manifest.blocks[BLOCK].files.map((f) => f.variant).sort(), [
-      'Connected',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Default'
-    ])
+    assertBlockCopy(dir, BLOCK, {
+      variant: 'Connected',
+      whole: true,
+      edited: ['src/views/create-hub.vue']
+    })
+    assert.deepEqual(
+      variantsOf(dir, BLOCK).filter((v) => v !== 'Data'),
+      ['Connected', 'Default']
+    )
   } finally {
     cleanup(dir)
   }
@@ -217,91 +198,23 @@ test('add rejects an unknown block or variant with suggestions', () => {
 
 test('add copies the block data files beside the SFC and points every local import at the copies', () => {
   const dir = makeProject()
-  const shipped = (file) => readFileSync(join(PKG_ROOT, 'blocks/view/view-table', file), 'utf8')
+  const id = 'view/view-table'
   try {
-    const r = cli(dir, 'add', 'view/view-table', '--variant', 'Empty')
+    const r = cli(dir, 'add', id, '--variant', 'Empty')
     assert.equal(r.code, 0, r.stderr)
     const primary = readFileSync(join(dir, 'src/views/view-table.vue'), 'utf8')
     assert.match(primary, /from '\.\/view-table\.sample'/)
-    assert.equal(
-      primary,
-      rewriteImports(shipped('view-table.vue'), {
-        './sample': './view-table.sample',
-        './lib/resource-table': './view-table.resource-table',
-        './lib/table-copy': './view-table.table-copy',
-        './parts/resource-delete-dialog.vue': './view-table-resource-delete-dialog.vue',
-        './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue'
-      })
-    )
-    assert.equal(
-      readFileSync(join(dir, 'src/views/view-table.sample.ts'), 'utf8'),
-      rewriteImports(shipped('sample.ts'), { './lib/deployments': './view-table.deployments' })
-    )
-    assert.equal(
-      readFileSync(join(dir, 'src/views/view-table.table-copy.ts'), 'utf8'),
-      shipped('lib/table-copy.ts')
-    )
+    assert.equal(primary, expectedContent(id, 'view-table.vue', { variant: 'Empty' }))
     const variant = readFileSync(join(dir, 'src/views/view-table-empty.vue'), 'utf8')
     assert.match(variant, /import ViewTable from '\.\/view-table\.vue'/)
-    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
-    const files = manifest.blocks['view/view-table'].files
-    const copyImport = { '../lib/table-copy': './view-table.table-copy' }
-    assert.deepEqual(
-      files.map((f) => [f.path, f.variant, f.imports]),
-      [
-        [
-          'src/views/view-table-deployments-page.vue',
-          'Data',
-          {
-            '../lib/deployments': './view-table.deployments',
-            ...copyImport,
-            '../sample': './view-table.sample',
-            './deployments-table.vue': './view-table-deployments-table.vue'
-          }
-        ],
-        [
-          'src/views/view-table-deployments-table.vue',
-          'Data',
-          { '../lib/deployments': './view-table.deployments', ...copyImport }
-        ],
-        ['src/views/view-table-empty.vue', 'Empty', { '../view-table.vue': './view-table.vue' }],
-        ['src/views/view-table-resource-delete-dialog.vue', 'Data', copyImport],
-        ['src/views/view-table-resource-row-actions.vue', 'Data', copyImport],
-        [
-          'src/views/view-table.deployments.ts',
-          'Data',
-          { './table-copy': './view-table.table-copy' }
-        ],
-        [
-          'src/views/view-table.resource-table.ts',
-          'Data',
-          { './table-copy': './view-table.table-copy' }
-        ],
-        [
-          'src/views/view-table.sample-fetch.ts',
-          'Data',
-          { '../view-table.vue': './view-table.vue' }
-        ],
-        [
-          'src/views/view-table.sample.ts',
-          'Data',
-          { './lib/deployments': './view-table.deployments' }
-        ],
-        ['src/views/view-table.table-copy.ts', 'Data', undefined],
-        [
-          'src/views/view-table.vue',
-          'Default',
-          {
-            './lib/resource-table': './view-table.resource-table',
-            './lib/table-copy': './view-table.table-copy',
-            './parts/resource-delete-dialog.vue': './view-table-resource-delete-dialog.vue',
-            './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue',
-            './sample': './view-table.sample'
-          }
-        ]
-      ]
-    )
-    const diff = cliJson(dir, 'diff', 'view/view-table')
+    const { files } = assertBlockCopy(dir, id, { variant: 'Empty' })
+    const sample = files.find((f) => f.path === 'src/views/view-table.sample.ts')
+    assert.equal(sample.variant, 'Data')
+    assert.ok(files.filter((f) => f.variant === 'Data').length > 2)
+    assert.deepEqual(files.find((f) => f.path === 'src/views/view-table-empty.vue').imports, {
+      '../view-table.vue': './view-table.vue'
+    })
+    const diff = cliJson(dir, 'diff', id)
     assert.equal(diff.code, 0, diff.stderr)
     assert.ok(diff.json.files.every((f) => f.status === 'identical'))
   } finally {
@@ -311,42 +224,44 @@ test('add copies the block data files beside the SFC and points every local impo
 
 test('add renames the data files after a --dest name', () => {
   const dir = makeProject()
+  const id = 'view/view-table'
   try {
-    const r = cliJson(
-      dir,
-      'add',
-      'view/view-table',
-      '--dest',
-      'src/screens/Resources.vue',
-      '--dry-run'
-    )
+    const r = cliJson(dir, 'add', id, '--dest', 'src/screens/Resources.vue', '--dry-run')
     assert.equal(r.code, 0)
-    assert.deepEqual(
-      r.json.files.map((f) => f.path),
-      [
-        'src/screens/Resources.vue',
-        'src/screens/Resources.deployments.ts',
-        'src/screens/Resources.resource-table.ts',
-        'src/screens/Resources.sample-fetch.ts',
-        'src/screens/Resources.table-copy.ts',
-        'src/screens/ResourcesDeploymentsPage.vue',
-        'src/screens/ResourcesDeploymentsTable.vue',
-        'src/screens/ResourcesResourceDeleteDialog.vue',
-        'src/screens/ResourcesResourceRowActions.vue',
-        'src/screens/Resources.sample.ts'
-      ]
-    )
-    assert.deepEqual(r.json.files[0].imports, {
-      './lib/resource-table': './Resources.resource-table',
-      './lib/table-copy': './Resources.table-copy',
-      './parts/resource-delete-dialog.vue': './ResourcesResourceDeleteDialog.vue',
-      './parts/resource-row-actions.vue': './ResourcesResourceRowActions.vue',
-      './sample': './Resources.sample'
-    })
-    assert.deepEqual(r.json.files.find((f) => f.path.endsWith('Resources.sample.ts')).imports, {
-      './lib/deployments': './Resources.deployments',
-      './view-table.vue': './Resources.vue'
-    })
+    const expected = expectedCopies(id, { dir: 'src/screens', stem: 'Resources' })
+    assert.equal(r.json.files[0].path, 'src/screens/Resources.vue')
+    assert.deepEqual(r.json.files.map((f) => f.path).sort(), [...expected.values()].sort())
+    for (const file of r.json.files) {
+      const source = posix.relative(`blocks/${id}`, file.source)
+      assert.equal(file.path, expected.get(source), source)
+      assert.match(posix.basename(file.path), /^Resources[.A-Z]/, file.path)
+      assert.deepEqual(file.imports ?? {}, expectedImports(id, source, file.path, expected))
+    }
+    assert.ok(r.json.files.some((f) => f.path === 'src/screens/Resources.sample.ts'))
+    assert.equal(r.json.files[0].imports['./sample'], './Resources.sample')
+    const sample = r.json.files.find((f) => f.path.endsWith('Resources.sample.ts'))
+    assert.equal(sample.imports['./view-table.vue'], './Resources.vue')
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('add keeps the copies of earlier runs that still exist and drops the ones deleted', () => {
+  const dir = makeProject()
+  try {
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/a/Hub.vue').code, 0)
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/b/Hub.vue').code, 0)
+    const paths = () =>
+      JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8')).blocks[BLOCK].files.map(
+        (f) => f.path
+      )
+    assert.ok(paths().includes('src/a/Hub.vue'))
+    assert.ok(paths().includes('src/b/Hub.vue'))
+    for (const name of readdirSync(join(dir, 'src/a'))) rmSync(join(dir, 'src/a', name))
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/c/Hub.vue').code, 0)
+    assert.ok(!paths().some((p) => p.startsWith('src/a/')))
+    assert.ok(paths().includes('src/b/Hub.vue'))
+    assert.ok(paths().includes('src/c/Hub.vue'))
   } finally {
     cleanup(dir)
   }
@@ -370,6 +285,11 @@ test('add copies a shared SFC from the block files with a variant that renders i
 const RELATIVE_IMPORT = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g
 const IMPORT_SUFFIXES = ['', '.ts', '.vue', '.js', '/index.ts']
 
+function resolvesInBlock(source, spec) {
+  const target = join(PKG_ROOT, posix.dirname(source), spec.replace(/[?#].*$/, ''))
+  return IMPORT_SUFFIXES.some((s) => existsSync(target + s) && statSync(target + s).isFile())
+}
+
 function unresolvedImports(files) {
   const planned = new Set(files.map((f) => f.path))
   const out = []
@@ -378,7 +298,10 @@ function unresolvedImports(files) {
       const target = posix.normalize(
         posix.join(posix.dirname(file.path), m[1].replace(/[?#].*$/, ''))
       )
-      if (!IMPORT_SUFFIXES.some((s) => planned.has(target + s))) out.push(`${file.path} -> ${m[1]}`)
+      if (IMPORT_SUFFIXES.some((s) => planned.has(target + s))) continue
+      const original = Object.entries(file.imports ?? {}).find(([, to]) => to === m[1])?.[0]
+      if (!resolvesInBlock(file.source, original ?? m[1])) continue
+      out.push(`${file.path} -> ${m[1]}`)
     }
   }
   return out
@@ -396,46 +319,34 @@ function blockIds(dir = join(PKG_ROOT, 'blocks'), prefix = '') {
 
 test('add copies the sibling variant a variant imports and points the import at the copy', () => {
   const dir = makeProject()
-  const shipped = (file) =>
-    readFileSync(join(PKG_ROOT, 'blocks/settings/settings-form', file), 'utf8')
+  const id = 'settings/settings-form'
   try {
-    const r = cli(dir, 'add', 'settings/settings-form', '--variant', 'SavingOneGroup')
+    const r = cli(dir, 'add', id, '--variant', 'SavingOneGroup')
     assert.equal(r.code, 0, r.stderr)
     const variant = readFileSync(join(dir, 'src/views/settings-form-saving-one-group.vue'), 'utf8')
     assert.equal(
       variant,
-      rewriteImports(shipped('variants/saving-one-group.vue'), {
-        './save-per-group.vue': './settings-form-save-per-group.vue'
-      })
+      expectedContent(id, 'variants/saving-one-group.vue', { variant: 'SavingOneGroup' })
     )
+    assert.match(variant, /from '\.\/settings-form-save-per-group\.vue'/)
     assert.ok(existsSync(join(dir, 'src/views/settings-form-save-per-group.vue')))
-    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
-    const files = manifest.blocks['settings/settings-form'].files
-    assert.deepEqual(files.map((f) => f.variant).sort(), [
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'Data',
-      'SaveAll',
-      'SavePerGroup',
-      'SavingOneGroup'
-    ])
-    for (const part of [
-      'settings-form-general-group-card.vue',
-      'settings-form-notifications-group-card.vue',
-      'settings-form.use-card-save.ts',
-      'settings-form.form-copy.ts',
-      'settings-form.use-form-copy.ts'
-    ])
-      assert.ok(existsSync(join(dir, `src/views/${part}`)), part)
+    const { files, expected } = assertBlockCopy(dir, id, { variant: 'SavingOneGroup' })
+    assert.deepEqual(
+      files
+        .map((f) => f.variant)
+        .filter((v) => v !== 'Data')
+        .sort(),
+      ['SaveAll', 'SavePerGroup', 'SavingOneGroup']
+    )
     assert.deepEqual(files.find((f) => f.variant === 'SavingOneGroup').imports, {
       './save-per-group.vue': './settings-form-save-per-group.vue'
     })
+    for (const v of blockMeta(id).variants) {
+      const copied = files.some((f) => f.variant === v.name)
+      assert.equal(copied, expected.has(v.file), `${v.name} is copied only when reached`)
+    }
     assert.ok(!existsSync(join(dir, 'src/views/settings-form-save-per-card.vue')))
-    const diff = cliJson(dir, 'diff', 'settings/settings-form')
+    const diff = cliJson(dir, 'diff', id)
     assert.ok(diff.json.files.every((f) => f.status === 'identical'))
   } finally {
     cleanup(dir)
@@ -460,29 +371,21 @@ test('add keeps a sibling variant that was copied before and edited', () => {
 
 test('add reaches a part through the sibling variant a variant imports', () => {
   const dir = makeProject()
+  const id = 'create/create-page'
   try {
-    const r = cli(dir, 'add', 'create/create-page', '--variant', 'RequiredFields')
+    const r = cli(dir, 'add', id, '--variant', 'RequiredFields')
     assert.equal(r.code, 0, r.stderr)
     const variant = readFileSync(join(dir, 'src/views/create-page-required-fields.vue'), 'utf8')
     assert.match(variant, /import CreateService from '\.\/create-page-create-service\.vue'/)
-    const sibling = readFileSync(join(dir, 'src/views/create-page-create-service.vue'), 'utf8')
-    assert.match(sibling, /from '\.\/create-page-create-service-form\.vue'/)
-    const part = readFileSync(join(dir, 'src/views/create-page-create-service-form.vue'), 'utf8')
-    assert.match(part, /from '\.\/create-page-creation-frame\.vue'/)
-    assert.match(part, /from '\.\/create-page\.use-create-form'/)
-    const frame = readFileSync(join(dir, 'src/views/create-page-creation-frame.vue'), 'utf8')
-    assert.match(frame, /from '\.\/create-page-creation-header\.vue'/)
-    assert.match(frame, /from '\.\/create-page-discard-dialog\.vue'/)
-    for (const file of [
-      'create-page-creation-frame.vue',
-      'create-page-creation-header.vue',
-      'create-page-discard-dialog.vue',
-      'create-page.use-create-form.ts'
-    ]) {
-      assert.ok(existsSync(join(dir, `src/views/${file}`)), file)
+    const { files, expected } = assertBlockCopy(dir, id, { variant: 'RequiredFields' })
+    const sibling = localImports(id, 'variants/create-service.vue').map((i) => i.file)
+    const parts = sibling.filter((file) => file.startsWith('parts/'))
+    assert.ok(parts.length > 0, 'the sibling variant renders a part')
+    for (const part of parts) {
+      assert.ok(existsSync(join(dir, expected.get(part))), part)
+      for (const { file } of localImports(id, part)) assert.ok(expected.has(file), file)
     }
-    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
-    const paths = manifest.blocks['create/create-page'].files.map((f) => f.path)
+    const paths = files.map((f) => f.path)
     assert.equal(new Set(paths).size, paths.length)
     assert.ok(
       !paths.some((path) => /create-page-create-(zone|purge|organization)\.vue$/.test(path))
@@ -516,6 +419,27 @@ test('every block and variant plans a copy whose relative imports all point at p
     }
     assert.ok(plans > 100, `${plans} plans`)
     assert.deepEqual(problems, [])
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('add --variant copies only the files the variant reaches and records each one', () => {
+  const dir = makeProject()
+  try {
+    const ui = resolveAzionUi(dir)
+    const catalog = catalogFor(ui)
+    const whole = planAdd(dir, ui, catalog, 'detail/detail-resource')
+    const variant = planAdd(dir, ui, catalog, 'detail/detail-resource', { variant: 'Policy' })
+    assert.ok(variant.files.length < whole.files.length, `${variant.files.length} files`)
+    assert.deepEqual(unresolvedImports(variant.files), [])
+    const r = cli(dir, 'add', 'detail/detail-resource', '--variant', 'Policy')
+    assert.equal(r.code, 0, r.stderr)
+    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
+    assert.deepEqual(
+      manifest.blocks['detail/detail-resource'].files.map((f) => f.path).sort(),
+      variant.files.map((f) => f.path).sort()
+    )
   } finally {
     cleanup(dir)
   }

@@ -58,31 +58,31 @@ export function planDiff(projectDir, ui, target) {
   return { ok: true, id: hit.id, recordedVersion, version: ui.version, files }
 }
 
-export function acceptDiff(projectDir, ui, target) {
+export function rehashBlock(projectDir, ui, target) {
   const manifest = readManifest(projectDir)
   const hit = findInManifest(projectDir, manifest, target)
   if (!hit) return planDiff(projectDir, ui, target)
-  const paths = new Set(hit.files.map((file) => file.path))
-  const accepted = []
-  for (const file of manifest.blocks[hit.id].files) {
-    if (!paths.has(file.path)) continue
+  const entry = manifest.blocks[hit.id]
+  const paths = new Set(hit.files.map((f) => f.path))
+  const rehashed = []
+  entry.files = entry.files.map((file) => {
+    if (!paths.has(file.path)) return file
     const shipped = read(join(ui.root, file.source))
-    if (shipped == null) continue
+    if (shipped == null) return file
     const sum = checksum(rewriteImports(shipped, file.imports))
-    if (sum !== file.checksum) accepted.push(file.path)
-    file.checksum = sum
-  }
-  if (paths.size === manifest.blocks[hit.id].files.length)
-    manifest.blocks[hit.id].version = ui.version
+    if (sum !== file.checksum) rehashed.push(file.path)
+    return { ...file, checksum: sum }
+  })
+  if (paths.size === entry.files.length) entry.version = ui.version
   writeManifest(projectDir, manifest)
-  return { ok: true, id: hit.id, version: ui.version, accepted }
+  return { ok: true, id: hit.id, version: ui.version, rehashed }
 }
 
 function strictFinding(id, file, info) {
   if (info.status === 'identical' && !info.upstreamChanged) return null
   if (info.status === 'identical') {
-    const accept = `npx ${PACKAGE_NAME} diff ${file.path} --accept`
-    return `${MANIFEST} records an old checksum for block ${id} (${file.variant}): the copy matches ${PACKAGE_NAME}@${info.version}, so record it with \`${accept}\`.`
+    const rehash = `npx ${PACKAGE_NAME} diff ${file.path} --rehash`
+    return `${MANIFEST} records an old checksum for block ${id} (${file.variant}): the copy matches ${PACKAGE_NAME}@${info.version}, so record it as reviewed with \`${rehash}\`.`
   }
   const why = info.editedLocally
     ? 'was edited by hand'
@@ -120,7 +120,7 @@ function driftFinding(id, entry, file, info, ui, strict) {
           `differs from the copy recorded at the same version (the package was rebuilt or the block ` +
           `source changed under it)`
         : `the canonical ${id} (${file.variant}) changed since it was copied from ${entry.version || 'an older version'} to ${ui.version}`
-    }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`.`
+    }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`, then record it as reviewed with \`npx ${PACKAGE_NAME} diff ${file.path} --rehash\`.`
   }
 }
 

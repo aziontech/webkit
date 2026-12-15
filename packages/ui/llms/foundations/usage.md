@@ -71,12 +71,13 @@ Before composing anything, check whether the screen already exists as a block:
 `npx @aziontech/ui search <the screen in plain words>` ("login", "account settings", "delete
 confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with
 `npx @aziontech/ui view <block-id>` (or `get_block`), then start the screen with
-`npx @aziontech/ui add <block-id>` (`--variant <state>` for another state): it copies the SFC
+`npx @aziontech/ui add <block-id>` (`--variant <state>` for another state, with only the files that
+state reaches): it copies the SFC
 into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the
 route entry. A set of screens wired together (onboarding, support, sign-in, the resources list to
 delete) is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, block copies and glue
 exactly as the demo runs them (`add flow` lists the flows, `catalog/demos.json` holds them). `npx @aziontech/ui diff <block-id>` later shows what you changed against the
-canonical block (`--accept` records a reviewed upstream change as the new baseline), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
+canonical block (`--rehash` records a reviewed upstream change, so `check` stops reporting it), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
 no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field
 `get_block` returns): when to use the screen and when another block fits better, what each building block (A,
 B, C…) is for, do and don't, the copy rules and the accessibility rules. If "When not to use"

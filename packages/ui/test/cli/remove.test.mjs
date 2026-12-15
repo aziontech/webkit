@@ -3,28 +3,20 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { expectedCopies } from './lib/block-copy.mjs'
 import { cleanup, cli, cliJson, makeProject } from './lib/cli-project.mjs'
 
 const BLOCK = 'create/create-hub'
-const HUB_FILES = [
-  'src/views/create-hub-repository-list.vue',
-  'src/views/create-hub-template-gallery.vue',
-  'src/views/create-hub.hub-copy.ts',
-  'src/views/create-hub.sample.ts',
-  'src/views/create-hub.types.ts',
-  'src/views/create-hub.vue'
-]
+const HUB_FILES = [...expectedCopies(BLOCK).values()].sort()
+const CONNECTED_FILES = [...expectedCopies(BLOCK, { variant: 'Connected' }).values()].sort()
 const manifestOf = (dir) => JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
 
 test('remove deletes every file of a copied block, its guidelines and its manifest entry', () => {
   const dir = makeProject()
   try {
     assert.equal(cli(dir, 'add', BLOCK, '--variant', 'connected', '--with-guidelines').code, 0)
-    const copied = [
-      ...HUB_FILES,
-      'src/views/create-hub-connected.vue',
-      'src/views/create-hub.guidelines.md'
-    ]
+    assert.ok(CONNECTED_FILES.includes('src/views/create-hub-connected.vue'))
+    const copied = [...CONNECTED_FILES, 'src/views/create-hub.guidelines.md']
     for (const path of copied) assert.ok(existsSync(join(dir, path)), path)
     writeFileSync(join(dir, 'src/views/create-hub.vue'), '<template><p>edited</p></template>\n')
 
@@ -63,7 +55,11 @@ test('remove by path drops one file and keeps the rest of the block', () => {
     assert.ok(!existsSync(join(dir, 'src/views/create-hub-connected.vue')))
     assert.ok(existsSync(join(dir, 'src/views/create-hub.vue')))
     const paths = manifestOf(dir).blocks[BLOCK].files.map((file) => file.path)
-    assert.deepEqual(paths, HUB_FILES)
+    assert.deepEqual(
+      [...paths].sort(),
+      CONNECTED_FILES.filter((path) => path !== 'src/views/create-hub-connected.vue')
+    )
+    for (const path of paths) assert.ok(existsSync(join(dir, path)), path)
   } finally {
     cleanup(dir)
   }

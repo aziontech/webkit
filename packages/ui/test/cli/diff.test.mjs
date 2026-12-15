@@ -87,7 +87,7 @@ test('diff flags a canonical block that changed since the copy, and unknown targ
   }
 })
 
-test('diff --accept records the installed canonical block as the baseline', () => {
+test('diff --rehash records the installed canonical as reviewed and keeps local edits flagged', () => {
   const dir = makeProject()
   try {
     assert.equal(cli(dir, 'add', BLOCK).code, 0)
@@ -100,22 +100,21 @@ test('diff --accept records the installed canonical block as the baseline', () =
     const file = join(dir, 'src/views/edit-delete-dialog.vue')
     writeFileSync(
       file,
-      readFileSync(file, 'utf8').replace('<template>', '<template>\n  <!-- fix -->')
+      readFileSync(file, 'utf8').replace('<template>', '<template>\n  <!-- local -->')
     )
 
-    const r = cli(dir, 'diff', BLOCK, '--accept')
+    const r = cliJson(dir, 'diff', BLOCK, '--rehash')
     assert.equal(r.code, 0, r.stderr)
-    assert.match(r.stdout, /as the baseline of /)
+    assert.equal(r.json.rehashed.length, 1)
     const after = JSON.parse(readFileSync(manifestPath, 'utf8')).blocks[BLOCK]
     assert.equal(after.version, fresh.version)
     assert.equal(after.files[0].checksum, fresh.files[0].checksum)
-
-    const json = cliJson(dir, 'diff', BLOCK)
-    const edited = json.json.files.find((f) => f.path === 'src/views/edit-delete-dialog.vue')
-    assert.equal(edited.upstreamChanged, false)
+    const diff = cliJson(dir, 'diff', BLOCK)
+    assert.ok(diff.json.files.every((f) => !f.upstreamChanged))
+    const edited = diff.json.files.find((f) => f.path === 'src/views/edit-delete-dialog.vue')
     assert.equal(edited.editedLocally, true)
-    assert.match(cli(dir, 'diff', BLOCK, '--accept').stdout, /already records/)
-    assert.equal(cli(dir, 'diff', 'auth/no-such-block', '--accept').code, 2)
+    assert.match(cli(dir, 'diff', BLOCK, '--rehash').stdout, /already matches/)
+    assert.equal(cli(dir, 'diff', 'auth/no-such-block', '--rehash').code, 2)
   } finally {
     cleanup(dir)
   }
