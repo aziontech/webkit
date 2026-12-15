@@ -4,8 +4,8 @@
   import CopyButton from '@aziontech/ui/copy-button'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
@@ -72,16 +72,11 @@
             aria-hidden="true"
           />
           <div class="flex min-w-0 max-w-1/2 shrink-0">
-            <Tooltip
-              :content="copy.openFunction(fn.name)"
-              class="w-full"
-            >
-              <Link
-                :label="fn.name"
-                :href="`/functions/${fn.id}`"
-                size="small"
-              />
-            </Tooltip>
+            <TableCellLink
+              :label="fn.name"
+              :href="`/functions/${fn.id}`"
+              :destination="copy.functionsDestination"
+            />
           </div>
           <span
             class="shrink-0 text-(--text-muted)"
@@ -140,7 +135,7 @@
               >
                 <template #trailing>
                   <span class="text-label-sm text-(--text-muted)">
-                    {{ invocationStatusLabel(copy, option.status) }} ·
+                    {{ invocationStatusLabel(copy, option.status) }},
                     {{ formatTime(option.startedAt) }}
                   </span>
                 </template>
