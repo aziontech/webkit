@@ -94,9 +94,7 @@
           :data-readonly="isDraft ? null : ''"
           @submit.prevent
         >
-          <div
-            class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-          >
+          <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
             <PageHeader
               :title="copy.settingsTitle"
               :description="isDraft ? copy.settingsDescription : copy.settingsDescriptionReadonly"

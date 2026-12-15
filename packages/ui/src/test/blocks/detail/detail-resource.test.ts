@@ -465,6 +465,30 @@ describe('detail-resource ApplicationBuildPage requests', () => {
     for (const save of saves) expect(save[1]).toEqual(form)
   })
 
+  it('draws its own bordered connect card while no repository is connected', async () => {
+    const form = {
+      productionBranch: 'main',
+      productionBranchMatch: 'is' as const,
+      previewBranch: '',
+      previewBranchMatch: 'is' as const,
+      buildCommand: '',
+      buildCommandOverride: false,
+      deployCommand: '',
+      deployCommandOverride: false
+    }
+    const view = render(ApplicationBuildForm, { props: { form, dirty: false, saving: false } })
+    const title = view.getByRole('heading', { name: 'Connect your repository' })
+    expect(
+      view.getByText(
+        'Select a Git provider to connect your repository and start the deployment process.'
+      )
+    ).toBeTruthy()
+    expect(title.closest('[data-bordered]')).not.toBeNull()
+    expect(view.queryByRole('link', { name: 'Manage connected providers' })).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    expect(view.emitted<[MouseEvent]>('connect')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
   it('keeps the settings unsaved when the save fails', async () => {
     const view = render(ApplicationBuildPage, { props: { saveError: 'The save failed.' } })
     await editBranch(view)
