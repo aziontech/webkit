@@ -40,6 +40,9 @@
     'data-[variant=ghost]:px-(--spacing-xs) data-[variant=ghost]:text-label-md data-[variant=ghost]:focus-visible:ring-offset-0 data-[variant=ghost]:hover:bg-(--bg-mask) ' +
     'data-[variant=ghost]:data-[state=open]:bg-(--bg-mask) data-[variant=ghost]:data-[disabled]:bg-transparent data-[variant=ghost]:data-[disabled]:hover:bg-transparent'
 
+  const TOOLBAR_CLASS =
+    'data-[variant=outline]:not-data-[invalid]:in-[header,[role=toolbar]]:border-(--border-default)'
+
   const trigger = () =>
     h(
       SelectTriggerButton,
@@ -51,7 +54,7 @@
         isolated: true,
         'data-slot': 'select-trigger',
         'data-variant': ctx.variant.value,
-        class: [GHOST_CLASS, attrs.class]
+        class: [GHOST_CLASS, TOOLBAR_CLASS, attrs.class]
       },
       slots
     )

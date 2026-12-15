@@ -4,7 +4,7 @@ category: data
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 5
 template: 2
 checksum: 4910eabfbc2567e1d202e1fedcf441369d24eb47f351ff1783a3a22c28a74948
 created: 2026-12-10

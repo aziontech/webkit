@@ -26,7 +26,7 @@ One `PropertyFilter` named Filter events grows to fill the controls row. Its que
 
 ### B. Actions — `Select`, `Tooltip`, `IconButton` (required)
 
-After the filter, a cluster that never shrinks: the Period `Select`, the time zone, then outlined medium `IconButton`s for Refresh and Download CSV, each named by a `Tooltip` and an `aria-label` with the same words. A `Select` in this row is always bordered, never `ghost`.
+After the filter, a cluster that never shrinks: the Period `Select`, the time zone, then outlined medium `IconButton`s for Refresh and Download CSV, each named by a `Tooltip` and an `aria-label` with the same words. A `Select` in this row is always bordered, never `ghost`, and inside the toolbar its outline is the toolbar border `--border-default`, the same as the buttons beside it (the `Select` does this itself), so the row keeps one outline colour.
 
 **The time zone is always visible in the toolbar.** Every time on this page (the log, the chart axis, the document) is in one zone, so the toolbar says which one, beside the time controls, at every width: `Times in UTC` as muted text with a globe glyph when the zone is fixed, or a `Select` named Time zone that reads `UTC−03:00, Sao Paulo` when the person can change it (Query variant). The `DateRangePicker` panel does not repeat it: the picker states the offset of an absolute range on its trigger and leaves the zone to the page. Use the same pattern on every page that shows metrics and logs together. The controls row wraps: when the filter (never under `--container-2xs`) leaves no room for the cluster, the cluster moves to a line of its own at the end, so the zone never sits under the filter.
 
