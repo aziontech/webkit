@@ -4,10 +4,17 @@
   import Spinner from '@aziontech/ui/spinner'
   import SplitButton from '@aziontech/ui/split-button'
   import Tag from '@aziontech/ui/tag'
+  import { useBottomBarInset } from '@aziontech/ui/use-bottom-bar-inset'
   import { computed, ref } from 'vue'
 
   import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
   import { isLiveUnknown } from '../detail-version-states'
+  import {
+    isEditableState,
+    type VersionActionId,
+    type VersionActionItem,
+    type VersionActions
+  } from '../lib/version-actions'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import RevertDiff from './revert-diff.vue'
 
@@ -22,6 +29,10 @@
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
+    /** The actions of the viewed version's state. */
+    actions: VersionActions
+    /** The draft is building: the bar shows the run and Cancel build. */
+    building: boolean
     /** Why the page cannot tell which version serves traffic; empty when it can. */
     liveUnknownReason?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -34,56 +45,83 @@
   })
 
   const emit = defineEmits<{
-    save: [event: MouseEvent, action: string]
-    'add-version': [event: MouseEvent]
-    redeploy: [event: MouseEvent]
-    revert: [event: MouseEvent]
+    action: [event: MouseEvent | KeyboardEvent, action: VersionActionId]
   }>()
 
-  const saveAction = ref<string | undefined>('deploy')
-  const confirmOpen = ref(false)
-
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
-  const saveOptions = computed(() => [
-    { label: copy.value.saveAndDeploy, value: 'deploy' },
-    { label: copy.value.saveAndBuild, value: 'build' },
-    { label: copy.value.save, value: 'save' }
-  ])
-
-  const isDraft = computed(() => props.viewed.state === 'draft')
+  const confirmOpen = ref<'revert' | 'deploy' | ''>('')
+  const barEl = ref<HTMLElement | null>(null)
+  useBottomBarInset(barEl)
+  const busy = computed(
+    () => props.creating || props.building || props.viewed.state === 'deploying'
+  )
+  const editable = computed(() => isEditableState(props.viewed.state))
   const liveUnknown = computed(() =>
     isLiveUnknown(props.viewed, props.version, props.liveUnknownReason)
   )
+  const primary = computed(() => props.actions.primary)
+  const menu = computed(() =>
+    props.actions.menu.map((entry) => ({
+      label: entry.label,
+      value: entry.value,
+      icon: entry.icon
+    }))
+  )
+
+  const VIEWING_LABELS = {
+    deployed: 'viewingDeployed',
+    ready: 'viewingEarlier',
+    archived: 'viewingArchived',
+    failed: 'stateFailed',
+    unknown: 'viewingUnknown'
+  } as const satisfies Partial<Record<VersionDetailVersion['state'], keyof VersionCopy>>
+
   const statusLabel = computed(() => {
+    const name = props.viewed.name
     if (props.creating) return copy.value.creatingVersion
-    if (props.reverting) return copy.value.revertingTo(props.viewed.name)
-    if (isDraft.value) return copy.value.stateDraft
-    if (props.viewed.state === 'unknown') return copy.value.viewingUnknown
+    if (props.building) return copy.value.buildingVersion(name)
+    if (props.reverting) return copy.value.revertingTo(name)
+    if (props.viewed.state === 'deploying') return copy.value.deployingVersion(name)
     if (liveUnknown.value) return copy.value.viewingBuilt
-    return props.viewed.state === 'deployed'
-      ? copy.value.viewingDeployed
-      : copy.value.viewingEarlier
+    const key = VIEWING_LABELS[props.viewed.state as keyof typeof VIEWING_LABELS]
+    return key ? copy.value[key] : copy.value.stateDraft
   })
   const statusLine = computed(() => {
     if (props.creating) return copy.value.copyingInto(props.viewed.name)
-    if (isDraft.value) return copy.value.draftLine
+    if (props.building) return copy.value.buildingLine
+    if (props.viewed.state === 'failed') return copy.value.failedLine
+    if (editable.value && primary.value?.value === 'build-and-deploy')
+      return copy.value.draftLineDeploys
+    if (editable.value) return copy.value.draftLine
     if (liveUnknown.value) return props.liveUnknownReason || copy.value.liveUnknownLine
     return props.viewed.comment
   })
 
-  const save = (event: MouseEvent) => emit('save', event, saveAction.value ?? 'deploy')
-  const confirmDeploy = (event: MouseEvent) => {
-    confirmOpen.value = false
-    emit('redeploy', event)
+  const run = (event: MouseEvent | KeyboardEvent, entry: VersionActionItem | undefined) => {
+    if (!entry) return
+    if (entry.value === 'revert' || (entry.value === 'deploy' && props.viewed.state === 'ready')) {
+      confirmOpen.value = entry.value
+      return
+    }
+    emit('action', event, entry.value)
   }
-  const confirmRevert = (event: MouseEvent) => {
-    confirmOpen.value = false
-    emit('revert', event)
+  const runMenu = (event: MouseEvent | KeyboardEvent, value: string | undefined) =>
+    run(
+      event,
+      props.actions.menu.find((entry) => entry.value === value)
+    )
+  const confirm = (event: MouseEvent, action: 'revert' | 'deploy') => {
+    confirmOpen.value = ''
+    emit('action', event, action)
+  }
+  const setOpen = (action: 'revert' | 'deploy', open: boolean) => {
+    confirmOpen.value = open ? action : ''
   }
 </script>
 
 <template>
   <footer
+    ref="barEl"
     class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
     data-testid="version-detail-bar"
   >
@@ -91,12 +129,12 @@
       class="layout-boundary-inline flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-sm) py-(--spacing-xs) sm:flex-nowrap"
     >
       <span
-        v-if="creating || isDraft"
+        v-if="busy || editable"
         class="hidden size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) md:flex"
         aria-hidden="true"
       >
         <span
-          v-if="creating"
+          v-if="busy"
           class="flex size-4"
         >
           <Spinner class="w-full" />
@@ -113,13 +151,13 @@
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <span class="truncate text-body-sm text-(--text-default)">{{ statusLabel }}</span>
           <span
-            v-if="!creating"
+            v-if="!busy"
             class="hidden shrink-0 sm:inline-flex"
           >
             <Tag
-              :label="isDraft ? copy.editable : copy.readOnly"
-              :severity="isDraft ? 'info' : 'neutral'"
-              :icon="isDraft ? '' : 'az az-lock'"
+              :label="editable ? copy.editable : copy.readOnly"
+              :severity="editable ? 'info' : 'neutral'"
+              :icon="editable ? '' : 'az az-lock'"
               size="small"
             />
           </span>
@@ -134,80 +172,55 @@
 
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
         <SplitButton
-          v-if="isDraft && !creating"
-          :label="saveOptions.find((option) => option.value === saveAction)?.label"
-          :icon="saveAction === 'deploy' ? 'az az-cloud-upload' : ''"
+          v-if="primary && menu.length"
+          :label="primary.label"
+          :icon="primary.icon"
+          :variant="editable || primary.value === 'revert' ? 'primary' : 'outline'"
+          size="medium"
+          :items="menu"
+          :loading="creating || reverting"
+          data-testid="version-detail-bar__actions"
+          @click="(event: MouseEvent) => run(event, primary)"
+          @item-click="(event, entry) => runMenu(event, entry.value)"
+        />
+        <Button
+          v-else-if="primary"
+          :label="primary.label"
+          :icon="primary.icon"
+          :variant="building ? 'outline' : 'primary'"
+          size="medium"
+          :loading="creating || reverting"
+          data-testid="version-detail-bar__actions"
+          @click="(event: MouseEvent) => run(event, primary)"
+        />
+        <ConfirmDialog
+          key="revert-dialog"
+          :open="confirmOpen === 'revert'"
+          :title="copy.revertTitle(viewed.name)"
+          :description="copy.revertDescription(viewed.name, version.name)"
+          :confirm-label="copy.revertTo(viewed.name)"
           variant="primary"
           size="medium"
-          :items="saveOptions"
-          @click="save"
-          @item-click="(_event, item) => (saveAction = item.value)"
+          @update:open="(open: boolean) => setOpen('revert', open)"
+          @confirm="(event: MouseEvent) => confirm(event, 'revert')"
+        >
+          <RevertDiff
+            :revert-diff="revertDiff"
+            :deployed-name="version.name"
+            :labels="labels"
+          />
+        </ConfirmDialog>
+        <ConfirmDialog
+          key="deploy-dialog"
+          :open="confirmOpen === 'deploy'"
+          :title="copy.deployTitle(viewed.name)"
+          :description="copy.deployDescription(viewed.name)"
+          :confirm-label="copy.deployVersion(viewed.name)"
+          variant="primary"
+          size="medium"
+          @update:open="(open: boolean) => setOpen('deploy', open)"
+          @confirm="(event: MouseEvent) => confirm(event, 'deploy')"
         />
-        <template v-else>
-          <Button
-            :label="copy.addVersion"
-            variant="outline"
-            size="medium"
-            icon="az az-plus"
-            :loading="creating"
-            @click="(event: MouseEvent) => emit('add-version', event)"
-          />
-          <Button
-            v-if="viewed.state === 'deployed'"
-            :label="copy.redeploy"
-            variant="outline"
-            size="medium"
-            icon="az az-refresh"
-            :disabled="creating"
-            @click="(event: MouseEvent) => emit('redeploy', event)"
-          />
-          <ConfirmDialog
-            key="deploy-dialog"
-            v-else-if="liveUnknown"
-            v-model:open="confirmOpen"
-            :title="copy.deployTitle(viewed.name)"
-            :description="copy.deployDescription(viewed.name)"
-            :confirm-label="copy.deployVersion(viewed.name)"
-            variant="primary"
-            size="medium"
-            @confirm="confirmDeploy"
-          >
-            <template #trigger>
-              <Button
-                :label="copy.deployVersion(viewed.name)"
-                variant="primary"
-                size="medium"
-                icon="az az-cloud-upload"
-              />
-            </template>
-          </ConfirmDialog>
-          <ConfirmDialog
-            key="revert-dialog"
-            v-else-if="viewed.state === 'ready'"
-            v-model:open="confirmOpen"
-            :title="copy.revertTitle(viewed.name)"
-            :description="copy.revertDescription(viewed.name, version.name)"
-            :confirm-label="copy.revertTo(viewed.name)"
-            variant="primary"
-            size="medium"
-            @confirm="confirmRevert"
-          >
-            <template #trigger>
-              <Button
-                :label="copy.revertTo(viewed.name)"
-                variant="primary"
-                size="medium"
-                icon="az az-undo"
-                :loading="reverting"
-              />
-            </template>
-            <RevertDiff
-              :revert-diff="revertDiff"
-              :deployed-name="version.name"
-              :labels="labels"
-            />
-          </ConfirmDialog>
-        </template>
       </div>
     </div>
   </footer>

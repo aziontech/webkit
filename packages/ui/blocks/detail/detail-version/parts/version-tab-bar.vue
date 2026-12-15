@@ -2,15 +2,22 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import PageTabs from '@aziontech/ui/page-tabs'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tabs from '@aziontech/ui/tabs'
-  import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import type { VersionDetailTab, VersionDetailVersion } from '../detail-version.vue'
-  import { creatingTag, tagFor, versionTabs } from '../detail-version-states'
+  import type {
+    VersionDetailTab,
+    VersionDetailTabItem,
+    VersionDetailVersion
+  } from '../detail-version.vue'
+  import { creatingTag, tagFor } from '../detail-version-states'
+  import { isEditableState } from '../lib/version-actions'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionTabBarProps {
+    /** The tabs, in order. */
+    tabs: VersionDetailTabItem[]
     /** The version the page is on. */
     viewed: VersionDetailVersion
     /** Whether Version history is open. */
@@ -33,8 +40,7 @@
   const activeTab = defineModel<VersionDetailTab>('tab', { required: true })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
-  const tabs = computed(() => versionTabs(copy.value))
-  const isDraft = computed(() => props.viewed.state === 'draft')
+  const isDraft = computed(() => isEditableState(props.viewed.state))
   const tag = computed(() =>
     props.creating ? creatingTag(copy.value) : tagFor(props.viewed, copy.value)
   )
@@ -55,12 +61,10 @@
       >
         {{ copy.createdOn(viewed.createdOn) }}
       </span>
-      <Tag
+      <StatusIndicator
         :label="tag.label"
-        :variant="tag.variant"
         :severity="tag.severity"
-        :icon="tag.icon"
-        size="medium"
+        :loading="tag.loading"
       />
       <DropdownMenu
         side="bottom"
@@ -70,7 +74,7 @@
         <DropdownMenu.Trigger>
           <IconButton
             icon="az az-ellipsis"
-            variant="ghost"
+            variant="outline"
             size="small"
             :aria-label="copy.versionActions"
           />

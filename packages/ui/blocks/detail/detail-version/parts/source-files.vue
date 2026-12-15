@@ -7,11 +7,13 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
   import ScrollArea from '@aziontech/ui/scroll-area'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { toast } from '@aziontech/ui/toast'
-  import { matchesText } from '@aziontech/ui/use-collection'
+  import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { emptyFilter, filterProperties, isFiltered } from '../detail-version-lists'
   import {
     isSourceFolder as isFolder,
     sampleBucket as bucket,
@@ -136,16 +138,19 @@
     folderPath.value = folderPath.value.slice(0, Number(href))
   }
 
-  const search = ref('')
+  const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
   const upload = () =>
     toast.info(copy.value.uploadFiles, { description: copy.value.uploadNote(bucket) })
+  const properties = computed(() => filterProperties(fileColumns.value, rows.value))
+  const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
-      matchesText(
+      matchesQuery(
         row,
-        search.value,
+        query.value,
+        properties.value,
         fileColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
@@ -158,9 +163,7 @@
     fade
   >
     <div class="flex min-h-full flex-col">
-      <div
-        class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-      >
+      <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ListTabHeader
           :title="copy.sourceTitle"
           :description="copy.sourceDescription(bucket)"
@@ -171,8 +174,9 @@
 
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
-            v-model:search="search"
-            :search-label="copy.searchInFolder"
+            v-model:query="query"
+            :filter-label="copy.filterInFolder"
+            :properties="properties"
             :table="tableEl"
             csv-filename="web-app-source.csv"
             :storage-href="`/object-storage/${bucket}`"
@@ -196,31 +200,13 @@
                 :aria-label="copy.sourceTableLabel"
               >
                 <template #cell-name="{ row }">
-                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                    <i
-                      :class="row.icon"
-                      class="shrink-0 text-body-lg text-(--text-muted)"
-                      aria-hidden="true"
-                    />
-                    <Button
-                      v-if="row.kind !== 'file'"
-                      variant="link"
-                      class="min-w-0 max-w-full"
-                      :title="row.name"
-                      :aria-label="
-                        row.kind === 'parent' ? copy.upOneFolder : copy.openFolder(row.name)
-                      "
-                      @click="openRow(row)"
-                    >
-                      <span class="truncate">{{ row.name }}</span>
-                    </Button>
-                    <span
-                      v-else
-                      class="truncate text-body-sm text-(--text-default)"
-                      :title="row.name"
-                      >{{ row.name }}</span
-                    >
-                  </div>
+                  <TableCellLink
+                    :label="row.name"
+                    :icon="row.icon"
+                    :description="row.kind === 'parent' ? copy.parentFolder : ''"
+                    :clickable="row.kind !== 'file'"
+                    @click="openRow(row)"
+                  />
                 </template>
                 <template #cell-bytes="{ row }">
                   <span class="text-body-sm text-(--text-muted)">
@@ -240,18 +226,18 @@
                 <template #empty>
                   <EmptyState
                     key="empty-state-1"
-                    v-if="search.trim()"
+                    v-if="filtered"
                     size="medium"
-                    icon="az az-search"
+                    icon="az az-filter-off"
                     :title="copy.noMatchingSourceFiles"
-                    :description="copy.nothingMatches(search.trim())"
+                    :description="copy.nothingMatchesFilters"
                   >
                     <template #actions>
                       <Button
-                        :label="copy.clearSearch"
+                        :label="copy.clearFilters"
                         variant="outline"
                         size="small"
-                        @click="search = ''"
+                        @click="query = emptyFilter()"
                       />
                     </template>
                   </EmptyState>

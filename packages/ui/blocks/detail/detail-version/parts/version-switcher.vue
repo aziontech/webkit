@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
   import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
@@ -85,12 +85,10 @@
             >{{ copy.liveIn(servedIn(entry.id).join(', ')) }}</span
           >
           <template #tag>
-            <Tag
+            <StatusIndicator
               :label="tagFor(entry, copy).label"
-              :variant="tagFor(entry, copy).variant"
               :severity="tagFor(entry, copy).severity"
-              :icon="tagFor(entry, copy).icon"
-              size="small"
+              :loading="tagFor(entry, copy).loading"
             />
           </template>
         </Select.Item>
@@ -107,7 +105,7 @@
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            {{ copy.addVersion }}
+            {{ copy.newVersion }}
           </span>
         </Select.Item>
       </template>

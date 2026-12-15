@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
@@ -8,14 +9,16 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
+  import VersionLeaveDialog from './version-leave-dialog.vue'
 
   export interface RecordDrawerProps {
     /** The drawer title, Add or Edit and the record kind. */
@@ -24,14 +27,32 @@
     description: string
     /** The label of the submit button. */
     submitLabel: string
+    /** The label of the remove button; empty hides it. */
+    removeLabel?: string
+    /** Why the last submit or remove failed, shown above the fields. */
+    error?: string
+    /** A submit or remove is running. */
+    saving?: boolean
+    /** The record is only read: the fields are disabled and there is no submit. */
+    readonly?: boolean
+    /** The fields as edited; while the drawer is open and they differ from how it opened, closing it or leaving the page asks first. */
+    draft?: unknown
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<RecordDrawerProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<RecordDrawerProps>(), {
+    removeLabel: '',
+    error: '',
+    saving: false,
+    readonly: false,
+    draft: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
-    submit: []
+    submit: [event: Event]
+    remove: [event: MouseEvent]
   }>()
 
   defineSlots<{
@@ -43,6 +64,23 @@
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
+  const leaveGuard = useLeaveGuard(() => props.draft, {
+    enabled: () => drawerOpen.value && !props.readonly && !props.saving
+  })
+
+  watch(
+    drawerOpen,
+    (isOpen) => {
+      if (isOpen) leaveGuard.commit()
+    },
+    { immediate: true }
+  )
+
+  const requestOpen = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leaveGuard.confirmLeave()) drawerOpen.value = false
+  }
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -51,16 +89,17 @@
     label: () => props.submitLabel,
     group: copy.value.shortcutGroup,
     element: formEl,
-    when: () => drawerOpen.value,
+    when: () => drawerOpen.value && !props.readonly,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
 
 <template>
   <Drawer
-    v-model:open="drawerOpen"
+    :open="drawerOpen"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -68,7 +107,7 @@
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="title"
         novalidate
-        @submit.prevent="emit('submit')"
+        @submit.prevent="(event: Event) => !readonly && !saving && emit('submit', event)"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -79,35 +118,62 @@
           </div>
         </PanelHeader>
         <PanelBody>
-          <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
+          <Alert
+            v-if="error"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            size="small"
+            :label="error"
+          />
+          <fieldset
+            class="m-0 flex min-w-0 flex-col border-0 p-0"
+            :disabled="readonly"
+          >
             <legend class="sr-only">{{ title }}</legend>
             <slot />
           </fieldset>
         </PanelBody>
         <PanelFooter>
-          <Button
-            type="button"
-            :label="copy.cancel"
-            variant="outline"
-            size="medium"
-            @click="drawerOpen = false"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="medium"
-            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-          >
-            {{ submitLabel }}
-            <Kbd
-              meta
-              key-name="enter"
-              size="small"
-              aria-hidden="true"
+          <div class="flex w-full justify-end gap-(--spacing-xs)">
+            <Button
+              v-if="removeLabel && !readonly"
+              key="remove"
+              type="button"
+              class="me-auto"
+              :label="removeLabel"
+              variant="danger"
+              size="medium"
+              :disabled="saving"
+              @click="(event: MouseEvent) => emit('remove', event)"
             />
-          </Button>
+            <Button
+              type="button"
+              :label="readonly ? copy.close : copy.cancel"
+              variant="outline"
+              size="medium"
+              @click="requestOpen(false)"
+            />
+            <Button
+              v-if="!readonly"
+              key="submit"
+              type="submit"
+              variant="primary"
+              size="medium"
+              :loading="saving"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ submitLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
         </PanelFooter>
       </form>
     </DrawerContent>
   </Drawer>
+  <VersionLeaveDialog :guard="leaveGuard" />
 </template>

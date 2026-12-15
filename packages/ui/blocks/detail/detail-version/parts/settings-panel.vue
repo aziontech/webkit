@@ -3,7 +3,6 @@
   import Card from '@aziontech/ui/card'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -16,6 +15,7 @@
 
   import type { VersionDetailSettings, VersionDetailState } from '../detail-version.vue'
   import { readonlyNotice } from '../detail-version-states'
+  import { isEditableState } from '../lib/version-actions'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface SettingsPanelProps {
@@ -23,7 +23,7 @@
     resourceName: string
     /** Version name, read in the fieldset legend. */
     versionName: string
-    /** Lifecycle state of the version; anything but a draft is read-only. */
+    /** Lifecycle state of the version; only a draft or a failed build is editable. */
     state: VersionDetailState
     /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
     readonlyReason?: string
@@ -40,7 +40,7 @@
   })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
-  const isDraft = computed(() => props.state === 'draft')
+  const isDraft = computed(() => isEditableState(props.state))
   const notice = computed(() =>
     readonlyNotice(props.state, props.readonlyReason, copy.value, props.liveUnknown)
   )
@@ -147,6 +147,7 @@
                         :title="copy.nameTitle"
                         :description="copy.nameDescription"
                         :variant="isDraft ? 'field' : 'compact'"
+                        :required="isDraft"
                       >
                         <span
                           v-if="!isDraft"
@@ -156,6 +157,7 @@
                         <Input
                           v-else
                           v-model="form.name"
+                          required
                           size="large"
                           class="w-full"
                           :aria-label="copy.nameTitle"
@@ -223,16 +225,16 @@
                     <Item.List>
                       <SettingsRow
                         :title="copy.webSocketProxy"
+                        :description="copy.webSocketProxyDescription"
                         variant="compact"
                       >
-                        <template #description>
-                          {{ copy.webSocketProxyDescription }}
-                          <Link
-                            href="https://example.com/contact-sales"
-                            target="_blank"
-                            inline
-                            >{{ copy.contactSales }}</Link
-                          >
+                        <template #title>
+                          {{ copy.webSocketProxy }}
+                          <Tag
+                            :label="copy.upgradeToPro"
+                            variant="accent"
+                            size="small"
+                          />
                         </template>
                         <StatusIndicator
                           v-if="!isDraft"
@@ -241,7 +243,7 @@
                         />
                         <Tooltip
                           v-else
-                          :content="copy.contactSalesHint"
+                          :content="copy.upgradeToProHint"
                         >
                           <Switch
                             v-model="form.modules.web_socket_proxy"
