@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 967dfb02a9c5f52a21878f1fc6476f01e4df01511a6e204c1a9215dc8a7cd54f
+checksum: 4910eabfbc2567e1d202e1fedcf441369d24eb47f351ff1783a3a22c28a74948
 created: 2026-12-10
 last_updated: 2026-12-15
 ---
@@ -29,17 +29,17 @@ A list may lead the row with its own control (a saved-view `Select`) in the `lea
 
 ## When NOT to use
 
-- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
-- A list with one free-text search and no properties → use `table-search` or `search-input`.
-- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+- Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties: use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly.
 
 ## Related
 
-- `use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.
-- `property-filter` — the filter field this row places first.
-- `collection-preferences` — the cog this row places last.
-- `table-export-button` — the export control for inside a `DataTable` toolbar.
-- `data-table` — the table this row usually sits above; its `exportCsv` writes the CSV on `download`.
+- `use-collection`: supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.
+- `property-filter`: the filter field this row places first.
+- `collection-preferences`: the cog this row places last.
+- `table-export-button`: the export control for inside a `DataTable` toolbar.
+- `data-table`: the table this row usually sits above; its `exportCsv` writes the CSV on `download`.
 
 ## Best practices
 
@@ -104,10 +104,11 @@ A list may lead the row with its own control (a saved-view `Select`) in the `lea
 | `showRefresh` | `boolean` | `true` | false | Shows Refresh. False for a list the page never reloads on demand. |
 | `preferencesType` | `'dialog' \| 'menus'` | `'dialog'` | false | How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). |
 | `showView` | `boolean` | `false` | false | With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. |
+| `columnGroups` | `CollectionControlsColumnGroup[]` | `[]` | false | With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. |
 
-The root is a `div` that carries `data-slot="collection-controls"`, the `data-testid` fallback `collection-controls` (inner parts `__filter`, `__refresh`, `__download`, `__preferences`, `__columns`, `__view-settings`, `__note`), every attribute the consumer passes and the consumer `class` merged with `cn`; `CollectionControlsProps`, `CollectionControlsDownloadScope` and `CollectionControlsPreferencesType` are exported.
+The root is a `div` that carries `data-slot="collection-controls"`, the `data-testid` fallback `collection-controls` (inner parts `__filter`, `__refresh`, `__download`, `__preferences`, `__columns`, `__view-settings`, `__note`), every attribute the consumer passes and the consumer `class` merged with `cn`; `CollectionControlsProps`, `CollectionControlsDownloadScope`, `CollectionControlsPreferencesType` and `CollectionControlsColumnGroup` are exported.
 
-Types: `CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'`; `CollectionControlsPreferencesType = 'dialog' | 'menus'`; `CollectionPropertyFilterProps` and `CollectionPreferencesProps` come from `@aziontech/ui/use-collection`.
+Types: `CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'`; `CollectionControlsPreferencesType = 'dialog' | 'menus'`; `CollectionControlsColumnGroup = { id: string; label: string; columns?: string[] }` (a stable key, the heading the menu shows, and the column ids the group owns); `CollectionPropertyFilterProps` and `CollectionPreferencesProps` come from `@aziontech/ui/use-collection`.
 
 ## Events
 
@@ -133,13 +134,14 @@ Types: `CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'`; `Collec
 - Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
 - `showDownload` false renders no Download and no reason; `showRefresh` false renders no Refresh
 - `preferencesType` `menus` replaces the preferences dialog with the Columns menu (checkbox items, one per hideable column; a column with `hideable: false` shows checked and disabled, Always shown) and the View settings popover (View with `showView`, then Appearance: density, column lines, row stripes, wrap lines; Columns: resizable, movable; Reset columns); each change writes `preferencesProps` at once, and Reset columns clears the saved column order, visibility and widths
+- With `columnGroups`, the Columns menu shows one labelled group per heading that holds a column, in the order given, each listing its columns in the table's order; a column no group names joins the last group, and a group with no column is left out. With no groups, or a single group that holds every column, the one group reads Toggle columns
 - Below 40rem the Columns menu trigger is an icon button with the same name; above it, a labelled outline button
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
 
 ## Motion & Animations
 
-_none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `collection-preferences`.
+_none_ (the Refresh spinner is owned by `icon-button`, the dialog motion by `collection-preferences`).
 
 ## Tokens
 
@@ -161,7 +163,7 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
-- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → trailing controls → preferences (or Columns → View settings); `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
+- Keyboard map: `Tab` moves through the leading control, the filter, Refresh, Download, the trailing controls and the preferences (or Columns, then View settings), in that order; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
 - ARIA: the filter is named by `label`; Refresh, Download and View settings are icon buttons named by their locale text (the Columns trigger too below 40rem), the View settings popover is labelled by its trigger, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
@@ -221,12 +223,12 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 
 ## Examples
 
-- Default — bound to `useCollection` in client mode over a short list.
-- Server — `useCollection` in server mode with `downloadScope="page"` and `filterableKeys`; justified because the reduced states are what server mode changes, and the docs must show them.
-- Loading — `loading`: Refresh spins.
-- Disabled — `disabled`: the first load has not finished.
-- With leading — a saved-view `Select` in the `leading` slot and `showDownload` false; justified because the slot and the hidden Download change the row's layout, and the docs must show them.
-- Menus — `preferencesType="menus"`, no Refresh and a bulk Delete in the `trailing` slot; justified because the Columns menu and View settings replace the dialog, and the docs must show them.
+- Default: bound to `useCollection` in client mode over a short list.
+- Server: `useCollection` in server mode with `downloadScope="page"` and `filterableKeys`; justified because the reduced states are what server mode changes, and the docs must show them.
+- Loading: `loading` makes Refresh spin.
+- Disabled: `disabled` while the first load has not finished.
+- With leading: a saved-view `Select` in the `leading` slot and `showDownload` false; justified because the slot and the hidden Download change the row's layout, and the docs must show them.
+- Menus: `preferencesType="menus"` with `columnGroups`, no Refresh and a bulk Delete in the `trailing` slot; justified because the Columns menu (grouped) and View settings replace the dialog, and the docs must show them.
 
 ## Constraints — DO NOT
 

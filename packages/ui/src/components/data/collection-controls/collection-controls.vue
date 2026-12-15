@@ -25,6 +25,16 @@
   /** How the preferences show: one Preferences dialog, or a Columns menu and a View settings popover that apply at once. */
   export type CollectionControlsPreferencesType = 'dialog' | 'menus'
 
+  /** One heading of the Columns menu and the column ids it owns. */
+  export interface CollectionControlsColumnGroup {
+    /** Stable key of the group. */
+    id: string
+    /** The heading the menu shows above the group's columns. */
+    label: string
+    /** The column ids the group owns; a column no group names joins the last group. */
+    columns?: string[]
+  }
+
   export interface CollectionControlsProps {
     /** The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download. */
     propertyFilterProps: CollectionPropertyFilterProps
@@ -50,6 +60,8 @@
     preferencesType?: CollectionControlsPreferencesType
     /** With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. */
     showView?: boolean
+    /** With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. */
+    columnGroups?: CollectionControlsColumnGroup[]
   }
 
   const props = withDefaults(defineProps<CollectionControlsProps>(), {
@@ -62,7 +74,8 @@
     showDownload: true,
     showRefresh: true,
     preferencesType: 'dialog',
-    showView: false
+    showView: false,
+    columnGroups: () => []
   })
 
   const emit = defineEmits<{
@@ -204,6 +217,7 @@
             <LazyColumnsMenu
               :data-testid="`${testId}__columns`"
               :columns="preferencesProps.columns"
+              :groups="columnGroups"
               :model-value="preferencesProps.preferences.columns"
               :disabled="disabled"
               @update:model-value="

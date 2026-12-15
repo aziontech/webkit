@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import CollectionControls from '@aziontech/ui/collection-controls'
+  import CollectionControls, {
+    type CollectionControlsColumnGroup
+  } from '@aziontech/ui/collection-controls'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
@@ -23,6 +25,11 @@
     { accessorKey: 'name', header: 'Domain', principal: true, hideable: false },
     { accessorKey: 'application', header: 'Application' },
     { accessorKey: 'certificate', header: 'Certificate' }
+  ]
+
+  const columnGroups: CollectionControlsColumnGroup[] = [
+    { id: 'general', label: 'General', columns: ['name'] },
+    { id: 'settings', label: 'Settings' }
   ]
 
   const { propertyFilterProps, preferencesProps, tableProps, selectedItems, clearSelection } =
@@ -60,6 +67,7 @@
       label="Filter domains"
       :show-refresh="false"
       preferences-type="menus"
+      :column-groups="columnGroups"
     >
       <template #trailing>
         <Button
