@@ -13,13 +13,10 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import {
-    toAriaKeyshortcuts,
-    useShortcuts,
-    useShortcutsEnabled
-  } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
+  import { useImportDrawer } from '../composables/use-import-drawer'
   import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from '../lib/csv-import'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { sampleCsvOnStart, sampleTablesWithSubscribers } from '../sample'
@@ -29,6 +26,7 @@
     type QueryEditorTable
   } from '../view-query-editor.vue'
   import ImportPreview from './import-preview.vue'
+  import QueryLeaveDialog from './query-leave-dialog.vue'
 
   export interface ImportCsvPageProps {
     /** Opens the Import drawer on mount, with the sample CSV read. */
@@ -206,18 +204,22 @@
     }))
     emit('import-rows', table, inserted, failedRows.value.length)
   }
-  watch(importing, (now, before) => {
-    if (before && !now && !props.error) importOpen.value = false
+  const { guard, requestOpen, settle } = useImportDrawer({
+    open: importOpen,
+    busy: () => importing.value,
+    formEl: importFormEl,
+    shortcutLabel: () => copy.value.insertRows,
+    shortcutGroup: () => copy.value.shortcutDrawerGroup,
+    source: () => ({ file: importFile.value?.name ?? null, mapping: importMapping.value }),
+    onDiscard: clearImport
   })
-  useShortcuts({
-    keys: 'meta+enter',
-    label: copy.value.insertRows,
-    group: copy.value.shortcutDrawerGroup,
-    element: importFormEl,
-    when: () => importOpen.value && !importing.value,
-    handler: () => importFormEl.value?.requestSubmit()
+  watch(importing, (now, before) => {
+    if (!before || now || props.error) return
+    settle()
+    importOpen.value = false
   })
   readCsv(sampleCsvOnStart.file, sampleCsvOnStart.text)
+  settle()
 </script>
 
 <template>
@@ -233,9 +235,10 @@
 
   <Drawer
     data-block="view/view-query-editor"
-    v-model:open="importOpen"
+    :open="importOpen"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -384,7 +387,7 @@
             variant="outline"
             size="medium"
             :disabled="importing"
-            @click="importOpen = false"
+            @click="requestOpen(false)"
           />
           <Button
             type="submit"
@@ -405,4 +408,5 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <QueryLeaveDialog :guard="guard" />
 </template>

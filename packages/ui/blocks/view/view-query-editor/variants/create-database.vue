@@ -52,6 +52,7 @@
     :saving="saving"
     :name-error="nameError"
     :error="error"
+    account="name@example.com"
     @submit="onSubmit"
   />
 </template>

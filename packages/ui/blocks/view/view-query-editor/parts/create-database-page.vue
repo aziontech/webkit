@@ -2,7 +2,7 @@
   import AppHeader from '@aziontech/ui/app-header'
   import AppHeaderAccount from '@aziontech/ui/app-header-account'
   import Brand from '@aziontech/ui/brand'
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
+  import Breadcrumb, { type BreadcrumbItemData } from '@aziontech/ui/breadcrumb-root'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import FieldError from '@aziontech/ui/field-error'
@@ -15,6 +15,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -23,6 +24,7 @@
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
+  import QueryLeaveDialog from './query-leave-dialog.vue'
 
   /** The values Create database sends. */
   export interface CreateDatabaseValues {
@@ -40,26 +42,37 @@
       error?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<QueryEditorCopy>
+      /** The signed-in account, the avatar label in the header. */
+      account?: string
+      /** The trail beside the brand: the module, then the page title. Empty uses Databases, then Create database. */
+      breadcrumb?: BreadcrumbItemData[]
     }>(),
-    { saving: false, nameError: '', error: '', labels: () => ({}) }
+    {
+      saving: false,
+      nameError: '',
+      error: '',
+      labels: () => ({}),
+      account: 'name@example.com',
+      breadcrumb: () => []
+    }
   )
 
   const emit = defineEmits<{
     /** A valid Create: run the request; end it with `nameError`, `error` or a success toast. */
     submit: [values: CreateDatabaseValues]
+    /** Back or Cancel, after the leave dialog when the form has unsaved changes: return to the list. */
+    cancel: [event: MouseEvent]
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
-  const breadcrumb = computed(() => [
-    { label: copy.value.databases, href: '/databases' },
-    { label: copy.value.createDatabase }
-  ])
+  const breadcrumbItems = computed<BreadcrumbItemData[]>(() =>
+    props.breadcrumb.length
+      ? props.breadcrumb
+      : [{ label: copy.value.databases, href: '/databases' }, { label: copy.value.createDatabase }]
+  )
 
-  const blank = () => ({ name: '', active: true })
-  const form = reactive(blank())
-  const baseline = ref(JSON.stringify(form))
-  const dirty = computed(() => JSON.stringify(form) !== baseline.value)
+  const form = reactive({ name: '', active: true })
   const errors = reactive<{ name: string; nameKind: 'helper' | 'invalid' | 'required' }>({
     name: '',
     nameKind: 'required'
@@ -67,6 +80,11 @@
   const advancedOpen = ref(false)
   const submitting = computed(() => props.saving)
   const nameInputEl = ref<InstanceType<typeof Input> | null>(null)
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const dirty = guard.isDirty
 
   const NAME_PATTERN = /^[A-Za-z0-9-]{6,50}$/
 
@@ -104,12 +122,13 @@
       errors.nameKind = 'invalid'
       errors.name = props.nameError
       focusName()
-    } else if (!props.error) baseline.value = JSON.stringify(form)
+    } else if (!props.error) guard.commit()
   })
 
-  const cancel = () => {
-    Object.assign(form, blank())
+  const cancel = async (event: MouseEvent) => {
+    if (!(await guard.confirmLeave())) return
     Object.assign(errors, { name: '', nameKind: 'required' })
+    emit('cancel', event)
   }
 
   const formEl = ref<HTMLFormElement | null>(null)
@@ -138,6 +157,8 @@
           :aria-label="copy.backToDatabases"
           variant="outline"
           size="small"
+          :disabled="submitting"
+          @click="cancel"
         />
         <AppHeader.Brand
           href="/home"
@@ -148,12 +169,12 @@
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb :items="breadcrumb" />
+        <Breadcrumb :items="breadcrumbItems" />
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
+          :name="account"
           :aria-label="copy.accountAriaLabel"
         />
       </AppHeader.End>
@@ -291,5 +312,7 @@
         </div>
       </form>
     </main>
+
+    <QueryLeaveDialog :guard="guard" />
   </div>
 </template>

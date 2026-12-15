@@ -209,7 +209,6 @@ const TAB_SWITCH_PENDING = new Set([
   'packages/ui/blocks/detail/detail-resource/detail-resource.vue',
   'packages/ui/blocks/detail/detail-version/detail-version.vue',
   'packages/ui/blocks/edit/edit-function/edit-function.vue',
-  'packages/ui/blocks/view/view-query-editor/view-query-editor.vue',
   'apps/demos/src/blocks/account-billing.vue',
   'apps/demos/src/blocks/account-user-profile.vue',
   'apps/demos/src/blocks/detail-dns-zone.vue',
