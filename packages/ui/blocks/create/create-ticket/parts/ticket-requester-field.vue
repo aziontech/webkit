@@ -70,6 +70,9 @@
     }))
   )
 
+  const avatarOf = (email: string) =>
+    props.contacts.find((contact) => contact.email === email)?.avatar ?? ''
+
   defineExpose({
     /** Moves focus to the first requester control. */
     focus: () => (newContact.value ? nameEl.value?.focus() : focusSearch()),
@@ -110,6 +113,7 @@
           <TicketPersonOption
             :name="option.label ?? option.value"
             :detail="option.value"
+            :avatar="avatarOf(option.value)"
           />
         </template>
       </Combobox>
