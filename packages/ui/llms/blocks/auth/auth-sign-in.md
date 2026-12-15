@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `johnSmithAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -261,6 +261,26 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 </template>
 ```
 
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
+
+| Prop / event                 | Type                                                                   | What it does                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                            |
+| `setupKey`                   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                          |
+| `recoveryCodes`              | `string[]`                                                             | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy.                                                                                                                             |
+| `continueHref`, `signInHref` | `string`                                                               | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead.                                                                                                             |
+| `verify`                     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
+| `verified`                   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                 |
+
+```vue
+<MfaCodeCard
+  :account="challenge.email"
+  sign-in-href="/sign-in"
+  :verify="(code) => session.verifyMfa(challenge.id, code)"
+  @verified="router.replace(next ?? '/')"
+/>
+```
+
 To go live, render the block from the route that owns the session and pass what the request returns. Clear `error` when a new request starts, so the same failure shows again:
 
 ```vue
@@ -345,7 +365,7 @@ To go live, render the block from the route that owns the session and pass what 
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
 - **Links:** sentence case: `Forgot your password?`, `Resend email`.
 - **Field errors:** what is wrong or what to enter, with a period: `Enter your email address.`, `Enter your password.`, `Enter a valid email address.`, `Passwords don't match.`
-- **401 notice:** `Incorrect email or password. Check both and try again.`
+- **401 field error:** `Incorrect email or password. Check both and try again.`, in the password field's `Field.Error`, never in a notice.
 - **503 notice:** says what is down and what is not lost, never a claim the server did not check (it never read the credentials): `Sign-in is unavailable right now. What you entered is kept; retry in a few minutes.`
 - **500 notice:** says what failed and what state the user is in, code last: `Sign-in failed on our side. You are still signed out. Error 500.`
 - **Timeout notice:** names the unknown, never a failure: `The server did not answer in time. Your session may already be open.`
@@ -379,7 +399,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Social buttons are `type="button"` so Enter in the email field submits the email, not a provider.
 
 - MFA: the code field is named by its label (`Authentication code`, `Recovery code`), keeps its help text, and shows the reason in its `Field.Error` when rejected; the QR code is an image named after the account, and the setup key is real text.
-- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` named by its heading (`Acme Deploy will be able to`), each scope a `listitem` with a decorative glyph; the request details are a `KeyValueList` named `Request details`.
+- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` in a flush `Card` (`:padded="false"`), named by its heading (`Acme Deploy will be able to`), each scope a `listitem` led by a small decorative circle check; the request details are a `KeyValueList` named `Request details`.
 
 ## States
 
@@ -389,14 +409,14 @@ To go live, render the block from the route that owns the session and pass what 
 - Submitting: `loading` on the password step; Sign in in flight: the primary `Button` loading, the fieldset disabled, the form `aria-busy`.
 - ProvidersLoading: `providersLoading`; the Login card while the identity providers load; two `Skeleton` bars in a `role="status"` region (`Preparing sign-in providers`) replace Google and GitHub over the `or` divider, and the email step works meanwhile.
 - CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt and a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; the app answers with `loading`, and when it ends the card confirms the new link.
-- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; a danger notice under the heading, no action, the password cleared.
+- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; the message on the password field (`invalid`, `Field.Error`), the password cleared and focused, no notice and no action.
 - ServiceUnavailable: `error="service-unavailable"`; 503 on Sign in; a warning notice with Retry, credentials kept.
 - ServerError: `error="server-error"`; 500 on the request; a danger notice with Retry in the card instead of a toast.
 - Timeout: `error="timeout"`; no response; the same notice as the 500 in warning, with Retry, because the request may have gone through.
 - EmailAlreadyRegistered: 409 on Sign up; the same Check your inbox notice as a new address, so the screen reveals nothing.
 - MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI built from `account` and `setupKey` (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot scan, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; the app answers with `loading`, then `error`: `rejected` clears the code, marks the field invalid with the reason and keeps focus, `unreachable` is a warning notice with Retry, a message is a danger notice with Retry. When the app accepts the code it sets `verified` and passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so the recovery path MfaCode offers always has codes behind it. The card decides nothing on its own.
 - MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account. A full code emits `verify` `(event, { code, type })` (`type` is `app` or `recovery`); the app answers with `loading`, then `error` (`rejected` on the field, cleared and focused; `unreachable` a warning notice with Retry; a message a danger notice with Retry) or `verified`, which shows Signed in and locks the card. `account` names the address in the code help and `otherAccountHref` is where Sign in with another account leads.
-- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke (`authorizedAppsHref` links the Authorized apps page; left empty, the sentence names the page as plain text, so pass the route only when the app has one), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
+- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List` in a flush `Card`, each with a success check, the redirect URL as a link and where to revoke (`authorizedAppsHref` links the Authorized apps page; left empty, the sentence names the page as plain text, so pass the route only when the app has one), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
 - DeviceAuthorization: device or CLI sign-in, fed by `request`, `account` and `scopes`. The code the terminal printed (`WDJB-MJHT`) in large mono text, the request details in a split `KeyValueList`, the account and the two scopes, Cancel / Confirm, which emit `cancel` and `confirm` `(event, code)`. `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4 that emits `verify` `(event, code)`: `error="rejected"` is the field's reason, cleared and focused; `unreachable` is a warning notice with Retry; when the check ends without an error the card returns to the confirm step and shows the `request` the app passes back. The app records the answer in `result`: `connected` reports `success`, `canceled` `info`.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
@@ -410,13 +430,13 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Related
 
-- `top-bar/top-bar-auth` — the signed-out bar this block renders at the top.
-- `account/account-onboarding-form` — where a new account goes after it verifies its email.
-- `account/account-users` — where an admin sends the invitation the Invite screen accepts.
-- `dashboard/dashboard-home` — the first signed-in page of a new account, with the coding agent setup card; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
-- `state/state-page-skeleton` — the session wire painted while an expired session signs out, before this screen.
-- `state/state-form-validation` — the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
-- `PasswordRequirements` — the live password checklist used on sign up and reset.
+- `top-bar/top-bar-auth`: the signed-out bar this block renders at the top.
+- `account/account-onboarding-form`: where a new account goes after it verifies its email.
+- `account/account-users`: where an admin sends the invitation the Invite screen accepts.
+- `dashboard/dashboard-home`: the first signed-in page of a new account, with the coding agent setup card; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
+- `state/state-page-skeleton`: the session wire painted while an expired session signs out, before this screen.
+- `state/state-form-validation`: the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
+- `PasswordRequirements`: the live password checklist used on sign up and reset.
 
 ## Steps
 

@@ -2499,7 +2499,7 @@ Descriptions, groups and keywords: foundations/icons.md.
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-activity-history")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, PageHeader, PropertyFilter, Table, `TableCellCategory`, `TableCellTime`, Tag, Tooltip, `use-collection`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, PageHeader, PropertyFilter, ScrollArea, Table, `TableCellCategory`, `TableCellTime`, Tag, Timeline, Tooltip, `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2526,6 +2526,7 @@ The account's audit log. An admin or a security reviewer answers "who did this, 
 - C. Period — `DateRangePicker` (required)
 - D. Listing actions — `Tooltip`, `IconButton`, `CollectionPreferences` (required)
 - E. Event table — `Card`, `DataTable`, `DataTablePagination`, `TableCellTime`, `Tag`, `CopyButton`, `useCollection` (required)
+- E2. Event timeline — `ScrollArea`, `Timeline`, `Button`, `CopyButton` (optional)
 - F. No match and empty period — `EmptyState` (required)
 - G. Load failure — `Alert` (conditional)
 
@@ -2535,7 +2536,7 @@ What each part takes: [blocks/account/account-activity-history.md](blocks/accoun
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-Prop: `events`, `now`, `range`, `loading`, `error`, `defaultText`.
+Prop: `events`, `now`, `range`, `loading`, `error`, `defaultText`, `view`.
 
 Event: `refresh`, `retry`, `update:range`.
 
@@ -2569,6 +2570,7 @@ On the block page: [blocks/account/account-activity-history.md](blocks/account/a
 ## States
 
 - Default: ten events over three weeks, the last 30 days selected, with filter, period, refresh, export, preferences, sorting and paging wired.
+- Timeline: `view="timeline"` over 34 events; filling the height, grouped by day in a fading scroll area, the first 20 shown, an outlined Load more at the end of the list for the rest.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
 - Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
@@ -2580,7 +2582,7 @@ On the block page: [blocks/account/account-activity-history.md](blocks/account/a
 
 ## Variants
 
-`Default` (primary) · `Empty` · `NoMatch` · `Loading` · `Error`. Code: [blocks/account/account-activity-history.md](blocks/account/account-activity-history.md), `get_block("account/account-activity-history", { variant })`.
+`Default` (primary) · `Timeline` · `Empty` · `NoMatch` · `Loading` · `Error`. Code: [blocks/account/account-activity-history.md](blocks/account/account-activity-history.md), `get_block("account/account-activity-history", { variant })`.
 
 ---
 
@@ -2588,12 +2590,12 @@ On the block page: [blocks/account/account-activity-history.md](blocks/account/a
 
 # AccountBilling (`account/account-billing`)
 
-> The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods).
+> The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods).
 
 - Surface: app
 - Source: `blocks/account/account-billing/account-billing.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-billing")`
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, CurrencyAmount, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, IconButton, KeyValueList, Link, PageHeader, PageTabs, PaymentBrand, Skeleton, StatusIndicator, Subheader, Table, `TableCellActions`, `TableCellStatus`, Tabs, Tag, Toast, Tooltip, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, Checkbox, CollectionControls, ConfirmDialog, CurrencyAmount, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, KeyValueList, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, SettingsGroup, Skeleton, StatusIndicator, Subheader, Table, `TableCellActions`, `TableCellStatus`, Tabs, Tag, Toast, Tooltip, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-navigation`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2612,31 +2614,33 @@ What the account pays, what it paid and which card it is charged to. An admin ch
 
 - Comparing plans and upgrading: use `account/account-change-plan-drawer`, which this page opens from Change plan.
 - Entering a new card: use `account/account-payment-method-card`.
-- Usage charts and quotas: use a `dashboard` block.
+- What the plan includes and this cycle's usage: use `account/account-usage`, its own page in the organization menu.
+- Usage charts over time: use a `dashboard` block.
 
 ## Building blocks
 
 - A. Page heading — `PageHeader`, `Tooltip`, `IconButton`, `Button` (required)
 - B. Tabs — `PageTabs`, `Tabs` (required)
 - C. Load failure — `Alert` (conditional)
-- D. Subscription plan — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand` (required)
-- E. Upgrade card — `Card`, `Link` (required)
+- D. Plan card — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand`, `Button` (required)
+- E. Upgrade region — `Link`, `Button` (required below the top tier)
 - F. Invoices controls — `Subheader`, `CollectionControls` (required)
 - G. Invoices table — `DataTable`, `TableCellActions`, `TableCellStatus`, `useCollection` (required)
 - H. No invoices and no match — `EmptyState` (conditional)
 - I. Payment information — `StatusIndicator` (required on the Payment methods tab)
 - J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
+- K. Payment drawers — `Drawer`, `SettingsGroup`, `Field`, `Input`, `PaymentCardForm`, `Checkbox`, `Alert` (required on the Payment methods tab)
 - Outcomes — through `toast`
 
 What each part takes: [blocks/account/account-billing.md](blocks/account/account-billing.md).
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when a prop is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when every data prop is left out (and never while `loading` or `error` is set). Pass any of `invoices`, `paymentMethods`, `subscription` or `paymentInformation` and the block is in data mode: nothing else falls back to the sample, a missing plan shows Choose a plan, and a missing `updatedAt` hides the Updated time.
 
-Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`.
+Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`, `saving`, `saveError`, `labels`.
 
-Event: `refresh`, `retry`, `set-default`, `remove`.
+Event: `refresh`, `retry`, `set-default`, `remove`, `change-plan`, `view-usage`, `add-payment-method`, `update-payment-information`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-billing.md](blocks/account/account-billing.md).
 
@@ -2646,6 +2650,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-bil
 - Name the card by brand and last four everywhere: the plan card, the invoices and the methods table.
 - Keep the default card from being removed; ask for another default first by disabling Remove on it.
 - Keep the filter first, the export last but one and preferences last in the controls row.
+- Open Change plan, Add payment method and Update from their events, in a drawer over this page; the block links nowhere. No block ships the add payment method drawer yet: build it as a large `Drawer` with the card fields of `account/account-change-plan-drawer`'s payment card.
 
 ## Don't
 
@@ -2664,16 +2669,17 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 - Icon buttons have names that match their tooltips; each download names its invoice and each row menu names its card.
 - The `PaymentBrand` plate is decorative wherever the brand is written next to it, and named in the methods table.
 - Invoice IDs, card digits and the billing email keep left-to-right direction inside a right-to-left page.
-- `/` focuses the invoices property filter from anywhere on the page, except while typing in a field.
+- On the Invoices tab, `/` focuses the invoices property filter from anywhere on the page, except while typing in a field.
 - The payment methods rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Delete or Backspace opens the remove dialog for a card that is not the default.
 
 ## States
 
-- Default: the Bills tab (`tab` is `bills`) with the Pro plan, the Enterprise upgrade card and twelve monthly invoices, with filter, refresh, export, preferences, sorting and paging wired.
-- Loading: the first load (`loading`); skeletons in the plan card and the invoices table's loading rows.
+- Default: the Plan tab (`tab` is `plan`) with the Pro plan card and its Enterprise upgrade region; the Invoices tab (`tab` is `invoices`) holds twelve monthly invoices, with filter, refresh, export, preferences, sortin…
+- Loading: the first load (`loading`); skeletons in the plan card, and the invoices table's loading rows.
 - Error: the billing data did not load (`error` is set); a danger Alert with the message and Retry.
-- NoInvoices: no invoice yet (`invoices` is `[]`); a flush empty state says when the first one appears.
-- NoMatch: a filter that matches no invoice (`defaultQuery` is Status = Overdue); No matching invoices with Clear filters.
+- NoInvoices: no invoice yet (`invoices` is `[]`), on the Invoices tab; a flush empty state says when the first one appears.
+- NoMatch: a filter that matches no invoice (`defaultQuery` is Status = Overdue), on the Invoices tab; No matching invoices with Clear filters.
+- NoSubscription: data passed with `subscription` `null`; the plan card says so and offers Choose a plan.
 - PaymentMethods: the Payment methods tab (`tab` is `payment-methods`) with payment information and three cards.
 
 ## Related
@@ -2682,7 +2688,7 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 
 ## Variants
 
-`Default` (primary) · `Loading` · `Error` · `NoInvoices` · `NoMatch` · `PaymentMethods`. Code: [blocks/account/account-billing.md](blocks/account/account-billing.md), `get_block("account/account-billing", { variant })`.
+`Default` (primary) · `Loading` · `Error` · `NoInvoices` · `NoSubscription` · `NoMatch` · `PaymentMethods`. Code: [blocks/account/account-billing.md](blocks/account/account-billing.md), `get_block("account/account-billing", { variant })`.
 
 ---
 
@@ -2690,12 +2696,12 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures,…
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the pric…
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-shortcuts`
+- Components: Alert, Button, Card, Checkbox, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -2747,7 +2753,7 @@ What each part takes: [blocks/account/account-change-plan-drawer.md](blocks/acco
 
 The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress`, `ChangePlanDrawerCard` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code) and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
-Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `error`.
+Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `showTrigger`, `error`.
 
 Event: `plan-select`, `upgrade`.
 
@@ -2755,6 +2761,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 
 ## Do
 
+- Guard unsaved entries: while the upgrade checkout drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Disable every field and secondary action while the upgrade submits, and release the lock when it ends, on success and on failure.
 - Show the total and the period it is billed for before the Upgrade button.
 - Close both drawers once the upgrade succeeds.
@@ -2801,14 +2808,14 @@ On the block page: [blocks/account/account-change-plan-drawer.md](blocks/account
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-deployment-settings")`
-- Components: Accordion, Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Item, Kbd, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellActions`, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Item, Kbd, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellActions`, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 build and deployment; deployment settings; deployment defaults; binding policy; deployment policy; environment bindings; rebind environment; shared deployment setting
 
-How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, a URL per version, or Always latest: every build of a resource it uses is deployed automatically, with no manual deploy or rollback and one environment only); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. The page is split into three tabs: Deployment Settings, where an admin manages the settings themselves; Services, where they see which environment publishes with which setting and point two environments at the same setting so one deploy reaches both; and Service defaults, the defaults the next service starts with. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -2826,14 +2833,15 @@ How every deploy in the account routes. A Deployment Setting holds a binding pol
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. What a Deployment Setting is — `Alert` (required)
-- C. New service defaults — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
-- D. All services — `Accordion`, `Input`, `Tag`, `Select`, `Pagination`, `TableCellLink` (required)
-- E. Deployment Settings controls — `CollectionControls` (required)
-- F. Deployment Settings table — `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `DropdownMenu`, `ConfirmDialog`, `EmptyState`, `useCollection` (required)
-- G. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
-- H. Loading and no services — `Skeleton` (conditional)
+- C. Tabs — `Tabs` (required)
+- D. Service defaults tab — `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
+- E. Services tab — `PropertyFilter`, `Tag`, `Select`, `Pagination`, `TableCellLink`, `Card` (required)
+- F. Deployment Settings controls — `CollectionControls` (required)
+- G. Deployment Settings table — `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `DropdownMenu`, `ConfirmDialog`, `EmptyState`, `useCollection` (required)
+- H. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
+- I. Loading and no services — `Skeleton` (conditional)
 - Outcomes — through `toast`
-- I. Shortcut keycap — `Kbd` (optional)
+- J. Shortcut keycap — `Kbd` (optional)
 
 What each part takes: [blocks/account/account-deployment-settings.md](blocks/account/account-deployment-settings.md).
 
@@ -2841,15 +2849,16 @@ What each part takes: [blocks/account/account-deployment-settings.md](blocks/acc
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
 
-Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `loadError`, `saving`, `error`, `pending`, `actionError`.
+Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `saving`, `error`, `loadError`, `pending`, `actionError`, `labels`.
 
-Event: `save`, `discard`, `refresh`, `retry`, `bind`, `create`, `update`, `clone`, `delete`.
+Event: `save`, `discard`, `refresh`, `bind`, `create`, `update`, `clone`, `delete`, `retry`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-deployment-settings.md](blocks/account/account-deployment-settings.md).
 
 ## Do
 
-- Offer only settings whose deployment policy matches the environment's; an environment cannot publish with any other.
+- Guard unsaved entries: while the create and edit drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
+- Offer only settings whose deployment policy fits the environment's (Versioned with Versioned; Single with Single or Always latest), and an Always latest setting only while no other environment uses it.
 - Say when a setting is shared, in the table and on every environment row, and warn when a rebind makes a deploy reach more services.
 - Keep the defaults behind one SaveBar, and say that Default is never changed when Apply to existing is on.
 - Say how many services fall back to Default before a setting is deleted.
@@ -2866,7 +2875,7 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 
 ## Accessibility
 
-- Each section title is an h2 with an anchor; the services accordion trigger is an h3 under it.
+- The three tabs follow the APG tabs pattern (arrow keys move between them); the Service defaults tab announces `Unsaved changes` while the defaults differ from the saved ones.
 - Every environment `Select` is named `Deployment Setting for <service> <environment>`; the default `Select`s and the Switch take their row's title as their name.
 - The services search is named, and a search with no match is announced as a status.
 - The filter is named Filter deployment settings; Refresh and Download CSV are icon buttons with an accessible name and a tooltip; the row menu is named `Actions for <setting>`.
@@ -2878,10 +2887,10 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 ## States
 
 - Default: the `settings`, `services` and `defaults` props (the sample when left out): four services and five settings (Default, one shared by two services, one versioned, one dedicated, one inactive) with defaults, reb…
-- UnsavedChanges: the binding policy default changed (`defaultDraft`); the SaveBar with Discard and Save.
-- Empty: no service yet (`services` is `[]` and `settings` holds only Default); All services shows an EmptyState and the table holds only Default.
+- UnsavedChanges: opens on Service defaults (`tab`) with the binding policy changed (`defaultDraft`); the tab's unsaved dot and the SaveBar with Discard and Save.
+- Empty: no service yet (`services` is `[]` and `settings` holds only Default); the Services tab shows an EmptyState and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
-- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Retry replaces the groups.
+- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Retry replaces the tabs, and a 403 or 404 shows its own `EmptyState`.
 
 ## Related
 
@@ -2902,7 +2911,7 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-announcer`, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, CopyText, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, StatusIndicator, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2927,10 +2936,10 @@ Where an account admin arranges the account's hierarchy. Workspaces sit under gr
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
-- C. Resource tree — `Input`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
-- D. Details panel — `Card`, `Tabs`, `KeyValueList`, `EmptyState`, `Tag` (required)
-- E. Move — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Select` (required)
-- F. Labels — `Dialog`, `Field`, `MultiSelect` (required)
+- C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
+- D. Inspector — `Card`, `CopyText`, `KeyValueList`, `StatusIndicator`, `Tag`, `IconButton`, `Button`, `Avatar` (conditional)
+- E. Move — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Select` (required)
+- F. Labels — `Drawer`, `Field`, `MultiSelect` (required)
 - G. Delete — `ConfirmDialog` (required)
 - H. Empty and failure — `EmptyState`, `Alert` (conditional)
 - Outcomes — through `toast`
@@ -2939,9 +2948,9 @@ What each part takes: [blocks/account/account-hierarchy.md](blocks/account/accou
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
 
-Prop: `resources`, `currentId`, `roleBindings`, `selectedKeys`, `loading`, `error`.
+Prop: `resources`, `currentId`, `roleBindings`, `selectedKeys`, `loading`, `error`, `labels`.
 
 Event: `refresh`, `retry`, `move`, `labels`, `delete`, `undo`.
 
@@ -2970,15 +2979,15 @@ On the block page: [blocks/account/account-hierarchy.md](blocks/account/account-
 - The table is a `treegrid` labelled by the Resources heading.
 - One row is in the tab order.
 - The chevron is pointer-only and hidden from assistive technology; the row's `aria-expanded` is the state.
-- The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar); disabled bulk buttons stay visible so the actions are discoverable.
-- A change of selection announces the details heading through the page announcer (`useAnnouncer`); the heading itself is not a live region.
-- Dialogs trap focus and return it to the button that opened them.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels dialogs, the same as Move and Save labels; Save labels takes it only once a label is chosen.
+- The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar).
+- A change of selection announces the inspector heading through the page announcer (`useAnnouncer`).
+- The drawers and the delete dialog trap focus and return it to the button that opened them.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels drawers, the same as Move and Save labels; Save labels takes it only once a label is chosen.
 
 ## States
 
 - Default: two organizations, three groups and six workspaces (`resources`); the first organization and its first group open, nothing selected, and every action wired.
-- Selected: one workspace selected (`selectedKeys`); bulk actions enabled and the details panel filled.
+- Selected: one workspace selected (`selectedKeys`); the inspector beside the table with its role bindings and where each is set.
 - Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
 - Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
@@ -3002,7 +3011,7 @@ On the block page: [blocks/account/account-hierarchy.md](blocks/account/account-
 - Surface: app
 - Source: `blocks/account/account-mfa-settings/account-mfa-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-mfa-settings")`
-- Components: Alert, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Item, PageHeader, SettingsRow, Switch, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `use-collection`
+- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Item, PageHeader, SettingsRow, Switch, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3088,12 +3097,12 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a `Card` holding a `Wizard` (the step line, the step heading, the step's fields and the Cancel / Pr…
+> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and d…
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-shortcuts`, `utils/focus-invalid`, Wizard
+- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3119,11 +3128,11 @@ The `/signup/onboarding` screen, frame included. A new user has an account but n
 - B. Brand — `Brand` (required)
 - C. Actions — `Button` (required)
 - D. Step card — `Card` (required)
-- E. Steps — `Wizard` (required)
+- E. Progress — `Progress` (required)
 - F. Fields — `Field` (required)
 - G. Text inputs — `Input` (required)
 - H. Group label — `Field.Legend` (required)
-- I. Mark picker — `RadioGroup` with `variant="card"` (required)
+- I. Mark picker — `ColorSwatchPicker` (required)
 - J. Mark — `Avatar` (required)
 - K. Picker hint — `FieldDescription`, `FieldError` (required)
 - L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `PaymentCardForm`, `Separator`, `Link` (required)
@@ -3137,22 +3146,22 @@ The block takes the signed-in account, the plans and the create request's state 
 
 Prop: `account`, `plans`, `defaultValues`, `step`, `loading`, `error`.
 
-Event: `submit`, `cancel`, `update:step`.
+Event: `submit`, `update:step`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-onboarding-form.md](blocks/account/account-onboarding-form.md).
 
 ## Do
 
-- Validate on Next, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Next.
+- Validate on Continue, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Continue.
 - Explain the step under its heading before the fields (what an organization is, that it is created once).
-- Keep every value when the user goes to the previous step; the three steps share one component state.
+- Keep every value when the user goes Back; the three steps share one component state.
 - Hide the wireframe below `lg`; it is decoration (`aria-hidden`).
 
 ## Don't
 
 - Don't toast on this screen; a server failure creating the organization lands in one `Alert` in the card, as on the auth screens.
 - Don't ask for anything the console can ask later.
-- Don't build the step counter, heading or footer by hand; the `Wizard` owns them.
+- Don't swap the bar for a stepper rail: three short steps read as one task, and the bar with `Step 1 of 3` says how far along it is.
 
 ## Copy
 
@@ -3160,10 +3169,11 @@ On the block page: [blocks/account/account-onboarding-form.md](blocks/account/ac
 
 ## Accessibility
 
-- The page `h1` is visually hidden (`Set up your organization`); each step heading is the Wizard's `h2`, and the Wizard moves focus to it on every step change.
-- A Next that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
+- The step heading is the page `h1`; it labels the `form` and takes focus on every step change, so the new step is read out.
+- The `Progress` bar is named `Step 1 of 3` and its value follows the step.
+- Enter in a field submits the form, the same as Continue.
+- A Continue that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
 - The fields sit in a `fieldset` with a hidden legend.
-- The Wizard's `Step 1 of 3` line is a polite live region, so the step change is announced.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
@@ -3197,7 +3207,7 @@ On the block page: [blocks/account/account-onboarding-form.md](blocks/account/ac
 - Surface: app
 - Source: `blocks/account/account-payment-method-card/account-payment-method-card.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-payment-method-card")`
-- Components: Alert, Button, Card, PaymentBrand, PaymentCardForm, `use-escape-to-cancel`
+- Components: Alert, Button, Card, ConfirmDialog, PaymentBrand, PaymentCardForm, `use-escape-to-cancel`, `use-leave-guard`
 - Skills: `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -3224,6 +3234,7 @@ The Payment method card of the Upgrade to Pro drawer. The user needs to confirm 
 - C. Card fields — `PaymentCardForm` (required)
 - D. Notices — `Alert` (required)
 - E. Card brand — `PaymentBrand` (required)
+- F. Unsaved changes — `ConfirmDialog` (required)
 
 What each part takes: [blocks/account/account-payment-method-card.md](blocks/account/account-payment-method-card.md).
 
@@ -3232,6 +3243,10 @@ What each part takes: [blocks/account/account-payment-method-card.md](blocks/acc
 The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code or empty) and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
 
 Prop: `card`, `editing`, `disabled`, `loading`, `error`.
+
+Model: `v-model`, `v-model:dirty`.
+
+While the form is open, the block registers `useLeaveGuard` (`@aziontech/ui/use-leave-guard`): a route change with a changed form opens the unsaved-changes `ConfirmDialog` (Keep editing or Discard). It needs `installLeaveGuard(router)` once in the app; Cancel and Escape close the form without asking.
 
 Event: `submit`.
 
@@ -3283,7 +3298,7 @@ On the block page: [blocks/account/account-payment-method-card.md](blocks/accoun
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-personal-tokens")`
-- Components: Alert, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Select, SettingsGroup, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Textarea, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, Input, Kbd, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Select, SettingsGroup, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Textarea, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3313,16 +3328,17 @@ The Personal tokens page of the account settings. A person creates a token for a
 - F. Load failure — `Alert` (conditional)
 - G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
 - H. Fields — `Field`, `Input`, `Textarea`, `Select`, `DatePickerRoot`, `FieldDescription` (required)
-- I. One-time reveal — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
+- I. One-time reveal — `parts/secret-once.vue` over `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
+- Secret once
 - J. Confirmations and outcomes — `ConfirmDialog` (required)
 
 What each part takes: [blocks/account/account-personal-tokens.md](blocks/account/account-personal-tokens.md).
 
 ## Data
 
-The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
+The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-Prop: `tokens`, `loading`, `error`, `creating`, `now`, `secret`, `defaultText`.
+Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `labels`.
 
 Event: `refresh`, `retry`, `create`, `revoke`, `delete`.
 
@@ -3330,6 +3346,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 ## Do
 
+- Guard unsaved entries: while the Create personal token drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show the secret once, masked by default, with a copy button and a warning that says it will not be shown again.
 - Say the exact expiry date while the person picks the duration.
 - Warn in the Status column a week before a token expires.
@@ -3339,7 +3356,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 - Don't show a secret, or part of one, in the list.
 - Don't let a token be edited or extended; create a new one.
-- Don't offer Delete on a live token; revoke it first.
+- Don't offer Delete on a live token while it can be revoked; revoke it first. Without `revocable`, Delete is the only way to cut access.
 - Don't toast the reveal; the secret belongs in the dialog, where it can be copied.
 
 ## Copy
@@ -3349,7 +3366,7 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 ## Accessibility
 
 - No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`.
-- The `PropertyFilter` (Filter tokens) and every icon-only button carry an `aria-label`; the row menu is named `Actions for <token>`.
+- The `CollectionControls` filter (Filter tokens) and every icon-only button carry an `aria-label`; the row menu is named `Actions for <token>`.
 - The drawer and the dialogs trap focus, are named by their titles and return focus to their trigger; the first invalid field takes focus after Create.
 - The reveal labels the secret field `Token`; the copy result is announced once, by the `CopyButton`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
@@ -3363,6 +3380,8 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- Create failed: `createError` is set while the drawer is open; a danger Alert tops the drawer and the entries stay.
+- ScopedCredentials: `scopeFields` holds Buckets and Permissions (required) and `revocable` is `false`; the drawer adds a Scope group and rows offer Delete only.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related
@@ -3371,7 +3390,7 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 
 ## Variants
 
-`Default` (primary) · `Empty` · `NoMatch` · `Loading` · `Error` · `Created`. Code: [blocks/account/account-personal-tokens.md](blocks/account/account-personal-tokens.md), `get_block("account/account-personal-tokens", { variant })`.
+`Default` (primary) · `Empty` · `NoMatch` · `Loading` · `Error` · `Created` · `ScopedCredentials`. Code: [blocks/account/account-personal-tokens.md](blocks/account/account-personal-tokens.md), `get_block("account/account-personal-tokens", { variant })`.
 
 ---
 
@@ -3384,14 +3403,14 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: Alert, AppHeader, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, PageHeader, SaveBar, SettingsGroup, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
+- Components: Alert, AppHeader, `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Kbd, PageHeader, SaveBar, SettingsGroup, SettingsRow, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 teams; teams and permissions; roles; roles and permissions; permission matrix; access control; rbac; create team
 
-Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create team and Edit team are full pages in the creation frame instead (building block I).
+Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Edit team is a page body too, since editing a resource stays in the console; Create team is a full page in the creation frame instead (building block I).
 
 ## When to use
 
@@ -3414,7 +3433,7 @@ Who can do what in the account. An admin keeps one team per role (Administrators
 - F. Load failure — `Alert` (conditional)
 - G. Members — `Button`, `Avatar`, `IconButton` (EditTeam)
 - H. Delete team and save — `ConfirmDialog`, `Button` (EditTeam)
-- I. Creation frame — `IconButton` (CreateTeam, EditTeam)
+- I. Creation frame — `IconButton` (CreateTeam)
 - J. Permission matrix — `EmptyState` (CreateTeam, EditTeam)
 - Outcomes — through `toast`
 
@@ -3424,10 +3443,10 @@ What each part takes: [blocks/account/account-team-permissions.md](blocks/accoun
 
 The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the sample teams the block renders when `teams` is left out (and never while `loading` or `error` is set). CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
 
-- CreateTeam takes `saving` (the request is in flight) and `error` (set when it failed, so the unsaved-changes guard stays) and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
+- CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-Prop: `teams`, `loading`, `error`.
+Prop: `teams`, `loading`, `error`, `labels`.
 
 Event: `refresh`, `retry`, `row-action`, `delete`.
 
@@ -3464,13 +3483,13 @@ On the block page: [blocks/account/account-team-permissions.md](blocks/account/a
 - The team rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter edits the focused team as the row menu's Edit does, and Delete or Backspace opens the delete di…
 - Create team opens with focus in the Name field.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits Create team from any field, the same as Create.
-- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing.
+- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save; with no changes there is no bar and it does nothing.
 
 ## States
 
 - Default: `teams` holds five teams (one with every permission, one inactive with no members) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, duplicate and delete wired.
 - CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-pe…
-- EditTeam: in the same creation frame, a saved team with three members and six permissions; add and remove members, Discard, Save changes with a success toast, Delete team behind a `ConfirmDialog`.
+- EditTeam: a page body in the console shell, a saved team with three members and six permissions; add and remove members, Discard, Save with a success toast, Delete team behind a `ConfirmDialog`.
 - Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
 - Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
@@ -3485,6 +3504,98 @@ On the block page: [blocks/account/account-team-permissions.md](blocks/account/a
 
 ---
 
+<!-- blocks/account/account-usage.md -->
+
+# AccountUsage (`account/account-usage`)
+
+> The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-pl…
+
+- Surface: app
+- Source: `blocks/account/account-usage/account-usage.vue` in `@aziontech/ui`
+- MCP: `get_block("account/account-usage")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Alert, Button, Card, EmptyState, Item, PageHeader, Progress, SettingsGroup, SettingsRow, Skeleton, Tag, `use-locale`
+- Skills: `azion-ui-states`, `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-microcopy`
+
+## Asked as
+
+usage page; plan usage; plan limits; usage limits; quota usage; near limit; uso do plano; limites do plano
+
+The Usage page of an organization: what its plan includes each month and how much the current billing cycle used, one amount per row. The reader opens it to check whether a limit is close before it is billed past it, and to change the plan when one is. It is its own item in the organization settings menu, beside Billing, and a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the breadcrumbs, the ⌘K palette and the `<main>`.
+
+## When to use
+
+- Use account-usage for the page that lists a plan's monthly limits with this cycle's usage, grouped by product.
+- A sidebar or dashboard card that summarises the same numbers links here for the full list.
+
+## When not to use
+
+- The plan, invoices and payment methods: use `account/account-billing`.
+- Usage charts over time, per product or per resource: use a `dashboard` block.
+- Choosing another plan: use `account/account-change-plan-drawer`.
+
+## Building blocks
+
+- A. Page heading — `PageHeader`, `Tag`, `Button` (required)
+- B. Bands — `SettingsGroup`, `Card`, `Item`, `SettingsRow` (required)
+- C. Usage row — `Progress`, `Tag` (required)
+- D. No plan and no usage — `EmptyState` (conditional)
+- E. First load — `Skeleton`, `Alert` (Loading and Error)
+
+What each part takes: [blocks/account/account-usage.md](blocks/account/account-usage.md).
+
+## Data
+
+The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the page renders when both `limits` and `plan` are left out (and never while `loading` or `error` is set). Pass either one and the page is in data mode: nothing else falls back to the sample, and a missing `plan` reads as no plan.
+
+Prop: `limits`, `plan`, `loading`, `error`, `labels`.
+
+Event: `change-plan`, `retry`.
+
+To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
+
+What each prop and event does, and the go-live code: [blocks/account/account-usage.md](blocks/account/account-usage.md).
+
+## Do
+
+- Keep the numbers the same as the plan usage card in the console sidebar: same amounts, same 80% threshold.
+- Band the limits by the product family the plan lists them under, in its order.
+- Put the rate past the limit in the row description, so the reader sees what crossing it costs.
+
+## Don't
+
+- Don't render a `Sidebar`, `AppHeader`, `Command` palette or `<main>` in the page; `ConsoleLayout` owns them.
+- Don't colour a bar inside the limit `warning` or `danger`; blue means inside the plan.
+- Don't put the usage back on a Billing tab; it is its own page in the settings menu.
+
+## Copy
+
+On the block page: [blocks/account/account-usage.md](blocks/account/account-usage.md).
+
+## Accessibility
+
+- Every bar is a `progressbar` named `<label> used`, with its value; the amount beside it reads "88 GB of 100 GB" to a screen reader.
+- The near-limit state is said in words (the Tag and the share), never by colour alone.
+- The bands are one `section` named Plan limits; each band heading is an h2 with an anchor.
+
+## States
+
+- Default: the Pro plan with six limits in four bands, two near the limit.
+- Loading: `loading`; Skeleton cards in place of the bands.
+- Error: `error`; a danger Alert with Retry in place of the bands.
+- NoSubscription: `plan` is `null`; Choose a plan.
+- Empty: `limits` is `[]`; No usage yet.
+
+## Related
+
+`account/account-billing`, `settings/settings-general`, `account/account-change-plan-drawer`.
+
+## Variants
+
+`Default` (primary) · `Loading` · `Error` · `NoSubscription` · `Empty`. Code: [blocks/account/account-usage.md](blocks/account/account-usage.md), `get_block("account/account-usage", { variant })`.
+
+---
+
 <!-- blocks/account/account-user-profile.md -->
 
 # AccountUserProfile (`account/account-user-profile`)
@@ -3495,7 +3606,7 @@ On the block page: [blocks/account/account-team-permissions.md](blocks/account/a
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, ContributionGraph, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, Link, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, Tabs, Tag, Textarea, ThemeSwitcher, Timeline, Timestamp, ToggleGroup, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: Alert, `janeDoeAvatar`, Avatar, Button, Card, ConfirmDialog, ContributionGraph, CopyButton, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, `TableCellLink`, Tabs, Tag, Textarea, ThemePicker, Timeline, Timestamp, ToggleGroup, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3519,13 +3630,12 @@ One page for an Azion user's profile and every personal setting: their platform 
 ## Building blocks
 
 - A. Header — `Avatar`, `Tag`, `Skeleton` (required)
-- Summary — `KeyValueList`, `StatusIndicator`, `Link`, `Button` (required)
-- Width — one page, two measures
 - B. Tabs — `PageTabs`, `Tabs` (required)
+- Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
 - C. Year filter and metrics — `ToggleGroup`, `StatTileGroup`, `StatTile` (required)
 - D. Contribution graph — `Card`, `ContributionGraph`, `ToggleGroup` (required)
 - E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `EmptyState` (required)
-- F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `Link`, `ThemeSwitcher` (required)
+- F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `ThemePicker` (required)
 - G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
 What each part takes: [blocks/account/account-user-profile.md](blocks/account/account-user-profile.md).
@@ -3534,7 +3644,7 @@ What each part takes: [blocks/account/account-user-profile.md](blocks/account/ac
 
 The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
 
-Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `v-model:active-tab`, `v-model:selected-year`.
+Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 
@@ -3542,8 +3652,8 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 
 ## Do
 
-- Keep the avatar small and the facts short: one line in the strip, one per line in the column.
-- Cap the settings tabs at the form measure; only Overview uses the full width.
+- Keep the avatar small and the facts short: one line under the name.
+- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID with a `CopyButton`, and the sign-in summary in the card below it.
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
@@ -3555,6 +3665,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - Don't fake a save with a timer; persist on `@save`.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
+- Don't put an editable field in the rail; it shows saved values only.
 - Don't place a filter beside or below content it changes, such as a year picker next to the graph that also changes the metrics above it.
 
 ## Copy
@@ -3597,7 +3708,7 @@ On the block page: [blocks/account/account-user-profile.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: Alert, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Kbd, KeyValueList, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`, `use-shortcuts`
+- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Kbd, KeyValueList, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3625,7 +3736,7 @@ Who can sign in to the account, with which role and through which teams. An admi
 - C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
 - D. Teams per person — `MultiSelect`, `Tooltip` (required)
 - E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
-- F. Profile and role dialogs — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `KeyValueList`, `Select` (required)
+- F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 - G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
 - H. Only the owner, no match and load failure — `EmptyState`, `Alert` (conditional)
 - Outcomes — through `toast`
@@ -3636,14 +3747,15 @@ What each part takes: [blocks/account/account-users.md](blocks/account/account-u
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-Prop: `users`, `teams`, `loading`, `error`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`.
+Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`.
 
-Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `remove`.
+Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `deactivate`, `reactivate`, `remove`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-users.md](blocks/account/account-users.md).
 
 ## Do
 
+- Guard unsaved entries: while the Invite user or Edit role drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show pending invitations in the same list, marked Invited, with Resend and Cancel.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
 - Say what stays when a person is removed (their teams and the resources they created).
@@ -3671,7 +3783,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 - The owner's locked controls are disabled and the reason is on the tooltip, not only in color.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the person's profile, and Delete or Backspace opens the remove (or cancel invitation) dialog;…
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Invite user drawer and the Edit role dialog from any field, the same as Send invitation and Save role; both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Invite user drawer and the Edit role drawer from any field, the same as Send invitation and Save role; both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -4132,7 +4244,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-locale`
+- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4204,6 +4316,10 @@ Prop: `invitation`, `loading`, `error`, `homeHref`, `docsHref`, `signInHref`, `t
 
 Event: `accept`.
 
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
+
+Prop / event: `account`, `setupKey`, `recoveryCodes`, `continueHref`, `signInHref`, `verify`, `verified`.
+
 What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 ## Do
@@ -4267,7 +4383,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - Social buttons are `type="button"` so Enter in the email field submits the email, not a provider.
 
 - MFA: the code field is named by its label (`Authentication code`, `Recovery code`), keeps its help text, and shows the reason in its `Field.Error` when rejected; the QR code is an image named after the account, and th…
-- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` named by its heading (`Acme Deploy will be able to`), each scope a `listitem` with…
+- Consent and device authorization: the card body is a `section` named by its `h1` (`aria-labelledby`); the scope list is an `Item.List` in a flush `Card` (`:padded="false"`), named by its heading (`Acme Deploy will be…
 
 ## States
 
@@ -4277,14 +4393,14 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - Submitting: `loading` on the password step; Sign in in flight: the primary `Button` loading, the fieldset disabled, the form `aria-busy`.
 - ProvidersLoading: `providersLoading`; the Login card while the identity providers load; two `Skeleton` bars in a `role="status"` region (`Preparing sign-in providers`) replace Google and GitHub over the `or` divider,…
 - CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt and a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; the app answers with `loading`, and when it ends the card confirms the new link.
-- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; a danger notice under the heading, no action, the password cleared.
+- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; the message on the password field (`invalid`, `Field.Error`), the password cleared and focused, no notic…
 - ServiceUnavailable: `error="service-unavailable"`; 503 on Sign in; a warning notice with Retry, credentials kept.
 - ServerError: `error="server-error"`; 500 on the request; a danger notice with Retry in the card instead of a toast.
 - Timeout: `error="timeout"`; no response; the same notice as the 500 in warning, with Retry, because the request may have gone through.
 - EmailAlreadyRegistered: 409 on Sign up; the same Check your inbox notice as a new address, so the screen reveals nothing.
 - MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI built from `account` and `setupKey` (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot scan, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; the app answers with `loading`, then `error`: `rejected` clears the code, marks the field invalid with the reason and keeps focus, `unreachable` is a warning notice with Retry, a message is a danger notice with Retry. When the app accepts the code it sets `verified` and passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so the recovery path MfaCode offers always has codes behind it. The card decides nothing on its own.
 - MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account. A full code emits `verify` `(event, { code, type })` (`type` is `app` or `recovery`); the app answers with `loading`, then `error` (`rejected` on the field, cleared and focused; `unreachable` a warning notice with Retry; a message a danger notice with Retry) or `verified`, which shows Signed in and locks the card. `account` names the address in the code help and `otherAccountHref` is where Sign in with another account leads.
-- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke (`authorizedAppsHref` links the Authorized apps page; left empty, the sentence names the page as plain text, so pass the route only when the app has one), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
+- OauthConsent: the authorize screen, fed by `client`, `account` and `scopes`. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List` in a flush `Card`, each with a success check, the redirect URL as a link and where to revoke (`authorizedAppsHref` links the Authorized apps page; left empty, the sentence names the page as plain text, so pass the route only when the app has one), then Deny / Allow. Allow emits `allow` `(event, scopes)` and Deny `deny` `(event)`; while the app sets `loading` the pressed answer spins and locks the other. The app records the answer in `result` (`allowed` shows a `success` notice, `denied` an `info` one, and both buttons stay locked) or sets `error`, a danger notice whose Retry sends the same answer again.
 - DeviceAuthorization: device or CLI sign-in, fed by `request`, `account` and `scopes`. The code the terminal printed (`WDJB-MJHT`) in large mono text, the request details in a split `KeyValueList`, the account and the two scopes, Cancel / Confirm, which emit `cancel` and `confirm` `(event, code)`. `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4 that emits `verify` `(event, code)`: `error="rejected"` is the field's reason, cleared and focused; `unreachable` is a warning notice with Retry; when the check ends without an error the card returns to the confirm step and shows the `request` the app passes back. The app records the answer in `result`: `connected` reports `success`, `canceled` `info`.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
@@ -9137,25 +9253,25 @@ On the block page: [blocks/page/page-product.md](blocks/page/page-product.md).
 
 # SettingsApiKey (`settings/settings-api-key`)
 
-> Integration API key management: the reader picks an external provider or integration (such as GitHub, an AI model provider, or an observability service) in a `Select`, pastes a key in a masked `PasswordInput` (never p…
+> Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does.
 
 - Surface: app
 - Source: `blocks/settings/settings-api-key/settings-api-key.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-api-key")`
-- Components: Alert, Button, Card, ConfirmDialog, `FieldError`, Item, PageHeader, PasswordInput, Select, SettingsRow, StatusIndicator, Subheader
-- Skills: `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
+- Components: Alert, Button, Card, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, StatusIndicator, Subheader, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
 
 integration api key; provider api key; external api key; github integration key; github api key; connect third party integration; bring your own key; byok
 
-The place a reader connects an external service or platform integration with an API key — such as GitHub, an AI model provider (bring your own key), an observability tool, or any future third-party integration. They pick a provider, paste the key once, check that it works, and can replace or remove it later. The key is never shown again after it is saved; only its masked tail says which key is in place. The block stores nothing and calls no provider: it emits `save`, `test` and `remove`, and the app's key store does the work (a backend integration store, or TanStack AI's `useByok` for browser-held model keys). It is a page body for `ConsoleLayout`, rendered in the layout's default slot; the same body fits a settings tab.
+The place a reader connects the external services the workspace uses with their own API keys: AI model providers (bring your own key), source control, observability tools, or any other third-party integration. Every supported provider is a row, grouped by what it does, so the reader sees at a glance which ones are connected, which key works and which needs attention. They add a key in a drawer, test, replace or remove it from the row's menu, and never see a key again after it is saved; only its masked tail says which key is in place. The block stores nothing and calls no provider: it emits `save`, `test` and `remove`, and the app's key store does the work (a backend integration store, or TanStack AI's `useByok` for browser-held model keys). It is a page body for `ConsoleLayout`, rendered in the layout's default slot; the same body fits a settings tab.
 
 ## When to use
 
-- Any part of the platform that connects to an external service with a user-supplied API key or token: GitHub integration, AI model providers (BYOK), observability or alerting providers (Datadog, Slack), deployment services, or future third-party integrations.
-- One key per provider, picked from a short list of supported integrations (or a single-item list for a dedicated integration settings page).
-- A settings page or tab where the reader saves, replaces, tests and removes that key.
+- Any part of the platform that connects to external services with user-supplied API keys or tokens: AI model providers (BYOK), GitHub or GitLab, observability or alerting providers, deployment services.
+- One key per provider, from a known list of supported integrations; group them when there are more than a handful.
+- A settings page or tab where the reader adds, tests, replaces and removes those keys.
 
 ## When not to use
 
@@ -9167,42 +9283,43 @@ The place a reader connects an external service or platform integration with an 
 ## Building blocks
 
 - A. Page heading — `PageHeader` (required)
-- B. Key card — `Subheader`, `Card`, `Item`, `SettingsRow`, `Select`, `PasswordInput`, `FieldError`, `StatusIndicator` (required)
-- C. Actions — `Button` (required)
-- D. Failure — `Alert` (Error only)
-- E. Remove confirmation — `ConfirmDialog` (required)
+- B. Provider sections — `Subheader`, `Card`, `Item` (required)
+- C. Provider row — `Item`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
+- D. Key drawer — `Drawer`, `DrawerTitle`, `DrawerDescription`, `Alert`, `Field`, `PasswordInput`, `Button` (required)
+- E. Load failure — `Alert`, `Card`, `EmptyState` (when `loadError` is set)
+- F. Remove confirmation — `ConfirmDialog` (required)
 
 What each part takes: [blocks/settings/settings-api-key.md](blocks/settings/settings-api-key.md).
 
 ## Data
 
-The block takes the providers, the saved keys' masked tails and the request states through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeySavedKey`, `SettingsApiKeySaveValue`, `SettingsApiKeyStatus` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the providers and the saved key the page renders when `providers` and `savedKeys` are left out (`props.savedKeys ?? sampleSavedKeys`: `loading` and `error` here are a save or a test, not a load, so they do not empty the list).
+The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the page renders when `groups` and `savedKeys` are left out (`props.savedKeys ?? sampleSavedKeys`: `loading` and `error` here are a save, not a load, so they do not empty the list).
 
-Prop: `title`, `description`, `providers`, `savedKeys`, `status`, `loading`, `error`, `storageNote`.
+Prop: `title`, `description`, `groups`, `savedKeys`, `loading`, `error`, `loadError`, `labels`, `storageNote`.
 
-Model: `v-model:provider`, `v-model:apiKey`.
+Model: `v-model:editingKey`, `v-model:apiKey`.
 
-Event: `save`, `test`, `remove`.
+Event: `save`, `test`, `remove`, `retry`.
 
-For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the page does not flash `No key saved`, pass `title="Model provider keys"`, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass a one-item `providers` array (`[{ value: 'github', label: 'GitHub' }]`) and a tailored `title` and `description`. Then delete `sample.ts` and its import.
+For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the rows do not flash Add key, pass `title="Model provider keys"` and one group of model providers, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass one group with one provider and a tailored `title` and `description`. Then delete `sample.ts` and its import.
 
 What each prop and event does, and the go-live code: [blocks/settings/settings-api-key.md](blocks/settings/settings-api-key.md).
 
 ## Do
 
-- Keep the key field empty on every visit; show only the masked tail of a saved key.
-- Clear the field once the save succeeds, so the key does not stay in the page.
-- Say where the key is kept in `storageNote`, and make it true for the app (workspace server vs browser).
-- Report the test result in the status row and announce it; put the provider's message in the `Alert`.
+- List every supported provider, connected or not, so the reader sees what they can connect.
+- Show only the masked tail of a saved key, and keep the key field empty every time the drawer opens.
+- Test a key right after it is saved, and keep each key's last result on its row.
+- Say where keys are kept in `storageNote`, and make it true for the app (workspace server vs browser).
 - Ask before removing a key, and name what stops working.
 
 ## Don't
 
 - Don't prefill the key field, put a sample key in a placeholder, or show a key format (`ghp_…`, `sk-…`).
 - Don't store the key, log it or send it anywhere but the app's key store from the `save` handler.
-- Don't test a key automatically on every keystroke; the reader runs Test connection.
+- Don't toast a test failure; it stays on the row of the key it is about.
+- Don't put the row actions on the row as separate buttons; one options menu per saved key keeps the list calm.
 - Don't render a `Sidebar`, `AppHeader` or `<main>` in the page; `ConsoleLayout` owns them.
-- Don't toast a test failure; it stays on the page beside the key it is about.
 
 ## Copy
 
@@ -9210,23 +9327,22 @@ On the block page: [blocks/settings/settings-api-key.md](blocks/settings/setting
 
 ## Accessibility
 
-- No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, the card's `Subheader` is an `h2`.
-- The `form` is named by the page title; the Select trigger and the key field carry `aria-label`s matching their row titles, and the field's description is tied with `aria-describedby`.
-- Focus order: Provider, API key, its reveal toggle, Remove key, Test connection, Save key / Replace key, then the `Alert`'s Enter a new key.
-- An empty submit sets `aria-invalid` on the field, adds the `FieldError` to its `aria-describedby` and moves focus to it.
-- Focus is never lost: Save key / Replace key keeps focus while it spins; after a save or a confirmed removal, focus moves to the API key field.
-- The status row is a `role="status"` region, so test results are announced; the `Alert` is announced when it appears.
-- The `ConfirmDialog` traps focus, is named by its title and returns focus to Remove key.
+- No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, each section's `Subheader` is an `h2`, and each list is named by its section title.
+- Every row control names its provider: `Add OpenAI key`, `OpenAI key options`.
+- Each saved key's status sits in a `role="status"` region, so a test result is announced.
+- The key drawer is named by its title and described by its sentence; the field carries the storage note through `aria-describedby`, and an empty submit sets `aria-invalid`, adds `Enter an API key.` to it and keeps focu…
+- `⌘ Enter` (`Ctrl Enter`) submits the key drawer from its field; the primary button carries `aria-keyshortcuts` while shortcuts are on, and its `Kbd` hint is hidden from screen readers.
+- Focus is never lost: the drawer moves focus to the key field on open; after a save it moves to the row's options button, after a removal to the row's Add key button; the drawer and the confirmation trap focus.
+- The narrow and the wide layouts of a row render the same controls; only one copy is displayed, so a screen reader and the tab order meet each control once.
 
 ## States
 
-- Saved: the default props; GitHub has a saved key, not tested: Saved with its masked tail, Test connection, Remove key and Replace key.
-- Empty: `savedKeys` is `[]`; the status reads No key saved and only Save key shows.
-- Saving: `loading` with a typed replacement key (`v-model:apiKey`), the only way a save starts; every control but Replace key locks and Replace key spins.
-- Testing: `status="running"`; Testing with a spinner, Remove key and the Provider lock, Replace key stays available.
-- Success: `status="success"`; the status reads Connected.
-- Error: `status="error"` with `error`; the status reads Connection failed and the danger `Alert` gives the provider's message with Enter a new key.
-- SaveError: `error` with `status="pending"` and the typed key still in the field (`v-model:apiKey`); the `Alert` says `The key wasn't saved.` with no action; Replace key retries.
+- Saved: the default props; OpenAI and GitHub connected, Anthropic rejected, Datadog not tested, the other providers with Add key.
+- Empty: `savedKeys` is `[]`; every row offers Add key.
+- Saving: `loading` with the Anthropic drawer open (`v-model:editingKey`) and a typed replacement key (`v-model:apiKey`); the field and Cancel lock and Replace key spins.
+- Testing: Datadog's entry has `status="running"`; its row reads Testing with a spinner and Test key is locked in its menu.
+- SaveError: `error` with the Anthropic drawer open and the typed key still in the field; the `Alert` says `The key wasn't saved.` and Replace key retries.
+- NoAccess: `loadError` with status 403; the permission state replaces the sections.
 
 ## Related
 
@@ -9234,7 +9350,7 @@ On the block page: [blocks/settings/settings-api-key.md](blocks/settings/setting
 
 ## Variants
 
-`Saved` (primary) · `Empty` · `Saving` · `Testing` · `Success` · `Error` · `SaveError`. Code: [blocks/settings/settings-api-key.md](blocks/settings/settings-api-key.md), `get_block("settings/settings-api-key", { variant })`.
+`Saved` (primary) · `Empty` · `Saving` · `Testing` · `SaveError` · `NoAccess`. Code: [blocks/settings/settings-api-key.md](blocks/settings/settings-api-key.md), `get_block("settings/settings-api-key", { variant })`.
 
 ---
 
@@ -9248,7 +9364,7 @@ On the block page: [blocks/settings/settings-api-key.md](blocks/settings/setting
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-canned-responses")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, Select, Table, `TableCellActions`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, Select, Table, `TableCellActions`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -9333,7 +9449,7 @@ On the block page: [blocks/settings/settings-canned-responses.md](blocks/setting
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
 - Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table.
+- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.
 - Editing: the drawer open on one response (`editorOpen` with `editingKey`).
 - Saving: the drawer locked while the save runs (`saving`).
@@ -9358,7 +9474,7 @@ On the block page: [blocks/settings/settings-canned-responses.md](blocks/setting
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: Alert, Button, Card, ConfirmDialog, CopyButton, Field, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, Toast, `use-shortcuts`, `use-unsaved-changes`
+- Components: Alert, Button, Card, ConfirmDialog, CopyButton, Field, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, ThemePicker, Toast, `use-color-mode`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -9396,7 +9512,7 @@ What each part takes: [blocks/settings/settings-form.md](blocks/settings/setting
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Profile exposes `confirmLeave()`: while the form holds edits it opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, so the app calls it from its router's leave guard.
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
 
 Prop: `profile`, `defaultDraft`, `loading`, `error`.
 
@@ -9440,7 +9556,7 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 
 ## States
 
-- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset and one sticky Discard and Save footer.
+- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset; the sticky Discard and Save footer mounts on the first edit.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
 - SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
@@ -9458,6 +9574,104 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 ## Variants
 
 `SaveAll` (primary) · `Saving` · `SaveError` · `SavePerGroup` · `SavingOneGroup` · `SavePerCard` · `SavingOneCard` · `Profile` · `ProfileLoading` · `ProfileError`. Code: [blocks/settings/settings-form.md](blocks/settings/settings-form.md), `get_block("settings/settings-form", { variant })`.
+
+---
+
+<!-- blocks/settings/settings-general.md -->
+
+# SettingsGeneral (`settings/settings-general`)
+
+> The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows.
+
+- Surface: app
+- Source: `blocks/settings/settings-general/settings-general.vue` in `@aziontech/ui`
+- MCP: `get_block("settings/settings-general")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Alert, Button, Card, ColorSwatchPicker, ConfirmDialog, CopyText, `FieldError`, Input, InputGroup, Item, Kbd, LanguageSelect, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Tag, ThemePicker, Toast, `use-leave-guard`, `use-shortcuts`
+- Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
+
+## Asked as
+
+organization general settings; general settings page; workspace settings; organization name and id; accent color setting; appearance settings; theme setting with previews; language and region settings
+
+The general settings page of an organization: what it is called, how the console looks for the person reading it, and how times and dates read. The reader opens it to rename the organization, copy its ID, or set its language and region, changes one or two values and saves them as one unit. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the breadcrumbs, the ⌘K palette and the `<main>`.
+
+## When to use
+
+- Use settings-general for the first page of an organization's settings: its name, ID, website and accent colour, the theme, and the language and region.
+- An onboarding step that asks for the same values can reuse its parts; the accent row is a `ColorSwatchPicker` and the theme row a `ThemePicker`.
+
+## When not to use
+
+- The signed-in person's own profile (name, email, password, sign-in): use `settings/settings-form` (Profile) or `account/account-user-profile`.
+- Topics the reader commits one at a time: use `settings/settings-form` (SavePerGroup or SavePerCard).
+- The settings of one resource, with anchored sections: use `edit/edit-resource`.
+- Switching the theme from the account menu: the shell keeps `ThemeSwitcher`, the compact control.
+
+## Building blocks
+
+- A. Page heading — `PageHeader` (required)
+- B. Groups — `SettingsGroup`, `Card`, `Item`, `SettingsRow` (required)
+- C. Organization — `Input`, `FieldError`, `CopyText`, `InputGroup`, `ColorSwatchPicker`, `Tag` (required)
+- D. Appearance — `ThemePicker`, `Switch` (required)
+- E. Language and region — `LanguageSelect`, `Select` (required)
+- F. Save — `SaveBar`, `Button`, `Kbd` (required)
+- G. First load — `Skeleton`, `Alert` (Loading and Error)
+- H. Unsaved changes — `ConfirmDialog` (required)
+
+What each part takes: [blocks/settings/settings-general.md](blocks/settings/settings-general.md).
+
+## Data
+
+The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the page opens on when `settings` is left out. Every visible string, the choice labels included (accent colours, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
+
+Prop: `settings`, `defaultDraft`, `loading`, `error`, `saving`, `saveError`, `theme`, `keyboardShortcuts`, `labels`.
+
+Event: `submit`, `retry`, `discard`.
+
+To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and delete `sample.ts` and its import.
+
+What each prop and event does, and the go-live code: [blocks/settings/settings-general.md](blocks/settings/settings-general.md).
+
+## Do
+
+- Keep preferences that apply immediately (Theme, Keyboard shortcuts) out of Save, and say so in the group hint.
+- Mark a required row with `required` on its `SettingsRow`, which puts `*` after its title.
+- Validate on Save only, show the error at its field and move focus to the first field in error.
+- Pass accent colours that read on both themes, and name every swatch.
+
+## Don't
+
+- Don't render a `Sidebar`, `AppHeader`, `Command` palette or `<main>` in the page; `ConsoleLayout` owns them.
+- Don't use `ThemeSwitcher` on this page; it is the compact control of the account menu.
+- Don't show the Organization ID in an editable field.
+- Don't write your own "Required" word or tag after a title; `required` on the row draws it.
+
+## Copy
+
+On the block page: [blocks/settings/settings-general.md](blocks/settings/settings-general.md).
+
+## Accessibility
+
+- The `form` is named by the page title and uses `novalidate`; the groups share one `fieldset` with a hidden `legend`.
+- Every control has an `aria-label` matching its row title; errors link through `aria-describedby` only while they show.
+- Theme and Accent color are radio groups: one tab stop each, arrow keys move the choice, and each option has a name.
+- The save failure is a `role="alert"` paragraph in the save bar.
+
+## States
+
+- Saved: the saved settings and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
+- Loading: `loading`; Skeleton cards in place of the groups.
+- Error: `error`; a danger Alert with Retry in place of the groups.
+- SaveError: `saveError` with an edited time zone (`defaultDraft`); the reason beside Save, which retries.
+
+## Related
+
+`settings/settings-form`, `account/account-user-profile`.
+
+## Variants
+
+`Saved` (primary) · `Loading` · `Error` · `SaveError`. Code: [blocks/settings/settings-general.md](blocks/settings/settings-general.md), `get_block("settings/settings-general", { variant })`.
 
 ---
 
