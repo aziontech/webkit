@@ -57,7 +57,7 @@
   const componentTag = computed(() => (isLink.value ? 'a' : 'button'))
 
   const ROOT_CLASS =
-    'relative z-1 inline-flex cursor-pointer items-center gap-(--spacing-xs) pointer-coarse:min-h-11 ' +
+    'relative z-1 inline-flex min-w-0 max-w-full cursor-pointer items-center gap-(--spacing-xs) pointer-coarse:min-h-11 ' +
     'rounded-(--shape-button) bg-transparent px-(--spacing-sm) py-(--spacing-xs) ' +
     'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +
@@ -212,10 +212,10 @@
     @click="onClick"
     @keydown="onKeydown"
   >
-    <slot />
+    <span class="min-w-0 truncate"><slot /></span>
     <span
       v-if="!isLink"
-      class="inline-flex transition-[rotate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+      class="inline-flex shrink-0 transition-[rotate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
       aria-hidden="true"
       :data-testid="`${testId}__icon`"
       :data-state="itemOpen ? 'open' : 'closed'"

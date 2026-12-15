@@ -46,6 +46,7 @@ export function useSidebarKeys(
   }
 
   useElementListener(handleEl, 'keydown', (event: globalThis.KeyboardEvent) => onHandleKey(event))
+  useElementListener(handleEl, 'click', tapToExpand)
   useElementListener(handleEl, 'dblclick', () => {
     collapsed.value = true
   })

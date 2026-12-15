@@ -36,6 +36,16 @@
       "name": "HelpInfo",
       "summary": "Page help: `ConsoleLayout.ToolsTrigger` first in `PageHeader`'s `meta` slot puts the `Info` link right after the title, and opens and closes the layout's tools region (`v-model:tools-open`), whose `tools` slot holds the page's `HelpPanel` topic. The trigger carries `aria-expanded` and `aria-controls`; the region's close button and the link both close it.",
       "file": "help-info.vue"
+    },
+    {
+      "name": "SidebarSecondary",
+      "summary": "`navigation-collapsible=\"icon\"` keeps a collapsed rail in the layout as an icon rail (the wordmark becomes the symbol, the account row becomes the avatar that opens the account menu), and the `sidebar-secondary` slot pins a usage card between the navigation and the account row. The slot receives `{ rail, compact }`: in the icon rail the card gives way to one button with the same figure in its tooltip, and in the compact drawer it renders nothing.",
+      "file": "sidebar-secondary.vue"
+    },
+    {
+      "name": "ActivityBar",
+      "summary": "`activity-bar` splits the navigation into two bars: an icon bar that never collapses, with the symbol, one button per group (`id`, `label`, `icon`), the sidebar's toggle and the account, and under the header the sidebar with the open group's rows under the group's name, bound with `v-model:activity-key` and opened on the group of the current row. Only the sidebar collapses, from the toggle, the open group's button or a drag of its edge; any button opens it again. A group with no rows (AI) gets its body from the `activity-panel` slot.",
+      "file": "activity-bar.vue"
     }
   ]
 }

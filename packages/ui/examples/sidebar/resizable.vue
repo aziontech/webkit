@@ -1,5 +1,6 @@
 <script setup>
   import AppLayout from '@aziontech/ui/app-layout'
+  import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
   import Avatar from '@aziontech/ui/avatar'
   import CommandEmpty from '@aziontech/ui/command-empty'
   import CommandGroup from '@aziontech/ui/command-group'
@@ -179,6 +180,7 @@
             <SidebarFooter>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Avatar
+                  :src="alexMorganAvatar"
                   variant="square"
                   size="small"
                   label="AM"

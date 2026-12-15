@@ -62,7 +62,7 @@
           v-if="hasLabel"
           :id="labelId"
           :data-testid="`${testId}__label`"
-          class="px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
+          class="truncate px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
         >
           {{ label }}
         </div>
