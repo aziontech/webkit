@@ -58,5 +58,5 @@
  ],
  "sfcFile": "blocks/detail/detail-deployment-logs/detail-deployment-logs.vue",
  "guidelinesFile": "blocks/detail/detail-deployment-logs/guidelines.md",
- "fileSources": ["sample.ts","deployment-logs-copy.ts"]
+ "fileSources": ["sample.ts","deployment-logs-copy.ts","parts/cloning-wire.vue","parts/create-flow-card.vue","parts/deployment-details-card.vue","parts/deployment-logs-card.vue","parts/deployment-page.vue","parts/deployment-settings-band.vue"]
 }
