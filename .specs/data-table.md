@@ -3,12 +3,12 @@ name: data-table
 category: data
 structure: monolithic
 status: implemented
-spec_version: 28
+spec_version: 29
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: c2269c287cf8aff03d85dcef4559d187fc0aa5e93370a09f3437d5891dff82b7
+checksum: c01ffaf15c773dc756ab6d3d09a089e220d59fa4cd0538a0435796243aa1f7ef
 created: 2026-11-15
 last_updated: 2026-12-15
 ---
@@ -393,7 +393,7 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 
 - Layout: logical utilities only (`start-` / `end-`, `ps-` / `pe-`, `text-start`); frozen columns pin to the inline start and end edges, so `frozen: 'start'` pins to the right under `dir="rtl"`, and the edge fades follow. Sticky offsets of stacked frozen columns are written as `inset-inline-start` / `inset-inline-end`, so two end columns keep their places in both directions; the viewport scroll cue sits on the inline edges too.
 - Icons: the tree chevron mirrors (it points to the inline end when closed); the sort glyph, the reorder grip and the column grip do not mirror.
-- Keyboard: tree rows read `Arrow Right` / `Arrow Left` as inline end / inline start (`logicalArrowKey`), so `Arrow Left` opens a row under `rtl`; reorder keys are vertical and do not change.
+- Keyboard: tree rows read `Arrow Right` / `Arrow Left` as inline end / inline start (`logicalArrowKey`), so `Arrow Left` opens a row under `rtl`; reorder keys are vertical and do not change; the column grip reads `Arrow Left` / `Arrow Right` as inline start / inline end, so `Arrow Left` moves a column toward the right under `rtl`. A column drag works in screen coordinates, so it follows the pointer in both directions.
 - User data: a plain cell keeps `dir="auto"` on its text and aligns it with `text-align: match-parent` (with the `-webkit-` form for Chromium and WebKit), so an English value on a right-to-left page sits on the same edge as its header and, when cut, truncates at the end of the value, not its beginning; an end-aligned column keeps its values on the end edge. Cells render the app's content; `TableCellId` wraps identifiers in `dir="ltr"`, and `TableCellTime` gives its relative time `dir="auto"`, so `2 weeks ago` keeps its order on a right-to-left page.
 
 ## Responsive
@@ -420,7 +420,7 @@ Every example passes `data` + `columns` with per-column `cell-<id>` slots and a 
 - Compact Header — a denser header via `density="compact"` (reduced header-row height, inline padding kept on the column's text), with no toolbar band so the table opens straight onto that header row; justified because the compact header density is a distinct presentation.
 - Selected Row — a pre-selected row (the `var(--bg-selected)` surface + `aria-selected`) seeded through `v-model:selected-keys`, with `select-on-row-click` toggling selection on inert row clicks; justified because the selected-row state and row-click selection are distinct behaviors.
 - Fixed Layout with Column Sizes — every column declares an explicit pixel `width` (fixed layout, columns keep their declared size and scroll horizontally past the surface); justified because explicit column sizing is distinct from the grow-to-fill default.
-- Column Width Floors — the short-content columns declare a `minWidth` floor instead of a fixed `width`: the table measures each one (its header, sort affordance included, and every rendered cell) and pins the column to the larger of the two, so `Status` settles on its header while `Protocol` grows past the floor to fit `HTTP & HTTPS`; justified because the measured floor is the counterpart to explicit `width` and is the only sizing that is right in both directions for a chip column.
+- Column Width Floors — the short-content columns declare a `minWidth` floor instead of a fixed `width`: the table measures each one (its header, sort affordance included, and every rendered cell) and prefers the larger of the two, so `Status` settles on its header while `Protocol` grows past the floor to fit `HTTP & HTTPS`, and in a narrower box each shrinks back to its floor and truncates; justified because the measured floor is the counterpart to explicit `width` and is the only sizing that is right in both directions for a chip column.
 - Resizable Columns — every column resizes by default; dragging a header divider resizes only that column (the others freeze) and the table grows, and `@column-resize` saves the dragged width to localStorage, passed back as the column's `width`, so a reload keeps it; justified because the resize affordance and its persistence are a distinct behavior.
 - Movable Columns — every column but the frozen name sets `movable`, and `@column-move` hands back the new order, shown under the table and passed back through `columns`; justified because moving a column by drag or keyboard is a distinct behavior with its own grip, keys and announcements.
 - Column Lines — every column sets `divided`, so a line rules each column from the header to the last row; justified because a ruled grid is the Column lines preference of a list page's View settings (`useCollection` `columnLines`).

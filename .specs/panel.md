@@ -3,10 +3,10 @@ name: panel
 category: overlay
 structure: composition
 status: implemented
-spec_version: 9
-checksum: 84d4699b9b7eac6f6b7db5d64ff646066ca01b899953e5af2dd42d36e4e45eb4
+spec_version: 10
+checksum: 53073dd639ace256b4e43ec0beb1f8eb53b1451c63ae2de44ac20bfbc49eccea
 created: 2026-05-22
-last_updated: 2026-12-12
+last_updated: 2026-12-15
 ---
 
 # Panel — Component Spec
@@ -22,16 +22,16 @@ The shell inside an overlay: a sized surface with a header for the title and the
 
 ## When NOT to use
 
-- The surface has to open over the page and trap focus → use `dialog`.
-- The surface slides in from a screen edge → use `drawer`.
-- Rich content anchored to a trigger that leaves the page interactive → use `popover`.
-- A card in the page layout, with header, content and footer slots → use `card`.
+- The surface has to open over the page and trap focus: use `dialog`.
+- The surface slides in from a screen edge: use `drawer`.
+- Rich content anchored to a trigger that leaves the page interactive: use `popover`.
+- A card in the page layout, with header, content and footer slots: use `card`.
 
 ## Related
 
-- `dialog` — renders a `Panel` inside `DialogContent`; compose the `Panel*` regions directly in it.
-- `drawer` — renders a `Panel` inside `DrawerContent`; there `PanelBody` scrolls through a `ScrollArea`.
-- `card` — in-page card with header, content and footer slots. `Panel` is the elevated overlay shell, with a large shadow and max-width presets.
+- `dialog`: renders a `Panel` inside `DialogContent`; compose the `Panel*` regions directly in it.
+- `drawer`: renders a `Panel` inside `DrawerContent`; there `PanelBody` scrolls through a `ScrollArea`.
+- `card`: in-page card with header, content and footer slots. `Panel` is the elevated overlay shell, with a large shadow and max-width presets.
 
 ## Best practices
 
@@ -39,7 +39,7 @@ The shell inside an overlay: a sized surface with a header for the title and the
 - Put long content in `PanelBody`. It is the only region that scrolls; the header and footer stay in place.
 - Put the actions straight into `PanelFooter`. It end-aligns them by default (`justify-end`), so a footer needs no wrapper row to push them to the end, and the primary action goes last. A footer with an action at the start gives that action `me-auto`, or passes `class="justify-between"`.
 - `PanelBody` is the dominant block. Its copy defaults to `.text-body-sm` (14px) in `var(--text-default)`, its padding (`var(--spacing-lg)`) is larger than the header and footer block padding (`var(--spacing-md)`), and it is at least `min-h-24` tall, so a one-line body still reads taller than the header and footer bands. The extra height falls after the text. Children with their own text class keep it.
-- `size` caps the max width (`small`, `medium`, `large` map to the `--container-sm` / `--container-xl` / `--container-2xl` tokens). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
+- `size` caps the max width (`small`, `medium`, `large`, `xlarge` map to the `--container-sm` / `--container-xl` / `--container-2xl` / `--container-4xl` tokens; `xlarge` is the fourth step for a dialog that holds a table). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
 - `Panel` has no open state, no dismissal and no focus management. Don't use it alone as a modal.
 
 ## Usage
@@ -107,7 +107,7 @@ Tree-shaking: `@aziontech/ui/panel-root` is the root alone, and `panel-header`, 
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- `data-width` on the root carries the resolved width: `small` | `medium` | `large`, the same with `-md` when `sizeAtMd` is set, or `fluid` when the internal `data-fluid` attribute is passed (Drawer). Tailwind `data-[width=…]:` variants map it to the container tokens; there is no JS class map.
+- `data-width` on the root carries the resolved width: `small` | `medium` | `large` | `xlarge`, the same with `-md` when `sizeAtMd` is set, or `fluid` when the internal `data-fluid` attribute is passed (Drawer). Tailwind `data-[width=…]:` variants map it to the container tokens; there is no JS class map.
 - Responsive: `PanelBody` is the `@container/panel`, so the content of a dialog or a drawer lays out for the panel width. From `sm` up the `PanelFooter` end-aligns its actions. Below `sm` it wraps, stretches its direct children to equal widths (`max-sm:*:flex-1`), never narrower than a child's own content (`max-sm:*:min-w-fit!`, so a button's label and keycap never clip and a row that cannot hold them wraps), and pads the bottom by `env(safe-area-inset-bottom)`. A footer the consumer stacks as a column (`flex-col`) keeps every child at its own height (`max-sm:[&.flex-col]:*:flex-none`), so stacked buttons never collapse below their drawn height. Stacked actions keep DOM order, with the primary action last, at the bottom nearest the thumb, so the screen order is the focus order in every Dialog, Drawer and ConfirmDialog footer.
 
 ## Motion & Animations

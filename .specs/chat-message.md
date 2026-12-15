@@ -4,11 +4,11 @@ category: ai
 structure: composition
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 86efbb482530519bbc1c28ad1c5431a54e5d664f0495ddd5171f4adfa8c9de4d
+checksum: e82b51e63971385ea0e3120b3fa31291de1c1bb50cd713c76e632f1e0ec4c849
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # ChatMessage — Component Spec
@@ -16,7 +16,7 @@ last_updated: 2026-12-11
 ## Purpose
 
 One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the
-content and — once the response is complete — the action row a reader uses on it (copy, the
+content and (once the response is complete) the action row a reader uses on it (copy, the
 a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat, the sources), and on
 the reader's own prompt Copy and Edit. It owns the message lifecycle:
 `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no
@@ -28,7 +28,7 @@ Assistant messages are plain text across the reading column at the prose reading
 filled bubble at the inline end, at most 70 % wide; system
 messages a muted centered line. A user message opens for editing (`v-model:editing`)
 and Send emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on
-hover over the user's bubble). Alignment comes from the enclosing `Conversation`.
+hover, at the start of a user message's action row). Alignment comes from the enclosing `Conversation`.
 
 ## When to use
 
@@ -37,17 +37,17 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
 
 ## When NOT to use
 
-- A generated block outside a conversation (a summary on a page) → `StreamingResponse` alone.
-- A notification or toast about the product → `alert` / `toast`.
-- A comment thread between people → not this component; it carries AI semantics (feedback thumbs, regenerate).
+- A generated block outside a conversation (a summary on a page): `StreamingResponse` alone.
+- A notification or toast about the product: `alert` / `toast`.
+- A comment thread between people: not this component; it carries AI semantics (feedback thumbs, regenerate).
 
 ## Related
 
-- `conversation` — the log that holds messages, sets alignment and announces finished ones.
-- `streaming-response` — the safe Markdown renderer for assistant content.
-- `reasoning`, `sources`, `tool-call`, `artifact-preview` — parts that stack inside an assistant message.
-- `copy-button`, `icon-button` — the actions composed into `ChatMessage.Actions`.
-- `response-loading` — what `pending` renders.
+- `conversation`: the log that holds messages, sets alignment and announces finished ones.
+- `streaming-response`: the safe Markdown renderer for assistant content.
+- `reasoning`, `sources`, `tool-call`, `artifact-preview`: parts that stack inside an assistant message.
+- `copy-button`, `icon-button`: the actions composed into `ChatMessage.Actions`.
+- `response-loading`: what `pending` renders.
 
 ## Best practices
 
@@ -150,7 +150,7 @@ packages/ui/src/components/ai/chat-message/
 | -------------- | -------------------------------------------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `from`         | `'user' \| 'assistant' \| 'system'`                | `'assistant'` | false    | Who wrote the message: the person (`user`), the generative AI assistant, or the product (`system`).                                                        |
 | `author`       | `string`                                           | `''`          | false    | Author name read in the message's accessible name; it is not shown. Empty uses the locale catalog (`You`, `AI assistant`, `System`).                       |
-| `timestamp`    | `string`                                           | `''`          | false    | Time the message was sent, already formatted for display (`10:42`). Added to the accessible name and shown on hover over the user's bubble.                |
+| `timestamp`    | `string`                                           | `''`          | false    | Time the message was sent, already formatted for display (`10:42`). Added to the accessible name; a user message shows it at the start of its action row.  |
 | `status`       | `'pending' \| 'streaming' \| 'success' \| 'error'` | `'success'`   | false    | Lifecycle: `pending` shows the loading text, `streaming` marks the content busy, `success` shows the actions, `error` shows the error line with Try again. |
 | `grouped`      | `boolean`                                          | `false`       | false    | Follows a message by the same author: tightens the gap above it so stacked messages read as one turn.                                                      |
 | `errorMessage` | `string`                                           | `''`          | false    | Error text shown while `status` is `error`. Empty uses the locale catalog.                                                                                 |
@@ -179,34 +179,34 @@ packages/ui/src/components/ai/chat-message/
 ## States
 
 - `data-from` (`user` | `assistant` | `system`), `data-status` (mirrors `status`), `data-alignment` (from the conversation), `data-grouped`.
-- A visually hidden line (`__author`, dropped when `grouped`) reads the accessible name; the user bubble has the time as `title`, wrapped in first-strong isolate marks (U+2068 … U+2069) so `03:02 PM` keeps its order inside a right-to-left page.
+- A visually hidden line (`__author`, dropped when `grouped`) reads the accessible name; a user message with a `timestamp` shows it (`__time`, `aria-hidden`: the accessible name already holds it) at the start of its action row, which shows on hover or focus; the row renders for the time alone when there are no actions.
 - `aria-busy="true"` while `pending` or `streaming`.
-- `pending`: `ResponseLoading` (inline, no delay — the owner decides when a message exists) in place of the content.
+- `pending`: `ResponseLoading` (inline, no delay, the owner decides when a message exists) in place of the content.
 - `error`: the content (whatever streamed) stays; an error line with a danger glyph and a Try again `Button` follows.
 - `success`: the `actions` slot renders (`__actions`, `data-from`).
-- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor` — a filled `--shape-card` panel holding an auto-growing `Textarea` (`__field`, 1 to 12 rows, `Edit your message`) with Cancel (`__cancel`) and Send (`__send`, disabled while the text is empty). The actions are hidden meanwhile; closing returns focus to the control that opened it.
+- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor`, a filled `--shape-card` panel holding an auto-growing `Textarea` (`__field`, 1 to 12 rows, `Edit your message`) with Cancel (`__cancel`) and Send (`__send`, disabled while the text is empty). The actions are hidden meanwhile; closing returns focus to the control that opened it.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ Enter / Ctrl Enter does not send an edit; Save and Cancel do, and `Esc` still cancels.
 
 ## Motion & Animations
 
 | Trigger                                            | Animation / Transition                                            | Token                                          | Reduced-motion fallback         |
 | -------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------- | ------------------------------- |
-| hover or focus on a user message shows its actions | `transition-opacity` on the actions (`opacity-0` → `opacity-100`) | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| hover or focus on a user message shows its actions | `transition-opacity` on the actions (`opacity-0` > `opacity-100`) | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
 
 `ResponseLoading` owns the pulsing dots shown while `pending`, `IconButton` its loading spinner and hover fades.
 
 ## Tokens
 
-| Region              | Token                                                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| user bubble surface | `var(--bg-selected)` (stands apart from `--bg-canvas` and `--bg-surface` in both themes), `var(--shape-card)` (the radius of `PromptInput` and every card), at most 70 % wide |
-| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                     |
-| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                |
-| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                          |
-| error line          | `.text-body-sm`, `var(--danger-foreground)`                                                                                                                                   |
-| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                |
-| grouped message     | `var(--spacing-md)` off the gap above it                                                                                                                                      |
-| action row          | medium ghost `IconButton`s (32 px; 44 px target on a coarse pointer), icons `.text-body-lg` in `var(--text-muted)`, `var(--text-default)` on hover and when pressed; the assistant row starts `var(--spacing-xs)` before the text |
+| Region              | Token                                                                                                                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| user bubble surface | `var(--bg-surface-raised)` (a raised surface that stands apart from `--bg-canvas` in both themes), `var(--text-default)`, `var(--shape-card)` with the inline-end bottom corner square (the tail, toward the speaker), at most 70 % wide |
+| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                                                                                |
+| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-sm)` apart                                                                                                                                                           |
+| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                                     |
+| error line          | `.text-body-sm`, `var(--danger-foreground)`                                                                                                                                                                                              |
+| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                                                                           |
+| grouped message     | `var(--spacing-xs)` off the gap above it                                                                                                                                                                                                 |
+| action row          | medium ghost `IconButton`s (32 px; 44 px target on a coarse pointer), icons `.text-body-lg` in `var(--text-muted)`, `var(--text-default)` on hover and when pressed; the assistant row starts `var(--spacing-xs)` before the text        |
 
 ## Theme gaps
 
@@ -272,7 +272,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources pill), Edit (a prompt's Copy and Edit, the editor and its versions), Pending and streaming, Error with retry, Grouped and system._
+_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources list under the answer), Edit (a prompt's Copy and Edit, the editor and its versions), Pending and streaming, Error with retry, Grouped and system._
 
 ## Constraints — DO NOT
 
