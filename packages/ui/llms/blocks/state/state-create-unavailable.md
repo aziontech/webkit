@@ -5,6 +5,7 @@
 - Surface: app
 - Source: `blocks/state/state-create-unavailable/state-create-unavailable.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-create-unavailable")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), `InputGroupRoot`, [Item](../../components/item.md), [PageHeader](../../components/page-header.md)
 - Skills: `azion-ui-states`, `azion-ui-create-surface`, `azion-ui-microcopy`
 
@@ -34,7 +35,7 @@ The route's own name (`Create resource`), with no actions.
 
 ### B. Frame — `Card` (required)
 
-A flush `Card` holding the explanation and the other way in.
+A flush `Card` holding the explanation and the other way in. It fills the height under the heading (`flex-1`), so the explanation sits centred and the CLI row at its foot.
 
 ### C. Explanation — `EmptyState` (required)
 

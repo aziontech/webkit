@@ -54,14 +54,18 @@
 <template>
   <div
     data-block="state/state-create-unavailable"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader :title="title || copy.title" />
-      <section class="layout-section-start">
-        <Card :padded="false">
+      <section class="layout-section-start flex flex-1 flex-col">
+        <Card
+          :padded="false"
+          class="flex-1"
+        >
           <template #default>
             <EmptyState
+              class="flex-1"
               icon="az az-circle-off"
               :title="emptyTitle || copy.emptyTitle"
               :description="emptyDescription || copy.emptyDescription"

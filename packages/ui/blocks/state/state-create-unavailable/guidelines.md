@@ -22,7 +22,7 @@ The route's own name (`Create resource`), with no actions.
 
 ### B. Frame — `Card` (required)
 
-A flush `Card` holding the explanation and the other way in.
+A flush `Card` holding the explanation and the other way in. It fills the height under the heading (`flex-1`), so the explanation sits centred and the CLI row at its foot.
 
 ### C. Explanation — `EmptyState` (required)
 
