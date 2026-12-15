@@ -11,7 +11,7 @@ const COLUMN_CLASS = /(^|\s)(layout-column[\w-]*|layout-boundary(-inline)?)(\s|$
 const IN_COLUMN_VARIANTS = new Set(['plain', 'fade', 'centered'])
 
 const KNOWN = new Set([
-  'blocks/account/account-deployment-settings/account-deployment-settings.vue DeploymentSaveBar',
+  'blocks/account/account-deployment-settings/account-deployment-settings.vue DeploymentSaveBar'
 ])
 
 function vueFiles(dir) {
