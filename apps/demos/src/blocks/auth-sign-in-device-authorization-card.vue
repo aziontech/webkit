@@ -16,7 +16,7 @@
   import SignedInAs, { type AuthAccount } from './auth-sign-in-signed-in-as.vue'
 
   const CODE_BOX_CLASS =
-    'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)'
+    'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) p-(--spacing-md)'
 
   /** The sign-in request a device or a terminal started. */
   export interface AuthDeviceRequest {
@@ -142,7 +142,7 @@
 </script>
 
 <template>
-  <AuthCard>
+  <AuthCard wide>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       :aria-labelledby="titleId"
@@ -273,7 +273,7 @@
 
         <p
           v-if="!settled"
-          class="flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
+          class="flex flex-wrap items-center justify-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
         >
           {{ copy.codeMismatch }}
           <Button

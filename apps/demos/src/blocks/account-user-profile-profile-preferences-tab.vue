@@ -4,7 +4,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import ThemePicker, { type ThemePickerValue } from '@aziontech/ui/theme-picker'
   import { computed } from 'vue'
 
   import { USER_PROFILE_COPY, type UserProfileCopy } from './account-user-profile.user-profile-copy'
@@ -18,6 +18,7 @@
   const props = withDefaults(defineProps<ProfilePreferencesTabProps>(), { labels: () => ({}) })
 
   const form = defineModel<UserProfilePreferences>('form', { required: true })
+  const theme = defineModel<ThemePickerValue>('theme', { required: true })
 
   const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 </script>
@@ -33,10 +34,12 @@
         <SettingsRow
           :title="copy.theme"
           :description="copy.themeDescription"
-          variant="compact"
+          stackable
         >
-          <ThemeSwitcher
-            v-model="form.theme"
+          <ThemePicker
+            v-model="theme"
+            class="w-full"
+            name="theme"
             :aria-label="copy.theme"
           />
         </SettingsRow>

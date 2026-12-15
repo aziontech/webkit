@@ -13,6 +13,8 @@
     initials: string
     /** The account's email address. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   export interface SignedInAsProps {
@@ -29,13 +31,15 @@
 
 <template>
   <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
-    <h2 class="text-label-md text-(--text-muted)">{{ copy.signedInAs }}</h2>
+    <h2 class="text-label-md text-(--text-default)">{{ copy.signedInAs }}</h2>
     <Item
       variant="outline"
       size="small"
     >
       <Item.Media>
         <Avatar
+          :src="account.avatar"
+          :alt="account.name"
           :label="account.initials"
           size="medium"
         />

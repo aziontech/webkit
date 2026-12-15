@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
+  import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { computed } from 'vue'
 
@@ -25,14 +26,20 @@
     :label="copy.statusGroup"
     :hint="copy.statusHint"
   >
-    <Card>
+    <Card :padded="false">
       <template #default>
-        <Field orientation="horizontal">
-          <Field.Label>
-            <span class="text-label-md">{{ copy.active }}</span>
-          </Field.Label>
-          <Switch v-model="active" />
-        </Field>
+        <Item.List>
+          <SettingsRow
+            :title="copy.active"
+            :description="copy.activeHint"
+            variant="compact"
+          >
+            <Switch
+              v-model="active"
+              :aria-label="copy.active"
+            />
+          </SettingsRow>
+        </Item.List>
       </template>
     </Card>
   </SettingsGroup>

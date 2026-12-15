@@ -22,17 +22,24 @@
   /** One row of the tokens table. */
   export type PersonalTokensRow = PersonalTokensToken & { status: string; expires: string }
 
-  const props = withDefaults(
-    defineProps<{
-      tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
-      paginationProps: CollectionPaginationProps
-      loading: boolean
-      statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<PersonalTokensCopy>
-    }>(),
-    { labels: () => ({}) }
-  )
+  export interface TokensTableProps {
+    /** The table half of the collection. */
+    tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
+    /** The pagination half of the collection. */
+    paginationProps: CollectionPaginationProps
+    /** A request is in flight. */
+    loading: boolean
+    /** The status label and severity of a token. */
+    statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
+    /** Offers Revoke on a live row; false for a credential that can only be deleted. */
+    revocable: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PersonalTokensCopy>
+  }
+
+  const props = withDefaults(defineProps<TokensTableProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     action: [value: DropdownMenuItemValue, row: PersonalTokensRow]
@@ -44,7 +51,7 @@
   const ended = (row: PersonalTokensRow) => row.revoked || props.statusOf(row).severity === 'danger'
 
   const removalOf = (row: PersonalTokensRow): DropdownMenuItemValue =>
-    ended(row) ? 'delete' : 'revoke'
+    props.revocable && !ended(row) ? 'revoke' : 'delete'
 
   const tokensTableEl = ref<TableExposed<PersonalTokensRow> | null>(null)
 
@@ -132,7 +139,7 @@
           >
             <DropdownMenu.Group
               key="dropdown-menu.group-1"
-              v-if="!ended(row)"
+              v-if="revocable && !ended(row)"
             >
               <DropdownMenu.Item
                 value="revoke"

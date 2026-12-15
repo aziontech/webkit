@@ -1,26 +1,26 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import Field from '@aziontech/ui/field'
-  import IconButton from '@aziontech/ui/icon-button'
+  import ConsoleLayout from '@aziontech/ui/console-layout'
+  import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { sampleAccountUsers, sampleEditedTeam } from './account-team-permissions.sample'
-  import { focusById, validateTeam } from './account-team-permissions.team-form'
+  import { validateTeam } from './account-team-permissions.team-form'
   import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from './account-team-permissions.team-permissions-copy'
-  import { useTeamLeaveGuard } from './account-team-permissions.use-team-leave-guard'
-  import TeamFormHeader from './account-team-permissions-team-form-header.vue'
   import TeamLeaveDialog from './account-team-permissions-team-leave-dialog.vue'
+  import TeamMembersGroup from './account-team-permissions-team-members-group.vue'
   import TeamPermissionsField from './account-team-permissions-team-permissions-field.vue'
   import TeamStatusGroup from './account-team-permissions-team-status-group.vue'
 
@@ -28,6 +28,8 @@
   export interface EditTeamUser {
     email: string
     name: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** The saved team the form edits, and the values Save sends. */
@@ -40,21 +42,26 @@
     members: string[]
   }
 
-  const props = withDefaults(
-    defineProps<{
-      /** The saved team; the form opens on it, and a new one after a save resets what Discard returns to. Left out, the sample renders. */
-      team?: EditTeamRecord
-      /** The users of the account the Add member picker lists. Left out, the sample renders. */
-      users?: EditTeamUser[]
-      /** The save is in flight: the form locks and Save spins. */
-      saving?: boolean
-      /** The delete is in flight: Delete team spins; the dialog closes when it ends. */
-      deleting?: boolean
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<TeamPermissionsCopy>
-    }>(),
-    { team: undefined, users: undefined, saving: false, deleting: false, labels: () => ({}) }
-  )
+  export interface EditTeamPageProps {
+    /** The saved team; the form opens on it, and a new one after a save resets what Discard returns to. Left out, the sample renders. */
+    team?: EditTeamRecord
+    /** The users of the account the Add member picker lists. Left out, the sample renders. */
+    users?: EditTeamUser[]
+    /** The save is in flight: the form locks and Save spins. */
+    saving?: boolean
+    /** The delete is in flight: Delete team spins; the dialog closes when it ends. */
+    deleting?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TeamPermissionsCopy>
+  }
+
+  const props = withDefaults(defineProps<EditTeamPageProps>(), {
+    team: undefined,
+    users: undefined,
+    saving: false,
+    deleting: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A valid Save: run the request, then pass the saved team back as `team`. */
@@ -66,12 +73,6 @@
   const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const accountUsers = computed(() => props.users ?? sampleAccountUsers)
-  const userByEmail = (email: string) => accountUsers.value.find((user) => user.email === email)
-  const initials = (name: string): string =>
-    name
-      .split(' ')
-      .map((part) => part[0])
-      .join('')
 
   const saved = computed(() => props.team ?? sampleEditedTeam)
 
@@ -94,36 +95,7 @@
       members: members.value
     })
   const dirty = computed(() => snapshot() !== baseline.value)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => dirty.value,
-    () => !submitting.value
-  )
-
-  const candidate = ref('')
-  const candidateOptions = computed(() =>
-    accountUsers.value
-      .filter((user) => !members.value.includes(user.email))
-      .map((user) => ({ value: user.email, label: user.name, description: user.email }))
-  )
-  const addMember = () => {
-    const user = userByEmail(candidate.value)
-    if (!user) {
-      errors.member = candidate.value.trim() ? copy.value.memberNotFound : copy.value.memberRequired
-      focusById('team-add-member')
-      return
-    }
-    members.value = [...members.value, user.email]
-    candidate.value = ''
-    errors.member = ''
-  }
-  const removeMember = (email: string) => {
-    const index = members.value.indexOf(email)
-    members.value = members.value.filter((item) => item !== email)
-    const next = members.value[Math.min(index, members.value.length - 1)]
-    focusById(next ? `team-member-remove-${next}` : 'team-add-member')
-  }
+  const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const deleteOpen = ref(false)
   const deleting = computed(() => props.deleting)
@@ -160,17 +132,12 @@
 <template>
   <div
     data-block="account/account-team-permissions"
-    ref="pageEl"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
+    class="flex min-h-full flex-col"
   >
-    <TeamFormHeader
-      :page="copy.editTitle"
-      :labels="labels"
+    <ConsoleLayout.Breadcrumb
+      :items="[{ label: copy.title, href: '/settings/teams' }, { label: saved.name }]"
     />
-
-    <main
-      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
-    >
+    <div class="flex min-h-0 flex-1 flex-col">
       <form
         class="flex min-h-0 flex-1 flex-col"
         aria-labelledby="edit-team-title"
@@ -198,117 +165,57 @@
                 :label="copy.general"
                 :hint="copy.generalHint"
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-col gap-(--spacing-lg)">
-                      <Field
+                    <Item.List>
+                      <SettingsRow
+                        :title="copy.name"
                         required
-                        :invalid="!!errors.name"
+                        :description="copy.nameHint"
                       >
-                        <Field.Label for="team-name">{{ copy.name }}</Field.Label>
-                        <Input
-                          id="team-name"
-                          v-model="form.name"
-                          :placeholder="copy.namePlaceholder"
-                          autocomplete="off"
-                          @update:model-value="errors.name = ''"
-                        />
-                        <Field.Description>{{ copy.nameHint }}</Field.Description>
-                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
-                      </Field>
-                      <Field>
-                        <Field.Label for="team-description">{{ copy.teamDescription }}</Field.Label>
+                        <div class="flex w-full flex-col gap-(--spacing-xs)">
+                          <Input
+                            id="team-name"
+                            v-model="form.name"
+                            class="w-full"
+                            :aria-label="copy.name"
+                            :placeholder="copy.namePlaceholder"
+                            autocomplete="off"
+                            required
+                            :invalid="!!errors.name"
+                            :aria-describedby="errors.name ? 'team-name-error' : undefined"
+                            @update:model-value="errors.name = ''"
+                          />
+                          <FieldError
+                            v-if="errors.name"
+                            id="team-name-error"
+                            >{{ errors.name }}</FieldError
+                          >
+                        </div>
+                      </SettingsRow>
+                      <SettingsRow
+                        :title="copy.teamDescription"
+                        :description="copy.descriptionHint"
+                        variant="stacked"
+                      >
                         <Textarea
                           id="team-description"
                           v-model="form.description"
+                          :aria-label="copy.teamDescription"
                           :rows="3"
                         />
-                      </Field>
-                    </div>
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
 
-              <SettingsGroup
-                :label="copy.members"
-                :hint="copy.membersHint(members.length)"
-              >
-                <Card>
-                  <template #default>
-                    <div class="flex flex-col gap-(--spacing-md)">
-                      <Field :invalid="!!errors.member">
-                        <Field.Label for="team-add-member">{{ copy.addMember }}</Field.Label>
-                        <div class="flex flex-wrap items-start gap-(--spacing-xs)">
-                          <div class="min-w-0 grow basis-(--container-3xs)">
-                            <Combobox
-                              id="team-add-member"
-                              v-model="candidate"
-                              :options="candidateOptions"
-                              :allow-custom="false"
-                              :invalid="!!errors.member"
-                              :placeholder="copy.memberPlaceholder"
-                              :empty-title="copy.memberEmpty"
-                              @update:model-value="errors.member = ''"
-                            />
-                          </div>
-                          <Button
-                            type="button"
-                            :label="copy.add"
-                            variant="outline"
-                            size="medium"
-                            icon="az az-plus"
-                            @click="addMember"
-                          />
-                        </div>
-                        <Field.Description>{{ copy.memberHint }}</Field.Description>
-                        <Field.Error v-if="errors.member">{{ errors.member }}</Field.Error>
-                      </Field>
-
-                      <ul
-                        v-if="members.length"
-                        :aria-label="copy.members"
-                        class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
-                      >
-                        <li
-                          v-for="email in members"
-                          :key="email"
-                          class="flex items-center gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) first:border-t-0"
-                        >
-                          <Avatar
-                            :label="initials(userByEmail(email)?.name ?? email)"
-                            size="small"
-                            variant="square"
-                          />
-                          <span class="flex min-w-0 flex-1 flex-col">
-                            <span
-                              data-member-name
-                              class="truncate text-label-sm text-(--text-default)"
-                              >{{ userByEmail(email)?.name ?? email }}</span
-                            >
-                            <span class="truncate text-body-xs text-(--text-muted)">{{
-                              email
-                            }}</span>
-                          </span>
-                          <IconButton
-                            :id="`team-member-remove-${email}`"
-                            icon="az az-x"
-                            variant="ghost"
-                            size="small"
-                            :aria-label="copy.removeMember(userByEmail(email)?.name ?? email)"
-                            @click="removeMember(email)"
-                          />
-                        </li>
-                      </ul>
-                      <p
-                        v-else
-                        class="m-0 rounded-(--shape-control) border border-dashed border-(--border-muted) px-(--spacing-md) py-(--spacing-lg) text-center text-body-sm text-(--text-muted)"
-                      >
-                        {{ copy.noMembers }}
-                      </p>
-                    </div>
-                  </template>
-                </Card>
-              </SettingsGroup>
+              <TeamMembersGroup
+                v-model="members"
+                v-model:error="errors.member"
+                :users="accountUsers"
+                :labels="labels"
+              />
 
               <TeamPermissionsField
                 v-model="selected"
@@ -325,21 +232,24 @@
                 :label="copy.deleteTitle"
                 :hint="copy.deleteHint"
               >
-                <Card>
+                <Card :padded="false">
                   <template #default>
-                    <div class="flex flex-wrap items-center justify-between gap-(--spacing-md)">
-                      <p class="m-0 text-body-sm text-(--text-default)">
-                        {{ copy.deleteWarning }}
-                      </p>
-                      <Button
-                        type="button"
-                        :label="copy.deleteConfirm"
-                        variant="danger"
-                        size="medium"
-                        icon="az az-trash"
-                        @click="deleteOpen = true"
-                      />
-                    </div>
+                    <Item.List>
+                      <SettingsRow
+                        :title="copy.deleteRowTitle"
+                        :description="copy.deleteWarning"
+                        variant="compact"
+                      >
+                        <Button
+                          type="button"
+                          :label="copy.deleteConfirm"
+                          variant="danger"
+                          size="medium"
+                          icon="az az-trash"
+                          @click="deleteOpen = true"
+                        />
+                      </SettingsRow>
+                    </Item.List>
                   </template>
                 </Card>
               </SettingsGroup>
@@ -347,52 +257,47 @@
           </div>
         </div>
 
-        <SaveBar
-          variant="centered"
-          shortcut="meta+s"
-          @save="onSaveShortcut"
+        <Transition
+          enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+          enter-from-class="translate-y-2 opacity-0"
+          leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+          leave-to-class="translate-y-2 opacity-0"
         >
-          <template v-if="dirty">{{ copy.unsavedChanges }}</template>
-          <template #actions>
-            <Button
-              key="discard"
-              v-if="dirty"
-              type="button"
-              :label="copy.discard"
-              variant="outline"
-              size="medium"
-              :disabled="submitting"
-              @click="discard"
-            />
-            <Button
-              key="back"
-              v-else
-              type="button"
-              :label="copy.backToList"
-              variant="outline"
-              size="medium"
-              href="/settings/teams"
-            />
-            <Button
-              variant="primary"
-              size="medium"
-              type="submit"
-              :disabled="!dirty"
-              :loading="submitting"
-              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-            >
-              {{ copy.saveChanges }}
-              <Kbd
-                meta
-                size="small"
-                aria-hidden="true"
-                >S</Kbd
+          <SaveBar
+            v-if="dirty || submitting"
+            shortcut="meta+s"
+            @save="onSaveShortcut"
+          >
+            {{ copy.unsavedChanges }}
+            <template #actions>
+              <Button
+                type="button"
+                :label="copy.discard"
+                variant="outline"
+                size="medium"
+                :disabled="submitting"
+                @click="discard"
+              />
+              <Button
+                variant="primary"
+                size="medium"
+                type="submit"
+                :loading="submitting"
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
-            </Button>
-          </template>
-        </SaveBar>
+                {{ copy.save }}
+                <Kbd
+                  meta
+                  size="small"
+                  aria-hidden="true"
+                  >S</Kbd
+                >
+              </Button>
+            </template>
+          </SaveBar>
+        </Transition>
       </form>
-    </main>
+    </div>
 
     <ConfirmDialog
       v-model:open="deleteOpen"

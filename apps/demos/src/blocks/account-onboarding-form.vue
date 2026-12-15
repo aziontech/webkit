@@ -4,19 +4,26 @@
   import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
   import { type PlanFeatureListItem } from '@aziontech/ui/plan-feature-list'
-  import RadioGroup from '@aziontech/ui/radio-group-root'
-  import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import Progress from '@aziontech/ui/progress'
+  import { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import Wizard from '@aziontech/ui/wizard'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
-  import { accentColorsOf, blankAddress, blankCard } from './account-onboarding-form.onboarding-form-data'
+  import {
+    accentColorsOf,
+    blankAddress,
+    blankCard,
+    onboardingStepsOf
+  } from './account-onboarding-form.onboarding-form-data'
   import { sampleAccount, samplePlans } from './account-onboarding-form.sample'
+  import { useCardHeight } from './account-onboarding-form.use-card-height'
+  import { useCreateOutcome } from './account-onboarding-form.use-create-outcome'
   import OrganizationPreview from './account-onboarding-form-organization-preview.vue'
   import OrganizationStep from './account-onboarding-form-organization-step.vue'
+  import PlanStep from './account-onboarding-form-plan-step.vue'
   import ProfileStep from './account-onboarding-form-profile-step.vue'
   import UpgradeDrawer from './account-onboarding-form-upgrade-drawer.vue'
   import type { OnboardingFormCard } from './account-onboarding-form-upgrade-payment-card.vue'
@@ -76,6 +83,8 @@
   export interface OnboardingFormAccount {
     /** Sign-in address, shown in the wireframe and used when no full name is typed. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The account address the upgrade drawer reuses by default. */
     address: OnboardingFormAddress
     /** Last four digits of the card on file. */
@@ -143,8 +152,7 @@
   })
 
   const emit = defineEmits<{
-    submit: [event: MouseEvent, values: OnboardingFormValues]
-    cancel: [event: MouseEvent]
+    submit: [event: Event, values: OnboardingFormValues]
   }>()
 
   const step = defineModel<number>('step', { default: 0 })
@@ -205,9 +213,28 @@
     if (!isOpen) pendingPlanId.value = ''
   }
 
+  const steps = computed(() => onboardingStepsOf(copy.value))
+  const current = computed(() => steps.value[step.value] ?? steps.value[0])
+  const lastStep = computed(() => step.value === steps.value.length - 1)
+  const titleId = useId()
+  const { enterFrom } = useEnterFrom(
+    () => steps.value.map((item) => item.id),
+    () => current.value.id
+  )
+  const titleEl = ref<HTMLElement | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(formEl)
+
+  const goTo = async (next: number) => {
+    step.value = next
+    await nextTick()
+    titleEl.value?.focus()
+  }
+
   const confirmUpgrade = () => {
     plan.value = pendingPlanId.value
     onOpenChange(false)
+    if (!lastStep.value) void goTo(step.value + 1)
   }
 
   const usage = ref<string | undefined>(props.defaultValues.usage)
@@ -217,7 +244,7 @@
   const creating = computed(() => props.loading)
   const outcome = ref('')
 
-  const createOrganization = (event: MouseEvent) => {
+  const createOrganization = (event: Event) => {
     if (creating.value) return
     profileSubmitted.value = true
     outcome.value = ''
@@ -236,60 +263,35 @@
     })
   }
 
-  const wizardEl = ref<HTMLElement | null>(null)
-  const FIRST_FIELD = 'input:not([type=hidden]):not([disabled]), textarea:not([disabled])'
+  const stepValid = (position: number) => {
+    organizationSubmitted.value ||= position === 0
+    planSubmitted.value ||= position === 1
+    if (position === 0) return Boolean(fullName.value.trim() && organizationName.value.trim())
+    return position !== 1 || Boolean(plan.value)
+  }
 
-  onMounted(() => {
-    if (props.error) outcome.value = 'failed'
-    if (!props.autofocus) return
-    void nextTick(() => {
-      const fields = [...(wizardEl.value?.querySelectorAll<HTMLElement>(FIRST_FIELD) ?? [])]
-      fields.find((field) => field.getClientRects().length > 0)?.focus()
-    })
+  const onSubmit = (event: Event) => {
+    if (creating.value) return
+    if (!stepValid(step.value)) {
+      void focusFirstInvalid(formEl.value)
+      return
+    }
+    if (lastStep.value) createOrganization(event)
+    else void goTo(step.value + 1)
+  }
+
+  const back = () => {
+    if (creating.value || step.value === 0) return
+    void goTo(step.value - 1)
+  }
+
+  useCreateOutcome({
+    outcome,
+    error: () => props.error,
+    loading: () => props.loading,
+    autofocus: () => props.autofocus,
+    formEl
   })
-
-  watch(
-    () => props.error,
-    (next) => {
-      if (next && !props.loading) outcome.value = 'failed'
-    }
-  )
-
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (!before || now) return
-      outcome.value = props.error ? 'failed' : 'created'
-    }
-  )
-
-  const onNext = (event: MouseEvent, position: number) => {
-    if (position === 0) {
-      organizationSubmitted.value = true
-      if (!fullName.value.trim() || !organizationName.value.trim()) event.preventDefault()
-    }
-    if (position === 1) {
-      planSubmitted.value = true
-      if (!plan.value) event.preventDefault()
-    }
-    if (event.defaultPrevented) void focusFirstInvalid(wizardEl.value)
-  }
-
-  const startOver = (event: MouseEvent) => {
-    fullName.value = ''
-    organizationName.value = ''
-    accent.value = 'orange'
-    organizationSubmitted.value = false
-    plan.value = undefined
-    planSubmitted.value = false
-    usage.value = undefined
-    role.value = undefined
-    session.value = false
-    profileSubmitted.value = false
-    outcome.value = ''
-    step.value = 0
-    emit('cancel', event)
-  }
 </script>
 
 <template>
@@ -333,135 +335,142 @@
             :padded="false"
             class="w-full"
           >
-            <template #default>
+            <Progress
+              :value="step + 1"
+              :max="steps.length"
+              size="small"
+              class="shrink-0"
+              :aria-label="copy.stepOf(step + 1, steps.length)"
+            />
+
+            <div class="p-(--spacing-md)">
               <div
-                ref="wizardEl"
-                class="p-(--spacing-md) [--wizard-footer-background:var(--bg-surface)]"
+                :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
+                :data-resizing="resizing || null"
+                class="transition-[height] duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
+                @transitionend.self="onTransitionend"
               >
-                <h1 class="sr-only">{{ copy.heading }}</h1>
-                <Wizard
-                  v-model="step"
-                  :aria-label="copy.heading"
-                  :submit-label="copy.createOrganization"
-                  :loading="creating"
-                  @next="onNext"
-                  @submit="createOrganization"
-                  @cancel="startOver"
+                <form
+                  ref="formEl"
+                  class="flex flex-col gap-(--spacing-lg)"
+                  :aria-labelledby="titleId"
+                  novalidate
+                  @submit.prevent="onSubmit"
                 >
-                  <Wizard.Step
-                    :title="copy.organizationStepTitle"
-                    :description="copy.organizationStepDescription"
+                  <header class="flex flex-col gap-(--spacing-xs)">
+                    <div class="flex flex-col gap-(--spacing-2xs)">
+                      <p class="text-label-sm text-(--text-muted)">
+                        {{ copy.stepOf(step + 1, steps.length) }}
+                      </p>
+                      <h1
+                        :id="titleId"
+                        ref="titleEl"
+                        tabindex="-1"
+                        class="text-heading-sm text-(--text-default) focus:outline-none"
+                      >
+                        {{ current.title }}
+                      </h1>
+                    </div>
+                    <p class="text-body-sm text-(--text-muted)">{{ current.description }}</p>
+                  </header>
+
+                  <div
+                    :key="current.id"
+                    :data-enter-from="enterFrom ?? undefined"
+                    class="flex flex-col gap-(--spacing-lg) data-[enter-from=end]:animate-content-enter-from-end data-[enter-from=start]:animate-content-enter-from-start motion-reduce:animate-none"
                   >
                     <OrganizationStep
+                      v-if="current.id === 'organization'"
                       v-model:full-name="fullName"
                       v-model:organization-name="organizationName"
                       v-model:accent="accent"
                       :submitted="organizationSubmitted"
-                      :preview-name="previewName"
                       :labels="labels"
                     />
-                  </Wizard.Step>
-                  <Wizard.Step
-                    :title="copy.planStepTitle"
-                    :description="copy.planStepDescription"
-                  >
-                    <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-                      <legend class="sr-only">{{ copy.planStepTitle }}</legend>
-
-                      <div>
-                        <div class="flex flex-col gap-(--spacing-xs)">
-                          <RadioGroup
-                            :model-value="pendingPlanId || plan"
-                            variant="card"
-                            orientation="horizontal"
-                            :options="plans"
-                            :aria-label="copy.planLabel"
-                            @update:model-value="selectPlan"
-                          >
-                            <template #tag="{ option }">
-                              <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-                                <Tag
-                                  :label="option.name"
-                                  :variant="option.variant"
-                                  :severity="option.severity"
-                                  size="small"
-                                />
-                                <span
-                                  dir="auto"
-                                  class="text-label-sm text-(--text-muted)"
-                                >
-                                  {{ option.price }}
-                                </span>
-                              </div>
-                            </template>
-                          </RadioGroup>
-
-                          <FieldError v-if="planSubmitted && !plan">{{
-                            copy.planRequired
-                          }}</FieldError>
-
-                          <UpgradeDrawer
-                            v-model:period="period"
-                            v-model:card="card"
-                            v-model:editing="editing"
-                            v-model:address="address"
-                            :open="upgradeOpen"
-                            :upgrade="upgrade"
-                            :labels="labels"
-                            @update:open="onOpenChange"
-                            @confirm="confirmUpgrade"
+                    <PlanStep
+                      v-else-if="current.id === 'plan'"
+                      :plans="plans"
+                      :selected="pendingPlanId || plan"
+                      :invalid="planSubmitted && !plan"
+                      :labels="labels"
+                      @select="selectPlan"
+                    />
+                    <template v-else>
+                      <Alert
+                        v-if="outcome === 'failed'"
+                        key="failed"
+                        severity="danger"
+                        size="small"
+                        :label="error"
+                      >
+                        <template #actions>
+                          <Button
+                            :label="copy.retry"
+                            variant="secondary"
+                            size="small"
+                            @click="createOrganization"
                           />
-                        </div>
-                      </div>
-                    </fieldset>
-                  </Wizard.Step>
-                  <Wizard.Step
-                    :title="copy.profileStepTitle"
-                    :description="copy.profileStepDescription"
-                  >
-                    <Alert
-                      v-if="outcome === 'failed'"
-                      key="failed"
-                      severity="danger"
-                      size="small"
-                      :label="error"
-                    >
-                      <template #actions>
-                        <Button
-                          :label="copy.retry"
-                          variant="secondary"
-                          size="small"
-                          @click="createOrganization"
-                        />
-                      </template>
-                    </Alert>
-                    <Alert
-                      v-else-if="outcome === 'created'"
-                      key="created"
-                      severity="success"
-                      size="small"
-                      :label="copy.created"
-                    />
+                        </template>
+                      </Alert>
+                      <Alert
+                        v-else-if="outcome === 'created'"
+                        key="created"
+                        severity="success"
+                        size="small"
+                        :label="copy.created"
+                      />
 
-                    <ProfileStep
-                      v-model:usage="usage"
-                      v-model:role="role"
-                      v-model:session="session"
-                      :submitted="profileSubmitted"
-                      :creating="creating"
-                      :labels="labels"
+                      <ProfileStep
+                        v-model:usage="usage"
+                        v-model:role="role"
+                        v-model:session="session"
+                        :submitted="profileSubmitted"
+                        :creating="creating"
+                        :labels="labels"
+                      />
+                    </template>
+                  </div>
+
+                  <div class="flex items-center gap-(--spacing-sm)">
+                    <Button
+                      v-if="step > 0"
+                      :label="copy.back"
+                      variant="outline"
+                      size="large"
+                      :disabled="creating"
+                      @click="back"
                     />
-                  </Wizard.Step>
-                </Wizard>
+                    <Button
+                      :label="lastStep ? copy.createOrganization : copy.continue"
+                      size="large"
+                      type="submit"
+                      class="flex-1"
+                      :loading="creating"
+                    />
+                  </div>
+                </form>
               </div>
-            </template>
+            </div>
           </Card>
+
+          <UpgradeDrawer
+            v-model:period="period"
+            v-model:card="card"
+            v-model:editing="editing"
+            v-model:address="address"
+            :open="upgradeOpen"
+            :upgrade="upgrade"
+            :labels="labels"
+            @update:open="onOpenChange"
+            @confirm="confirmUpgrade"
+          />
         </div>
 
         <OrganizationPreview
           :preview-name="previewName"
           :owner-name="ownerName"
           :email="email"
+          :avatar="account.avatar"
           :accent-colors="accentColors"
           :labels="labels"
         />

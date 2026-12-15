@@ -7,6 +7,10 @@ export const PERSONAL_TOKENS_COPY = {
   createToken: 'Create personal token',
   filterAriaLabel: 'Filter tokens',
   retry: 'Retry',
+  permissionTitle: "You can't view tokens",
+  permissionDescription: 'Ask an account owner for access to personal tokens.',
+  notFoundTitle: 'Account not found',
+  notFoundDescription: 'This account no longer exists or you followed an old link.',
   emptyTitle: 'No personal tokens yet',
   emptyDescription: 'Create a token to call the API from a script, a CI job or the CLI.',
 
@@ -66,6 +70,10 @@ export const PERSONAL_TOKENS_COPY = {
   nameTaken: 'A token with this name already exists. Use another name.',
   expiresAtRequired: 'Pick the date and time the token expires.',
   expiresAtPast: 'Pick a date and time in the future.',
+  createFailed: "The token wasn't created.",
+  scope: 'Scope',
+  scopeHint: 'What it can reach. Leave out what it does not need.',
+  scopeRequired: (field: string) => `Choose at least one option in ${field}.`,
 
   secretTitle: 'Copy your new token',
   secretReady: (name: string) => `“${name}” is ready. This is the only time the token is shown.`,

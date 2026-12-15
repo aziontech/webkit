@@ -5,17 +5,25 @@
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { accountInitials } from './onboarding-form.onboarding-form-data'
 
-  const props = withDefaults(
-    defineProps<{
-      previewName: string
-      ownerName: string
-      email: string
-      accentColors: string[]
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<OnboardingFormCopy>
-    }>(),
-    { labels: () => ({}) }
-  )
+  export interface OrganizationPreviewProps {
+    /** The organization name, or the placeholder. */
+    previewName: string
+    /** The person's full name. */
+    ownerName: string
+    /** The sign-in address. */
+    email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
+    /** The three colors of the organization mark. */
+    accentColors: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<OnboardingFormCopy>
+  }
+
+  const props = withDefaults(defineProps<OrganizationPreviewProps>(), {
+    avatar: '',
+    labels: () => ({})
+  })
 
   const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
@@ -143,6 +151,8 @@
               class="mt-auto flex min-w-0 shrink-0 items-center gap-(--spacing-xs) border-t-(length:--border-width-default) border-(--border-muted) pt-(--spacing-md)"
             >
               <Avatar
+                :src="avatar"
+                :alt="ownerName || email.split('@')[0]"
                 :label="accountInitials(ownerName || email)"
                 size="medium"
                 variant="square"

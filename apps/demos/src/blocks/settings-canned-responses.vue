@@ -15,6 +15,11 @@
     type PropertyFilterQuery,
     useCollection
   } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './settings-canned-responses.canned-responses-copy'
@@ -81,8 +86,8 @@
     placeholders?: CannedResponsesPlaceholder[]
     /** A request is in flight: with no responses it is the first load, with responses a refresh. */
     loading?: boolean
-    /** Why the responses could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the responses could not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The save request is in flight; the drawer's fields lock and Save response spins. */
     saving?: boolean
     /** Why the last save failed; a danger alert at the top of the drawer, the values kept. */
@@ -203,8 +208,23 @@
     pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] }
   })
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const blockedState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: copy.value.permissionTitle,
+          description: copy.value.permissionDescription
+        }
+      : {
+          icon: 'az az-search',
+          title: copy.value.notFoundTitle,
+          description: copy.value.notFoundDescription
+        }
+  )
   const firstUse = computed(() => !props.loading && !loadFailed.value && status.value === 'empty')
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const editing = computed(() =>
@@ -260,9 +280,10 @@
   <ConfigProvider
     data-block="settings/settings-canned-responses"
     :now="clock"
+    class="flex flex-1 flex-col"
   >
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           :title="copy.title"
           :description="copy.description"
@@ -281,7 +302,7 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <header
             v-if="!loadFailed && !firstUse"
             class="flex flex-wrap items-start gap-(--layout-group-gap)"
@@ -309,21 +330,42 @@
           </header>
 
           <Alert
-            v-if="loadFailed"
+            v-if="loadFailed && errorKind === 'generic'"
             severity="danger"
-            :label="error"
+            :label="resourceErrorMessage(error)"
             :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
           <Card
-            key="card-empty"
-            v-else-if="firstUse"
+            v-else-if="loadFailed"
+            key="card-blocked"
             :padded="false"
+            class="flex-1"
+            data-testid="settings-canned-responses__blocked"
+            :data-type="errorKind"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
+                :icon="blockedState.icon"
+                :title="blockedState.title"
+                :description="blockedState.description"
+              />
+            </template>
+          </Card>
+
+          <Card
+            key="card-empty"
+            v-else-if="firstUse"
+            :padded="false"
+            class="flex-1"
+          >
+            <template #default>
+              <EmptyState
+                size="medium"
+                class="flex-1"
                 icon="az az-reply"
                 :title="copy.emptyTitle"
                 :description="copy.emptyDescription"
@@ -344,6 +386,8 @@
           <ResponsesTable
             key="card-table"
             v-else
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
@@ -370,7 +414,8 @@
 
       <ConfirmDialog
         v-model:open="removeOpen"
-        :title="copy.deleteDialogTitle"
+        variant="danger"
+        :title="copy.deleteDialogTitle(pending?.title ?? '')"
         :description="copy.deleteDialogDescription(pending?.title ?? '')"
         :confirm-label="copy.deleteResponse"
         size="small"

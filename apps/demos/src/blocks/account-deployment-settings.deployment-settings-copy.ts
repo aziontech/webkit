@@ -9,7 +9,12 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   documentationLabel: 'Documentation (opens in a new tab)',
   createSetting: 'Create deployment setting',
   infoAlert:
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.',
+    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. ' +
+    'A Versioned environment takes a Versioned setting; a Single one takes a Single or an Always latest setting, ' +
+    'and an Always latest setting serves one environment only.',
+  tabSettings: 'Deployment Settings',
+  tabServices: 'Services',
+  tabDefaults: 'Service defaults',
   servicesCount: services,
 
   bindingStrict: 'Strict',
@@ -22,6 +27,9 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   deploymentVersioned: 'Versioned',
   deploymentVersionedDescription:
     'Each version keeps its own URL, so several are reachable at once.',
+  deploymentLatest: 'Always latest',
+  deploymentLatestDescription:
+    'Every build of a resource it uses is deployed automatically. No manual deploy or rollback, and it serves one environment.',
   typeSystem: 'System',
   typeCustom: 'Custom',
   reachShared: 'Shared',
@@ -37,7 +45,7 @@ export const DEPLOYMENT_SETTINGS_COPY = {
     `${count} ${count === 1 ? 'setting now uses' : 'settings now use'} the ${binding} binding policy. Default is never changed.`,
   defaultsSavedDescription: 'The next service is created with them. Existing settings keep theirs.',
   rebound: (service: string, environment: string, setting: string) =>
-    `${service} · ${environment} now publishes with ${setting}.`,
+    `${service} in ${environment} now publishes with ${setting}.`,
   reboundSharedDescription: (setting: string, count: number) =>
     `A deploy into ${setting} reaches ${services(count)}.`,
   reboundDescription: 'It reaches this service only.',
@@ -45,12 +53,16 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   settingSavedDescription: 'Environments that publish with it use the change on their next deploy.',
   settingCreated: (name: string) => `${name} created.`,
   settingCreatedDescription:
-    'Point an environment at it under All services to start publishing with it.',
+    'Point an environment at it on the Services tab to start publishing with it.',
   settingCloned: (name: string, source: string) => `${name} created from ${source}.`,
   settingClonedDescription: 'The copy has the same policies and no environment yet.',
   settingDeleted: (name: string) => `${name} deleted.`,
   actionFailed: (name: string) => `The change to ${name} wasn't saved.`,
-  loadFailed: "The deployment settings couldn't be loaded.",
+  loadFailed: "The deployment settings didn't load.",
+  permissionTitle: "You can't view deployment settings",
+  permissionDescription: 'Ask an account owner for access to the deployment defaults.',
+  notFoundTitle: 'Account not found',
+  notFoundDescription: 'This account no longer exists or you followed an old link.',
   deleteTitle: 'Delete deployment setting',
   deleteUnusedDescription: (name: string) =>
     `${name} is deleted. No environment publishes with it.`,
@@ -87,17 +99,18 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   noServicesDescription:
     'Each environment of a new service is linked to a matching Deployment Setting automatically.',
   sharedServices: (count: number) => `${count} on a shared setting`,
-  searchServicesPlaceholder: 'Search services or settings',
-  searchServicesLabel: 'Search services or Deployment Settings',
   noMatchingServices: 'No matching services',
-  noMatchingServicesDescription: (query: string) => `No service or setting matches “${query}”.`,
-  clearSearch: 'Clear search',
+  noMatchingServicesDescription: 'No service matches these filters.',
+  filterServices: 'Filter services',
+  filterService: 'Service',
+  filterSetting: 'Deployment Setting',
+  filterEnvironment: 'Environment',
   servicesList: 'Services',
   servicesDestination: 'Services',
   settingFor: (service: string, environment: string) =>
     `Deployment Setting for ${service} ${environment}`,
   linkedAutomatically: 'Linked automatically',
-  sharedReach: (count: number) => `Shared · ${services(count)}`,
+  sharedReach: (count: number) => `Shared by ${services(count)}`,
   servicesPages: 'Services pages',
 
   tableLabel: 'Deployment Settings',

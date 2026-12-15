@@ -851,6 +851,8 @@
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/checkbox/checkbox.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/chip/chip.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/color-swatch-picker/color-swatch-picker.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/color-swatch-picker/parts/color-swatch-picker-swatch.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/combobox.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/composables/use-combobox-commit.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/composables/use-combobox-keyboard.ts";
@@ -909,6 +911,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/file-dropzone/file-dropzone.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/file-token-group/file-token-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/hint/hint.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/input-group/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/input-group/input-group-addon/input-group-addon.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/input-group/input-group-input/input-group-input.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/input-group/input-group.vue";
@@ -968,6 +971,8 @@
 @source "../node_modules/@aziontech/ui/src/components/input/switch/switch.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/tag-editor/tag-editor.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/textarea/textarea.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/theme-picker/parts/theme-picker-card.vue";
+@source "../node_modules/@aziontech/ui/src/components/input/theme-picker/theme-picker.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/theme-switcher/theme-switcher.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-header/app-header-account.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-header/app-header-brand.vue";
@@ -1154,11 +1159,6 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/tabs/tabs-list.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/tabs/tabs-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/tabs/tabs.vue";
-@source "../node_modules/@aziontech/ui/src/components/navigation/wizard/composables/use-wizard-context.ts";
-@source "../node_modules/@aziontech/ui/src/components/navigation/wizard/index.ts";
-@source "../node_modules/@aziontech/ui/src/components/navigation/wizard/injection-key.ts";
-@source "../node_modules/@aziontech/ui/src/components/navigation/wizard/wizard-step/wizard-step.vue";
-@source "../node_modules/@aziontech/ui/src/components/navigation/wizard/wizard.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/command-empty/command-empty.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/command-group/command-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/command-input/command-input.vue";
@@ -1407,6 +1407,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-lazy-chunks/lib/chunks.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-lazy-chunks/lib/lazy-nodes.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-lazy-chunks/use-lazy-chunks.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-leave-guard/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-leave-guard/use-leave-guard.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-list-state/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-list-state/use-list-state.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-listbox-content/index.ts";
@@ -1513,6 +1515,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";
 @source "../node_modules/@aziontech/ui/src/utils/resource-definition.ts";
+@source "../node_modules/@aziontech/ui/src/utils/resource-error.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-href.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-props.ts";
 @source "../node_modules/@aziontech/ui/src/utils/severity.ts";

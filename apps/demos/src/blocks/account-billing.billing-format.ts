@@ -12,6 +12,20 @@ export const formatAmount = (
   value: number
 ): string => formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
+export const formatUpdatedAt = (
+  formatDate: (value: Date, options?: Intl.DateTimeFormatOptions) => string,
+  value: Date
+): string =>
+  formatDate(value, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short'
+  })
+
 export const methodLabel = (method: BillingPaymentMethod): string =>
   `${method.brand} •••• ${method.last4}`
 

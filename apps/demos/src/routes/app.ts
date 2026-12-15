@@ -288,7 +288,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'settings',
         name: 'settings',
-        component: () => import('../pages/settings-form-page.vue'),
+        component: () => import('../pages/settings-general-page.vue'),
         meta: {
           title: `General - ${ACCOUNT_SETTINGS}`,
           breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'General' }]
@@ -420,6 +420,15 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: `Billing and plan - ${ACCOUNT_SETTINGS}`,
           breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Billing and plan' }]
+        }
+      },
+      {
+        path: 'settings/usage',
+        name: 'settings-usage',
+        component: () => import('../pages/settings-usage-page.vue'),
+        meta: {
+          title: `Usage - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Usage' }]
         }
       },
       { path: 'settings/api-keys', redirect: '/app/settings/credentials' },

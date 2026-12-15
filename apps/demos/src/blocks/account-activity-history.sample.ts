@@ -89,3 +89,14 @@ export const sampleEvents: ActivityHistoryEvent[] = [
     at: ago(21 * DAY)
   }
 ]
+
+const earlierSignIns: ActivityHistoryEvent[] = Array.from({ length: 24 }, (_, index) => ({
+  id: `evt-${1038 - index}`,
+  event: index % 3 === 2 ? 'Failed to sign in: wrong password' : 'Signed in',
+  category: 'Sign-in',
+  user: index % 2 ? 'jonas.weber@example.com' : 'grace.hall@example.com',
+  ip: index % 2 ? '198.51.100.7' : '203.0.113.24',
+  at: ago(22 * DAY + index * 7 * HOUR)
+}))
+
+export const sampleHistory: ActivityHistoryEvent[] = [...sampleEvents, ...earlierSignIns]

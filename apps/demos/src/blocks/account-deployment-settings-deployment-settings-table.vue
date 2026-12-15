@@ -6,7 +6,6 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import SettingsGroup from '@aziontech/ui/settings-group'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
@@ -105,19 +104,29 @@
     { key: 'status', label: copy.value.columnStatus, options: statusOptions(copy.value) }
   ])
 
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
-    useCollection({
-      items: rows,
-      columns,
-      filtering: { fields: ['name', 'description', 'reach', 'status'] },
-      propertyFiltering: { properties },
-      sorting: { defaultState: [{ desc: true, id: 'updatedAt' }] },
-      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-      preferences: {
-        storageKey: 'deployment-settings',
-        defaults: { columns: [{ id: 'type', visible: false }] }
-      }
-    })
+  const {
+    paginationProps,
+    tableProps,
+    propertyFilterProps,
+    preferencesProps,
+    status,
+    clearFilters
+  } = useCollection({
+    items: rows,
+    columns,
+    filtering: { fields: ['name', 'description', 'reach', 'status'] },
+    propertyFiltering: { properties },
+    sorting: { defaultState: [{ desc: true, id: 'updatedAt' }] },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+    preferences: {
+      storageKey: 'deployment-settings',
+      defaults: { columns: [{ id: 'type', visible: false }] }
+    }
+  })
+
+  const noRows = computed(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 
   const settingsTableEl = ref<TableExposed<SettingsRowData> | null>(null)
   const exportCsv = () => settingsTableEl.value?.exportCsv({ filename: 'deployment-settings.csv' })
@@ -127,143 +136,141 @@
 </script>
 
 <template>
-  <SettingsGroup
-    :label="copy.tableLabel"
-    anchor="deployment-settings"
-    :hint="copy.tableHint"
+  <div
+    :data-empty="noRows || undefined"
+    class="flex min-h-0 min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
   >
-    <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-      <CollectionControls
-        :property-filter-props="propertyFilterProps"
-        :preferences-props="preferencesProps"
-        :label="copy.filterPlaceholder"
-        :loading="loading && !firstLoad"
-        :show-clear="false"
-        @refresh="(event: MouseEvent) => emit('refresh', event)"
-        @download="exportCsv"
-      />
+    <CollectionControls
+      :property-filter-props="propertyFilterProps"
+      :preferences-props="preferencesProps"
+      :label="copy.filterPlaceholder"
+      :loading="loading && !firstLoad"
+      :show-clear="false"
+      @refresh="(event: MouseEvent) => emit('refresh', event)"
+      @download="exportCsv"
+    />
 
-      <Card :padded="false">
-        <template #default>
-          <DataTable
-            ref="settingsTableEl"
-            v-bind="tableProps"
-            :loading="loading"
-            sortable
-            :bordered="false"
-            :aria-label="copy.tableLabel"
-          >
-            <template #cell-name="{ row }">
-              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                <span class="truncate">{{ row.name }}</span>
+    <Card
+      :padded="false"
+      class="flex-1"
+    >
+      <template #default>
+        <DataTable
+          ref="settingsTableEl"
+          v-bind="tableProps"
+          :loading="loading"
+          sortable
+          :bordered="false"
+          :aria-label="copy.tableLabel"
+        >
+          <template #cell-name="{ row }">
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+              <span class="truncate">{{ row.name }}</span>
+              <Tag
+                v-if="row.system"
+                :label="copy.typeSystem"
+                severity="neutral"
+                size="small"
+                class="shrink-0"
+              />
+            </span>
+          </template>
+          <template #cell-services="{ row }">
+            <Tooltip :content="row.services.length ? row.services.join(', ') : copy.noEnvironment">
+              <span
+                class="flex min-w-0 items-center gap-(--spacing-xs)"
+                tabindex="0"
+              >
                 <Tag
-                  v-if="row.system"
-                  :label="copy.typeSystem"
-                  severity="neutral"
+                  v-if="row.reach === 'Shared'"
+                  :label="copy.reachShared"
+                  severity="warning"
                   size="small"
                   class="shrink-0"
                 />
-              </span>
-            </template>
-            <template #cell-services="{ row }">
-              <Tooltip
-                :content="row.services.length ? row.services.join(' · ') : copy.noEnvironment"
-              >
                 <span
-                  class="flex min-w-0 items-center gap-(--spacing-xs)"
-                  tabindex="0"
+                  class="truncate"
+                  dir="auto"
+                  :data-unused="row.reach === 'Unused' || null"
+                  >{{ copy.servicesCount(row.services.length) }}</span
                 >
-                  <Tag
-                    v-if="row.reach === 'Shared'"
-                    :label="copy.reachShared"
-                    severity="warning"
-                    size="small"
-                    class="shrink-0"
-                  />
-                  <span
-                    class="truncate"
-                    dir="auto"
-                    :data-unused="row.reach === 'Unused' || null"
-                    >{{ copy.servicesCount(row.services.length) }}</span
-                  >
-                </span>
-              </Tooltip>
-            </template>
-            <template #cell-type="{ value }">
-              <TableCellCategory :label="value" />
-            </template>
-            <template #cell-bindingPolicy="{ value }">
-              <span class="truncate">{{ bindingLabel(copy, value) }}</span>
-            </template>
-            <template #cell-deploymentPolicy="{ value }">
-              <span class="truncate">{{ deploymentLabel(copy, value) }}</span>
-            </template>
-            <template #cell-status="{ value }">
-              <TableCellStatus
-                :label="statusLabel(copy, value)"
-                :severity="value === 'Active' ? 'success' : 'neutral'"
-              />
-            </template>
-            <template #cell-updatedAt="{ row }">
-              <TableCellTime
-                :value="row.updatedAt"
-                :author="row.system ? '' : row.updatedBy"
-              />
-            </template>
-            <template #header-actions>
-              <span class="sr-only">{{ copy.actions }}</span>
-            </template>
-            <template #cell-actions="{ row }">
-              <TableCellActions
-                v-if="!row.system"
-                :name="row.name"
-                @select="(event, value) => onAction(event, value, row)"
-              >
-                <DropdownMenu.Group>
-                  <DropdownMenu.Item
-                    value="edit"
-                    :label="copy.edit"
-                  />
-                  <DropdownMenu.Item
-                    value="clone"
-                    :label="copy.clone"
-                  />
-                </DropdownMenu.Group>
-                <DropdownMenu.Group>
-                  <DropdownMenu.Item
-                    value="delete"
-                    :label="copy.delete"
-                    severity="danger"
-                  />
-                </DropdownMenu.Group>
-              </TableCellActions>
-            </template>
-            <template #empty>
-              <EmptyState
-                size="small"
-                icon="az az-search"
-                :title="copy.noMatchingSettings"
-                :description="copy.noMatchingSettingsDescription"
-              >
-                <template #actions>
-                  <Button
-                    :label="copy.clearFilters"
-                    variant="outline"
-                    size="small"
-                    @click="clearFilters"
-                  />
-                </template>
-              </EmptyState>
-            </template>
-            <template #pagination>
-              <DataTablePagination
-                v-bind="paginationProps"
-                manual
-              />
-            </template>
-          </DataTable>
-        </template>
-      </Card>
-    </div>
-  </SettingsGroup>
+              </span>
+            </Tooltip>
+          </template>
+          <template #cell-type="{ value }">
+            <TableCellCategory :label="value" />
+          </template>
+          <template #cell-bindingPolicy="{ value }">
+            <span class="truncate">{{ bindingLabel(copy, value) }}</span>
+          </template>
+          <template #cell-deploymentPolicy="{ value }">
+            <span class="truncate">{{ deploymentLabel(copy, value) }}</span>
+          </template>
+          <template #cell-status="{ value }">
+            <TableCellStatus
+              :label="statusLabel(copy, value)"
+              :severity="value === 'Active' ? 'success' : 'neutral'"
+            />
+          </template>
+          <template #cell-updatedAt="{ row }">
+            <TableCellTime
+              :value="row.updatedAt"
+              :author="row.system ? '' : row.updatedBy"
+            />
+          </template>
+          <template #header-actions>
+            <span class="sr-only">{{ copy.actions }}</span>
+          </template>
+          <template #cell-actions="{ row }">
+            <TableCellActions
+              v-if="!row.system"
+              :name="row.name"
+              @select="(event, value) => onAction(event, value, row)"
+            >
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="edit"
+                  :label="copy.edit"
+                />
+                <DropdownMenu.Item
+                  value="clone"
+                  :label="copy.clone"
+                />
+              </DropdownMenu.Group>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="delete"
+                  :label="copy.delete"
+                  severity="danger"
+                />
+              </DropdownMenu.Group>
+            </TableCellActions>
+          </template>
+          <template #empty>
+            <EmptyState
+              size="small"
+              icon="az az-search"
+              :title="copy.noMatchingSettings"
+              :description="copy.noMatchingSettingsDescription"
+            >
+              <template #actions>
+                <Button
+                  :label="copy.clearFilters"
+                  variant="outline"
+                  size="small"
+                  @click="clearFilters"
+                />
+              </template>
+            </EmptyState>
+          </template>
+          <template #pagination>
+            <DataTablePagination
+              v-bind="paginationProps"
+              manual
+            />
+          </template>
+        </DataTable>
+      </template>
+    </Card>
+  </div>
 </template>
