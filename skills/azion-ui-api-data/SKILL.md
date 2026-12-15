@@ -68,7 +68,7 @@ Resolve every reference in this order, and stop at the first that answers:
 `useReferenceLabels` (`@aziontech/ui/use-reference-labels`) runs steps 2 to 4: give it the IDs on
 screen, the noun, the options already loaded and the batched fetch, and read the name back.
 
-```ts
+```ts reference-labels.ts
 import { useReferenceLabels } from '@aziontech/ui/use-reference-labels'
 
 const services = useReferenceLabels({
@@ -106,7 +106,7 @@ show:
 
 <!-- snippet: partial -->
 
-```vue
+```vue network-service-picker.vue
 <script setup lang="ts">
   import MultiSelect from '@aziontech/ui/multi-select'
   import { computed } from 'vue'
