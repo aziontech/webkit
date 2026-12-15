@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import ColumnLines from '../../../../examples/data-table/column-lines.vue'
@@ -81,6 +81,12 @@ const mountTable = (extra: Record<string, unknown> = {}) => {
   const view = render(Host)
   return { view, columns, sorting, moves }
 }
+
+beforeAll(async () => {
+  mountTable()
+  await waitFor(() => expect(gripOf('status')).not.toBeNull())
+  cleanup()
+})
 
 afterEach(() => {
   cleanup()

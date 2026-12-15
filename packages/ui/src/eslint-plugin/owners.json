@@ -16,6 +16,7 @@
         "src/components/navigation/navigation-menu": "NavigationMenu trigger: the disclosure button of a menu entry.",
         "src/components/navigation/dropdown-menu": "DropdownMenu items: menu items.",
         "src/components/data/pagination/pagination-button": "Pagination.Button: the page control.",
+        "src/components/data/table/parts/table-head-cell-grip.vue": "Table.HeadCell grip: the 16 by 24 drag handle that moves a column by pointer or arrow keys; hidden on touch, so no IconButton size fits (F13-RF-S-9).",
         "src/components/action/copy-prompt-button": "CopyPromptButton: an action component whose root is the copy control.",
         "src/components/action/search-trigger": "SearchTrigger: an action component whose root is the control that opens search.",
         "src/components/action/toggle-group": "ToggleGroup: each segment is a button with role radio.",

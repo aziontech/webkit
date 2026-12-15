@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, defineAsyncComponent, ref, watch } from 'vue'
 
   import Checkbox from '../../../input/checkbox/checkbox.vue'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
   import { useFrozenEndCue } from '../../table/composables/use-frozen-end-cue'
   import SlotOutlet from '../../table/parts/slot-outlet'
-  import TableTruncatedHint from '../../table/parts/table-truncated-hint.vue'
   import TableCaption from '../../table/table-caption/table-caption.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
   import DataTableSkeleton from '../data-table-skeleton/data-table-skeleton.vue'
@@ -15,6 +14,10 @@
   import DataTableStates from './data-table-states.vue'
 
   defineOptions({ name: 'DataTableViewport' })
+
+  const TableTruncatedHint = defineAsyncComponent(
+    () => import('../../table/parts/table-truncated-hint.vue')
+  )
 
   const { view, loadMore } = useDataTableContext()
   const {
@@ -65,7 +68,13 @@
 
   const GRID_CLASS =
     'flex w-full flex-col outline-none data-[column-drag]:select-none data-[column-drag]:**:cursor-grabbing ' +
-    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color)'
+    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color) ' +
+    '[&_[data-column-shift]]:transition-[translate] [&_[data-column-shift]]:duration-moderate-01 [&_[data-column-shift]]:ease-productive-entrance ' +
+    'motion-reduce:[&_[data-column-shift]]:transition-none ' +
+    '[--data-table-drag-glow:color-mix(in_srgb,var(--text-default)_24%,transparent)] ' +
+    '[--data-table-drag-shadow:inset_1px_0_0_var(--border-default),inset_-1px_0_0_var(--border-default),-8px_0_12px_-8px_var(--data-table-drag-glow),8px_0_12px_-8px_var(--data-table-drag-glow)] ' +
+    '[&_[data-column-dragging]]:relative [&_[data-column-dragging]]:z-2 [&_th[data-column-dragging]]:z-3 [&_[data-column-dragging]]:bg-(--bg-surface-raised) ' +
+    '[&_[data-column-dragging]]:shadow-(--data-table-drag-shadow)'
 </script>
 
 <template>

@@ -11,7 +11,6 @@
     type TableListState
   } from './injection-key'
   import TableToolbarBand from './parts/table-toolbar-band.vue'
-  import TableTruncatedHint from './parts/table-truncated-hint.vue'
 
   defineOptions({
     name: 'Table',
@@ -85,6 +84,8 @@
   const viewportHeightVar = computed<Record<string, string> | undefined>(() =>
     props.maxHeight ? { '--table-viewport-height': props.maxHeight } : undefined
   )
+
+  const TableTruncatedHint = defineAsyncComponent(() => import('./parts/table-truncated-hint.vue'))
 
   const ListState = defineAsyncComponent(() => {
     void import('../../feedback/empty-state/empty-state.vue')

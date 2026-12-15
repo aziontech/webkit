@@ -36,12 +36,19 @@ interface Handlers {
 }
 
 const listenWindow = (on: boolean, handlers: Handlers): void => {
-  const call = on ? 'addEventListener' : 'removeEventListener'
   const body = globalThis.document.body
-  globalThis.window[call]('pointermove', handlers.move as globalThis.EventListener)
-  globalThis.window[call]('pointerup', handlers.up as globalThis.EventListener)
-  globalThis.window[call]('pointercancel', handlers.cancel as globalThis.EventListener)
-  globalThis.window[call]('keydown', handlers.keydown as globalThis.EventListener, true)
+  const win = globalThis.window
+  if (on) {
+    win.addEventListener('pointermove', handlers.move)
+    win.addEventListener('pointerup', handlers.up)
+    win.addEventListener('pointercancel', handlers.cancel)
+    win.addEventListener('keydown', handlers.keydown, true)
+  } else {
+    win.removeEventListener('pointermove', handlers.move)
+    win.removeEventListener('pointerup', handlers.up)
+    win.removeEventListener('pointercancel', handlers.cancel)
+    win.removeEventListener('keydown', handlers.keydown, true)
+  }
   body.style.userSelect = on ? 'none' : ''
   if (!on) body.style.removeProperty('cursor')
 }

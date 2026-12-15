@@ -204,7 +204,11 @@ export interface TableColumn {
   sortable?: boolean
   /** Flex weight; the principal column takes one step more than any other column (see `principal`). */
   grow?: 1 | 2 | 3
-  /** Mark this as the principal column: it defaults to `grow: 2`, or `grow: 3` in a DataTable where another column sets `grow: 2` or more, so it always takes the largest share. When no column sets it, the first non-action column is principal. */
+  /**
+   * Mark this as the principal column: it defaults to `grow: 2`, or `grow: 3` in a DataTable where
+   * another column sets `grow: 2` or more, so it always takes the largest share. When no column
+   * sets it, the first non-action column is principal.
+   */
   principal?: boolean
   /** Pin this column to the start or end edge. */
   frozen?: 'start' | 'end'

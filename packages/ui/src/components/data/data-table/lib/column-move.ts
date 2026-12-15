@@ -49,7 +49,10 @@ const columnCells = (table: HTMLElement, head: HTMLElement): HTMLElement[] => {
   const width = row.children.length
   return [...table.querySelectorAll<HTMLElement>('tr')]
     .filter((line) => line.children.length === width)
-    .map((line) => line.children[index] as HTMLElement)
+    .flatMap((line) => {
+      const cell = line.children[index]
+      return cell instanceof HTMLElement ? [cell] : []
+    })
 }
 
 const boxOf = (table: HTMLElement, head: HTMLElement): ColumnBox => {

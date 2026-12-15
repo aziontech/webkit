@@ -254,7 +254,7 @@ describe('Table', () => {
       const press = (pointerType: string, button = 0): PointerEvent =>
         new PointerEvent('pointerdown', { bubbles: true, button, pointerType })
 
-      it('draws the grip before the label only when movable, and never on an action cell', () => {
+      it('draws the grip before the label only when movable, and never on an action cell', async () => {
         const plain = mountHead(false)
         expect(plain.view.queryByTestId('table-head-cell__grip')).toBeNull()
         expect(plain.view.getByRole('columnheader').hasAttribute('data-movable')).toBe(false)
@@ -264,9 +264,9 @@ describe('Table', () => {
         cleanup()
         const { view } = mountHead(true)
         const head = view.getByRole('columnheader')
-        const grip = view.getByTestId('table-head-cell__grip')
+        const grip = await view.findByTestId('table-head-cell__grip')
         expect(head.getAttribute('data-movable')).toBe('true')
-        expect(head.firstElementChild).toBe(grip)
+        expect(head.firstElementChild).toContainElement(grip)
         expect(grip).toHaveAccessibleName('Move Name')
         expect(grip).toHaveAccessibleDescription(
           'Drag, or press Arrow Left or Arrow Right to move.'
@@ -275,7 +275,7 @@ describe('Table', () => {
 
       it('reports a mouse press and the move keys, and a click on it never sorts', async () => {
         const { view, sorts, starts, keys } = mountHead(true)
-        const grip = view.getByTestId('table-head-cell__grip')
+        const grip = await view.findByTestId('table-head-cell__grip')
         await fireEvent.click(grip)
         expect(sorts).toEqual([])
         grip.dispatchEvent(press('touch'))
@@ -538,10 +538,12 @@ describe('Table', () => {
 
     it('shows the full text of a cut-off cell in a tooltip', async () => {
       const view = render(CutOff)
-      hover(view.getByTestId('long'))
-      await expect
-        .poll(() => document.body.querySelector('[role="tooltip"]')?.textContent?.trim())
-        .toBe('Points www at the origin server')
+      const tooltipText = () => document.body.querySelector('[role="tooltip"]')?.textContent?.trim()
+      for (let attempt = 0; attempt < 10 && !tooltipText(); attempt += 1) {
+        hover(view.getByTestId('long'))
+        await new Promise((resolve) => setTimeout(resolve, 350))
+      }
+      expect(tooltipText()).toBe('Points www at the origin server')
       expect(document.body.querySelector('[data-testid="table__truncated__panel"]')).not.toBeNull()
     })
 

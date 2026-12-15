@@ -56,7 +56,7 @@
 
   const onPointerout = (event: PointerEvent) => {
     const el = anchorEl.value
-    if (!el || el.contains(event.relatedTarget as Node | null)) return
+    if (!el || (event.relatedTarget instanceof Node && el.contains(event.relatedTarget))) return
     clearOpenTimer()
     open.value = false
   }

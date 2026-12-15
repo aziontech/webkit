@@ -88,7 +88,7 @@ const useColumnDrag = (
   let stop: (() => void) | null = null
   onScopeDispose(() => stop?.())
   return (header, event) => {
-    const head = (event.target as HTMLElement).closest('th')
+    const head = event.target instanceof Element ? event.target.closest('th') : null
     const table = head?.closest('table')
     if (!head || !table || busy) return
     busy = true
@@ -132,7 +132,7 @@ export function useDataTableColumnMove(
     isMovable: (header) => !o.stacked.value && isMovableColumn(header.column),
     onMoveStart: useColumnDrag(o, move),
     onMoveKeydown: (header, event) => {
-      const table = (event.target as HTMLElement).closest('table')
+      const table = event.target instanceof Element ? event.target.closest('table') : null
       const id = header.column.id
       const key = logicalArrowKey(event.key, eventDirection(event))
       const toId = keyTarget(runOf(o.headers.value, id), id, key)

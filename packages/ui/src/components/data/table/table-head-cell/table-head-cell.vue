@@ -9,6 +9,7 @@
     TableRowGroupInjectionKey,
     type TableSortDirection
   } from '../injection-key'
+  import { LazyTableHeadCellGrip } from '../lib/lazy-head-cell-grip'
   import TableSortButton from '../table-sort-button/table-sort-button.vue'
 
   export type TableHeadCellType = 'default' | 'checkbox' | 'action' | 'slot'
@@ -88,8 +89,6 @@
   const labelId = useId()
   const sortById = useId()
   const sortStateId = useId()
-  const moveById = useId()
-  const moveHintId = useId()
   const rootEl = ref<HTMLElement | null>(null)
 
   const growAttr = computed<number | null>(() =>
@@ -124,29 +123,12 @@
     () => props.movable && props.type !== 'checkbox' && props.type !== 'action'
   )
 
-  const MOVE_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
-
-  const onGripPointerdown = (event: PointerEvent) => {
-    if (event.button !== 0 || event.pointerType === 'touch') return
-    emit('move-start', event)
-  }
-
-  const onGripKeydown = (event: KeyboardEvent) => {
-    if (MOVE_KEYS.includes(event.key)) emit('move-keydown', event)
-  }
-
   const ROOT_CLASS =
     'group/head relative flex h-12 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
     'data-[compact]:h-9 pointer-coarse:data-[compact]:h-11 pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
-    'data-[sortable]:transition-colors data-[sortable]:duration-moderate-01 data-[sortable]:ease-out motion-reduce:transition-none ' +
+    'data-[sortable]:not-data-[column-shift]:transition-colors data-[sortable]:duration-moderate-01 data-[sortable]:ease-out motion-reduce:transition-none ' +
     'data-[sortable]:hover:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] data-[sortable]:hover:text-(--text-default) ' +
-    'data-[column-shift]:transition-[translate] data-[column-shift]:duration-moderate-01 data-[column-shift]:ease-productive-entrance ' +
-    'data-[sortable]:data-[column-shift]:transition-[translate] data-[sortable]:data-[column-shift]:ease-productive-entrance ' +
-    'motion-reduce:data-[column-shift]:transition-none motion-reduce:data-[sortable]:data-[column-shift]:transition-none ' +
-    'data-[column-dragging]:z-3 data-[column-dragging]:bg-(--bg-surface-raised) ' +
-    'data-[column-dragging]:[--table-drag-glow:color-mix(in_srgb,var(--text-default)_24%,transparent)] ' +
-    'data-[column-dragging]:shadow-[inset_1px_0_0_var(--border-default),inset_-1px_0_0_var(--border-default),-8px_0_12px_-8px_var(--table-drag-glow),8px_0_12px_-8px_var(--table-drag-glow)] ' +
     'data-[divided]:not-last:border-e-(length:--border-width-default) data-[divided]:not-last:border-solid data-[divided]:border-(--border-default) ' +
     'text-label-sm text-(--text-muted) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
@@ -170,13 +152,6 @@
     'from-transparent to-[var(--table-row-bg,var(--bg-surface))] to-[min(1.5rem,100%)]'
 
   const SORT_CLASS = 'flex h-full shrink-0 items-center justify-center'
-
-  const GRIP_CLASS =
-    'relative -ms-(--spacing-2xs) flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--shape-control) ' +
-    'bg-transparent text-(--text-muted) transition-colors duration-moderate-01 ease-out motion-reduce:transition-none ' +
-    'hover:bg-(--bg-hover) hover:text-(--text-default) active:cursor-grabbing focus-ring pointer-coarse:hidden ' +
-    "before:absolute before:inset-y-0 before:-inset-x-1 before:content-[''] " +
-    'group-data-[align=end]/head:group-data-[sortable]/head:order-last'
 
   const RESIZE_CLASS =
     'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
@@ -217,35 +192,17 @@
       <span class="sr-only">{{ t('tableHeadCell.actions') }}</span>
     </slot>
     <template v-else>
-      <button
+      <span
         v-if="gripShown"
-        type="button"
-        data-column-grip
-        :data-testid="`${testId}__grip`"
-        :aria-labelledby="`${moveById} ${labelId}`"
-        :aria-describedby="moveHintId"
-        :class="GRIP_CLASS"
-        @click.stop
-        @pointerdown="onGripPointerdown"
-        @keydown="onGripKeydown"
+        class="-ms-(--spacing-2xs) flex h-6 w-4 shrink-0 pointer-coarse:hidden group-data-[align=end]/head:group-data-[sortable]/head:order-last"
       >
-        <i
-          aria-hidden="true"
-          class="az az-grip-vertical"
+        <LazyTableHeadCellGrip
+          :test-id="testId"
+          :label-id="labelId"
+          @move-start="(event: PointerEvent) => emit('move-start', event)"
+          @move-keydown="(event: KeyboardEvent) => emit('move-keydown', event)"
         />
-      </button>
-      <span
-        v-if="gripShown"
-        :id="moveById"
-        hidden
-        >{{ t('tableHeadCell.move') }}</span
-      >
-      <span
-        v-if="gripShown"
-        :id="moveHintId"
-        hidden
-        >{{ t('tableHeadCell.moveHint') }}</span
-      >
+      </span>
       <span
         :id="labelId"
         class="min-w-0 flex-1 truncate text-[length:inherit] group-data-[align=end]/head:flex-initial"
