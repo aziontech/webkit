@@ -6,6 +6,7 @@ import { nextTick } from 'vue'
 import Default from '../../../../examples/collection-controls/default.vue'
 import Disabled from '../../../../examples/collection-controls/disabled.vue'
 import Loading from '../../../../examples/collection-controls/loading.vue'
+import Menus from '../../../../examples/collection-controls/menus.vue'
 import Server from '../../../../examples/collection-controls/server.vue'
 import WithLeading from '../../../../examples/collection-controls/with-leading.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
@@ -60,6 +61,15 @@ const options = () =>
   )
 
 describe('CollectionControls', () => {
+  it('shows a still trigger until the menus load, then the Columns menu and View settings', async () => {
+    const view = mount({ preferencesType: 'menus' })
+    expect(view.getAllByRole('button', { name: 'Columns' }).length).toBeGreaterThan(0)
+    expect(view.getByRole('button', { name: 'View settings' })).toBeTruthy()
+    await view.findByTestId('collection-controls__columns')
+    expect(view.getByRole('button', { name: 'Columns' })).toBeTruthy()
+    view.unmount()
+  })
+
   it('renders the filter, Refresh, Download and the preferences with its own test ids', () => {
     const view = mount({ label: 'Filter connectors' })
     const root = view.getByTestId('collection-controls')
@@ -97,6 +107,7 @@ describe('CollectionControls', () => {
     const view = mount({
       propertyFilterProps: { ...propertyFilterProps(), query: { tokens: [], operation: 'and' } }
     })
+    await view.findByTestId('collection-controls__preferences__trigger')
     view.getByRole('combobox').focus()
     await user.keyboard('{Escape}')
     await user.tab()
@@ -285,11 +296,86 @@ describe('CollectionControls', () => {
   })
 
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, Server, Loading, Disabled, WithLeading]) {
+    for (const example of [Default, Server, Loading, Disabled, WithLeading, Menus]) {
       const view = render(example)
       await nextTick()
       await expectNoA11yViolations(view.container)
       view.unmount()
     }
+  })
+
+  it('hides Refresh with showRefresh false and renders the trailing slot before the preferences', () => {
+    const view = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(), preferencesProps, showRefresh: false },
+      slots: { trailing: '<button type="button">Delete</button>' }
+    })
+    expect(view.queryByRole('button', { name: 'Refresh' })).toBeNull()
+    const trailing = view.getByRole('button', { name: 'Delete' })
+    const preferences = view.getByTestId('collection-controls__preferences')
+    expect(
+      trailing.compareDocumentPosition(preferences) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    view.unmount()
+  })
+
+  it('swaps the preferences dialog for the Columns menu and View settings with preferencesType menus', async () => {
+    const updates: unknown[] = []
+    const view = mount({
+      preferencesType: 'menus',
+      preferencesProps: {
+        ...preferencesProps,
+        preferences: { ...preferencesProps.preferences, columns: [{ id: 'owner', visible: true }] },
+        columns: [
+          { id: 'name', label: 'Name', locked: true },
+          { id: 'owner', label: 'Owner' }
+        ],
+        'onUpdate:preferences': (value: unknown) => updates.push(value)
+      }
+    })
+    expect(view.queryByTestId('collection-controls__preferences')).toBeNull()
+    expect(await view.findByTestId('collection-controls__columns')).toBeTruthy()
+    expect(await view.findByTestId('collection-controls__view-settings')).toBeTruthy()
+
+    await userEvent.click(view.getByRole('button', { name: 'Columns' }))
+    const owner = await waitFor(() => {
+      const item = Array.from(
+        document.body.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')
+      ).find((node) => node.textContent?.includes('Owner'))
+      if (!item) throw new Error('no Owner item')
+      return item
+    })
+    await userEvent.click(owner)
+    expect(updates.at(-1)).toEqual({ columns: [{ id: 'owner', visible: false }] })
+    await userEvent.keyboard('{Escape}')
+
+    await userEvent.click(view.getByRole('button', { name: 'View settings' }))
+    const reset = await waitFor(() => {
+      const button = Array.from(document.body.querySelectorAll<HTMLElement>('button')).find(
+        (node) => node.textContent?.trim() === 'Reset columns'
+      )
+      if (!button) throw new Error('no Reset columns')
+      return button
+    })
+    expect(document.body.textContent).not.toContain('Cards')
+    await userEvent.click(reset)
+    expect(updates.at(-1)).toEqual({ columns: undefined, columnWidths: undefined })
+    view.unmount()
+  })
+
+  it('adds the View section to View settings with showView and hides Appearance in the cards view', async () => {
+    const view = mount({
+      preferencesType: 'menus',
+      showView: true,
+      preferencesProps: {
+        ...preferencesProps,
+        preferences: { ...preferencesProps.preferences, view: 'cards' as const }
+      }
+    })
+    await view.findByTestId('collection-controls__view-settings')
+    await userEvent.click(view.getByRole('button', { name: 'View settings' }))
+    await waitFor(() => expect(document.body.textContent).toContain('Cards'))
+    expect(document.body.textContent).not.toContain('Appearance')
+    expect(document.body.textContent).toContain('Reset columns')
+    view.unmount()
   })
 })

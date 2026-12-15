@@ -26,6 +26,11 @@
       "name": "With leading",
       "summary": "A saved-view `Select` in the `leading` slot and `show-download` false, for a list that has no export: the select leads the row and takes its own line when the row is narrow.",
       "file": "with-leading.vue"
+    },
+    {
+      "name": "Menus",
+      "summary": "`preferences-type=\"menus\"`: the Columns menu and the View settings popover replace the preferences dialog and apply each change at once. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.",
+      "file": "menus.vue"
     }
   ]
 }

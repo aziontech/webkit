@@ -48,6 +48,9 @@
 | `filterableKeys` | `string[]` | `undefined` | false | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
 | `showClear` | `boolean` | `true` | false | Keeps Clear filters and the match count beside the tokens when nothing matches; false when the page draws its own no-match state with Clear filters. |
 | `showDownload` | `boolean` | `true` | false | Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`. |
+| `showRefresh` | `boolean` | `true` | false | Shows Refresh. False for a list the page never reloads on demand. |
+| `preferencesType` | `'dialog' \| 'menus'` | `'dialog'` | false | How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). |
+| `showView` | `boolean` | `false` | false | With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. |
 
 ## Events
 
@@ -61,6 +64,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `leading` |  | A control that leads the row, before the filter (a saved-view `Select`); it sizes itself and takes its own line when the row is narrow. |
+| `trailing` |  | Controls after Refresh and Download and before the preferences, such as a bulk action on the selected items. |
 
 ## States
 
@@ -70,22 +74,24 @@
 - `data-download-scope` on the root mirrors `downloadScope`
 - Download is disabled with a reason when `disabled`, when `downloadScope` is `none`, or when `propertyFilterProps.totalCount` is `0`; it stays focusable (`aria-disabled`), carries the reason in `title`, and its tooltip reads the reason instead of the label, so hover and keyboard focus both say why
 - Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
-- `showDownload` false renders no Download and no reason
+- `showDownload` false renders no Download and no reason; `showRefresh` false renders no Refresh
+- `preferencesType` `menus` replaces the preferences dialog with the Columns menu (checkbox items, one per hideable column; a column with `hideable: false` shows checked and disabled, Always shown) and the View settings popover (View with `showView`, then Appearance: density, column lines, row stripes, wrap lines; Columns: resizable, movable; Reset columns); each change writes `preferencesProps` at once, and Reset columns clears the saved column order, visibility and widths
+- Below 40rem the Columns menu trigger is an icon button with the same name; above it, a labelled outline button
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
 
 ## Accessibility
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
-- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
-- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
+- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → trailing controls → preferences (or Columns → View settings); `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
+- ARIA: the filter is named by `label`; Refresh, Download and View settings are icon buttons named by their locale text (the Columns trigger too below 40rem), the View settings popover is labelled by its trigger, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
 
 ## Right-to-left
 
 - Layout: logical flex order only; the filter sits at the start, the buttons at the end, and both flip under `dir="rtl"`; the note is `text-start`.
-- Icons: `az-refresh`, `az-download` and the cog are not directional and are not mirrored.
+- Icons: `az-refresh`, `az-download`, `az-columns-3`, `az-sliders-vertical` and the cog are not directional and are not mirrored.
 - Keyboard: no arrow-key navigation of its own.
 - User data: property labels in the note are plain text from the host; the filter isolates its tokens itself.
 
@@ -100,6 +106,23 @@
 | `collectionControls.downloadEmpty`       | Nothing to download.                                      | —             |
 | `collectionControls.downloadDisabled`    | Available once the list loads.                            | —             |
 | `collectionControls.filterUnavailable`   | Filtering by {properties} is not available for this list. | —             |
+| `collectionControls.columns` | Columns | — |
+| `collectionControls.toggleColumns` | Toggle columns | — |
+| `collectionControls.alwaysShown` | Always shown | — |
+| `collectionControls.viewSettings` | View settings | — |
+| `collectionControls.view` | View | — |
+| `collectionControls.viewList` | List | — |
+| `collectionControls.viewCards` | Cards | — |
+| `collectionControls.appearance` | Appearance | — |
+| `collectionControls.density` | Density | — |
+| `collectionControls.densityComfortable` | Comfortable | — |
+| `collectionControls.densityCompact` | Compact | — |
+| `collectionControls.columnLines` | Column lines | — |
+| `collectionControls.rowStripes` | Row stripes | — |
+| `collectionControls.wrapLines` | Wrap lines | — |
+| `collectionControls.resizableColumns` | Resizable columns | — |
+| `collectionControls.movableColumns` | Movable columns | — |
+| `collectionControls.resetColumns` | Reset columns | — |
 
 - Wording: Download CSV is the one name of the action in every locale (en `Download CSV`, pt-BR `Baixar CSV`, es `Descargar CSV`); `TableExportButton` reads the same words.
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableExposed
@@ -20,7 +21,6 @@
   import FileRowActions from './parts/file-row-actions.vue'
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
-  import FolderSearchRow from './parts/folder-search-row.vue'
   import MoveDrawer from './parts/move-drawer.vue'
   import MoveSelectionBar from './parts/move-selection-bar.vue'
   import NewFolderDrawer from './parts/new-folder-drawer.vue'
@@ -259,7 +259,7 @@
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
 
-  const { filterProperties, filtered, filteredRows } = useFileFilter(query, sortedRows, copy)
+  const { filtered, filteredRows, propertyFilterProps } = useFileFilter(query, sortedRows, copy)
   const hasListedRows = computed(() => filteredRows.value.some((row) => row.kind !== 'parent'))
   const noRows = computed(() => !props.loading && filteredRows.value.length === 0)
 </script>
@@ -293,14 +293,15 @@
         class="layout-section-start relative flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)"
       >
         <div ref="controlsEl">
-          <FolderSearchRow
-            v-model:query="query"
-            :properties="filterProperties"
+          <CollectionControls
+            :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
+            :label="copy.filterAriaLabel"
             :loading="loading"
-            :exportable="!!tableEl && !error"
             :disabled="!!error"
-            :labels="labels"
+            :show-clear="false"
+            :download-scope="tableEl ? 'filtered' : 'none'"
+            preferences-type="menus"
             @refresh="refresh"
             @download="tableEl?.exportCsv({ filename: 'files.csv' })"
           />

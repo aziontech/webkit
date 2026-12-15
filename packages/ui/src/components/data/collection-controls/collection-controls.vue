@@ -2,6 +2,10 @@
   import { computed, normalizeClass, useAttrs, useId } from 'vue'
 
   import type {
+    CollectionColumnPreference,
+    CollectionPreferencesValue
+  } from '../../../composables/use-collection/lib/preferences'
+  import type {
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '../../../composables/use-collection/lib/types'
@@ -10,13 +14,16 @@
   import { cn } from '../../../utils/cn'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
-  import CollectionPreferences from '../collection-preferences/collection-preferences.vue'
   import PropertyFilter from '../property-filter/property-filter.vue'
+  import { LazyCollectionPreferences, LazyColumnsMenu, LazyViewSettings } from './lib/lazy-parts'
 
   defineOptions({ name: 'CollectionControls', inheritAttrs: false })
 
   /** What Download writes: every item that matches the filters, only the loaded page, or nothing. */
   export type CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'
+
+  /** How the preferences show: one Preferences dialog, or a Columns menu and a View settings popover that apply at once. */
+  export type CollectionControlsPreferencesType = 'dialog' | 'menus'
 
   export interface CollectionControlsProps {
     /** The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download. */
@@ -37,6 +44,12 @@
     showClear?: boolean
     /** Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`. */
     showDownload?: boolean
+    /** Shows Refresh. False for a list the page never reloads on demand. */
+    showRefresh?: boolean
+    /** How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). */
+    preferencesType?: CollectionControlsPreferencesType
+    /** With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. */
+    showView?: boolean
   }
 
   const props = withDefaults(defineProps<CollectionControlsProps>(), {
@@ -46,7 +59,10 @@
     downloadScope: 'filtered',
     filterableKeys: undefined,
     showClear: true,
-    showDownload: true
+    showDownload: true,
+    showRefresh: true,
+    preferencesType: 'dialog',
+    showView: false
   })
 
   const emit = defineEmits<{
@@ -57,6 +73,8 @@
   defineSlots<{
     /** A control that leads the row, before the filter; it sizes itself and takes its own line when the row is narrow. */
     leading(): unknown
+    /** Controls after Refresh and Download and before the preferences, such as a bulk action on the selected items. */
+    trailing(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -118,6 +136,11 @@
   const onDownload = (event: MouseEvent): void => {
     if (!downloadReason.value) emit('download', event)
   }
+
+  const setPreferences = (value: CollectionPreferencesValue): void =>
+    props.preferencesProps['onUpdate:preferences'](value)
+
+  const resetColumns = (): void => setPreferences({ columns: undefined, columnWidths: undefined })
 </script>
 
 <template>
@@ -145,7 +168,11 @@
           />
         </div>
         <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-          <LazyTooltip :content="t('tableRefreshButton.label')">
+          <LazyTooltip
+            v-if="showRefresh"
+            key="refresh"
+            :content="t('tableRefreshButton.label')"
+          >
             <IconButton
               :data-testid="`${testId}__refresh`"
               icon="az az-refresh"
@@ -158,6 +185,7 @@
           </LazyTooltip>
           <LazyTooltip
             v-if="showDownload"
+            key="download"
             :content="downloadReason || downloadLabel"
           >
             <IconButton
@@ -171,7 +199,28 @@
               @click="onDownload"
             />
           </LazyTooltip>
-          <CollectionPreferences
+          <slot name="trailing" />
+          <template v-if="preferencesType === 'menus'">
+            <LazyColumnsMenu
+              :data-testid="`${testId}__columns`"
+              :columns="preferencesProps.columns"
+              :model-value="preferencesProps.preferences.columns"
+              :disabled="disabled"
+              @update:model-value="
+                (columns: CollectionColumnPreference[]) => setPreferences({ columns })
+              "
+            />
+            <LazyViewSettings
+              :data-testid="`${testId}__view-settings`"
+              :preferences="preferencesProps.preferences"
+              :show-view="showView"
+              :disabled="disabled"
+              @update:preferences="setPreferences"
+              @reset="resetColumns"
+            />
+          </template>
+          <LazyCollectionPreferences
+            v-else
             v-bind="preferencesProps"
             :data-testid="`${testId}__preferences`"
             :disabled="disabled"

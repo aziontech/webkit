@@ -145,7 +145,7 @@
   {
     "name": "collection-controls",
     "path": "src/components/data/collection-controls/collection-controls.vue",
-    "limit": "54.4 KB",
+    "limit": "44 KB",
     "entryOnly": true
   },
   {

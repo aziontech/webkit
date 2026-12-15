@@ -1,34 +1,46 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
-  import IconButton from '@aziontech/ui/icon-button'
-  import Popover from '@aziontech/ui/popover'
-  import Select from '@aziontech/ui/select'
-  import Switch from '@aziontech/ui/switch'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import type { CollectionPreferencesValue } from '@aziontech/ui/use-collection'
-  import { computed, ref, useId, watch } from 'vue'
+  import { computed, ref, useAttrs, useId, watch } from 'vue'
 
-  import { CARD_COPY, type CardCopy } from '../card-copy'
+  import type { CollectionPreferencesValue } from '../../../../composables/use-collection/lib/preferences'
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
+  import Button from '../../../action/button/button.vue'
+  import IconButton from '../../../action/icon-button/icon-button.vue'
+  import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
+  import Select from '../../../input/select/select.vue'
+  import SelectContent from '../../../input/select/select-content/select-content.vue'
+  import SelectTrigger from '../../../input/select/select-trigger/select-trigger.vue'
+  import Switch from '../../../input/switch/switch.vue'
+  import Popover from '../../../overlay/popover/popover.vue'
+  import PopoverContent from '../../../overlay/popover/popover-content/popover-content.vue'
+  import PopoverTrigger from '../../../overlay/popover/popover-trigger/popover-trigger.vue'
+  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
 
-  export interface ViewSettingsProps {
+  defineOptions({ name: 'CollectionControlsViewSettings', inheritAttrs: false })
+
+  interface Props {
     /** The saved preferences of the collection: every setting of the panel is read from it. */
     preferences: Required<CollectionPreferencesValue>
+    /** Shows the View section (List or Cards); the Appearance and Columns sections then show only in the list view. */
+    showView?: boolean
     /** The list is not ready: the trigger is disabled. */
     disabled?: boolean
-    /** Copy that replaces the English defaults, key by key. */
-    labels?: Partial<CardCopy>
   }
 
-  const props = withDefaults(defineProps<ViewSettingsProps>(), {
-    disabled: false,
-    labels: () => ({})
-  })
+  const props = withDefaults(defineProps<Props>(), { showView: false, disabled: false })
 
   const emit = defineEmits<{
     'update:preferences': [value: CollectionPreferencesValue]
     reset: [event: MouseEvent]
   }>()
+
+  const attrs = useAttrs()
+  const { t } = useTranslate({ collectionControls: en.collectionControls })
+
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'collection-controls-view-settings'
+  })
 
   const uid = useId()
   const open = ref(false)
@@ -37,38 +49,45 @@
     if (isOpen) tipOpen.value = false
   })
 
-  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
-
+  const label = computed<string>(() => t('collectionControls.viewSettings'))
   const views = computed(() => [
-    { value: 'list', label: copy.value.viewList, icon: 'az az-list' },
-    { value: 'cards', label: copy.value.viewCards, icon: 'az az-layout-grid' }
+    { value: 'list', label: t('collectionControls.viewList'), icon: 'az az-list' },
+    { value: 'cards', label: t('collectionControls.viewCards'), icon: 'az az-layout-grid' }
   ])
   const densities = computed(() => [
-    { value: 'comfortable', label: copy.value.densityComfortable },
-    { value: 'compact', label: copy.value.densityCompact }
+    { value: 'comfortable', label: t('collectionControls.densityComfortable') },
+    { value: 'compact', label: t('collectionControls.densityCompact') }
   ])
 
-  const listView = computed(() => props.preferences.view === 'list')
+  const listView = computed(() => !props.showView || props.preferences.view === 'list')
 
   const appearance = computed(() => [
     {
       key: 'columnLines' as const,
-      label: copy.value.columnLines,
+      label: t('collectionControls.columnLines'),
       value: props.preferences.columnLines
     },
-    { key: 'striped' as const, label: copy.value.rowStripes, value: props.preferences.striped },
-    { key: 'wrapLines' as const, label: copy.value.wrapLines, value: props.preferences.wrapLines }
+    {
+      key: 'striped' as const,
+      label: t('collectionControls.rowStripes'),
+      value: props.preferences.striped
+    },
+    {
+      key: 'wrapLines' as const,
+      label: t('collectionControls.wrapLines'),
+      value: props.preferences.wrapLines
+    }
   ])
 
   const columnSettings = computed(() => [
     {
       key: 'resizableColumns' as const,
-      label: copy.value.resizableColumns,
+      label: t('collectionControls.resizableColumns'),
       value: props.preferences.resizableColumns
     },
     {
       key: 'movableColumns' as const,
-      label: copy.value.movableColumns,
+      label: t('collectionControls.movableColumns'),
       value: props.preferences.movableColumns
     }
   ])
@@ -88,15 +107,17 @@
 
 <template>
   <Popover
+    v-bind="$attrs"
     v-model:open="open"
+    :data-testid="testId"
     side="bottom"
     align="end"
     :disabled="disabled"
   >
-    <Popover.Trigger>
+    <PopoverTrigger>
       <Tooltip
         v-model:open="tipOpen"
-        :content="copy.viewSettings"
+        :content="label"
         :disabled="open"
         class="shrink-0"
       >
@@ -104,16 +125,17 @@
           icon="az az-sliders-vertical"
           variant="outline"
           size="medium"
-          :aria-label="copy.viewSettings"
+          :aria-label="label"
           :disabled="disabled"
         />
       </Tooltip>
-    </Popover.Trigger>
-    <Popover.Content>
+    </PopoverTrigger>
+    <PopoverContent>
       <div
         class="flex w-(--container-2xs) max-w-full flex-col gap-(--spacing-sm) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md)"
       >
         <section
+          v-if="showView"
           class="flex flex-col gap-(--spacing-2xs)"
           :aria-labelledby="`${uid}-view`"
         >
@@ -121,7 +143,7 @@
             :id="`${uid}-view`"
             :class="HEADING_CLASS"
           >
-            {{ copy.view }}
+            {{ t('collectionControls.view') }}
           </p>
           <ToggleGroup
             :model-value="preferences.view"
@@ -134,6 +156,7 @@
         </section>
         <template v-if="listView">
           <div
+            v-if="showView"
             role="presentation"
             class="border-t border-(--border-default)"
           />
@@ -145,20 +168,20 @@
               :id="`${uid}-appearance`"
               :class="HEADING_CLASS"
             >
-              {{ copy.appearance }}
+              {{ t('collectionControls.appearance') }}
             </p>
             <div :class="ROW_CLASS">
-              <span>{{ copy.density }}</span>
+              <span>{{ t('collectionControls.density') }}</span>
               <div class="w-36 shrink-0">
                 <Select
                   :model-value="preferences.density"
                   :options="densities"
                   size="small"
-                  :aria-label="copy.density"
+                  :aria-label="t('collectionControls.density')"
                   @update:model-value="setDensity"
                 >
-                  <Select.Trigger />
-                  <Select.Content />
+                  <SelectTrigger />
+                  <SelectContent />
                 </Select>
               </div>
             </div>
@@ -190,7 +213,7 @@
               :id="`${uid}-columns`"
               :class="HEADING_CLASS"
             >
-              {{ copy.columns }}
+              {{ t('collectionControls.columns') }}
             </p>
             <label
               v-for="item in columnSettings"
@@ -210,13 +233,13 @@
           </section>
         </template>
         <Button
-          :label="copy.resetColumns"
+          :label="t('collectionControls.resetColumns')"
           icon="az az-refresh"
           variant="outline"
           size="medium"
           @click="(event: MouseEvent) => emit('reset', event)"
         />
       </div>
-    </Popover.Content>
+    </PopoverContent>
   </Popover>
 </template>

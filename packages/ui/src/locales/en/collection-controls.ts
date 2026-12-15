@@ -4,5 +4,22 @@ export const collectionControls = {
   downloadUnavailable: 'This list cannot be downloaded.',
   downloadEmpty: 'Nothing to download.',
   downloadDisabled: 'Available once the list loads.',
-  filterUnavailable: 'Filtering by {properties} is not available for this list.'
+  filterUnavailable: 'Filtering by {properties} is not available for this list.',
+  columns: 'Columns',
+  toggleColumns: 'Toggle columns',
+  alwaysShown: 'Always shown',
+  viewSettings: 'View settings',
+  view: 'View',
+  viewList: 'List',
+  viewCards: 'Cards',
+  appearance: 'Appearance',
+  density: 'Density',
+  densityComfortable: 'Comfortable',
+  densityCompact: 'Compact',
+  columnLines: 'Column lines',
+  rowStripes: 'Row stripes',
+  wrapLines: 'Wrap lines',
+  resizableColumns: 'Resizable columns',
+  movableColumns: 'Movable columns',
+  resetColumns: 'Reset columns'
 } as const

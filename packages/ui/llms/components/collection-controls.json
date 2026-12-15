@@ -96,6 +96,27 @@
    "default": "true",
    "required": "false",
    "doc": "Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`."
+  },
+  {
+   "name": "showRefresh",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows Refresh. False for a list the page never reloads on demand."
+  },
+  {
+   "name": "preferencesType",
+   "type": "'dialog' | 'menus'",
+   "default": "'dialog'",
+   "required": "false",
+   "doc": "How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once)."
+  },
+  {
+   "name": "showView",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view."
   }
  ],
  "events": [
@@ -115,6 +136,11 @@
    "name": "leading",
    "scope": "",
    "notes": "A control that leads the row, before the filter (a saved-view `Select`); it sizes itself and takes its own line when the row is narrow."
+  },
+  {
+   "name": "trailing",
+   "scope": "",
+   "notes": "Controls after Refresh and Download and before the preferences, such as a bulk action on the selected items."
   }
  ],
  "styleSeam": false,

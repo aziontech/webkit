@@ -12,14 +12,13 @@ describe('view/view-card block', () => {
     window.history.replaceState(null, '', window.location.pathname)
   })
 
-  it('renames its heading, actions, filter and view settings through labels', async () => {
+  it('renames its heading, actions and filter through labels', async () => {
     const view = render(ViewCard, {
       props: {
         labels: {
           title: 'Aplicações',
           createApplication: 'Criar aplicação',
           filterAriaLabel: 'Filtrar aplicações',
-          viewSettings: 'Configurações de exibição',
           statusLabel: (status: string) => (status === 'Active' ? 'Ativa' : status)
         }
       }
@@ -27,7 +26,7 @@ describe('view/view-card block', () => {
     expect(view.container.textContent).toContain('Aplicações')
     expect(view.getByRole('button', { name: 'Criar aplicação' })).toBeTruthy()
     expect(view.getByRole('combobox', { name: 'Filtrar aplicações' })).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Configurações de exibição' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'View settings' })).toBeTruthy()
     await waitFor(() => expect(view.container.textContent).toContain('Ativa'))
     expect(view.container.textContent).toContain('Documentation')
   })
@@ -46,6 +45,7 @@ describe('view/view-card block', () => {
 
   it('switches to cards from the view settings popover and keeps the same glyphs', async () => {
     const view = render(ViewCard)
+    await view.findByTestId('collection-controls__view-settings')
     await fireEvent.click(view.getByRole('button', { name: 'View settings' }))
     const cards = await waitFor(() => {
       const radio = Array.from(document.body.querySelectorAll<HTMLElement>('[role="radio"]')).find(
