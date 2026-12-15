@@ -57,7 +57,7 @@
     {
       "name": "settings",
       "title": "Account settings",
-      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity and billing.",
+      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity, billing and usage.",
       "routes": [
         "/app/settings",
         "/app/settings/build-deployment",
@@ -71,7 +71,8 @@
         "/app/settings/mfa",
         "/app/settings/sessions",
         "/app/settings/activity",
-        "/app/settings/billing"
+        "/app/settings/billing",
+        "/app/settings/usage"
       ],
       "labels": {
         "/app/settings/teams/:id": "Edit a team"

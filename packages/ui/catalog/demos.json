@@ -932,7 +932,7 @@
     }
    ],
    "tests": [],
-   "flow": null
+   "flow": "settings"
   },
   {
    "area": "app",
@@ -2306,8 +2306,8 @@
   {
    "name": "settings",
    "title": "Account settings",
-   "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity and billing.",
-   "routes": ["/app/settings","/app/settings/build-deployment","/app/settings/environments","/app/settings/users","/app/settings/teams","/app/settings/teams/new","/app/settings/teams/:id","/app/settings/tokens","/app/settings/credentials","/app/settings/mfa","/app/settings/sessions","/app/settings/activity","/app/settings/billing"],
+   "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity, billing and usage.",
+   "routes": ["/app/settings","/app/settings/build-deployment","/app/settings/environments","/app/settings/users","/app/settings/teams","/app/settings/teams/new","/app/settings/teams/:id","/app/settings/tokens","/app/settings/credentials","/app/settings/mfa","/app/settings/sessions","/app/settings/activity","/app/settings/billing","/app/settings/usage"],
    "items": [
     {
      "url": "/app/settings",
@@ -2360,10 +2360,14 @@
     {
      "url": "/app/settings/billing",
      "label": "Billing and plan"
+    },
+    {
+     "url": "/app/settings/usage",
+     "label": "Usage"
     }
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-users-page.vue"],
-   "blocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-mfa-settings","account/account-payment-method-card","account/account-personal-tokens","account/account-team-permissions","account/account-users","ai/ai-chat","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"]
+   "pages": ["src/pages/console-shell-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-usage-page.vue","src/pages/settings-users-page.vue"],
+   "blocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-mfa-settings","account/account-payment-method-card","account/account-personal-tokens","account/account-team-permissions","account/account-usage","account/account-users","ai/ai-chat","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"]
   },
   {
    "name": "profile",
