@@ -39,7 +39,6 @@
   <ConfirmDialog
     v-model:open="open"
     :title="copy.deleteTitle(selectedCount)"
-    size="medium"
     :confirm-label="copy.deleteConfirm(selectedCount)"
     :confirmation-phrase="deletePhrase"
     @confirm="(event: MouseEvent) => emit('confirm', event)"

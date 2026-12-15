@@ -1,7 +1,10 @@
 <script setup lang="ts">
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { CARD_COPY, type CardCopy } from '../card-copy'
   import type { CardViewField } from '../use-view-card'
   import type { CardViewApplication, CardViewApplicationStatus } from '../view-card.vue'
 
@@ -10,9 +13,13 @@
     item: CardViewApplication
     /** The fields to show, in order. */
     fields: CardViewField[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CardCopy>
   }
 
-  defineProps<ApplicationFieldsProps>()
+  const props = withDefaults(defineProps<ApplicationFieldsProps>(), { labels: () => ({}) })
+
+  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 
@@ -31,11 +38,10 @@
     >
       <dt class="truncate text-label-sm text-(--text-muted)">{{ field.header }}</dt>
       <dd class="min-w-0 truncate">
-        <Tag
+        <StatusIndicator
           v-if="field.id === 'status'"
-          :label="item.status"
+          :label="copy.statusLabel(item.status)"
           :severity="severityOf(item.status)"
-          size="small"
         />
         <bdi v-else-if="field.id === 'domain'">{{ item.domain }}</bdi>
         <span
