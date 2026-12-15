@@ -88,7 +88,7 @@ describe('detail-resource#ResourceBuild', () => {
 })
 
 describe('detail/detail-resource', () => {
-  it('gives Visit the live address and links each tab the variant does not draw to its ?tab= address', async () => {
+  it('gives Visit the live address and links each tab the variant does not draw to its child route', async () => {
     const view = render(DetailsPage)
     const visit = view.getByRole('link', { name: /Visit/ })
     expect(visit.getAttribute('href')).toBe('https://analytics-app-z1x2c3.example.com')
@@ -97,7 +97,7 @@ describe('detail/detail-resource', () => {
     )
     await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Versions' }))
-    expect(open.getAttribute('href')).toBe('/resources/analytics-app?tab=versions')
+    expect(open.getAttribute('href')).toBe('/resources/analytics-app/versions')
   })
 
   it('renders the resource it is given, follows the tab model and emits its actions', async () => {
@@ -140,7 +140,7 @@ describe('detail/detail-resource', () => {
     expect(view.emitted('update:tab')).toEqual([['build']])
     await view.rerender({ tab: 'build' })
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Build' }))
-    expect(open.getAttribute('href')).toBe('/resources/acme-store?tab=build')
+    expect(open.getAttribute('href')).toBe('/resources/acme-store/build')
   })
 
   it('names the page with an h1 and shows a resource that was never deployed', () => {

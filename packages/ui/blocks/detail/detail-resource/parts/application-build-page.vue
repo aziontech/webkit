@@ -226,7 +226,7 @@
       <TabRouteEmpty
         v-else-if="activeTab === 'settings'"
         :label="copy.tabSettings"
-        :href="`/applications/${APP.name}?tab=settings`"
+        :href="`/applications/${APP.name}/settings`"
         :labels="labels"
       />
 

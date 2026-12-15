@@ -73,7 +73,7 @@ describe('create-deploy-success', () => {
           created: 'Created 2 minutes ago',
           domain: 'store.example.com',
           url: 'https://store.example.com',
-          addDomainHref: '/services/1?tab=settings'
+          addDomainHref: '/services/1/settings'
         },
         resources: [
           {

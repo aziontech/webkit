@@ -23,7 +23,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ### A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a view of the same page, addressed by `?tab=` (never a path segment: a tab switch keeps the page, so the layout leaves focus on the tab instead of moving it to the `h1`): a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its `?tab=` address, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a child route of the resource page (`/resources/<id>` for Overview, `/resources/<id>/<tab>` for the others), as GitHub, Vercel and Stripe address theirs: the page route renders the block once, its children name the tab, so a tab switch keeps the tab bar mounted, only the panel animates, and `ConsoleLayout` leaves focus on the tab instead of moving it to the `h1` (`useAppNavigation` reads sibling children of one nested route as the same page). An old `?tab=` link redirects to its path. A variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its child route, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 
@@ -118,8 +118,9 @@ To go live, render the block from a page that owns the request and the route:
   const router = useRouter()
   const { data, pending, error, refresh } = useResource(route.params.id)
   const tab = computed({
-    get: () => (route.query.tab ?? 'overview') as ResourceDetailTab,
-    set: (next) => router.push({ query: { ...route.query, tab: next } })
+    get: () => (route.meta.tab ?? 'overview') as ResourceDetailTab,
+    set: (next) =>
+      router.push(`/resources/${route.params.id}${next === 'overview' ? '' : `/${next}`}`)
   })
 </script>
 
@@ -133,6 +134,26 @@ To go live, render the block from a page that owns the request and the route:
     @connect-repository="tab = 'build'"
   />
 </template>
+```
+
+The page is the parent of one child route per tab; a child renders nothing of its own (the block draws every panel), it only names the tab (`TabOutlet` renders nothing), and the parent redirects the old `?tab=` links. While `tab` is `settings` the page renders `edit/edit-resource` in place of this block, with the same tab bar:
+
+```ts
+const tabs = ['versions', 'build', 'deployments', 'settings'] as const
+const routes = [
+  {
+    path: '/resources/:id',
+    component: ResourcePage,
+    beforeEnter: (to) =>
+      typeof to.query.tab === 'string' && to.path === `/resources/${to.params.id}`
+        ? { path: `${to.path}/${to.query.tab}`, query: {}, replace: true }
+        : true,
+    children: [
+      { path: '', component: TabOutlet, meta: { tab: 'overview' } },
+      ...tabs.map((tab) => ({ path: tab, component: TabOutlet, meta: { tab } }))
+    ]
+  }
+]
 ```
 
 Then delete `sample.ts` and its import.
@@ -166,7 +187,7 @@ and lists the rest in `unavailable`, so each reads Not available instead of a cl
 | `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
 
 Addresses: the sample builds the tab addresses from `name`; a v6 page builds them from the
-application `id` (`/resources/1774?tab=build`), because a name can change. `modules` and `debug` belong to the
+application `id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
 version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
@@ -218,7 +239,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, in its resource shape.
 - Loading: `loading` with no `resource` yet. The resource page wire, tab bands over a heading and a card of rows, in one busy `role="status"` region; the sample never shows, and with a `resource` already set `loading` keeps the page as it is.
 - Error: `error` set. The state-error-page look in the page body. A 401 or 403 reads You don't have access, with the request ID to quote; a 404 reads Couldn't find, with View resources; anything else reads Couldn't load and offers Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
