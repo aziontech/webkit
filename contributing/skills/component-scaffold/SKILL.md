@@ -16,15 +16,15 @@ Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build
 Convert an approved `.specs/<name>.md` into:
 
 - `packages/ui/src/components/<category>/<name>/<name>.vue` (TypeScript, JSDoc on every public prop).
-- (Composition only) **One folder per sub-component** under the root component directory — `<name>/<name>-<part>/<name>-<part>.vue`. The full file name is preserved (`dialog-trigger.vue`, not `index.vue`) so error traces and editor breadcrumbs are unambiguous.
+- (Composition only) **One folder per sub-component** under the root component directory: `<name>/<name>-<part>/<name>-<part>.vue`. The full file name is preserved (`dialog-trigger.vue`, not `index.vue`) so error traces and editor breadcrumbs are unambiguous.
 - (Composition only) `packages/ui/src/components/<category>/<name>/injection-key.ts` at the root level (shared by every sub-component).
-- (Composition only) `packages/ui/src/components/<category>/<name>/index.ts` — the **compound API** that attaches every sub-component to the root (`<Root.Part>`) via `Object.assign`; because it is a `.ts` file, `vue-tsc` generates the adjacent `index.d.ts` (do not hand-write it — `.d.ts` is gitignored). See [`contributing/rules/compound-api.md`](../../rules/compound-api.md).
-- New entry/entries in `packages/ui/package.json#exports` — one per public component (root + each public sub-component). The public path keeps the short, flat form (`./dialog-trigger`) regardless of the folder nesting. For composition, the **root** export points at `index.ts` (the compound), **plus** a standalone `./<name>-root` export pointing at the root `.vue` for tree-shaking — see [`contributing/rules/compound-api.md`](../../rules/compound-api.md) and [`contributing/rules/imports.md`](../../rules/imports.md).
+- (Composition only) `packages/ui/src/components/<category>/<name>/index.ts`: the **compound API** that attaches every sub-component to the root (`<Root.Part>`) via `Object.assign`; because it is a `.ts` file, `vue-tsc` generates the adjacent `index.d.ts` (do not hand-write it; `.d.ts` is gitignored). See [`contributing/rules/compound-api.md`](../../rules/compound-api.md).
+- New entry/entries in `packages/ui/package.json#exports`: one per public component (root + each public sub-component). The public path keeps the short, flat form (`./dialog-trigger`) regardless of the folder nesting. For composition, the **root** export points at `index.ts` (the compound), **plus** a standalone `./<name>-root` export pointing at the root `.vue` for tree-shaking (see [`contributing/rules/compound-api.md`](../../rules/compound-api.md) and [`contributing/rules/imports.md`](../../rules/imports.md)).
 - The starter `<name>.test.ts` next to the root `.vue` (step 6): `enforce-test-exists.mjs` blocks a root `.vue` without one.
 
 Nothing else. The full test, the examples, the `.size-limit.json` entry, the locale keys, the Code Connect file, and the validation pass are later steps of `/component-create` and `/component-new`.
 
-**Folder layout — composition pattern (canonical, one folder per part):**
+**Folder layout, composition pattern (canonical, one folder per part):**
 
 ```
 packages/ui/src/components/<category>/<name>/
@@ -47,7 +47,7 @@ packages/ui/src/components/<category>/<name>/
 
 Part words come from the closed list in [`contributing/rules/naming.md`](../../rules/naming.md) § 2 (`Trigger`, `Content`, `Header`, `Body`, `Footer`, `Title`, `Description`, `Close`, `Item`, `Group`, `Label`, `Separator`, `List`, plus the domain parts a root declares). There is no `Portal` or `Overlay` part: `Content` renders both.
 
-**Folder layout — monolithic (unchanged):**
+**Folder layout, monolithic (unchanged):**
 
 ```
 packages/ui/src/components/<category>/<name>/
@@ -152,9 +152,9 @@ packages/ui/src/components/<category>/<name>/
 
    Never write a `<style>` block. Never declare a `.css`/`.scss` file inside the component directory. Never declare any JavaScript variable that holds a class string (`const variantClasses = {...}`, `const sharedClasses = [...]`, etc.). Variants are HTML data-attributes, not JS dictionaries.
 
-   **Never use backtick template literals inside `<template> :class="cn(\`...\`)"`** — the Vue HTML parser throws `Element is missing end tag`and Vite fails to load the component. Put the flat class string in`<script setup>`as`const ROOT_CLASS = '...'`and bind`:class="cn(ROOT_CLASS, attrs.class)"`, or use a plain multiline `class="..."` on the root. See [`contributing/rules/styling.md`](../../rules/styling.md) § "Vue SFC pitfall".
+   **Never use backtick template literals inside `<template> :class="cn(\`...\`)"`**: the Vue HTML parser throws `Element is missing end tag`and Vite fails to load the component. Put the flat class string in`<script setup>`as`const ROOT_CLASS = '...'`and bind`:class="cn(ROOT_CLASS, attrs.class)"`, or use a plain multiline `class="..."` on the root. See [`contributing/rules/styling.md`](../../rules/styling.md) § "Vue SFC pitfall".
 
-   **Never put HTML-like tags in script JSDoc** (e.g. `` `<a>` ``, `<template>`) — a build that runs `@vitejs/plugin-vue` twice re-parses compiled JS and fails with the same error. Use plain language ("anchor link") instead.
+   **Never put HTML-like tags in script JSDoc** (e.g. `` `<a>` ``, `<template>`): a build that runs `@vitejs/plugin-vue` twice re-parses compiled JS and fails with the same error. Use plain language ("anchor link") instead.
 
 3. **(Composition only) Write each sub-component into its own folder.** For each sub-component `<name>-<part>` listed in the spec's Sub-components section, create:
 
@@ -162,7 +162,7 @@ packages/ui/src/components/<category>/<name>/
 
    Inside the `.vue`:
    - `defineOptions({ name: '<PascalRoot><PascalPart>', inheritAttrs: false })`.
-   - Relative import for the shared injection key: `import { <PascalRoot>InjectionKey } from '../injection-key'` (one directory up — sibling of the root `.vue`).
+   - Relative import for the shared injection key: `import { <PascalRoot>InjectionKey } from '../injection-key'` (one directory up, sibling of the root `.vue`).
    - `inject(<PascalRoot>InjectionKey)` to read shared state.
    - Local `testId` per [`testid.md`](../../rules/testid.md): the fallback is the sub-component's own name (e.g. `'<name>-trigger'`), never the parent's id.
    - `data-slot="<part>"` on the part's root ([`CODE_QUALITY.md`](../../docs/CODE_QUALITY.md) § 3.5).
@@ -198,11 +198,11 @@ export default Object.assign(Dialog, {
 })
 ```
 
-**The index is `.ts`, not `.js`** — `vue-tsc` cannot derive declarations from a plain `.js` (no `allowJs`), so `<Dialog.Trigger>` would be untyped. **Do not hand-write `index.d.ts`** — it is gitignored and generated at publish time (by the publish workflow), not in dev. The package is consumed as source (the exports map points at `./src/...`, and `.vue` files already import `.ts` like `injection-key.ts`), so the consumer transpiles `index.ts` the same way.
+**The index is `.ts`, not `.js`**: `vue-tsc` cannot derive declarations from a plain `.js` (no `allowJs`), so `<Dialog.Trigger>` would be untyped. **Do not hand-write `index.d.ts`**: it is gitignored and generated at publish time (by the publish workflow), not in dev. The package is consumed as source (the exports map points at `./src/...`, and `.vue` files already import `.ts` like `injection-key.ts`), so the consumer transpiles `index.ts` the same way.
 
-5. **Update `packages/ui/package.json#exports`** — add one entry per public component (the compound root, the standalone root, and each public sub-component). The **public export path stays flat** (`./<name>-<part>`, never `./<category>/<name>`) so consumers don't see the folder nesting; only the right-hand side changes. Write each entry with its source target, then run `pnpm --filter @aziontech/ui build:exports`: it rewrites every entry into the typed shape (`{ "types": "./types/components/<category>/<name>/<name>.vue.d.ts", "default": "./src/components/<category>/<name>/<name>.vue" }`) and refreshes `typesVersions`. The `exports` gate (`build-exports.mjs --check`) fails until it has run.
+5. **Update `packages/ui/package.json#exports`**: add one entry per public component (the compound root, the standalone root, and each public sub-component). The **public export path stays flat** (`./<name>-<part>`, never `./<category>/<name>`) so consumers don't see the folder nesting; only the right-hand side changes. Write each entry with its source target, then run `pnpm --filter @aziontech/ui build:exports`: it rewrites every entry into the typed shape (`{ "types": "./types/components/<category>/<name>/<name>.vue.d.ts", "default": "./src/components/<category>/<name>/<name>.vue" }`) and refreshes `typesVersions`. The `exports` gate (`build-exports.mjs --check`) fails until it has run.
 
-   The **composition root** points at `index.ts` (the compound); monolithic roots point at `<name>.vue`. Composition also gets a **standalone `./<name>-root`** key pointing straight at the root `.vue` — the tree-shaking path, since the compound `index.ts` retains every sub-component through `Object.assign` (see [`contributing/rules/compound-api.md`](../../rules/compound-api.md)):
+   The **composition root** points at `index.ts` (the compound); monolithic roots point at `<name>.vue`. Composition also gets a **standalone `./<name>-root`** key pointing straight at the root `.vue` (the tree-shaking path, since the compound `index.ts` retains every sub-component through `Object.assign`; see [`contributing/rules/compound-api.md`](../../rules/compound-api.md)):
 
    ```json
    "./<name>": "./src/components/<category>/<name>/index.ts",
@@ -220,7 +220,7 @@ export default Object.assign(Dialog, {
    }
    ```
 
-6. **Write the starter test** `<name>.test.ts` next to the root `.vue`, using the template below. Fill the root's **required** props (spec Props with no default) so the render doesn't throw. This is a **FLOOR** — render + `data-testid` fallback + consumer override + axe. It uses `render(Component)` directly because the examples are written later (`examples/<name>/`); the author expands it (every event with payload, `disabled`/`loading` suppression, `v-model`, ARIA/`data-state`, keyboard, the `dir="rtl"` case, and the examples as fixtures) per [`contributing/rules/testing.md`](../../rules/testing.md). [`enforce-test-exists.mjs`](../../hooks/enforce-test-exists.mjs) blocks the root `.vue` while this file is missing, so write it in the same step.
+6. **Write the starter test** `<name>.test.ts` next to the root `.vue`, using the template below. Fill the root's **required** props (spec Props with no default) so the render doesn't throw. This is a **FLOOR**: render + `data-testid` fallback + consumer override + axe. It uses `render(Component)` directly because the examples are written later (`examples/<name>/`); the author expands it (every event with payload, `disabled`/`loading` suppression, `v-model`, ARIA/`data-state`, keyboard, the `dir="rtl"` case, and the examples as fixtures) per [`contributing/rules/testing.md`](../../rules/testing.md). [`enforce-test-exists.mjs`](../../hooks/enforce-test-exists.mjs) blocks the root `.vue` while this file is missing, so write it in the same step.
 
    ```ts
    // packages/ui/src/components/<category>/<name>/<name>.test.ts
@@ -255,7 +255,7 @@ export default Object.assign(Dialog, {
    })
    ```
 
-   For a **composition** root, expand the starter to render a realistic composed tree (root + its sub-components) instead of the bare root, since the root alone may render empty. Still a floor — the author fills events / `provide`-`inject` / `v-model`.
+   For a **composition** root, expand the starter to render a realistic composed tree (root + its sub-components) instead of the bare root, since the root alone may render empty. Still a floor: the author fills events / `provide`-`inject` / `v-model`.
 
 7. **Stop.** Do not expand the starter test; do not write the examples, the `.size-limit.json` entry or the locale keys; do not write the `.figma.ts`. The only pnpm command you run is `build:exports` (step 5).
 
@@ -265,14 +265,14 @@ export default Object.assign(Dialog, {
 
 ## Rules
 
-- Every prop, event, slot, and sub-component MUST come from the spec — no inventions. (`validate-spec-compliance.mjs` enforces this on Write; it will reject the run if you stray.)
-- (Composition only) Emit the compound `index.ts` (vue-tsc generates `index.d.ts` at publish; never hand-write it) and point the root export → `index.ts`; **also add the standalone `./<name>-root` export → root `.vue`** for tree-shaking. Member names mirror the component's anatomy. Never invent overlay part names (`Trigger`/`Content`) on a component with no open/closed state. See [`contributing/rules/compound-api.md`](../../rules/compound-api.md).
+- Every prop, event, slot, and sub-component MUST come from the spec, no inventions. (`validate-spec-compliance.mjs` enforces this on Write; it will reject the run if you stray.)
+- (Composition only) Emit the compound `index.ts` (vue-tsc generates `index.d.ts` at publish; never hand-write it) and point the root export at `index.ts`; **also add the standalone `./<name>-root` export pointing at the root `.vue`** for tree-shaking. Member names mirror the component's anatomy. Never invent overlay part names (`Trigger`/`Content`) on a component with no open/closed state. See [`contributing/rules/compound-api.md`](../../rules/compound-api.md).
 - Built-in strings (visible text, `aria-label`, announcements) come from the locale catalogs through `useLocale` / `useTranslate`, never a literal in the template or an English prop default (`check-authoring` blocks both); the keys are the ones the spec's `## Internationalization` lists. Adding them to `src/locales/*.ts` is a later step.
 - No prose comments in the `.vue`: only API JSDoc and tool directives ([`comments.md`](../../rules/comments.md)).
-- Use the reference components (`button`, `pricing-card`, found through the MCP) as the **shape** guide — but substitute spec content, never copy spec content from a canonical.
-- `withDefaults` mirrors the spec's Default column **exactly**. An optional string prop that holds renderable text defaults to `''` (`value: ''`, `label: ''`) — never `value: undefined`, never the literal `'undefined'`. Reserve `undefined` (unquoted) for props where absence ≠ empty: controlled state (`open`, `modelValue`) or an optional resource whose presence toggles rendering (`src`). When the spec's Default cell is wrong on this point, stop with `BLOCKED: prop <name> defaults to 'undefined' — should be '' (empty string)`; do not silently copy it.
+- Use the reference components (`button`, `pricing-card`, found through the MCP) as the **shape** guide, but substitute spec content, never copy spec content from a canonical.
+- `withDefaults` mirrors the spec's Default column **exactly**. An optional string prop that holds renderable text defaults to `''` (`value: ''`, `label: ''`), never `value: undefined`, never the literal `'undefined'`. Reserve `undefined` (unquoted) for props where absence ≠ empty: controlled state (`open`, `modelValue`) or an optional resource whose presence toggles rendering (`src`). When the spec's Default cell is wrong on this point, stop with `BLOCKED: prop <name> defaults to 'undefined' — should be '' (empty string)`; do not silently copy it.
 - All visual tokens come from [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md). No HEX, no Tailwind palette, no raw typography.
-- A zero length carries **no unit**: `0`, never `0px` / `0rem` / `0em` — in arbitrary values (`p-[0px]`), inline `style`, or any emitted value. Units that mean something at zero (`0%`, `0s`, `0deg`, `0fr`) are fine, and inside `calc()`/`min()`/`max()`/`clamp()` — where CSS requires a unit — the zero is `0rem`. See [`contributing/rules/styling.md`](../../rules/styling.md).
+- A zero length carries **no unit**: `0`, never `0px` / `0rem` / `0em`, in arbitrary values (`p-[0px]`), inline `style`, or any emitted value. Units that mean something at zero (`0%`, `0s`, `0deg`, `0fr`) are fine, and inside `calc()`/`min()`/`max()`/`clamp()` (where CSS requires a unit) the zero is `0rem`. See [`contributing/rules/styling.md`](../../rules/styling.md).
 - TypeScript only (`<script setup lang="ts">`); no `any`; no `@ts-ignore`; no `class` in `defineProps`.
 - `<script setup>` always before `<template>`.
 - `data-testid` per [`testid.md`](../../rules/testid.md): the own kebab name, inner parts `${testId}__<part>`.
@@ -281,7 +281,7 @@ export default Object.assign(Dialog, {
 
 ## Animations — apply the spec's Motion & Animations table verbatim
 
-- Every animation class **must** come from `packages/theme/src/tokens/primitives/animations/animate.js` (for example `animate-fade-in`, `animate-fade-out`, `animate-popup-scale-in`, `animate-popup-scale-out`, `animate-blink-settle`, `animate-spin-settle`; read the file for the full list) — see the Animations section of [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md#animations).
+- Every animation class **must** come from `packages/theme/src/tokens/primitives/animations/animate.js` (for example `animate-fade-in`, `animate-fade-out`, `animate-popup-scale-in`, `animate-popup-scale-out`, `animate-blink-settle`, `animate-spin-settle`; read the file for the full list); see the Animations section of [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md#animations).
 - A transition on a transform names the property the utility sets (`transition-[translate,opacity]`, `transition-[scale,opacity]`), never `transform` ([`styling.md`](../../rules/styling.md)).
 - Every motion-bearing class pairs with the reduced-motion escape in the same class string:
   ```
@@ -303,23 +303,23 @@ export default Object.assign(Dialog, {
 
 ## Fallbacks
 
-- Spec lists a token not in TOKENS.md → stop with `BLOCKED: token <name> not in TOKENS.md`. Do not write a fallback HEX.
-- Spec references an import that doesn't exist → stop with `BLOCKED: phantom import <path>`. The `validate-references.mjs` hook would block anyway.
-- Sub-component listed in spec but ambiguous purpose → stop with `BLOCKED: sub-component <name> purpose unclear`.
+- Spec lists a token not in TOKENS.md: stop with `BLOCKED: token <name> not in TOKENS.md`. Do not write a fallback HEX.
+- Spec references an import that doesn't exist: stop with `BLOCKED: phantom import <path>`. The `validate-references.mjs` hook would block anyway.
+- Sub-component listed in spec but ambiguous purpose: stop with `BLOCKED: sub-component <name> purpose unclear`.
 
 ## Definition of Done
 
 - [ ] Root `.vue` written with every spec prop/event/slot, no extras.
-- [ ] Composition: every sub-component is **its own folder** under the component root — `<name>/<name>-<part>/<name>-<part>.vue`.
+- [ ] Composition: every sub-component is **its own folder** under the component root: `<name>/<name>-<part>/<name>-<part>.vue`.
 - [ ] Composition: `injection-key.ts` written at the root level (sibling of `<name>.vue`), not inside any sub-component folder. Root imports it via `./injection-key`; sub-components via `../injection-key`.
-- [ ] Composition: `index.ts` written at the root level (sibling of `<name>.vue`), attaching every sub-component to the root via `Object.assign` (no hand-written `index.d.ts` — vue-tsc generates it at publish). Member names mirror the spec's anatomy (no invented `Trigger`/`Content` on a non-overlay component).
+- [ ] Composition: `index.ts` written at the root level (sibling of `<name>.vue`), attaching every sub-component to the root via `Object.assign` (no hand-written `index.d.ts`; vue-tsc generates it at publish). Member names mirror the spec's anatomy (no invented `Trigger`/`Content` on a non-overlay component).
 - [ ] New entries added to `packages/ui/package.json#exports`. Public paths stay flat (`./<name>-<part>`); right-hand paths reflect the folder nesting. The composition root export points at `index.ts`; a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). `build:exports` has run, so every entry has the typed shape.
 - [ ] A class string over 200 characters is a `ROOT_CLASS` constant of `+`-joined literals; no file, script, function, line, prop or model count over the CODE_QUALITY.md § 3.1 limits.
 - [ ] Every part carries `data-slot`; `<Component>Props`, the variant unions and (composition) the context composable and type are exported.
 - [ ] Every native control or widget role the component renders has its owner entry in `owners.json`.
 - [ ] No HEX / Tailwind palette / raw typography / `any` / `@ts-ignore`.
-- [ ] No zero with a length unit (`0px` / `0rem` / `0em`) anywhere in the emitted files — a zero is written `0`, except inside `calc()`/`min()`/`max()`/`clamp()`, where it is `0rem`.
+- [ ] No zero with a length unit (`0px` / `0rem` / `0em`) anywhere in the emitted files: a zero is written `0`, except inside `calc()`/`min()`/`max()`/`clamp()`, where it is `0rem`.
 - [ ] `defineOptions.name` is PascalCase and matches the directory.
 - [ ] `data-testid` fallback equals `'<name>'` on the root and each sub-component's own name on it (`'<name>-<part>'`); inner elements use `${testId}__<part>`.
-- [ ] Starter `<name>.test.ts` written next to the root `.vue` (render + `data-testid` fallback + consumer override + axe; required props filled from the spec) — satisfies `enforce-test-exists.mjs`.
+- [ ] Starter `<name>.test.ts` written next to the root `.vue` (render + `data-testid` fallback + consumer override + axe; required props filled from the spec), which satisfies `enforce-test-exists.mjs`.
 - [ ] No example, size budget, locale key or `.figma.ts` written; no pnpm command run besides `build:exports`.

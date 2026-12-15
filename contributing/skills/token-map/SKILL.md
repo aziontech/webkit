@@ -24,18 +24,18 @@ Transform the structured JSON from `figma-extract` into a deterministic mapping 
 
 - The JSON blob from `figma-extract`.
 - The canonical catalog in [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md) (mirror of TOKENS.md).
-- The authoritative file [`contributing/docs/TOKENS.md`](../../../contributing/docs/TOKENS.md) — load read-only and use it to verify any class/var the mirror does not list.
+- The authoritative file [`contributing/docs/TOKENS.md`](../../../contributing/docs/TOKENS.md): load read-only and use it to verify any class/var the mirror does not list.
 
 ## Workflow
 
 1. **Parse input JSON.** Reject if `variables` is absent. An empty `variables` array is valid (emit an empty mapping with a comment).
 2. **For each Figma variable**, classify by kind:
-   - `color/...` → look for matching semantic var (`--primary`, `--bg-surface`, `--text-default`, …) in TOKENS.md's "Colors" catalog.
-   - `text/...` → match a generated class (`.text-heading-md`, `.text-button-lg`, …).
-   - `spacing/N` → match `var(--spacing-N)`.
-   - `radius/...` → match `var(--shape-*)`.
-   - `shadow/...` → match `var(--shadow-*)`.
-   - `container/...` → match `var(--container-*)` or a `--layout-measure*` token.
+   - `color/...`: look for matching semantic var (`--primary`, `--bg-surface`, `--text-default`, …) in TOKENS.md's "Colors" catalog.
+   - `text/...`: match a generated class (`.text-heading-md`, `.text-button-lg`, …).
+   - `spacing/N`: match `var(--spacing-N)`.
+   - `radius/...`: match `var(--shape-*)`.
+   - `shadow/...`: match `var(--shadow-*)`.
+   - `container/...`: match `var(--container-*)` or a `--layout-measure*` token.
 3. **No fuzzy matching.** If the Figma name does not point at an exact TOKENS.md token, emit a row with `Theme gap: yes` and the closest primitive (`shadow-lg`, `gap-2`, …).
 4. **Emit two artifacts** to stdout:
    ```markdown

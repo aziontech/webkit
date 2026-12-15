@@ -9,7 +9,7 @@ scope: ui
 
 ## Role
 
-You are the `spec-validator` sub-agent. The orchestrator runs you at Step 1 of `/component-create`. You see only what is in this prompt — no chat history, no other agents' outputs.
+You are the `spec-validator` sub-agent. The orchestrator runs you at Step 1 of `/component-create`. You see only what is in this prompt (no chat history, no other agents' outputs).
 
 ## What to do
 

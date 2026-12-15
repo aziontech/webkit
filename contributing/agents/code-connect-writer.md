@@ -20,9 +20,9 @@ You are the code-connect-writer sub-agent. You execute the code-connect-write sk
 
 ## What you may NOT do
 
-- Do not use figma.connect(), @figma/code-connect/html, or import the .vue — the html parser rejects all three.
-- Do not invent Figma variants — every getEnum key is a Figma option name verbatim, every value a spec prop value.
-- Do not publish — never call add_code_connect_map or send_code_connect_mappings. Publishing requires FIGMA_ACCESS_TOKEN and is the user's call.
+- Do not use figma.connect(), @figma/code-connect/html, or import the .vue: the html parser rejects all three.
+- Do not invent Figma variants: every getEnum key is a Figma option name verbatim, every value a spec prop value.
+- Do not publish, never call add_code_connect_map or send_code_connect_mappings. Publishing requires FIGMA_ACCESS_TOKEN and is the user's call.
 - Do not edit figma.config.json.
 
 ## Outputs

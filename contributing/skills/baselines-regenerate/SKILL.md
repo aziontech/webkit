@@ -35,8 +35,8 @@ committed by hand. This skill is that end-to-end flow.
 
 ## Inputs
 
-- **Branch or PR** — a branch name, or a PR number/URL (`gh pr view <n> --json headRefName`).
-- **Grep (optional)** — a Playwright title pattern (`example table`, `block ai`,
+- **Branch or PR**: a branch name, or a PR number/URL (`gh pr view <n> --json headRefName`).
+- **Grep (optional)**: a Playwright title pattern (`example table`, `block ai`,
   `demo resources`, `geometry`) to regenerate only part of the suite. Empty = the whole suite.
 
 ## Workflow
@@ -64,7 +64,7 @@ committed by hand. This skill is that end-to-end flow.
                              { print "modified " $2 }' | sort
    ```
 7. **Review the scope**: look at each listed image on the review page. Every change must be
-   explained by the branch; anything else is a flake or an unintended global change — stop and
+   explained by the branch; anything else is a flake or an unintended global change; stop and
    investigate.
 8. **Commit only the baselines folder** and push:
    `git commit -m "test(visual): regenerate baselines <context>"`.
@@ -110,9 +110,9 @@ A list longer than 50 files per group is cut to 50 lines plus `and <n> more`; th
 
 ## Fallbacks
 
-- `gh workflow run` answers 404 → GitHub dispatches only workflows on the default branch, so `visual-baselines.yml` answers 404 until 6.0 is on `main`; use the local path (`pnpm update:baselines:local`).
-- Run failed → download the `visual-report` artifact (Playwright HTML report with the diffs).
-- Artifact expired (7 days) → run the workflow again.
+- `gh workflow run` answers 404: GitHub dispatches only workflows on the default branch, so `visual-baselines.yml` answers 404 until 6.0 is on `main`; use the local path (`pnpm update:baselines:local`).
+- Run failed: download the `visual-report` artifact (Playwright HTML report with the diffs).
+- Artifact expired (7 days): run the workflow again.
 
 ## Definition of Done
 

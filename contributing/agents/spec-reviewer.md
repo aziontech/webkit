@@ -113,37 +113,37 @@ which Azion UI components render each region, the variants, the sample content, 
 `guidelines.md`) instead of a spec. A brief without `guidelines.md` is returned before the
 checklist. Run the same thirteen items, read as:
 
-- naming → the block id is `<group>/<group>-<what>` in kebab-case English (one group of
+- naming: the block id is `<group>/<group>-<what>` in kebab-case English (one group of
   `naming.md` § 3, the name starting with the group word once), named by the job, and
   `scripts/check-naming.mjs` accepts it; the id is not in `catalog.json#blockAliases`;
-- reuse → MCP `search_blocks` finds no block that does the job (a new variant of an existing
+- reuse: MCP `search_blocks` finds no block that does the job (a new variant of an existing
   block beats a new block); every region uses an existing export, never hand-rolled markup;
-- prop vocabulary → the components are used with the vocabulary props, no deprecated export;
-- states → `variants` cover the states the issue lists (empty, loading, error, no permission,
+- prop vocabulary: the components are used with the vocabulary props, no deprecated export;
+- states: `variants` cover the states the issue lists (empty, loading, error, no permission,
   success, ...);
-- internationalization → no built-in string is re-typed when the component owns it; sample
+- internationalization: no built-in string is re-typed when the component owns it; sample
   content is realistic and short and follows `rules/azion-ui-example-data.md`; `intents` include en
   and pt-BR; the block's PascalCase name never appears in text a person reads;
-- right-to-left, responsive, accessibility, tokens, performance → as for a component, at screen
+- right-to-left, responsive, accessibility, tokens, performance: as for a component, at screen
   level (page landmarks and heading order, reflow at 320 px, the layout container system of
   `azion-ui-layout`, no oversized data in the sample; floating overlays start closed,
   `rules/azion-ui-overlays-closed-on-load.md`; a task screen declares `keyboard.entry`);
-- code quality → the page stays under 400 lines and each variant under 120, a variant wraps the
+- code quality: the page stays under 400 lines and each variant under 120, a variant wraps the
   primary through props and slots, and data comes in through typed props with `sample.ts` beside
   it (`CODE_QUALITY.md` § 3.12, `rules/blocks.md` "The data contract");
-- events and slots → actions are typed emits, activation events DOM event first;
-- examples → `variants` cover every state listed in the issue, each with its States line.
+- events and slots: actions are typed emits, activation events DOM event first;
+- examples: `variants` cover every state listed in the issue, each with its States line.
 
 Read `guidelines.md` against the section plan in the same pass, and fail the item it belongs to:
 
-- reuse → `## When not to use` points to the block or component to use instead, by id, and
+- reuse: `## When not to use` points to the block or component to use instead, by id, and
   `## Related` names only ids that exist (`search_blocks`);
-- naming → every ``### X. <Element> — `Component` `` names a component the plan imports, the letters
+- naming: every ``### X. <Element> — `Component` `` names a component the plan imports, the letters
   follow the plan's order, and every component of the plan appears in one building block;
-- states → `## States` has one line per variant of the draft `block.json`, saying when it shows;
-- internationalization → `## Copy` gives a rule and an example string for every element that
+- states: `## States` has one line per variant of the draft `block.json`, saying when it shows;
+- internationalization: `## Copy` gives a rule and an example string for every element that
   carries text, following `skills/azion-ui-microcopy`;
-- accessibility → `## Accessibility` names the heading order, the landmarks, the focus order and
+- accessibility: `## Accessibility` names the heading order, the landmarks, the focus order and
   the announcements the screen makes.
 
 The guidelines must agree with the skills the block lists (`azion-ui-form`, `azion-ui-lists`,

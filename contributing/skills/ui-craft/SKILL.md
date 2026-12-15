@@ -13,9 +13,9 @@ Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 9 (`ui-c
 
 ## Purpose
 
-Make what Azion UI ships — components, their examples, and the blocks (screens) agents copy — look and
+Make what Azion UI ships (components, their examples, and the blocks or screens agents copy) look and
 feel like the design system intended: technical, minimal, polished, PRO-UX-first. This is the **map**
-to a pack of focused skills — it carries the shared principles and routes each review to the skill
+to a pack of focused skills: it carries the shared principles and routes each review to the skill
 that owns the detail.
 
 **Audience: people and agents developing Azion UI.** It lives in `contributing/skills/` and does not ship to
@@ -34,24 +34,24 @@ block (rule `azion-ui-sections`).
 
 ## How to use
 
-- `/ui-craft` — apply the principles below to all UI work in this conversation and route to the
+- `/ui-craft`: apply the principles below to all UI work in this conversation and route to the
   right child skill for the task at hand.
-- `/ui-craft <file>` — run the progression as a review (mandatory for a new or changed component,
-  example or block): mechanics (`/azion-ui-usage`) → structure (`/azion-ui-ux-heuristics` →
+- `/ui-craft <file>`: run the progression as a review (mandatory for a new or changed component,
+  example or block): mechanics (`/azion-ui-usage`), then structure (`/azion-ui-ux-heuristics` →
   `/azion-ui-states` → `/azion-ui-form` → `/azion-ui-create-surface` → `/azion-ui-errors` →
   `/azion-ui-tables` → `/azion-ui-lists` → `/azion-ui-navigation` → `/azion-ui-layout` →
-  `/azion-ui-microcopy`) →
-  foundation (`/azion-ui-quick-cleanup`) →
-  cross-cutting quality (`/azion-ui-theming-dark-mode`, `/azion-ui-data-viz`) → polish
-  (`/azion-ui-motion-polish` → `/azion-ui-final-polish`) → verify (`/azion-ui-verify`). Output each
+  `/azion-ui-microcopy`), then
+  foundation (`/azion-ui-quick-cleanup`), then
+  cross-cutting quality (`/azion-ui-theming-dark-mode`, `/azion-ui-data-viz`), then polish
+  (`/azion-ui-motion-polish` → `/azion-ui-final-polish`), then verify (`/azion-ui-verify`). Output each
   child skill's findings under its own heading. On a small component that draws no screen (an
   inline atom, a tag), skip the "Start here" block search and every child skill that cannot apply,
   with one line each saying why, and check numbers that sit in a column for `tabular-nums`.
 
 ## The 3 principles
 
-1. **Tech language.** Infrastructure-grade product UI: copy and visuals are precise, calm, and literal
-   — no emoji-as-decoration, no marketing fluff inside the product.
+1. **Tech language.** Infrastructure-grade product UI: copy and visuals are precise, calm, and literal.
+   No emoji-as-decoration, no marketing fluff inside the product.
 2. **Minimal and polished.** Remove before you add. Every element earns its place; ornament is the
    exception that has to justify itself.
 3. **PRO UX first.** Get flow, states, and feedback right before any aesthetic pass. A beautiful
@@ -59,18 +59,18 @@ block (rule `azion-ui-sections`).
 
 ## The non-negotiable rules (detail lives in the owning skill)
 
-1. **Components only** — compose from `@aziontech/ui`; never hand-roll a button/input/modal/
+1. **Components only**: compose from `@aziontech/ui`; never hand-roll a button/input/modal/
    dropdown the system ships. (Find them via the Azion UI MCP `suggest_component` or
    `node_modules/@aziontech/ui/catalog.json`.) See `/azion-ui-usage`, `/azion-ui-adoption`.
-2. **Tokens only** — color, typography, shape, spacing, shadow come from `@aziontech/theme`; no hex,
+2. **Tokens only**: color, typography, shape, spacing, shadow come from `@aziontech/theme`; no hex,
    `rgb`, `hsl`, or Tailwind palette. See `/azion-ui-quick-cleanup`.
-3. **Typography hierarchy** — only the `text-*` tokens, never inverted (`text-heading-* >
+3. **Typography hierarchy**: only the `text-*` tokens, never inverted (`text-heading-* >
 text-body-* > text-label-* > text-overline-*`). See `/azion-ui-quick-cleanup`.
-4. **Spacing rhythm** — one `--spacing-*` step, applied consistently. See `/azion-ui-quick-cleanup`.
-5. **One content column** — inside a vertical list (nav rail, menu, settings list, any stack of rows),
+4. **Spacing rhythm**: one `--spacing-*` step, applied consistently. See `/azion-ui-quick-cleanup`.
+5. **One content column**: inside a vertical list (nav rail, menu, settings list, any stack of rows),
    **every row's content starts on the same x**, whatever the row is. A section title's text, a row's
    leading glyph, and a row with no glyph at all all begin on that one column; a row that reserves a
-   glyph box pads by the column minus the glyph's own centring, so the glyph — not the box — lands on
+   glyph box pads by the column minus the glyph's own centring, so the glyph (not the box) lands on
    it. Nesting shifts the whole column by exactly one indent step, so the alignment cascades at every
    depth instead of being re-derived per level.
    Three things follow, and each is a real bug when skipped:
@@ -80,31 +80,31 @@ text-body-* > text-label-* > text-overline-*`). See `/azion-ui-quick-cleanup`.
      a glyph.
    - **Derive the indent from tokens, never a literal.** Hold the step and the column in two custom
      properties and compute everything else from them, so an elbow or rail cannot come unstuck from
-     the rows it connects. Avoid any `--spacing-*` token that is redefined at a breakpoint — the
+     the rows it connects. Avoid any `--spacing-*` token that is redefined at a breakpoint: the
      column would drift as the viewport grows.
    - **Structure lines live in the gutter, never over a row.** A tree rail, elbow or depth guide
-     stops at the row's box edge — not at its text. The row's hover and selected surfaces fill that
+     stops at the row's box edge, not at its text. The row's hover and selected surfaces fill that
      box, so a line drawn any further is painted underneath them and reads as a glitch on exactly
      the states a user interacts with.
    - **Verify it by measuring, not by looking.** Read the rendered `x` of each row type and assert
      they are equal, and assert a rail's right edge never exceeds the row surface's left edge. A 4px
      break is invisible in review and obvious in production.
-6. **Contain the page** — a page carries a `layout-*` column class, a boundary and the two rhythm
+6. **Contain the page**: a page carries a `layout-*` column class, a boundary and the two rhythm
    steps; never a hand-rolled `mx-auto max-w-*` and never a raw `px`/`rem` width. The full container
    system (measure, boundary, rhythm, the site frame) lives in `/azion-ui-layout`.
-7. **Token motion only** — `animate-*` utilities + `duration-*`/`ease-*` tokens, with a
+7. **Token motion only**: `animate-*` utilities + `duration-*`/`ease-*` tokens, with a
    `motion-reduce:*` escape; no animation library. See `/azion-ui-motion-polish`.
-8. **Accessible by construction** — labels, focus, ARIA state, target size. See `/azion-ui-form`,
+8. **Accessible by construction**: labels, focus, ARIA state, target size. See `/azion-ui-form`,
    `/azion-ui-verify`.
-9. **Works in both themes** — style through role tokens so light and dark need no per-theme edits.
+9. **Works in both themes**: style through role tokens so light and dark need no per-theme edits.
    See `/azion-ui-theming-dark-mode`.
-10. **One shape per recurring element, built once** — a name that leaves the screen, a domain cell, a
+10. **One shape per recurring element, built once**: a name that leaves the screen, a domain cell, a
     category chip: each is **one shared component** composed everywhere, never markup re-typed per
-    call site. Re-typed markup does not drift on one axis, it drifts on all of them at once — a
+    call site. Re-typed markup does not drift on one axis, it drifts on all of them at once: a
     dozen copies of the same link turned into four glyphs, four icon sizes, two underline states and
     a tooltip on two of twelve. The tell is a `<template>` you could paste into another file
     unchanged; extract it instead. Details in `/azion-ui-tables`.
-11. **The rail navigates; a page has only tabs** — the rail holds two levels at most (a product's
+11. **The rail navigates; a page has only tabs**: the rail holds two levels at most (a product's
     resources on level 1 when it has 3 or fewer, a drill level when it has more), and a page has
     only its `PageTabs` (at most 7), never a menu. A destination appears once per screen, the rail never routes into a resource, and every level's active row agrees with
     the route. Details in `/azion-ui-navigation` (rule `azion-ui-navigation-levels`).
@@ -179,4 +179,4 @@ Run roughly in this order; polish amplifies a sound structure, it can't rescue a
 - [ ] Every filter sits above everything it changes and changes nothing above it (rule
       `azion-ui-page-layout`).
 - [ ] The keyboard contract holds (focus on open, `Esc`, `⌘ S`, `/`, `?`, list keys, nothing fires while typing).
-- [ ] The screen was verified for real (`/azion-ui-verify`), not assumed — both themes, no console errors.
+- [ ] The screen was verified for real (`/azion-ui-verify`), not assumed: both themes, no console errors.

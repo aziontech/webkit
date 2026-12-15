@@ -32,11 +32,11 @@ When in doubt, choose `monolithic`. Atoms (Button, IconButton, Tag, Badge, Spinn
 ## Workflow
 
 1. **Apply the decision tree:**
-   - If the spec lists Sub-components → `composition`.
-   - If the regions array includes a header + body + footer with optional reordering or omission → `composition`.
-   - If the component is an atom (no slots beyond `default`, no sub-anatomy) → `monolithic`.
-   - If the component has props + slots but fixed layout → `monolithic`.
-   - Otherwise → `monolithic` (default when in doubt).
+   - If the spec lists Sub-components: `composition`.
+   - If the regions array includes a header + body + footer with optional reordering or omission: `composition`.
+   - If the component is an atom (no slots beyond `default`, no sub-anatomy): `monolithic`.
+   - If the component has props + slots but fixed layout: `monolithic`.
+   - Otherwise: `monolithic` (default when in doubt).
 2. **Reference the canonicals** to confirm:
    - Composition: Dialog, Tabs, Accordion, composed Card, DropdownMenu, Drawer, Form fields.
    - Monolithic with slots: PricingCard (fixed layout, slot inversions).
@@ -59,13 +59,13 @@ When in doubt, choose `monolithic`. Atoms (Button, IconButton, Tag, Badge, Spinn
 
 ## Rules
 
-- **Do not** choose Composition reflexively for "complex" components — the decision is about reordering, not about size.
-- **Do not** restate the shadcn-vue criterion in the output — just the verdict and rationale.
+- **Do not** choose Composition reflexively for "complex" components; the decision is about reordering, not about size.
+- **Do not** restate the shadcn-vue criterion in the output; just the verdict and rationale.
 - **Do not** edit the spec from this skill (the orchestrator writes the frontmatter).
 
 ## Fallbacks
 
-- Spec lacks the information needed → emit `BLOCKED: spec missing <section>`.
+- Spec lacks the information needed: emit `BLOCKED: spec missing <section>`.
 
 ## Definition of Done
 
