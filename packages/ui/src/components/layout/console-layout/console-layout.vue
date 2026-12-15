@@ -1,21 +1,9 @@
 <script setup lang="ts">
-  import { createReusableTemplate } from '@vueuse/core'
-  import {
-    computed,
-    provide,
-    proxyRefs,
-    ref,
-    shallowRef,
-    useAttrs,
-    useId,
-    type VNodeArrayChildren,
-    watch
-  } from 'vue'
+  import { computed, provide, proxyRefs, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 
   import {
     type AppNavGroup,
     type AppNavItem,
-    navLeaves,
     navSections,
     useAppNavigation
   } from '../../../composables/use-app-navigation'
@@ -27,20 +15,17 @@
   import { cn } from '../../../utils/cn'
   import { hasRenderedContent } from '../../../utils/rendered-content'
   import SearchTrigger from '../../action/search-trigger/search-trigger.vue'
-  import Brand from '../../content/brand/brand.vue'
   import type { BreadcrumbItemData } from '../../navigation/breadcrumb/breadcrumb.vue'
   import type { DropdownMenuItemValue } from '../../navigation/dropdown-menu/injection-key'
   import type { SidebarMenuNode } from '../../navigation/sidebar-menu/injection-key'
-  import SidebarMenu from '../../navigation/sidebar-menu/sidebar-menu.vue'
-  import SidebarMenuBack from '../../navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue'
   import ShortcutsDialog from '../../overlay/shortcuts-dialog/shortcuts-dialog.vue'
   import AppHeader from '../app-header/app-header.vue'
-  import AppHeaderBrand from '../app-header/app-header-brand.vue'
   import AppHeaderCenter from '../app-header/app-header-center.vue'
   import AppHeaderEnd from '../app-header/app-header-end.vue'
   import AppHeaderStart from '../app-header/app-header-start.vue'
   import AppLayout from '../app-layout/app-layout.vue'
-  import Sidebar, { type SidebarCollapsible } from '../sidebar/sidebar.vue'
+  import type { SidebarCollapsible } from '../sidebar/sidebar.vue'
+  import { useConsoleLayoutActivity } from './composables/use-console-layout-activity'
   import { useConsoleLayoutNavAudit } from './composables/use-console-layout-nav-audit'
   import { useConsoleLayoutRouteFocus } from './composables/use-console-layout-route-focus'
   import {
@@ -50,13 +35,10 @@
   } from './injection-key'
   import { dev } from './lib/dev'
   import { createLayoutContext } from './lib/layout-context'
-  import { revealActive } from './lib/reveal-active'
-  import ConsoleLayoutAccountRow from './parts/console-layout-account-row.vue'
-  import ConsoleLayoutActivityBar, {
-    type ConsoleLayoutActivity
-  } from './parts/console-layout-activity-bar.vue'
+  import ConsoleLayoutActivityNavigation from './parts/console-layout-activity-navigation.vue'
   import ConsoleLayoutHeaderStart from './parts/console-layout-header-start.vue'
   import ConsoleLayoutPalette from './parts/console-layout-palette.vue'
+  import ConsoleLayoutSidebar from './parts/console-layout-sidebar.vue'
 
   defineOptions({
     name: 'ConsoleLayout',
@@ -100,7 +82,12 @@
     toolsLabel?: string
     /** How the rail collapses on wide layouts: out of the layout (offcanvas) or down to an icon rail (icon). */
     navigationCollapsible?: SidebarCollapsible
-    /** Shows the navigation as two bars, both at the layout's full height beside the content: an icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows, then its `groups`), which collapses. */
+    /**
+     * Shows the navigation as two bars, both at the layout's full height beside the content: an
+     * icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and
+     * `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows,
+     * then its `groups`), which collapses.
+     */
     activityBar?: boolean
   }
 
@@ -192,7 +179,6 @@
   const railWidth = ref<number | null>(null)
   const menuPath = ref<string[]>([])
   const menuExpanded = ref<string[]>([])
-  const navEl = ref<globalThis.HTMLElement | null>(null)
   const mainEl = ref<globalThis.HTMLElement | null>(null)
 
   const NAV_VALUE = 'console-layout:nav:'
@@ -217,68 +203,23 @@
 
   const activityPanelId = `${useId()}-activity`
 
-  const sidebarSecondaryRenders = () =>
-    hasRenderedContent([
-      (slots['sidebar-secondary']?.({ rail: false, compact: false }) ?? []) as VNodeArrayChildren
-    ])
-
-  const activities = computed<ConsoleLayoutActivity[]>(() => {
-    let offset = 0
-    return props.navigation.map((group, index) => {
-      const count = navSections([group]).length
-      const groups = appMenu.menuGroups.slice(offset, offset + count)
-      offset += count
-      return {
-        id: group.id ?? `group-${index}`,
-        label: group.label ?? '',
-        icon: group.icon ?? 'az az-layout-grid',
-        pinned: group.pinned ?? false,
-        groups: groups.filter((section) => section.items.length)
-      }
-    })
-  })
-
-  const currentActivityId = computed(() => {
-    const id = appMenu.currentId
-    if (!id) return ''
-    const index = props.navigation.findIndex((group) =>
-      navSections([group]).some((section) =>
-        navLeaves(section.items).some((item) => item.id === id)
-      )
-    )
-    return index === -1 ? '' : (activities.value[index]?.id ?? '')
-  })
-
-  const selectedActivity = computed(
-    () =>
-      activities.value.find((activity) => activity.id === activityKey.value) ??
-      activities.value.find((activity) => activity.id === currentActivityId.value) ??
-      activities.value[0]
-  )
-
-  watch(currentActivityId, (id) => {
-    if (props.activityBar && id) activityKey.value = id
-  })
-
-  const onActivitySelect = (id: string, drawer: boolean) => {
-    if (!drawer && navigationOpen.value && id === selectedActivity.value?.id) {
-      navigationOpen.value = false
-      return
-    }
-    activityKey.value = id
-    navigationOpen.value = true
+  const sidebarSecondaryRenders = () => {
+    const nodes = slots['sidebar-secondary']?.({ rail: false, compact: false })
+    return hasRenderedContent(Array.isArray(nodes) ? nodes : [])
   }
 
-  const [DefineSidebar, ReuseSidebar] = createReusableTemplate<{
-    drawer: boolean
-    closeNavigation: () => void
-  }>()
+  const { activities, selectedActivity, onActivitySelect } = useConsoleLayoutActivity({
+    navigation: () => props.navigation,
+    menuGroups: () => appMenu.menuGroups,
+    currentId: () => appMenu.currentId,
+    activityBar: () => props.activityBar,
+    activityKey,
+    navigationOpen
+  })
 
   const pageTrail = computed(() => trails.value[trails.value.length - 1] ?? null)
 
   const pageKey = ref(0)
-
-  watch([() => appMenu.currentId, navEl], () => revealActive(navEl.value), { flush: 'post' })
 
   const navDrawer: { close: () => void } = { close: () => {} }
 
@@ -334,129 +275,6 @@
       )
     "
   >
-    <DefineSidebar v-slot="{ drawer, closeNavigation }">
-      <Sidebar
-        :ref="() => (navDrawer.close = closeNavigation)"
-        v-model:width="railWidth"
-        v-model:open="navigationOpen"
-        :resizable="!drawer"
-        :collapsible="drawer ? false : activityBar ? 'column' : navigationCollapsible"
-        :max-width-token="activityBar ? '--container-3xs' : undefined"
-        :shortcut="!drawer && !activityBar"
-        :aria-label="ariaLabel || t('consoleLayout.navigation')"
-        :data-testid="`${testId}__navigation`"
-      >
-        <template
-          v-if="!activityBar || $slots['sidebar-header']"
-          #header="{ rail }"
-        >
-          <div
-            :data-rail="rail ? '' : undefined"
-            class="group/rail -m-(--spacing-md) flex flex-col data-[rail]:-mx-(--spacing-xs)"
-          >
-            <div
-              v-if="!activityBar && (!drawer || pageTrail?.hasControl())"
-              class="flex h-14 shrink-0 items-center border-b border-(--border-default) px-(--spacing-md) group-data-[rail]/rail:justify-center group-data-[rail]/rail:px-0"
-            >
-              <AppHeaderBrand
-                :href="home"
-                :aria-label="t('consoleLayout.home')"
-                class="px-(--spacing-xs)"
-              >
-                <Brand
-                  :variant="rail ? 'reduced' : 'default'"
-                  size="small"
-                />
-              </AppHeaderBrand>
-            </div>
-            <div
-              v-if="$slots['sidebar-header'] && !rail"
-              :data-testid="`${testId}__sidebar-header`"
-              class="px-(--spacing-md) pt-[calc(var(--layout-boundary-start)-var(--layout-group-gap))] *:first:mt-[calc(var(--spacing-md)-var(--layout-boundary-start)+var(--layout-group-gap))]"
-            >
-              <slot
-                name="sidebar-header"
-                :compact="drawer"
-              />
-            </div>
-          </div>
-        </template>
-
-        <div
-          v-if="activityBar"
-          :id="activityPanelId"
-          ref="navEl"
-          :data-testid="`${testId}__activity-panel`"
-        >
-          <SidebarMenu
-            v-if="selectedActivity && selectedActivity.groups.length"
-            :key="selectedActivity.id"
-            v-model:path="menuPath"
-            v-model:open-keys="menuExpanded"
-            :groups="selectedActivity.groups"
-            :active-key="appMenu.currentId"
-            role="presentation"
-            @navigate="(event, node) => onMenuNavigate(event, node, closeNavigation)"
-          >
-            <SidebarMenuBack />
-          </SidebarMenu>
-          <slot
-            v-else-if="selectedActivity"
-            name="activity-panel"
-            :id="selectedActivity.id"
-            :compact="drawer"
-          />
-        </div>
-        <div
-          v-else
-          ref="navEl"
-          :data-sidebar-header="$slots['sidebar-header'] ? '' : undefined"
-          class="-mt-(--spacing-2xs) pt-(--layout-boundary-start) data-[sidebar-header]:pt-(--layout-group-gap)"
-        >
-          <SidebarMenu
-            v-model:path="menuPath"
-            v-model:open-keys="menuExpanded"
-            :groups="appMenu.menuGroups"
-            :active-key="appMenu.currentId"
-            role="presentation"
-            @navigate="(event, node) => onMenuNavigate(event, node, closeNavigation)"
-          >
-            <SidebarMenuBack />
-          </SidebarMenu>
-        </div>
-
-        <template
-          v-if="
-            $slots['sidebar-secondary'] && (!activityBar || drawer || sidebarSecondaryRenders())
-          "
-          #secondary="{ rail }"
-        >
-          <slot
-            name="sidebar-secondary"
-            :rail="rail"
-            :compact="drawer"
-          />
-        </template>
-
-        <template
-          v-if="account && !activityBar"
-          #footer="{ rail }"
-        >
-          <ConsoleLayoutAccountRow
-            :name="account.name"
-            :src="account.src"
-            :rail="rail"
-            :menu="Boolean($slots['account-menu'])"
-            :menu-label="t('consoleLayout.accountMenu')"
-            :rail-menu-label="t('consoleLayout.accountMenu')"
-            :data-testid="`${testId}__account`"
-            @select="(event, value) => emit('account-select', event, value)"
-          >
-            <slot name="account-menu" />
-          </ConsoleLayoutAccountRow>
-        </template>
-      </Sidebar>
-    </DefineSidebar>
     <AppLayout
       v-model:tools-open="toolsOpen"
       :compact-below="1024"
@@ -464,84 +282,91 @@
       :tools-label="toolsLabel"
     >
       <template #navigation="{ drawer, closeNavigation }">
-        <div
-          v-if="activityBar"
-          class="flex h-full min-h-0 w-full"
+        <ConsoleLayoutActivityNavigation
+          :bar="activityBar"
+          :drawer="drawer"
+          :activities="activities"
+          :selected-key="selectedActivity?.id ?? ''"
+          :open="drawer || navigationOpen"
+          :panel-id="activityPanelId"
+          :show-brand="!drawer || Boolean(pageTrail?.hasControl())"
+          :home="home"
+          :layout-test-id="testId"
+          :account="account ?? null"
+          @select="(_event, id) => onActivitySelect(id, drawer)"
+          @toggle="navigationOpen = !navigationOpen"
+          @account-select="(event, value) => emit('account-select', event, value)"
         >
-          <ConsoleLayoutActivityBar
-            :activities="activities"
-            :selected-key="selectedActivity?.id ?? ''"
-            :open="drawer || navigationOpen"
-            :collapsible="!drawer"
-            :panel-id="activityPanelId"
-            :aria-label="t('consoleLayout.activityBar')"
-            :data-testid="`${testId}__activity`"
-            @select="(_event, id) => onActivitySelect(id, drawer)"
-            @toggle="navigationOpen = !navigationOpen"
+          <template
+            v-if="$slots['sidebar-secondary'] && !drawer"
+            #secondary
+          >
+            <slot
+              name="sidebar-secondary"
+              :rail="true"
+              :compact="false"
+            />
+          </template>
+          <template
+            v-if="$slots['account-menu']"
+            #account-menu
+          >
+            <slot name="account-menu" />
+          </template>
+          <ConsoleLayoutSidebar
+            :ref="() => (navDrawer.close = closeNavigation)"
+            v-model:width="railWidth"
+            v-model:open="navigationOpen"
+            v-model:path="menuPath"
+            v-model:open-keys="menuExpanded"
+            :drawer="drawer"
+            :activity-bar="activityBar"
+            :collapsible="activityBar ? 'column' : navigationCollapsible"
+            :show-brand="!activityBar && (!drawer || Boolean(pageTrail?.hasControl()))"
+            :home="home"
+            :navigation-label="ariaLabel || t('consoleLayout.navigation')"
+            :layout-test-id="testId"
+            :groups="activityBar ? (selectedActivity?.groups ?? []) : appMenu.menuGroups"
+            :activity-key="activityBar ? (selectedActivity?.id ?? '') : ''"
+            :activity-panel-id="activityPanelId"
+            :active-key="appMenu.currentId"
+            :show-secondary="
+              Boolean($slots['sidebar-secondary']) &&
+              (!activityBar || drawer || sidebarSecondaryRenders())
+            "
+            :account="account ?? null"
+            :account-menu="Boolean($slots['account-menu'])"
+            @navigate="(event, node) => onMenuNavigate(event, node, closeNavigation)"
+            @account-select="(event, value) => emit('account-select', event, value)"
           >
             <template
-              v-if="!drawer || pageTrail?.hasControl()"
-              #brand
-            >
-              <AppHeaderBrand
-                :href="home"
-                :aria-label="t('consoleLayout.home')"
-              >
-                <span
-                  :data-testid="`${testId}__brand-tile`"
-                  class="flex size-8 items-center justify-center rounded-(--shape-button) bg-(--bg-contrast)"
-                >
-                  <Brand
-                    variant="reduced"
-                    size="small"
-                    decorative
-                  />
-                </span>
-              </AppHeaderBrand>
-            </template>
-            <template
-              v-if="$slots['sidebar-secondary'] && !drawer"
-              #secondary
+              v-if="$slots['sidebar-header']"
+              #sidebar-header="{ compact }"
             >
               <slot
-                name="sidebar-secondary"
-                :rail="true"
-                :compact="false"
+                name="sidebar-header"
+                :compact="compact"
               />
             </template>
-            <template
-              v-if="account"
-              #account
-            >
-              <ConsoleLayoutAccountRow
-                :name="account.name"
-                :src="account.src"
-                rail
-                :menu="Boolean($slots['account-menu'])"
-                :menu-label="t('consoleLayout.accountMenu')"
-                :rail-menu-label="t('consoleLayout.accountMenu')"
-                :data-testid="`${testId}__account`"
-                @select="(event, value) => emit('account-select', event, value)"
-              >
-                <slot name="account-menu" />
-              </ConsoleLayoutAccountRow>
+            <template #activity-panel="{ id, compact }">
+              <slot
+                name="activity-panel"
+                :id="id"
+                :compact="compact"
+              />
             </template>
-          </ConsoleLayoutActivityBar>
-          <div
-            :data-drawer="drawer || null"
-            class="relative flex h-full min-h-0 min-w-0 data-drawer:flex-1"
-          >
-            <ReuseSidebar
-              :drawer="drawer"
-              :close-navigation="closeNavigation"
-            />
-          </div>
-        </div>
-        <ReuseSidebar
-          v-else
-          :drawer="drawer"
-          :close-navigation="closeNavigation"
-        />
+            <template #sidebar-secondary="{ rail, compact }">
+              <slot
+                name="sidebar-secondary"
+                :rail="rail"
+                :compact="compact"
+              />
+            </template>
+            <template #account-menu>
+              <slot name="account-menu" />
+            </template>
+          </ConsoleLayoutSidebar>
+        </ConsoleLayoutActivityNavigation>
       </template>
 
       <template #header="{ compact, openNavigation, toggleTools }">

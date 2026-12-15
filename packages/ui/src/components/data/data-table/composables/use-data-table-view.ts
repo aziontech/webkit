@@ -18,6 +18,7 @@ import {
   sortDirectionOf,
   stackedLabelOf
 } from '../lib/column-meta'
+import { EMPTY_VIEW } from '../lib/column-view-classes'
 import type { DataTableHost, UseDataTableCoreReturn } from './use-data-table-core'
 import { useDataTableLayout } from './use-data-table-layout'
 import { useDataTableLive } from './use-data-table-live'
@@ -243,16 +244,20 @@ const useRowInteraction = (host: DataTableViewHost, parts: ViewParts) => {
   }
 }
 
-const EMPTY_VIEW: DataTableColumnView = {
-  type: 'default',
-  grow: 1,
-  align: 'start',
-  frozen: undefined,
-  style: undefined,
-  cellClass: undefined,
-  stackedField: false,
-  principal: false,
-  divided: false
+const loadStatesOf = (host: DataTableViewHost) => {
+  const { core } = host
+  return {
+    refreshable: (): boolean => core.hasListener('retry') || core.hasListener('refresh'),
+    filtered: computed(
+      () =>
+        core.filters.appliedFilters.value.length > 0 || core.state.globalFilter.value.value !== ''
+    ),
+    clearFilters: core.filters.clearFilters,
+    spoken: shallowRef<{ empty: string; noMatch: string }>({ empty: '', noMatch: '' }),
+    settled: ref<boolean>(false),
+    refresh: (event: MouseEvent): void =>
+      core.hasListener('retry') ? host.emit.retry(event) : host.emit.refresh(event)
+  }
 }
 
 const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
@@ -301,18 +306,7 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     stackedLabelOf,
     ...useBodyTransition(() => props.loading, layout.hasPinnedColumns),
     onRowClick: core.activateRow,
-    loadStates: {
-      refreshable: (): boolean => core.hasListener('retry') || core.hasListener('refresh'),
-      filtered: computed(
-        () =>
-          core.filters.appliedFilters.value.length > 0 || core.state.globalFilter.value.value !== ''
-      ),
-      clearFilters: core.filters.clearFilters,
-      spoken: shallowRef<{ empty: string; noMatch: string }>({ empty: '', noMatch: '' }),
-      settled: ref<boolean>(false),
-      refresh: (event: MouseEvent): void =>
-        core.hasListener('retry') ? host.emit.retry(event) : host.emit.refresh(event)
-    },
+    loadStates: loadStatesOf(host),
     ...useRowInteraction(host, parts)
   }
 }
