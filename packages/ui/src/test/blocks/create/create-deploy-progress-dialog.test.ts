@@ -8,6 +8,7 @@ import {
   sampleRunningItems
 } from '../../../../blocks/create/create-deploy-progress-dialog/sample'
 import DeployProgressDrop from '../../../../blocks/create/create-deploy-progress-dialog/variants/drop.vue'
+import DeployProgressHandoff from '../../../../blocks/create/create-deploy-progress-dialog/variants/handoff.vue'
 import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
@@ -145,4 +146,57 @@ describe('create-deploy-progress-dialog', () => {
     expect(within(dialog).getByLabelText('Filtrar por status')).toBeTruthy()
     expect(within(dialog).getByRole('list', { name: 'Deployment Settings' })).toBeTruthy()
   })
+})
+
+describe('create-deploy-progress-dialog target list and statuses', () => {
+  it('takes handed-off targets with per-target status and message', async () => {
+    const targets = [
+      { id: 'a', name: 'settings-a', environments: 'Production, 1 project' },
+      { id: 'b', name: 'settings-b', environments: 'Preview, 1 project' }
+    ]
+    render(CreateDeployProgressDialog, {
+      props: {
+        items: targets,
+        statuses: { a: 'done', b: 'failed' },
+        messages: { b: 'It kept its version.' }
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog.textContent).toContain('Deployed 1 of 2 Deployment Settings'))
+    expect(dialog.textContent).toContain('It kept its version.')
+  })
+
+  it('starts targets with no status as queued, each status in a StatusIndicator', async () => {
+    render(CreateDeployProgressDialog, {
+      props: { items: [{ id: 'a', name: 'settings-a', environments: 'Production' }] }
+    })
+    const dialog = await screen.findByRole('dialog')
+    const status = dialog.querySelector('[data-slot="status-indicator"]')
+    expect(status?.textContent).toContain('Queued')
+  })
+
+  it('Handoff: plays the handed-off targets one by one, fails the last and retries it', async () => {
+    render(DeployProgressHandoff)
+    const dialog = await screen.findByRole('dialog')
+    const list = within(dialog).getByRole('list', { name: 'Deployment Settings' })
+    expect(list.textContent).toContain('shared-storefront')
+    expect(list.textContent).toContain('storefront-waf')
+    expect(within(dialog).getByRole('heading', { name: 'Deploying… 0 of 3 done' })).toBeTruthy()
+    const retry = await within(dialog).findByRole(
+      'button',
+      { name: 'Retry failed' },
+      { timeout: 8000 }
+    )
+    expect(
+      within(dialog).getByRole('heading', { name: 'Deployed 2 of 3 Deployment Settings' })
+    ).toBeTruthy()
+    await fireEvent.click(retry)
+    await waitFor(
+      () =>
+        expect(
+          within(dialog).getByRole('heading', { name: 'Deployed 3 Deployment Settings' })
+        ).toBeTruthy(),
+      { timeout: 8000 }
+    )
+  }, 20000)
 })
