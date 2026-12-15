@@ -7759,7 +7759,7 @@
             "../sample": "./view-file-browser.sample",
             "./bucket-table.vue": "./view-file-browser-bucket-table.vue"
           },
-          "checksum": "sha256:1a98431791f569b90c913fde620c6a8dfbbddf6208280b5b8ff9910087055fc8"
+          "checksum": "sha256:1aa58af76ed8f2eb1969a8785681f542c60916851b138c4a95b167378ccea8dd"
         },
         {
           "path": "src/blocks/view-file-browser-bucket-table.vue",
