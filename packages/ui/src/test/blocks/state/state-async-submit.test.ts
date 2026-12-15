@@ -12,6 +12,7 @@ import AsyncSubmit from '../../../../blocks/state/state-async-submit/state-async
 import AsyncSubmitFailed from '../../../../blocks/state/state-async-submit/variants/error.vue'
 import AsyncSubmitSucceeded from '../../../../blocks/state/state-async-submit/variants/success.vue'
 import { toastStore } from '../../../components/feedback/toast'
+import { useAsyncRun } from '../../../composables/use-async-run'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -44,7 +45,7 @@ describe('state/state-async-submit heading', () => {
     expect(status.closest('[data-testid="page-header__actions"]')).toBeNull()
   })
 
-  it('keeps the status Tag at its own width on a narrow phone', async () => {
+  it('keeps the status indicator at its own width on a narrow phone', async () => {
     await page.viewport(320, 900)
     await vi.waitFor(() => expect(window.innerWidth).toBe(320))
     try {
@@ -175,10 +176,13 @@ describe('state/state-async-submit run', () => {
     expect(runToast()?.message).toBe('Deploying storefront…')
   })
 
-  it('still closes its own toast on unmount when it keeps them', async () => {
+  it('shows the run on the page while in view, and keeps it in the shared store after unmount', async () => {
+    setVisibility('visible')
+    const { getRun } = useAsyncRun()
     const view = render(AsyncSubmit, { props: { loading: true } })
-    await waitFor(() => expect(runToast()?.message).toBe('Deploying web-app…'))
-    view.unmount()
+    await waitFor(() => expect(getRun('async-submit-run')?.status).toBe('running'))
     expect(runToast()).toBeUndefined()
+    view.unmount()
+    expect(getRun('async-submit-run')?.status).toBe('running')
   })
 })
