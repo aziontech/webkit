@@ -11,6 +11,7 @@
     type TableListState
   } from './injection-key'
   import TableToolbarBand from './parts/table-toolbar-band.vue'
+  import TableTruncatedHint from './parts/table-truncated-hint.vue'
 
   defineOptions({
     name: 'Table',
@@ -22,7 +23,7 @@
     maxHeight?: string
     /** Draw the outer card border around the table (off by default; the table is typically framed by a surrounding surface). */
     bordered?: boolean
-    /** Density of the body cells: `compact` shrinks their height and padding. */
+    /** Density of the body cells: `compact` shrinks their height and padding; set `density` on `Table.Header` for a compact header too. */
     density?: TableDensity
     /** Cell text wraps onto several lines instead of truncating. */
     wrapLines?: boolean
@@ -135,6 +136,8 @@
     listState
   })
 
+  const tableEl = ref<HTMLElement | null>(null)
+  const getTableEl = (): HTMLElement | null => tableEl.value
   const viewportEl = ref<HTMLElement | null>(null)
   const {
     start: overflowStart,
@@ -211,6 +214,7 @@
       >
         <div class="flex w-max min-w-full flex-col">
           <table
+            ref="tableEl"
             v-bind="tableAttrs()"
             :data-testid="`${testId}__table`"
             :aria-busy="loading || loadingMore || undefined"
@@ -236,5 +240,9 @@
     </div>
 
     <slot name="footer" />
+    <TableTruncatedHint
+      :test-id="testId"
+      :table="getTableEl"
+    />
   </div>
 </template>

@@ -11,7 +11,7 @@
   })
 
   export interface TableCellStatusProps {
-    /** The status text. Empty renders a muted dash. */
+    /** The state text. Empty renders a muted dash. */
     label?: string
     /** Semantic colour of the status dot; keep it from one shared helper per status set. */
     severity?: StatusIndicatorSeverity
@@ -41,6 +41,7 @@
     :label="label"
     :severity="severity"
     :loading="loading"
+    class="max-w-full min-w-0"
   />
   <span
     v-else

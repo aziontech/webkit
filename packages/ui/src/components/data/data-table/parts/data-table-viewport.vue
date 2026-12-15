@@ -5,6 +5,7 @@
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
   import { useFrozenEndCue } from '../../table/composables/use-frozen-end-cue'
   import SlotOutlet from '../../table/parts/slot-outlet'
+  import TableTruncatedHint from '../../table/parts/table-truncated-hint.vue'
   import TableCaption from '../../table/table-caption/table-caption.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
   import DataTableSkeleton from '../data-table-skeleton/data-table-skeleton.vue'
@@ -40,6 +41,8 @@
     windowed
   } = view
   const { loading: loadingMore } = loadMore
+  const tableEl = ref<HTMLElement | null>(null)
+  const getTableEl = (): HTMLElement | null => tableEl.value
   const stateShown = computed<boolean>(
     () => !props.loading && (Boolean(props.error) || rowTotal.value === 0)
   )
@@ -59,6 +62,10 @@
     },
     { flush: 'post' }
   )
+
+  const GRID_CLASS =
+    'flex w-full flex-col outline-none data-[column-drag]:select-none data-[column-drag]:**:cursor-grabbing ' +
+    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color)'
 </script>
 
 <template>
@@ -67,7 +74,8 @@
     :data-testid="`${testId}__scroll`"
     :data-overflow-start="overflowStart > 0 && !stateShown ? '' : undefined"
     :data-overflow-end="overflowEnd > 0 && !stateShown ? '' : undefined"
-    class="group/scroll relative flex min-h-0 min-w-0 flex-col"
+    :data-empty="stateShown || undefined"
+    class="group/scroll relative flex min-h-0 min-w-0 flex-col data-[empty]:flex-1"
   >
     <ScrollArea
       :ref="setViewportEl"
@@ -77,11 +85,11 @@
         scrollPaddingInlineStart: `${frozenStartInset}px`,
         scrollPaddingInlineEnd: `${overflowEndInset}px`
       }"
-      class="min-w-0 max-h-(--table-viewport-height)"
+      class="min-w-0 max-h-(--table-viewport-height) group-data-[empty]/scroll:flex group-data-[empty]/scroll:flex-1 group-data-[empty]/scroll:flex-col"
       @scroll.passive="onViewportScroll"
     >
       <div
-        class="flex w-max min-w-full flex-col"
+        class="relative flex w-max min-w-full flex-col"
         :class="props.stackable ? '@max-lg/table:w-full!' : undefined"
       >
         <div
@@ -102,6 +110,7 @@
           >
         </div>
         <table
+          ref="tableEl"
           v-bind="tableAttrs()"
           :role="treeActive ? 'treegrid' : undefined"
           :data-tree="treeActive || undefined"
@@ -110,7 +119,7 @@
           :data-testid="`${testId}__table`"
           :aria-busy="props.loading || loadingMore || undefined"
           :aria-rowcount="windowed ? rowTotal + 1 : undefined"
-          class="flex w-full flex-col outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color)"
+          :class="GRID_CLASS"
         >
           <TableCaption v-if="hasSlot('caption')">
             <SlotOutlet
@@ -161,6 +170,10 @@
         height: `calc(${headBox.height}px - var(--border-width-default))`
       }"
       :class="FADE_END_HEAD_CLASS"
+    />
+    <TableTruncatedHint
+      :test-id="testId"
+      :table="getTableEl"
     />
   </div>
 </template>

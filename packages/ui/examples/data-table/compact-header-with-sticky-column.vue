@@ -6,7 +6,7 @@
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { ref } from 'vue'
 
   const rows = [
@@ -94,7 +94,10 @@
       />
     </template>
     <template #cell-status="{ value }">
-      <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+      <TableCellStatus
+        :label="value"
+        :severity="statusSeverity(value)"
+      />
     </template>
     <template #header-actions>
       <span class="sr-only">Actions</span>
@@ -103,9 +106,9 @@
       <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
         <DropdownMenuTrigger>
           <IconButton
-            icon="az az-ellipsis-vertical"
+            icon="az az-ellipsis"
             :aria-label="`Actions for ${row.name}`"
-            variant="ghost"
+            variant="outline"
             size="small"
           />
         </DropdownMenuTrigger>

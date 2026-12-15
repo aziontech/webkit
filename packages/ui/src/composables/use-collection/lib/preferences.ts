@@ -1,6 +1,9 @@
 /** Row density of a collection. */
 export type CollectionDensity = 'comfortable' | 'compact'
 
+/** Layout a collection renders its items in. */
+export type CollectionView = 'list' | 'cards'
+
 /** One column in the preferences: its id, in display order, and whether it shows. */
 export interface CollectionColumnPreference {
   id: string
@@ -13,8 +16,12 @@ export interface CollectionPreferencesValue {
   columns?: CollectionColumnPreference[]
   wrapLines?: boolean
   striped?: boolean
+  columnLines?: boolean
   density?: CollectionDensity
   columnWidths?: Record<string, number>
+  resizableColumns?: boolean
+  movableColumns?: boolean
+  view?: CollectionView
 }
 
 /** The storage the preferences use; `localStorage` by default. */

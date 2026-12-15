@@ -23,6 +23,10 @@ export interface CollectionColumn {
   hideable?: boolean
   type?: 'default' | 'action'
   width?: number
+  minWidth?: number
+  resizable?: boolean
+  movable?: boolean
+  divided?: boolean
 }
 
 /** What a server-mode `fetch` receives. */
@@ -127,6 +131,10 @@ export interface CollectionTableProps<T, C> {
   'onUpdate:selectedKeys': (value: string[] | undefined) => void
   'onUpdate:columnVisibility': (value: Record<string, boolean> | undefined) => void
   onColumnResize: (event: Event, column: { id: string; width: number }) => void
+  onColumnMove: (
+    event: Event,
+    column: { id: string; from: number; to: number; order: string[] }
+  ) => void
 }
 
 export interface CollectionPaginationProps {

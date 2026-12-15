@@ -2,7 +2,7 @@ export const ROOT_CLASS =
   '@container/table ' +
   'data-[density=compact]:[&_td]:min-h-9 data-[density=compact]:[&_td]:py-(--spacing-2xs) ' +
   'data-[wrap]:[&_td]:whitespace-normal data-[wrap]:[&_td_.truncate]:whitespace-normal data-[wrap]:[&_td_.truncate]:break-words ' +
-  'flex w-full flex-col overflow-hidden rounded-(--shape-control) bg-(--bg-surface) text-(--text-default) text-body-sm ' +
+  'flex w-full flex-col data-[empty]:flex-1 overflow-hidden rounded-(--shape-control) bg-(--bg-surface) text-(--text-default) text-body-sm ' +
   'data-[bordered]:border-(length:--border-width-default) data-[bordered]:border-solid data-[bordered]:border-(--border-default)'
 
 export const EXPAND_TOGGLE_CLASS =

@@ -33,9 +33,9 @@
   )
 
   const icon = computed<string>(() => {
-    if (props.sortDirection === 'ascending') return 'az az-arrow-up-wide-narrow'
+    if (props.sortDirection === 'ascending') return 'az az-arrow-up-narrow-wide'
     if (props.sortDirection === 'descending') return 'az az-arrow-down-wide-narrow'
-    return 'az az-sort'
+    return 'az az-chevrons-up-down'
   })
 
   const ariaLabel = computed<string>(() => {

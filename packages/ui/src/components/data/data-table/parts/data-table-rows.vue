@@ -26,7 +26,8 @@
     'data-[drop=before]:after:shadow-[inset_0_2px_0_var(--accent)] data-[drop=after]:after:shadow-[inset_0_-2px_0_var(--accent)] ' +
     'data-[live-boundary]:shadow-[inset_0_2px_0_var(--success)] ' +
     'outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-(--ring-color)'
-  const STRIPE_CLASS = '[--table-row-bg:var(--bg-surface-raised)]'
+  const STRIPE_CLASS =
+    '[--table-row-bg:var(--bg-surface-overlay)] dark:[--table-row-bg:var(--bg-surface-raised)]'
 
   const { view } = useDataTableContext()
   const { locale } = useTranslate()
@@ -101,6 +102,11 @@
         .getVisibleCells()
         .map((cell) => ({ id: cell.id, column: cell.column, value: cell.getValue() }))
     }))
+  )
+
+  const isDivided = (id: string): boolean => !view.stacked.value && viewOf(id).divided
+  const leadDivided = computed<boolean>(
+    () => !view.stacked.value && [...columnViews.value.values()].some((column) => column.divided)
   )
 
   const rowNameOf = (record: Record<string, unknown>, id: string): string => {
@@ -188,6 +194,7 @@
           key="reorder"
           type="checkbox"
           :frozen="reorderFrozen ? 'start' : undefined"
+          :divided="leadDivided"
           data-slot="reorder-cell"
           :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
@@ -214,6 +221,7 @@
           key="select"
           type="checkbox"
           :frozen="selectionFrozen ? 'start' : undefined"
+          :divided="leadDivided"
           :style="selectionStyle"
           :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
@@ -232,6 +240,7 @@
           :align="viewOf(cell.column.id).align"
           :frozen="viewOf(cell.column.id).frozen"
           :type="viewOf(cell.column.id).type"
+          :divided="isDivided(cell.column.id)"
           :class="viewOf(cell.column.id).cellClass"
         >
           <span
