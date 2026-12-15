@@ -1,7 +1,7 @@
 export const HUB_COPY = {
   breadcrumb: 'Creation Center',
   headerLabel: 'Console',
-  backToHome: 'Back to home',
+  back: 'Back',
   brandHome: 'Azion home',
   accountSettings: 'Account settings',
 

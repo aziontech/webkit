@@ -13,11 +13,16 @@
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** The link of a template card that has no href of its own; left out, the create templates route and the slug. */
+    templateHref?: (template: CreateHubTemplate) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HubCopy>
   }
 
-  const props = withDefaults(defineProps<TemplateGalleryProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<TemplateGalleryProps>(), {
+    templateHref: undefined,
+    labels: () => ({})
+  })
 
   const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
 
@@ -41,7 +46,8 @@
     templateSearch.value = ''
   }
 
-  const templateHref = (item: CreateHubTemplate) => item.href || `/create/templates/${item.slug}`
+  const hrefOf = (item: CreateHubTemplate) =>
+    item.href || props.templateHref?.(item) || `/create/templates/${item.slug}`
 
   const TEMPLATE_GLOW_CLASS =
     'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-(--shape-card) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
@@ -122,7 +128,7 @@
                     :logo="`${item.icon} ${item.markClass}`.trim()"
                     :vendor="item.vendor ?? ''"
                     :description="item.description"
-                    :href="templateHref(item)"
+                    :href="hrefOf(item)"
                   />
                 </div>
 
@@ -136,7 +142,7 @@
                     class="flex group relative min-h-(--size-44)"
                   >
                     <Card
-                      :href="templateHref(item)"
+                      :href="hrefOf(item)"
                       class="w-full"
                     >
                       <template #default>
