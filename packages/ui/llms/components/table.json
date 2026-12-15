@@ -39,22 +39,22 @@
   "Use Table for read-and-act content; for repeated records pass `data` + `columns` to `data-table`, and when people edit cells in place use `data-grid`."
  ],
  "avoidWhen": [
-  "Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows → use `data-table` (`data` + `columns`).",
-  "People edit many cells of many records in place, spreadsheet-style → use `data-grid`.",
-  "A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.",
-  "A short titled preview of a longer listing on a marketing page → use `listing-table-section`.",
-  "A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.",
-  "Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.",
-  "A grid of selectable cards or options → use `radio-group` with `type=\"card\"`.",
-  "The same records as a grid of cards → use `card-list` (same collection, card layout)."
+  "Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).",
+  "People edit many cells of many records in place, spreadsheet-style: use `data-grid`.",
+  "A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.",
+  "A short titled preview of a longer listing on a marketing page: use `listing-table-section`.",
+  "A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.",
+  "Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.",
+  "A grid of selectable cards or options: use `radio-group` with `type=\"card\"`.",
+  "The same records as a grid of cards: use `card-list` (same collection, card layout)."
  ],
  "related": [
-  "`data-table` — the data-driven table (`data` + `columns`, TanStack engine) that renders through these parts.",
-  "`data-grid` — the editable, spreadsheet-like grid; a separate grid (`role=\"grid\"`, one roving tab stop, in-cell editors) that shares these tokens, not built on these parts.",
-  "`pagination` — the page strip; put it in a `Table.Footer` in the `footer` slot.",
-  "`empty-state` — compose it in a full-width row when a hand-composed table has no rows.",
-  "`item` — list rows without a column structure.",
-  "`listing-table-section` — marketing section that composes a DataTable for a linked preview of a list."
+  "`data-table`: the data-driven table (`data` + `columns`, TanStack engine) that renders through these parts.",
+  "`data-grid`: the editable, spreadsheet-like grid; a separate grid (`role=\"grid\"`, one roving tab stop, in-cell editors) that shares these tokens, not built on these parts.",
+  "`pagination`: the page strip; put it in a `Table.Footer` in the `footer` slot.",
+  "`empty-state`: compose it in a full-width row when a hand-composed table has no rows.",
+  "`item`: list rows without a column structure.",
+  "`listing-table-section`: marketing section that composes a DataTable for a linked preview of a list."
  ],
  "bestPractices": [
   "Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.",
@@ -84,7 +84,7 @@
    "type": "'comfortable' | 'compact'",
    "default": "'comfortable'",
    "required": "false",
-   "doc": "Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header."
+   "doc": "Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header."
   },
   {
    "name": "wrapLines",
@@ -196,8 +196,8 @@
    "file": "examples/table/cell-presets.vue"
   },
   {
-   "name": "Empty",
-   "file": "examples/table/empty.vue"
+   "name": "ClickableNames",
+   "file": "examples/table/clickable-names.vue"
   }
  ],
  "docs": "components/table.md"

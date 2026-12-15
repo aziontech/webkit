@@ -510,7 +510,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useAnnouncer](composables/use-announcer.md): `useAnnouncer` and 1 more exports (options, return, helpers and types).
 - [useAsyncRun](composables/use-async-run.md): `useAsyncRun` and 9 more exports (options, return, helpers and types).
 - [useBottomBarInset](composables/use-bottom-bar-inset.md): `useBottomBarInset` and 1 more exports (options, return, helpers and types).
-- [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
+- [useCollection](composables/use-collection.md): `useCollection` and 37 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
 - [useControllable](composables/use-controllable.md): `useControllable` and 2 more exports (options, return, helpers and types).

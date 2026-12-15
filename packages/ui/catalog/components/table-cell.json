@@ -41,6 +41,13 @@
    "default": "false",
    "required": "false",
    "doc": "Underlines the cell text to signal it links somewhere."
+  },
+  {
+   "name": "divided",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws a line on the cell's end edge, for a table that rules its columns; the last cell of a row never draws one."
   }
  ]
 }

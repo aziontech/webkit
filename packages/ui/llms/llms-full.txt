@@ -1659,9 +1659,12 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
-- Keep hit targets at **24px or more**, and at **40px or more** on touch layouts (the Azion UI
-  floor: its controls draw at least 40px where they are tapped, and a button's invisible touch
-  area reaches 44px on a coarse pointer), even when the visible glyph is smaller.
+- Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at
+  **44 × 44 px** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
+  The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries
+  an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with
+  `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a
+  sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an
   `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error
   interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
@@ -2049,7 +2052,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Tabs` / `PageTabs` | the views switch inside a page region | the tabs are the second-level strip of a resource page, under its header, with the resource's actions |
 | `Tree` / `SidebarMenu` | the person browses or picks from nested data (files, folders) | the rows are the app's navigation |
 | `Dialog` / `Drawer` | a short question or confirmation interrupts the task | a form or a detail opens over the screen that owns it |
-| `ConfirmDialog` / `Dialog` | the person confirms one action, most often a destructive one | the dialog holds anything else |
+| `ConfirmDialog` / `Dialog` | the person confirms one action (most often a delete), or reads a secret shown once | the dialog holds a form: an edit or a rename goes to the page or a drawer |
 | `Tooltip` / `Popover` | a short hint shows on hover or focus and holds no control | the panel holds controls or longer content and opens on click |
 | `Tooltip` / `Hint` | an existing control needs a hint | a label needs an info glyph that explains it |
 | `Alert` / `Toast` | the message belongs to the page or a section and stays | the message confirms something that just happened and leaves |
@@ -24183,9 +24186,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## When to use
 
-- Use DataTable for records that share columns — any console list of resources people scan, sort and act on.
+- Use DataTable for records that share columns: any console list of resources people scan, sort and act on.
 - Records with the same fields shown in rows and columns, where the reader compares, sorts, selects or acts on rows (resource lists, logs, usage breakdowns): use DataTable for read-and-act lists of repeated records.
-- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh — the `Table.*` toolbar parts drive the DataTable through context.
+- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh: the `Table.*` toolbar parts drive the DataTable through context.
 - Server-backed data that pages, sorts or filters on the API: `manual-sorting`, `manual-filtering` and a `manual` `DataTablePagination` emit the state instead of slicing locally.
 - Thousands of rows (`virtual`), tree rows (`get-sub-rows`), reorderable rows, infinite loading or a live tail.
 
@@ -24194,23 +24197,23 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - For repeated data, pass `data` + `columns` and customize cells with the `cell-<columnId>` / `header-<columnId>` slots instead of composing N rows by hand. Compose `Table` by hand only for small, static tables.
 - Give rows a stable id under `row-key` (default `'id'`); selection and `v-model:selected-keys` are keyed by it.
 - When the principal cell repeats another column's value in a phone summary line (a status under the name), set `narrow: false` on that column so a narrow table shows the principal and the actions columns only, never a clipped sliver of the repeated one. When every column after the principal is `narrow: false` or an actions column, the narrow principal drops its half-width cap and runs to the actions column or the row edge, so no empty band sits where the hidden columns were.
-- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`.
+- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`, and number columns `align: 'end'` with no `grow`: both keep their content width and leave the spare width to the text columns.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Drive loading through the `loading` prop (skeleton rows, `aria-busy`) and keep the `empty` slot for no-data copy — do not swap the table for a spinner.
 - A list that expects a few rows sets its first-load count with `<DataTableSkeleton :rows="3" />` in the `loading` slot and keeps `data` empty while it loads — do not pass placeholder records to size the skeleton.
 - On a phone a console list keeps its grid and scrolls sideways (the default). Set `stackable` only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a summary in a side panel), where a card per row reads better than a scroll; never on a resource index, a log or a list compared across columns.
-- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"` — `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
-- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring — they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
+- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"`, `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
+- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring: they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
 
 ## Don’t
 
-- A small, static table or one whose cells need a layout the column model cannot express → compose it by hand with `table` (no engine in the bundle).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- A small, static table or one whose cells need a layout the column model cannot express: compose it by hand with `table` (no engine in the bundle).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 - In a docs Markdown page or the site's page JSON. DataTable is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it drives app state (sorting, selection, paging, filters) through its engine, so it has no `DocMarkdown` tag and no page JSON entry. A docs page writes a Markdown pipe table; the site uses `listing-table-section`.
 
 ## Related
@@ -24223,7 +24226,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under the sticky header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); set `bordered` / `:bordered="…"` to draw the `var(--border-default)` outline. The internal row dividers are unaffected. |
-| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, hideable?, narrow?, orderable? }`; `width` (px) sets a fixed pixel column (also needed when a frozen column precedes another frozen column on the same edge, so sticky offsets can be summed); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and pins the column to the larger of the two, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). It is for a column whose content is a chip or a short token: a fixed `width` there is a bet in both directions — too generous and it reserves space the rest of the row needs, too tight and the chip inside it truncates. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement the column holds its floor; while loading placeholders draw it holds the larger of its floor and its header (label and sort affordance, the placeholders are not measured), so a loading header never truncates to `T…` and a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `2` for the **principal** column and `1` for the rest, so the columns fill the available space proportionally. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. On the first drag of any divider every flexible column freezes at its current rendered width; from then on dragging changes **only that column** and the table grows (horizontal scroll) — the others are untouched. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
+| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, movable?, divided?, hideable?, narrow?, orderable? }`; **`movable`** (default `false`) draws a grip in the column's header that drags the column, or moves it with the arrow keys, to a new place among its neighbours (see `column-move`; frozen and `action` columns never move, and nothing moves in the stacked layout); **`divided`** (default `false`) draws a line on the column's end edge, in its header and every row (`Table.HeadCell divided`, `Table.Cell divided`): while any column sets it the selection and row-grip cells draw the line too, the last cell of a row never does, and the stacked layout draws none; `width` (px) sets the column's **preferred** pixel width, not a rigid one: like every width in the table it gives way, down to the column's floor, when the box is narrower than the row (a column that must never narrow sets `minWidth` to the same value); a frozen column keeps its `width` exactly, because the sticky offsets are summed from it (a frozen column that precedes another frozen column on the same edge needs one); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and uses that width as the column's **preferred** width, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). When the table's box is narrower than the preferred widths, the column shrinks toward its floor (the larger of `minWidth` and its header label, never more than its content) and its text truncates; content never widens the table. The table is exactly as wide as its box while the floors fit, and scrolls sideways at the sum of the floors, never at the width of the content or of a chosen width, when they do not (TBL-RS-2: **no scroll without need**). When the box is narrower than the preferred widths, the measured columns and the columns that share a drag give way first; a width the person dragged or saved gives way after them, down to its own floor. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. When no column can grow (every column has a `width` or a `minWidth`, and none was resized), the measured columns grow from their preferred width by their `grow` weight, so the last column always ends at the table's edge and the row never leaves space after it. **A short value never takes the spare width (TBL-SV-1).** A column that is not principal, declares a `minWidth` (or `align: 'end'`, which makes a number column a short value whose floor is its header label) and declares no `grow` or `width` stays at its measured content width: beside a flexible column, when every column is measured, when the columns after a drag share the row, and when every column has a chosen width, the spare width goes to the principal, long-text and `grow` columns (their weight is multiplied by 1000 against the short values' 1, so a short value gains well under a pixel while they can grow). A short value grows only when no other column in that layout can: the others are hidden, or the principal column reached its cap of half the table, so the row still fills. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `1`, and the **principal** column to one step more than the largest `grow` of the other columns (`2`, or `3` when another column sets `grow: 2` or more), so the principal column always takes the largest share of the spare width and the columns fill the available space in proportion to their weights; a `grow` the principal column declares is kept. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. **A drag never pushes a column out of the table's box (TBL-RS-2).** When a drag starts, the dragged column and every column before it keep their current rendered width (rounded down), so the divider stays under the pointer; the columns after it that no drag has sized **share the rest of the row** from their current width. Widening the dragged column narrows them, each down to its floor (the larger of `minWidth` and its header label); once they all sit at their floors the divider **stops**: in a table that fits its box, a drag never adds horizontal scroll, and the columns at the end of the row never move out of view. Narrowing the dragged column lets them grow, so the row never leaves space after the last column. A column sized by an earlier drag keeps its width during the drag and gives up none; while a drag is in progress no chosen width shrinks, and when it ends the columns that shared the row keep the width they were drawn at, so nothing moves on release. A table that already scrolls sideways (its floors are wider than its box, as on a phone) is the one case where a drag widens the row. The room a drag has is the sum of the following columns' spare width, so a table whose `minWidth`s nearly fill its box can barely be widened: a block or a screen keeps the sum of its floors well under the box the table usually sits in (see the `azion-ui-tables` skill). The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. **The row always fills the table (TBL-RS-2).** When every unfrozen column has a chosen width (declared, saved or dragged) and none is being resized, the columns share the space left in the row in proportion to their widths, so a table with few columns never leaves an empty strip after the last column, on any screen width. When the dragged column has no column after it that can give or take width (the last column, or every following column was sized by a drag), the table's end edge cannot follow the pointer without leaving a gap, so while the table fits its box the head cell of the last column (the last one that is not frozen or an action column, marked `data-row-end`) draws no resize handle, and that column is resized from its start divider, the handle of the column before it, which follows the pointer. In a table that scrolls the handle is back and widens or narrows the row. When every column after the dragged one has a chosen width (a drag or a declared `width`), those widths give way for this drag, so a divider is never stuck. A `width` narrower than the column's header label (sort affordance included) draws at the label's width, so a stale or mistaken width never clips the header or collapses the column; a frozen column keeps its width, because the sticky offsets are summed from it. `useCollection` also drops a saved width narrower than the column's `minWidth`, or one that is not a positive number, so the column falls back to its measured width. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
 | `rowKey` | `string` | `'id'` | false | Field used as the stable row id (for selection). |
 | `sortable` | `boolean` | `false` | false | Sorts every column on header click; a column's own `sortable` overrides. |
 | `selectable` | `boolean` | `false` | false | Adds a leading selection-checkbox column. |
@@ -24235,8 +24238,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `error` | `string` | `''` | false | message of a failed load, shown in place of the rows as a danger `EmptyState` (`severity="danger"`, announced as an alert, `table.errorTitle` with the message as its description, and a Try again button that emits `refresh` when the app listens to it); the `error` slot replaces it. `loading` wins over it. Empty shows the rows. |
 | `stackable` | `boolean` | `false` | false | opt in to stacked rows. When the table's own box is narrower than `--container-lg`, each row renders as label and value lines instead of the horizontally scrolling grid. Off by default: a console list scrolls sideways on a phone. |
 | `wrapLines` | `boolean` | `false` | false | cell text wraps onto several lines instead of truncating. |
-| `striped` | `boolean` | `false` | false | every other body row takes the raised surface. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the header and the body rows: `compact` shrinks their height and padding (the header through `Table.Header`'s `density`). A saved `CollectionPreferences` density therefore covers the whole table. |
+| `striped` | `boolean` | `false` | false | every other body row is shaded: the overlay surface in light, the raised surface in dark. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the table: `compact` shrinks the header row (through `Table.Header`'s `density`) and the body rows to 36px, the cells with 4px of block padding; `comfortable` is 48px. A saved `CollectionPreferences` density sets both. |
 | `virtual` | `boolean` | `false` | false | render only the rows in view, for thousands of rows. The viewport scrolls vertically within `maxHeight` (40rem when empty). Ignored in the stacked layout. |
 | `reorderable` | `boolean` | `false` | false | a leading grip column lets people drag rows, or move the focused grip's row with Arrow Up, Arrow Down, Home and End, into a new order. Emits `update:data` (bind `v-model:data`) and `reorder`; locked while a sort is applied. |
 | `rowReorderable` | `(row: TRow) => boolean` | `undefined` | false | With `reorderable`: decides per row whether it can move (`(row) => !row.locked`). A rejected row keeps its place: its grip is disabled, and no row is dropped onto it or moved past it with the keys. |
@@ -24260,6 +24263,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
 | `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
 | `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
+| `column-move` | `(event: KeyboardEvent \| PointerEvent, column: { id: string; from: number; to: number; order: string[] })` | A `movable` column was dropped in a new place, or moved with the keyboard. `id` is the column, `from` and `to` its positions among the visible columns before and after, and `order` every column id in the new order. The table keeps the order for the session, until `columns` arrives with another set or order of ids; to keep it across reloads save `order` and pass `columns` back in it (`useCollection` does, through its preferences). |
 
 ## Slots
 
@@ -24305,7 +24309,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the `rows` of a `DataTableSkeleton` in the `loading` slot, else the page size capped at 10, so a first load is…
 - Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). A `DataTableEmpty` in the `empty` slot hands its `emptyTitle` and `noMatch` to that announcement, so a screen reader hears the words on screen; the catalog sentences are spoken only when it sets none. Not enough data: one row is still data, so there is no separate not-enough-data state.
-- Column widths across data states: a flexible column (no `width` or `minWidth`) and a `minWidth` column are never narrower than their header, sort affordance included, so no header label truncates in the empty or loadi…
+- Fill the box (`data-empty`): while a state replaces the rows (error, empty or no match, never loading), the root and its `__scroll` frame set `data-empty` and grow (`flex-1`) to the height their flex column parent giv…
+- Bounded width: a flexible or `minWidth` column's content never sets the width of the table (its cells are size-contained); the table fills its box and truncates cell text when the box is narrower than the content, and…
+- Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have re…
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
@@ -24327,6 +24333,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - Hover-free devices: a sortable header shows its sort affordance where the pointer cannot hover (`@media (hover: none)`).
 - Reorderable rows (`reorderable`): a 40 px leading column holds a grip `IconButton` per row (`data-reorder-handle`), frozen at the start edge when other columns are; the row being dragged sets `data-dragging` (dashed a…
+- Movable columns (`TableColumn.movable`): the head cell draws its grip (`Table.HeadCell movable`, `data-movable`).
 - Tree rows (`getSubRows`): the grid element is `role="treegrid"` and sets `data-tree`.
 
 ## Accessibility
@@ -24336,10 +24343,12 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts.
 - Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
 - Reorderable rows: each grip is a button named `Reorder <row name>, position <n> of <total>` and described by a visually hidden hint (`Drag, or press Arrow Up or Arrow Down to move.`, or the lock reason).
+- Movable columns: each grip is a button named `Move <column>` and described by a visually hidden hint (`Drag, or press Arrow Left or Arrow Right to move.`). `Arrow Left` / `Arrow Right` move the column one place toward the inline start / inline end, `Home` / `End` to the first / last place of its run, and focus stays on the grip; `Esc` cancels a drag. The page's polite live region (`useAnnouncer`) announces `Moved <column> to position <n> of <total>.` after a keyboard move or a drop, and `Move cancelled.` after a cancelled drag. Dragging is never the only way to move a column (WCAG 2.5.7), and the app's own column controls can reorder `columns` as well.
 - Tree rows follow the APG treegrid row-focus pattern: `Tab` enters the grid on one row (the last one focused, else the first); `Arrow Down` / `Arrow Up` move between visible rows; `Home` / `End` go to the first / last…
 - Stacked layout: the select-all is a visible checkbox with a `<label>`, not a screen-reader-only header cell (WCAG 2.5.3, label in name).
 - Row checkboxes are named after the row: `table.selectRow` (`Select row {row}`) filled with the principal column's value, else the row key.
 - Announcements (`CODE_QUALITY.md` § 3.8): a new sort direction is spoken through `useAnnouncer` (`tableSortButton.ascending` / `descending`, Sorted ascending / Sorted descending), and a cleared sort as `tableSortButton…
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 
 ## Examples
 
@@ -24356,7 +24365,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { ref } from 'vue'
 
   const rows = ref([
@@ -24397,8 +24406,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
-    { accessorKey: 'id', header: 'ID', sortable: false },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', minWidth: 96, sortable: false },
     { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 },
     { id: 'actions', header: '', type: 'action', sortable: false }
@@ -24460,7 +24469,10 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         />
       </template>
       <template #cell-status="{ value }">
-        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+        <TableCellStatus
+          :label="value"
+          :severity="statusSeverity(value)"
+        />
       </template>
       <template #header-actions>
         <span class="sr-only">Actions</span>
@@ -24469,9 +24481,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
           <DropdownMenuTrigger>
             <IconButton
-              icon="az az-ellipsis-vertical"
+              icon="az az-ellipsis"
               :aria-label="`Actions for ${row.name}`"
-              variant="ghost"
+              variant="outline"
               size="small"
             />
           </DropdownMenuTrigger>
@@ -25520,14 +25532,14 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Don’t
 
-- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows → use `data-table` (`data` + `columns`).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- A grid of selectable cards or options → use `radio-group` with `type="card"`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- A grid of selectable cards or options: use `radio-group` with `type="card"`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 
 ## Related
 
@@ -25539,7 +25551,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under a frozen header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header. |
 | `wrapLines` | `boolean` | `false` | false | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`). |
 | `loading` | `boolean` | `false` | false | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
 | `error` | `string` | `''` | false | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
@@ -25597,7 +25609,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-footer/table-footer.vue` — footer band below the viewport, outside the `table` element (hosts the Pagination); muted text.
 - `table-caption/table-caption.vue` — caption / title line that names the table (`aria-labelledby`); `text-label-sm` muted.
 - `table-row/table-row.vue` — `tr`, flex container.
-- `table-head-cell/table-head-cell.vue` — `th`, height 44px.
+- `table-head-cell/table-head-cell.vue` — `th`, height 48px, the height of a body row, so the header and the rows read as one grid.
 - `table-cell/table-cell.vue` — `td`, min height 48px.
 - `table-sort-button/table-sort-button.vue` — sort control used inside `table-head-cell`, rendered as the Azion UI `IconButton` (`variant="ghost"`, `size="small"` → 28×28) so size, padding, and alignment match the desig…
 - `table-toolbar/table-toolbar.vue` — flex container (end-aligned) for toolbar actions placed in the `toolbar` slot; injects the table context for its testId.
@@ -25624,23 +25636,26 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
+- `data-movable` on a TableHeadCell that draws the grip.
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
+- `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is t…
 - `data-align` on head/body cells: `start` | `center` | `end`.
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.
 - `data-clickable` on TableCell mirrors the `clickable` prop.
-- Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `c…
+- Density and wrapping: `data-density="compact"` on the root shrinks the body cells to a 36px minimum height with 4px of block padding (the header shrinks to the same 36px through `Table.Header density="compact"`); `dat…
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle (A7-032) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
-- Hover-free devices: on a coarse pointer the sort button shows on every sortable column (`pointer-coarse:opacity-100`), so a touch screen has a visible control to tap; tapping it sorts.
+- Sortable header: the sort glyph is always visible, on every device (`az-chevrons-up-down` muted while unsorted, the direction glyph once sorted); under the pointer a sortable head cell takes `var(--bg-hover)` over its…
 
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content…
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs.
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Examples
@@ -36564,7 +36579,7 @@ packages/ui/src/components/overlay/command/
 - Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
-- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog renders the field and keeps the confirm button disabled until the text matches.
+- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
 
 ## Do
 
@@ -36572,6 +36587,7 @@ packages/ui/src/components/overlay/command/
 - `variant="danger"` only when the outcome removes or discards something; a commit is `primary`.
 - Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.
 - Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size="medium"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.
+- The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
 - Below `md` the buttons stack full width in DOM and focus order, Cancel above and the confirm button last at the bottom nearest the thumb, the same order as `save-bar`, `Dialog` and `Drawer` footers.
 
@@ -36628,7 +36644,7 @@ packages/ui/src/components/overlay/command/
 ## Accessibility
 
 - Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches.
-- The phrase field is labelled by its sentence (`aria-labelledby`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`).
+- The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is nam…
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
 - WAI-ARIA patterns: `alertdialog`.
@@ -37951,7 +37967,7 @@ Composable `@aziontech/ui/use-collection`. The signatures and option tables belo
 
 ```ts
 import { useCollection, matchesQuery, matchesText, parseFilterText, tokenText, historyAdapter, routerAdapter } from '@aziontech/ui/use-collection'
-import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
+import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, CollectionView, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
 ```
 
 ## `useCollection`
@@ -38023,7 +38039,7 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 
 ## Other exports
 
-`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
+`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `CollectionView` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
 
 ---
 
