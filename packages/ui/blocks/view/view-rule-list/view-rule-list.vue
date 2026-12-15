@@ -1,14 +1,17 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Input from '@aziontech/ui/input'
-  import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
-  import SaveBar from '@aziontech/ui/save-bar'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import {
+    type FilteringProperty,
+    matchesQuery,
+    type PropertyFilterQuery
+  } from '@aziontech/ui/use-collection'
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useRuleListAnnouncement } from './composables/use-rule-list-announcement'
@@ -16,7 +19,6 @@
   import { useRuleListPosition } from './composables/use-rule-list-position'
   import { useRuleListReorder } from './composables/use-rule-list-reorder'
   import {
-    matchesSearch,
     pageDescription,
     phasesFor,
     ruleColumns,
@@ -24,6 +26,8 @@
     subjectNameOf
   } from './lib/rule-list'
   import { RULE_LIST_COPY, type RuleListCopy } from './lib/rule-list-copy'
+  import RuleListLeaveDialog from './parts/rule-list-leave-dialog.vue'
+  import RuleListSaveBar from './parts/rule-list-save-bar.vue'
   import RulePhasesCard from './parts/rule-phases-card.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
@@ -93,6 +97,8 @@
     readonlyReason?: string
     /** Whether the rules carry a status the user can switch; off drops the Status column, for an API with no active field. */
     showStatus?: boolean
+    /** The list sits in a tab or a panel of fixed height: it scrolls in a `ScrollArea` that fills it. */
+    scrollable?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: RuleListLabels
   }
@@ -110,6 +116,7 @@
     readonly: false,
     readonlyReason: '',
     showStatus: true,
+    scrollable: false,
     labels: () => ({})
   })
 
@@ -120,7 +127,6 @@
     save: [event: MouseEvent, rules: RuleListRule[]]
   }>()
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
   const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
   const PHASES = computed(() => phasesFor(props.subject, copy.value))
@@ -142,7 +148,8 @@
     changes,
     changeCount,
     markSaved,
-    discard: discardDraft
+    discard: discardDraft,
+    leave
   } = useRuleListDraft(
     draft,
     source,
@@ -153,31 +160,68 @@
         : props.defaultEdits.map((edit) =>
             props.showStatus ? edit : { ...edit, active: undefined }
           ),
-    copy
+    copy,
+    () => !props.readonly && !props.saving
   )
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
-  const search = ref(props.defaultSearch)
-  const searchEl = ref<InstanceType<typeof Input> | null>(null)
-  useShortcuts({
-    keys: '/',
-    label: () => copy.value.searchShortcut,
-    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
-    when: () => !props.loading && !loadFailed.value,
-    handler: () => searchEl.value?.focus()
+  const emptyFilter = (text = ''): PropertyFilterQuery => ({
+    tokens: text.trim() ? [{ operator: ':', value: text.trim() }] : [],
+    operation: 'and'
   })
-  const searching = computed(() => search.value.trim().length > 0)
-  const matches = (item: RuleListRule) => matchesSearch(item, search.value)
+  const query = ref<PropertyFilterQuery>(emptyFilter(props.defaultSearch))
+  const clearFilters = () => {
+    query.value = emptyFilter()
+  }
+  const filterProperties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.fieldName },
+    { key: 'description', label: copy.value.fieldDescription },
+    {
+      key: 'author',
+      label: copy.value.fieldAuthor,
+      options: [...new Set(source.value.map((rule) => rule.author))]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value, label: value }))
+    },
+    ...(props.showStatus
+      ? [
+          {
+            key: 'status',
+            label: copy.value.fieldStatus,
+            options: [
+              { value: 'Active', label: copy.value.active },
+              { value: 'Inactive', label: copy.value.inactive }
+            ]
+          }
+        ]
+      : [])
+  ])
+  const searching = computed(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length)
+  )
+  const matches = (item: RuleListRule) =>
+    matchesQuery(
+      { ...item, status: item.active ? 'Active' : 'Inactive' },
+      query.value,
+      filterProperties.value,
+      ['name', 'description', 'author']
+    )
 
   const openPhases = ref<string[]>(PHASES.value.map((item) => item.value))
-  watch(search, () => {
-    if (!searching.value) return
-    const hits = PHASES.value
-      .filter(({ value }) => draft[value].some(matches))
-      .map(({ value }) => value)
-    openPhases.value = [...new Set([...openPhases.value, ...hits])]
-  })
+  watch(
+    query,
+    () => {
+      if (!searching.value) return
+      const hits = PHASES.value
+        .filter(({ value }) => draft[value].some(matches))
+        .map(({ value }) => value)
+      openPhases.value = [...new Set([...openPhases.value, ...hits])]
+    },
+    { deep: true }
+  )
   watch(source, (next, previous) => {
     if (!previous?.length) return
     const known = new Set(previous.map((item) => item.id))
@@ -196,9 +240,19 @@
     })
   )
 
+  const noRules = computed(
+    () => !loading.value && !loadFailed.value && groups.value.every((group) => group.total === 0)
+  )
+
   const listEl = ref<HTMLElement | null>(null)
   const { announce } = useRuleListAnnouncement()
-  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce, copy)
+  const reorder = useRuleListReorder(
+    draft,
+    { searching, saving, readonly: computed(() => props.readonly) },
+    listEl,
+    announce,
+    copy
+  )
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useMediaQuery('(width < 48rem)')
@@ -222,7 +276,7 @@
     reviewOpen.value = true
   }
   const onSaveShortcut = () => {
-    if (!dirty.value || saving.value || reviewOpen.value) return
+    if (props.readonly || !dirty.value || saving.value || reviewOpen.value) return
     openReview()
   }
   const save = (event: MouseEvent) => {
@@ -261,11 +315,14 @@
 </script>
 
 <template>
-  <div
+  <component
+    :is="scrollable ? ScrollArea : 'div'"
+    v-bind="scrollable ? { ariaLabel: copy.title, fade: true } : {}"
     data-block="view/view-rule-list"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
+    :class="scrollable && 'h-full min-h-0'"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-h-full flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="pageDescription(subject, copy, readonly || !showStatus)"
@@ -310,25 +367,17 @@
         class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
         :aria-label="copy.listAriaLabel"
       >
-        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
-          <div class="min-w-36 grow basis-(--container-2xs)">
-            <Input
-              ref="searchEl"
-              v-model="search"
-              size="medium"
-              :placeholder="copy.searchPlaceholder"
-              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              :aria-label="copy.searchAriaLabel"
-              class="w-full"
+        <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+          <div class="flex min-w-0 grow">
+            <PropertyFilter
+              v-model:query="query"
+              :properties="filterProperties"
+              :show-clear="false"
               :disabled="loading || loadFailed"
-            >
-              <template #leading>
-                <i
-                  class="az az-search"
-                  aria-hidden="true"
-                />
-              </template>
-            </Input>
+              :placeholder="copy.filterPlaceholder"
+              :aria-label="copy.filterAriaLabel"
+              class="w-full"
+            />
           </div>
         </div>
 
@@ -363,8 +412,8 @@
           :loading="loading"
           :saving="saving"
           :narrow="narrow"
-          :search="search"
           :searching="searching"
+          :empty="noRules"
           :readonly="readonly"
           :reorder="reorder"
           :positioning="positioning"
@@ -372,51 +421,29 @@
           @edit="(event, rule) => emit('edit', event, rule)"
           @create="(event, phase) => emit('create', event, phase)"
           @set-active="setActive"
-          @clear-search="search = ''"
+          @clear-filters="clearFilters"
         />
       </section>
 
-      <SaveBar
-        v-if="dirty"
-        shortcut="meta+s"
-        @save="onSaveShortcut"
+      <Transition
+        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="translate-y-2 opacity-0"
+        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-to-class="translate-y-2 opacity-0"
       >
-        {{ copy.unsavedChanges(changeCount) }}
-        <template #actions>
-          <Button
-            type="button"
-            :label="copy.discard"
-            variant="outline"
-            size="medium"
-            :disabled="saving"
-            @click="discard"
-          />
-          <Button
-            type="button"
-            variant="primary"
-            size="medium"
-            :disabled="saving"
-            @click="openReview"
-            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-          >
-            {{ copy.reviewChanges }}
-            <span
-              v-if="shortcutsEnabled"
-              class="pointer-coarse:hidden"
-              aria-hidden="true"
-              data-testid="shortcut-hint"
-            >
-              <Kbd
-                meta
-                size="small"
-                >S</Kbd
-              >
-            </span>
-          </Button>
-        </template>
-      </SaveBar>
+        <RuleListSaveBar
+          v-if="(dirty || saving) && !readonly"
+          :change-count="changeCount"
+          :saving="saving"
+          :labels="labels"
+          @discard="discard"
+          @review="openReview"
+          @shortcut="onSaveShortcut"
+        />
+      </Transition>
     </div>
 
+    <RuleListLeaveDialog :guard="leave" />
     <RuleReviewDialog
       v-model:open="reviewOpen"
       :changes="changes"
@@ -427,5 +454,5 @@
       :labels="labels"
       @save="save"
     />
-  </div>
+  </component>
 </template>
