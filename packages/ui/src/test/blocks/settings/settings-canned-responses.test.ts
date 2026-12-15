@@ -89,7 +89,7 @@ describe('settings/settings-canned-responses block', () => {
 
   it('fails by status: 403 shows the permission state and 404 not found, with no table', () => {
     const denied = render(SettingsCannedResponses, {
-      props: { error: { status: 403, message: 'Forbidden' } }
+      props: { error: { status: 403, detail: 'Forbidden' } }
     })
     const blocked = denied.getByTestId('settings-canned-responses__blocked')
     expect(blocked.getAttribute('data-type')).toBe('permission')
@@ -98,7 +98,7 @@ describe('settings/settings-canned-responses block', () => {
     expect(denied.queryByRole('table')).toBeNull()
     denied.unmount()
     const missing = render(SettingsCannedResponses, {
-      props: { error: { status: 404, message: 'Not found' } }
+      props: { error: { status: 404, detail: 'Not found' } }
     })
     expect(
       missing.getByTestId('settings-canned-responses__blocked').getAttribute('data-type')

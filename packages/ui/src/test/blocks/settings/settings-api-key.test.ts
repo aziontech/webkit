@@ -252,7 +252,7 @@ describe('settings/settings-api-key', () => {
     expect(view.queryByRole('list')).toBeNull()
     await expectNoA11yViolations(view.container)
     view.unmount()
-    const missing = render(SettingsApiKey, { props: { loadError: { status: 404, message: '' } } })
+    const missing = render(SettingsApiKey, { props: { loadError: { status: 404, detail: '' } } })
     expect(missing.getByTestId('settings-api-key__blocked').getAttribute('data-type')).toBe(
       'not-found'
     )

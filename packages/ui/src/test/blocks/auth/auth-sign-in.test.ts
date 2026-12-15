@@ -235,7 +235,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
           site: 'sync.example.com',
           redirect: 'https://sync.example.com/callback'
         },
-        scopes: [{ id: 'profile', icon: 'az az-user', title: 'Read your profile', description: '' }]
+        scopes: [{ id: 'profile', title: 'Read your profile', description: '' }]
       }
     })
     expect(view.getByRole('heading', { level: 1, name: 'Authorize Example Sync' })).toBeTruthy()

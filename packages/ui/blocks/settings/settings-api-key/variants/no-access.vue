@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <SettingsApiKey :load-error="{ status: 403, message: 'Forbidden' }" />
+  <SettingsApiKey :load-error="{ status: 403, detail: 'Forbidden' }" />
 </template>

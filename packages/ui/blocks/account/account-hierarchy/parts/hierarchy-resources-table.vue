@@ -69,9 +69,9 @@
     { id: 'actions', type: 'action', hideable: false }
   ])
 
-  const columnVisibility = computed<Record<string, boolean>>(() =>
-    props.compact ? { id: false, lastAccessed: false, labels: false } : {}
-  )
+  const COMPACT_HIDDEN: Record<string, boolean> = { id: false, lastAccessed: false, labels: false }
+  const ALL_SHOWN: Record<string, boolean> = {}
+  const columnVisibility = computed(() => (props.compact ? COMPACT_HIDDEN : ALL_SHOWN))
 
   const { formatNumber } = useLocale()
 
