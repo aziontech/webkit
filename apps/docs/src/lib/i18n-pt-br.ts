@@ -318,6 +318,10 @@ export const ptBR: Messages = {
   marketingIntro:
     'O site, o site da documentação e os slides, documentos e posts que o time da Azion faz.',
   comingSoon: 'Em breve',
+  demosOpen: 'Abrir a demo',
+  demosCopyCommand: 'Copiar o comando de instalação',
+  demosInstallNote:
+    'Cada fluxo entra no seu app com um comando: as páginas, as cópias dos blocos que elas usam e os dados de exemplo, exatamente o que a demo roda.',
   plannedNote: 'Esta página está sendo escrita. O endereço e o lugar dela no menu não vão mudar.',
   aiBrandContentTitle: 'Marca e conteúdo para agentes',
   aiBrandContentLead:

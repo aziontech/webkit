@@ -358,6 +358,10 @@ export const en = {
   brandDownloadsFile: 'Download {name}',
   templatesComingSoon: 'Coming soon, for the Azion team',
   comingSoon: 'Coming soon',
+  demosOpen: 'Open the demo',
+  demosCopyCommand: 'Copy the install command',
+  demosInstallNote:
+    'Each flow installs into your app with one command: its pages, the block copies they import and their sample data, byte for byte what the demo runs.',
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
   aiBrandContentTitle: 'Brand and content for agents',
   aiBrandContentLead:

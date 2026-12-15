@@ -319,6 +319,10 @@ export const es: Messages = {
   marketingIntro:
     'El sitio web, el sitio de la documentación y las diapositivas, documentos y publicaciones que hace el equipo de Azion.',
   comingSoon: 'Próximamente',
+  demosOpen: 'Abrir la demo',
+  demosCopyCommand: 'Copiar el comando de instalación',
+  demosInstallNote:
+    'Cada flujo entra en tu app con un comando: las páginas, las copias de los bloques que usan y los datos de ejemplo, exactamente lo que ejecuta la demo.',
   plannedNote:
     'Esta página se está escribiendo. Su dirección y su lugar en el menú no van a cambiar.',
   aiBrandContentTitle: 'Marca y contenido para agentes',
