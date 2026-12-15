@@ -9,11 +9,9 @@
   export interface HierarchyToolbarProps {
     /** The prefix of the ids the toolbar points at. */
     uid: string
-    /** How many resources are selected. */
-    selectedCount: number
     /** A refresh is in flight. */
     refreshing: boolean
-    /** The details panel has something to show; false hides its toggle (a failed load). */
+    /** The inspector has something to show: a selection, and a list that loaded. */
     detailsAvailable: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HierarchyCopy>
@@ -26,9 +24,6 @@
   const detailsOpen = defineModel<boolean>('detailsOpen', { required: true })
 
   const emit = defineEmits<{
-    move: []
-    labels: []
-    delete: []
     refresh: [event: MouseEvent]
   }>()
 
@@ -43,42 +38,11 @@
   >
     <Button
       :label="copy.createGroup"
-      icon="az az-folder"
+      icon="az az-plus"
       variant="outline"
       size="medium"
       href="/account/resources/new-group"
     />
-    <span
-      class="mx-(--spacing-2xs) h-(--size-5) w-px bg-(--border-muted)"
-      aria-hidden="true"
-    />
-    <Button
-      icon="az az-arrow-right-left"
-      variant="outline"
-      size="medium"
-      :disabled="!selectedCount"
-      @click="emit('move')"
-    >
-      <span class="max-sm:sr-only">{{ copy.move }}</span>
-    </Button>
-    <Button
-      icon="az az-tag"
-      variant="outline"
-      size="medium"
-      :disabled="!selectedCount"
-      @click="emit('labels')"
-    >
-      <span class="max-sm:sr-only">{{ copy.labels }}</span>
-    </Button>
-    <Button
-      icon="az az-trash"
-      variant="outline"
-      size="medium"
-      :disabled="!selectedCount"
-      @click="emit('delete')"
-    >
-      <span class="max-sm:sr-only">{{ copy.delete }}</span>
-    </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
       <Tooltip :content="copy.refresh">
         <IconButton

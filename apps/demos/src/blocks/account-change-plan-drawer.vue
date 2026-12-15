@@ -11,6 +11,7 @@
     PaymentCardFormValue
   } from '@aziontech/ui/payment-card-form'
   import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 
@@ -29,11 +30,13 @@
     samplePlans,
     sampleUpgradeFeatures
   } from './account-change-plan-drawer.sample'
+  import { useUpgradeCard } from './account-change-plan-drawer.use-upgrade-card'
   import ChangePlanCompare from './account-change-plan-drawer-change-plan-compare.vue'
   import UpgradeAddressCard from './account-change-plan-drawer-upgrade-address-card.vue'
   import UpgradeChargeCard from './account-change-plan-drawer-upgrade-charge-card.vue'
   import UpgradeFooter from './account-change-plan-drawer-upgrade-footer.vue'
   import UpgradeIncluded from './account-change-plan-drawer-upgrade-included.vue'
+  import UpgradeLeaveDialog from './account-change-plan-drawer-upgrade-leave-dialog.vue'
   import UpgradePaymentCard from './account-change-plan-drawer-upgrade-payment-card.vue'
   import UpgradeTermsField from './account-change-plan-drawer-upgrade-terms-field.vue'
 
@@ -142,7 +145,7 @@
   export interface ChangePlanDrawerProps {
     /** The tiers to compare. Left out, the sample renders. */
     plans?: ChangePlanDrawerPlan[]
-    /** What the Pro upgrade includes. Left out, the sample renders. */
+    /** What the upgrade includes. Left out, the sample renders. */
     upgradeFeatures?: ChangePlanDrawerFeature[]
     /** The charge card per billing period. Left out, the sample renders. */
     charges?: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>
@@ -183,6 +186,11 @@
     upgrade: [event: Event, values: ChangePlanDrawerUpgrade]
   }>()
 
+  defineSlots<{
+    /** Replaces the Change plan button; `open` opens the plan drawer. */
+    trigger?(props: { open: () => void }): unknown
+  }>()
+
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
 
@@ -198,6 +206,12 @@
   const chargeCards = computed(() => props.charges ?? sampleCharges)
   const startAddress = computed(() => props.accountAddress ?? sampleAccountAddress)
   const submitting = computed(() => props.loading)
+  const chosenPlan = ref<ChangePlanDrawerPlan | null>(null)
+  const currentPlanName = computed(() => planCards.value.find((plan) => plan.current)?.name ?? '')
+  const targetPlanName = computed(
+    () =>
+      (chosenPlan.value ?? planCards.value.find((plan) => plan.action === 'upgrade'))?.name ?? ''
+  )
 
   const changePlanPeriod = ref<ChangePlanDrawerPeriod>('yearly')
   watch(changePlanOpen, (isOpen) => {
@@ -205,8 +219,10 @@
   })
   const choosePlan = (event: MouseEvent, plan: ChangePlanDrawerPlan) => {
     emit('plan-select', event, plan)
-    if (plan.action === 'upgrade') upgradeOpen.value = true
-    else if (plan.action === 'contact') changePlanOpen.value = false
+    if (plan.action === 'upgrade') {
+      chosenPlan.value = plan
+      upgradeOpen.value = true
+    } else if (plan.action === 'contact') changePlanOpen.value = false
   }
 
   const upgradePeriod = ref<ChangePlanDrawerPeriod>('yearly')
@@ -232,43 +248,33 @@
 
   const ids = cardFormIdsOf(useId())
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
-  const focusCard = () => nextTick(() => paymentCardEl.value?.focus())
-
-  const validateCard = () => paymentCardEl.value?.validate() ?? false
-
-  const keepNewCard = () => {
-    cardOnFile.value = cardForm.value.number.slice(-4)
-    if (cardSummary.value) cardBrand.value = cardSummary.value.brand
-    editingCard.value = false
-  }
-
-  const startEditingCard = () => {
-    cardForm.value = blankCard()
-    cardDeclined.value = false
-    editingCard.value = true
-    focusCard()
-  }
-
-  const cancelEditingCard = () => {
-    cardForm.value = blankCard()
-    paymentCardEl.value?.reset()
-    cardDeclined.value = false
-    editingCard.value = false
-    focusById(ids.change)
-  }
-
-  const updateCard = () => {
-    cardDeclined.value = false
-    if (!validateCard()) return
-    keepNewCard()
-    focusById(ids.change)
-  }
+  const { validateCard, focusCard, keepNewCard, startEditingCard, cancelEditingCard, updateCard } =
+    useUpgradeCard(
+      {
+        editing: editingCard,
+        onFile: cardOnFile,
+        brand: cardBrand,
+        form: cardForm,
+        summary: cardSummary,
+        declined: cardDeclined
+      },
+      () => paymentCardEl.value,
+      ids.change
+    )
 
   const address = reactive({ useAccountInformation: true, ...startAddress.value })
   watch(
     () => address.useAccountInformation,
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
+  const leaveGuard = useLeaveGuard(
+    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    { enabled: () => upgradeOpen.value && !submitting.value }
+  )
+  const requestUpgradeOpen = async (next: boolean) => {
+    if (next) upgradeOpen.value = true
+    else if (await leaveGuard.confirmLeave()) upgradeOpen.value = false
+  }
   watch(upgradeOpen, (isOpen) => {
     if (!isOpen) return
     upgradePeriod.value = 'yearly'
@@ -278,7 +284,10 @@
     termsError.value = ''
     editingCard.value = false
     cardDeclined.value = false
+    leaveGuard.commit()
   })
+
+  const UPGRADE_TOAST = 'upgrade-result'
 
   const submitUpgrade = (event: Event) => {
     if (submitting.value) return
@@ -289,7 +298,7 @@
       focusById(ids.terms)
       return
     }
-    toast.dismiss('upgrade-result')
+    toast.dismiss(UPGRADE_TOAST)
     emit('upgrade', event, {
       period: upgradePeriod.value,
       card: editingCard.value ? { ...cardForm.value } : null,
@@ -321,8 +330,8 @@
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error(copy.value.upgradeFailed, {
-        id: 'upgrade-result',
+      toast.error(copy.value.upgradeFailed(currentPlanName.value), {
+        id: UPGRADE_TOAST,
         description: message,
         action: {
           label: copy.value.retry,
@@ -339,7 +348,7 @@
       if (editingCard.value) keepNewCard()
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success(copy.value.upgraded, { id: 'upgrade-result' })
+      toast.success(copy.value.upgraded(targetPlanName.value), { id: UPGRADE_TOAST })
     }
   )
 
@@ -354,14 +363,19 @@
 </script>
 
 <template>
-  <Button
-    v-if="showTrigger"
-    data-block="account/account-change-plan-drawer"
-    :label="copy.changePlan"
-    variant="outline"
-    size="medium"
-    @click="changePlanOpen = true"
-  />
+  <slot
+    name="trigger"
+    :open="() => (changePlanOpen = true)"
+  >
+    <Button
+      v-if="showTrigger"
+      data-block="account/account-change-plan-drawer"
+      :label="copy.changePlan"
+      variant="outline"
+      size="medium"
+      @click="changePlanOpen = true"
+    />
+  </slot>
 
   <ChangePlanCompare
     data-block="account/account-change-plan-drawer"
@@ -375,20 +389,21 @@
 
   <Drawer
     data-block="account/account-change-plan-drawer"
-    v-model:open="upgradeOpen"
+    :open="upgradeOpen"
     size="large"
     side="end"
+    @update:open="requestUpgradeOpen"
   >
     <DrawerContent>
       <form
         ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="copy.upgradeTitle"
+        :aria-label="copy.upgradeTitle(targetPlanName)"
         novalidate
         @submit.prevent="submitUpgrade"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>{{ copy.upgradeTitle }}</DrawerTitle>
+          <DrawerTitle>{{ copy.upgradeTitle(targetPlanName) }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div
@@ -417,6 +432,7 @@
                   :card-brand="cardBrand"
                   :declined="cardDeclined"
                   :submitting="submitting"
+                  :current-plan-name="currentPlanName"
                   @start="startEditingCard"
                   @cancel="cancelEditingCard"
                   @update="updateCard"
@@ -449,9 +465,13 @@
         <UpgradeFooter
           :submitting="submitting"
           :labels="labels"
-          @cancel="upgradeOpen = false"
+          @cancel="requestUpgradeOpen(false)"
         />
       </form>
     </DrawerContent>
   </Drawer>
+  <UpgradeLeaveDialog
+    data-block="account/account-change-plan-drawer"
+    :guard="leaveGuard"
+  />
 </template>

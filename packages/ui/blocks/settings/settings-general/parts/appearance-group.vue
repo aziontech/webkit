@@ -1,0 +1,61 @@
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Item from '@aziontech/ui/item'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Switch from '@aziontech/ui/switch'
+  import ThemePicker, { type ThemePickerValue } from '@aziontech/ui/theme-picker'
+  import { computed } from 'vue'
+
+  import { GENERAL_COPY, type GeneralCopy } from '../general-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<GeneralCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const theme = defineModel<ThemePickerValue>('theme', { required: true })
+  const keyboardShortcuts = defineModel<boolean>('keyboardShortcuts', { required: true })
+
+  const copy = computed<GeneralCopy>(() => ({ ...GENERAL_COPY, ...props.labels }))
+</script>
+
+<template>
+  <SettingsGroup
+    :label="copy.appearance"
+    :hint="copy.appearanceHint"
+    anchor="appearance"
+  >
+    <Card :padded="false">
+      <template #default>
+        <Item.List>
+          <SettingsRow
+            :title="copy.theme"
+            :description="copy.themeDescription"
+            stackable
+          >
+            <ThemePicker
+              v-model="theme"
+              class="w-full"
+              name="theme"
+              :aria-label="copy.theme"
+            />
+          </SettingsRow>
+          <SettingsRow
+            :title="copy.keyboardShortcuts"
+            :description="copy.keyboardShortcutsDescription"
+            variant="compact"
+          >
+            <Switch
+              v-model="keyboardShortcuts"
+              :aria-label="copy.keyboardShortcuts"
+            />
+          </SettingsRow>
+        </Item.List>
+      </template>
+    </Card>
+  </SettingsGroup>
+</template>

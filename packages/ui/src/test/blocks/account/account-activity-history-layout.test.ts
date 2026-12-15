@@ -24,7 +24,7 @@ const headerBoxes = (root: Element) =>
 
 describe('account/account-activity-history layout', () => {
   it('keeps the column widths when rows load, match nothing or show', async () => {
-    await page.viewport(1280, 900)
+    await page.viewport(1280, 1600)
     const layouts = []
     for (const props of [{}, { loading: true }, { defaultText: 'kubernetes' }]) {
       const view = render(AccountActivityHistory, { props })

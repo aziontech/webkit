@@ -53,7 +53,8 @@ describe('account-change-plan-drawer', () => {
     })
     expect(panel.querySelectorAll('[data-testid="plan-feature-list"]').length).toBe(3)
     const grid = panel.querySelector('[data-slot="plan-grid"]')!
-    expect(grid.classList.contains('@md:grid-cols-2')).toBe(true)
+    expect(grid.classList.contains('flex-col')).toBe(true)
+    expect(grid.className).not.toMatch(/grid-cols/)
   })
 
   it('heads every tier with its plan name and shows Current plan once, as a tag', async () => {
@@ -165,7 +166,7 @@ describe('account-change-plan-drawer', () => {
       card: null,
       address: { city: 'San Francisco' }
     })
-    expect(document.body.textContent).toContain('Upgrade to Pro')
+    expect(document.body.textContent).toContain('Upgrade to Team')
   })
 
   it('changes the card through PaymentCardForm, checking it before Update', async () => {

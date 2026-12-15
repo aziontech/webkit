@@ -1,7 +1,14 @@
+import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-9.jpg'
+
 import type { AuthInvitation } from './auth-sign-in-accept-invite-card.vue'
 import type { AuthScope } from './auth-sign-in-scope-list.vue'
 
-export const signedInAccount = { name: 'Jane Doe', initials: 'JD', email: 'jane.doe@example.com' }
+export const signedInAccount = {
+  name: 'John Smith',
+  initials: 'JS',
+  email: 'john.smith@example.com',
+  avatar: johnSmithAvatar
+}
 
 export const oauthClient = {
   name: 'Acme Deploy',
@@ -14,19 +21,16 @@ export const oauthClient = {
 export const oauthScopes: AuthScope[] = [
   {
     id: 'profile',
-    icon: 'az az-user',
     title: 'Read your profile',
     description: 'Your name, email address and avatar.'
   },
   {
     id: 'workloads:read',
-    icon: 'az az-globe',
     title: 'Read your workloads',
     description: 'Names, domains and status. Not their settings or secrets.'
   },
   {
     id: 'applications:deploy',
-    icon: 'az az-upload',
     title: 'Deploy your applications',
     description: 'Create and publish new versions of the applications in this account.'
   }
@@ -44,13 +48,11 @@ export const deviceRequest = {
 export const deviceScopes: AuthScope[] = [
   {
     id: 'workloads:read',
-    icon: 'az az-globe',
     title: 'Read your workloads',
     description: 'Names, domains and status.'
   },
   {
     id: 'applications:deploy',
-    icon: 'az az-upload',
     title: 'Deploy your applications',
     description: 'Create and publish new versions from the terminal.'
   }

@@ -1,23 +1,23 @@
 <script setup lang="ts">
-  import Avatar from '@aziontech/ui/avatar'
+  import ColorSwatchPicker from '@aziontech/ui/color-swatch-picker'
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
-  import RadioGroup from '@aziontech/ui/radio-group-root'
   import { computed } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { accentsOf } from './onboarding-form.onboarding-form-data'
 
-  const props = withDefaults(
-    defineProps<{
-      submitted: boolean
-      previewName: string
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<OnboardingFormCopy>
-    }>(),
-    { labels: () => ({}) }
-  )
+  export interface OrganizationStepProps {
+    /** Continue was pressed: empty fields show their error. */
+    submitted: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<OnboardingFormCopy>
+  }
+
+  const props = withDefaults(defineProps<OrganizationStepProps>(), {
+    labels: () => ({})
+  })
 
   const fullName = defineModel<string>('fullName', { required: true })
   const organizationName = defineModel<string>('organizationName', { required: true })
@@ -68,32 +68,12 @@
 
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">{{ copy.organizationMark }}</Field.Legend>
-          <div
-            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3! sm:[&>[role=radiogroup]]:grid-cols-4!"
-          >
-            <RadioGroup
-              v-model="accent"
-              variant="card"
-              orientation="horizontal"
-              :options="accents"
-              :aria-label="copy.organizationMark"
-              class="w-full"
-            >
-              <template #option="{ option }">
-                <span class="flex flex-col items-center gap-(--spacing-xs)">
-                  <Avatar
-                    :label="previewName"
-                    :alt="option.label"
-                    :colors="option.colors"
-                    pattern="marble"
-                    size="medium"
-                    variant="square"
-                  />
-                  <span class="text-body-xs text-(--text-muted)">{{ option.label }}</span>
-                </span>
-              </template>
-            </RadioGroup>
-          </div>
+          <ColorSwatchPicker
+            v-model="accent"
+            name="accent"
+            :options="accents"
+            :aria-label="copy.organizationMark"
+          />
           <FieldDescription>{{ copy.organizationMarkHint }}</FieldDescription>
         </fieldset>
       </div>

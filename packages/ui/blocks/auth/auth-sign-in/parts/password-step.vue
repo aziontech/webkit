@@ -45,12 +45,15 @@
         @update:model-value="error = ''"
       />
 
-      <Button
-        type="button"
-        :label="copy.forgotPassword"
-        variant="link"
-        @click="(event: MouseEvent) => emit('forgot-password', event)"
-      />
+      <span class="text-body-sm">
+        <Button
+          type="button"
+          :label="copy.forgotPassword"
+          variant="link"
+          inline
+          @click="(event: MouseEvent) => emit('forgot-password', event)"
+        />
+      </span>
     </div>
   </div>
 </template>

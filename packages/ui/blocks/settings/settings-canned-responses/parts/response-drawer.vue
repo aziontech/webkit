@@ -16,12 +16,12 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Select from '@aziontech/ui/select'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
   import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from '../canned-responses-copy'
@@ -109,7 +109,8 @@
   const errors = reactive({ title: '', body: '' })
   const editing = computed(() => props.response !== null)
 
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => open.value,
     onDiscard: (baseline) => Object.assign(form, baseline),
     beforeUnload: false
   })

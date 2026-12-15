@@ -13,6 +13,11 @@
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import type { MfaSettingsMember } from '../account-mfa-settings.vue'
@@ -24,7 +29,7 @@
     /** A request is in flight. */
     loading: boolean
     /** Why the MFA status could not load; empty when it loaded. */
-    error: string
+    error: ResourceErrorInput
     /** A refresh is in flight over people already listed. */
     refreshing: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -46,7 +51,22 @@
 
   const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: copy.value.permissionTitle,
+          description: copy.value.permissionDescription
+        }
+      : {
+          icon: 'az az-search',
+          title: copy.value.notFoundTitle,
+          description: copy.value.notFoundDescription
+        }
+  )
 
   const columns = computed<TableColumn[]>(() => [
     {
@@ -78,17 +98,26 @@
     { key: 'method', label: copy.value.method, options: [{ value: 'Authenticator app' }] }
   ])
 
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
-    useCollection({
-      items: rows,
-      columns,
-      filtering: { fields: ['name', 'email', 'status', 'method'] },
-      propertyFiltering: { properties },
-      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-      preferences: { storageKey: 'account-mfa' }
-    })
+  const {
+    paginationProps,
+    tableProps,
+    propertyFilterProps,
+    preferencesProps,
+    status,
+    clearFilters
+  } = useCollection({
+    items: rows,
+    columns,
+    filtering: { fields: ['name', 'email', 'status', 'method'] },
+    propertyFiltering: { properties },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+    preferences: { storageKey: 'account-mfa' }
+  })
 
   const membersTableEl = ref<TableExposed<MemberRow> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => membersTableEl.value?.exportCsv({ filename: 'mfa-status.csv' })
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: MemberRow) => {
@@ -98,7 +127,10 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <div
+    :data-empty="empty || undefined"
+    class="flex min-w-0 flex-col gap-(--layout-group-gap) data-[empty]:flex-1"
+  >
     <CollectionControls
       v-if="!loadFailed"
       :property-filter-props="propertyFilterProps"
@@ -111,10 +143,10 @@
     />
 
     <Alert
-      v-if="loadFailed"
+      v-if="loadFailed && errorKind === 'generic'"
       severity="danger"
     >
-      {{ error }}
+      {{ errorMessage }}
       <template #actions>
         <Button
           :label="copy.retry"
@@ -124,10 +156,26 @@
         />
       </template>
     </Alert>
+    <Card
+      key="blocked"
+      v-else-if="loadFailed"
+      :padded="false"
+      data-testid="account-mfa-settings__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
 
     <Card
+      key="card-2"
       v-else
       :padded="false"
+      class="flex-1"
     >
       <template #default>
         <DataTable
@@ -141,6 +189,8 @@
           <template #cell-name="{ row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Avatar
+                :src="row.avatar"
+                :alt="row.name"
                 :label="row.name"
                 size="small"
                 variant="square"

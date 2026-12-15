@@ -92,7 +92,7 @@
 </script>
 
 <template>
-  <AuthCard>
+  <AuthCard wide>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       :aria-labelledby="titleId"
@@ -157,11 +157,13 @@
         :scopes="scopes"
       />
 
-      <p class="text-body-sm text-(--text-muted)">
+      <p class="text-body-sm break-words text-(--text-muted)">
         {{ copy.redirectStart }}
-        <span class="text-body-code-sm break-words text-(--text-default)">{{
-          client.redirect
-        }}</span
+        <Link
+          inline
+          :href="client.redirect"
+          target="_blank"
+          >{{ client.redirect }}</Link
         >. {{ copy.revokeStart }}
         <Link
           v-if="authorizedAppsHref"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -8,12 +10,14 @@
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Kbd from '@aziontech/ui/kbd'
+  import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -22,19 +26,31 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './account-personal-tokens.personal-tokens-copy'
-  import type { PersonalTokensCreateValues } from './account-personal-tokens.vue'
+  import type {
+    PersonalTokensCreateValues,
+    PersonalTokensScopeField
+  } from './account-personal-tokens.vue'
 
-  const props = withDefaults(
-    defineProps<{
-      submitting: boolean
-      names: string[]
-      formatDate: (date: Date) => string
-      daysFrom: (days: number) => Date
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<PersonalTokensCopy>
-    }>(),
-    { labels: () => ({}) }
-  )
+  export interface CreateTokenDrawerProps {
+    /** The create request is in flight. */
+    submitting: boolean
+    /** Why the create request failed. */
+    error: string
+    /** Scope fields added under a Scope group. */
+    scopeFields: PersonalTokensScopeField[]
+    /** The names already in use, to refuse a duplicate. */
+    names: string[]
+    /** Formats the expiry date in the hint. */
+    formatDate: (date: Date) => string
+    /** The moment a number of days from now. */
+    daysFrom: (days: number) => Date
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PersonalTokensCopy>
+  }
+
+  const props = withDefaults(defineProps<CreateTokenDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{ create: [event: Event, values: PersonalTokensCreateValues] }>()
 
@@ -64,6 +80,8 @@
     expiresAt: Date | null
   }>({ name: '', description: '', expiresIn: '30', expiresAt: null })
   const errors = reactive({ name: '', expiresAt: '' })
+  const scopes = ref<Record<string, string[]>>({})
+  const scopeErrors = ref<Record<string, string>>({})
   const expiresAtEl = ref<InstanceType<typeof DatePickerRoot> | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const customExpiry = computed(() => form.expiresIn === CUSTOM_EXPIRY)
@@ -77,11 +95,26 @@
       : copy.value.expiryHint(props.formatDate(props.daysFrom(Number(form.expiresIn))))
   )
 
+  const leaveGuard = useLeaveGuard(() => ({ form, scopes: scopes.value }), {
+    enabled: () => open.value && !props.submitting,
+    onDiscard: (baseline) => {
+      Object.assign(form, baseline.form)
+      scopes.value = baseline.scopes
+    }
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     Object.assign(form, { name: '', description: '', expiresIn: '30', expiresAt: null })
     errors.name = ''
     errors.expiresAt = ''
+    scopes.value = Object.fromEntries(props.scopeFields.map((field) => [field.id, []]))
+    scopeErrors.value = {}
+    leaveGuard.commit()
   })
 
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
@@ -98,6 +131,11 @@
     if (!expiresAt) errors.expiresAt = copy.value.expiresAtRequired
     else if (expiresAt.getTime() <= now) errors.expiresAt = copy.value.expiresAtPast
     else errors.expiresAt = ''
+    scopeErrors.value = Object.fromEntries(
+      props.scopeFields
+        .filter((field) => field.required && !scopes.value[field.id]?.length)
+        .map((field) => [field.id, copy.value.scopeRequired(field.label)])
+    )
     if (errors.name) {
       focusById('token-name')
       return
@@ -106,18 +144,26 @@
       nextTick(() => expiresAtEl.value?.focus())
       return
     }
+    const firstScope = Object.keys(scopeErrors.value)[0]
+    if (firstScope) {
+      focusById(`token-scope-${firstScope}`)
+      return
+    }
     emit('create', event, {
       name,
       description: form.description.trim(),
       expiresInDays: Math.ceil((expiresAt.getTime() - now) / DAY),
-      expiresAt
+      expiresAt,
+      scopes: Object.fromEntries(
+        props.scopeFields.map((field) => [field.id, [...(scopes.value[field.id] ?? [])]])
+      )
     })
   }
 
   useShortcuts({
     keys: 'meta+enter',
-    label: () => copy.value.createToken,
-    group: () => copy.value.shortcutGroup,
+    label: copy.value.createToken,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.submitting,
     handler: () => formEl.value?.requestSubmit()
@@ -126,9 +172,10 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -148,6 +195,13 @@
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="error"
+            class="mb-(--spacing-lg)"
+            severity="danger"
+            :title="copy.createFailed"
+            :label="error"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -220,6 +274,41 @@
                 <Field.Error v-if="errors.expiresAt">{{ errors.expiresAt }}</Field.Error>
               </Field>
             </SettingsGroup>
+            <SettingsGroup
+              v-if="scopeFields.length"
+              :label="copy.scope"
+              :hint="copy.scopeHint"
+            >
+              <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                <Field
+                  v-for="field in scopeFields"
+                  :key="field.id"
+                  :required="field.required"
+                  :invalid="!!scopeErrors[field.id]"
+                >
+                  <Field.Label :for="`token-scope-${field.id}`">{{ field.label }}</Field.Label>
+                  <MultiSelect
+                    v-model="scopes[field.id]"
+                    :options="field.options"
+                    :placeholder="field.placeholder"
+                    size="large"
+                    class="w-full"
+                  >
+                    <MultiSelect.Trigger
+                      :id="`token-scope-${field.id}`"
+                      :aria-label="field.label"
+                    />
+                    <MultiSelect.Content />
+                  </MultiSelect>
+                  <Field.Description v-if="!scopeErrors[field.id] && field.description">{{
+                    field.description
+                  }}</Field.Description>
+                  <Field.Error v-if="scopeErrors[field.id]">{{
+                    scopeErrors[field.id]
+                  }}</Field.Error>
+                </Field>
+              </div>
+            </SettingsGroup>
           </fieldset>
         </PanelBody>
 
@@ -230,7 +319,7 @@
             size="medium"
             type="button"
             :disabled="submitting"
-            @click="open = false"
+            @click="requestOpen(false)"
           />
           <Button
             variant="primary"
@@ -251,4 +340,24 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

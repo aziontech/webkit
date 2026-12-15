@@ -18,27 +18,25 @@
 
 <template>
   <div class="flex flex-col gap-(--spacing-xs)">
-    <div class="flex items-center gap-(--spacing-xs)">
-      <p class="text-body-sm text-(--text-default)">
-        {{ copy.didNotReceive }}
-      </p>
+    <p class="text-body-sm text-(--text-default)">
+      {{ copy.didNotReceive }}
       <Button
         type="button"
         :label="copy.resendEmail"
         variant="link"
+        inline
         @click="(event: MouseEvent) => emit('resend', event)"
       />
-    </div>
-    <div class="flex items-center gap-(--spacing-xs)">
-      <p class="text-body-sm text-(--text-default)">
-        {{ copy.alreadyOpened }}
-      </p>
+    </p>
+    <p class="text-body-sm text-(--text-default)">
+      {{ copy.alreadyOpened }}
       <Button
         type="button"
         :label="copy.setNewPassword"
         variant="link"
+        inline
         @click="(event: MouseEvent) => emit('open-reset', event)"
       />
-    </div>
+    </p>
   </div>
 </template>

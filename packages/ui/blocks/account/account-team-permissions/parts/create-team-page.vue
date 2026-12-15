@@ -8,6 +8,7 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -15,7 +16,6 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
-  import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
   import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
   import TeamFormHeader from './team-form-header.vue'
@@ -39,8 +39,10 @@
       error?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<TeamPermissionsCopy>
+      /** Where the product mark in the header leads. */
+      homeHref?: string
     }>(),
-    { saving: false, error: '', labels: () => ({}) }
+    { saving: false, error: '', labels: () => ({}), homeHref: '/home' }
   )
 
   const emit = defineEmits<{
@@ -54,12 +56,9 @@
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
   const errors = reactive({ name: '', permissions: '' })
   const submitting = computed(() => props.saving)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => ({ form, selected: selected.value }),
-    () => !submitting.value
-  )
+  const guard = useLeaveGuard(() => ({ form, selected: selected.value }), {
+    enabled: () => !submitting.value
+  })
 
   const submit = () => {
     if (submitting.value) return
@@ -88,12 +87,12 @@
 <template>
   <div
     data-block="account/account-team-permissions"
-    ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
     <TeamFormHeader
       :page="copy.createTitle"
       :labels="labels"
+      :home-href="homeHref"
     />
 
     <main

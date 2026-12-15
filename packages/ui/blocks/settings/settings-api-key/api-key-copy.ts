@@ -1,36 +1,42 @@
 export const API_KEY_COPY = {
   title: 'Integration keys',
-  description: 'Connect external services and integrations with your own API keys.',
+  description: 'Connect the services your workspace uses with your own API keys.',
+  storageNote: 'Encrypted and stored for your workspace; sent only with requests to this provider.',
 
-  connection: 'Connection',
-  providerTitle: 'Provider',
-  providerDescription: 'The integration or service the key belongs to.',
-  apiKeyTitle: 'API key',
-  storageNote:
-    'Encrypted and stored for your workspace; sent only with requests to the selected provider.',
-  keyPlaceholder: (masked: string) => `Replace ${masked}`,
-  keyRequired: 'Enter an API key.',
-
-  statusTitle: 'Status',
-  statusDescription: 'Whether a key is saved for this provider and if it works.',
-  statusNoKey: 'No key saved',
-  statusTesting: 'Testing',
   statusConnected: 'Connected',
-  statusFailed: 'Connection failed',
-  statusSaved: 'Saved',
+  statusRejected: 'Key rejected',
+  statusTesting: 'Testing',
+  statusNotTested: 'Not tested',
+  added: (date: string) => `Added ${date}`,
 
-  removeKey: 'Remove key',
-  testConnection: 'Test connection',
+  addKey: 'Add key',
+  addKeyFor: (provider: string) => `Add ${provider} key`,
   replaceKey: 'Replace key',
-  saveKey: 'Save key',
+  replaceKeyFor: (provider: string) => `Replace ${provider} key`,
+  keyOptions: (provider: string) => `${provider} key options`,
+  testKey: 'Test key',
+  removeKey: 'Remove key',
 
-  testFailedTitle: "The key didn't work.",
+  replacesBefore: 'The new key replaces',
+  replacesAfter: 'as soon as you save it.',
+  pasteKey: (provider: string) => `Paste a key you created in your ${provider} account.`,
+  apiKeyTitle: 'API key',
+  keyRequired: 'Enter an API key.',
   saveFailedTitle: "The key wasn't saved.",
-  enterNewKey: 'Enter a new key',
+  cancel: 'Cancel',
+  saveKey: 'Save key',
+  shortcutGroup: 'Drawer',
 
   removeDialogTitle: (provider: string) => `Remove the ${provider} key?`,
   removeDialogDescription: (provider: string) =>
-    `Features and integrations that use ${provider} stop working until you save a new key.`
+    `Features and integrations that use ${provider} stop working until you add a new key.`,
+
+  retry: 'Retry',
+  permissionTitle: "You don't have access to integration keys",
+  permissionDescription: 'Ask an account owner to give your role access to integrations.',
+  notFoundTitle: 'Integration keys not found',
+  notFoundDescription:
+    'This workspace has no integration settings. Check the link or pick another workspace.'
 }
 
 export type ApiKeyCopy = typeof API_KEY_COPY

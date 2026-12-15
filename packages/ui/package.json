@@ -2843,6 +2843,10 @@
       "types": "./types/composables/use-enter-from/index.d.ts",
       "default": "./src/composables/use-enter-from/index.ts"
     },
+    "./use-content-height": {
+      "types": "./types/composables/use-content-height/index.d.ts",
+      "default": "./src/composables/use-content-height/index.ts"
+    },
     "./use-bottom-bar-inset": {
       "types": "./types/composables/use-bottom-bar-inset/index.d.ts",
       "default": "./src/composables/use-bottom-bar-inset/index.ts"

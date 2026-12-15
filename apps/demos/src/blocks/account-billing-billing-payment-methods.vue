@@ -64,7 +64,7 @@
           variant="outline"
           size="medium"
           :disabled="loading"
-          @click="emit('add-payment-method', $event)"
+          @click="(event: MouseEvent) => emit('add-payment-method', event)"
         />
       </template>
     </Subheader>

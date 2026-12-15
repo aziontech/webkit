@@ -2,31 +2,36 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: the plan name and every value as skeletons, Change plan and Contact sales disabled, and the invoices table's loading rows.",
+   "summary": "The first load on the Plan tab: the plan name and every value as skeletons, Change plan and Contact sales disabled.",
    "file": "blocks/account/account-billing/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The billing data did not load: a danger Alert with Retry replaces the tab's content; Retry loads it.",
+   "summary": "The billing data did not load: a danger Alert with Retry replaces the tab's content; Retry loads it. A 403 shows the permission state and a 404 not found instead.",
    "file": "blocks/account/account-billing/variants/error.vue"
   },
   {
    "name": "NoInvoices",
-   "summary": "A new account before its first billing cycle closes: the plan cards, then a flush EmptyState that says when the first invoice appears.",
+   "summary": "A new account before its first billing cycle closes, on the Invoices tab: a flush EmptyState that says when the first invoice appears.",
    "file": "blocks/account/account-billing/variants/no-invoices.vue"
   },
   {
+   "name": "NoSubscription",
+   "summary": "An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.",
+   "file": "blocks/account/account-billing/variants/no-subscription.vue"
+  },
+  {
    "name": "NoMatch",
-   "summary": "A Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
+   "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
    "file": "blocks/account/account-billing/variants/no-match.vue"
   },
   {
    "name": "PaymentMethods",
-   "summary": "The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) emit, and their toasts wait for the app's `pending` and `actionError`.",
+   "summary": "The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) apply at once with the sample and toast, and with your data they emit and their toasts wait for the app's `pending` and `actionError`.",
    "file": "blocks/account/account-billing/variants/payment-methods.vue"
   }
  ],
  "sfcFile": "blocks/account/account-billing/account-billing.vue",
  "guidelinesFile": "blocks/account/account-billing/guidelines.md",
- "fileSources": ["sample.ts","billing-format.ts","billing-copy.ts","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue"]
+ "fileSources": ["billing-card.ts","billing-format.ts","sample.ts","billing-copy.ts","parts/billing-card-drawer.vue","parts/billing-drawer.vue","parts/billing-information-drawer.vue","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue","parts/billing-plan-upgrade.vue","parts/billing-load-error.vue","composables/use-billing-method-actions.ts","composables/use-close-when-saved.ts"]
 }

@@ -87,6 +87,24 @@ describe('settings/settings-canned-responses block', () => {
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
   })
 
+  it('fails by status: 403 shows the permission state and 404 not found, with no table', () => {
+    const denied = render(SettingsCannedResponses, {
+      props: { error: { status: 403, message: 'Forbidden' } }
+    })
+    const blocked = denied.getByTestId('settings-canned-responses__blocked')
+    expect(blocked.getAttribute('data-type')).toBe('permission')
+    expect(blocked.textContent).toContain("You don't have access to canned responses")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(denied.queryByRole('table')).toBeNull()
+    denied.unmount()
+    const missing = render(SettingsCannedResponses, {
+      props: { error: { status: 404, message: 'Not found' } }
+    })
+    expect(
+      missing.getByTestId('settings-canned-responses__blocked').getAttribute('data-type')
+    ).toBe('not-found')
+  })
+
   it('validates a new response and emits create with a new folder and no status', async () => {
     const view = render(SettingsCannedResponses)
     await fireEvent.click(buttonByText('New response'))
@@ -213,7 +231,7 @@ describe('settings/settings-canned-responses block', () => {
     await fireEvent.click(view.getByRole('button', { name: /Actions for Refund confirmed/ }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Delete' })))
     const confirm = await waitFor(() => {
-      expect(dialog()?.textContent).toContain('Delete response')
+      expect(dialog()?.textContent).toContain('Delete the “\u2068Refund confirmed\u2069” response?')
       return dialog() as HTMLElement
     })
     expect(confirm.textContent).toMatch(

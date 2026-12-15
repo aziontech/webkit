@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -10,6 +9,7 @@
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import {
@@ -20,11 +20,12 @@
     usersColumnsOf,
     usersPropertiesOf
   } from './account-users.account-users-format'
-  import { sampleTeams, sampleUsers } from './account-users.sample'
+  import { sampleInviteTeams, sampleTeams, sampleUsers } from './account-users.sample'
   import { USERS_COPY, type UsersCopy } from './account-users.users-copy'
   import InviteUserDrawer from './account-users-invite-user-drawer.vue'
   import UserProfileDialog from './account-users-user-profile-dialog.vue'
-  import UserRoleDialog from './account-users-user-role-dialog.vue'
+  import UserRoleDrawer from './account-users-user-role-drawer.vue'
+  import UsersLoadError from './account-users-users-load-error.vue'
   import UsersTable from './account-users-users-table.vue'
 
   /** Whether a person can sign in yet. */
@@ -40,6 +41,8 @@
     name: string
     /** Sign-in email. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The account owner, who cannot be edited or removed. */
     owner: boolean
     /** What they can do on the account. */
@@ -74,14 +77,16 @@
   export type UsersLabels = Partial<UsersCopy>
 
   export interface UsersProps {
-    /** The people of the account. Left out, the sample renders. */
+    /** The people of the account. Left out, the sample renders and the block raises its own success toasts; with your users it only emits, and the page toasts once each request resolves. */
     users?: UsersUser[]
     /** Every team of the account. Left out, the sample renders. */
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the users could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
+    /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
+    inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
@@ -97,6 +102,7 @@
     teams: undefined,
     loading: false,
     error: '',
+    inviteTeams: undefined,
     defaultInviteOpen: false,
     defaultEditRoleId: '',
     defaultQuery: undefined,
@@ -111,6 +117,8 @@
     'teams-change': [payload: { user: UsersUser; teams: string[] }]
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
+    deactivate: [event: Event, user: UsersUser]
+    reactivate: [event: Event, user: UsersUser]
   }>()
 
   const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
@@ -128,6 +136,9 @@
   )
   const refreshing = computed(() => props.loading && items.value.length > 0)
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
+  const inviteTeams = computed(
+    () => props.inviteTeams ?? (props.teams === undefined ? sampleInviteTeams : [])
+  )
 
   const teamsLabel = (values: string[]): string =>
     teamsLabelOf(copy.value, teamOptions.value, values)
@@ -138,20 +149,33 @@
     usersPropertiesOf(copy.value, source.value)
   )
 
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
-    useCollection({
-      items,
-      columns,
-      filtering: { fields: ['name', 'email', 'role', 'status'] },
-      propertyFiltering: { properties, defaultQuery: props.defaultQuery },
-      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-      preferences: { storageKey: 'account-users' }
-    })
+  const {
+    paginationProps,
+    tableProps,
+    propertyFilterProps,
+    preferencesProps,
+    status,
+    clearFilters
+  } = useCollection({
+    items,
+    columns,
+    filtering: { fields: ['name', 'email', 'role', 'status'] },
+    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+    preferences: { storageKey: 'account-users' }
+  })
 
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => usersTableEl.value?.exportCsv()
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0]?.owner)
+
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.users) toast.success(...args)
+  }
 
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
@@ -172,7 +196,7 @@
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(copy.value.teamsUpdated(displayName(user)), {
+    notify(copy.value.teamsUpdated(displayName(user)), {
       description: next.length
         ? copy.value.teamsUpdatedDescription(teamsLabel(next))
         : copy.value.teamsRemovedDescription,
@@ -204,12 +228,30 @@
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(copy.value.roleChanged(displayName(user), after), {
+    notify(copy.value.roleChanged(displayName(user), after), {
       description: copy.value.roleChangedDescription,
       actions: [
         { label: copy.value.undo, onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }
       ]
     })
+  }
+
+  const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
+    const updated = replaceUser(user.id, {
+      status: action === 'deactivate' ? 'Inactive' : 'Active'
+    })
+    if (!updated) return
+    if (action === 'deactivate') emit('deactivate', event, updated)
+    else emit('reactivate', event, updated)
+    if (action === 'deactivate') {
+      notify(copy.value.deactivated(displayName(user)), {
+        description: copy.value.deactivatedDescription
+      })
+    } else {
+      notify(copy.value.reactivated(displayName(user)), {
+        description: copy.value.reactivatedDescription
+      })
+    }
   }
 
   const editOnStart = props.defaultEditRoleId
@@ -229,7 +271,7 @@
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(copy.value.invitationResent(user.email), {
+      notify(copy.value.invitationResent(user.email), {
         description: copy.value.invitationResentDescription
       })
       return
@@ -238,6 +280,7 @@
       pending.value = user
       removeOpen.value = true
     }
+    if (value === 'deactivate' || value === 'reactivate') setAccess(event, user, value)
   }
   const onRowOpen = (event: MouseEvent | KeyboardEvent, user: UsersUser) => {
     if (fromRowControl(event)) return
@@ -253,7 +296,7 @@
     items.value = items.value.filter((item) => item.id !== user.id)
     removeOpen.value = false
     emit('remove', event, user)
-    toast.success(
+    notify(
       user.status === 'Invited'
         ? copy.value.invitationCancelled(user.email)
         : copy.value.userRemoved(displayName(user))
@@ -268,7 +311,7 @@
     items.value = [...items.value, invitedUserOf(items.value.length, { email, role, teams })]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(copy.value.invitationSent(email), {
+    notify(copy.value.invitationSent(email), {
       description: copy.value.invitationSentDescription(role, teamsLabel(teams))
     })
   }
@@ -277,9 +320,9 @@
 <template>
   <div
     data-block="account/account-users"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -304,7 +347,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
         <CollectionControls
           v-if="!error"
           :property-filter-props="propertyFilterProps"
@@ -316,24 +359,19 @@
           @download="exportCsv"
         />
 
-        <Alert
+        <UsersLoadError
           v-if="error"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              :label="copy.retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          :labels="labels"
+          @retry="(event: MouseEvent) => emit('retry', event)"
+        />
 
         <UsersTable
           v-else
           ref="usersTableEl"
+          :data-empty="empty || undefined"
+          class="data-[empty]:flex-1"
           :table-props="tableProps"
           :pagination-props="paginationProps"
           :loading="loading"
@@ -369,6 +407,7 @@
     <InviteUserDrawer
       v-model:open="inviteOpen"
       :team-options="teamOptions"
+      :default-teams="inviteTeams"
       :emails="items.map((user) => user.email)"
       :labels="labels"
       @send="sendInvite"
@@ -382,7 +421,7 @@
       @edit-role="openRole"
     />
 
-    <UserRoleDialog
+    <UserRoleDrawer
       v-model:open="roleOpen"
       v-model:role="nextRole"
       :pending="pending"

@@ -12,9 +12,14 @@
     page: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TeamPermissionsCopy>
+    /** Where the product mark leads. */
+    homeHref?: string
   }
 
-  const props = withDefaults(defineProps<TeamFormHeaderProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<TeamFormHeaderProps>(), {
+    labels: () => ({}),
+    homeHref: '/home'
+  })
 
   const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
@@ -35,7 +40,7 @@
         href="/settings/teams"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         :aria-label="copy.homeLabel"
       >
         <Brand

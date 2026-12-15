@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import Link from '@aziontech/ui/link'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import Timestamp from '@aziontech/ui/timestamp'
   import { computed } from 'vue'
 
   import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
@@ -18,6 +21,8 @@
     profile: UserProfileData
     /** The security state and the organization's policy. */
     policy: UserProfileSecurityPolicy
+    /** The tab the page shows. */
+    activeTab: UserProfileTab
     /** The profile is loading. */
     loading: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -36,62 +41,101 @@
         ?.label ?? props.profile.timezone
   )
   const website = computed(() => props.profile.websiteUrl.replace(/^https?:\/\//, ''))
+  const tokens = computed(() => copy.value.activeTokenCount(props.policy.activeTokensCount))
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <KeyValueList
-      :aria-label="copy.aboutLabel"
-      :loading="loading"
-    >
-      <KeyValueList.Item
-        v-if="profile.location"
-        :label="copy.location"
-        >{{ profile.location }}</KeyValueList.Item
+  <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <Card :title="copy.accountDetails">
+      <KeyValueList
+        variant="split"
+        :aria-label="copy.accountDetails"
+        :loading="loading"
       >
-      <KeyValueList.Item :label="copy.timeZone">{{ timezone }}</KeyValueList.Item>
-      <KeyValueList.Item :label="copy.email">{{ profile.email }}</KeyValueList.Item>
-      <KeyValueList.Item
-        key="key-value-list.item-2"
-        v-if="profile.websiteUrl"
-        :label="copy.website"
+        <KeyValueList.Item :label="copy.userId">
+          <span
+            dir="ltr"
+            class="min-w-0 truncate font-mono"
+            >{{ profile.id }}</span
+          >
+          <CopyButton
+            :value="profile.id"
+            :aria-label="copy.copyUserId"
+            size="small"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item :label="copy.email">
+          <bdi
+            dir="ltr"
+            class="min-w-0 truncate"
+            >{{ profile.email }}</bdi
+          >
+          <CopyButton
+            :value="profile.email"
+            :aria-label="copy.copyEmail"
+            size="small"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item :label="copy.timeZone">{{ timezone }}</KeyValueList.Item>
+        <KeyValueList.Item
+          key="key-value-list.item-website"
+          v-if="profile.websiteUrl"
+          :label="copy.website"
+        >
+          <TableCellLink
+            :label="website"
+            :href="profile.websiteUrl"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item
+          key="key-value-list.item-since"
+          v-if="profile.memberSince"
+          :label="copy.memberSince"
+          >{{ profile.memberSince }}</KeyValueList.Item
+        >
+        <KeyValueList.Item :label="copy.lastSignIn">
+          <Timestamp
+            :value="profile.lastSignInAt"
+            format="relative"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item :label="copy.profileUpdated">
+          <Timestamp
+            :value="profile.updatedAt"
+            format="relative"
+          />
+        </KeyValueList.Item>
+      </KeyValueList>
+    </Card>
+    <Card :title="copy.signInSecurityLabel">
+      <KeyValueList
+        variant="split"
+        :aria-label="copy.signInSecurityLabel"
+        :loading="loading"
       >
-        <Link
-          :href="profile.websiteUrl"
-          :label="website"
-          target="_blank"
-          inline
+        <KeyValueList.Item :label="copy.signIn">
+          {{ policy.ssoManaged ? copy.signInSso(policy.ssoProvider) : copy.signInPassword }}
+        </KeyValueList.Item>
+        <KeyValueList.Item :label="copy.mfa">
+          <StatusIndicator
+            :severity="policy.mfaEnabled ? 'success' : 'warning'"
+            :label="policy.mfaEnabled ? copy.mfaOn : copy.mfaOff"
+          />
+        </KeyValueList.Item>
+        <KeyValueList.Item :label="copy.personalTokens">{{ tokens }}</KeyValueList.Item>
+      </KeyValueList>
+      <template
+        v-if="activeTab !== 'security'"
+        #footer
+      >
+        <Button
+          type="button"
+          :label="copy.reviewSecurity"
+          variant="outline"
+          size="medium"
+          @click="emit('open-tab', $event, 'security')"
         />
-      </KeyValueList.Item>
-      <KeyValueList.Item
-        key="key-value-list.item-3"
-        v-if="profile.memberSince"
-        :label="copy.memberSince"
-        >{{ profile.memberSince }}</KeyValueList.Item
-      >
-    </KeyValueList>
-    <KeyValueList
-      :aria-label="copy.signInSecurityLabel"
-      :loading="loading"
-    >
-      <KeyValueList.Item :label="copy.signIn">
-        {{ policy.ssoManaged ? copy.signInSso(policy.ssoProvider) : copy.signInPassword }}
-      </KeyValueList.Item>
-      <KeyValueList.Item :label="copy.mfa">
-        <StatusIndicator
-          :severity="policy.mfaEnabled ? 'success' : 'warning'"
-          :label="policy.mfaEnabled ? copy.mfaOn : copy.mfaOff"
-        />
-      </KeyValueList.Item>
-    </KeyValueList>
-    <div>
-      <Button
-        type="button"
-        :label="copy.reviewSecurity"
-        variant="outline"
-        size="medium"
-        @click="emit('open-tab', $event, 'security')"
-      />
-    </div>
+      </template>
+    </Card>
   </div>
 </template>

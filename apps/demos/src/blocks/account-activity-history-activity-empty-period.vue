@@ -29,6 +29,7 @@
     <template #default>
       <EmptyState
         size="medium"
+        class="flex-1"
         icon="az az-history"
         :title="copy.emptyPeriodTitle"
         :description="widenLabel ? copy.emptyPeriodDescription : copy.emptyRetentionDescription"

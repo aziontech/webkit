@@ -5,6 +5,11 @@ export const CANNED_RESPONSES_COPY = {
   searchResponses: 'Search responses',
   refresh: 'Refresh',
   retry: 'Retry',
+  permissionTitle: "You don't have access to canned responses",
+  permissionDescription: 'Ask an account owner to give your role access to the support settings.',
+  notFoundTitle: 'Canned responses not found',
+  notFoundDescription:
+    'This workspace has no canned responses library. Check the link or pick another workspace.',
 
   emptyTitle: 'No canned responses yet',
   emptyDescription:
@@ -29,7 +34,7 @@ export const CANNED_RESPONSES_COPY = {
   noMatchDescription: 'No canned response matches this search or these filters.',
   clearFilters: 'Clear filters',
 
-  deleteDialogTitle: 'Delete response',
+  deleteDialogTitle: (title: string) => `Delete the “⁨${title}⁩” response?`,
   deleteDialogDescription: (title: string) =>
     `Agents can no longer insert “⁨${title}⁩”. Replies already sent keep their text. You cannot undo this.`,
   deleteResponse: 'Delete response',

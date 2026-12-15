@@ -1,5 +1,6 @@
+import { toast } from '@aziontech/ui/toast'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import BuildDeployment, {
@@ -7,6 +8,10 @@ import BuildDeployment, {
   type DeploymentSettingsSetting
 } from '../../../../blocks/account/account-deployment-settings/account-deployment-settings.vue'
 import { DEPLOYMENT_SETTINGS_COPY } from '../../../../blocks/account/account-deployment-settings/deployment-settings-copy'
+import {
+  sampleServices,
+  sampleSettings
+} from '../../../../blocks/account/account-deployment-settings/sample'
 import Empty from '../../../../blocks/account/account-deployment-settings/variants/empty.vue'
 import LoadError from '../../../../blocks/account/account-deployment-settings/variants/error.vue'
 import Loading from '../../../../blocks/account/account-deployment-settings/variants/loading.vue'
@@ -31,13 +36,21 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find((button) => visibleText(button) === text) as
     | HTMLButtonElement
     | undefined
+
+const openTab = async (view: ReturnType<typeof render>, name: string) => {
+  await userEvent.click(view.getByRole('tab', { name }))
+  await waitFor(() =>
+    expect(view.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true')
+  )
+}
+
 describe('account/account-deployment-settings', () => {
   it('rewords the page through labels', () => {
     const view = render(BuildDeployment, {
       props: {
         labels: {
           title: 'Build e implantação',
-          servicesLabel: 'Todos os serviços',
+          tabServices: 'Todos os serviços',
           bindingStrict: 'Estrita'
         }
       }
@@ -49,8 +62,27 @@ describe('account/account-deployment-settings', () => {
     expect(text).toContain('Create deployment setting')
   })
 
-  it('isolates every service count, so right-to-left keeps the number before the word', () => {
+  it('splits the page into Deployment Settings, Services and Service defaults tabs', async () => {
     const view = render(BuildDeployment)
+    expect(view.getAllByRole('tab').map((tab) => visibleText(tab))).toEqual([
+      'Deployment Settings',
+      'Services',
+      'Service defaults'
+    ])
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+    expect(view.queryByRole('list', { name: 'Services' })).toBeNull()
+    await openTab(view, 'Services')
+    expect(view.getByRole('list', { name: 'Services' })).toBeTruthy()
+    await openTab(view, 'Service defaults')
+    expect(view.getByRole('combobox', { name: 'Binding policy' })).toBeTruthy()
+    expect(view.emitted<unknown[]>('update:tab')?.map(([value]) => value)).toEqual([
+      'services',
+      'defaults'
+    ])
+  })
+
+  it('isolates every service count, so right-to-left keeps the number before the word', () => {
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
     const counts = [...view.container.querySelectorAll<HTMLElement>('span')].filter(
       (span) => span.children.length === 0 && /^\d+ services?$/.test(span.textContent?.trim() ?? '')
     )
@@ -119,7 +151,9 @@ describe('account/account-deployment-settings', () => {
     expect(view.container.textContent).toContain('You have unsaved changes.')
   })
 
-  it('renders the settings and services it is given instead of the sample', async () => {
+  it('renders the settings and services it is given and leaves the toasts to the page', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const warning = vi.spyOn(toast, 'warning')
     const settings: DeploymentSettingsSetting[] = [
       {
         id: 'base',
@@ -156,23 +190,31 @@ describe('account/account-deployment-settings', () => {
     const view = render(BuildDeployment, { props: { settings, services } })
     await waitFor(() => expect(view.getByText('acme-store')).toBeTruthy())
     expect(view.queryByText('legacy-rollout')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: /1 service$/ }))
+    await openTab(view, 'Services')
     await waitFor(() => expect(view.getByText('acme-shop')).toBeTruthy())
+    await openTab(view, 'Deployment Settings')
     await fireEvent.click(view.getByRole('button', { name: 'Actions for acme-store' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Delete' })))
     await waitFor(() => expect(dialog()).not.toBeNull())
     await fireEvent.click(buttonByText('Delete', dialog()!)!)
     expect(view.emitted<unknown[]>('delete')?.[0]?.[1]).toMatchObject({ id: 'store' })
     expect(view.container.querySelector('table')?.textContent).toContain('acme-store')
+    expect(view.emitted<unknown[]>('delete')?.[0]?.[0]).toBeInstanceOf(Event)
     expect(document.body.textContent).not.toContain('acme-store deleted.')
+    expect(success).not.toHaveBeenCalled()
+    expect(warning).not.toHaveBeenCalled()
     await view.rerender({ settings, services, pending: true })
     await view.rerender({ settings: settings.slice(0, 1), services, pending: false })
     await waitFor(() => expect(document.body.textContent).toContain('acme-store deleted.'))
     expect(view.container.querySelector('table')?.textContent).not.toContain('acme-store')
+    success.mockRestore()
+    warning.mockRestore()
   })
 
   it('toasts a failed row action with Retry, which sends the same action again', async () => {
-    const view = render(BuildDeployment)
+    const view = render(BuildDeployment, {
+      props: { settings: sampleSettings, services: sampleServices }
+    })
     await fireEvent.click(view.getByRole('button', { name: 'Actions for legacy-rollout' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Clone' })))
     const [, first] =
@@ -182,8 +224,13 @@ describe('account/account-deployment-settings', () => {
     expect(first.source.id).toBeTruthy()
     expect(first.copy).toMatchObject({ id: '', name: 'legacy-rollout-copy', system: false })
     expect(view.queryByText('legacy-rollout-copy')).toBeNull()
-    await view.rerender({ pending: true })
-    await view.rerender({ pending: false, actionError: 'The API answered 409.' })
+    await view.rerender({ settings: sampleSettings, services: sampleServices, pending: true })
+    await view.rerender({
+      settings: sampleSettings,
+      services: sampleServices,
+      pending: false,
+      actionError: 'The API answered 409.'
+    })
     await waitFor(() => expect(document.body.textContent).toContain('The API answered 409.'))
     expect(document.body.textContent).not.toContain('created from')
     await fireEvent.click(buttonByText('Retry')!)
@@ -192,7 +239,7 @@ describe('account/account-deployment-settings', () => {
 
   it('replaces the groups with a danger alert and Retry when the page fails to load', async () => {
     const view = render(LoadError)
-    expect(view.getByText("The deployment settings couldn't be loaded.")).toBeTruthy()
+    expect(view.getByText("The deployment settings didn't load.")).toBeTruthy()
     expect(view.container.textContent).not.toContain('legacy-rollout')
     expect(view.queryByRole('table')).toBeNull()
     await expectNoA11yViolations(view.container)
@@ -246,8 +293,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('rebinds an environment to a matching setting and marks it shared', async () => {
-    const view = render(BuildDeployment)
-    await fireEvent.click(view.getByRole('button', { name: /on a shared setting/ }))
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
     const trigger = await waitFor(() =>
       view.getByRole('combobox', { name: 'Deployment Setting for status-page Production' })
     )
@@ -256,10 +302,10 @@ describe('account/account-deployment-settings', () => {
     await userEvent.click(await view.findByRole('option', { name: 'storefront-production' }))
     await waitFor(() =>
       expect(document.body.textContent).toContain(
-        'status-page · Production now publishes with storefront-production.'
+        'status-page in Production now publishes with storefront-production.'
       )
     )
-    expect(view.getAllByText('Shared · 3 services').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Shared by 3 services').length).toBeGreaterThan(0)
     expect(view.emitted<unknown[]>('bind')?.[0]?.[0]).toEqual({
       serviceId: 'svc-status',
       environment: 'Production',
@@ -267,22 +313,21 @@ describe('account/account-deployment-settings', () => {
     })
   })
 
-  it('shows an EmptyState with Clear search when no service matches', async () => {
-    const view = render(BuildDeployment)
-    await fireEvent.click(view.getByRole('button', { name: /on a shared setting/ }))
-    const search = await waitFor(() =>
-      view.getByRole('textbox', { name: 'Search services or Deployment Settings' })
-    )
+  it('shows an EmptyState with Clear filters when no service matches', async () => {
+    const view = render(BuildDeployment, { props: { tab: 'services' } })
+    const search = await waitFor(() => view.getByRole('combobox', { name: 'Filter services' }))
     await fireEvent.update(search, 'no-such-service')
+    await fireEvent.keyDown(search, { key: 'Enter' })
     await waitFor(() => expect(view.getByText('No matching services')).toBeTruthy())
     expect(view.queryByRole('list', { name: 'Services' })).toBeNull()
-    await fireEvent.click(buttonByText('Clear search', view.container as HTMLElement)!)
+    await fireEvent.click(buttonByText('Clear filters', view.container as HTMLElement)!)
     await waitFor(() => expect(view.getByRole('list', { name: 'Services' })).toBeTruthy())
     expect(view.queryByRole('navigation', { name: 'Services pages' })).toBeNull()
   })
 
   it('creates a Deployment Setting from the drawer after the name is filled', async () => {
-    const view = render(BuildDeployment)
+    const data = { settings: sampleSettings, services: sampleServices }
+    const view = render(BuildDeployment, { props: data })
     await fireEvent.click(buttonByText('Create deployment setting', view.container as HTMLElement)!)
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(dialog()!.textContent).toContain('Create deployment setting')
@@ -303,8 +348,8 @@ describe('account/account-deployment-settings', () => {
     })
     expect(view.queryByText('edge-canary')).toBeNull()
     expect(document.body.textContent).not.toContain('edge-canary created.')
-    await view.rerender({ pending: true })
-    await view.rerender({ pending: false })
+    await view.rerender({ ...data, pending: true })
+    await view.rerender({ ...data, pending: false })
     await waitFor(() => expect(document.body.textContent).toContain('edge-canary created.'))
   })
 
@@ -322,6 +367,7 @@ describe('account/account-deployment-settings', () => {
 
   it('renders the empty state with no services and no a11y violations', async () => {
     const view = render(Empty)
+    await openTab(view, 'Services')
     expect(view.getByText('No services yet')).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })

@@ -83,6 +83,8 @@
         <template #cell-name="{ row }">
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
             <Avatar
+              :src="row.avatar"
+              :alt="displayName(row)"
               :label="displayName(row)"
               size="small"
               variant="square"
@@ -192,6 +194,23 @@
               <DropdownMenu.Item
                 value="resend"
                 :label="copy.resendInvitation"
+              />
+            </DropdownMenu.Group>
+            <DropdownMenu.Group
+              v-if="!row.owner && row.status !== 'Invited'"
+              key="access"
+            >
+              <DropdownMenu.Item
+                v-if="row.status === 'Inactive'"
+                key="reactivate"
+                value="reactivate"
+                :label="copy.reactivate"
+              />
+              <DropdownMenu.Item
+                v-else
+                key="deactivate"
+                value="deactivate"
+                :label="copy.deactivate"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group

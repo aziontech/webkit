@@ -4,19 +4,17 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { useHierarchyFilter } from './composables/use-hierarchy-filter'
+  import { useHierarchyInspector } from './composables/use-hierarchy-inspector'
   import { HIERARCHY_COPY, type HierarchyCopy } from './hierarchy-copy'
-  import {
-    buildTree,
-    descendantsIn,
-    pruneTree,
-    type ResourceNode,
-    typeLabel
-  } from './hierarchy-model'
+  import { descendantsIn } from './hierarchy-model'
   import HierarchyDetails from './parts/hierarchy-details.vue'
-  import HierarchyLabelsDialog from './parts/hierarchy-labels-dialog.vue'
-  import HierarchyMoveDialog from './parts/hierarchy-move-dialog.vue'
+  import HierarchyLabelsDrawer from './parts/hierarchy-labels-drawer.vue'
+  import HierarchyMoveDrawer from './parts/hierarchy-move-drawer.vue'
   import HierarchyResources from './parts/hierarchy-resources.vue'
   import HierarchyToolbar from './parts/hierarchy-toolbar.vue'
   import { sampleCurrentId, sampleResources, sampleRoleBindings } from './sample'
@@ -44,6 +42,8 @@
     status?: AccountHierarchyResourceStatus
     /** Estimated month-to-date charges in USD. */
     charges?: number
+    /** The three theme colours of an organization's mark, the accent picked at onboarding. */
+    colors?: string[]
   }
 
   /** One role and how many members hold it on the selected resource. */
@@ -52,6 +52,8 @@
     role: string
     /** Members bound to the role. */
     members: number
+    /** The id of the resource the binding is set on; it reaches everything inside. Left out, it is set on the selected resource. */
+    sourceId?: string
   }
 
   /** The page's own copy; any key replaces the English default. */
@@ -62,12 +64,12 @@
     resources?: AccountHierarchyResource[]
     /** The id of the workspace the person is in, marked with a check. */
     currentId?: string
-    /** Role bindings of the single selected resource, shown in the details panel. */
+    /** Role bindings of the account; the inspector lists the ones set on the selected resource or on one of its ancestors. */
     roleBindings?: AccountHierarchyRoleBinding[]
     /** A request is in flight: with no resources it is the first load, with resources a refresh. */
     loading?: boolean
-    /** Why the resources could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: AccountHierarchyLabels
   }
@@ -96,7 +98,7 @@
 
   const uid = useId()
   const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
-  const blank = computed(() => props.loading || props.error !== '')
+  const blank = computed(() => props.loading || Boolean(props.error))
   const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
   watch(
@@ -112,16 +114,10 @@
   )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
-  const tree = computed<ResourceNode[]>(() => buildTree(items.value))
-
-  const query = ref('')
-  const needle = computed(() => query.value.trim().toLowerCase())
-  const matchesQuery = (item: Resource) =>
-    [item.name, item.id, typeLabel(copy.value, item.type), ...(item.labels ?? [])].some((value) =>
-      value.toLowerCase().includes(needle.value)
-    )
-  const visibleTree = computed<ResourceNode[]>(() =>
-    needle.value ? pruneTree(tree.value, matchesQuery) : tree.value
+  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
+  const { filtered, properties, visibleTree } = useHierarchyFilter(items, query, copy)
+  const empty = computed<boolean>(
+    () => !blank.value && (!items.value.length || (filtered.value && !visibleTree.value.length))
   )
 
   const expanded = ref<string[]>(['org-1001', 'grp-2101'])
@@ -129,9 +125,9 @@
     ...new Set(items.value.map((item) => item.parentId).filter((id) => id !== null))
   ])
   const tableExpanded = computed<string[]>({
-    get: () => (needle.value ? parentIds.value : expanded.value),
+    get: () => (filtered.value ? parentIds.value : expanded.value),
     set: (value) => {
-      if (!needle.value) expanded.value = value
+      if (!filtered.value) expanded.value = value
     }
   })
 
@@ -146,12 +142,23 @@
   const descendantsOf = (id: string): Resource[] => descendantsIn(items.value, id)
 
   const detailsOpen = ref(true)
-  const detailsTab = ref('permissions')
-  const detailsTitle = computed(() =>
-    selectedCount.value === 0
-      ? copy.value.noResourceSelected
-      : copy.value.selectedCount(selectedCount.value)
-  )
+  const inspecting = computed(() => detailsOpen.value && selectedCount.value > 0 && !props.error)
+  watch(selectedCount, (count, before) => {
+    if (count > 0 && !before) detailsOpen.value = true
+  })
+  const {
+    path: focusedPath,
+    bindings: focusedBindings,
+    totals: focusedTotals
+  } = useHierarchyInspector(items, focused, roleBindings)
+  const openInspector = (_event: MouseEvent | KeyboardEvent, row: Resource) => {
+    selectedKeys.value = [row.id]
+    detailsOpen.value = true
+  }
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.resources) toast.success(...args)
+  }
+
   const moveOpen = ref(false)
   const moving = ref<Resource[]>([])
   const destination = ref('')
@@ -185,7 +192,7 @@
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
     emit('move', event, { resources: moved, destination: target })
-    toast.success(copy.value.moved(ids.size, target.name), {
+    notify(copy.value.moved(ids.size, target.name), {
       description: copy.value.movedDescription,
       actions: [
         {
@@ -230,7 +237,7 @@
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    toast.success(copy.value.deleted(ids.size), {
+    notify(copy.value.deleted(ids.size), {
       description: copy.value.deletedDescription,
       actions: [
         {
@@ -275,7 +282,7 @@
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    toast.success(copy.value.labelsUpdated(ids.size))
+    notify(copy.value.labelsUpdated(ids.size))
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {
@@ -294,9 +301,9 @@
 <template>
   <div
     data-block="account/account-hierarchy"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -315,17 +322,16 @@
       <HierarchyToolbar
         v-model:details-open="detailsOpen"
         :uid="uid"
-        :selected-count="selectedCount"
         :refreshing="refreshing"
-        :details-available="!error"
+        :details-available="!error && selectedCount > 0"
         :labels="labels"
-        @move="openMove(selectedResources)"
-        @labels="openLabels(selectedResources)"
-        @delete="openDelete(selectedResources)"
         @refresh="(event) => emit('refresh', event)"
       />
 
-      <div class="layout-group-start flex min-w-0 flex-col gap-(--spacing-lg) 2xl:flex-row">
+      <div
+        :data-empty="empty || undefined"
+        class="layout-group-start flex min-w-0 flex-col gap-(--spacing-lg) data-[empty]:flex-1 xl:flex-row xl:items-start"
+      >
         <HierarchyResources
           v-model:query="query"
           v-model:open-keys="tableExpanded"
@@ -335,29 +341,37 @@
           :loading="loading"
           :item-count="items.length"
           :selected-count="selectedCount"
-          :needle="needle"
+          :properties="properties"
+          :filtered="filtered"
           :visible-tree="visibleTree"
           :current-id="currentId"
+          :compact="inspecting"
           :labels="labels"
           @retry="(event) => emit('retry', event)"
           @row-action="onRowAction"
+          @row-click="openInspector"
         />
 
         <HierarchyDetails
-          v-show="detailsOpen && !error"
-          v-model:tab="detailsTab"
+          v-if="selectedCount > 0 && !error"
+          v-show="detailsOpen"
           :uid="uid"
-          :details-title="detailsTitle"
-          :selected-count="selectedCount"
           :focused="focused"
-          :role-bindings="roleBindings"
+          :selected="selectedResources"
+          :path="focusedPath"
+          :bindings="focusedBindings"
+          :totals="focusedTotals"
+          :current-id="currentId"
           :labels="labels"
-          @edit-labels="(resource) => openLabels([resource])"
+          @close="detailsOpen = false"
+          @move="openMove(selectedResources)"
+          @labels="openLabels(selectedResources)"
+          @delete="openDelete(selectedResources)"
         />
       </div>
     </div>
 
-    <HierarchyMoveDialog
+    <HierarchyMoveDrawer
       v-model:open="moveOpen"
       v-model:destination="destination"
       v-model:error="destinationError"
@@ -367,7 +381,7 @@
       @confirm="confirmMove"
     />
 
-    <HierarchyLabelsDialog
+    <HierarchyLabelsDrawer
       v-model:open="labelsOpen"
       v-model:add="addLabels"
       v-model:remove="removeLabels"

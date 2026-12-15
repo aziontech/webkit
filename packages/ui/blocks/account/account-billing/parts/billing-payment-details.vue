@@ -24,6 +24,9 @@
   })
 
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
+  const emit = defineEmits<{
+    'update-payment-information': [event: MouseEvent]
+  }>()
 </script>
 
 <template>
@@ -38,8 +41,8 @@
           :label="copy.update"
           variant="outline"
           size="medium"
-          href="/settings"
           :disabled="loading"
+          @click="(event: MouseEvent) => emit('update-payment-information', event)"
         />
       </template>
     </Subheader>

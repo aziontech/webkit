@@ -1,16 +1,16 @@
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a `Card` holding a `Wizard` (the step line, the step heading, the step's fields and the Cancel / Previous / Next footer, Next gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Wizard`, `Field` with `Input`, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.
+> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-shortcuts`, `utils/focus-invalid`, [Wizard](../../components/wizard.md)
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
 
-onboarding; onboarding form; signup onboarding; create organization; organization setup; choose plan step; multi-step onboarding; onboarding wizard; welcome flow; first access setup; cadastro da organização; criar organização; onboarding da conta; onboarding stepper; card entry at sign-up
+onboarding; onboarding form; signup onboarding; create organization; organization setup; choose plan step; multi-step onboarding; onboarding wizard; welcome flow; first access setup; cadastro da organização; criar organização; onboarding da conta; onboarding stepper; card entry at sign-up; onboarding progress bar
 
 The `/signup/onboarding` screen, frame included. A new user has an account but no organization yet, and needs to create one with as few questions as possible: one step at a time in a card (organization, plan, profile), with a live wireframe beside it from `lg` showing the app the organization will open into, named and colored by what they type. It is a full page with its own focused header: the app routes it outside `ConsoleLayout`, never into the layout's default slot.
 
@@ -37,15 +37,15 @@ In the bar, inside `AppHeader.Brand` linked home through its `href` with `aria-l
 
 ### C. Actions — `Button` (required)
 
-Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
+Documentation in the bar. The step's actions sit at the bottom of the card: Back (`outline`) from step 2 on, and Continue (`primary`, filling the rest of the row, the form's submit button), which becomes `Create organization` on the last step.
 
 ### D. Step card — `Card` (required)
 
-Flush card capped at `--container-xl`, holding the `Wizard`.
+Flush card capped at `--container-xl`. Its height eases to the next step's height when the step changes (`useContentHeight` from `@aziontech/ui/use-content-height`, the same as `auth/auth-sign-in`; instant under reduced motion), and the step's content slides in from the end edge on Continue and from the start edge on Back (`content-enter-from-end` / `content-enter-from-start` picked by `useEnterFrom`, flipped in right-to-left; still on first paint).
 
-### E. Steps — `Wizard` (required)
+### E. Progress — `Progress` (required)
 
-One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
+A `small` flat bar across the top edge of the card, `value` the open step (1 to 3) on `max` 3, named `Step 1 of 3`. Under it, inside a `form` labelled by the heading: the `Step 1 of 3` line (`text-label-sm`, muted), the step heading (`h1`, `text-heading-sm`) and its description (`text-body-sm`, muted), then the step's fields and the footer. The steps are Create your organization, Select your plan, Tell us about your work (`onboardingSteps` in `onboarding-form-data.ts`). Continue is gated on the open step: while a required answer is missing it shows why and moves focus to the first invalid field.
 
 ### F. Fields — `Field` (required)
 
@@ -57,15 +57,15 @@ Large; full name with `autocomplete="name"`.
 
 ### H. Group label — `Field.Legend` (required)
 
-`Organization mark`, the `type="label"` legend of the `fieldset` that holds the radio cards.
+`Organization mark`, the `type="label"` legend of the `fieldset` that holds the mark and its swatches.
 
-### I. Mark picker — `RadioGroup` with `variant="card"` (required)
+### I. Mark picker — `ColorSwatchPicker` (required)
 
-Seven colors, `aria-label="Organization mark"`, each card showing the generated mark.
+Seven color swatches, `aria-label="Organization mark"`, the same picker as the Accent color of `settings/settings-general`. Each color in `accents` carries its swatch `color` (a `-mark` or chart token, bright on both themes) and the three marble `colors`.
 
 ### J. Mark — `Avatar` (required)
 
-Square avatars: `pattern="marble"` seeded by the organization name with the card's `colors` in each radio card, the same marble in the selected colors for the organization in the wireframe, and initials for the workspace. Never hand-build the SVG or pass it as `src`.
+Square avatars: `pattern="marble"` seeded by the organization name in the selected color's `colors`, `large`, beside the swatches from `sm` up (decorative, `aria-hidden`; below `sm` the row holds only the swatches, so all seven fit on one line), the same marble in the selected colors for the organization in the wireframe, and initials for the workspace. Never hand-build the SVG or pass it as `src`.
 
 ### K. Picker hint — `FieldDescription`, `FieldError` (required)
 
@@ -73,7 +73,7 @@ Under the picker: `Generated from the organization's name. Select its color.`
 
 ### L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `PaymentCardForm`, `Separator`, `Link` (required)
 
-The plans are full-width `RadioGroup` cards, each with its name `Tag` and price. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand` and, after Change, a `PaymentCardForm` (card number; expiry and security code; name on card; country) that Update and Upgrade check with its `validate()`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed.
+The plans are full-width `RadioGroup` cards (`parts/plan-step.vue`), one per row: what the person is working on and the plan's description at the start, its name `Tag` over its price at the end. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand` and, after Change, a `PaymentCardForm` (card number; expiry and security code; name on card; country) that Update and Upgrade check with its `validate()`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed, which also moves on to the last step.
 
 ### M. Work step — `Switch`, `Alert` (required)
 
@@ -95,7 +95,6 @@ The block takes the signed-in account, the plans and the create request's state 
 | Event         | Payload           | When                                                                                           |
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
-| `cancel`      | `(event)`         | Cancel; the answers are already cleared and the form is back on the first step.                |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
 
 To go live, render the block from a route that owns the request and pass what it returns:
@@ -110,7 +109,7 @@ To go live, render the block from a route that owns the request and pass what it
   const creating = ref(false)
   const createError = ref('')
 
-  const create = async (_event: MouseEvent, values: OnboardingFormValues) => {
+  const create = async (_event: Event, values: OnboardingFormValues) => {
     creating.value = true
     createError.value = ''
     try {
@@ -132,7 +131,6 @@ To go live, render the block from a route that owns the request and pass what it
     :loading="creating"
     :error="createError"
     @submit="create"
-    @cancel="router.push('/login')"
   />
 </template>
 ```
@@ -141,16 +139,16 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
-- Validate on Next, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Next.
+- Validate on Continue, not on every keystroke; required fields show the Required marker from the start and turn `invalid` only after a failed Continue.
 - Explain the step under its heading before the fields (what an organization is, that it is created once).
-- Keep every value when the user goes to the previous step; the three steps share one component state.
+- Keep every value when the user goes Back; the three steps share one component state.
 - Hide the wireframe below `lg`; it is decoration (`aria-hidden`).
 
 ## Don't
 
 - Don't toast on this screen; a server failure creating the organization lands in one `Alert` in the card, as on the auth screens.
 - Don't ask for anything the console can ask later.
-- Don't build the step counter, heading or footer by hand; the `Wizard` owns them.
+- Don't swap the bar for a stepper rail: three short steps read as one task, and the bar with `Step 1 of 3` says how far along it is.
 
 ## Copy
 
@@ -162,10 +160,11 @@ Then delete `sample.ts` and its import.
 
 ## Accessibility
 
-- The page `h1` is visually hidden (`Set up your organization`); each step heading is the Wizard's `h2`, and the Wizard moves focus to it on every step change.
-- A Next that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
+- The step heading is the page `h1`; it labels the `form` and takes focus on every step change, so the new step is read out.
+- The `Progress` bar is named `Step 1 of 3` and its value follows the step.
+- Enter in a field submits the form, the same as Continue.
+- A Continue that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
 - The fields sit in a `fieldset` with a hidden legend.
-- The Wizard's `Step 1 of 3` line is a polite live region, so the step change is announced.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
@@ -176,11 +175,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `top-bar/top-bar-auth` — the bar this screen renders.
-- `auth/auth-sign-in` — the screen before it.
-- `account/account-change-plan-drawer` — the upgrade drawer the Plan step opens.
-- `dashboard/dashboard-home` — the screen after Create organization: Home, whose first-access screen carries the coding agent setup card (`AgentSetupCard`).
-- `state/state-first-use` — what each empty list shows once the person is in the console.
+- `top-bar/top-bar-auth`: the bar this screen renders.
+- `auth/auth-sign-in`: the screen before it.
+- `account/account-change-plan-drawer`: the upgrade drawer the Plan step opens.
+- `dashboard/dashboard-home`: the screen after Create organization: Home, whose first-access screen carries the coding agent setup card (`AgentSetupCard`).
+- `state/state-first-use`: what the new organization lands on.
 
 ## Steps
 
@@ -191,7 +190,7 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Organization` — primary (the files below)
-- `Plan` — Step 2 of 3: the three plans as full-width rows; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed.
+- `Plan` — Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.
 - `Profile` — Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.
 
 Each variant is the same screen in another state: `get_block("account/account-onboarding-form", { variant })`, or the file under `blocks/account/account-onboarding-form/variants/`.
@@ -206,8 +205,10 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-onboarding-form/onboarding-form-data.ts`
 - `blocks/account/account-onboarding-form/parts/organization-preview.vue`
 - `blocks/account/account-onboarding-form/parts/organization-step.vue`
+- `blocks/account/account-onboarding-form/parts/plan-step.vue`
 - `blocks/account/account-onboarding-form/parts/profile-step.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-address-card.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-charge-card.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-drawer.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-payment-card.vue`
+- `blocks/account/account-onboarding-form/composables/use-create-outcome.ts`

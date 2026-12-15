@@ -20,18 +20,6 @@ export interface ProfilePlace {
 
 export const profilePlaces: ProfilePlace[] = [
   {
-    key: 'country',
-    label: 'Country',
-    options: [
-      { label: 'Brazil', value: 'br' },
-      { label: 'Canada', value: 'ca' },
-      { label: 'Germany', value: 'de' },
-      { label: 'Japan', value: 'jp' },
-      { label: 'United Kingdom', value: 'gb' },
-      { label: 'United States', value: 'us' }
-    ]
-  },
-  {
     key: 'state',
     label: 'State or region',
     options: [
@@ -93,11 +81,6 @@ export const profileFonts = [
   { value: 'work-sans', label: 'Work Sans' },
   { value: 'instrument-sans', label: 'Instrument Sans' },
   { value: 'hedvig-letters-sans', label: 'Hedvig Letters Sans' }
-]
-export const profileAppearances = [
-  { label: 'System', value: 'system' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' }
 ]
 
 /** The values of the Profile variant's form. */

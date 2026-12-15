@@ -7,6 +7,10 @@ export const USERS_COPY = {
   inviteUser: 'Invite user',
   filterAriaLabel: 'Filter users',
   retry: 'Retry',
+  permissionTitle: "You can't view users",
+  permissionDescription: 'Ask an account owner for access to user management.',
+  notFoundTitle: 'Account not found',
+  notFoundDescription: 'This account no longer exists or you followed an old link.',
   aloneTitle: 'You are the only user',
   aloneDescription: 'Invite the people you work with and choose the teams that give them access.',
 
@@ -32,6 +36,11 @@ export const USERS_COPY = {
   invitationResentDescription: 'The earlier link stops working.',
   invitationCancelled: (email: string) => `Invitation to ${email} cancelled.`,
   userRemoved: (name: string) => `${name} removed from the account.`,
+  deactivated: (name: string) => `${name} is deactivated.`,
+  deactivatedDescription:
+    "They can't sign in, and keep their role and teams until you reactivate them.",
+  reactivated: (name: string) => `${name} is active again.`,
+  reactivatedDescription: 'They can sign in again with the same role and teams.',
   invitationSent: (email: string) => `Invitation sent to ${email}.`,
   invitationSentDescription: (role: string, teams: string) =>
     `They join as ${role} in ${teams} when they accept. The link expires in 7 days.`,
@@ -65,7 +74,6 @@ export const USERS_COPY = {
   editRoleDescription: (name: string) =>
     `Choose what ${name} can do on the account. Their teams still decide which resources they reach.`,
   saveRole: 'Save role',
-  dialogShortcutGroup: 'Dialog',
 
   tableAriaLabel: 'Users',
   ownerTeamsTooltip: 'The account owner is always an administrator.',
@@ -74,6 +82,8 @@ export const USERS_COPY = {
   actions: 'Actions',
   viewProfile: 'View profile',
   resendInvitation: 'Resend invitation',
+  deactivate: 'Deactivate',
+  reactivate: 'Reactivate',
   removeFromAccount: 'Remove from account',
   noMatchTitle: 'No matching users',
   noMatchDescription: 'No user matches these filters.',

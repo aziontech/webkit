@@ -24,9 +24,9 @@ export interface ResourceNode extends AccountHierarchyResource {
 }
 
 export const types: Record<AccountHierarchyResourceType, ResourceTypeMeta> = {
-  organization: { icon: 'az az-building', variant: 'accent' },
-  group: { icon: 'az az-users', severity: 'info' },
-  workspace: { icon: 'az az-layout-grid', severity: 'neutral' }
+  organization: { icon: 'az az-building', severity: 'neutral' },
+  group: { icon: 'az az-users', severity: 'neutral' },
+  workspace: { icon: 'az az-folder', severity: 'neutral' }
 }
 
 const typeKeys = {
@@ -37,6 +37,15 @@ const typeKeys = {
 
 export const typeLabel = (copy: HierarchyCopy, type: AccountHierarchyResourceType): string =>
   copy[typeKeys[type]]
+
+const nounKeys = {
+  organization: 'nounOrganization',
+  group: 'nounGroup',
+  workspace: 'nounWorkspace'
+} as const satisfies Record<AccountHierarchyResourceType, keyof HierarchyCopy>
+
+export const typeNoun = (copy: HierarchyCopy, type: AccountHierarchyResourceType): string =>
+  copy[nounKeys[type]]
 
 const statusKeys = {
   Active: 'statusActive',
@@ -102,5 +111,21 @@ export const descendantsIn = (
       }
   }
   walk(id)
+  return out
+}
+
+export const ancestorsIn = (
+  items: AccountHierarchyResource[],
+  id: string
+): AccountHierarchyResource[] => {
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const out: AccountHierarchyResource[] = []
+  let parentId = byId.get(id)?.parentId ?? null
+  while (parentId) {
+    const parent = byId.get(parentId)
+    if (!parent || out.includes(parent)) break
+    out.unshift(parent)
+    parentId = parent.parentId
+  }
   return out
 }

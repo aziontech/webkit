@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import { useContentHeight } from '@aziontech/ui/use-content-height'
   import { ref } from 'vue'
-
-  import { useCardHeight } from '../composables/use-card-height'
 
   export interface SignInCardProps {
     /** The accessible name of the form. */
@@ -23,7 +22,7 @@
   }>()
 
   const cardContentEl = ref<HTMLElement | null>(null)
-  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(cardContentEl)
+  const { height: cardHeight, resizing, onTransitionend } = useContentHeight(cardContentEl)
 </script>
 
 <template>

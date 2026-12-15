@@ -12,7 +12,12 @@
   import type { TagSeverity } from '@aziontech/ui/tag'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
@@ -50,6 +55,32 @@
     expiresInDays: number
     /** The moment the token expires; send it as an ISO 8601 string. */
     expiresAt: Date
+    /** The values picked in each scope field, keyed by the field id; empty without `scopeFields`. */
+    scopes: Record<string, string[]>
+  }
+
+  /** One option of a scope field. */
+  export interface PersonalTokensScopeOption {
+    /** Stable value sent in `scopes`. */
+    value: string
+    /** What the option reads. */
+    label: string
+  }
+
+  /** A field of the create drawer that narrows what the credential reaches, such as buckets or permissions. */
+  export interface PersonalTokensScopeField {
+    /** Key of its values in `scopes`. */
+    id: string
+    /** The field label. */
+    label: string
+    /** The choices, picked with a MultiSelect. */
+    options: PersonalTokensScopeOption[]
+    /** Shown while nothing is picked. */
+    placeholder?: string
+    /** One sentence under the field. */
+    description?: string
+    /** At least one value must be picked. */
+    required?: boolean
   }
 
   /** The token the create request returned, shown once in the reveal dialog. */
@@ -68,11 +99,17 @@
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
-    /** Why the tokens could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The create request is in flight; the drawer's fields lock and its submit spins. */
     creating?: boolean
-    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
+    /** Why the create request failed; a danger alert in the drawer, which stays open with the entries kept. */
+    createError?: string
+    /** Scope fields the create drawer adds under a Scope group, for a credential limited to some resources. */
+    scopeFields?: PersonalTokensScopeField[]
+    /** Offers Revoke on a live row; false for a credential that can only be deleted. */
+    revocable?: boolean
+    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, and the real time (read on mount) with your tokens. */
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -85,6 +122,9 @@
     loading: false,
     error: '',
     creating: false,
+    createError: '',
+    scopeFields: () => [],
+    revocable: true,
     now: undefined,
     defaultText: '',
     labels: () => ({})
@@ -108,10 +148,15 @@
   const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const DAY = 86_400_000
-  const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
-  const clock = computed(
-    () => props.now ?? (props.tokens || props.loading || props.error ? undefined : sampleNow)
+  const usesSample = computed(() => !props.tokens && !props.loading && !props.error)
+  const mountedAt = ref(0)
+  onMounted(() => {
+    mountedAt.value = Date.now()
+  })
+  const referenceTime = computed(
+    () => props.now?.getTime() ?? (usesSample.value ? sampleNow.getTime() : mountedAt.value)
   )
+  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
   const daysFrom = (days: number) => new Date(referenceTime.value + days * DAY)
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -209,7 +254,23 @@
   const tokensTableEl = ref<InstanceType<typeof TokensTable> | null>(null)
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const empty = computed<boolean>(() => !props.loading && status.value === 'no-match')
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: copy.value.permissionTitle,
+          description: copy.value.permissionDescription
+        }
+      : {
+          icon: 'az az-search',
+          title: copy.value.notFoundTitle,
+          description: copy.value.notFoundDescription
+        }
+  )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const createOpen = ref(false)
@@ -256,9 +317,10 @@
   <ConfigProvider
     data-block="account/account-personal-tokens"
     :now="clock"
+    class="flex flex-1 flex-col"
   >
-    <div class="layout-boundary">
-      <div class="layout-column flex flex-col">
+    <div class="layout-boundary flex flex-1 flex-col">
+      <div class="layout-column flex flex-1 flex-col">
         <PageHeader
           :title="copy.title"
           :description="copy.description"
@@ -283,7 +345,7 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+        <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             v-if="!loadFailed && (loading || status !== 'empty')"
             :property-filter-props="propertyFilterProps"
@@ -296,10 +358,10 @@
           />
 
           <Alert
-            v-if="loadFailed"
+            v-if="loadFailed && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 :label="copy.retry"
@@ -309,15 +371,31 @@
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="loadFailed"
+            :padded="false"
+            data-testid="account-personal-tokens__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <Card
             key="card-1"
             v-else-if="!loading && status === 'empty'"
             :padded="false"
+            class="flex-1"
           >
             <template #default>
               <EmptyState
                 size="medium"
+                class="flex-1"
                 icon="az az-key"
                 :title="copy.emptyTitle"
                 :description="copy.emptyDescription"
@@ -339,11 +417,14 @@
             key="card-2"
             v-else
             ref="tokensTableEl"
+            :data-empty="empty || undefined"
+            class="data-[empty]:flex-1"
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
             :status-of="statusOf"
             :labels="labels"
+            :revocable="revocable"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -353,6 +434,8 @@
       <CreateTokenDrawer
         v-model:open="createOpen"
         :submitting="submitting"
+        :error="createError"
+        :scope-fields="scopeFields"
         :names="items.map((token) => token.name)"
         :format-date="formatDate"
         :days-from="daysFrom"

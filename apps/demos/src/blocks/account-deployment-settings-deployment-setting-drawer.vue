@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
@@ -13,6 +14,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -80,10 +82,20 @@
     editingId.value ? copy.value.saveChanges : copy.value.createSetting
   )
 
+  const leaveGuard = useLeaveGuard(() => draft, {
+    enabled: () => drawerOpen.value,
+    onDiscard: (baseline) => Object.assign(draft, baseline)
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leaveGuard.confirmLeave()) drawerOpen.value = false
+  }
+
   const openCreate = () => {
     editingId.value = ''
     Object.assign(draft, blankDraft())
     nameError.value = ''
+    leaveGuard.commit()
     drawerOpen.value = true
   }
   const openEdit = (setting: DeploymentSettingsSetting) => {
@@ -96,6 +108,7 @@
       deploymentPolicy: setting.deploymentPolicy
     })
     nameError.value = ''
+    leaveGuard.commit()
     drawerOpen.value = true
   }
 
@@ -117,6 +130,7 @@
       deploymentPolicy: draft.deploymentPolicy,
       status: (draft.active ? 'Active' : 'Inactive') as DeploymentSettingsStatus
     })
+    leaveGuard.commit()
     drawerOpen.value = false
   }
 
@@ -139,11 +153,12 @@
 
 <template>
   <Drawer
-    v-model:open="drawerOpen"
+    :open="drawerOpen"
     size="large"
     side="end"
     dismissible
     closable
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -259,7 +274,7 @@
             :label="copy.cancel"
             variant="outline"
             size="medium"
-            @click="drawerOpen = false"
+            @click="requestOpen(false)"
           />
           <Button
             type="submit"
@@ -279,4 +294,24 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

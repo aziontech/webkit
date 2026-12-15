@@ -7,6 +7,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './account-mfa-settings.mfa-settings-copy'
@@ -21,6 +22,8 @@
     name: string
     /** Sign-in email, shown under the name. */
     email: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
     /** The second factor in use, such as Authenticator app; empty when none. */
     method: string
     /** Whether the person signs in with a second factor. */
@@ -37,8 +40,8 @@
     members?: MfaSettingsMember[]
     /** A request is in flight: with no people it is the first load, with people a refresh. */
     loading?: boolean
-    /** Why the MFA status could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: MfaSettingsLabels
   }
@@ -73,7 +76,7 @@
     { immediate: true }
   )
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
 
   const withoutMfa = computed(() => items.value.filter((member) => !member.enabled))
 
@@ -134,9 +137,9 @@
 <template>
   <div
     data-block="account/account-mfa-settings"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -154,7 +157,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <Card :padded="false">
           <template #default>
             <Item.List>

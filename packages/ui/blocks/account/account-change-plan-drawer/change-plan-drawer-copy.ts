@@ -6,14 +6,14 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   yearly: 'Yearly',
   currentPlan: 'Current plan',
 
-  upgradeTitle: 'Upgrade to Pro',
+  upgradeTitle: (plan: string) => `Upgrade to ${plan}`,
   upgrade: 'Upgrade',
   cancel: 'Cancel',
   shortcutGroup: 'Drawer',
   termsRequired: 'Accept the Terms of Service and the Privacy Policy to upgrade.',
-  upgradeFailed: 'The upgrade failed. The account is still on Free.',
+  upgradeFailed: (current: string) => `The upgrade failed. The account is still on ${current}.`,
   retry: 'Retry',
-  upgraded: 'The account was upgraded to Pro.',
+  upgraded: (target: string) => `The account was upgraded to ${target}.`,
 
   summary: 'Summary',
   dueToday: 'Due today',
@@ -24,8 +24,8 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   paymentMethod: 'Payment method',
   endingIn: (last4: string) => `Ending in ${last4}`,
   change: 'Change',
-  declinedAlert:
-    'The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.',
+  declinedAlert: (current: string) =>
+    `The card was declined, so the account is still on ${current}. Check the number or use another card, then select Upgrade again.`,
   selectPlaceholder: 'Select an option',
   pciNotice: 'Sensitive data is handled by a PCI-compliant payment partner.',
   update: 'Update',

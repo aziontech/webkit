@@ -94,78 +94,46 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--layout-group-gap)">
-    <div
-      v-if="years.length > 1"
-      class="flex"
-    >
-      <ToggleGroup
-        v-if="years.length <= 5"
-        v-model="yearValue"
-        :options="yearOptions"
-        size="small"
-        :aria-label="copy.contributionYear"
-      />
-      <Select
-        :options="yearOptions"
-        v-else
-        v-model="yearValue"
-        variant="ghost"
-        size="medium"
+  <div class="flex flex-col gap-(--layout-section-gap)">
+    <div class="flex flex-col gap-(--layout-group-gap)">
+      <div
+        v-if="years.length > 1"
+        class="flex"
       >
-        <Select.Trigger :aria-label="copy.contributionYear" />
-        <Select.Content />
-      </Select>
-    </div>
-    <div
-      v-else-if="loading"
-      class="flex"
-      data-slot="year-loading"
-    >
-      <Skeleton
-        width="12rem"
-        height="1.75rem"
-      />
-    </div>
-    <div
-      class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
-      role="group"
-      :aria-label="copy.metricsLabel"
-      data-slot="metrics-compact"
-    >
-      <StatTile
-        :label="copy.contributions"
-        :value="activeYear?.totalContributions ?? 0"
-        :delta="activeYear?.contributionsDelta || null"
-        :delta-label="copy.contributionsDelta"
-        :loading="loading"
-      />
-      <StatTile
-        :label="copy.deployments"
-        :value="activeYear?.deployments ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        :label="copy.agentTasks"
-        :value="activeYear?.copilotTasks ?? 0"
-        :loading="loading"
-      />
-      <StatTile
-        :label="copy.longestStreak"
-        :value="activeYear?.longestStreakDays ?? 0"
-        :unit="copy.days"
-        :loading="loading"
-      />
-      <StatTile
-        class="col-span-2"
-        :label="copy.currentStreak"
-        :value="activeYear?.currentStreakDays ?? 0"
-        :unit="copy.days"
-        :loading="loading"
-      />
-    </div>
-    <div class="max-md:hidden">
-      <StatTileGroup :aria-label="copy.metricsLabel">
+        <ToggleGroup
+          v-if="years.length <= 5"
+          v-model="yearValue"
+          :options="yearOptions"
+          size="medium"
+          :aria-label="copy.contributionYear"
+        />
+        <Select
+          :options="yearOptions"
+          v-else
+          v-model="yearValue"
+          variant="ghost"
+          size="medium"
+        >
+          <Select.Trigger :aria-label="copy.contributionYear" />
+          <Select.Content />
+        </Select>
+      </div>
+      <div
+        v-else-if="loading"
+        class="flex"
+        data-slot="year-loading"
+      >
+        <Skeleton
+          width="12rem"
+          height="1.75rem"
+        />
+      </div>
+      <div
+        class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
+        role="group"
+        :aria-label="copy.metricsLabel"
+        data-slot="metrics-compact"
+      >
         <StatTile
           :label="copy.contributions"
           :value="activeYear?.totalContributions ?? 0"
@@ -189,15 +157,49 @@
           :unit="copy.days"
           :loading="loading"
         />
-        <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+        <StatTile
+          class="col-span-2"
+          :label="copy.currentStreak"
+          :value="activeYear?.currentStreakDays ?? 0"
+          :unit="copy.days"
+          :loading="loading"
+        />
+      </div>
+      <div class="max-md:hidden">
+        <StatTileGroup :aria-label="copy.metricsLabel">
           <StatTile
-            :label="copy.currentStreak"
-            :value="activeYear?.currentStreakDays ?? 0"
+            :label="copy.contributions"
+            :value="activeYear?.totalContributions ?? 0"
+            :delta="activeYear?.contributionsDelta || null"
+            :delta-label="copy.contributionsDelta"
+            :loading="loading"
+          />
+          <StatTile
+            :label="copy.deployments"
+            :value="activeYear?.deployments ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            :label="copy.agentTasks"
+            :value="activeYear?.copilotTasks ?? 0"
+            :loading="loading"
+          />
+          <StatTile
+            :label="copy.longestStreak"
+            :value="activeYear?.longestStreakDays ?? 0"
             :unit="copy.days"
             :loading="loading"
           />
-        </div>
-      </StatTileGroup>
+          <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+            <StatTile
+              :label="copy.currentStreak"
+              :value="activeYear?.currentStreakDays ?? 0"
+              :unit="copy.days"
+              :loading="loading"
+            />
+          </div>
+        </StatTileGroup>
+      </div>
     </div>
 
     <Card>
@@ -214,7 +216,7 @@
           <ToggleGroup
             v-model="category"
             :options="categoryOptions(copy)"
-            size="small"
+            size="medium"
             :aria-label="copy.contributionCategory"
           />
         </div>
@@ -291,7 +293,6 @@
               :key="entry.id"
               :title="entry.title"
               :description="entry.description"
-              :severity="entry.severity"
               :icon="entry.icon"
               :time="entry.time"
             />

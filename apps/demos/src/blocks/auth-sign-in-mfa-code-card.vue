@@ -169,13 +169,16 @@
       </form>
 
       <div class="flex flex-col items-start gap-(--spacing-xs)">
-        <Button
-          type="button"
-          :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
-          variant="link"
-          :disabled="loading || verified"
-          @click="switchMethod"
-        />
+        <span class="text-body-sm">
+          <Button
+            type="button"
+            :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
+            variant="link"
+            inline
+            :disabled="loading || verified"
+            @click="switchMethod"
+          />
+        </span>
         <span class="text-body-sm">
           <Link
             inline

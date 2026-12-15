@@ -35,6 +35,10 @@ Refresh and Download CSV as outlined icon buttons in tooltips, then `CollectionP
 
 One `useCollection` over the events in the period, sorted by Date descending, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Event (sentence in past tense naming the object; the one flexible column, so it fills the card at the same width whether the rows are loading, filtered out or shown, and wraps to two lines on a phone), Date through `TableCellTime` (relative, exact time on the tooltip; second, so the sorted column and the time each event happened stay in view on a tablet without scrolling sideways), Category as a `TableCellCategory` with one icon per category (Sign-in, Security, Deploy, Users, Billing): a category is not a status, so it never borrows the info, warning, success or brand colours, User, and IP address (left to right, with a `CopyButton` named `Copy IP address`). The pager shows only while rows match: a no-match table shows its empty state alone.
 
+### E2. Event timeline — `ScrollArea`, `Timeline`, `Button`, `CopyButton` (optional)
+
+`view="timeline"` reads the same matching events as a `Timeline` grouped by day, newest first, for a reader who follows a sequence rather than sorting columns. Each item shows the event as its title, the user as the actor, the time of day, the category icon as the marker, and a line with the category and the IP address with `Copy IP address`. The timeline sits on the page, not in a card, and fills the height left under the controls: the page root carries `data-layout-fill`, so `ConsoleLayout` gives it the main's height, and a `ScrollArea` with `fade` scrolls the events, fading the top and bottom edges only while there is more to scroll. The first 20 events show; while more match, an outlined Load more at the end of the list adds the next 20. The filter and the period still apply, Download CSV still exports every matching event, and `CollectionPreferences` goes, since a timeline has no columns or page size.
+
 ### F. No match and empty period — `EmptyState` (required)
 
 Filters that hide every event fill the table's `#empty` slot with `No matching events` and Clear filters. A period with no events at all replaces the table with `No activity in this period` and a button that widens it to the next longer preset (`Show the last hour`, … `Show the last 90 days`). At 90 days, the retention limit, the button goes and the description says events are kept for 90 days.
@@ -47,14 +51,15 @@ A danger `Alert` with Retry takes the table's place; the controls stay so the re
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-| Prop          | Type                     | What it does                                                                                                   |
-| ------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.          |
-| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                            |
-| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.    |
-| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
-| `error`       | `string`                 | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                           |
-| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                |
+| Prop          | Type                     | What it does                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.                                                                                                                                                        |
+| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                                                                                                                                                                          |
+| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.                                                                                                                                                  |
+| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh.                                                                                                                                               |
+| `error`       | `ResourceErrorInput`     | Why the load failed, shown in the danger `Alert` with Retry that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                              |
+| `view`        | `'table' \| 'timeline'`  | `table` (default) sorts and pages the events; `timeline` groups them by day with Load more.                                                                                                                                                                  |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |
@@ -120,6 +125,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: ten events over three weeks, the last 30 days selected, with filter, period, refresh, export, preferences, sorting and paging wired.
+- Timeline: `view="timeline"` over 34 events; filling the height, grouped by day in a fading scroll area, the first 20 shown, an outlined Load more at the end of the list for the rest.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
 - Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
@@ -127,6 +133,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `view/view-table` — the list page this one follows.
-- `account/account-personal-tokens` and `account/account-team-permissions` — the screens whose changes are logged here.
-- `view/view-events-explorer` — events over time with a chart and a document pane.
+- `view/view-table`: the list page this one follows.
+- `account/account-personal-tokens` and `account/account-team-permissions`: the screens whose changes are logged here.
+- `view/view-events-explorer`: events over time with a chart and a document pane.

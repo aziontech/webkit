@@ -10,44 +10,56 @@ import type { OnboardingFormCopy } from './onboarding-form-copy'
 export interface Accent {
   value: string
   label: string
-  ariaLabel: string
+  color: string
   colors: string[]
 }
 
-const ACCENTS: { value: string; key: keyof OnboardingFormCopy; colors: string[] }[] = [
+const ACCENTS: {
+  value: string
+  key: keyof OnboardingFormCopy
+  color: string
+  colors: string[]
+}[] = [
   {
     value: 'orange',
     key: 'accentOrange',
+    color: 'var(--primary)',
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
     value: 'yellow',
     key: 'accentYellow',
+    color: 'var(--warning-mark)',
     colors: ['var(--warning)', 'var(--warning)', 'var(--warning-mark)']
   },
   {
     value: 'red',
     key: 'accentRed',
+    color: 'var(--danger-mark)',
     colors: ['var(--danger)', 'var(--danger)', 'var(--danger-mark)']
   },
   {
     value: 'green',
     key: 'accentGreen',
+    color: 'var(--success-mark)',
     colors: ['var(--success)', 'var(--success)', 'var(--success-mark)']
   },
   {
     value: 'blue',
     key: 'accentBlue',
+    color: 'var(--info-mark)',
     colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
   },
   {
     value: 'violet',
     key: 'accentViolet',
+    color: 'var(--chart-series-3)',
     colors: ['var(--chart-series-3)', 'var(--chart-series-3)', 'var(--chart-series-8)']
   },
   {
     value: 'gray',
     key: 'accentGray',
+    color: 'var(--text-muted)',
     colors: ['var(--bg-selected)', 'var(--text-muted)', 'var(--text-disabled)']
   }
 ]
@@ -56,10 +68,12 @@ export const accentColorsOf = (value: string) =>
   (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0])?.colors ?? []
 
 export const accentsOf = (copy: OnboardingFormCopy): Accent[] =>
-  ACCENTS.map(({ value, key, colors }) => {
-    const label = copy[key] as string
-    return { value, label, ariaLabel: copy.accentAriaLabel(label), colors }
-  })
+  ACCENTS.map(({ value, key, color, colors }) => ({
+    value,
+    label: copy[key] as string,
+    color,
+    colors
+  }))
 
 export const accountInitials = (name: string) => {
   const words = String(name ?? '')
@@ -117,4 +131,23 @@ export const roleOptionsOf = (copy: OnboardingFormCopy) => [
   { value: 'iot_engineer', label: copy.roleIotEngineer },
   { value: 'team_lead', label: copy.roleTeamLead },
   { value: 'other', label: copy.roleOther }
+]
+
+/** One step of the onboarding card. */
+export interface OnboardingStep {
+  id: 'organization' | 'plan' | 'profile'
+  title: string
+  description: string
+}
+
+export const onboardingStepsOf = (
+  copy: OnboardingFormCopy
+): [OnboardingStep, OnboardingStep, OnboardingStep] => [
+  {
+    id: 'organization',
+    title: copy.organizationStepTitle,
+    description: copy.organizationStepDescription
+  },
+  { id: 'plan', title: copy.planStepTitle, description: copy.planStepDescription },
+  { id: 'profile', title: copy.profileStepTitle, description: copy.profileStepDescription }
 ]

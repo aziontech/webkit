@@ -1,12 +1,14 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import PageHeader from '@aziontech/ui/page-header'
+  import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import {
+    applySettingAction,
     bindingLabel,
     rewrittenNames,
     savedDefaultsDescription,
@@ -19,6 +21,7 @@
   import { sampleCurrentUser, sampleDefaults, sampleServices, sampleSettings } from './account-deployment-settings.sample'
   import { type DeploymentSettingAction, useSettingActions } from './account-deployment-settings.use-setting-actions'
   import DeploymentDefaultsGroup from './account-deployment-settings-deployment-defaults-group.vue'
+  import DeploymentNotices from './account-deployment-settings-deployment-notices.vue'
   import DeploymentSaveBar from './account-deployment-settings-deployment-save-bar.vue'
   import DeploymentServicesGroup from './account-deployment-settings-deployment-services-group.vue'
   import DeploymentSettingDrawer from './account-deployment-settings-deployment-setting-drawer.vue'
@@ -26,10 +29,17 @@
 
   /** Whether a version locks the resource IDs it shipped with. */
   export type DeploymentSettingsBindingPolicy = 'STRICT' | 'FLEXIBLE'
-  /** One live version, or a URL per version. */
-  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls'
+  /** One live version, a URL per version, or every build deployed automatically. */
+  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls' | 'latest'
+  /** The policy of an environment: one live version or a URL per version. */
+  export type DeploymentSettingsEnvironmentPolicy = Exclude<
+    DeploymentSettingsDeploymentPolicy,
+    'latest'
+  >
   /** Whether environments can choose the setting. */
   export type DeploymentSettingsStatus = 'Active' | 'Inactive'
+  /** A tab of the page: the settings table, the services and their bindings, or the new service defaults. */
+  export type DeploymentSettingsTab = 'settings' | 'services' | 'defaults'
 
   /** One Deployment Setting, a row of the table. */
   export interface DeploymentSettingsSetting {
@@ -57,8 +67,8 @@
   export interface DeploymentSettingsEnvironment {
     /** Environment name, unique in its service. */
     name: string
-    /** The environment's own policy; only matching settings can be chosen. */
-    deploymentPolicy: DeploymentSettingsDeploymentPolicy
+    /** The environment's own policy; only compatible settings can be chosen. */
+    deploymentPolicy: DeploymentSettingsEnvironmentPolicy
     /** The id of the setting it publishes with. */
     settingId: string
     /** The link was made automatically and never changed. */
@@ -115,8 +125,8 @@
     currentUser?: string
     /** The page data is loading: with no settings it is the first load, with settings a refresh. */
     loading?: boolean
-    /** Why the page data failed to load; set, a danger alert with Retry replaces the groups. */
-    loadError?: string
+    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    loadError?: ResourceErrorInput
     /** The defaults save is in flight: Save spins and Discard locks. */
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
@@ -157,7 +167,10 @@
       payload: { source: DeploymentSettingsSetting; copy: DeploymentSettingsSetting }
     ]
     delete: [event: Event, setting: DeploymentSettingsSetting]
+    retry: [event: MouseEvent]
   }>()
+
+  const tab = defineModel<DeploymentSettingsTab>('tab', { default: 'settings' })
 
   const SAVE_TOAST = 'deployment-defaults-save'
 
@@ -265,6 +278,9 @@
     }
   )
 
+  const notify = (level: 'success' | 'warning', ...args: Parameters<typeof toast.success>) => {
+    if (!props.settings) toast[level](...args)
+  }
   const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
   const boundTo = (id: string) => servicesBoundTo(serviceList.value, id)
 
@@ -280,12 +296,12 @@
     const reach = boundTo(id).length
     const title = copy.value.rebound(service.name, environment.name, settingName(id))
     if (reach > 1) {
-      toast.warning(title, {
+      notify('warning', title, {
         description: copy.value.reboundSharedDescription(settingName(id), reach)
       })
       return
     }
-    toast.success(title, { description: copy.value.reboundDescription })
+    notify('success', title, { description: copy.value.reboundDescription })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -299,12 +315,26 @@
     else emit('delete', event, action.setting)
   }
 
+  const applySample = (action: DeploymentSettingAction): DeploymentSettingAction => {
+    const done = applySettingAction(
+      settingList.value,
+      serviceList.value,
+      action.type,
+      action.setting
+    )
+    settingList.value = done.settings
+    serviceList.value = done.services
+    return { ...action, setting: done.setting }
+  }
+
   const { deleteOpen, deleteDescription, commitDraft, remove, onAction } = useSettingActions({
     settings: settingList,
     author,
     copy,
     pending: () => props.pending,
     error: () => props.actionError,
+    sample: () => !props.settings,
+    apply: applySample,
     send: sendAction,
     edit: (setting) => drawerEl.value?.openEdit(setting)
   })
@@ -313,9 +343,9 @@
 <template>
   <div
     data-block="account/account-deployment-settings"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col">
+    <div class="layout-column flex flex-1 flex-col">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -340,61 +370,69 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <Alert
-          v-if="infoOpen"
-          severity="info"
-          size="small"
-          closable
-          :label="copy.infoAlert"
-          @close="infoOpen = false"
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <DeploymentNotices
+          v-model:info-open="infoOpen"
+          :load-error="loadError"
+          :labels="labels"
+          @retry="(event) => emit('retry', event)"
         />
 
-        <Alert
-          v-if="loadError"
-          key="load-error"
-          severity="danger"
-          :title="copy.loadFailed"
+        <Tabs
+          v-if="!loadError"
+          v-model="tab"
+          class="min-h-0 min-w-0 flex-1"
         >
-          {{ loadError }}
-          <template #actions>
-            <Button
-              :label="copy.retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
+          <Tabs.List>
+            <Tabs.Trigger
+              value="settings"
+              :label="copy.tabSettings"
             />
-          </template>
-        </Alert>
-        <div
-          v-else
-          class="flex min-w-0 flex-col"
-        >
-          <DeploymentDefaultsGroup
-            :form="form"
-            :first-load="firstLoad"
-            :saving="saving"
-            :labels="labels"
-          />
-
-          <DeploymentServicesGroup
-            :service-list="serviceList"
-            :setting-list="settingList"
-            :first-load="firstLoad"
-            :labels="labels"
-            @rebind="rebind"
-          />
-
-          <DeploymentSettingsTable
-            :setting-list="settingList"
-            :service-list="serviceList"
-            :loading="loading"
-            :first-load="firstLoad"
-            :labels="labels"
-            @refresh="(event) => emit('refresh', event)"
-            @action="onAction"
-          />
-        </div>
+            <Tabs.Trigger
+              value="services"
+              :label="copy.tabServices"
+            />
+            <Tabs.Trigger
+              value="defaults"
+              :label="copy.tabDefaults"
+              :dirty="dirty"
+            />
+          </Tabs.List>
+          <Tabs.Content
+            value="settings"
+            class="flex-1"
+          >
+            <DeploymentSettingsTable
+              :setting-list="settingList"
+              :service-list="serviceList"
+              :loading="loading"
+              :first-load="firstLoad"
+              :labels="labels"
+              @refresh="(event) => emit('refresh', event)"
+              @action="onAction"
+            />
+          </Tabs.Content>
+          <Tabs.Content
+            value="services"
+            class="flex-1"
+          >
+            <DeploymentServicesGroup
+              :service-list="serviceList"
+              :setting-list="settingList"
+              :first-load="firstLoad"
+              :labels="labels"
+              @rebind="rebind"
+            />
+          </Tabs.Content>
+          <Tabs.Content value="defaults">
+            <DeploymentDefaultsGroup
+              :form="form"
+              :first-load="firstLoad"
+              :saving="saving"
+              :labels="labels"
+            />
+          </Tabs.Content>
+        </Tabs>
       </section>
 
       <DeploymentSaveBar

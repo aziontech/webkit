@@ -4,10 +4,12 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import ThemePicker from '@aziontech/ui/theme-picker'
+  import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { computed, ref } from 'vue'
 
   import { FORM_COPY, type FormCopy } from '../form-copy'
-  import { profileAppearances as appearances, profileFonts as fonts } from '../sample'
+  import { profileFonts as fonts } from '../sample'
 
   const props = withDefaults(
     defineProps<{
@@ -20,7 +22,7 @@
   const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 
   const font = ref('rubik')
-  const theme = ref('system')
+  const { mode: theme } = useColorMode()
 </script>
 
 <template>
@@ -52,23 +54,16 @@
             </Select>
           </SettingsRow>
           <SettingsRow
-            :title="copy.systemAppearance"
-            :description="copy.systemAppearanceDescription"
+            :title="copy.theme"
+            :description="copy.themeDescription"
+            stackable
           >
-            <Select
-              :options="appearances"
+            <ThemePicker
               v-model="theme"
-              size="large"
-              :display-value="
-                (value) => appearances.find((option) => option.value === value)?.label ?? ''
-              "
-            >
-              <Select.Trigger
-                class="w-full"
-                :aria-label="copy.systemAppearance"
-              />
-              <Select.Content />
-            </Select>
+              class="w-full"
+              name="theme"
+              :aria-label="copy.theme"
+            />
           </SettingsRow>
         </Item.List>
       </template>
