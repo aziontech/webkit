@@ -20,6 +20,8 @@
     name: string
     /** Email shown under the name in the menu. */
     email: string
+    /** Photo URL; replaces the initials. */
+    src?: string
   }
 
   /** One crumb of the trail beside the brand. */
@@ -52,6 +54,7 @@
   const emit = defineEmits<{
     'account-select': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     navigate: [event: MouseEvent, href: string]
+    back: [event: MouseEvent, href: string]
   }>()
 
   const copy = computed<CreationCopy>(() => ({ ...CREATION_COPY, ...props.labels }))
@@ -87,6 +90,7 @@
             variant="outline"
             size="small"
             :href="backHref"
+            @click="(event: MouseEvent) => emit('back', event, backHref)"
           />
         </Tooltip>
         <AppHeader.Brand
@@ -135,6 +139,7 @@
           <DropdownMenu.Trigger>
             <AppHeaderAccount
               :name="account.name"
+              :src="account.src"
               :aria-label="copy.accountMenu"
             />
           </DropdownMenu.Trigger>
