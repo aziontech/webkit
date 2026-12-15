@@ -34,8 +34,11 @@ export const OPERATORS: { value: string; labelKey: RuleBuilderTextKey }[] = [
   { value: 'matches', labelKey: 'operatorMatches' },
   { value: 'does-not-match', labelKey: 'operatorDoesNotMatch' },
   { value: 'exists', labelKey: 'operatorExists' },
-  { value: 'does-not-exist', labelKey: 'operatorDoesNotExist' }
+  { value: 'does-not-exist', labelKey: 'operatorDoesNotExist' },
+  { value: 'is-in-list', labelKey: 'operatorIsInList' },
+  { value: 'is-not-in-list', labelKey: 'operatorIsNotInList' }
 ]
+export const LIST_OPERATORS = ['is-in-list', 'is-not-in-list']
 export const catalog: BehaviorDefinition[] = [
   {
     value: 'add-request-cookie',
