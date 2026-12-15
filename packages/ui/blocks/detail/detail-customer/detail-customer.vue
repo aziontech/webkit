@@ -202,7 +202,7 @@
     data-block="detail/detail-customer"
     :now="clock"
   >
-    <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-col">
+    <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader :title="customer?.name ?? copy.titleFallback">
         <template #icon>
           <Skeleton
@@ -307,7 +307,7 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-col">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col">
         <Alert
           v-if="error"
           severity="danger"
@@ -318,7 +318,7 @@
         />
         <div
           v-else
-          class="grid min-w-0 grid-cols-1 items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[minmax(0,var(--container-xs))_minmax(0,1fr)]"
+          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr]"
         >
           <CustomerDetailsPanel
             :customer="customer"
@@ -329,7 +329,7 @@
           />
           <Tabs
             v-model="tab"
-            class="min-w-0"
+            class="min-w-0 self-stretch"
           >
             <Tabs.List>
               <Tabs.Trigger
@@ -345,7 +345,10 @@
                 :label="copy.tabNotes"
               />
             </Tabs.List>
-            <Tabs.Content value="tickets">
+            <Tabs.Content
+              value="tickets"
+              class="flex-1"
+            >
               <CustomerTicketsTab
                 :tickets="tickets"
                 :name="name"

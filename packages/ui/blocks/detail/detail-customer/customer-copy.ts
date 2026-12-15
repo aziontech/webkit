@@ -40,6 +40,7 @@ export const CUSTOMER_COPY = {
   statusClosed: 'Closed',
   ticketsOf: (name: string) => (name ? `Tickets from ${name}` : 'Tickets'),
   ticketDestination: 'Tickets',
+  organizationDestination: 'Tickets',
   noSla: 'No SLA running',
   ticketsEmptyTitle: 'No tickets yet',
   ticketsEmptyDescription: (name: string) =>
