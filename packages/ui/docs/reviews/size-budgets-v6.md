@@ -7427,3 +7427,93 @@ Budget-raise: css-console 27.05 KB → 27.95 KB (measured 27.90 KB): the refinem
 Budget-raise: media-scroll 6.05 KB → 6.15 KB (measured 6.11 KB): every claim's medium stays mounted in the media frame (one panel per claim, `inert` while closed) and the new `useMediaScrollFocusOrder` composable moves `Tab` from a claim's actions into its own medium, so a keyboard reader reaches every claim's code sample (decision F13-RF-VIS-27).
 
 Budget-raise: feature-scroll-section 24.05 KB → 25.05 KB (measured 25.01 KB): the same MediaScroll panels and focus order, and the shared `tabbable` helper they read, which the section's entry now carries.
+
+## F13 integration, hit areas after the visual fixes (2026-12-15)
+
+Budget-raise: console-layout-tools-trigger 4.9 KB → 4.95 KB (measured 4.91 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: date-picker-root 16.3 KB → 16.35 KB (measured 16.31 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: date-range-picker 62.35 KB → 62.4 KB (measured 62.35 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: property-filter 37.25 KB → 37.3 KB (measured 37.27 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: doc-frame 10.1 KB → 10.15 KB (measured 10.11 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: doc-page-header 39.7 KB → 39.75 KB (measured 39.71 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: console-showcase-section 23.25 KB → 23.3 KB (measured 23.27 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: site-header-section 65.45 KB → 65.5 KB (measured 65.47 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: plan-comparison-section 43.7 KB → 43.75 KB (measured 43.71 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: pricing-plans-section 23.2 KB → 23.25 KB (measured 23.21 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: subject-grid-section 10.6 KB → 10.65 KB (measured 10.61 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: recognition-marquee-section 24.05 KB → 24.1 KB (measured 24.07 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: cli-terminal-section 46.1 KB → 46.15 KB (measured 46.1 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: site-footer-section 50.45 KB → 50.5 KB (measured 50.45 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: timeline 21 KB → 21.05 KB (measured 21.02 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: tutorial-panel-root 10.15 KB → 10.2 KB (measured 10.17 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: message-thread 34.05 KB → 34.1 KB (measured 34.08 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: tree 14.95 KB → 15 KB (measured 14.97 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: wizard 21.65 KB → 21.7 KB (measured 21.65 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: phone-input 43.4 KB → 43.55 KB (measured 43.52 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: log-viewer-content 25.25 KB → 25.3 KB (measured 25.27 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: trace 36.95 KB → 37 KB (measured 36.96 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: artifact-preview 7.9 KB → 7.95 KB (measured 7.91 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: prompt-input-model-picker 28.7 KB → 28.75 KB (measured 28.72 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: prompt-input-tools 24.9 KB → 24.95 KB (measured 24.91 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: reasoning 5.7 KB → 5.75 KB (measured 5.72 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: combobox 18.3 KB → 18.35 KB (measured 18.33 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: schema-form 75.15 KB → 75.2 KB (measured 75.17 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: file-preview 9.35 KB → 9.4 KB (measured 9.35 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: overflow-count 16.7 KB → 16.75 KB (measured 16.73 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: table-cell-link 21.5 KB → 21.55 KB (measured 21.51 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: table-cell-tags 17.85 KB → 17.9 KB (measured 17.86 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: file-token-group 8.45 KB → 8.5 KB (measured 8.47 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: upload-progress 10.6 KB → 10.65 KB (measured 10.6 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: transfer-list-source 8.65 KB → 8.7 KB (measured 8.66 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: transfer-list-target 8.65 KB → 8.7 KB (measured 8.66 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: toast-root 13.2 KB → 13.25 KB (measured 13.21 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: toast-action 3.7 KB → 3.75 KB (measured 3.71 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: date-picker 16.55 KB → 16.6 KB (measured 16.56 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: input-group 2.4 KB → 2.65 KB (measured 2.61 KB): InputGroup ends with a hidden touch layer that focuses its field when pressed, so a field in a group gets a 44 px hit area on touch (decision F13-RF-VIS-20); owner-approved above 5%.
+
+Budget-raise: input-group-root 1.5 KB → 1.75 KB (measured 1.71 KB): InputGroup ends with a hidden touch layer that focuses its field when pressed, so a field in a group gets a 44 px hit area on touch (decision F13-RF-VIS-20); owner-approved above 5%.
+
+Budget-raise: multi-select-content 31.55 KB → 31.6 KB (measured 31.57 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: console-layout 105.15 KB → 105.2 KB (measured 105.15 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
+
+Budget-raise: css-icons 16.45 KB → 16.5 KB (measured 16.47 KB gzip): the Button link-variant touch span classes (`pointer-fine:group-data-[variant=link]/button:*`), which this fixture compiles with the button (decision F13-RF-VIS-21).
