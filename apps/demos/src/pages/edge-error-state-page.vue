@@ -24,7 +24,7 @@
 
   const onBack = (event: MouseEvent) => {
     event.preventDefault()
-    router.push('/app')
+    router.push('/console')
   }
 
   const onDocs = (event: MouseEvent) => {
@@ -37,7 +37,7 @@
 
 <template>
   <TopBarAuth
-    home-href="/app"
+    home-href="/console"
     @docs="onDocs"
   />
   <div

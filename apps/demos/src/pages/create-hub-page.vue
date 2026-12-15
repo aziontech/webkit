@@ -20,11 +20,11 @@
 <template>
   <CreateHub
     class="*:max-h-(--demo-viewport-height)"
-    home-href="/app"
+    home-href="/console"
     :accounts="accounts"
-    @back="router.push('/app')"
+    @back="router.push('/console')"
     @connect="accounts = sampleAccounts"
-    @import="(_event, repository) => router.push(`/app/create/import/${repository.name}`)"
+    @import="(_event, repository) => router.push(`/console/create/import/${repository.name}`)"
     @upload="(_event, files) => onUpload(files)"
   />
 </template>

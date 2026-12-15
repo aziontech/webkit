@@ -79,7 +79,7 @@
     :checking-domain="checkingDomain"
     :domain-availability="domainAvailability"
     @retry="refresh()"
-    @create-project="router.push('/app/create')"
+    @create-project="router.push('/console/create')"
     @check-domain="onCheckDomain"
     @register-domain="(_event, name) => toast.info(`Registering ${name} is not part of this mock.`)"
   />

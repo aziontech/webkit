@@ -32,9 +32,12 @@ test('copyDemos leaves dist alone when the demos were not built', (t) => {
 
 test('a block page links to the first demo route that uses the block', () => {
   const { blocks } = buildIndex()
-  assert.equal(blocks.find((block) => block.id === 'view/view-table')?.demo, '/demos/app/resources')
+  assert.equal(
+    blocks.find((block) => block.id === 'view/view-table')?.demo,
+    '/demos/console/resources'
+  )
   assert.equal(
     blocks.find((block) => block.id === 'edit/edit-delete-dialog')?.demo,
-    '/demos/app/resources/1020655/delete'
+    '/demos/console/resources/1020655/delete'
   )
 })

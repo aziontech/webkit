@@ -13,7 +13,7 @@
     _event: Event,
     { value, domain }: { value: DropdownMenuItemValue; domain: DomainsCardDomain }
   ) => {
-    if (value === 'edit') router.push('/app/workloads/storefront')
+    if (value === 'edit') router.push('/console/workloads/storefront')
     if (value === 'delete') {
       removeDomain(domain.id)
       toast.success(`${domain.domain} removed.`, { closable: true })
@@ -31,7 +31,7 @@
       <section class="layout-section-start pb-(--layout-section-gap)">
         <DetailDomainsCard
           :domains="domains"
-          @create="router.push('/app/domains/create')"
+          @create="router.push('/console/domains/create')"
           @row-action="onRowAction"
         />
       </section>

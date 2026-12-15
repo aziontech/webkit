@@ -11,8 +11,8 @@
   import { useInAppLinks } from '../lib/in-app-links'
 
   const METHOD_ROUTES: Record<string, string> = {
-    import: '/app/create',
-    create: '/app/resources/new'
+    import: '/console/create',
+    create: '/console/resources/new'
   }
 
   const router = useRouter()
@@ -22,11 +22,11 @@
   useInAppLinks()
 
   const promos: FirstUsePromo[] = samplePromos.map((promo) =>
-    promo.id === 'agent' ? { ...promo, href: '/app/assistant' } : promo
+    promo.id === 'agent' ? { ...promo, href: '/console/assistant' } : promo
   )
 
   const onSelect = (_event: MouseEvent, method: FirstUseMethod) =>
-    router.push(METHOD_ROUTES[method.id] ?? '/app/create')
+    router.push(METHOD_ROUTES[method.id] ?? '/console/create')
 
   onMounted(() => {
     loadTimer = setTimeout(() => {

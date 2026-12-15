@@ -2,7 +2,7 @@ import type { ConsoleLayoutNavGroup, ConsoleLayoutNavItem } from '@aziontech/ui/
 
 import { sampleNavigation } from '../blocks/shell-console.sample'
 
-const appHref = (href: string) => (href === '/' ? '/app' : `/app${href}`)
+const appHref = (href: string) => (href === '/' ? '/console' : `/console${href}`)
 
 const DEMO_ITEMS: Record<string, ConsoleLayoutNavItem[]> = {
   overview: [{ id: 'copilot', label: 'Agent', icon: 'az az-ask-azion', href: '/assistant' }],
@@ -110,9 +110,9 @@ export const navigation: ConsoleLayoutNavGroup[] = [
 ]
 
 export const ACCOUNT_ROUTES = {
-  profile: '/app/profile',
-  settings: '/app/settings',
-  'api-keys': '/app/settings/credentials',
-  upgrade: '/app/onboarding/plan',
-  logout: '/app/auth/sign-in'
+  profile: '/console/profile',
+  settings: '/console/settings',
+  'api-keys': '/console/settings/credentials',
+  upgrade: '/console/onboarding/plan',
+  logout: '/console/auth/sign-in'
 } as const

@@ -22,7 +22,7 @@
   }
 
   const onSelect = (_event: MouseEvent, template: TemplateBrowserTemplate) =>
-    router.push(`/app/create/templates/${hubTemplate(template.id)}`)
+    router.push(`/console/create/templates/${hubTemplate(template.id)}`)
 </script>
 
 <template>

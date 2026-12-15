@@ -52,7 +52,7 @@
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Home', href: '/app' },
+    { label: 'Home', href: '/console' },
     {
       label:
         project.value?.name ??
@@ -74,7 +74,7 @@
   <ResourceNotFound
     v-else
     :name="String(route.params.id)"
-    resources-href="/app/resources"
+    resources-href="/console/resources"
     :show-breadcrumb="false"
   />
 </template>

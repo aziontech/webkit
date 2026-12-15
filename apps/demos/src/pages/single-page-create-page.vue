@@ -36,7 +36,7 @@
       const resource = createResource(values)
       saving.value = false
       toast.success(`${resource.name} created.`, { closable: true })
-      router.push(`/app/resources/${resource.id}`)
+      router.push(`/console/resources/${resource.id}`)
     }, 600)
   }
 </script>
@@ -46,10 +46,10 @@
     class="max-h-(--demo-viewport-height)"
     :loading="saving"
     :labels="LABELS"
-    home-href="/app/resources"
-    list-href="/app/resources"
+    home-href="/console/resources"
+    list-href="/console/resources"
     @submit="onSubmit"
-    @cancel="router.push('/app/resources')"
-    @account="router.push('/app/settings')"
+    @cancel="router.push('/console/resources')"
+    @account="router.push('/console/settings')"
   />
 </template>

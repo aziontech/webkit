@@ -36,8 +36,8 @@ test('the demos app is its own single-page app, so a link into it loads the page
   for (const href of [
     '/demos',
     '/demos/',
-    '/demos/app',
-    '/demos/app/create#import',
+    '/demos/console',
+    '/demos/console/create#import',
     '/demos/site?x=1'
   ]) {
     assert.equal(isClientRoute(href), false, href)

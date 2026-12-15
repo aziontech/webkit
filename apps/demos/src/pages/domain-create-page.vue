@@ -21,7 +21,7 @@
       addDomain(values.domain)
       saving.value = false
       toast.success(`${values.domain} added.`, { closable: true })
-      router.push('/app/domains')
+      router.push('/console/domains')
     }, 600)
   }
 </script>
@@ -31,10 +31,10 @@
     class="max-h-(--demo-viewport-height)"
     :loading="saving"
     :labels="LABELS"
-    home-href="/app"
-    list-href="/app/domains"
+    home-href="/console"
+    list-href="/console/domains"
     @submit="onSubmit"
-    @cancel="router.push('/app/domains')"
-    @account="router.push('/app/profile')"
+    @cancel="router.push('/console/domains')"
+    @account="router.push('/console/profile')"
   />
 </template>

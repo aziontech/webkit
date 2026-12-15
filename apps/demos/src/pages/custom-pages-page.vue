@@ -38,7 +38,7 @@
     _event: Event,
     { value, customPage }: { value: unknown; customPage: ViewCustomPagesRecord }
   ) => {
-    if (value === 'edit') router.push(`/app/custom-pages/${customPage.id}`)
+    if (value === 'edit') router.push(`/console/custom-pages/${customPage.id}`)
     if (value === 'duplicate') clone(customPage)
   }
 
@@ -58,7 +58,7 @@
     :custom-pages="customPages"
     :loading="loading"
     :deleting="deleting"
-    @create="router.push('/app/custom-pages/new')"
+    @create="router.push('/console/custom-pages/new')"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

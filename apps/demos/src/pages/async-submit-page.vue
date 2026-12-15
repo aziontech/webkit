@@ -19,10 +19,10 @@
   const resource = computed(() => findResource(route.params.id))
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/app/resources' },
+    { label: 'Resources', href: '/console/resources' },
     ...(resource.value
       ? [
-          { label: resource.value.name, href: `/app/resources/${resource.value.id}` },
+          { label: resource.value.name, href: `/console/resources/${resource.value.id}` },
           { label: 'Deploy' }
         ]
       : [{ label: 'Not found' }])
@@ -70,12 +70,12 @@
     @deploy="deploy"
     @redeploy="deploy"
     @edit="deployRun.edit"
-    @open-service="router.push(`/app/resources/${resource?.id}`)"
+    @open-service="router.push(`/console/resources/${resource?.id}`)"
   />
   <ResourceNotFound
     v-else
     :name="String(route.params.id)"
-    resources-href="/app/resources"
+    resources-href="/console/resources"
     :show-breadcrumb="false"
   />
 </template>

@@ -22,15 +22,15 @@
 
   const onCreate = (event: MouseEvent) => {
     event.preventDefault()
-    router.push('/app/resources/new')
+    router.push('/console/resources/new')
   }
 
   const onRowAction = (
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
   ) => {
-    if (value === 'view') router.push(`/app/resources/${resource.id}`)
-    if (value === 'deploy') router.push(`/app/resources/${resource.id}/deploy`)
+    if (value === 'view') router.push(`/console/resources/${resource.id}`)
+    if (value === 'deploy') router.push(`/console/resources/${resource.id}/deploy`)
   }
 
   const onDelete = (_event: Event, resource: TableViewResource) => {
@@ -45,7 +45,7 @@
     title="Workloads"
     description="The workloads that serve your domains, and where each one stands."
     :noun="NOUN"
-    base-path="/app/resources"
+    base-path="/console/resources"
     :loading="loading"
     :labels="LABELS"
     @create="onCreate"

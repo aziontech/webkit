@@ -48,7 +48,7 @@
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Tickets', href: '/app/support' },
+    { label: 'Tickets', href: '/console/support' },
     { label: record.value ? `#${record.value.id}` : 'Not found' }
   ])
 
@@ -70,7 +70,7 @@
 
   const onOpenCustomer = () => {
     const customer = record.value && customerOf(record.value)
-    if (customer) router.push(`/app/support/customers/${customer.id}`)
+    if (customer) router.push(`/console/support/customers/${customer.id}`)
   }
 
   const onAction = async (_event: Event, action: DetailTicketAction) => {
@@ -79,7 +79,7 @@
     if (action === 'copy-link') {
       if (
         await copyText(
-          new URL(router.resolve(`/app/support/tickets/${id}`).href, globalThis.location.origin)
+          new URL(router.resolve(`/console/support/tickets/${id}`).href, globalThis.location.origin)
             .href
         )
       )
@@ -119,7 +119,7 @@
       action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} deleted.`,
       { closable: true }
     )
-    router.push('/app/support')
+    router.push('/console/support')
   }
 
   const onMerge = () =>
@@ -159,7 +159,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/support"
+        href="/console/support"
       />
     </template>
   </StateErrorPage>

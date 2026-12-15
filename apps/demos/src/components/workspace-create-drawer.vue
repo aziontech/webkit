@@ -147,7 +147,7 @@
       if (form.switchTo) {
         switchWorkspace(workspace.id)
         toast.success(`${workspace.name} created. You are now working in it.`, { closable: true })
-        router.push('/app')
+        router.push('/console')
         return
       }
       toast.success(`${workspace.name} created.`, { closable: true })

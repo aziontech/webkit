@@ -36,7 +36,7 @@
       removeTeam(id.value)
       deleting.value = false
       toast.success(`Team "${name}" deleted.`, { closable: true })
-      router.push('/app/settings/teams')
+      router.push('/console/settings/teams')
     }, 700)
   }
 </script>
@@ -67,7 +67,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/settings/teams"
+        href="/console/settings/teams"
       />
     </template>
   </StateErrorPage>

@@ -46,7 +46,7 @@
   })
 
   const isWorkload = computed(() => route.name === 'workload-detail')
-  const listHref = computed(() => (isWorkload.value ? '/app/workloads' : '/app/resources'))
+  const listHref = computed(() => (isWorkload.value ? '/console/workloads' : '/console/resources'))
 
   const breadcrumb = computed(() => [
     { label: isWorkload.value ? 'Workloads' : 'Resources', href: listHref.value },
@@ -56,7 +56,7 @@
   const openSettings = (replace = false) => {
     if (!record.value) return
     const { id } = ensureResource(record.value)
-    const to = `/app/resources/${id}/edit`
+    const to = `/console/resources/${id}/edit`
     void (replace ? router.replace(to) : router.push(to))
   }
 

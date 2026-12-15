@@ -68,7 +68,7 @@ export const resources = ref<Resource[]>([
 
 const SEEDED_IDS = new Set(resources.value.map((item) => item.id))
 
-const RESOURCE_PATH = /^\/app\/(resources|workloads)\/([^/?#]+)(.*)$/
+const RESOURCE_PATH = /^\/console\/(resources|workloads)\/([^/?#]+)(.*)$/
 
 let nextId = 1030000
 
@@ -83,7 +83,7 @@ export function liveResourcePath(url: string): string {
   const [, segment, id, rest] = match
   if (!SEEDED_IDS.has(id) || findResource(id)) return url
   const first = resources.value[0]
-  return first ? `/app/${segment}/${first.id}${rest}` : `/app/${segment}`
+  return first ? `/console/${segment}/${first.id}${rest}` : `/console/${segment}`
 }
 
 export interface Service {

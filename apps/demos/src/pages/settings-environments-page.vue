@@ -22,7 +22,7 @@
   const saving = ref(false)
   const deleting = ref(false)
   const deleteOpen = ref(false)
-  const workloadHref = `/app/workloads/${sampleEnvironment.service.id}`
+  const workloadHref = `/console/workloads/${sampleEnvironment.service.id}`
 
   const onSave = (_event: Event, values: EnvironmentSettings) => {
     saving.value = true
@@ -47,7 +47,7 @@
     _event: MouseEvent | KeyboardEvent,
     deployment: EnvironmentDeployment
   ) => {
-    router.push(`/app/deployments/${deployment.id}`)
+    router.push(`/console/deployments/${deployment.id}`)
   }
 </script>
 

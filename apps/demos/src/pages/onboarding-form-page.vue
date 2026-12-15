@@ -8,7 +8,7 @@
     type OnboardingFormValues
   } from '../blocks/account-onboarding-form.vue'
 
-  const STEPS = ['/app/onboarding', '/app/onboarding/plan', '/app/onboarding/profile']
+  const STEPS = ['/console/onboarding', '/console/onboarding/plan', '/console/onboarding/profile']
   const STEP_DRAFTS: OnboardingFormDraft[] = [
     {},
     { fullName: 'Jane Doe', organizationName: 'Acme Inc.' },
@@ -32,7 +32,7 @@
     setTimeout(() => {
       creating.value = false
       toast.success(`${values.organizationName} created.`, { closable: true })
-      router.push('/app/resources')
+      router.push('/console/resources')
     }, 900)
   }
 </script>
@@ -44,6 +44,6 @@
     :default-values="defaultValues"
     :loading="creating"
     @submit="onSubmit"
-    @cancel="router.push('/app/onboarding')"
+    @cancel="router.push('/console/onboarding')"
   />
 </template>

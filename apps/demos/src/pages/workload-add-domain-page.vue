@@ -11,7 +11,7 @@
   const saving = ref(false)
 
   watch(open, (isOpen) => {
-    if (!isOpen && route.name === 'workload-add-domain') router.push('/app/workloads')
+    if (!isOpen && route.name === 'workload-add-domain') router.push('/console/workloads')
   })
 
   onMounted(() => {

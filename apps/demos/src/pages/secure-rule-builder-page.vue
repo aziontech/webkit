@@ -7,7 +7,7 @@
   import RuleBuilder, { type RuleBuilderRule } from '../blocks/edit-rule-builder.vue'
   import { sampleApplicationRules } from '../blocks/view-rule-list.sample'
 
-  const RULES_PATH = '/app/secure/rules'
+  const RULES_PATH = '/console/secure/rules'
   const BUILDER_ROUTES = ['secure-rule-create', 'secure-rule-edit']
 
   const route = useRoute()

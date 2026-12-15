@@ -79,7 +79,7 @@
     const workspace = switchWorkspace(row.id)
     if (!workspace) return
     toast.success(`Switched to ${workspace.name}.`)
-    router.push('/app')
+    router.push('/console')
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: AccountHierarchyResource) => {
@@ -96,7 +96,7 @@
       openWorkspaceCreate(row.id)
       return
     }
-    router.push('/app/settings/organization')
+    router.push('/console/settings/organization')
   }
 
   const go = (event: MouseEvent, path: string) => {
@@ -181,8 +181,8 @@
               label="Manage resources"
               variant="ghost"
               size="medium"
-              href="/app/settings/organization"
-              @click="(event: MouseEvent) => go(event, '/app/settings/organization')"
+              href="/console/settings/organization"
+              @click="(event: MouseEvent) => go(event, '/console/settings/organization')"
             />
             <Button
               label="New group"

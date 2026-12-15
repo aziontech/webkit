@@ -2829,19 +2829,19 @@
     "/frame/example/upload-progress/default @phone-rtl": [
       "unisolated-value|span \"00%\""
     ],
-    "demos/app/assistant @desktop": [
+    "demos/console/assistant @desktop": [
       "truncated-label|button \"BugWhy does storefront return 502 errors\"",
       "truncated-label|button \"Migrate acme-store to the new runtimefea\""
     ],
-    "demos/app/assistant @phone": [
+    "demos/console/assistant @phone": [
       "tap-target-touch|button[data-testid=\"prompt-input-model-picker__compact\"] \"Model: Azion Auto, Medium\"",
       "tap-target-touch|textarea[data-testid=\"prompt-input__textarea\"] \"Prompt\""
     ],
-    "demos/app/onboarding @phone": [
+    "demos/console/onboarding @phone": [
       "control-covers-text|button[data-testid=\"button\"] \"Cancel\"",
       "control-covers-text|button[data-testid=\"button\"] \"Next\""
     ],
-    "demos/app/profile @desktop": [
+    "demos/console/profile @desktop": [
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Apr 9, 2026\"",
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 18, 2026\"",
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 3, 2026\"",
@@ -3220,7 +3220,7 @@
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Functions\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Security\""
     ],
-    "demos/app/profile @phone": [
+    "demos/console/profile @phone": [
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Apr 9, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 18, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 3, 2026\"",
@@ -3580,7 +3580,7 @@
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"No contributions on Sep 30, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"No contributions on Sep 7, 2026\""
     ],
-    "demos/app/resources @desktop": [
+    "demos/console/resources @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
@@ -3612,28 +3612,28 @@
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 7 domains\"",
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 70 domains\""
     ],
-    "demos/app/resources @phone": [
+    "demos/console/resources @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
-    "demos/app/resources/1020655 @desktop": [
+    "demos/console/resources/1020655 @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target|button[data-testid=\"button\"] \"Connect Git repository\""
     ],
-    "demos/app/resources/1020655 @phone": [
+    "demos/console/resources/1020655 @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \""
     ],
-    "demos/app/resources/new @desktop": [
+    "demos/console/resources/new @desktop": [
       "tap-target|button[data-testid=\"settings-group__trigger\"] \"Advanced\""
     ],
-    "demos/app/settings/api-keys @desktop": [
+    "demos/console/settings/api-keys @desktop": [
       "tap-target|input[data-testid=\"password-input\"] \"API key\""
     ],
-    "demos/app/settings/api-keys @phone": [
+    "demos/console/settings/api-keys @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API key\""
     ],
-    "demos/app/workloads/storefront @phone-rtl": [
+    "demos/console/workloads/storefront @phone-rtl": [
       "unisolated-value|dd \"00%\""
     ],
     "/foundations/visual-language @desktop": [

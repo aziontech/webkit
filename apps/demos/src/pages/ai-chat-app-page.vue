@@ -13,13 +13,13 @@
   const activeKey = computed<string | null>({
     get: () => (route.params.chatId as string | undefined) ?? null,
     set: (id) => {
-      router.push(id ? `/app/chat/c/${id}` : '/app/chat')
+      router.push(id ? `/console/chat/c/${id}` : '/console/chat')
     }
   })
 
   const ACCOUNT_ROUTES: Record<string, string> = {
-    settings: '/app/settings',
-    logout: '/app/onboarding'
+    settings: '/console/settings',
+    logout: '/console/onboarding'
   }
 
   function onAccountSelect(_event: MouseEvent | KeyboardEvent, value: string) {
@@ -35,7 +35,7 @@
     :projects="copilotProjects"
     :now="sampleAgentHistoryNow"
     class="max-h-(--demo-viewport-height)"
-    @new-chat="router.push('/app/chat')"
+    @new-chat="router.push('/console/chat')"
     @account-select="onAccountSelect"
   >
     <AiChatPage />

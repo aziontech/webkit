@@ -48,16 +48,16 @@
   )
 
   const CONSOLE_PAGES = [
-    { label: 'Resources', icon: 'az az-box', href: '/app/resources' },
-    { label: 'Profile', icon: 'az az-user', href: '/app/profile' },
-    { label: 'Account settings', icon: 'az az-settings', href: '/app/settings' }
+    { label: 'Resources', icon: 'az az-box', href: '/console/resources' },
+    { label: 'Profile', icon: 'az az-user', href: '/console/profile' },
+    { label: 'Account settings', icon: 'az az-settings', href: '/console/settings' }
   ]
 
   const CREATE_ITEMS: ShellConsoleCreateItem[] = [
-    { value: 'resource', label: 'Resource', href: '/app/resources/new' },
-    { value: 'project', label: 'Project', href: '/app/create' },
-    { value: 'workload', label: 'Workload', href: '/app/workloads/new' },
-    { value: 'ticket', label: 'Ticket', href: '/app/support/tickets/new' }
+    { value: 'resource', label: 'Resource', href: '/console/resources/new' },
+    { value: 'project', label: 'Project', href: '/console/create' },
+    { value: 'workload', label: 'Workload', href: '/console/workloads/new' },
+    { value: 'ticket', label: 'Ticket', href: '/console/support/tickets/new' }
   ]
 
   const route = useRoute()
@@ -105,7 +105,7 @@
   const activeChat = computed<string | null>({
     get: () => (route.params.chatId as string | undefined) ?? null,
     set: (id) => {
-      router.push(id ? `/app/assistant/c/${id}` : '/app/assistant')
+      router.push(id ? `/console/assistant/c/${id}` : '/console/assistant')
     }
   })
 
@@ -132,7 +132,7 @@
     const workspace = switchWorkspace(id)
     if (!target || !workspace) return
     toast.success(`Switched to ${target.name}.`)
-    router.push('/app')
+    router.push('/console')
   }
 
   const mounted = reactive({ switch: false, organization: false, group: false, workspace: false })
@@ -155,7 +155,7 @@
     if (key === 'shortcuts') settings.shortcuts = !settings.shortcuts
     if (key === 'upgrade') router.push(ACCOUNT_ROUTES.upgrade)
     if (key === 'switch-account') workspaceSwitchOpen.value = true
-    if (key === 'manage-resources') router.push('/app/settings/organization')
+    if (key === 'manage-resources') router.push('/console/settings/organization')
     if (key === 'create-organization') openOrganizationCreate()
     if (key === 'create-workspace') openWorkspaceCreate(currentOrganization.value?.id ?? '')
     if (key.startsWith('organization:')) onSwitch(key.slice('organization:'.length))
@@ -164,10 +164,10 @@
   const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     const [scope, ...rest] = String(value).split(':')
     const id = rest.join(':')
-    if (scope === 'recent') router.push(`/app/resources/${id}`)
-    if (scope === 'chat') router.push(`/app/assistant/c/${id}`)
+    if (scope === 'recent') router.push(`/console/resources/${id}`)
+    if (scope === 'chat') router.push(`/console/assistant/c/${id}`)
     if (scope === 'page') router.push(id)
-    if (value === 'action:create') router.push('/app/resources/new')
+    if (value === 'action:create') router.push('/console/resources/new')
   }
 </script>
 
@@ -180,8 +180,8 @@
     :account="shellAccount"
     :recents="recents"
     :create-items="CREATE_ITEMS"
-    create-href="/app/resources/new"
-    agent-href="/app/assistant"
+    create-href="/console/resources/new"
+    agent-href="/console/assistant"
     :account-items="accountItems"
     docs-href="https://example.com/docs"
     :hierarchy="switchAccounts"
@@ -199,7 +199,7 @@
         v-model:items="copilotChats"
         v-model:projects="copilotProjects"
         v-model:open-keys="copilotOpenKeys"
-        @create="router.push('/app/assistant')"
+        @create="router.push('/console/assistant')"
       />
     </template>
 

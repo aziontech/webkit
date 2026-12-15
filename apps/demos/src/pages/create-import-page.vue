@@ -38,7 +38,7 @@
     setTimeout(() => {
       importing.value = false
       toast.success(`${label} imported.`, { closable: true })
-      router.push('/app/workloads')
+      router.push('/console/workloads')
     }, 700)
   }
 

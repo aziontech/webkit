@@ -25,7 +25,7 @@
   }
 
   const onOpen = (_event: Event, row: Deployment) => {
-    router.push(`/app/deployments/${row.id}`)
+    router.push(`/console/deployments/${row.id}`)
   }
 </script>
 

@@ -7,5 +7,5 @@
 </script>
 
 <template>
-  <AccountUsage @change-plan="router.push('/app/settings/billing')" />
+  <AccountUsage @change-plan="router.push('/console/settings/billing')" />
 </template>

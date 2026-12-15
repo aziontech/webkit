@@ -10,7 +10,7 @@ import { openGroupCreate, openWorkspaceCreate } from '../lib/workspaces'
 const RESOURCES = 'Resources'
 const SUPPORT = 'Support'
 const ACCOUNT_SETTINGS = 'Account settings'
-const FIRST_RESOURCE = '/app/resources/1020655'
+const FIRST_RESOURCE = '/console/resources/1020655'
 
 const CONSOLE_SEGMENTS = [
   'access-lists',
@@ -58,7 +58,7 @@ const CONSOLE_SEGMENTS = [
 
 const shortPath = (segment: string): RouteRecordRaw => ({
   path: `/${segment}/:rest(.*)*`,
-  redirect: (to) => ({ path: `/app${to.path}`, query: to.query, hash: to.hash })
+  redirect: (to) => ({ path: `/console${to.path}`, query: to.query, hash: to.hash })
 })
 
 const consoleShell = () => import('../pages/console-shell-page.vue')
@@ -150,8 +150,8 @@ const functionCrumbs = (label: string) => (route: RouteLocationNormalized) => {
   const name = String(route.params.name ?? '')
   return [
     { label: 'Build' },
-    { label: 'Functions', href: '/app/functions' },
-    { label: name, href: `/app/functions/${name}` },
+    { label: 'Functions', href: '/console/functions' },
+    { label: name, href: `/console/functions/${name}` },
     { label }
   ]
 }
@@ -159,8 +159,8 @@ const functionCrumbs = (label: string) => (route: RouteLocationNormalized) => {
 const workloadCrumbs = (label: string) => (route: RouteLocationNormalized) => {
   const id = String(route.params.id ?? '')
   return [
-    { label: 'Workloads', href: '/app/workloads' },
-    { label: findResource(id)?.name ?? id, href: `/app/workloads/${id}` },
+    { label: 'Workloads', href: '/console/workloads' },
+    { label: findResource(id)?.name ?? id, href: `/console/workloads/${id}` },
     { label }
   ]
 }
@@ -170,125 +170,125 @@ const domainTitle = (route: RouteLocationNormalized) =>
 
 const domainCrumbs = (route: RouteLocationNormalized) => [
   { label: 'Build' },
-  { label: 'Domains', href: '/app/domains' },
+  { label: 'Domains', href: '/console/domains' },
   { label: findDomain(String(route.params.id ?? ''))?.domain ?? 'Not found' }
 ]
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/app/onboarding',
+    path: '/console/onboarding',
     name: 'onboarding',
     component: () => import('../pages/onboarding-form-page.vue'),
     meta: { shell: 'focused', title: 'Welcome' }
   },
   {
-    path: '/app/onboarding/plan',
+    path: '/console/onboarding/plan',
     name: 'onboarding-plan',
     component: () => import('../pages/onboarding-form-page.vue'),
     meta: { shell: 'focused', title: 'Choose a plan' }
   },
   {
-    path: '/app/onboarding/profile',
+    path: '/console/onboarding/profile',
     name: 'onboarding-profile',
     component: () => import('../pages/onboarding-form-page.vue'),
     meta: { shell: 'focused', title: 'Your profile' }
   },
   {
-    path: '/app/settings/teams/new',
+    path: '/console/settings/teams/new',
     name: 'settings-team-create',
     component: () => import('../pages/settings-team-create-page.vue'),
     meta: { shell: 'focused', title: `Create team - ${ACCOUNT_SETTINGS}` }
   },
   {
-    path: '/app/settings/teams/:id',
+    path: '/console/settings/teams/:id',
     name: 'settings-team',
     component: () => import('../pages/settings-team-page.vue'),
     meta: {
       shell: 'focused',
       title: teamTitle,
       indexTitle: `Team details - ${ACCOUNT_SETTINGS}`,
-      example: '/app/settings/teams/team-2'
+      example: '/console/settings/teams/team-2'
     }
   },
-  { path: '/app/resources/create', redirect: '/app/resources/new' },
+  { path: '/console/resources/create', redirect: '/console/resources/new' },
   {
-    path: '/app/resources/new',
+    path: '/console/resources/new',
     name: 'resource-create',
     component: () => import('../pages/single-page-create-page.vue'),
     meta: { shell: 'focused', title: `Create resource - ${RESOURCES}` }
   },
   {
-    path: '/app/support/tickets/new',
+    path: '/console/support/tickets/new',
     name: 'support-ticket-create',
     component: () => import('../pages/support-create-ticket-page.vue'),
     meta: { shell: 'focused', title: `Create ticket - ${SUPPORT}` }
   },
   {
-    path: '/app/domains/create',
+    path: '/console/domains/create',
     name: 'domain-create',
     component: () => import('../pages/domain-create-page.vue'),
     meta: { shell: 'focused', title: 'Create domain - Domains' }
   },
   {
-    path: '/app/create',
+    path: '/console/create',
     name: 'create',
     component: () => import('../pages/create-hub-page.vue'),
     meta: { shell: 'focused', title: 'Creation Center' }
   },
   {
-    path: '/app/create/templates/:slug',
+    path: '/console/create/templates/:slug',
     name: 'create-template',
     component: createTemplatePage,
     meta: {
       shell: 'focused',
       title: templateTitle,
       indexTitle: 'Start from a template - Creation Center',
-      example: '/app/create/templates/nuxt-ecommerce'
+      example: '/console/create/templates/nuxt-ecommerce'
     }
   },
   {
-    path: '/app/create/import/:repository',
+    path: '/console/create/import/:repository',
     name: 'create-import',
     component: createTemplatePage,
     meta: {
       shell: 'focused',
       title: templateTitle,
       indexTitle: 'Import a repository - Creation Center',
-      example: '/app/create/import/docs-site'
+      example: '/console/create/import/docs-site'
     }
   },
   {
-    path: '/app/real-time-purge',
+    path: '/console/real-time-purge',
     name: 'real-time-purge',
     component: () => import('../pages/real-time-purge-page.vue'),
     meta: { shell: 'focused', title: 'Create purge - Real-Time Purge' }
   },
   {
-    path: '/app/create/success',
+    path: '/console/create/success',
     name: 'create-success',
     component: () => import('../pages/create-success-page.vue'),
     meta: { shell: 'focused', title: 'Deployed - Creation Center' }
   },
   {
-    path: '/app/network-lists/new',
+    path: '/console/network-lists/new',
     name: 'network-list-create',
     component: () => import('../pages/access-list-create-page.vue'),
     meta: { shell: 'focused', title: 'Create access list - Network Lists' }
   },
   {
-    path: '/app/states/edge-error',
+    path: '/console/states/edge-error',
     name: 'state-edge-error',
     component: () => import('../pages/edge-error-state-page.vue'),
     meta: { shell: 'focused', title: 'Edge error - States' }
   },
   {
-    path: '/app/chat',
+    path: '/console/chat',
     name: 'chat',
     component: () => import('../pages/ai-chat-app-page.vue'),
     meta: { shell: 'focused', title: 'Chat' }
   },
   {
-    path: '/app/chat/c/:chatId',
+    path: '/console/chat/c/:chatId',
     name: 'chat-thread',
     component: () => import('../pages/ai-chat-app-page.vue'),
     meta: {
@@ -300,11 +300,11 @@ const routes: RouteRecordRaw[] = [
         return `${chat?.title ?? 'Conversation'} - Chat`
       },
       indexTitle: 'Conversation - Chat',
-      example: '/app/chat/c/h1'
+      example: '/console/chat/c/h1'
     }
   },
   {
-    path: '/app',
+    path: '/console',
     component: consoleShell,
     children: [
       {
@@ -400,7 +400,7 @@ const routes: RouteRecordRaw[] = [
           shell: 'copilot',
           title: 'Agent',
           indexTitle: 'Agent conversation',
-          example: '/app/assistant/c/h1'
+          example: '/console/assistant/c/h1'
         }
       },
       {
@@ -517,8 +517,8 @@ const routes: RouteRecordRaw[] = [
           breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Usage' }]
         }
       },
-      { path: 'settings/api-keys', redirect: '/app/settings/credentials' },
-      { path: 'settings/invoices', redirect: '/app/settings/billing' },
+      { path: 'settings/api-keys', redirect: '/console/settings/credentials' },
+      { path: 'settings/invoices', redirect: '/console/settings/billing' },
       {
         path: 'support',
         name: 'support',
@@ -535,7 +535,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: ticketTitle,
           indexTitle: `Ticket details - ${SUPPORT}`,
-          example: '/app/support/tickets/4812'
+          example: '/console/support/tickets/4812'
         }
       },
       {
@@ -545,7 +545,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: customerTitle,
           indexTitle: `Customer details - ${SUPPORT}`,
-          example: '/app/support/customers/cus_1042'
+          example: '/console/support/customers/cus_1042'
         }
       },
       {
@@ -595,7 +595,7 @@ const routes: RouteRecordRaw[] = [
             return [findRevocationList(id)?.name ?? id, 'Certificate Manager'].join(' - ')
           },
           indexTitle: 'Revocation list details - Certificate Manager',
-          example: '/app/certificate-revocation-lists/7120351',
+          example: '/console/certificate-revocation-lists/7120351',
           activeKey: 'certificate-manager'
         }
       },
@@ -616,7 +616,7 @@ const routes: RouteRecordRaw[] = [
           title: (route: RouteLocationNormalized) =>
             [String(route.params.bucket ?? ''), 'Object Storage'].filter(Boolean).join(' - '),
           indexTitle: 'Bucket details - Object Storage',
-          example: '/app/object-storage/web-app-assets'
+          example: '/console/object-storage/web-app-assets'
         }
       },
       {
@@ -661,7 +661,7 @@ const routes: RouteRecordRaw[] = [
           breadcrumbs: [{ label: 'Observe' }, { label: 'Real-Time Events' }]
         }
       },
-      { path: 'projects', redirect: '/app/resources' },
+      { path: 'projects', redirect: '/console/resources' },
       {
         path: 'projects/:id',
         name: 'project',
@@ -669,7 +669,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: projectTitle,
           indexTitle: 'Project details - Projects',
-          example: '/app/projects/4410203040'
+          example: '/console/projects/4410203040'
         }
       },
       {
@@ -685,7 +685,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: workloadTitle,
           indexTitle: 'Workload details - Workloads',
-          example: '/app/workloads/1020655'
+          example: '/console/workloads/1020655'
         }
       },
       {
@@ -708,10 +708,10 @@ const routes: RouteRecordRaw[] = [
           title: (route) => `${String(route.params.id ?? '')} - Deployments`,
           indexTitle: 'Deployment details - Deployments',
           breadcrumbs: [
-            { label: 'Deployments', href: '/app/deployments' },
+            { label: 'Deployments', href: '/console/deployments' },
             { label: 'Deployment' }
           ],
-          example: '/app/deployments/1048207'
+          example: '/console/deployments/1048207'
         }
       },
       {
@@ -732,10 +732,10 @@ const routes: RouteRecordRaw[] = [
           indexTitle: 'Application details - Applications',
           breadcrumbs: [
             { label: 'Build' },
-            { label: 'Applications', href: '/app/applications' },
+            { label: 'Applications', href: '/console/applications' },
             { label: 'Application' }
           ],
-          example: '/app/applications/app-01'
+          example: '/console/applications/app-01'
         }
       },
       {
@@ -764,7 +764,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Create connector - Connectors',
           breadcrumbs: [
             { label: 'Build' },
-            { label: 'Connectors', href: '/app/connectors' },
+            { label: 'Connectors', href: '/console/connectors' },
             { label: 'Create connector' }
           ]
         }
@@ -778,10 +778,10 @@ const routes: RouteRecordRaw[] = [
           indexTitle: 'Connector details - Connectors',
           breadcrumbs: [
             { label: 'Build' },
-            { label: 'Connectors', href: '/app/connectors' },
+            { label: 'Connectors', href: '/console/connectors' },
             { label: 'Settings' }
           ],
-          example: '/app/connectors/1742108'
+          example: '/console/connectors/1742108'
         }
       },
       {
@@ -801,7 +801,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Create custom page - Custom Pages',
           breadcrumbs: [
             { label: 'Build' },
-            { label: 'Custom Pages', href: '/app/custom-pages' },
+            { label: 'Custom Pages', href: '/console/custom-pages' },
             { label: 'Create custom page' }
           ]
         }
@@ -815,10 +815,10 @@ const routes: RouteRecordRaw[] = [
           indexTitle: 'Custom page details - Custom Pages',
           breadcrumbs: [
             { label: 'Build' },
-            { label: 'Custom Pages', href: '/app/custom-pages' },
+            { label: 'Custom Pages', href: '/console/custom-pages' },
             { label: 'Settings' }
           ],
-          example: '/app/custom-pages/30418'
+          example: '/console/custom-pages/30418'
         }
       },
       {
@@ -835,10 +835,10 @@ const routes: RouteRecordRaw[] = [
           title: productTitle('Marketplace', (id) => findSolution(id)?.name),
           indexTitle: 'Solution details - Marketplace',
           breadcrumbs: [
-            { label: 'Marketplace', href: '/app/marketplace' },
+            { label: 'Marketplace', href: '/console/marketplace' },
             { label: 'Integration' }
           ],
-          example: '/app/marketplace/waiting-room'
+          example: '/console/marketplace/waiting-room'
         }
       },
       {
@@ -851,8 +851,11 @@ const routes: RouteRecordRaw[] = [
             return name ? `Configure ${name}` : undefined
           }),
           indexTitle: 'Configure a solution - Marketplace',
-          breadcrumbs: [{ label: 'Marketplace', href: '/app/marketplace' }, { label: 'Configure' }],
-          example: '/app/marketplace/waiting-room/configure'
+          breadcrumbs: [
+            { label: 'Marketplace', href: '/console/marketplace' },
+            { label: 'Configure' }
+          ],
+          example: '/console/marketplace/waiting-room/configure'
         }
       },
       {
@@ -862,10 +865,10 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: networkListTitle,
           indexTitle: 'Network list details - Network Lists',
-          example: '/app/network-lists/7412'
+          example: '/console/network-lists/7412'
         }
       },
-      { path: 'services', redirect: '/app/services/1020655' },
+      { path: 'services', redirect: '/console/services/1020655' },
       {
         path: 'services/:id',
         name: 'service',
@@ -873,7 +876,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: serviceTitle,
           indexTitle: 'Service details - Services',
-          example: '/app/services/1020655'
+          example: '/console/services/1020655'
         }
       },
       {
@@ -995,7 +998,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Add rule - Rules - Secure',
           breadcrumbs: [
             { label: 'Secure' },
-            { label: 'Rules', href: '/app/secure/rules' },
+            { label: 'Rules', href: '/console/secure/rules' },
             { label: 'Add rule' }
           ]
         }
@@ -1011,10 +1014,10 @@ const routes: RouteRecordRaw[] = [
           title: 'Edit rule - Rules - Secure',
           breadcrumbs: [
             { label: 'Secure' },
-            { label: 'Rules', href: '/app/secure/rules' },
+            { label: 'Rules', href: '/console/secure/rules' },
             { label: 'Edit rule' }
           ],
-          example: '/app/secure/rules/re-www/edit'
+          example: '/console/secure/rules/re-www/edit'
         }
       },
       {
@@ -1078,7 +1081,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/create-deploying-page.vue'),
         meta: {
           title: 'Deploying - Creation Center',
-          breadcrumbs: [{ label: 'Creation Center', href: '/app/create' }, { label: 'Deploying' }]
+          breadcrumbs: [
+            { label: 'Creation Center', href: '/console/create' },
+            { label: 'Deploying' }
+          ]
         }
       },
       {
@@ -1088,7 +1094,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: 'Import a project - Creation Center',
           breadcrumbs: [
-            { label: 'Creation Center', href: '/app/create' },
+            { label: 'Creation Center', href: '/console/create' },
             { label: 'Import a project' }
           ]
         }
@@ -1099,7 +1105,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/create-templates-page.vue'),
         meta: {
           title: 'Templates - Marketplace',
-          breadcrumbs: [{ label: 'Marketplace', href: '/app/marketplace' }, { label: 'Templates' }]
+          breadcrumbs: [
+            { label: 'Marketplace', href: '/console/marketplace' },
+            { label: 'Templates' }
+          ]
         }
       },
       {
@@ -1110,7 +1119,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Schema - SQL Database',
           breadcrumbs: [
             { label: 'Store' },
-            { label: 'SQL Database', href: '/app/sql-database' },
+            { label: 'SQL Database', href: '/console/sql-database' },
             { label: 'Schema' }
           ]
         }
@@ -1124,7 +1133,7 @@ const routes: RouteRecordRaw[] = [
         },
         meta: {
           title: 'Add domain - Workloads',
-          breadcrumbs: [{ label: 'Workloads', href: '/app/workloads' }, { label: 'Add domain' }]
+          breadcrumbs: [{ label: 'Workloads', href: '/console/workloads' }, { label: 'Add domain' }]
         }
       },
       {
@@ -1138,7 +1147,7 @@ const routes: RouteRecordRaw[] = [
           title: workloadTitle,
           breadcrumbs: workloadCrumbs('Deploy'),
           indexTitle: 'Deploy a workload - Workloads',
-          example: '/app/workloads/1020655/deploy'
+          example: '/console/workloads/1020655/deploy'
         }
       },
       {
@@ -1149,7 +1158,7 @@ const routes: RouteRecordRaw[] = [
           title: workloadTitle,
           breadcrumbs: workloadCrumbs('Production checklist'),
           indexTitle: 'Production checklist - Workloads',
-          example: '/app/workloads/1020655/checklist'
+          example: '/console/workloads/1020655/checklist'
         }
       },
       {
@@ -1160,7 +1169,7 @@ const routes: RouteRecordRaw[] = [
           title: domainTitle,
           breadcrumbs: domainCrumbs,
           indexTitle: 'Domain details - Domains',
-          example: '/app/domains/shop'
+          example: '/console/domains/shop'
         }
       },
       {
@@ -1174,7 +1183,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: functionTitle(''),
               indexTitle: 'Function details - Functions',
-              example: '/app/functions/image-resizer'
+              example: '/console/functions/image-resizer'
             }
           },
           {
@@ -1184,7 +1193,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: functionTitle('Code'),
               indexTitle: 'Function code - Functions',
-              example: '/app/functions/image-resizer/code'
+              example: '/console/functions/image-resizer/code'
             }
           },
           {
@@ -1194,7 +1203,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: functionTitle('Settings'),
               indexTitle: 'Function settings - Functions',
-              example: '/app/functions/image-resizer/settings'
+              example: '/console/functions/image-resizer/settings'
             }
           }
         ]
@@ -1207,7 +1216,7 @@ const routes: RouteRecordRaw[] = [
           title: functionTitle('Invocations'),
           breadcrumbs: functionCrumbs('Invocations'),
           indexTitle: 'Invocations - Functions',
-          example: '/app/functions/image-resizer/invocations'
+          example: '/console/functions/image-resizer/invocations'
         }
       },
       {
@@ -1218,7 +1227,7 @@ const routes: RouteRecordRaw[] = [
           title: functionTitle('Source'),
           breadcrumbs: functionCrumbs('Source'),
           indexTitle: 'Source - Functions',
-          example: '/app/functions/image-resizer/source'
+          example: '/console/functions/image-resizer/source'
         }
       },
       {
@@ -1229,7 +1238,7 @@ const routes: RouteRecordRaw[] = [
           title: functionTitle('Get started'),
           breadcrumbs: functionCrumbs('Get started'),
           indexTitle: 'Get started - Functions',
-          example: '/app/functions/image-resizer/get-started'
+          example: '/console/functions/image-resizer/get-started'
         }
       },
       {
@@ -1240,7 +1249,7 @@ const routes: RouteRecordRaw[] = [
           title: `Cost breakdown - Billing - ${ACCOUNT_SETTINGS}`,
           breadcrumbs: [
             { label: 'Account settings' },
-            { label: 'Billing', href: '/app/settings/billing' },
+            { label: 'Billing', href: '/console/settings/billing' },
             { label: 'Cost breakdown' }
           ]
         }
@@ -1254,55 +1263,62 @@ const routes: RouteRecordRaw[] = [
           breadcrumbs: [{ label: 'Account settings' }, { label: 'Manage resources' }]
         }
       },
-      { path: 'home', redirect: '/app' },
-      { path: 'settings/general', redirect: '/app/settings' },
-      { path: 'storage', redirect: '/app/object-storage' },
+      { path: 'home', redirect: '/console' },
+      { path: 'settings/general', redirect: '/console/settings' },
+      { path: 'storage', redirect: '/console/object-storage' },
       {
         path: 'storage/:bucket',
-        redirect: (to) => `/app/object-storage/${String(to.params.bucket)}`
+        redirect: (to) => `/console/object-storage/${String(to.params.bucket)}`
       },
-      { path: 'dns', redirect: '/app/edge-dns' },
-      { path: 'dns/:zone', redirect: '/app/edge-dns' },
-      { path: 'domains/new', redirect: '/app/domains/create' },
-      { path: 'marketplace/integrations', redirect: '/app/marketplace' },
-      { path: 'create/templates', redirect: '/app/marketplace/templates' },
-      { path: 'account/billing', redirect: '/app/settings/billing' },
-      { path: 'account/billing/change-plan', redirect: '/app/settings/billing' },
-      { path: 'account/billing/payment-method', redirect: '/app/settings/billing' },
-      { path: 'account/billing/costs', redirect: '/app/settings/billing/costs' },
-      { path: 'account/usage', redirect: '/app/settings/usage' },
-      { path: 'account/users', redirect: '/app/settings/users' },
-      { path: 'account/teams', redirect: '/app/settings/teams' },
-      { path: 'account/tokens', redirect: '/app/settings/tokens' },
-      { path: 'account/security', redirect: '/app/settings/mfa' },
-      { path: 'account/activity', redirect: '/app/settings/activity' },
-      { path: 'activity', redirect: '/app/settings/activity' },
-      { path: 'account/organization', redirect: '/app/settings/organization' },
+      { path: 'dns', redirect: '/console/edge-dns' },
+      { path: 'dns/:zone', redirect: '/console/edge-dns' },
+      { path: 'domains/new', redirect: '/console/domains/create' },
+      { path: 'marketplace/integrations', redirect: '/console/marketplace' },
+      { path: 'create/templates', redirect: '/console/marketplace/templates' },
+      { path: 'account/billing', redirect: '/console/settings/billing' },
+      { path: 'account/billing/change-plan', redirect: '/console/settings/billing' },
+      { path: 'account/billing/payment-method', redirect: '/console/settings/billing' },
+      { path: 'account/billing/costs', redirect: '/console/settings/billing/costs' },
+      { path: 'account/usage', redirect: '/console/settings/usage' },
+      { path: 'account/users', redirect: '/console/settings/users' },
+      { path: 'account/teams', redirect: '/console/settings/teams' },
+      { path: 'account/teams/:rest(.+)', redirect: '/console/settings/teams' },
+      { path: 'account/tokens', redirect: '/console/settings/tokens' },
+      { path: 'account/security', redirect: '/console/settings/mfa' },
+      { path: 'account/activity', redirect: '/console/settings/activity' },
+      { path: 'activity', redirect: '/console/settings/activity' },
+      { path: 'account/organization', redirect: '/console/settings/organization' },
       {
         path: 'account/resources/new',
         redirect: (to) => {
           openWorkspaceCreate(String(to.query.organization ?? ''))
-          return { path: '/app/settings/organization', query: {} }
+          return { path: '/console/settings/organization', query: {} }
         }
       },
       {
         path: 'account/resources/new-group',
         redirect: (to) => {
           openGroupCreate(String(to.query.organization ?? ''))
-          return { path: '/app/settings/organization', query: {} }
+          return { path: '/console/settings/organization', query: {} }
         }
       },
-      { path: 'account/resources/pending-deletion', redirect: '/app/settings/organization' },
-      { path: 'access-lists', redirect: '/app/network-lists' },
-      { path: 'applications/new', redirect: '/app/create' },
-      { path: 'services/new', redirect: '/app/resources/new' },
-      { path: 'security/rules', redirect: '/app/waf-rules' },
-      { path: 'metrics/security', redirect: '/app/secure/overview' },
-      { path: 'alerts/:id', redirect: '/app/observe/alerts' },
-      { path: 'modules/:name/versions', redirect: '/app/functions' },
+      { path: 'account/resources/pending-deletion', redirect: '/console/settings/organization' },
+      { path: 'access-lists', redirect: '/console/network-lists' },
+      { path: 'applications/new', redirect: '/console/create' },
+      { path: 'services/new', redirect: '/console/resources/new' },
+      { path: 'security/rules', redirect: '/console/waf-rules' },
+      { path: 'metrics/security', redirect: '/console/secure/overview' },
+      { path: 'alerts/:id', redirect: '/console/observe/alerts' },
+      { path: 'modules/:name/versions', redirect: '/console/functions' },
+      {
+        path: 'create/review',
+        redirect: (to) =>
+          `/console/create/templates/${hubTemplate(String(to.query.template ?? ''))}`
+      },
       {
         path: 'create/deploy',
-        redirect: (to) => `/app/create/templates/${hubTemplate(String(to.query.template ?? ''))}`
+        redirect: (to) =>
+          `/console/create/templates/${hubTemplate(String(to.query.template ?? ''))}`
       },
       {
         path: ':path(.*)*',
@@ -1312,15 +1328,23 @@ const routes: RouteRecordRaw[] = [
       }
     ]
   },
-  { path: '/home', redirect: '/app' },
+  { path: '/home/:rest(.*)*', redirect: '/console' },
+  {
+    path: '/app/:rest(.*)*',
+    redirect: (to) => ({
+      path: `/console${to.path.slice('/app'.length)}`,
+      query: to.query,
+      hash: to.hash
+    })
+  },
   ...CONSOLE_SEGMENTS.map(shortPath),
-  { path: '/tickets', redirect: '/app/support' },
-  { path: '/activity', redirect: '/app/settings/activity' },
+  { path: '/tickets', redirect: '/console/support' },
+  { path: '/activity', redirect: '/console/settings/activity' },
   {
     path: '/customers/:id',
-    redirect: (to) => `/app/support/customers/${String(to.params.id)}`
+    redirect: (to) => `/console/support/customers/${String(to.params.id)}`
   },
-  { path: '/tickets/:id', redirect: (to) => `/app/support/tickets/${String(to.params.id)}` }
+  { path: '/tickets/:id', redirect: (to) => `/console/support/tickets/${String(to.params.id)}` }
 ]
 
 export default routes

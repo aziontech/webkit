@@ -33,7 +33,7 @@
               variant="primary"
               size="medium"
               icon="az az-arrow-left"
-              @click="router.push('/app/domains')"
+              @click="router.push('/console/domains')"
             />
           </template>
         </EmptyState>

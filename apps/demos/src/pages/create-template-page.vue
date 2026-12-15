@@ -23,7 +23,7 @@
   const repoName = computed(() => imported.value?.name ?? String(route.params.slug ?? ''))
   const crumb = computed(() => (imported.value ? 'Import from Git' : ''))
 
-  const toHub = () => router.push('/app/create')
+  const toHub = () => router.push('/console/create')
 
   const onDeploy = (_event: Event, values: DeployFormSubmission) => {
     const resource = createResource({
@@ -32,7 +32,7 @@
       dnssec: false
     })
     deployRun.start({ id: resource.id, name: resource.name, domain: resource.domain })
-    router.push(`/app/resources/${resource.id}/deploy`)
+    router.push(`/console/resources/${resource.id}/deploy`)
   }
 </script>
 
@@ -56,6 +56,6 @@
     @back="toHub"
     @browse="toHub"
     @connect="connected = true"
-    @skip-git="router.push('/app/resources/new')"
+    @skip-git="router.push('/console/resources/new')"
   />
 </template>

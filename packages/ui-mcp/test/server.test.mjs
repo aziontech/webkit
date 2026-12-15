@@ -138,7 +138,7 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   )
   assert.equal(demos.ok, true)
   assert.equal(demos.base, 'https://design.azion.run/demos')
-  assert.equal(demos.matches[0].path, '/app/resources/:id/delete')
+  assert.equal(demos.matches[0].path, '/console/resources/:id/delete')
   assert.ok(demos.matches[0].blocks.some((block) => block.id === 'edit/edit-delete-dialog'))
   assert.match(demos.matches[0].starter, /^npx @aziontech\/ui create \S+ --template app$/)
   assert.ok(demos.matches[0].tests.some((entry) => entry.kind === 'visual'))

@@ -150,7 +150,7 @@ const tickets = ref<SupportTicket[]>(sampleTicketsOf('').map(seedTicket))
 const sampleCustomerName = 'Alex Morgan'
 
 const organizationHref = (organization: string) =>
-  organization ? `/app/support?organization=${encodeURIComponent(organization)}` : ''
+  organization ? `/console/support?organization=${encodeURIComponent(organization)}` : ''
 
 const seedCustomer = (name: string, email: string, organization: string): SupportCustomer => {
   const id = customerId(email)

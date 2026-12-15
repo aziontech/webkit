@@ -33,7 +33,7 @@
   }
 
   const onStepAction = (_event: MouseEvent, step: ProductionChecklistStep) => {
-    if (step.id === 'domain') router.push('/app/domains')
+    if (step.id === 'domain') router.push('/console/domains')
     else complete(step)
   }
 </script>
@@ -49,7 +49,7 @@
         <ProductionChecklist
           :steps="steps"
           @step-action="onStepAction"
-          @done="router.push(`/app/workloads/${id}`)"
+          @done="router.push(`/console/workloads/${id}`)"
         />
       </section>
     </div>

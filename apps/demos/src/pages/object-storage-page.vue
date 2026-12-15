@@ -27,7 +27,7 @@
   }
 
   const onOpen = (_event: Event, bucket: StorageBucket) => {
-    void router.push(`/app/object-storage/${encodeURIComponent(bucket.name)}`)
+    void router.push(`/console/object-storage/${encodeURIComponent(bucket.name)}`)
   }
 
   const onDelete = (_event: MouseEvent, bucket: StorageBucket) => {
@@ -45,7 +45,7 @@
     :buckets="rows"
     :loading="loading"
     :deleting="deleting"
-    buckets-href="/app/object-storage"
+    buckets-href="/console/object-storage"
     @create="onCreate"
     @refresh="refresh"
     @retry="refresh"

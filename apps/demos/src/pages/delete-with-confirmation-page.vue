@@ -17,14 +17,14 @@
 
   watch(open, async (isOpen) => {
     if (isOpen || route.name !== 'resource-delete') return
-    await router.push('/app/resources')
+    await router.push('/console/resources')
     await nextTick()
-    focusLink(focusAfter ? `/app/resources/${focusAfter}` : '')
+    focusLink(focusAfter ? `/console/resources/${focusAfter}` : '')
   })
 
   onMounted(() => {
     if (resource) open.value = true
-    else router.replace('/app/resources')
+    else router.replace('/console/resources')
   })
 
   const onDelete = () => {

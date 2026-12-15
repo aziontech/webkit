@@ -29,7 +29,7 @@
           variant="secondary"
           size="medium"
           icon="az az-arrow-left"
-          href="/app/resources"
+          href="/console/resources"
         />
       </template>
     </StateErrorPage>

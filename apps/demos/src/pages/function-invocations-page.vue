@@ -21,8 +21,8 @@
   }
 
   const onInvocationAction = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
-    if (value === 'settings') router.push(`/app/functions/${name.value}/settings`)
-    if (value === 'events') router.push('/app/real-time-events')
+    if (value === 'settings') router.push(`/console/functions/${name.value}/settings`)
+    if (value === 'events') router.push('/console/real-time-events')
   }
 </script>
 

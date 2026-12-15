@@ -20,7 +20,7 @@
     if (!row) return
     const queued = redeployDeployment(row)
     toast.success(`${row.version} queued for redeploy.`, { description: row.project })
-    router.push(`/app/deployments/${queued.id}`)
+    router.push(`/console/deployments/${queued.id}`)
   }
 
   const ENVIRONMENT_NOUN: Record<string, string> = {
@@ -95,7 +95,7 @@
       storagePrefix: row.deployedAt.toISOString().replace(/\D/g, '').slice(0, 14),
       steps: deploymentSteps(row),
       ...(resource
-        ? { resource: { label: resource.name, href: `/app/resources/${resource.id}` } }
+        ? { resource: { label: resource.name, href: `/console/resources/${resource.id}` } }
         : {})
     }
   })

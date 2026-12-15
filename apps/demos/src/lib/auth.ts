@@ -3,15 +3,15 @@ import type { SignInFailure, SignInValues } from '../blocks/auth-sign-in.vue'
 import type { AuthInvitation } from '../blocks/auth-sign-in-accept-invite-card.vue'
 
 export const AUTH_PATHS = {
-  signIn: '/app/auth/sign-in',
-  signUp: '/app/auth/sign-up',
-  forgotPassword: '/app/auth/forgot-password',
-  resetPassword: '/app/auth/reset-password',
-  verify: '/app/auth/verify',
-  twoStep: '/app/auth/two-step'
+  signIn: '/console/auth/sign-in',
+  signUp: '/console/auth/sign-up',
+  forgotPassword: '/console/auth/forgot-password',
+  resetPassword: '/console/auth/reset-password',
+  verify: '/console/auth/verify',
+  twoStep: '/console/auth/two-step'
 }
 
-export const SIGNED_IN_PATH = '/app'
+export const SIGNED_IN_PATH = '/console'
 
 export const DEMO_ACCOUNT = signedInAccount.email
 

@@ -182,7 +182,7 @@
     :pending="methodPending"
     @refresh="onRefresh"
     @retry="onRefresh"
-    @view-usage="router.push('/app/settings/usage')"
+    @view-usage="router.push('/console/settings/usage')"
     @set-default="onSetDefault"
     @remove="onRemove"
     @change-plan="changePlanOpen = true"
