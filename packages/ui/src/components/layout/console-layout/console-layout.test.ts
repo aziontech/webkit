@@ -1893,8 +1893,11 @@ describe('ConsoleLayout', () => {
         }
       ]
       const view = mount({ navigation: pinned, activityBar: true, activeKey: 'firewall' })
-      const products = view.getByRole('list', { name: 'Sections' })
       const settings = view.getByTestId('console-layout__activity__settings')
+      const bar = view.getByRole('navigation', { name: 'Sections' })
+      const [products] = within(bar).getAllByRole('list')
+      if (!products) throw new Error('the bar has no product list')
+      expect(bar.contains(settings)).toBe(true)
 
       expect(within(products).queryByTestId('console-layout__activity__settings')).toBeNull()
       expect(products.contains(view.getByTestId('console-layout__activity__secure'))).toBe(true)

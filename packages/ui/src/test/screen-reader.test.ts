@@ -338,12 +338,7 @@ describe('screen-reader smoke · console blocks', () => {
       .join('\n')
     expect(landmarks).toMatchInlineSnapshot(`
       "- link "Skip to content":
-      - link "Azion home":
-      - list "Sections":
-      - list:
-      - 'link "Plan usage: 2 products near the limit"':
-      - button "Collapse sidebar" [expanded]
-      - button "Account menu":
+      - navigation "Sections":
       - navigation "Main navigation":
       - banner "Global header":
       - main:"

@@ -113,8 +113,9 @@
 </script>
 
 <template>
-  <div
+  <nav
     v-bind="$attrs"
+    :aria-label="ariaLabel || undefined"
     data-slot="console-layout-activity-bar"
     class="flex h-full min-h-0 w-(--size-14) shrink-0 flex-col items-center border-e border-(--border-muted) bg-(--bg-canvas)"
   >
@@ -125,7 +126,6 @@
       <slot name="brand" />
     </div>
     <ul
-      :aria-label="ariaLabel || undefined"
       class="m-0 flex min-h-0 w-full flex-1 list-none flex-col items-center gap-(--spacing-2xs) overflow-y-auto p-0 py-(--spacing-md)"
     >
       <li
@@ -202,5 +202,5 @@
       </Tooltip>
       <slot name="account" />
     </div>
-  </div>
+  </nav>
 </template>
