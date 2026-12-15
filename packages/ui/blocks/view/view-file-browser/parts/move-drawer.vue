@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Combobox from '@aziontech/ui/combobox'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -23,6 +22,7 @@
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { destinationProblem, type FileRow, normalizeDestination } from '../lib/file-rows'
+  import FileLeaveDialog from './file-leave-dialog.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -181,23 +181,7 @@
           />
         </Button>
       </PanelFooter>
-      <ConfirmDialog v-bind="guard.dialogProps.value">
-        <template #actions>
-          <Button
-            :label="guard.labels.value.keepEditing"
-            variant="ghost"
-            size="medium"
-            data-autofocus
-            @click="guard.keepEditing"
-          />
-          <Button
-            :label="guard.labels.value.discard"
-            variant="danger"
-            size="medium"
-            @click="guard.discardAndLeave"
-          />
-        </template>
-      </ConfirmDialog>
+      <FileLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>

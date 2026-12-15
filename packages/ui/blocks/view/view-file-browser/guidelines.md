@@ -28,13 +28,13 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 One `Card :padded="false"` around a `DataTable :bordered="false"` with `row-key`, `sortable` with `manual-sorting` and `v-model:sorting` (the block orders the rows so `..` and the folders stay first: Size sorts on a numeric `bytes` field and Last modified on the `modifiedAt` timestamp, within folders and within files), the filter bound to `CollectionControls` `preferences-type="menus"` through the `propertyFilterProps` of `useFileFilter` (the page filters the rows it passes the table; the Columns menu and View settings are the component's own), `DataTablePagination` in the `pagination` slot at 50 rows (25, 50, 100), shown only while a row is listed (an empty folder or a search with no match prints no `0 of 0` pager), and `:loading`; Download CSV calls `exportCsv({ filename: 'files.csv' })`. Name is the `principal` column; actions are `type: 'action'` and not hideable. The path header and the controls row sit above the card, as on every list, and the table has no toolbar.
 
-### B. Filter — `PropertyFilter` (required)
+### B. Filter — `CollectionControls` (required)
 
-Under the path header, the controls row of every list: `CollectionControls`: its `PropertyFilter` (placeholder and name "Filter files") grows to fill the row, with free text and the Name, Type and Last modified properties, then Refresh, Download CSV, Columns and the view settings; it filters the current folder, not the whole bucket. There is no visible storage title: the path already names the storage, and the page's `h1` is the storage name for assistive technology only.
+Under the path header, the controls row of every list: `CollectionControls`: its property filter (placeholder and name "Filter files") grows to fill the row, with free text and the Name, Type and Last modified properties, then Refresh, Download CSV, Columns and the view settings; it filters the current folder, not the whole bucket. There is no visible storage title: the path already names the storage, and the page's `h1` is the storage name for assistive technology only.
 
-### C. Toolbar actions — `Tooltip`, `IconButton` (optional)
+### C. Toolbar actions — `CollectionControls` (optional)
 
-The `CollectionControls` Refresh (`:loading` while the listing reloads) and Download (`exportCsv` on the table ref), each named by a `Tooltip` and an `aria-label` with the same words. They sit on the controls row and act on the listing.
+The `CollectionControls` Refresh (`:loading` while the listing reloads) and Download (`exportCsv` on the table ref), each named by a tooltip and an `aria-label` with the same words. They sit on the controls row and act on the listing.
 
 ### D. Columns and view settings — `CollectionControls` `preferences-type="menus"` (optional)
 

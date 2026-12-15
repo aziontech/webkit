@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -16,6 +15,7 @@
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { UPLOAD_LIMIT } from '../lib/file-rows'
+  import FileLeaveDialog from './file-leave-dialog.vue'
 
   type PickedFile = FileTokenGroupItem & { file: File }
 
@@ -160,23 +160,7 @@
           @click="startUpload"
         />
       </PanelFooter>
-      <ConfirmDialog v-bind="guard.dialogProps.value">
-        <template #actions>
-          <Button
-            :label="guard.labels.value.keepEditing"
-            variant="ghost"
-            size="medium"
-            data-autofocus
-            @click="guard.keepEditing"
-          />
-          <Button
-            :label="guard.labels.value.discard"
-            variant="danger"
-            size="medium"
-            @click="guard.discardAndLeave"
-          />
-        </template>
-      </ConfirmDialog>
+      <FileLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>
