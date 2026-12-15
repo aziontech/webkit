@@ -7345,3 +7345,9 @@ Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523):
 Budget-raise: radio-group 3.8 KB → 3.85 KB (measured 3.80 KB): the card grid of `RadioGroup` now applies only when its direct children are radio group items (`has-[>[data-slot=radio-group-item]]`), so a `ColorSwatchPicker` built on it keeps its swatch row instead of a 12rem card grid.
 
 Budget-raise: agent-setup-card 49.75 KB → 49.8 KB (measured 49.77 KB): it renders `RadioGroup`, so it carries the same scoped card grid selector.
+
+## F13 refinements port, lane L5 (view blocks)
+
+Budget-raise: package unpacked 36,900,000 → 37,100,000 bytes (measured 37,083,486): the refinements design of the view blocks: new parts and composables (events explorer `document-panel` and `event-filter-query`, file browser `new-folder-drawer`, `columns-menu`, `view-settings`, `use-file-filter` and `use-add-to-files`, rule list `use-rule-list-filter`, marketplace `configure-page` settings rows), the copy catalogs they read, the new marketplace variants, and their regenerated catalog entries and llms pages.
+
+Budget-raise: package packed 9,450,000 → 9,495,000 bytes (measured 9,481,315): the same files, packed.
